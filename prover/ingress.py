@@ -74,6 +74,38 @@ texts = {}
 for rel in proved:
     texts[rel] = plain(open(os.path.join(SUBJECT, rel), encoding="utf-8", errors="replace").read()).split("\n")
 
+
+def namespaces_at(text, at):
+    """The namespaces open at offset AT of TEXT, outermost first (`namespace A::B {` is two)."""
+    open_, depth = [], 0
+    for m in re.finditer(r"\bnamespace\s+([\w:]+)\s*\{|\{|\}", text[:at]):
+        if m.group(1):
+            open_.append((depth, m.group(1).split("::")))
+            depth += 1
+        elif m.group(0) == "{":
+            depth += 1
+        else:
+            depth -= 1
+            while open_ and open_[-1][0] >= depth:
+                open_.pop()
+    return [n for _, names in open_ for n in names]
+
+
+ns_of = {}          # a proved class: the namespaces it stands in
+for rel, spans in proved.items():
+    whole = "\n".join(texts[rel])
+    for first, _, c in spans:
+        ns_of[c] = namespaces_at(whole, len("\n".join(texts[rel][:first - 1])))
+# A using-directive in a header reaches every file that includes it: where one names a proved
+# class's namespace, every file is taken to see it (refusing more, never less).
+leaked = set()
+for root, _, files in os.walk(SUBJECT):
+    for f in files:
+        if f.endswith((".h", ".hpp")):
+            for m in re.finditer(r"\busing\s+namespace\s+([\w:]+)\s*;",
+                                 plain(open(os.path.join(root, f), encoding="utf-8", errors="replace").read())):
+                leaked.add(m.group(1).split("::")[-1])
+
 made, called = set(), {}       # types whose constructor says pre; methods that say pre: name -> class
 for rel, spans in proved.items():
     for first, last, c in spans:
@@ -204,6 +236,19 @@ def proved_name(t, text, proved_types):
         said = said[:said.rfind(t)] + said[said.rfind(t) + len(t):] if said.startswith("typedef") else said.split("=", 1)[-1] if said.startswith("using") else ""
         if not any(re.search(r"\b%s\b" % re.escape(u), said) for u in proved_types):
             return r"::\s*%s\b" % re.escape(t)
+    # A proved class in a namespace is meant by its bare name only where that namespace is seen: the
+    # file opens it, says `using namespace` of it or `using ...::T`, or a header says so to every
+    # file. Elsewhere a T is another class of that name, and the proved one is only `NS::T`. (Read
+    # as words: a file that opens the namespace anywhere is taken to see it everywhere.)
+    ns = ns_of.get(t)
+    if ns:
+        last = re.escape(ns[-1])
+        seen = (ns[-1] in leaked
+                or re.search(r"\bnamespace\s+(?:[\w:]*::)?%s\s*\{" % last, text)
+                or re.search(r"\busing\s+namespace\s+(?:[\w:]*::)?%s\s*;" % last, text)
+                or re.search(r"\busing\s+[\w:]*::\s*%s\s*;" % re.escape(t), text))
+        if not seen:
+            return r"\b%s\s*::\s*%s\b" % (last, re.escape(t))
     return r"\b%s\b" % re.escape(t)
 
 

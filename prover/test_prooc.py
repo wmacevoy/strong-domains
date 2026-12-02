@@ -487,6 +487,27 @@ inline uint32_t read( const Tank& tank ) { return tank.at(); }%s
     got, out = ingress(writes("\ninline uint32_t also( const Strong::Tank& real ) { return real.at(); }"))
     check("ingress: the same file, and the proved class by its whole name, called by a name that is not _checked: refused",
           got == 1 and "calls at on real" in out and "on tank" not in out, "(exit %d) %s" % (got, out.strip()[-300:]))
+    # A class of the proved one's name in another namespace, in another file: a file that does not
+    # see the proved one's namespace means the other by the bare name (item 45 (e)).
+    other = "namespace Other {\nstruct Tank { uint32_t at() const { return 0; } };\n}\n"
+    def elsewhere(use):
+        def edit(work):
+            open(os.path.join(work, "sample", "weak", "other.h"), "w").write(other)
+            open(os.path.join(work, "sample", "weak", "use.h"), "w").write('#include "weak/other.h"\n#include "strong/tank.h"\n' + use)
+        return edit
+    level = "inline uint32_t level( const Tank& tank ) { return tank.at(); }\n"
+    got, out = ingress(elsewhere("namespace Other {\n" + level + "}\n"))
+    check("ingress: another namespace's class of the proved one's name, by its bare name where the proved one's namespace is not seen: accepted",
+          got == 0 and "ingress: ok" in out, "(exit %d) %s" % (got, out.strip()[-300:]))
+    got, out = ingress(elsewhere("namespace Strong {\n" + level + "}\n"))
+    check("ingress: the bare name inside the proved one's namespace, called by a name that is not _checked: refused",
+          got == 1 and "calls at on tank" in out and "use.h" in out, "(exit %d) %s" % (got, out.strip()[-300:]))
+    got, out = ingress(elsewhere("using namespace Strong;\n" + level))
+    check("ingress: the bare name where the file says `using namespace` of the proved one's: refused",
+          got == 1 and "calls at on tank" in out and "use.h" in out, "(exit %d) %s" % (got, out.strip()[-300:]))
+    got, out = ingress(elsewhere("namespace Other {\ninline uint32_t real( const Strong::Tank& tank ) { return tank.at(); }\n}\n"))
+    check("ingress: the proved one by its namespace's name, from another namespace: refused",
+          got == 1 and "calls at on tank" in out and "use.h" in out, "(exit %d) %s" % (got, out.strip()[-300:]))
     def moved(work):
         shutil.move(os.path.join(work, "sample", "weak", "outside.h"), os.path.join(work, "sample", "strong", "outside.h"))
     got, out = ingress(moved)
@@ -1009,7 +1030,10 @@ PROOF( steps_are_at_most_nine )
               "(exit %d) %s" % (r.returncode, out.strip()[-300:]))
 
 
-if len(sys.argv) > 1:      # only the red cases whose names have one of these words
+if os.environ.get("ONLY") == "ingress":     # (while working: the ingress rule's cases alone)
+    ingress_cases()
+    RED = []
+elif len(sys.argv) > 1:      # only the red cases whose names have one of these words
     RED = [c for c in RED if any(w in c[0] for w in sys.argv[1:])]
 else:
     refusals()
