@@ -16,7 +16,7 @@ from cxxtypes import OPTIONS, OWN, READ, USED, BytesT, ClassT, GenT, Int
 from cxx import (Byte, Call, Cmp, Compl, Conv, Count, Div, Elem, Lit, LNot, Logic, Name, NonZero,
                  OtherCall, Made, FieldDo, Paren, Bin, SignedBin, Shift, Size, Truth, Value,
                  Block, Break, CallStmt, Compound, Continue, Decl, ForLoop, Ite, Fill, Memcpy, Memset, ObjDecl, OutCall, OutDo, Ret,
-                 Seq, Set, Skip, Step, Sub, Bswap, Gives, Throw, End, ViewDecl, WhileLoop)
+                 Seq, Set, Skip, Sorted, Step, Sub, Bswap, Gives, Throw, End, ViewDecl, WhileLoop)
 
 
 UNSIGNED = {TK.UCHAR: 8, TK.USHORT: 16, TK.UINT: 32, TK.ULONG: 64, TK.ULONGLONG: 64, TK.BOOL: 8}
@@ -1439,6 +1439,13 @@ def ready_of(k):
     return {m.name: m for m in k.methods}
 
 
+def bare(n):
+    """A node without the parentheses and the conversions around it."""
+    while isinstance(n, (Paren, Conv)):
+        n = n.e
+    return n
+
+
 def can_fail(c, plain, parts=False):
     """Whether a condition could fail to have a value: it reads a view, or an array (but in the
     invariant or a precondition, by a number inside it), or calls, or divides or shifts by what is
@@ -1704,15 +1711,76 @@ def gives_bytes(cursor, k):
 
 
 def invariant_of(cursor):
-    """The condition `bool invariant() const` returns: what the class says is always true of it."""
+    """What `bool invariant() const` says is always true of the class: its conditions in order, each
+    ("cond", the condition) or ("sorted", the field, the count, the order, the loop): any number of
+    `if ( !( condition ) ) return false;` and loops over neighbours, `for ( T i = 1; i < count; i++ )
+    if ( !( field[i - 1] < field[i] ) ) return false;` (or `<=`), and last `return condition;`."""
     body = [c for c in cursor.get_children() if c.kind == CK.COMPOUND_STMT]
     if (not cursor.is_const_method() or cursor.result_type.get_canonical().kind != TK.BOOL
             or any(c.kind == CK.PARM_DECL for c in cursor.get_children()) or len(body) != 1):
         refuse(cursor, "the invariant is `bool invariant() const`, with a body and no parameters")
-    only = list(body[0].get_children())
-    if len(only) != 1 or only[0].kind != CK.RETURN_STMT:
-        refuse(cursor, "the invariant is one `return` of a condition on the fields")
-    return list(only[0].get_children())[0]
+    shape = ("the invariant is one `return` of a condition on the fields, after any number of "
+             "`if ( !( condition ) ) return false;` and of loops over neighbours, "
+             "`for ( T i = 1; i < count; i++ ) if ( !( a[i - 1] < a[i] ) ) return false;`")
+    stmts = list(body[0].get_children())
+    if not stmts or stmts[-1].kind != CK.RETURN_STMT:
+        refuse(cursor, shape)
+    items = []
+    for s in stmts[:-1]:
+        if s.kind == CK.IF_STMT and bare_words(s)[-2:] == ["return", "false"]:
+            parts = list(s.get_children())
+            test = unparen(parts[0]) if len(parts) == 2 else None
+            if test is not None and test.kind == CK.UNARY_OPERATOR and first_token(test) == "!":
+                items.append(("cond", list(test.get_children())[0]))
+                continue
+        if s.kind == CK.FOR_STMT:
+            items.append(neighbours(s, shape))
+            continue
+        refuse(s, shape)
+    items.append(("cond", list(stmts[-1].get_children())[0]))
+    return items
+
+
+def bare_words(s):
+    """A statement's words without its last `;` (Clang's extent of a statement may hold it or not)."""
+    w = words(s)
+    return w[:-1] if w[-1:] == [";"] else w
+
+
+def neighbours(loop, shape):
+    """("sorted", field, count, order, loop), of a loop over neighbours in the invariant, read by its
+    words, which must be exactly the shape's: any other loop in an invariant is refused."""
+    parts = list(loop.get_children())
+    var = [x for x in parts[0].get_children() if x.kind == CK.VAR_DECL] if parts and parts[0].kind == CK.DECL_STMT else []
+    if len(parts) != 4 or len(var) != 1:
+        refuse(loop, shape)
+    v = var[0].spelling
+    w = bare_words(loop)
+    at = next((i for i in range(len(w) - 3) if w[i:i + 4] == [v, "=", "1", ";"]), None)
+    if w[:2] != ["for", "("] or at is None:
+        refuse(loop, shape)
+    rest = w[at:]
+    if len(rest) < 11:
+        refuse(loop, shape)
+    count = rest[6]
+    head = [v, "=", "1", ";", v, "<", count, ";", v, "++", ")"]
+    body = rest[11:]
+    if body[:1] == ["{"] and body[-1:] == ["}"]:
+        body = body[1:-1]
+    if rest[:11] != head or len(body) < 6:
+        refuse(loop, shape)
+    a = body[4]
+    op = body[10] if len(body) > 10 else None
+    if body[-1:] == [";"]:
+        body = body[:-1]
+    want = ["if", "(", "!", "(", a, "[", v, "-", "1", "]", op, a, "[", v, "]", ")", ")", "return", "false"]
+    if body != want or op not in ("<", "<="):
+        refuse(loop, shape + "; this loop is not one")
+    counted = unparen(list(parts[1].get_children())[1])
+    tv, tc = int_of(var[0].type, var[0]), int_of(counted.type, counted)
+    if (tv.width, tv.signed) != (tc.width, tc.signed):
+        refuse(loop, "a loop over neighbours whose counter is not of the count's type")
+    return ("sorted", a, count, op, loop)
 
 
 def read(cursor):
@@ -1910,9 +1978,36 @@ def read_bodies(k, kc, ctors, inv, texts, buffer_ctor=None):
             refuse(kc, "a buffer, in a class of more than one constructor (not yet)")
         buffer_lengths(k, buffer_ctor)
     if inv is not None:
-        k.inv = BodyReader(k, kc, ready, plain=True).cond(inv)
+        reader = BodyReader(k, kc, ready, plain=True)
+        conds, fits = [], set()
+        for item in inv:
+            if item[0] == "cond":
+                c = reader.cond(item[1])
+                conds.append(c)
+                bound = bare(c)
+                if isinstance(bound, Cmp) and bound.op == "<=" and isinstance(bare(bound.a), Name) \
+                        and bare(bound.a).what == "field" and isinstance(bare(bound.b), Lit):
+                    fits.add((bare(bound.a).x, bare(bound.b).value))
+                continue
+            _, a, count, op, loop = item
+            fa, fc = k.field.get(a), k.field.get(count)
+            if (fa is None or fa.count is None or not isinstance(fa.type, Int) or fa.type.signed
+                    or fc is None or fc.count is not None or not isinstance(fc.type, Int) or fc.type.signed):
+                refuse(loop, "a loop over neighbours of other than an array field of unsigned numbers, "
+                             "counted by an unsigned field")
+            if (count, fa.count) not in fits:
+                refuse(loop, "a loop over neighbours with no `if ( !( %s <= %d ) ) return false;` before it: "
+                             "it could read outside the array" % (count, fa.count))
+            named(a)
+            named(count)
+            conds.append(Sorted(a, count, op, place=where(loop)))
+        if len(conds) > 1 and isinstance(conds[-1], Truth) and conds[-1].value:
+            conds.pop()             # `return true;` after the conditions says nothing more
+        k.inv = conds[-1]
+        for c in reversed(conds[:-1]):
+            k.inv = Logic("&&", c, k.inv, place=c.place)
         if can_fail(k.inv, True, parts=True):
-            refuse(inv, "an invariant that could fail to have a value")
+            refuse(inv[-1][1], "an invariant that could fail to have a value")
     for v in (k.generic[1] if k.generic else []):
         named(v)
     for m, (ctor, ctor_pre) in zip(k.ctors, ctors):
