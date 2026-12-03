@@ -180,13 +180,15 @@ judged.
   claim names that boundary: "strong, assuming ___ is strong". Judged by a person, reading the map
   against the check's lists.
 
-## A domain's interface: its ABI and its claims
+## A domain's interface: its vocabulary, its ABI and its claims
 
 "domain = abi + claims"; "a domain is trust in contract, and a desire that the contract simplifies
 reasoning"; "a strong domain has proven claims. a domain has claims to reason about; they might
-not hold, but a k4. strong is k0 given other k4's." *(owner, 2026-12-02)*. A user of a domain may
-know exactly two things about it, and nothing of its inside:
+not hold, but a k4. strong is k0 given other k4's." *(owner, 2026-12-02)*. That is a Claim-Boundary Domain
+(REQUIREMENTS_v4; SE1/D15). A user of a domain may know three things about it, and nothing of its inside:
 
+- **The vocabulary**: the few words its claims are written in, each with one meaning (a *ticket*, the
+  *line*, *served*). If the words will not settle, no claim in them can be tested.
 - **The ABI**: its public operations, as the C++ declares them: names, parameters, results, and
   what each requires of its caller (a type first, `pre(...)` second; SHAPE-D).
 - **The claims**: statements of what holds, said only through the ABI. Three kinds:
@@ -209,7 +211,8 @@ unchanged. `serve`, from `x :: rest`, gives `x` and leaves `rest`. Its order is 
 neighbours (item 45 (f); `prover/sample/made/line.h`). So a proof works with the lemmas of `List`
 and never splits a count: 64 places cost what 8 did.
 
-**Strong means the claims are proved.** A strong domain's claims are proved of its code (K0). A
+**Strong means the claims are proved.** A strong domain's claims, and what it owes, are proved of its
+code (K0). A claim is not a proof: the claim says what holds, the proof shows it (REQUIREMENTS_v4). A
 domain whose claims are not proved can still be used: its claims are then K4s of each domain that
 uses it, listed beside what is proved, and the user is strong *given* them. Either way, a user's
 proof reads the same: it rests on the claims, not on how they were reached.
@@ -233,6 +236,9 @@ its own: `attribute [irreducible]`, which an explicit `simp [f]` still unfolds.
 no user's proof can break. A claim weakened or removed, or the ABI changed, is breaking.
 
 **Not yet held:**
+- Claims are claims and proofs are proofs, but a domain's laws are still stated inside its proof
+  file (`proofs/DProof.lean`), beside their proofs. They belong in a claims file of their own, which
+  the proof file proves and a user imports, so that a user reads claims and never a proof.
 - The claims are written in Lean by hand. A C++ `CLAIM( name ) { HOLDS( ... ); }` speaks only of
   values it makes, not of every value that keeps the invariant. It would need
   `for ( T x : every<T>() )`, read as such, and the prover would generate the laws' statements from

@@ -169,7 +169,7 @@ theorem serve (o : Line) (x : BitVec 32) (rest : List (BitVec 32)) : Inv o → v
 end Laws
 
 
-namespace Claims
+namespace Proof
 
 theorem new_safe : Line.new.isSome := by simp [Line.new]
 
@@ -231,5 +231,5 @@ theorem serve_checked_ends : ∀ (me : Line), Line.Inv me → ∃ (fuel : Nat) (
 theorem owed : Line.Owed :=
   { new_safe, new_inv, size_checked_safe, size_checked_same, at_checked_safe, at_checked_same, add_checked_safe, add_checked_inv, serve_checked_ends }
 
-end Claims
+end Proof
 end Line
