@@ -892,3 +892,64 @@ has proved them yet.
 
 **Changed:** `course/` (new), `vendor/facts` (copied from gosh's), `prover/proofs.py`,
 `prover/test_prooc.py`.
+
+## 2026-12-02: what a small model needs to close what the automatic proofs leave; and collections
+
+**Asked:** "start the mathlib spike" (what Mathlib gives, and whether a short list of hints lets a
+small model, Claude Haiku, close what the automatic proofs leave); "what about collections?";
+"make the generator emit the view and bridge lemma"; then "move it into SDDD's prover with batch
+45. leave out the hints that don't help and explain why in findings."
+
+**Seen** (run, on the strong-coffee example's branch `experiment-mathlib`, local; each result
+checked again by a checker seen to say 3 of 3 on the hand proofs and 0 on `sorry`). Three
+statements of a sorted container of 8 places that the automatic proofs left; Haiku once per
+condition, shown only the model, Prooc and the hints:
+
+| condition | closed | check runs | tokens | minutes | proof lines |
+|---|---|---|---|---|---|
+| no hints | 3 of 3 | 21 | 216k | 12.6 | ~220 |
+| hints 1–8, core Lean | 3 of 3 | 3 | 101k | 3.5 | ~40 |
+| hints 1–10, with Mathlib | 3 of 3 | 5 | 109k | 4.3 | ~35 |
+
+Then the same container at 64 places, its order a loop over neighbours, with the generated view
+and bridge (below); `add` and `serve` keep the order:
+
+| condition | closed | tokens | minutes | lines in file |
+|---|---|---|---|---|
+| hints 1–8 and 11–15 (collections) | 2 of 2 | 260k | 13.6 | 270 |
+| hints 1–8 | 2 of 2 | 167k | 8.2 | 251 |
+
+**Kept: hints 1–8**, in the brief draft.py writes for each statement LEFT (`prover/draft.py`,
+`BRIEF`). They are plain core Lean (take the value apart, open the invariant, unfold and split,
+`bv_omega`, cases on a bounded value, fuel) and cut the runs from 21 to 3 and the time to a
+quarter, with proofs as short as the hand ones.
+
+**Left out, and why:**
+- **9–10, Mathlib's (`interval_cases`; neighbours to every pair by `strictMonoOn_Iic_of_lt_succ`).**
+  They saved lines, not attempts (5 runs against 3 without them), and Haiku did not reach for 10.
+  Each needs Mathlib, which is not a dependency here: +0.7 s of import and +0.9 GB of memory per
+  file, and 1,652 modules (1.1 GB) a proof's checker then trusts as definitions (no new axiom).
+  At 64 places the bridge below does what 10 did, in core Lean. What would reopen it: a claim
+  that needs real analysis or `nlinarith`-style bounds, which none here did.
+- **11–15, for collections (say laws of a view; a loop by induction on its rounds; how `simp`
+  rewrites `(i - 1#32).toNat`; the `List` lemmas; a `let` opaque to `omega`).** With them Haiku
+  took more tokens and time, not fewer, and wrote its own loop lemma either way: no help in one
+  sample each. What made collections tractable was the view and the bridge, which are now
+  generated rather than hinted. One sample per condition: a rate would take more runs.
+
+**The generator now emits them** (item 45 (f), first part). An invariant may be any number of
+`if ( !( c ) ) return false;`, loops of exactly `for ( T i = 1; i < count; i++ ) if ( !( a[i - 1]
+< a[i] ) ) return false;` (or `<=`), over an array field of unsigned numbers counted by an unsigned
+field and after a guard `count <= N` with N the array's length, and a last `return c;`. Any other
+loop in an invariant is still refused. `Inv` has `Prooc.Sorted`; the model, for each such array,
+`view_a` (a `List`), its length and elements, and `sorted_a_iff`: the loop's neighbours in order iff
+the view is `Pairwise`, proved once in `Prooc.lean` for any transitive order. The sample `Line`
+(`prover/sample/made/line.h`, 64 places) is proved on it: 9 statements, from laws said of the view,
+2.4 s, no count ever split, and model and C++ agree on 2,001 lines, the invariant among them.
+
+**Not shown:** that the four new refusals failed before the change (two would differ only in the
+message); hints 1–8 on any domain but the one tried.
+
+**Changed:** `prover/{reader,cxx,model,draft,test_prooc}.py`, `prover/Prooc.lean`,
+`prover/judge.sh`, the sample `Line` (`sample/made/line.h`, `from/Line`, `claims/LineClaims.lean`,
+`gen/Line*`).

@@ -270,6 +270,21 @@ Useful: unfold, by_cases, simp, split, omega, bv_omega, grind; BitVec.lt_def, Bi
 BitVec.toNat_sub_of_le, BitVec.toNat_setWidth, Prooc.Bytes.size_toNat; and of a count (Prooc.counted),
 Prooc.counted_split, counted_set_in, counted_set_out, counted_le, counted_mod.
 
+How such proofs usually go (docs/FINDINGS.md, 2026-12-02: with these, a small model closed in 3
+runs of the check what took it 21 without):
+1. Take the value apart first: `obtain ⟨f1, f2, ...⟩ := me` names its fields, so simp sees them.
+2. The invariant is nested `∧`: `simp only [{klass}.Inv] at h ⊢` opens it; a conjunct is `h.1.2`.
+3. Unfold a method into its cases: `simp only [{klass}.m] at h`, then `split at h` for each `if`;
+   `Prooc.get_of_lt`, `Prooc.set_of_lt` and `Vector.getElem_set` read and write an array at a known
+   place.
+4. Compare and bound a `BitVec`: `bv_omega` (it proves `i.toNat < 8` from `i < c` and `c ≤ 8#32`).
+5. A bounded value, case by case: `have : c = 0#32 ∨ c = 1#32 ∨ ... := by bv_omega`, then
+   `rcases this with rfl | rfl | ...`, so each case has a literal that simp computes with.
+6. To case on a `BitVec` as a number: `simp only [BitVec.lt_def, BitVec.le_def] at *`, then
+   `generalize i.toNat = I at *`.
+7. A method with a loop takes `fuel`: for "it ends", give the most rounds the loop can run.
+8. After the cases, `simp_all` then `bv_omega` (or `omega`), chained with `<;>`, closes most.
+
 Give up after {tries} runs of the check. Report the proof you wrote and the check's last line, or
 the last error.
 """

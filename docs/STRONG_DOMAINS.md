@@ -180,6 +180,65 @@ judged.
   claim names that boundary: "strong, assuming ___ is strong". Judged by a person, reading the map
   against the check's lists.
 
+## A domain's interface: its ABI and its claims
+
+"domain = abi + claims"; "a domain is trust in contract, and a desire that the contract simplifies
+reasoning"; "a strong domain has proven claims. a domain has claims to reason about; they might
+not hold, but a k4. strong is k0 given other k4's." *(owner, 2026-12-02)*. A user of a domain may
+know exactly two things about it, and nothing of its inside:
+
+- **The ABI**: its public operations, as the C++ declares them: names, parameters, results, and
+  what each requires of its caller (a type first, `pre(...)` second; SHAPE-D).
+- **The claims**: statements of what holds, said only through the ABI. Three kinds:
+  - an **invariant**, true of every value between calls (`invariant()`, in the C++);
+  - a **contract** of one operation: what it requires and what it ensures;
+  - a **law** between operations, over every value that keeps the invariant: what one gives back
+    after another (`serve` after `add` gives the first ticket held; `decode(encode(x)) = x`).
+    Users rest mostly on laws.
+
+A claim names what the operations give back, **never a field**. That is what lets the inside
+change. Add a field, use a different array, write a faster loop: no user's proof moves, as long as
+the claims still hold. For a small domain the laws restate its behaviour through its getters; they
+hide the fields, not the behaviour, and that is the ABI's meaning.
+
+**A collection's claims are said of its view.** A domain that holds many things, such as a line of
+tickets in a fixed array, has a view: what it holds, in order, as a `List`. Its laws say what each
+operation does to that list. `add` leaves the view as the old one with `t` at its end, or
+unchanged. `serve`, from `x :: rest`, gives `x` and leaves `rest`. Its order is the list being
+`Pairwise (· < ·)`. The prover generates the view and the bridge from the invariant's loop over
+neighbours (item 45 (f); `prover/sample/made/line.h`). So a proof works with the lemmas of `List`
+and never splits a count: 64 places cost what 8 did.
+
+**Strong means the claims are proved.** A strong domain's claims are proved of its code (K0). A
+domain whose claims are not proved can still be used: its claims are then K4s of each domain that
+uses it, listed beside what is proved, and the user is strong *given* them. Either way, a user's
+proof reads the same: it rests on the claims, not on how they were reached.
+
+**A user's proof sees only the claims.** A proof about a domain sees its own model, and of the
+domains it uses only their ABI and claims, never their models. Lean's module system holds this,
+with no new trust:
+- each model is a `module` whose bodies are not exposed;
+- only a domain's own proof says `import all` of its model;
+- a user imports the model and the claims, and Lean refuses to unfold a used body ("Expected a
+  definition with an exposed body").
+
+So the audit has one line to check: who says `import all`.
+
+*Tried on the strong-coffee example's branch `experiment-claims`, 2026-12-02.* The machine's 20
+statements and its claim went through from its three parts' laws alone, at about the same length.
+Its earlier proof, which reached inside its parts, is refused by the seal 21 times. Not enough on
+its own: `attribute [irreducible]`, which an explicit `simp [f]` still unfolds.
+
+**Versions follow the claims.** With the ABI unchanged, a claim added or made stronger is a patch:
+no user's proof can break. A claim weakened or removed, or the ABI changed, is breaking.
+
+**Not yet held:**
+- The claims are written in Lean by hand. A C++ `CLAIM( name ) { HOLDS( ... ); }` speaks only of
+  values it makes, not of every value that keeps the invariant. It would need
+  `for ( T x : every<T>() )`, read as such, and the prover would generate the laws' statements from
+  it.
+- The prover does not yet generate models as modules (queue item 46).
+
 ## Design, test, prove: where each claim is held
 
 Every claim about the program is held one of three ways. The work is moving claims leftward.
