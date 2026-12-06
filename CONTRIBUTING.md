@@ -2,7 +2,7 @@
 
 How to work on this repository — for a new teammate and for an agent, who both arrive knowing
 nothing
-([SE1/A3](https://github.com/wmacevoy/software-engineering/blob/v1.8/guide/10-agents.md#a3)). A
+([SE1/A3](https://github.com/wmacevoy/software-engineering/blob/v1.9/guide/10-agents.md#a3)). A
 change that makes a line here untrue updates it in the same change.
 
 ## Run it
@@ -77,12 +77,12 @@ change that makes a line here untrue updates it in the same change.
 
 ## Done
 
-The list in the guide's [CHECKLISTS](https://github.com/wmacevoy/software-engineering/blob/v1.8/CHECKLISTS.md#working),
+The list in the guide's [CHECKLISTS](https://github.com/wmacevoy/software-engineering/blob/v1.9/CHECKLISTS.md#working),
 and here also: a domain is not called proved until its bundle exists, its red cases have been seen
 to fail, and the map says what is and is not shown.
 
 ## Where things are
 
-- **Working set:** `docs/` — `REQUIREMENTS_v5` (v1 to v4 kept), `DESIGN_v1`, `QUEUE`, `FINDINGS`
+- **Working set:** `docs/` — `REQUIREMENTS_v7` (v1 to v6 kept), `DESIGN_v1`, `QUEUE`, `FINDINGS`
 - **How to develop this way:** `docs/STRONG_DOMAINS.md` — the shape, and 41 guidelines (a draft).
 - **Agents:** read `AGENTS.md` (a copy of the guide's, v1.8, unedited) and this file before acting.

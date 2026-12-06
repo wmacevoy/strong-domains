@@ -2,7 +2,7 @@
 
 What we learned the expensive way: surprises, dead ends, measurements, the attack that worked. The
 only document reality writes
-([SE1/W10](https://github.com/wmacevoy/software-engineering/blob/v1.7/guide/08-work.md#w10)).
+([SE1/W10](https://github.com/wmacevoy/software-engineering/blob/v1.9/guide/08-work.md#w10)).
 Blameless: say what would have found it, not who should have asked. What was learned about the
 generator itself is in `oopc/docs/FINDINGS.md`; here is what bears on gosh and on the method.
 

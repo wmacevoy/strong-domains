@@ -1,6 +1,6 @@
 # SE1 quick reference
 
-One line per principle of SE1, a guide of 106 software-engineering guidelines for humans and agents, condensed so a reader who will never open the chapters gets the move and its reason. These are guidelines, not law: they point, and you decide; where a line leaves a hole, that hole is a place to decide in. The ID finds the full text in `guide/` when a line is not enough.
+One line per principle of SE1, a guide of 108 software-engineering guidelines for humans and agents, condensed so a reader who will never open the chapters gets the move and its reason. These are guidelines, not law: they point, and you decide; where a line leaves a hole, that hole is a place to decide in. The ID finds the full text in `guide/` when a line is not enough.
 
 ## 1. Purpose
 
@@ -30,6 +30,8 @@ One line per principle of SE1, a guide of 106 software-engineering guidelines fo
 - **SE1/F3** Loops by cost: type checker, running it, unit, integration, review, client demo, production. When something slips through, ask which cheapest loop could have caught it and put a check there. "Wrong product" is caught only by a person at a demo.
 - **SE1/F4** Nothing sags or cracks: a bad design holds itself up at full speed with the tests passing. Every signal a physical structure gives for free must be built on purpose. If this were wrong, what would tell us, and when?
 - **SE1/F5** Aim at coverage and get tests with no assertions; at velocity and estimates inflate; at "every requirement has a test" and get tests that assert nothing. Keep the reason attached to the rule wherever it appears; ask how you would cheaply fake it.
+- **SE1/F6** Where checking a change to a domain takes longer than making it, keep a toy beside it: small, like the real problem in the way that matters, pinned to the real tools, saying what it leaves out. Try whole ideas there in minutes; believe them only once they have run on the real thing.
+- **SE1/F7** Software starts weightless; gravity comes back in unasked. Expensive tests, long iterations, and work serialized behind work each make it behave like a bridge, and the method drifts toward a bridge's. Notice when you add weight, ask which decision needs it (SE1/F1), and take the rest out.
 
 ## 4. Requirements
 
@@ -61,7 +63,7 @@ One line per principle of SE1, a guide of 106 software-engineering guidelines fo
 - **SE1/D12** cost = build + carry × lifetime. Carry (every future reader, upgrade, CVE week) never shows on a schedule. A dependency is a permanent obligation; adding one is a proposal. Deletion is the highest-return work nobody schedules; ask each iteration. Data is heaviest; decide retention now.
 - **SE1/D13** Evidence is "signed by a key in the registry, here is the check," not a feeling. A signature proves who said it and that it was unaltered, not that it is true. A human signature, "I read this and stand behind it," cannot be delegated.
 - **SE1/D14** Requirements are unknowing in the world; the fundamental shape is unknowing in software, and a fluent wrong one passes every check. Read it off the problem: who owns the state, whose model it is, what differs only in data, where a rule would live. Each item names its force and what it refuses; a pattern's name is a claim to test. Before building, get a rival written without seeing yours, and predict where five changes land.
-- **SE1/D15** Unless there is a reason not to, build from Claim-Boundary Domains; a simple thing is one small one. Each is a small precise vocabulary, a boundary (its API or ABI), and claims written in that vocabulary about that boundary. Use one through its boundary and claims, never its inside. A claim on a vague word cannot be shown false, and every added word makes claims costlier to check.
+- **SE1/D15** Unless there is a reason not to, build from Claim-Boundary Domains; a simple thing is one small one. Each is a small precise vocabulary, a boundary (its API or ABI), and claims written in that vocabulary about that boundary. Use one through its boundary and claims, never its inside. A claim on a vague word cannot be shown false, and every added word makes claims costlier to check. Check a change in three rings: the domain's own check, which can only refuse; the neighboring domains check, every test that crosses its boundary, which gives the verdict on a change inside; and the whole check, nothing skipped, before a release. A failure an outer ring finds first is a test missing from the inner one. Version a domain in the pieces its users use, so that an addition elsewhere re-tests nothing.
 
 ## 6. Testing
 
