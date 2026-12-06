@@ -1,7 +1,7 @@
 # Queue
 
 What is being worked, in what order, by whom, and what would make it done. The shared cursor
-([SE1/W10](https://github.com/wmacevoy/software-engineering/blob/v1.7/guide/08-work.md#w10)).
+([SE1/W10](https://github.com/wmacevoy/software-engineering/blob/v1.9/guide/08-work.md#w10)).
 Only the owner sets an item to done.
 
 | # | Item | Versioned requirement IDs (or *chore*) | Owner | Done when | Estimate (number / range / time box) | Status | Since |

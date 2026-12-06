@@ -39,6 +39,7 @@ find the guide using one of these loosely, that is a bug.
 | **Feature flag** | A setting that turns a feature on or off without a new deploy. |
 | **Fence**               | A checkpoint that proves something: a demo, a check that exits nonzero, a deploy. A meeting is not one. |
 | **Fundamental shape** | The versioned and heavy aesthetic that decides what belongs here, through a few guidelines held by one named person; a sign it is working is that someone can guess the next part from the last ([SE1/D9](guide/05-design.md#d9)). For what one part promises another, see **contract**. "Shape" alone is plain English and never means this. |
+| **Gravity** | Whatever makes checking or changing software slow, long, or one at a time, as physics does for a bridge. Some is chosen on purpose ([SE1/W14](guide/08-work.md#w14)); most comes back unasked ([SE1/F7](guide/03-feedback.md#f7)). |
 | **Health check** | An endpoint that reports whether the app is working; split into *liveness* and *readiness* (below). A deploy is *health-gated* when it waits for it. |
 | **Idempotency key** | A unique value a caller attaches to a request so that sending it twice has the effect of sending it once. |
 | **Idempotent**          | Doing it twice equals doing it once.                                                                 |
@@ -58,6 +59,7 @@ find the guide using one of these loosely, that is a bug.
 | **Mission** | The intentions this project is aimed at, stated broadly. Only the client can change it, and it is almost always *judged* ([SE1/D9](guide/05-design.md#d9), [SE1/U10](guide/02-unknowing.md#u10)). |
 | **Mock** | A stand-in for a real component, used so its consumer can be built and tested first. A good one misbehaves on request. (Also called a fake or stand-in; this guide says mock.) |
 | **Monotonic clock**     | A clock that only moves forward and does not jump when the wall clock is corrected.                  |
+| **Neighboring domains check** | Of a change inside a domain: the domain's own check, and every test that reaches it across its boundary from a domain that uses it. The verdict on a change that keeps the boundary and claims; never the whole check ([SE1/D15](guide/05-design.md#d15)). |
 | **Observable**          | Checkable from outside, without reading the source.                                                  |
 | **One-way door**        | A decision that cannot be cheaply undone: a schema with data under it, a published interface, a distributed key, data collected about people. |
 | **Page (verb)** | To notify an on-call person urgently, by phone or pager, because an alert fired. |
@@ -80,5 +82,6 @@ find the guide using one of these loosely, that is a bug.
 | **Technical debt**      | Carry taken on knowingly, to be repaid.                                                              |
 | **Thin vertical slice** | A narrow path through every layer, end to end, built first and then widened.                         |
 | **Torn work** | A change interrupted between started and done, left looking like the current state: a half-applied refactor that compiles, a queue row still *in progress*, a summary that says *done* ([SE1/U7](guide/02-unknowing.md#u7)). |
+| **Toy** | A small problem kept beside a hard one, like it in the way that matters, where a whole idea runs in minutes; pinned to the real tools, and saying what it leaves out ([SE1/F6](guide/03-feedback.md#f6)). |
 | **Transitive dependency** | A library your libraries depend on — code you ship but never chose directly. |
 | **Working set**         | `REQUIREMENTS_vX`, `DESIGN_vX`, `QUEUE`, `FINDINGS` — in the repository, versioned with the code.    |
