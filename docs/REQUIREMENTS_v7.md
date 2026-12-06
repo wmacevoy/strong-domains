@@ -18,6 +18,8 @@ inside." "the simplest strong domain would be a single function or class." v7 wr
 - SHAPE-1: the boundary is the domain's ABI, as v5's SHAPE-4 already has it; `private` bounds a class
   inside a domain;
 - DOM-1's words: a domain's proof stands beside the domain's code, not "beside the class";
+- two *Deferred* items that were done: `bounded` and `subarray` (queue items 18 and 19), and calls
+  from one domain to another (the client, 2026-12-06: "yes, fix the two stale items in v7 too");
 - **DOM-4** (new): a domain of several classes and functions is proved as one. Not yet held: the
   prover proves each class alone (queue);
 - the read-back on what a class means alone, asked now of a domain.
@@ -333,13 +335,19 @@ Guesses nobody has agreed to.
 
 ## Deferred
 
-- Not yet: `bounded<a,b,type>`, an integer of `type` from `a` to `b`, both included ("i think it
-  would be [a,b] --- ow int64_t is not representable as bounded_int64_t"; "bounded<a,b,type> fixes
-  all integer types", client, 2026-11-18), and `subarray<type,size>`, a window on an array ("up to
-  (hard part) memory safety", the same day). Each makes a class of its own unnecessary in a proof;
-  whoever makes one owes that it is in range — queue items 18 and 19. *(Both are on gosh's `strong/main` and
-  known to the generator, in review; they stay here until the client accepts them.)*
-- Not yet: calls from one domain to another, so "it makes correct calls" cannot be derived — the
-  generator refuses calls; it is the next piece of the generator.
+- ~~Not yet: `bounded<a,b,type>` and `subarray`~~ — done, and no longer deferred *(since v7)*:
+  `bounded<a,b,type>`, an integer of `type` from `a` to `b`, both included ("bounded<a,b,type> fixes
+  all integer types", client, 2026-11-18), and `subarray`, a window on elements ("up to (hard part)
+  memory safety", the same day), are in the prover's trusted headers (`prover/trusted/`), copied
+  into gosh's `strong/main`. `bounded` is proved in this project once, for every type and bound; `subarray`
+  keeps a pointer, so it is read by a person and held by the lint, and is assumed (SHAPE-4). v5's
+  SHAPE-4 names `subarray` as the ABI's window. Queue items 18 and 19 are in review, for the client to mark done.
+- ~~Not yet: calls from one domain to another~~ — done, and no longer deferred *(since v7)*, so
+  "it makes correct calls" is derived where a domain calls another that is proved: a method may be
+  handed a value of another domain, and rests on that domain's invariant; a domain may have others as
+  parts and call their methods (since 2026-11-25, "a single class with a has-a relation to the
+  classes in question", client, 2026-11-24); a function may call a function of the set, with what it
+  expects owed at the call (since 2026-12-04); and a claims file may call any domain proved before it
+  (since 2026-11-22). Each is still proved alone, and what spans them is DOM-4's (`prover/README.md`).
 - Not yet: a proof that the generator reads C++ rightly — it is tested by comparison only.
 - Not yet: CI — the check needs Lean (3 GB) and a submodule commit that is not on GitHub.
