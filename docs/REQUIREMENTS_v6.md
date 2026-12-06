@@ -2,7 +2,7 @@
 
 What must be observably true, and what is not being built. Changes only with the client; a change in
 meaning is a new version (`REQUIREMENTS_v7.md`); a spelling or lint fix is not. See
-[SE1/R1–R11](https://github.com/wmacevoy/software-engineering/blob/v1.8/guide/04-requirements.md).
+[SE1/R1–R11](https://github.com/wmacevoy/software-engineering/blob/v1.9/guide/04-requirements.md).
 
 Client: Warren MacEvoy, who is also the owner of gosh and of oopc · Date sent: 2026-11-18; v2, 2026-11-21; v3, 2026-12-03; v4, 2026-12-03; v5, 2026-12-04; v6, 2026-12-06 ·
 *Tell us what is wrong with it.*
@@ -44,18 +44,18 @@ reading, and is marked *(inferred)* until the client confirms it. The marks are 
 | Term | Meaning |
 | ---- | ------- |
 | the subject | gosh, the program whose boundaries are being proved. Private. Read by the check as it is committed on a named branch; changed only on its `strong/...` branches |
-| domain | a Claim-Boundary Domain: a small precise vocabulary, a boundary, and claims in that vocabulary about that boundary (client, 2026-12-03; [SE1/D15](https://github.com/wmacevoy/software-engineering/blob/v1.8/guide/05-design.md#d15)). Here it is a part of the subject with state of its own, written as a C++ class whose fields are all `private` |
+| domain | a Claim-Boundary Domain: a small precise vocabulary, a boundary, and claims in that vocabulary about that boundary (client, 2026-12-03; [SE1/D15](https://github.com/wmacevoy/software-engineering/blob/v1.9/guide/05-design.md#d15)). Here it is a part of the subject with state of its own, written as a C++ class whose fields are all `private` |
 | boundary | the public methods of a domain: the only way in to its state |
 | invariant | the claim a domain makes of its state between any two calls: its own `bool invariant() const` |
 | model | what the generator writes from a domain's own code: each method as a function, in Lean. Generated, never written by hand *(the client's word, 2026-11-18)* |
 | rewrite | the subject's code written again by hand so that the generator can read it. One more text to audit: allowed only until the generator reads the code itself, and always named as one *(inferred)* |
 | the generator | `prover/prooc.py`: reads a domain's code, refuses a boundary that leaks, and writes the model and what is owed |
 | owed | the one statement generated from a model: no method commits a memory error, every loop ends, and every method leaves the invariant true |
-| claim | a statement in a domain's vocabulary about its boundary, that could be false: its invariant, a `CLAIM` (in C++, with `HOLDS` for each thing that must hold), or a law between its methods ([SE1 glossary](https://github.com/wmacevoy/software-engineering/blob/v1.8/GLOSSARY.md)). What is owed is the claims the generator writes for every domain. A claim is not a proof, and says nothing of whether it holds |
+| claim | a statement in a domain's vocabulary about its boundary, that could be false: its invariant, a `CLAIM` (in C++, with `HOLDS` for each thing that must hold), or a law between its methods ([SE1 glossary](https://github.com/wmacevoy/software-engineering/blob/v1.9/GLOSSARY.md)). What is owed is the claims the generator writes for every domain. A claim is not a proof, and says nothing of whether it holds |
 | proof | the Lean that shows what is owed and what is claimed, written by a person or an agent. Trusted for nothing: it counts only when the audit accepts it. Until v4, "claims" |
 | strong domain | a strong Claim-Boundary Domain: a domain whose claims, and what it owes, are proved. A domain whose claims are not proved can still be used; its claims are then assumptions of its users, named |
 | the audit | what is asked of a compiled proof before it counts: a theorem of exactly what is owed, on the standard axioms only, accepted by the kernel when asked again |
-| assumption | something the proof rests on and does not show (a K4, [SE1/U4](https://github.com/wmacevoy/software-engineering/blob/v1.8/guide/02-unknowing.md#u4)): named, never silent |
+| assumption | something the proof rests on and does not show (a K4, [SE1/U4](https://github.com/wmacevoy/software-engineering/blob/v1.9/guide/02-unknowing.md#u4)): named, never silent |
 | the product | the bundle a proved domain leaves: hashes of the texts, Lean's version, what the audit found |
 | the map | the list of the subject's boundaries: each proved, assumed, or not yet looked at |
 
