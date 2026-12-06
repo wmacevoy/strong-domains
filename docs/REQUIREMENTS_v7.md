@@ -26,12 +26,12 @@ inside." "the simplest strong domain would be a single function or class." v7 wr
 
 A domain as a directory with files for each ABI function (`STRONG_DOMAINS.md`, SHAPE-H) stays design:
 it is ceremony kept for the fears it retires, not something seen from outside. Drafted by the agent;
-*not yet accepted*.
+**accepted by the client, 2026-12-06: "accept v7".**
 
 **v6 (2026-12-06)** The Foundation is SE1.9 (was SE1.8), on the client's word, "the vendoring of
 SE1.9 into strong-domains and gosh", as the guide's release says a copy does. v1.9 adds F6 (a toy
 for a hard problem) and F7 (gravity put back), and changes F4 and D15 (a change checked in three
-rings). No requirement here changes with it. Drafted by the agent; *not yet accepted*.
+rings). No requirement here changes with it. Drafted by the agent; accepted with v7.
 
 **v5 (2026-12-04)** No `_checked`. Code that is not proved calls a
 domain by the same ABI as proved code, and that ABI is safe for any caller by the types it takes; the
@@ -56,7 +56,7 @@ DOM-1 wording"): a program's proofs stand in the program, no longer under `domai
 records an answer the client gave the same day (Scope decisions: Lean in gosh's check and CI), and
 says where the prover's own suite is now (AUD-1). Everything else is v1's, unchanged; v1 is kept.
 
-**Accepted** by the client, 2026-12-03: v3 ("accept v3"), and v4 ("accept v4"). And v5, 2026-12-04 ("accept v5"), drafted by Claude Opus 5.5 from what the client said that day and from trying it on `hi/`. Written by Claude Fable 5.2 from what the client said on 2026-11-17 and 18, in the
+**Accepted** by the client, 2026-12-03: v3 ("accept v3"), and v4 ("accept v4"). And v5, 2026-12-04 ("accept v5"); v6 and v7, 2026-12-06 ("accept v7"), drafted by Claude Opus 5.5 from what the client said that day and from trying it on `hi/`. Written by Claude Fable 5.2 from what the client said on 2026-11-17 and 18, in the
 sessions where the spike was made. The client's words are quoted; everything else is the agent's
 reading, and is marked *(inferred)* until the client confirms it. The marks are kept, as where each reading came from.
 
