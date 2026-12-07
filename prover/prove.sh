@@ -21,7 +21,22 @@ mkdir -p build gen
 export LEAN_PATH=build
 if [ -z "$READ_ONLY" ]; then
     cp "$home/Prooc.lean" "$home/Audit.lean" build/      # lean reads only what is under the directory it runs in
-    "$LEAN" -o build/Prooc.olean build/Prooc.lean
+    # The prelude (Prooc) and the audit are made once for each text of them and each Lean, and kept
+    # (PROVER_CACHE; the prover's own build/cache if not set), so that a run starts with them made:
+    # Prooc compiled, and the audit compiled to a program by the same Lean (`lean -c`, `leanc`), not
+    # elaborated again and interpreted at each proof. What the audit asks is its text, as before;
+    # judge.sh holds the program to the interpreted audit on every class it proves.
+    cache=${PROVER_CACHE:-$home/build/cache}/$( (cat "$home/Prooc.lean" "$home/Audit.lean"; "$LEAN" --version) | sha256sum | cut -c1-16)
+    if [ ! -x "$cache/audit" ]; then
+        mkdir -p "$(dirname "$cache")"
+        made=$(mktemp -d "$cache.part.XXXXXX")
+        cp "$home/Prooc.lean" "$home/Audit.lean" "$made/"
+        (cd "$made" && "$LEAN" -o Prooc.olean Prooc.lean && "$LEAN" -c Audit.c Audit.lean && "$bin/leanc" Audit.c -o audit) \
+            || { rm -rf "$made"; echo "FAIL: the prelude or the audit does not compile"; exit 1; }
+        mv -T "$made" "$cache" 2>/dev/null || rm -rf "$made"      # another run made it first: the same
+    fi
+    cp "$cache/Prooc.olean" build/Prooc.olean
+    audit=$cache/audit
 fi
 # "ends NAME: why", in a class's from/C (or declares/C, for one of model/): that method or constructor
 # may end the process. A throw is declared by THROWS( E, ... ) in its declaration (REQUIREMENTS_v5);
@@ -119,7 +134,7 @@ for c in "$@"; do
     [ "$fixed" = "$(sha256sum build/Prooc.olean "build/${c}Model.olean" "build/${c}Owed.olean" $used)" ] || { echo "FAIL: $c: the proof changed what it is checked against"; exit 1; }
     left=$(grep -c -- '-- LEFT: the automatic proof' "proofs/${c}Proof.lean" || true)
     [ "$left" = 0 ] || { echo "FAIL: $c: $left statements LEFT by draft.py in proofs/${c}Proof.lean: prove them there"; exit 1; }
-    "$LEAN" --run build/Audit.lean "$c" > "build/$c.audit" || { cat "build/$c.audit"; echo "FAIL: $c: the audit refused the proof (proofs/${c}Proof.lean)"; exit 1; }
+    "$audit" "$c" > "build/$c.audit" || { cat "build/$c.audit"; echo "FAIL: $c: the audit refused the proof (proofs/${c}Proof.lean)"; exit 1; }
     "$bin/leanchecker" "${c}Proof" || { echo "FAIL: $c: Lean's kernel, asked again, does not accept the proof"; exit 1; }
     # "compared no REASON": a class that cannot be made here as the C++ makes it (its constructor is
     # not read): the model is not set beside the C++, and what is proved says so, and why.
@@ -172,7 +187,7 @@ for c in "$@"; do
         fixed=$(sha256sum build/Prooc.olean "build/${c}Model.olean" $beside "build/${c}ClaimsOwed.olean")
         "$LEAN" -o "build/${c}ClaimsProof.olean" "proofs/${c}ClaimsProof.lean" || { echo "FAIL: $c: a HOLDS of claims/$c.claims.cpp is not proved (proofs/${c}ClaimsProof.lean)"; exit 1; }
         [ "$fixed" = "$(sha256sum build/Prooc.olean "build/${c}Model.olean" $beside "build/${c}ClaimsOwed.olean")" ] || { echo "FAIL: $c: the proof changed what it is checked against"; exit 1; }
-        "$LEAN" --run build/Audit.lean "${c}Claims" > "build/${c}Claims.audit" || { cat "build/${c}Claims.audit"; echo "FAIL: $c: the audit refused the proof (proofs/${c}ClaimsProof.lean)"; exit 1; }
+        "$audit" "${c}Claims" > "build/${c}Claims.audit" || { cat "build/${c}Claims.audit"; echo "FAIL: $c: the audit refused the proof (proofs/${c}ClaimsProof.lean)"; exit 1; }
         "$bin/leanchecker" "${c}ClaimsProof" || { echo "FAIL: $c: Lean's kernel, asked again, does not accept the proof of its claims"; exit 1; }
         {   echo "and of the same class: what claims/$c.claims.cpp claims"
             sha256sum "claims/$c.claims.cpp" "gen/${c}ClaimsOwed.lean" "proofs/${c}ClaimsProof.lean"; (cd "$home" && sha256sum claims.py claims_reader.py model/forall.h)

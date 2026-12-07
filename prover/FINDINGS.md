@@ -1,3 +1,34 @@
+## 2026-12-07 — the check made faster: made once, and two lanes at once
+
+**What happened.** The whole check took 41.3 minutes on this machine (2 cores, 7 GB; `check-at
+627616c`, nothing else running): the judge 4, the suite 16, the tutorial 0.5, gosh's build 1 and
+its proofs 20, one after another. Asked "can that be done in parallel?" and "is there a fork() that
+lets the proofs go much faster?" (the owner), one run of `prove.sh` was timed step by step: of
+Pile's 13 s, the prelude (`Prooc.olean`) was compiled again each run (1.8 s, and in each of the
+suite's copies, which have no build/), and the audit was elaborated and interpreted at each proof
+(`lean --run Audit.lean`, 1.3 to 2 s, once or twice a class). The rest is the proofs themselves and
+the C++ compared, which no server makes faster. The toolchain's `lean-beam` (a Lean server per
+project, a file checked again as it is edited) is for the loop of writing a proof; a check proves
+each proof fresh, so it is not used here.
+
+**What changed.** `prove.sh` makes the prelude and the audit once for each text of them and each
+Lean, the audit compiled to a program by that Lean (`lean -c`, `leanc`), and keeps them
+(`PROVER_CACHE`); the suite's copies share them. The judge holds the compiled audit to the
+interpreted one, word for word, on every proof it audits (49, about 1.5 minutes), so it is not a new
+thing to trust; the suite's red cases of the audit run the compiled one. `tools/check.sh` runs two
+lanes at once, the prover's (judge, suite, tutorial) and gosh's, each with its own log.
+
+**Measured.** One `prove.sh` of Pile, Lowest and smaller, warm: 25.5 s before, 17.3 s after. The
+audit alone: 1.3 s interpreted, 0.05 s compiled, the same output. The whole check (`check-at
+8ce1ff1`, nothing else running): **28.4 minutes, from 41.3** (31% less). The prover lane took 25
+(the judge 4.8 and its audit held to the interpreted one 1.6, the suite 18.1, the tutorial 0.5); the
+gosh lane 28.3 (build 1.2, proofs 27). Each lane is slower than it was alone, the two sharing two
+cores: the suite 18 where it was 16 with no cache, gosh's proofs 27 where they were 20. The longer
+lane is now gosh's, and caching helps it least, its time being in the proofs themselves.
+
+**Next, not done:** what would shorten the gosh lane is proving less (queue item 49: a change proves
+again only what its change can reach), or more cores (each lane may then split its own work).
+
 ## 2026-12-07 — item 45's (e) and (f) on main: collections, read by v5's rule
 
 **What happened.** The branch `strong/batch-1201-claims` (2026-12-02) holds item 45 (e), the
