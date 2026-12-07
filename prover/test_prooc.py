@@ -105,6 +105,10 @@ REFUSED = [
     ("an element of a char array used as a number (its bytes are only copied)", "#pragma once\n#include <cstdint>\n#include <cstring>\nclass A { public: A() : b(), c() {}\n  void f() { c[0] = 1; }\n  bool invariant() const { return true; }\nprivate: unsigned char b[8]; char c[4]; };\n", "the type 'char' is not one the model knows"),
     ("a constructor that tests what it is given and does other than throw", "#pragma once\n#include <cstdint>\nclass A { public: A( uint32_t n ) { if ( n > 3 ) { v = 1; } v = n; }\n  bool invariant() const { return true; }\nprivate: uint32_t v; };\n", "test what it is given and throw"),
     ("two constructors whose parameters have one name", "#pragma once\n#include <cstdint>\nclass A { public: A( uint32_t n ) { v = n; }\n  A( uint64_t n ) { v = 0; }\n  bool invariant() const { return true; }\nprivate: uint32_t v; };\n", "name them apart"),
+    ("a loop over neighbours in the invariant with no bound on its count before it", "#pragma once\n#include <cstdint>\nclass A { public: A() : v(), n( 0 ) {}\n  bool invariant() const {\n    for ( uint32_t i = 1; i < n; i++ ) if ( !( v[i - 1] < v[i] ) ) return false;\n    return true; }\nprivate: uint32_t v[4]; uint32_t n; };\n", "it could read outside the array"),
+    ("a loop in the invariant that is not over neighbours", "#pragma once\n#include <cstdint>\nclass A { public: A() : v(), n( 0 ) {}\n  bool invariant() const {\n    if ( !( n <= 4 ) ) return false;\n    for ( uint32_t i = 1; i < n; i++ ) if ( !( v[i] < v[i - 1] ) ) return false;\n    return true; }\nprivate: uint32_t v[4]; uint32_t n; };\n", "this loop is not one"),
+    ("a loop over neighbours bounded by other than the array's length", "#pragma once\n#include <cstdint>\nclass A { public: A() : v(), n( 0 ) {}\n  bool invariant() const {\n    if ( !( n <= 5 ) ) return false;\n    for ( uint32_t i = 1; i < n; i++ ) if ( !( v[i - 1] < v[i] ) ) return false;\n    return true; }\nprivate: uint32_t v[4]; uint32_t n; };\n", "it could read outside the array"),
+    ("a statement in the invariant that is neither a condition nor a loop over neighbours", "#pragma once\n#include <cstdint>\nclass A { public: A() : v(), n( 0 ) {}\n  bool invariant() const {\n    if ( n > 4 ) return false;\n    return true; }\nprivate: uint32_t v[4]; uint32_t n; };\n", "one `return`"),
     ("a signed index", "#pragma once\n#include <cstdint>\nclass A { public: A() { v[0] = 0; v[1] = 0; }\n  uint32_t at(uint8_t i) const { return v[i & 1]; }\n  bool invariant() const { return true; }\nprivate: uint32_t v[2]; };\n", "signed type"),
 ]
 
@@ -239,6 +243,11 @@ RED = [
      replace("sample/split/meter.cc", "  if ( n > most - reading ) {\n    reading = most;\n  } else {\n    reading = reading + n;\n  }", "  reading = reading + n;"), 1, "MeterProof.lean"),
     ("as it is: proved, a class whose invariant counts (std::count), and an assert that rests on the counts", "Seats", lambda work: None, 0, "PROVED Seats"),
     ("as it is: proved, a class whose method hands another of its methods a view, whole and from within it", "Digits", lambda work: None, 0, "PROVED Digits"),
+    ("as it is: proved, a collection whose invariant is a loop over neighbours, its laws said of its view", "Line", lambda work: None, 0, "PROVED Line"),
+    ("add no longer tests that a ticket is greater than the last: the order breaks, and add's proof fails", "Line",
+     replace("sample/made/line.h", "    if ( count > 0 && t <= ticket[count - 1] ) return false;\n", ""), 1, "LineProof.lean"),
+    ("serve shifts the wrong way: the line is not what it held less its first, and serve's proof fails", "Line",
+     replace("sample/made/line.h", "ticket[i - 1] = ticket[i];", "ticket[i] = ticket[i - 1];"), 1, "LineProof.lean"),
     ("after hands on the view less its first byte, but as long as the whole: past its end, and after's proof fails", "Digits",
      replace("sample/view/digits.h", "one( text + 1, n - 1 );", "one( text + 1, n );"), 1, "DigitsProof.lean"),
     ("first hands on the view one byte longer than it is: past its end, and first's proof fails", "Digits",
@@ -1096,7 +1105,10 @@ PROOF( steps_are_at_most_nine )
               "(exit %d) %s" % (r.returncode, out.strip()[-300:]))
 
 
-if len(sys.argv) > 1:      # only the red cases whose names have one of these words
+if os.environ.get("ONLY") == "ingress":     # (while working: the ingress rule's cases alone)
+    ingress_cases()
+    RED = []
+elif len(sys.argv) > 1:      # only the red cases whose names have one of these words
     RED = [c for c in RED if any(w in c[0] for w in sys.argv[1:])]
 else:
     refusals()

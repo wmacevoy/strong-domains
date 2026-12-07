@@ -350,4 +350,52 @@ inductive Outcome (α : Type) where
   | thrown : Outcome α
   | ended : Outcome α
 
+/-! A COLLECTION: an array whose first `c` elements are what it holds. Its view is that, as a list;
+`Sorted r` is what the invariant's loop over neighbours says (`for ( i = 1; i < c; i++ ) if
+( !( a[i - 1] < a[i] ) ) return false;`); and THE BRIDGE: for an order that is transitive, the
+neighbours in order are the whole list in order, so what is proved of a collection is said of its
+view by the lemmas of `List`. -/
+
+/-- What an array holds, its first `c` elements, in order. -/
+def view (v : Vector α n) (c : Nat) : List α := v.toList.take c
+
+/-- Each element held is in order `r` with the next held. -/
+def Sorted (r : α → α → Prop) (v : Vector α n) (c : Nat) : Prop :=
+  ∀ i (h : i + 1 < n), i + 1 < c → r v[i] v[i + 1]
+
+instance {α : Type} {n : Nat} {r : α → α → Prop} [DecidableRel r] (v : Vector α n) (c : Nat) : Decidable (Sorted r v c) :=
+  decidable_of_iff (∀ i : Fin n, ∀ h : i.val + 1 < n, i.val + 1 < c → r v[i] v[i.val + 1])
+    ⟨fun H i h hc => H ⟨i, by omega⟩ h hc, fun H i h hc => H i.val h hc⟩
+
+theorem length_view (v : Vector α n) (h : c ≤ n) : (view v c).length = c := by
+  simp [view]; omega
+
+theorem getElem_view (v : Vector α n) (k : Nat) (hk : k < (view v c).length) :
+    (view v c)[k] = v[k]'(by simp [view] at hk; omega) := by
+  simp [view]
+
+/-- THE BRIDGE: neighbours in order, so every pair in order. -/
+theorem sorted_iff {α : Type} {n c : Nat} {r : α → α → Prop} (trans : ∀ a b d, r a b → r b d → r a d) (v : Vector α n) (h : c ≤ n) :
+    Sorted r v c ↔ (view v c).Pairwise r := by
+  have hl := length_view v h
+  constructor
+  · intro H
+    have key : ∀ j (hj : j < c) i (hi : i < j), r (v[i]'(by omega)) (v[j]'(by omega)) := by
+      intro j
+      induction j with
+      | zero => intro _ i hi; omega
+      | succ j ih =>
+        intro hj i hi
+        by_cases e : i = j
+        · subst e; exact H i (by omega) hj
+        · exact trans _ _ _ (ih (by omega) i (by omega)) (H j (by omega) hj)
+    rw [List.pairwise_iff_getElem]
+    intro i j hi hj hij
+    rw [getElem_view, getElem_view]
+    exact key j (by omega) i hij
+  · intro H i hn hc
+    rw [List.pairwise_iff_getElem] at H
+    have := H i (i + 1) (by omega) (by omega) (by omega)
+    rwa [getElem_view, getElem_view] at this
+
 end Prooc

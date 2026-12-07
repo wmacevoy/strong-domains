@@ -1,3 +1,21 @@
+## 2026-12-07 — item 45's (e) and (f) on main: collections, read by v5's rule
+
+**What happened.** The branch `strong/batch-1201-claims` (2026-12-02) holds item 45 (e), the
+ingress rule knowing a proved class by its bare name only where its namespace is seen, and (f),
+collections: an invariant that is a loop over neighbours, `Prooc.Sorted`, a view and its bridge,
+and `Line`. It was written by v4's rule and never merged; v5 came to main on 2026-12-04. strong-coffee
+proves its `Line` by it, so coffee cannot move to v5 (queue item 48, its batch) until main has it.
+
+**What changed.** The branch merged into main. Conflicts: the judge's list (`Line` added), the model
+(main's `checked` and the branch's views, both kept), the docs (both kept), and the suite. `Line`
+is read by v5's rule: its ABI says `noexcept`, its methods lose `_checked` (`size`, `at`, `add`,
+`serve`), and its proof names them so; proved, 9 statements. The README says what a collection is.
+
+**Not carried:** item 45 (e)'s four cases, and the branch's five older cases of a name's scope, were written of
+v4's rule (a call refused for a name that is not `_checked`); main set the scope cases aside on
+2026-12-04 for the same reason. Under v5, (e)'s rule is read where code that is not proved makes a
+value whose constructor expects, and under v4 everywhere; no v5 case holds it yet (queue item 45).
+
 ## 2026-12-07 — a claim may call what may throw, and a whole may call its part's
 
 **What happened.** The hello tutorial, rewritten by v5's rule (queue item 48, the course's batch),

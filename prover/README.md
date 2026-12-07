@@ -366,6 +366,17 @@ beside it, which says the same there and is easier to prove (`sample/made/seats.
 invariant counts the seats taken, and `full`'s assert is proved never to fail from it). Refused:
 in a constructor, across two arrays, and a range whose end is negative or signed.
 
+**A collection kept in order** (since 2026-12-02, on main 2026-12-07; `sample/made/line.h`). An
+invariant may be more than one condition: any number of `if ( !( c ) ) return false;`, then a last
+`return c;`. Among them, after a guard `count <= N` with N an array field's length, a loop over
+neighbours, written exactly `for ( T i = 1; i < count; i++ ) if ( !( a[i - 1] < a[i] ) ) return
+false;` (or `<=`), of an array of unsigned numbers counted by an unsigned field. It is `Prooc.Sorted`
+in the model, which also gives the array's **view**, what it holds as a list (`view_a`, its length
+and its elements), and **the bridge**, proved once in `Prooc.lean` for any transitive order: the
+loop holds iff the view is `Pairwise`. So a proof says what a method does to the collection by what
+it does to the list. Any other loop in an invariant is refused. `Line` is 64 tickets in order; its
+laws (`proofs/LineProof.lean`, `Laws`) are said of its view.
+
 **A buffer of the program's own type** (since 2026-11-27): `from/C` says `buffer FILE TYPE DATA
 LEN` of a type of the program's that is bytes it owns, made of their number, `DATA()` where they
 are and `LEN()` how many. The prover does not read that type (it holds a pointer and calls the

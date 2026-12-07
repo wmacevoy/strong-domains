@@ -12,7 +12,7 @@ mkdir -p build     # (a fresh clone has none: tools/check-at.sh runs here in one
 # (each class after what it uses.)
 fail() { tail -n 5 build/judge.log; echo "judge: FAIL: a class of the prover's own is no longer proved"; exit 1; }
 sh prove.sh Gauge Tally Bits Zeros Ration Fuse Frame Stamp Mark Keeper Label Opener Score Board Shelf Percent Dial Histogram Checksum frame_begins bounded_of Tank > build/judge.log 2>&1 || fail
-sh prove.sh Inbox Latch fits Jar Water Tray Station Bounds larger Pile Lowest smaller least_or_throw imp_greater greater Holder Gather Clerk Meter Seats Digits Envelope >> build/judge.log 2>&1 || fail
+sh prove.sh Inbox Latch fits Jar Water Tray Station Bounds larger Pile Lowest smaller least_or_throw imp_greater greater Holder Gather Clerk Meter Seats Line Digits Envelope >> build/judge.log 2>&1 || fail
 changed=$(git status --porcelain -- gen)
 [ -z "$changed" ] || { echo "$changed" | head -n 10; echo "judge: FAIL: what is generated differs from what is committed (git diff -- prover/gen)"; exit 1; }
 echo "judge: ok: $(grep -c '^PROVED' build/judge.log) proved, and gen/ is as committed"

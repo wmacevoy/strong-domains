@@ -155,6 +155,16 @@ class NonZero(Node):
 
 
 @dataclass
+class Sorted(Node):
+    """The invariant's loop over neighbours, `for ( T i = 1; i < count; i++ ) if ( !( field[i - 1] op
+    field[i] ) ) return false;`: each of the first `count` elements of the array `field` is in
+    order `op` (< or <=) with the next. (Prooc.Sorted)"""
+    field: str
+    count: str
+    op: str
+
+
+@dataclass
 class Value(Node):
     """A condition as a number: 1 or 0, of 8 bits (a bool)."""
     c: Node
