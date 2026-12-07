@@ -269,7 +269,7 @@ that may throw, and, as for a throw of its own, is owed never to unless it is de
 never to throw; `least_or_throw` may give it none, and declares the throw. Such a call is read where
 its throw can be passed on: as `return call;`, `T x = call;`, or a statement of its own, and not
 inside an expression, a loop, or a branch of more than one statement. It may be a call on a part
-(since 2026-12-07): `Lowest` has a `Pile`, and its `least` calls the part's and declares the throw.
+(since 2026-12-07): `Lowest` (`sample/thrown/lowest.h`) has a `Pile`, and its `least` calls the part's and declares the throw.
 
 **What may end the process or throw is declared** (since 2026-11-28; the owner: "declare all
 throws/exits (uncatchable throw)"). What may throw says so in its declaration, where `noexcept`

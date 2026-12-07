@@ -13,13 +13,19 @@ below the methods, had not been read yet, so the call was refused as one whose t
 **What changed.** A call in a claim of what may throw owes that it gives (`Prooc.Outcome.gave`), as
 a claim that is run fails where a call throws (`claims/Pile.claims.cpp`; claimed of a new pile, not
 proved). A call on a part is asked of the part's class, read from the call (`part_class`; a buffer of
-bytes is not a part). `Lowest` (`sample/thrown/pile.h`) has a `Pile` and declares its throw. Four
+bytes is not a part). `Lowest` (`sample/thrown/lowest.h`) has a `Pile` and declares its throw. Four
 cases of the suite; the three that prove were each seen red on main's prover (the claim as ill-typed
 Lean; `Lowest` refused as above). The judge proves `Lowest` too.
 
 **Found on the way.** (1) The first lookup of a part read every field of a class's type, and the
 judge refused `Holder`, whose buffer is such a field: the judge found it, and a buffer is passed over.
-(2) Not yet: a claim that says what is thrown, and when (`try` in a claim, as the stats sample
+(2) The whole check found what the new cases alone did not: `Lowest`, first written in `pile.h`,
+was read by an ingress case as code that is not proved (it now has a file of its own, and that case
+proves it); and with claims of `Pile`, `pile.h` is compiled with every warning an error, so a case
+that left `smaller`'s parameters unused no longer compiled (it now gives the pile a number only when
+`a > b`, and is still not proved never to throw). Run alone, only the cases named run; the suite whole
+is what a change is held to.
+(3) Not yet: a claim that says what is thrown, and when (`try` in a claim, as the stats sample
 writes it). And, read in `claims.py` and not run: a value made in a claim by a constructor that
 takes numbers is written as `C.new` with them, where a class of several constructors has its model
 name each by its parameters (`new_first`); hello's claims make what they need by `add`.
