@@ -1,3 +1,29 @@
+## 2026-12-07 — a claim may call what may throw, and a whole may call its part's
+
+**What happened.** The hello tutorial, rewritten by v5's rule (queue item 48, the course's batch),
+has `MinMax::least() THROWS( NoDataException )`, and claims of it. Its claims could not be proved:
+`claims.py` wrote what a call gives as the number, where the model of a method that may throw gives
+a `Prooc.Outcome`, so Lean refused the statement as ill-typed (refused, never proved: it failed
+closed). The same for a function that calls one, such as `smaller`, whose model gives an outcome
+though it is proved never to throw. And a class could not call its part's method that may throw:
+whether a method may throw was asked of the classes it takes or makes, and a part's field, declared
+below the methods, had not been read yet, so the call was refused as one whose throw is not passed on.
+`prover/sample/stats/` has claims of the same shape, and is run, not proved, so it did not show this.
+
+**What changed.** A call in a claim of what may throw owes that it gives (`Prooc.Outcome.gave`), as
+a claim that is run fails where a call throws (`claims/Pile.claims.cpp`; claimed of a new pile, not
+proved). A call on a part is asked of the part's class, read from the call (`part_class`; a buffer of
+bytes is not a part). `Lowest` (`sample/thrown/pile.h`) has a `Pile` and declares its throw. Four
+cases of the suite; the three that prove were each seen red on main's prover (the claim as ill-typed
+Lean; `Lowest` refused as above). The judge proves `Lowest` too.
+
+**Found on the way.** (1) The first lookup of a part read every field of a class's type, and the
+judge refused `Holder`, whose buffer is such a field: the judge found it, and a buffer is passed over.
+(2) Not yet: a claim that says what is thrown, and when (`try` in a claim, as the stats sample
+writes it). And, read in `claims.py` and not run: a value made in a claim by a constructor that
+takes numbers is written as `C.new` with them, where a class of several constructors has its model
+name each by its parameters (`new_first`); hello's claims make what they need by `add`.
+
 ## 2026-12-05 — the ABI lint: what weak code may call says what it throws, and takes no raw pointer
 
 **What happened.** v5's ABI rule (SHAPE-4) was in the prover only in part: `THROWS` was read, and
