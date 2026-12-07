@@ -69,6 +69,10 @@ public:
   {
     std::memcpy( to, &*( first + i ), n * sizeof( typename std::iterator_traits<Iterator>::value_type ) );
   }
+
+  /* The n elements from the i-th, as a window of their own: what is handed it reads no element of
+     this one outside them. Expects i + n <= size(), proved of every reader as at()'s is. */
+  subarray sub( uint64_t i, uint64_t n ) const pre( i <= count && n <= count - i ) { return subarray( first + i, n ); }
 };
 
 template <uint64_t N, typename Of = void>
