@@ -406,8 +406,8 @@ RED = [
      2, "a call that changes a local value of a class"),
     ("as it is, calls of a method that may throw: one proved never to throw, one that declares it: proved", "Pile smaller least_or_throw",
      lambda work: None, 0, "PROVED least_or_throw"),
-    ("smaller gives the pile nothing before asking: it may throw, declares nothing, and is not proved never to", "Pile smaller",
-     replace("sample/thrown/pile.h", "  Pile pile;\n  pile.add( a );\n  pile.add( b );\n", "  Pile pile;\n"),
+    ("smaller gives the pile a number only when a > b, and nothing before asking otherwise: it may throw, declares nothing, and is not proved never to", "Pile smaller",
+     replace("sample/thrown/pile.h", "  Pile pile;\n  pile.add( a );\n  pile.add( b );\n", "  Pile pile;\n  if ( a > b ) pile.add( a );\n"),
      1, "a proof does not hold (proofs/smallerProof.lean)"),
     ("least_or_throw's THROWS is taken out: it is owed never to throw, which is not so: not proved", "Pile least_or_throw",
      replace("sample/thrown/pile.h", "inline uint32_t least_or_throw( uint32_t a ) THROWS( std::logic_error )", "inline uint32_t least_or_throw( uint32_t a ) noexcept"),
@@ -421,6 +421,16 @@ RED = [
     ("a call that may throw, inside an expression: refused (its throw is passed on only from a statement of its own)", "Pile smaller",
      replace("sample/thrown/pile.h", "  pile.add( b );\n  return pile.least();", "  pile.add( b );\n  return pile.least() + 0;"),
      2, "where its throw is not passed on"),
+    ("as it is, a whole calls its part's method that may throw, and declares the throw: proved (since 2026-12-07)", "Pile Lowest",
+     lambda work: None, 0, "PROVED Lowest"),
+    ("Lowest::least's THROWS is taken out: owed never to throw, which is not so: not proved (since 2026-12-07)", "Pile Lowest",
+     replace("sample/thrown/lowest.h", "  uint32_t least() const THROWS( std::logic_error ) { return pile.least(); }", "  uint32_t least() const noexcept { return pile.least(); }"),
+     1, "LowestProof.lean"),
+    ("as it is, a claim calls a method that may throw, where a number was given: proved (since 2026-12-07)", "Pile",
+     lambda work: None, 0, "PROVED Pile, as claims/Pile.claims.cpp says it"),
+    ("a claim asks the least of a pile given nothing: it throws, so the claim does not hold (since 2026-12-07)", "Pile",
+     replace("claims/Pile.claims.cpp", "    p.add( x );\n    HOLDS( p.least() == x );", "    HOLDS( p.least() == x );"),
+     1, "a HOLDS of claims/Pile.claims.cpp is not proved"),
     ("as it is, a function that calls a function of the set, each named with its namespaces: proved", "Bounds imp_greater greater",
      lambda work: None, 0, "PROVED greater"),
     ("the boundary's from/ file leaves out `uses imp_greater`: the function it calls is not in its text, which does not compile: refused", "Bounds imp_greater greater",
@@ -524,7 +534,7 @@ inline uint32_t from_outside( uint32_t a, uint32_t b )
 def ingress_v5(weak):
     """ingress.py by REQUIREMENTS_v5's rule, on Bounds (whose least and greatest say pre), Pile
     (whose least THROWS) and least_or_throw, with WEAK as code that is not proved beside them."""
-    names = "Bounds larger Pile smaller least_or_throw imp_greater greater".split()
+    names = "Bounds larger Pile Lowest smaller least_or_throw imp_greater greater".split()
     with tempfile.TemporaryDirectory() as d:
         work = os.path.join(d, "w")
         shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("build", "gen", "__pycache__"))

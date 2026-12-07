@@ -36,6 +36,10 @@ mkdir -p build
 PATH="$(dirname "$LEAN"):$PATH" sh prover/judge.sh || { echo "check: FAIL: the judge (prover/judge.sh)"; exit 1; }
 PATH="$(dirname "$LEAN"):$PATH" "$PYTHON" prover/test_prooc.py > build/prover-tests.log 2>&1 || { tail -n 20 build/prover-tests.log; echo "check: FAIL: the prover's own tests (log: build/prover-tests.log)"; exit 1; }
 echo "prover: its own tests pass ($(grep -c . build/prover-tests.log) lines: build/prover-tests.log)"
+# The tutorial's project (course/00-hello.md) proves as the tutorial says, so the tutorial stays true.
+STRONG_DOMAINS=$PWD LEAN=$LEAN PYTHON=$PYTHON sh course/hello/tools/proofs.sh > build/hello.log 2>&1 \
+    || { tail -n 20 build/hello.log; echo "check: FAIL: the tutorial's project (course/hello; log: build/hello.log)"; exit 1; }
+echo "hello: the tutorial's project proves (course/hello)"
 if [ "$MODE" = lite ]; then
     echo "check: PASS (lite: the prover's own tests; NOT run: gosh's proofs by this prover. The whole check is tools/check.sh)"
     exit 0

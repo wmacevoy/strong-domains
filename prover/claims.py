@@ -34,7 +34,8 @@ sequence of bytes of every length; calls of an object's methods with arguments t
 variables, literals, what a const method of an object gives, or what a function
 of the set gives; or a window on such bytes (`W( b.data(), b.size() )`, for a parameter that
 is a Strong::subarray or a Bytes). A call says that the method ends and commits no memory error:
-where its model takes `fuel`, that some number of rounds is enough; `HOLDS( condition )`, a condition of comparisons, `&&`, `||`, `!`, `?:`, the
+where its model takes `fuel`, that some number of rounds is enough; of a method or a function that
+may throw, that it gives and does not throw, as a claim that is run fails where a call throws; `HOLDS( condition )`, a condition of comparisons, `&&`, `||`, `!`, `?:`, the
 objects' const methods (handed numbers, as a function is), a function of the set, and `invariant()`.
 
 claims_reader.py reads the file into a tree (cxx.py's last section), and alone refuses; this is the
@@ -67,9 +68,10 @@ class Owed:
     A state is what each object made so far is, at this point: {object: its name in Lean}, in the
     order made, or None before any is made. Each object's class is in `self.of`."""
 
-    def __init__(self, proof, klass, fuelled=None):
+    def __init__(self, proof, klass, fuelled=None, thrown=None):
         self.proof, self.C = proof, klass
         self.fuelled = {k: set(v) for k, v in (fuelled or {}).items()}     # {class or function: its methods that take fuel}
+        self.thrown = {k: set(v) for k, v in (thrown or {}).items()}       # {class or function: its methods that may throw}
         self.name = proof.name
         self.owed = []                  # (name, what it says, the statement)
         self.n = 0
@@ -83,6 +85,10 @@ class Owed:
 
     def fuel(self, klass, method):
         return method in self.fuelled.get(klass, ())
+
+    def gave(self, klass, method, r):
+        """What a call gives, as its model says it: of one that may throw, that it gave r."""
+        return "Prooc.Outcome.gave %s" % r if method in self.thrown.get(klass, ()) else r
 
     # numbers ------------------------------------------------------------------------------------
     def number(self, e, state, gets):
@@ -99,14 +105,14 @@ class Owed:
             fuel = self.fresh("fuel") + " " if self.fuel(e.klass, e.method) else ""
             me = state[e.obj]
             args = "".join(" (%s)" % self.number(a, state, gets) for a in (e.args or []))
-            gets.append("%s.%s %s%s%s = some (%s, %s)" % (e.klass, e.method, fuel, me, args, me, r))
+            gets.append("%s.%s %s%s%s = some (%s, %s)" % (e.klass, e.method, fuel, me, args, me, self.gave(e.klass, e.method, r)))
             return r
         if isinstance(e, CallFn):
             # a function of the set: a class with no state and one method, `call`
             args = "".join(" (%s)" % self.number(a, state, gets) for a in e.args)
             r = self.fresh("r")
             fuel = self.fresh("fuel") + " " if self.fuel(e.fn, "call") else ""
-            gets.append("%s.call %s%s.raw%s = some (%s.raw, %s)" % (e.fn, fuel, e.fn, args, e.fn, r))
+            gets.append("%s.call %s%s.raw%s = some (%s.raw, %s)" % (e.fn, fuel, e.fn, args, e.fn, self.gave(e.fn, "call", r)))
             return r
         assert isinstance(e, Choose), e
         return "(if %s then %s else %s)" % (self.cond(e.c, state, gets), self.number(e.a, state, gets), self.number(e.b, state, gets))
@@ -123,7 +129,7 @@ class Owed:
         """`text`, with what the const methods it names give: they run, leave the object, and give these."""
         if not gets:
             return text
-        names = " ".join(" ".join(re.findall(r"\b(fuel\d+)\b", g) + [g.rsplit(", ", 1)[1].rstrip(")")]) for g in gets)
+        names = " ".join(" ".join(re.findall(r"\b(fuel\d+)\b", g) + [g.rsplit(", ", 1)[1].rstrip(")").split(" ")[-1]]) for g in gets)
         return "(∃ %s, %s ∧ %s)" % (names, " ∧ ".join(gets), text)
 
     # conditions ---------------------------------------------------------------------------------
@@ -176,9 +182,9 @@ class Owed:
             now = dict(state)
             now[s.obj] = g
             if s.void:
-                return self.asked(gets, "(∃ %s%s, %s.%s %s%s%s = some (%s, ()) ∧ %s)" % (fuel, g, s.klass, s.method, some, state[s.obj], args, g, self.chain(rest, now, binders, end)))
+                return self.asked(gets, "(∃ %s%s, %s.%s %s%s%s = some (%s, %s) ∧ %s)" % (fuel, g, s.klass, s.method, some, state[s.obj], args, g, self.gave(s.klass, s.method, "()"), self.chain(rest, now, binders, end)))
             r = self.fresh("r")
-            return self.asked(gets, "(∃ %s%s %s, %s.%s %s%s%s = some (%s, %s) ∧ %s)" % (fuel, g, r, s.klass, s.method, some, state[s.obj], args, g, r, self.chain(rest, now, binders, end)))
+            return self.asked(gets, "(∃ %s%s %s, %s.%s %s%s%s = some (%s, %s) ∧ %s)" % (fuel, g, r, s.klass, s.method, some, state[s.obj], args, g, self.gave(s.klass, s.method, r), self.chain(rest, now, binders, end)))
         # a loop: AllValues or AllBytes
         seq = isinstance(s, AllBytes)
         x = lean(s.x)
@@ -251,19 +257,25 @@ def main():
         sys.exit("proofs: %s does not compile: %s" % (args.source, errors[0].spelling))
     def fuelled_of(name, model):
         return re.findall(r"^def (\w+) \(fuel : Nat\)", open(model).read(), flags=re.M) if os.path.exists(model) else []
-    fuelled = {args.klass: fuelled_of(args.klass, args.model or os.path.join(args.out, "%sModel.lean" % args.klass))}
+    def thrown_of(name, model):
+        # a method whose model gives a Prooc.Outcome: it may throw (or end), and gives what it gave there
+        return re.findall(r"^def «?(\w+)»? .*: Option \(\w+ × Prooc\.Outcome\b", open(model).read(), flags=re.M) if os.path.exists(model) else []
+    own = args.model or os.path.join(args.out, "%sModel.lean" % args.klass)
+    fuelled = {args.klass: fuelled_of(args.klass, own)}
+    thrown = {args.klass: thrown_of(args.klass, own)}
     classes, functions = {}, {}
     for w in args.also:
         name, cxx, kind = (w.split(":") + ["", ""])[:3]
         (functions if kind == "function" else classes)[cxx or name] = name
         fuelled[name] = fuelled_of(name, os.path.join(args.out, "%sModel.lean" % name))
+        thrown[name] = thrown_of(name, os.path.join(args.out, "%sModel.lean" % name))
     try:
         read = claims_reader.read(tu, args.source, (args.klass, args.named or args.klass), classes, functions)
     except claims_reader.Refused as e:
         sys.exit("proofs: REFUSED: %s" % e)
     owed, proofs = [], len(read)
     for p in read:
-        owed += Owed(p, args.klass, fuelled).write()
+        owed += Owed(p, args.klass, fuelled, thrown).write()
     # the domains the file uses beside its own, whose models it imports, in the order given
     used = set()
     def walk(n):

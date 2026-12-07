@@ -1835,6 +1835,19 @@ def read_params(cursor, klass, m):
         m.params.append((c.spelling, t))
 
 
+def part_class(call):
+    """The class of the part a call is on (`part.method( ... )`, a field of this class's type), read
+    as a used class; or None. Read from the call, since a part's field may be declared after the
+    methods that call it."""
+    callee = next(iter(call.get_children()), None)
+    base = [unparen(x) for x in callee.get_children()] if callee is not None and callee.kind == CK.MEMBER_REF_EXPR else []
+    field = base[0].referenced if len(base) == 1 and base[0].kind == CK.MEMBER_REF_EXPR else None
+    t = field.type.get_canonical() if field is not None and field.kind == CK.FIELD_DECL else None
+    if t is None or t.kind != TK.RECORD or buffer_of(t):
+        return None         # not a part: a buffer of bytes is read as an array (read_field)
+    return used_class(field, t).k
+
+
 def read_method(cursor, klass):
     """A method's declaration: (cxx.Method, MethodText). Its body is read after every method's
     declaration is (read_bodies)."""
@@ -1874,7 +1887,8 @@ def read_method(cursor, klass):
         ref = v.referenced if v.kind == CK.CALL_EXPR else None
         if ref is not None and ref.kind == CK.CXX_METHOD:
             owner = ref.semantic_parent.spelling
-            table = ready_of(klass) if owner == klass.name else ready_of(klass.uses[owner]) if owner in klass.uses else {}
+            of = None if owner == klass.name else klass.uses.get(owner) or part_class(v)   # a class it takes or makes, or a part's
+            table = ready_of(klass) if owner == klass.name else ready_of(of) if of is not None else {}
             called = table.get(ref.spelling)
             if called is not None and called.throws:
                 m.throws = True

@@ -268,7 +268,8 @@ that may throw, and, as for a throw of its own, is owed never to unless it is de
 `smaller` gives the pile two numbers before asking for the least, declares nothing, and is proved
 never to throw; `least_or_throw` may give it none, and declares the throw. Such a call is read where
 its throw can be passed on: as `return call;`, `T x = call;`, or a statement of its own, and not
-inside an expression, a loop, or a branch of more than one statement.
+inside an expression, a loop, or a branch of more than one statement. It may be a call on a part
+(since 2026-12-07): `Lowest` (`sample/thrown/lowest.h`) has a `Pile`, and its `least` calls the part's and declares the throw.
 
 **What may end the process or throw is declared** (since 2026-11-28; the owner: "declare all
 throws/exits (uncatchable throw)"). What may throw says so in its declaration, where `noexcept`
@@ -616,6 +617,12 @@ their classes, each once, and call their functions (`sample/set/`: `claims/Jar.c
 jars and calls `fits`). Each class and function is still proved alone; the claims file is where
 what they do together is claimed. A function is called in a condition or to make what a method is
 handed, not as a statement, since what it gives would be kept nowhere.
+
+**A call that may throw, in a claim** (since 2026-12-07, `claims/Pile.claims.cpp`). A claim may call
+a method, or a function of the set, that may throw: it owes that the call gives, and does not
+throw, as a claim that is run fails where a call throws. So `p.least()` is claimed where a number
+was given first; claimed of a new `Pile`, it is not proved. What is thrown, and when, is not yet
+said in a claim (no `try` is read).
 
 **Not yet:** arithmetic in a condition; a method's result kept
 in a variable; a class with floats

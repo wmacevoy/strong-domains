@@ -892,3 +892,48 @@ has proved them yet.
 
 **Changed:** `course/` (new), `vendor/facts` (copied from gosh's), `prover/proofs.py`,
 `prover/test_prooc.py`.
+
+## 2026-12-04: a hello-world from an empty project: what a newcomer meets
+
+**What happened:** the owner asked for a walkthrough of building with strong domains, through max
+and min. `course/00-hello.md` was written from a project laid out as an outside one would be
+(`course/hello/`): a function domain (`max_checked`) and a class with an invariant (`MinMax`), each
+with claims, each broken once on purpose. Every output in the tutorial is from a run; the whole
+project proves in about 18 seconds, and `tools/check.sh` now runs it.
+
+**Seen** (run): with no proof file the prover drafts one, and its automatic proofs closed every
+statement owed by both domains (3 and 10). The claims' proofs were written by hand, 5 and 8 lines.
+Broken, each failed where it should: `max_checked` with `<` turned to `>` was still proved safe,
+and its claim was found false by the run at small bounds before Lean was asked; `MinMax` without
+`given = true` failed the drafted proof that `add_checked` keeps the invariant. A public method
+without a `_checked` name, called from `main.cpp`, was refused by the ingress.
+
+**Found,** each a cost to a newcomer and none a gap in what is proved:
+1. **Every project writes the same adapter.** gosh, strong-coffee and now the tutorial each have a
+   `tools/proofs.sh` of 40 to 75 lines that copies `D.from`, `D.proof.lean`, `D.claims.cpp` and
+   `D.claims-proof.lean` into the prover's directories and runs compile, lint and prove. They had
+   drifted (strong-coffee's still mapped old names until 2026-12-03). Proposal: the prover ships it
+   (`prover/project.sh`), and a project keeps only its pin and its list of domains.
+2. **A drafted proof floods the output:** it gives every statement one long `simp` list, and Lean
+   warns once for each unused part: for `MinMax`, 281 warnings in 2,981 lines of output, where the whole
+   project prints 32 with the warning off. The tutorial's copy turns the
+   linter off. Proposal: `draft.py` writes `set_option linter.unusedSimpArgs false` itself.
+3. **`Prooc.lean` warns of an unused variable on every run** (line 119), which a newcomer reads as
+   something wrong.
+4. **Three refusals a newcomer meets first:** `?:` in an invariant; a local variable in a claim
+   (`uint32_t m = ...`); and a `bool` method alone as a claim's condition. Each is said clearly when
+   refused, and the tutorial shows the rewrite.
+5. **No draft for a claim's proof.** For these two it would have been the same automatic proof
+   (take each test both ways, then `bv_omega`).
+
+**Changed:** `course/00-hello.md` and `course/hello/` (new), `course/README.md`, `tools/check.sh`.
+Proposals 1, 2, 3 and 5 are prover changes, for a batch.
+
+**Since, 2026-12-07:** the tutorial is rewritten by REQUIREMENTS_v5's rule, before it was first
+merged: no `_checked`; `MinMax::least` and `greatest` throw `NoDataException` and say so (`THROWS`);
+a third domain, `spread`, a function that uses `MinMax` and is proved never to make it throw. That
+asked two things of the prover that it did not read, found only now because the stats sample is run
+and not proved: a claim calling what may throw, and a class calling its part's method that may throw
+(`prover/FINDINGS.md`, that day). What it shows a newcomer, in place of the refusal of a name
+without `_checked`: the refusal of an ABI entry that does not say what it throws. Proposals 1, 2, 3
+and 5 still stand.
