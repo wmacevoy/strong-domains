@@ -13,22 +13,68 @@ partial def run (me : Kept) (stdin : IO.FS.Stream) : IO Unit := do
       run me stdin
     | none => IO.println "keep MEMORY ERROR"
   | ["1", a0] =>
+    match Kept.keep_from me (Prooc.Bytes.ofHex a0) with
+    | some (me, r) =>
+      IO.println s!"keep_from {r.toNat} inv={if Kept.Inv me then 1 else 0}"
+      run me stdin
+    | none => IO.println "keep_from MEMORY ERROR"
+  | ["2", a0] =>
+    match Kept.keep_all me (Prooc.Bytes.ofHex a0) with
+    | some (me, _) =>
+      IO.println s!"keep_all - inv={if Kept.Inv me then 1 else 0}"
+      run me stdin
+    | none => IO.println "keep_all MEMORY ERROR"
+  | ["3", a0] =>
     match Kept.forget me (BitVec.ofNat 32 a0.toNat!) with
     | some (me, _) =>
       IO.println s!"forget - inv={if Kept.Inv me then 1 else 0}"
       run me stdin
     | none => IO.println "forget MEMORY ERROR"
-  | ["2", a0] =>
+  | ["4", a0] =>
     match Kept.byte me (BitVec.ofNat 32 a0.toNat!) with
     | some (me, r) =>
       IO.println s!"byte {r.toNat} inv={if Kept.Inv me then 1 else 0}"
       run me stdin
     | none => IO.println "byte MEMORY ERROR"
+  | ["5"] =>
+    match Kept.new with
+    | some me =>
+      IO.println s!"new inv={if Kept.Inv me then 1 else 0}"
+      run me stdin
+    | none => IO.println "new MEMORY ERROR"
+  | ["6", c0] =>
+    match Kept.new_data (Prooc.Bytes.ofHex c0) with
+    | some (.gave me) =>
+      IO.println s!"new inv={if Kept.Inv me then 1 else 0}"
+      run me stdin
+    | some _ =>
+      IO.println "new thrown"
+      run me stdin
+    | none => IO.println "new MEMORY ERROR"
   | _ => IO.println "a line the script should not have"
 
+partial def start (stdin : IO.FS.Stream) : IO Unit := do
+  let line ← stdin.getLine
+  if line.isEmpty then return
+  match (line.splitOn "\n").head!.splitOn " " with
+  | ["5"] =>
+    match Kept.new with
+    | some me =>
+      IO.println s!"new inv={if Kept.Inv me then 1 else 0}"
+      run me stdin
+    | none => IO.println "new MEMORY ERROR"
+  | ["6", c0] =>
+    match Kept.new_data (Prooc.Bytes.ofHex c0) with
+    | some (.gave me) =>
+      IO.println s!"new inv={if Kept.Inv me then 1 else 0}"
+      run me stdin
+    | some _ =>
+      IO.println "new thrown"
+      start stdin
+    | none => IO.println "new MEMORY ERROR"
+  | _ =>
+    IO.println "no object"
+    start stdin
+
 def main : IO Unit := do
-  match Kept.new with
-  | some me =>
-    IO.println s!"new inv={if Kept.Inv me then 1 else 0}"
-    run me (← IO.getStdin)
-  | none => IO.println "new MEMORY ERROR"
+  start (← IO.getStdin)

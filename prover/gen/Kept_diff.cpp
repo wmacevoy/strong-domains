@@ -19,35 +19,71 @@
 
 int main() {
   std::string line;
-  Kept me;
-  std::printf("new inv=%d\n", (int)me.invariant());
+  alignas(Kept) static unsigned char store[sizeof(Kept)];
+  Kept *at = nullptr;
   while (std::getline(std::cin, line)) {
     std::istringstream in(line);
     int which; in >> which;
+    if (!at && which < 5) { std::printf("no object\n"); continue; }
     if (which == 0) {
       try {
       std::string h0; in >> h0;
       std::vector<uint8_t> b0 = unhex(h0);
       Strong::subarray<const unsigned char *> a0(b0.data(), b0.size());
-      unsigned long long r = me.keep(a0);
-      std::printf("keep %llu inv=%d\n", r, (int)me.invariant());
+      unsigned long long r = (*at).keep(a0);
+      std::printf("keep %llu inv=%d\n", r, (int)(*at).invariant());
       } catch (int) { std::printf("keep pre\n"); }
     }
     if (which == 1) {
       try {
-      unsigned long long n0; in >> n0;
-      uint32_t a0 = (uint32_t)n0;
-      me.forget(a0);
-      std::printf("forget - inv=%d\n", (int)me.invariant());
-      } catch (int) { std::printf("forget pre\n"); }
+      std::string h0; in >> h0;
+      std::vector<uint8_t> b0 = unhex(h0);
+      Strong::subarray<const unsigned char *> a0(b0.data(), b0.size());
+      unsigned long long r = (*at).keep_from(a0);
+      std::printf("keep_from %llu inv=%d\n", r, (int)(*at).invariant());
+      } catch (int) { std::printf("keep_from pre\n"); }
     }
     if (which == 2) {
       try {
+      std::string h0; in >> h0;
+      std::vector<uint8_t> b0 = unhex(h0);
+      Strong::subarray<const unsigned char *> a0(b0.data(), b0.size());
+      (*at).keep_all(a0);
+      std::printf("keep_all - inv=%d\n", (int)(*at).invariant());
+      } catch (int) { std::printf("keep_all pre\n"); }
+    }
+    if (which == 3) {
+      try {
       unsigned long long n0; in >> n0;
       uint32_t a0 = (uint32_t)n0;
-      unsigned long long r = me.byte(a0);
-      std::printf("byte %llu inv=%d\n", r, (int)me.invariant());
+      (*at).forget(a0);
+      std::printf("forget - inv=%d\n", (int)(*at).invariant());
+      } catch (int) { std::printf("forget pre\n"); }
+    }
+    if (which == 4) {
+      try {
+      unsigned long long n0; in >> n0;
+      uint32_t a0 = (uint32_t)n0;
+      unsigned long long r = (*at).byte(a0);
+      std::printf("byte %llu inv=%d\n", r, (int)(*at).invariant());
       } catch (int) { std::printf("byte pre\n"); }
+    }
+    if (which == 5) {
+      try {
+        Kept made;
+        if (at) *at = made; else at = new (store) Kept(made);
+        std::printf("new inv=%d\n", (int)(*at).invariant());
+      } catch (int) { std::printf("new pre\n"); }
+    }
+    if (which == 6) {
+      std::string h0; in >> h0;
+      std::vector<uint8_t> c0 = unhex(h0);
+      Strong::subarray<const unsigned char *> w0(c0.data(), c0.size());
+      try {
+        Kept made(w0);
+        if (at) *at = made; else at = new (store) Kept(made);
+        std::printf("new inv=%d\n", (int)(*at).invariant());
+      } catch (int) { std::printf("new pre\n"); } catch (...) { std::printf("new thrown\n"); }
     }
   }
   return 0;

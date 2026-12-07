@@ -32,7 +32,7 @@ esac
 
 # Two lanes, which share nothing: (1) the prover's own tests and the tutorial, in this checkout;
 # (2) gosh's proofs, in a copy of gosh and a copy of the prover of their own (build/gosh-at-COMMIT,
-# build/prover-for-gosh-v4). The whole check runs them at once, each with its own log, waits for both
+# build/prover-for-gosh). The whole check runs them at once, each with its own log, waits for both
 # and says how each ended: on a machine of two cores it takes the longer lane's time, not the sum.
 # The prelude and the compiled audit, made once and used by every run of prove.sh in both lanes
 # (prover/prove.sh): the same texts make the same entry, whichever lane makes it first.
@@ -74,16 +74,15 @@ gosh_lane() {
         touch "$G/.built"
     fi
     [ -x "$G/tools/proofs.sh" ] || { echo "check: cannot start: gosh at $GOSH_COMMIT has no tools/proofs.sh"; exit 2; }
-    # STRONG_ABI=v4: gosh is written by v4's rule (`_checked`, STRONG_CHECK, `throws` in its from files)
-    # until its domains are written again by v5's (queue item 48, its last batch). So it is proved by
-    # this prover with v4's trusted files: prover/trusted/ and the trusted domains' proofs (bounded_of,
-    # bounded_checked_of) as they stand at the prover gosh names, of which gosh keeps exact copies.
-    V4=$PWD/build/prover-for-gosh-v4
+    # gosh is proved by this prover with the trusted files as they stand at the prover gosh names, of
+    # which gosh keeps exact copies: prover/trusted/ and the trusted domain's proof (bounded_of). By
+    # v5's rule since 2026-12-07 (queue item 48, its last batch; until then STRONG_ABI=v4).
+    GP=$PWD/build/prover-for-gosh
     GOSH_PROVER=$(git -C "$G" show HEAD:tools/prover.commit)
-    rm -rf "$V4" && mkdir -p "$V4" && cp -R prover/. "$V4/" && rm -rf "$V4/trusted" "$V4/gen" "$V4/build"
-    git archive "$GOSH_PROVER" prover/trusted prover/proofs/bounded_ofProof.lean prover/proofs/bounded_checked_ofProof.lean \
-        | tar -x -C "$V4" --strip-components=1 || { echo "check: cannot start: no prover $GOSH_PROVER (gosh's tools/prover.commit) here"; exit 2; }
-    (cd "$G" && env -u GOSH STRONG_ABI=v4 PROVER=$V4 PROOFS_OUT=$OLDPWD/build/gosh tools/proofs.sh) || { echo "check: FAIL: gosh's proofs (at $GOSH_COMMIT), by this prover"; exit 1; }
+    rm -rf "$GP" && mkdir -p "$GP" && cp -R prover/. "$GP/" && rm -rf "$GP/trusted" "$GP/gen" "$GP/build"
+    git archive "$GOSH_PROVER" prover/trusted prover/proofs/bounded_ofProof.lean \
+        | tar -x -C "$GP" --strip-components=1 || { echo "check: cannot start: no prover $GOSH_PROVER (gosh's tools/prover.commit) here"; exit 2; }
+    (cd "$G" && env -u GOSH PROVER=$GP PROOFS_OUT=$OLDPWD/build/gosh tools/proofs.sh) || { echo "check: FAIL: gosh's proofs (at $GOSH_COMMIT), by this prover"; exit 1; }
     echo "gosh: its proofs pass, by this prover (at $GOSH_COMMIT)"
 }
 
