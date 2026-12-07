@@ -38,6 +38,11 @@ PRELUDE = ["#include <cstddef>", "#include <cstdint>", "#include <cstring>", "",
            # sub( i, n ): n of them from the i-th, a window of their own; read as a view handed on (reader.window_arg)
            "subarray sub( uint64_t i, uint64_t n ) const { PROOC_INSIDE( i <= count && n <= count - i ); "
            "return subarray( first + i, n ); } }; }",
+           # Strong::aligned<A, Iterator, Of>( a, n ): a subarray said to begin at a multiple of A (the lint's
+           # rule an aligned window keeps where one is made). Handed to what is outside the program, read as
+           # a window made there (reader.window_made); its alignment is not modelled.
+           "namespace Strong { template <uint64_t A, typename Iterator, typename Of = void> class aligned { Iterator first; uint64_t count; public: "
+           "aligned( Iterator a, uint64_t n ) : first( a ), count( n ) {} uint64_t size() const { return count; } }; }",
            # Strong::fixed<N, Of>( a ): the N bytes from a. The byte view too, of N bytes by its type: read at
            # an index written out below N, which the reader checks, so a read of one cannot fail.
            "namespace Strong { template <uint64_t N, typename Of = void> class fixed { const unsigned char* first; public: "
@@ -267,7 +272,7 @@ def file_scope(cursor, here, spaces_allowed):
     for c in cursor.get_children():
         if not c.location.file or os.path.abspath(c.location.file.name) != here:
             continue
-        if c.kind == CK.CLASS_TEMPLATE and c.spelling in ("subarray", "fixed") and c.semantic_parent.spelling == "Strong":
+        if c.kind == CK.CLASS_TEMPLATE and c.spelling in ("subarray", "fixed", "aligned") and c.semantic_parent.spelling == "Strong":
             continue        # the windows on an array (PRELUDE): the byte view, not a class read here
         if c.kind in (CK.CXX_METHOD, CK.CONSTRUCTOR) and c.semantic_parent is not None and c.semantic_parent.kind == CK.CLASS_DECL:
             continue        # a method of a class here, defined outside it (`defined FILE`): read with its class

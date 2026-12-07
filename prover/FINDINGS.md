@@ -1,3 +1,19 @@
+## 2026-12-07 — an alignment is a claim no length shows: a window that says it by its type
+
+**What happened.** Right after OCB's strong ABI was built (gosh's seam 42), the owner, asked about
+dropping a copy: "that seems like a new constrained type -> aligned subarrays." Looking, OCB's own
+comment says every pointer handed it should be 16-byte aligned where SSE is used; its ABI took plain
+windows, so nothing carried that: a window of misaligned bytes would have compiled, linted and
+proved. **Kind:** K3: "a strong ABI says everything its inside needs"; it said the lengths only.
+
+**What changed.** `trusted/subarray.h`: `aligned<A, T, Of>`, a window said by its type to begin at a
+multiple of A; it reads as a subarray, its `sub()` is a plain one, and one of bytes that may be
+written becomes one of bytes that may not. The lint's rule an aligned window: one is made only in the
+files the program names (`ALIGNED_MAKERS`), each place said. The reader takes one handed outside as
+any window; the prelude declares it. `Courier` hands aligned windows of `alignas( 16 )` arrays, its
+cases as before; the lint's cases refuse one made outside the named file and say it inside, seen red
+with the rule off.
+
 ## 2026-12-07 — a method outside, handed windows; and a window's pointer, fenced
 
 **What happened.** gosh's cipher was to get a strong ABI (gosh's queue item 28, the owner: "yes

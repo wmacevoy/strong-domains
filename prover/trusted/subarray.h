@@ -30,6 +30,14 @@
  * which is that code's to keep, read by a person. fixed has one too. Its elements are written through
  * it only where they are not const: a window of `unsigned char*` is a window that may be written.
  *
+ * aligned<A, iterator, of>( a, n ) is a subarray whose first element is at an address that is a
+ * multiple of A, as a library that loads A bytes at once (SIMD) needs. That is a claim no length shows,
+ * so it is the type's: making one expects it, and the lint lets one be made only in the files the
+ * program names (ALIGNED_MAKERS, the rule an aligned window), each place said, where what it is made
+ * of is memory allocated so aligned, read by a person. It reads as a subarray does, and is read by
+ * the proofs as one; its sub() is a plain subarray, since a part need not begin aligned. A window of
+ * elements that may be written becomes one of elements that may not, as a pointer does.
+ *
  * fixed<n, of>( a ) is the n bytes from a: a window whose length is its type. at( i ) expects
  * i < n, and a proved class reads one only at an index written out below n (the prover refuses any
  * other), so where a read falls is nothing to prove. Making one expects what making a subarray
@@ -79,6 +87,40 @@ public:
   /* The n elements from the i-th, as a window of their own: what is handed it reads no element of
      this one outside them. Expects i + n <= size(), proved of every reader as at()'s is. */
   subarray sub( uint64_t i, uint64_t n ) const pre( i <= count && n <= count - i ) { return subarray( first + i, n ); }
+
+  /* Where the first element is: only where the program names this file (the lint, a pointer out). */
+  Iterator data( void ) const { return first; }
+};
+
+template <uint64_t A, typename Iterator, typename Of = void>
+class aligned
+{
+private:
+  Iterator first;
+  uint64_t count;
+
+public:
+  aligned( Iterator a, uint64_t n ) : first( a ), count( n ) {}
+
+  /* Of elements that may be written, as of elements that may not: the same claim. */
+  template <typename Writable>
+  aligned( const aligned<A, Writable, Of>& w ) : first( w.data() ), count( w.size() )
+  {}
+
+  uint64_t size( void ) const { return count; }
+
+  typename std::iterator_traits<Iterator>::value_type at( uint64_t i ) const pre( i < count ) { return *( first + i ); }
+
+  void copy( void* to, uint64_t i, uint64_t n ) const pre( i <= count && n <= count - i )
+  {
+    std::memcpy( to, &*( first + i ), n * sizeof( typename std::iterator_traits<Iterator>::value_type ) );
+  }
+
+  /* A part, not said to be aligned. */
+  subarray<Iterator, Of> sub( uint64_t i, uint64_t n ) const pre( i <= count && n <= count - i )
+  {
+    return subarray<Iterator, Of>( first + i, n );
+  }
 
   /* Where the first element is: only where the program names this file (the lint, a pointer out). */
   Iterator data( void ) const { return first; }

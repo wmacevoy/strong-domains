@@ -67,7 +67,7 @@ def add (me : Line) (t : BitVec 32) : Option (Line × BitVec 8) := do
   me := { me with count := (me.count + 1#32) }
   return (me, 1#8)
 
-/-- One round of a loop of `serve` (Line.subject.hpp:55:5). -/
+/-- One round of a loop of `serve` (Line.subject.hpp:56:5). -/
 def serve.round1 (fuel : Nat) (me : Line) (first : BitVec 32) (i : BitVec 32) : Option (Prooc.Step (Line × BitVec 32) (Line × BitVec 32)) := do
   let mut me := me
   let mut i := i

@@ -243,7 +243,7 @@ RED = [
     ("a window handed outside, of a cast pointer moved a byte in: its last byte is past its array, and the safety proof fails", "Courier",
      replace("sample/outside/courier.h", "Strong::fixed<4>( key )", "Strong::fixed<4>( (const unsigned char*)key + 1 )"), 1, "CourierProof.lean"),
     ("a window handed outside made of what is not the class's: refused", "Courier",
-     replace("sample/outside/courier.h", "Strong::subarray<const unsigned char*>( box, n ),", "Strong::subarray<const unsigned char*>( (const unsigned char*)\"0123456789abcdef0123456789abcdef\", n ),"),
+     replace("sample/outside/courier.h", "Strong::aligned<16, const unsigned char*>( box, n ),", "Strong::aligned<16, const unsigned char*>( (const unsigned char*)\"0123456789abcdef0123456789abcdef\", n ),"),
      2, "not made of one of this class's arrays of bytes"),
     ("a window handed outside whose size its contract says nothing of: refused", "Courier",
      replace("from/Courier", "outside open reads key size\n", ""), 2, "whose contract does not say once"),
@@ -676,6 +676,12 @@ public:
   unsigned char at( uint64_t i ) const { return *( first + i ); }
   Iterator data( void ) const { return first; }
 };
+template <uint64_t A, typename Iterator> class aligned {
+  Iterator first; uint64_t count;
+public:
+  aligned( Iterator a, uint64_t n ) : first( a ), count( n ) {}
+  uint64_t size() const { return count; }
+};
 }
 """
 LINT_WEAK = """#include "strong/reader.h"
@@ -877,6 +883,10 @@ def domain_cases():
     case("and with FLAGS that say it (-DBUILT): read, and accepted",
          add("user/built.cc", "#ifndef BUILT\n#error not as built\n#endif\nint built( void ) { return 1; }\n"), 0,
          ["lint: ok"], None, {"FLAGS": "-DBUILT"})
+    case("RULES=\"a domain,a pointer out,an aligned window\": those three: the same thread is not refused",
+         add("user/threads.cc", "#include <thread>\nint shared = 0;\nvoid go( void ) { std::thread t( [] { shared++; } ); t.join(); }\n"), 0,
+         ["lint: ok", "by the rules a domain and a pointer out and an aligned window", "!a thread is started"], None,
+         {"RULES": "a domain,a pointer out,an aligned window"})
     case("RULES of another rule: it will not start",
          None, 1, ["RULES may say only"], None, {"RULES": "one name"})
     case("without a map, the rule is off: accepted, the inside used and all",
@@ -1006,6 +1016,12 @@ def lint_cases():
          ["lint: ok", "1 window pointer taken (data())"], env={"WINDOW_POINTERS": "weak/use.cc"})
     case("a window's pointer is taken in a file, and another file is named for it: refused", make, pointer, 1,
          ["a window's pointer is taken (data())"], env={"WINDOW_POINTERS": "weak/other.cc"})
+    aligned = make + "\ntypedef Strong::aligned<16, const unsigned char*> Lined;\nbool lined( Lined w );\n" \
+        "bool hand_lined( void ) { alignas( 16 ) unsigned char sixteen[16] = { 0 }; return lined( Lined( sixteen, 16 ) ); }"
+    case("an aligned window is made in a file the program does not name for it: refused (an aligned window)", make, aligned, 1,
+         ["an aligned window is made in a file the program does not name for it", "weak/use.cc:"])
+    case("an aligned window is made in the file the program names for it: accepted, and said", make, aligned, 0,
+         ["lint: ok", "1 aligned window made"], env={"ALIGNED_MAKERS": "weak/use.cc"})
     case("a window with a name, and nothing changes what it was made from: accepted", make, named % "", 0, ["lint: ok"])
     case("what a window was made from is assigned to while it is in scope: refused", make, named % "eight[0] = 1;", 1,
          ["a window was made of this at line", "and here it is assigned to"])
