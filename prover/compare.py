@@ -243,9 +243,16 @@ def emit_diff_cpp(k, header):
         L.append("    if (which == %d) {" % (len(k.public) + i))
         made = []
         for i2, (_, ct) in enumerate(c.params):
-            if isinstance(ct, BytesT):      # a pointer and its length: two arguments
+            if isinstance(ct, BytesT):
                 L += ["      std::string h%d; in >> h%d;" % (i2, i2), "      std::vector<uint8_t> c%d = unhex(h%d);" % (i2, i2)]
-                made.append("reinterpret_cast<const %s *>(c%d.data()), c%d.size()" % (ct.ctype, i2, i2))
+                if ct.fixed:                # a fixed window: made of where they begin
+                    L += ["      %s w%d(c%d.data());" % (ct.ctype, i2, i2)]
+                    made.append("w%d" % i2)
+                elif not ct.length and ct.ctype != "Bytes":     # a window on the bytes, as a method is given one
+                    L += ["      %s w%d(c%d.data(), c%d.size());" % (ct.ctype, i2, i2, i2)]
+                    made.append("w%d" % i2)
+                else:                       # a pointer and its length: two arguments
+                    made.append("reinterpret_cast<const %s *>(c%d.data()), c%d.size()" % (ct.ctype, i2, i2))
                 continue
             L.append("      unsigned long long c%d; in >> c%d;" % (i2, i2))
             made.append("(%s)c%d" % (cpp_type(ct), i2))

@@ -21,6 +21,9 @@
  * where code that is not proved makes one, by that code, each place listed. at( i ) expects
  * i < size(), which is proved of every reader.
  *
+ * copy( to, i, n ) copies n of them, from the i-th, to `to`: as memcpy does, and expecting what at()
+ * does of each. It is how a window's bytes reach what keeps its own copy, with no pointer given out.
+ *
  * fixed<n, of>( a ) is the n bytes from a: a window whose length is its type. at( i ) expects
  * i < n, and a proved class reads one only at an index written out below n (the prover refuses any
  * other), so where a read falls is nothing to prove. Making one expects what making a subarray
@@ -35,6 +38,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <iterator>
 
 #ifndef __cpp_contracts
@@ -57,6 +61,18 @@ public:
   uint64_t size( void ) const { return count; }
 
   typename std::iterator_traits<Iterator>::value_type at( uint64_t i ) const pre( i < count ) { return *( first + i ); }
+
+  /* The n elements from the i-th, copied to `to`, one after another: memcpy( to, a + i, n ) of
+     them, where they are bytes. So a window's bytes reach what keeps its own copy (a cipher's buffer)
+     with no pointer handed out. Expects i + n <= size(), proved of every reader as at()'s is. */
+  void copy( void* to, uint64_t i, uint64_t n ) const pre( i <= count && n <= count - i )
+  {
+    std::memcpy( to, &*( first + i ), n * sizeof( typename std::iterator_traits<Iterator>::value_type ) );
+  }
+
+  /* The n elements from the i-th, as a window of their own: what is handed it reads no element of
+     this one outside them. Expects i + n <= size(), proved of every reader as at()'s is. */
+  subarray sub( uint64_t i, uint64_t n ) const pre( i <= count && n <= count - i ) { return subarray( first + i, n ); }
 };
 
 template <uint64_t N, typename Of = void>

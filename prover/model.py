@@ -254,7 +254,9 @@ class Writer:
         self.defs += B
         raw = (["me"] if me_changed else []) + [n for n, _ in state]
         fresh = ["«%s'»" % n for n in raw]
-        out.append("%slet %s ← %s ‹FUEL› %s" % (pad, "(%s)" % ", ".join(fresh) if fresh else "_", name, args))
+        # called by its whole name: a parameter or local of the method's own name (`ack( uint32_t ack )`)
+        # would otherwise be read as the start of it
+        out.append("%slet %s ← %s.%s ‹FUEL› %s" % (pad, "(%s)" % ", ".join(fresh) if fresh else "_", self.k.name, name, args))
         for n, f in zip(state_names, fresh):
             out.append("%s%s := %s" % (pad, n, f))
 

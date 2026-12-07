@@ -1,7 +1,7 @@
 /* Copyright 2026 Warren D. MacEvoy. MIT (strong-domains, LICENSE): one of what the prover trusts, prover/trusted/. */
 /*
  * THROWS( E, ... ): what a function may throw, said in its declaration, where noexcept would stand
- * (REQUIREMENTS_v5 SHAPE-4). C++ has no such declaration of its own: its throw( E ) was removed in
+ * (strong-domains: REQ5/SHAPE-4). C++ has no such declaration of its own: its throw( E ) was removed in
  * C++17. So this is a macro. It expands to noexcept( false ), through a check the compiler makes:
  * that each name is a type derived from std::exception, and that there is at least one (a function
  * that throws nothing says noexcept). The prover reads the names from the text (reader.py,

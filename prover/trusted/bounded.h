@@ -17,7 +17,7 @@
  * For a floating type, a number within finite bounds is not an infinity and is not "not a number":
  * the compiler is asked that the bounds themselves are finite. (A floating bound needs C++20.)
  *
- * Two ways to make one (REQUIREMENTS_v5 SHAPE-4). The constructor, for proved code: nothing tested.
+ * Two ways to make one (strong-domains: REQ5/SHAPE-4). The constructor, for proved code: nothing tested.
  * bounded_of::checked( raw ), for everything else: it tests what the constructor expects, and
  * throws out_of_bounds where it is not so. Code that is not proved may not call the constructor
  * itself, which expects something of its caller: the proving refuses the program (prover/ingress.py).

@@ -552,8 +552,11 @@ cannot read whole is refused.
 
 **A window.** A parameter of type `Strong::subarray<const unsigned char*>` is a byte view, read
 by `at( i )` and `size()`: what is owed is that every index is below `size()`, as for a pointer
-and its length. No sample here has one yet: it is exercised by the program this was built for,
-and by `lint.py`'s cases. A `Strong::fixed<N, of>` (the same `subarray.h`) is a window of N bytes by
+and its length. Its bytes are copied into one of the class's arrays by `copy( to, i, n )`, read as
+memcpy from the view (owed: both within); and it is handed on by `sub( i, n )`, a window of its own,
+or whole, to a method of the class's own or to a part's constructor, read as a view handed on
+(owed: within it). A constructor may take one. The samples `Checksum` and `Kept` (`sample/view/`)
+are read so; and the program this was built for. A `Strong::fixed<N, of>` (the same `subarray.h`) is a window of N bytes by
 its type: it is read only at an index written out below N, and any other index is refused, so its
 reads cannot fail and nothing is owed of them; its `size()` is N. Whoever makes one keeps that the
 N bytes are there (gosh: `src/meetup/sealed.h`, where the length has just been found N).

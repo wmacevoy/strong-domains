@@ -31,7 +31,13 @@ PRELUDE = ["#include <cstddef>", "#include <cstdint>", "#include <cstring>", "",
            "#else", "#define PROOC_INSIDE( c )", "#endif",
            "namespace Strong { template <typename Iterator, typename Of = void> class subarray { Iterator first; uint64_t count; public: "
            "subarray( Iterator a, uint64_t n ) : first( a ), count( n ) {} uint64_t size() const { return count; } "
-           "typename std::iterator_traits<Iterator>::value_type at( uint64_t i ) const { PROOC_INSIDE( i < count ); return *( first + i ); } }; }",
+           "typename std::iterator_traits<Iterator>::value_type at( uint64_t i ) const { PROOC_INSIDE( i < count ); return *( first + i ); } "
+           # copy( to, i, n ): n of them from the i-th, as memcpy; read as memcpy from the view (reader.window_copy)
+           "void copy( void* to, uint64_t i, uint64_t n ) const { PROOC_INSIDE( i <= count && n <= count - i ); "
+           "std::memcpy( to, &*( first + i ), n * sizeof( typename std::iterator_traits<Iterator>::value_type ) ); } "
+           # sub( i, n ): n of them from the i-th, a window of their own; read as a view handed on (reader.window_arg)
+           "subarray sub( uint64_t i, uint64_t n ) const { PROOC_INSIDE( i <= count && n <= count - i ); "
+           "return subarray( first + i, n ); } }; }",
            # Strong::fixed<N, Of>( a ): the N bytes from a. The byte view too, of N bytes by its type: read at
            # an index written out below N, which the reader checks, so a read of one cannot fail.
            "namespace Strong { template <uint64_t N, typename Of = void> class fixed { const unsigned char* first; public: "

@@ -290,6 +290,10 @@ class BodyReader:
         given = []
         for _, t in m.params:
             a = args.pop(0)
+            if isinstance(t, BytesT) and not t.length:      # a window: this method's own, handed on whole
+                w = self.window_arg(a)
+                given.append(Name(w.view, "param", place=where(a)) if w.j is None and isinstance(w.n, Size) else w)
+                continue
             if isinstance(t, BytesT):
                 n = args.pop(0)
                 pa, ln = read_of(a), read_of(n)
@@ -836,7 +840,8 @@ class BodyReader:
         if k == CK.CALL_EXPR and c.spelling == "__builtin_assume":
             return Skip(place=at)       # a pre( condition ), written here by with_pre: it is the method's pre
         if self.in_ctor and not (k in (CK.BINARY_OPERATOR, CK.DECL_STMT) or is_throw(c) or guard_of(c) is not None
-                                 or (k == CK.CALL_EXPR and c.spelling in ("memset", "memcpy"))):
+                                 or (k == CK.CALL_EXPR and c.spelling in ("memset", "memcpy"))
+                                 or (k == CK.CALL_EXPR and c.spelling == "copy" and self.window_of(c) is not None)):
             refuse(c, "the constructor may assign its fields, copy or set bytes into them, and test what it is "
                       "given and throw (`if ( c ) throw ...;`): nothing else")
         if k == CK.UNARY_OPERATOR and step_of(c) is not None:      # x++ or --x, its value not used
@@ -860,6 +865,8 @@ class BodyReader:
             return self.memset(c)
         if k == CK.CALL_EXPR and c.spelling == "memcpy":
             return self.memcpy(c)
+        if k == CK.CALL_EXPR and c.spelling == "copy" and self.window_of(c) is not None:
+            return self.window_copy(c)
         if k == CK.CALL_EXPR:
             out = self.outside_call(c)
             if out is not None:
@@ -912,6 +919,9 @@ class BodyReader:
                     args = []
                     for _, t in u.params(by):
                         a = given.pop(0)
+                        if isinstance(t, BytesT) and not t.length:      # a window handed on whole
+                            args.append(self.window_arg(a))
+                            continue
                         if isinstance(t, BytesT):
                             args.append(self.sub_view(a, given.pop(0), t))
                             continue
@@ -1133,6 +1143,32 @@ class BodyReader:
             return None
         return Size(named(self.m.lengths[obj[0].spelling]), place=where(c))
 
+    def window_arg(self, a):
+        """A window handed on: one of this method's window parameters, whole (`U x( text );`), or
+        `text.sub( i, n )` (trusted/subarray.h), its n bytes from i, owed within it, as `p + j, n` is."""
+        a = unparen(a)
+        # passed by value: the window's copy constructor around it (a CALL_EXPR of one argument)
+        while a.kind in (CK.UNEXPOSED_EXPR, CK.CALL_EXPR) and len(list(a.get_children())) == 1:
+            a = unparen(list(a.get_children())[0])
+        if a.kind == CK.CALL_EXPR and a.spelling == "sub":
+            parts = list(a.get_children())
+            w = self.window_of(a, "sub") if len(parts) == 3 else None
+            if w is None:
+                refuse(a, "sub() of something that is not one of this method's window parameters, or not of ( i, n )")
+            name = named(w.spelling)
+            if name in self.fixed:
+                refuse(a, "sub() of a fixed window (read it at indices written out)")
+            for x in parts[1:]:
+                if int_of(x.type, x).signed and self.literal(x) is None:
+                    refuse(x, "a window's sub() takes unsigned numbers")
+            j = None if self.literal(parts[1]) == 0 else self.expr(parts[1])     # from 0: as a pointer with nothing added
+            return Sub(name, j, self.expr(parts[2]), place=where(a))
+        if a.kind != CK.DECL_REF_EXPR or a.referenced is None or a.referenced.kind != CK.PARM_DECL \
+                or not is_bytes(a.type):
+            refuse(a, "a window handed on that is not one of this method's window parameters, whole or by sub()")
+        name = named(a.spelling)
+        return Sub(name, None, Size(name, place=where(a)), place=where(a))
+
     def sub_view(self, p, n, t):
         """A view handed on as a pointer and a number of bytes (`p + j, n`): n bytes of one of this
         method's views, or of one of the class's arrays of bytes, from j, owed within it."""
@@ -1243,6 +1279,43 @@ class BodyReader:
         self.cover(dst[0], parts[1], n)
         named(dst[0])
         return Memcpy(dst[0], dst[2], src[0], src[1], src[2], count, src_obj=obj[:2] if obj else None, src_num=snum, place=where(c))
+
+    def window_of(self, c, method="copy"):
+        """The window parameter a call `W.copy( ... )` (or `W.sub( ... )`) is made on (trusted/subarray.h), or None."""
+        parts = list(c.get_children())
+        if not parts or parts[0].kind != CK.MEMBER_REF_EXPR or parts[0].spelling != method:
+            return None
+        view = list(parts[0].get_children())
+        while view and view[0].kind in (CK.UNEXPOSED_EXPR, CK.PAREN_EXPR):
+            view = list(view[0].get_children())
+        if (len(view) != 1 or view[0].kind != CK.DECL_REF_EXPR or view[0].referenced is None
+                or view[0].referenced.kind != CK.PARM_DECL or not is_bytes(view[0].type)):
+            return None
+        return view[0]
+
+    def window_copy(self, c):
+        """W.copy( FIELD [+ k], i, n ), W a window parameter (trusted/subarray.h): n bytes of the
+        window from the i-th into one of the class's arrays of bytes, read as memcpy( FIELD + k,
+        W + i, n ) is. What is owed is that both are within: the model is `none` where either is
+        passed, as for memcpy."""
+        parts = list(c.get_children())
+        if len(parts) != 4:
+            refuse(c, "a window's copy() takes where to, from which element, and how many")
+        name = named(self.window_of(c).spelling)
+        if name in self.fixed:
+            refuse(c, "copy() of a fixed window (read it at indices written out)")
+        dst = self.byte_place(parts[1])
+        if dst is None or dst[0] is None:
+            refuse(c, "a window's copy() into something that is not one of this class's arrays of bytes")
+        for x in (parts[2], parts[3]):
+            if int_of(x.type, x).signed and self.literal(x) is None:
+                refuse(x, "a window's copy() takes unsigned numbers")
+        offset = self.expr(parts[2])
+        count = self.expr(parts[3])
+        self.assigned.add(dst[0])
+        self.cover(dst[0], parts[1], unparen(parts[3]))
+        named(dst[0])
+        return Memcpy(dst[0], dst[2], None, name, offset, count, src_obj=None, place=where(c))
 
     def number_place(self, c):
         """(its name, its width) for `&x`, x a local number or a parameter of an unsigned type: its
@@ -2111,7 +2184,8 @@ def read_whole(cursor):
             for x in c.get_children():
                 if x.kind == CK.PARM_DECL and not x.spelling:
                     refuse(x, "a constructor's parameter that has no name")
-                if x.kind == CK.PARM_DECL and x.type.get_canonical().kind == TK.RECORD and not is_caller(x.type):
+                if x.kind == CK.PARM_DECL and x.type.get_canonical().kind == TK.RECORD and not is_caller(x.type) \
+                        and subarray_of(x.type) is None:        # a window is a view, as a pointer and its number are
                     refuse(x, "a constructor's parameter that is a value of another class (not yet)")
             read_params(c, k, m)
             d = c.get_definition() or c       # (defined outside the class, after it in the text read: `defined FILE`)

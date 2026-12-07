@@ -1,3 +1,25 @@
+## 2026-12-07 — gosh's batch by v5: what the prover could not yet read
+
+**What happened.** Bringing gosh to REQUIREMENTS_v5 (queue item 48), the core's reader of bytes
+from anyone took windows where it took a pointer and a length, and the prover refused four things
+it had not met: a method whose parameter has the method's own name (`ack( uint32_t ack )`, once
+`_checked` went), whose loop block was then read as the parameter (`ack.block1`); a window copied
+into the class's own bytes with no pointer handed out; a window as a constructor's parameter, and
+handed whole to a part's constructor (`Nonce nonce( sealed );` in `Session::decrypt`); and a window
+handed to a method of the class's own, whole or in part. The last mattered most: gosh's
+`UserReading` handed each inner field the same pointer with a shorter length, and a window of all
+of it with the length beside would have changed the model under its hand proofs. **Kind:** K2:
+each reading was absent, found when a real program reached it.
+
+**What changed.** A block is called by its whole name (`C.m.blockN`). `trusted/subarray.h` has
+`copy( to, i, n )` and `sub( i, n )`, each with its `pre`, and the prelude the same; the reader
+takes `copy` as memcpy from the view, `sub` as a view handed on, a window parameter as a
+constructor's, and a window handed whole by name. The sample `Kept` has each, with cases: a copy
+one short and a `sub` a byte on fail their proofs; a copy into a number and a `sub` of a `sub` are
+refused. Gosh's readers' hand proofs held unchanged. Seen too, and left: a proved method cannot say
+`noexcept` before a `pre`, since the harness makes `pre` a throw (a compile error); so ingress's
+reading of `pre` after `const` alone misses nothing that is proved.
+
 ## 2026-12-07 — the check made faster: made once, and two lanes at once
 
 **What happened.** The whole check took 41.3 minutes on this machine (2 cores, 7 GB; `check-at
