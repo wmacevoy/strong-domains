@@ -426,6 +426,18 @@ PARAM`): the function's own state, held by a pointer field of a class read for s
 handed to nothing else; it is not modelled, and that it is the function's alone is trusted
 (`sample/outside/gather.h`, `sample/only/clerk.h`).
 
+**A method outside, of what a field holds, handed windows** (since 2026-12-07). `outside NAME of
+FIELD` says NAME is a method of the object that field holds, not a function: its state is the
+method's own and is not modelled, as what a function keeps is (the class is read for some methods
+only, `only`, and the field's class is declared by `needs` or `includes`, not read). A parameter of
+it that is a window (`subarray`, of bytes that may be written or not, or `fixed`) is handed a window
+made where it is handed, of one of the class's arrays of bytes (`Strong::subarray<T>( p, n )`,
+`Strong::fixed<N>( p )`), and its contract says `reads|writes PARAM size`: the window's own length is
+owed within the array. `outside NAME throws` says it may end by a throw, which the method passes
+on; one that does not say `noexcept` is refused unless its contract says so. Such a class is not
+compared with the C++ (no stand-in for the method can be made), and says why (`compared no`).
+`sample/outside/courier.h`.
+
 **Signed numbers** (since 2026-11-27): a local may be an `int`, made from an unsigned number as
 C++20 says (its value modulo 2^32), and compared as signed; `+` and `-` of two `int`s as written
 (a literal, or a name of that type, not a narrower or unsigned number promoted) are undefined where
@@ -535,6 +547,10 @@ the program's `#include`s are) reads every file as Clang does, and refuses the p
   it is not cast, and it is not in a union: its fields are changed by its methods and nothing else;
 - **a window:** a `subarray` is a local or a parameter, what a named one was made from is not
   changed while it is in scope, and outside `STRONG` nothing of one is called;
+- **a pointer out:** a window's pointer (`data()`) is taken only in the files the program names
+  (`WINDOW_POINTERS`), where a window is handed to what cannot take one (a C library); each place
+  is said, and it is refused anywhere else, proved or not. `RULES="a domain,a pointer out"` holds
+  code that is not proved to this rule and its domains alone;
 - **nothing leaves:** no public method of a class under `STRONG` gives back a pointer, a
   reference, a view or an iterator to its own object's state (of any other class it is said);
 - **a context:** what a function recalls (`retain.hpp`) it needs retained, and so does whatever

@@ -409,6 +409,7 @@ class OutCall(Node):
     name: str
     args: list
     result: object      # (width, signed) of what it gives back, or None
+    lengths: list = field(default_factory=list)     # (param, its window's length): a window handed it, by param
 
 
 @dataclass

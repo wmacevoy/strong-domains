@@ -319,9 +319,11 @@ class Writer:
 
     # ---- statements
 
-    def term(self, call, t):
+    def term(self, call, t, param=None):
         """A number the contract says (a literal, a parameter, or PARAM-LIT, PARAM+LIT), as an Int,
-        of the call's arguments."""
+        of the call's arguments; or `size`, the length of the window handed as PARAM."""
+        if t == "size":
+            return "((%s).toNat : Int)" % self.expr(dict(call.lengths)[param])
         m = re.match(r"^(-?\d+)$|^(\w+)(?:([+-])(\d+))?$", t)
         if m is None:
             raise TypeError("a number in a contract that is not a literal, a parameter, or PARAM-LIT: %s" % t)
@@ -349,7 +351,7 @@ class Writer:
             ok = []
             for p, count in contract["reads"] + contract["writes"]:
                 field, off, size = sizes[p]
-                n = self.term(call, count)
+                n = self.term(call, count, p)
                 ok.append("0 ≤ %s ∧ %s + %s ≤ %s" % (n, off, n, size))
             width, signed = call.result if call.result else (8, False)
             if call.result is None:
@@ -362,7 +364,10 @@ class Writer:
             for p, count in contract["writes"]:
                 field, off, size = sizes[p]
                 out.append("%sme := { me with %s := Prooc.scribble me.%s (%s).toNat (%s).toNat world }"
-                           % (pad, lean_name(field), lean_name(field), off, self.term(call, count)))
+                           % (pad, lean_name(field), lean_name(field), off, self.term(call, count, p)))
+            if contract["throws"]:      # it may end by its throw (the world says): this passes it on
+                out.append("%sif (world 0) ≠ 0#64 then" % pad)
+                out.append("%s  %s" % (pad, self.say_return(None, "thrown")))
 
     def stmts(self, s, depth, out):
         pad = "  " * depth

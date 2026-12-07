@@ -24,6 +24,12 @@
  * copy( to, i, n ) copies n of them, from the i-th, to `to`: as memcpy does, and expecting what at()
  * does of each. It is how a window's bytes reach what keeps its own copy, with no pointer given out.
  *
+ * data() is where the first element is, for code that hands a window to what cannot take one (a C
+ * library's function): the lint refuses it in every file but those the program names (WINDOW_POINTERS,
+ * the rule a pointer out), and what it is handed there reads or writes no more than size() of them,
+ * which is that code's to keep, read by a person. fixed has one too. Its elements are written through
+ * it only where they are not const: a window of `unsigned char*` is a window that may be written.
+ *
  * fixed<n, of>( a ) is the n bytes from a: a window whose length is its type. at( i ) expects
  * i < n, and a proved class reads one only at an index written out below n (the prover refuses any
  * other), so where a read falls is nothing to prove. Making one expects what making a subarray
@@ -73,6 +79,9 @@ public:
   /* The n elements from the i-th, as a window of their own: what is handed it reads no element of
      this one outside them. Expects i + n <= size(), proved of every reader as at()'s is. */
   subarray sub( uint64_t i, uint64_t n ) const pre( i <= count && n <= count - i ) { return subarray( first + i, n ); }
+
+  /* Where the first element is: only where the program names this file (the lint, a pointer out). */
+  Iterator data( void ) const { return first; }
 };
 
 template <uint64_t N, typename Of = void>
@@ -87,6 +96,9 @@ public:
   uint64_t size( void ) const { return N; }
 
   unsigned char at( uint64_t i ) const pre( i < N ) { return first[i]; }
+
+  /* Where the first byte is: only where the program names this file (the lint, a pointer out). */
+  const unsigned char* data( void ) const { return first; }
 };
 
 }

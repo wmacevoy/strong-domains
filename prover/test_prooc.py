@@ -234,6 +234,23 @@ RED = [
      replace("from/Gather", "outside take_in gives -1 n", "outside take_in gives -1 64"), 1, "GatherProof.lean"),
     ("a pointer handed to the function outside that its contract says nothing of: refused", "Gather",
      replace("from/Gather", "outside take_in writes out n\n", ""), 2, "its contract does not say how many bytes"),
+    ("as it is: proved, a method outside of what a field holds, handed windows of the class's bytes, which may throw; said not compared", "Courier",
+     lambda work: None, 0, "NOT COMPARED with the C++"),
+    ("a window handed outside one byte longer than the array it is made of: its safety proof fails", "Courier",
+     replace("sample/outside/courier.h", "n > 32 )", "n > 33 )"), 1, "CourierProof.lean"),
+    ("a window handed outside to be written, one byte longer than its array: its safety proof fails", "Courier",
+     replace("sample/outside/courier.h", "( got, n - 16 )", "( got, n - 15 )"), 1, "CourierProof.lean"),
+    ("a window handed outside, of a cast pointer moved a byte in: its last byte is past its array, and the safety proof fails", "Courier",
+     replace("sample/outside/courier.h", "Strong::fixed<4>( key )", "Strong::fixed<4>( (const unsigned char*)key + 1 )"), 1, "CourierProof.lean"),
+    ("a window handed outside made of what is not the class's: refused", "Courier",
+     replace("sample/outside/courier.h", "Strong::subarray<const unsigned char*>( box, n ),", "Strong::subarray<const unsigned char*>( (const unsigned char*)\"0123456789abcdef0123456789abcdef\", n ),"),
+     2, "not made of one of this class's arrays of bytes"),
+    ("a window handed outside whose size its contract says nothing of: refused", "Courier",
+     replace("from/Courier", "outside open reads key size\n", ""), 2, "whose contract does not say once"),
+    ("a method outside called of a field its contract does not name: refused", "Courier",
+     replace("from/Courier", "outside open of lock", "outside open of vault"), 2, "is called of what is not the field its contract names"),
+    ("a method outside that may throw (it does not say noexcept), its contract silent on it: refused", "Courier",
+     replace("from/Courier", "outside open throws\n", ""), 2, "its contract does not say so"),
     ("as it is: proved, a class read for two of its methods only, one handing an outside function what it keeps, and said not compared", "Clerk", lambda work: None, 0, "NOT COMPARED with the C++"),
     ("what the function outside keeps is not a field that holds its own state: refused", "Clerk",
      replace("sample/only/clerk.h", "return ledger_stamp( book, mark, 8 ) >= 0;", "return ledger_stamp( mark, mark, 8 ) >= 0;"), 2, "is not a field of this class that holds"),
@@ -657,6 +674,7 @@ public:
   subarray( Iterator a, uint64_t n ) : first( a ), count( n ) {}
   uint64_t size() const { return count; }
   unsigned char at( uint64_t i ) const { return *( first + i ); }
+  Iterator data( void ) const { return first; }
 };
 }
 """
@@ -684,7 +702,7 @@ bool use( const unsigned char* data, const unsigned char* other, size_t n )
 """
 
 
-def lint(old=None, new=None):
+def lint(old=None, new=None, env=None):
     """lint.py on a small program: a proved class and function under strong/, and one file that uses them."""
     weak, strong = LINT_WEAK, LINT_STRONG
     if old is not None and LINT_STRONG.count(old) == 1 and LINT_WEAK.count(old) == 0:
@@ -701,7 +719,7 @@ def lint(old=None, new=None):
         open(os.path.join(d, "inc", "retain.hpp"), "w").write(LINT_RETAIN)
         open(os.path.join(d, "p", "weak", "use.cc"), "w").write(weak)
         r = subprocess.run([sys.executable, os.path.join(HERE, "lint.py")], capture_output=True, text=True,
-                           env=dict(os.environ, SUBJECT=os.path.join(d, "p"), STRONG="strong", INCLUDE=os.path.join(d, "inc"), LINT_CACHE="off"))
+                           env=dict(os.environ, SUBJECT=os.path.join(d, "p"), STRONG="strong", INCLUDE=os.path.join(d, "inc"), LINT_CACHE="off", **(env or {})))
         return r.returncode, r.stdout + r.stderr
 
 
@@ -904,8 +922,8 @@ def lint_cache_cases():
 
 
 def lint_cases():
-    def case(name, old, new, code, expect):
-        got, out = lint(old, new)
+    def case(name, old, new, code, expect, env=None):
+        got, out = lint(old, new, env)
         check("lint: " + name, got == code and all((e[1:] not in out) if e.startswith("!") else (e in out) for e in expect), "(exit %d) %s" % (got, out.strip()[-400:]))
     case("as it is, what is proved is called with arguments that are apart: accepted", None, None, 0,
          ["lint: ok: 3 files", "4 of them of what is under strong/"])
@@ -981,6 +999,13 @@ def lint_cases():
          ["is what a function gives back"])
     case("a window made outside is said, each place", None, None, 0, ["1 window made by code that is not proved", "weak/use.cc:"])
     named = "bool hand( void ) { unsigned char eight[8] = { 0 }; Eight w( eight, 8 ); %s return handed( w ); }"
+    pointer = make + "\nint c_reads( const unsigned char* p, uint64_t n );\nint out( Eight w ) { return c_reads( w.data(), 8 ); }"
+    case("a window's pointer is taken in a file the program does not name for it: refused (a pointer out)", make, pointer, 1,
+         ["a window's pointer is taken (data()) in a file the program does not name for it", "weak/use.cc:"])
+    case("a window's pointer is taken in the file the program names for it: accepted, and said", make, pointer, 0,
+         ["lint: ok", "1 window pointer taken (data())"], env={"WINDOW_POINTERS": "weak/use.cc"})
+    case("a window's pointer is taken in a file, and another file is named for it: refused", make, pointer, 1,
+         ["a window's pointer is taken (data())"], env={"WINDOW_POINTERS": "weak/other.cc"})
     case("a window with a name, and nothing changes what it was made from: accepted", make, named % "", 0, ["lint: ok"])
     case("what a window was made from is assigned to while it is in scope: refused", make, named % "eight[0] = 1;", 1,
          ["a window was made of this at line", "and here it is assigned to"])

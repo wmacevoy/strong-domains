@@ -88,7 +88,7 @@ def main():
     for o in args.outside:
         name, what, *rest = o.split(":")
         f = OPTIONS["outside"].setdefault(name, {"reads": [], "writes": [], "keeps": [], "gives": None, "file": None,
-                                                 "index": len(OPTIONS["outside"])})
+                                                 "of": None, "throws": False, "index": len(OPTIONS["outside"])})
         if what == "file":
             f["file"] = ":".join(rest)
         elif what in ("reads", "writes") and len(rest) == 2:
@@ -97,8 +97,13 @@ def main():
             f["keeps"].append(rest[0])
         elif what == "gives" and len(rest) == 2:
             f["gives"] = (rest[0], rest[1])
+        elif what == "of" and len(rest) == 1:      # a method of what this field holds, not a function
+            f["of"] = rest[0]
+        elif what == "throws" and not rest:        # it may end by a throw, which the caller passes on
+            f["throws"] = True
         else:
-            raise SystemExit("prooc: --outside %s: not NAME:file:PATH, NAME:reads|writes:PARAM:COUNT or NAME:gives:LO:HI" % o)
+            raise SystemExit("prooc: --outside %s: not NAME:file:PATH, NAME:reads|writes:PARAM:COUNT, NAME:gives:LO:HI, "
+                             "NAME:of:FIELD or NAME:throws" % o)
     for b in args.buffer:
         bpath, name, data, length = b.rsplit(":", 3)
         OPTIONS["buffers"][name] = (data, length)
