@@ -16,6 +16,9 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+# Each case runs in a copy of this directory without its build/; the prelude and the compiled audit
+# are made once, here, and every copy's prove.sh starts with them (prove.sh, PROVER_CACHE).
+os.environ.setdefault("PROVER_CACHE", os.path.join(HERE, "build", "cache"))
 LEAN = os.environ.get("LEAN", "lean")
 failures = []
 
