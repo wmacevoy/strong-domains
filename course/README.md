@@ -40,6 +40,7 @@ install`), from the root of this repository. Every command below is run from the
 
 | | Lesson | Code |
 |---|---|---|
+| 0 | [Hello, strong domains: max, MinMax and spread](00-hello.md): what to build in your own project, end to end, before the slow way below | `hello/` |
 | 1 | [Facts: the bottle, tested](01-facts.md) | `bottle/bottle-facts.cpp` |
 | 2 | [What is always true](02-invariants.md) | `bottle/Bottle.hpp`, `bottle/bottle-facts.cpp` |
 | 3 | [A test that cannot be run](03-for-every.md) | `bottle/Bottle.claims.cpp` |

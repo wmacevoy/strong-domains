@@ -928,3 +928,12 @@ without a `_checked` name, called from `main.cpp`, was refused by the ingress.
 
 **Changed:** `course/00-hello.md` and `course/hello/` (new), `course/README.md`, `tools/check.sh`.
 Proposals 1, 2, 3 and 5 are prover changes, for a batch.
+
+**Since, 2026-12-07:** the tutorial is rewritten by REQUIREMENTS_v5's rule, before it was first
+merged: no `_checked`; `MinMax::least` and `greatest` throw `NoDataException` and say so (`THROWS`);
+a third domain, `spread`, a function that uses `MinMax` and is proved never to make it throw. That
+asked two things of the prover that it did not read, found only now because the stats sample is run
+and not proved: a claim calling what may throw, and a class calling its part's method that may throw
+(`prover/FINDINGS.md`, that day). What it shows a newcomer, in place of the refusal of a name
+without `_checked`: the refusal of an ABI entry that does not say what it throws. Proposals 1, 2, 3
+and 5 still stand.

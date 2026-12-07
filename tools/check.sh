@@ -36,6 +36,10 @@ mkdir -p build
 PATH="$(dirname "$LEAN"):$PATH" sh prover/judge.sh || { echo "check: FAIL: the judge (prover/judge.sh)"; exit 1; }
 PATH="$(dirname "$LEAN"):$PATH" "$PYTHON" prover/test_prooc.py > build/prover-tests.log 2>&1 || { tail -n 20 build/prover-tests.log; echo "check: FAIL: the prover's own tests (log: build/prover-tests.log)"; exit 1; }
 echo "prover: its own tests pass ($(grep -c . build/prover-tests.log) lines: build/prover-tests.log)"
+# The tutorial's project (course/00-hello.md) proves as the tutorial says, so the tutorial stays true.
+STRONG_DOMAINS=$PWD LEAN=$LEAN PYTHON=$PYTHON sh course/hello/tools/proofs.sh > build/hello.log 2>&1 \
+    || { tail -n 20 build/hello.log; echo "check: FAIL: the tutorial's project (course/hello; log: build/hello.log)"; exit 1; }
+echo "hello: the tutorial's project proves (course/hello)"
 if [ "$MODE" = lite ]; then
     echo "check: PASS (lite: the prover's own tests; NOT run: gosh's proofs by this prover. The whole check is tools/check.sh)"
     exit 0
@@ -64,14 +68,5 @@ if [ ! -f "$G/.built" ]; then
     touch "$G/.built"
 fi
 [ -x "$G/tools/proofs.sh" ] || { echo "check: cannot start: gosh at $GOSH_COMMIT has no tools/proofs.sh"; exit 2; }
-# STRONG_ABI=v4: gosh is written by v4's rule (`_checked`, STRONG_CHECK, `throws` in its from files)
-# until its domains are written again by v5's (queue item 48, its last batch). So it is proved by
-# this prover with v4's trusted files: prover/trusted/ and the trusted domains' proofs (bounded_of,
-# bounded_checked_of) as they stand at the prover gosh names, of which gosh keeps exact copies.
-V4=$PWD/build/prover-for-gosh-v4
-GOSH_PROVER=$(git -C "$G" show HEAD:tools/prover.commit)
-rm -rf "$V4" && mkdir -p "$V4" && cp -R prover/. "$V4/" && rm -rf "$V4/trusted" "$V4/gen" "$V4/build"
-git archive "$GOSH_PROVER" prover/trusted prover/proofs/bounded_ofProof.lean prover/proofs/bounded_checked_ofProof.lean \
-    | tar -x -C "$V4" --strip-components=1 || { echo "check: cannot start: no prover $GOSH_PROVER (gosh's tools/prover.commit) here"; exit 2; }
-(cd "$G" && env -u GOSH STRONG_ABI=v4 PROVER=$V4 PROOFS_OUT=$OLDPWD/build/gosh tools/proofs.sh) || { echo "check: FAIL: gosh's proofs (at $GOSH_COMMIT), by this prover"; exit 1; }
+(cd "$G" && env -u GOSH PROVER=$OLDPWD/prover PROOFS_OUT=$OLDPWD/build/gosh tools/proofs.sh) || { echo "check: FAIL: gosh's proofs (at $GOSH_COMMIT), by this prover"; exit 1; }
 echo "check: PASS"
