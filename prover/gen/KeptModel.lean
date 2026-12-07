@@ -72,7 +72,7 @@ def keep_all (me : Kept) (data : Prooc.Bytes) : Option (Kept × Unit) := do
   me := (← Kept.take me data).1
   return (me, ())
 
-/-- A branch of `forget` (Kept.subject.hpp:83:24): what it changes. -/
+/-- A branch of `forget` (Kept.subject.hpp:84:24): what it changes. -/
 def forget.block1 (fuel : Nat) (me : Kept) (forget : BitVec 32) : Option (Kept) := do
   let mut me := me
   me := { me with got := 0#32 }

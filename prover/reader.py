@@ -95,8 +95,9 @@ def fixed_of(t):
 
 
 def is_window_type(t):
-    """Whether a type is one of trusted/subarray.h's windows, of any elements, written or not."""
-    return re.match(r"(?:const )?Strong::(?:subarray|fixed)<", t.get_canonical().spelling) is not None
+    """Whether a type is one of trusted/subarray.h's windows, of any elements, written or not (an
+    aligned one too: its alignment is its type's, kept by the lint, and its bytes read as any window's)."""
+    return re.match(r"(?:const )?Strong::(?:subarray|fixed|aligned)<", t.get_canonical().spelling) is not None
 
 
 def window_made(t, a):

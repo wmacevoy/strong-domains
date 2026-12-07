@@ -430,8 +430,8 @@ handed to nothing else; it is not modelled, and that it is the function's alone 
 FIELD` says NAME is a method of the object that field holds, not a function: its state is the
 method's own and is not modelled, as what a function keeps is (the class is read for some methods
 only, `only`, and the field's class is declared by `needs` or `includes`, not read). A parameter of
-it that is a window (`subarray`, of bytes that may be written or not, or `fixed`) is handed a window
-made where it is handed, of one of the class's arrays of bytes (`Strong::subarray<T>( p, n )`,
+it that is a window (`subarray`, of bytes that may be written or not, `aligned`, or `fixed`) is handed a window
+made where it is handed, of one of the class's arrays of bytes (`Strong::subarray<T>( p, n )`, `Strong::aligned<A, T>( p, n )`,
 `Strong::fixed<N>( p )`), and its contract says `reads|writes PARAM size`: the window's own length is
 owed within the array. `outside NAME throws` says it may end by a throw, which the method passes
 on; one that does not say `noexcept` is refused unless its contract says so. Such a class is not
@@ -549,8 +549,12 @@ the program's `#include`s are) reads every file as Clang does, and refuses the p
   changed while it is in scope, and outside `STRONG` nothing of one is called;
 - **a pointer out:** a window's pointer (`data()`) is taken only in the files the program names
   (`WINDOW_POINTERS`), where a window is handed to what cannot take one (a C library); each place
-  is said, and it is refused anywhere else, proved or not. `RULES="a domain,a pointer out"` holds
-  code that is not proved to this rule and its domains alone;
+  is said, and it is refused anywhere else, proved or not;
+- **an aligned window:** an `aligned` window (said by its type to begin at a multiple of A, as SIMD
+  code needs) is made only in the files the program names (`ALIGNED_MAKERS`), where its memory is
+  allocated so; each place is said, and it is refused anywhere else, proved or not.
+  `RULES="a domain,a pointer out,an aligned window"` (either of the last two may be left out) holds
+  code that is not proved to those rules and its domains alone;
 - **nothing leaves:** no public method of a class under `STRONG` gives back a pointer, a
   reference, a view or an iterator to its own object's state (of any other class it is said);
 - **a context:** what a function recalls (`retain.hpp`) it needs retained, and so does whatever

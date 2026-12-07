@@ -24,6 +24,8 @@ class APointer:
         if f is None or f.spelling != "data" or not self.program.under_strong(f) \
                 or os.path.basename(f.location.file.name) != "subarray.h":
             return
+        if os.path.basename(c.location.file.name) == "subarray.h":
+            return          # the trusted file's own (one window made of another)
         rel, line = self.program.at(c)
         text = line_at(c.location.file.name, line)[:150]
         if real(c.location.file.name) in self.allowed:
