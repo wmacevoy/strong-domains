@@ -327,6 +327,12 @@ RED = [
     ("as it is, a method over a window (subarray): proved", "Checksum", lambda work: None, 0, "PROVED Checksum"),
     ("the method reads the byte at its length: the proof fails", "Checksum",
      replace("sample/wire/frame.h", "i < data.size(); i++", "i <= data.size(); i++"), 1, "ChecksumProof.lean"),
+    ("as it is, a window's bytes copied into the class's own by copy(): proved", "Kept", lambda work: None, 0, "PROVED Kept"),
+    ("the copy takes eight bytes after the first having seen eight in all: the safety proof fails", "Kept",
+     replace("sample/view/kept.h", "if ( data.size() < 9 ) {", "if ( data.size() < 8 ) {"), 1, "KeptProof.lean"),
+    ("a window's copy() into what is not one of the class's arrays of bytes: refused", "Kept",
+     replace("sample/view/kept.h", "data.copy( bytes, 1, 8 );", "data.copy( &got, 1, 4 );"),
+     2, "not one of this class's arrays of bytes"),
     # REQUIREMENTS_v5 SHAPE-4: the ABI (public, no pre) says what it throws, and takes and gives no raw pointer
     ("REQ5/SHAPE-4: a method of the ABI says neither noexcept nor THROWS: refused", "Checksum",
      replace("sample/wire/frame.h", "uint32_t get( void ) const noexcept", "uint32_t get( void ) const"), 2, "does not say what it throws"),
