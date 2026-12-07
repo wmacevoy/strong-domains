@@ -385,7 +385,7 @@ Proved is relative to what is assumed:
 
 What is **not** proved: `main.cpp`. And each domain is proved alone here: `max`, `MinMax` and
 `spread` are three, and a domain of several classes and functions proved as one is not yet held
-by the prover (REQUIREMENTS_v7, DOM-4; queue item 51). [Lesson 10](10-what-proved-means.md) says
+by the prover (REQ7/DOM-4; queue item 51). [Lesson 10](10-what-proved-means.md) says
 more.
 
 ## Where next
