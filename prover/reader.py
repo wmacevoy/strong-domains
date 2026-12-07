@@ -94,6 +94,36 @@ def fixed_of(t):
     return (m.group(1), int(m.group(2))) if m else None
 
 
+def is_window_type(t):
+    """Whether a type is one of trusted/subarray.h's windows, of any elements, written or not."""
+    return re.match(r"(?:const )?Strong::(?:subarray|fixed)<", t.get_canonical().spelling) is not None
+
+
+def window_made(t, a):
+    """For an argument A of a window type T made where it is handed, `Strong::subarray<E>( p, n )` or
+    `Strong::fixed<N>( p )`: (p, n), n the cursor of its length or, of a fixed window, N. Else None."""
+    if not is_window_type(t):
+        return None
+    a = unparen(a)
+    while True:
+        kids = [x for x in a.get_children() if x.kind not in (CK.TYPE_REF, CK.TEMPLATE_REF, CK.NAMESPACE_REF)]
+        ref = a.referenced
+        if a.kind == CK.CALL_EXPR and ref is not None and ref.kind == CK.CONSTRUCTOR \
+                and not (ref.is_copy_constructor() or ref.is_move_constructor()):
+            given = list(a.get_arguments())
+            fixed = fixed_of(a.type)
+            if fixed is not None and len(given) == 1:
+                return given[0], fixed[1]
+            if fixed is None and len(given) == 2:
+                return given[0], given[1]
+            return None
+        if a.kind == CK.CXX_FUNCTIONAL_CAST_EXPR and kids:      # `fixed<4>( p )`: its template's arguments, then what it is made by
+            kids = kids[-1:]
+        if len(kids) != 1:
+            return None
+        a = unparen(kids[0])
+
+
 def is_bytes(t):
     return t.get_canonical().spelling in ("Bytes", "const Bytes") or subarray_of(t) is not None or fixed_of(t) is not None
 
@@ -1031,8 +1061,22 @@ class BodyReader:
         world it is answered by is its alone)."""
         c = unparen(c)
         ref = c.referenced if c.kind == CK.CALL_EXPR else None
-        if ref is None or ref.kind != CK.FUNCTION_DECL or ref.spelling not in OPTIONS["outside"]:
+        if ref is None or ref.spelling not in OPTIONS["outside"]:
             return None
+        of = OPTIONS["outside"][ref.spelling]["of"]
+        if (ref.kind, of is None) not in ((CK.FUNCTION_DECL, True), (CK.CXX_METHOD, False)):
+            return None
+        if of is not None:
+            # A method of what a field holds (`outside NAME of FIELD`): that state is the method's
+            # own, not modelled, as what a function keeps is (trusted: that it is its alone).
+            head = list(c.get_children())[0] if list(c.get_children()) else None
+            obj = [unparen(x) for x in head.get_children()] if head is not None and head.kind == CK.MEMBER_REF_EXPR else []
+            if len(obj) != 1 or obj[0].kind != CK.MEMBER_REF_EXPR or obj[0].spelling != of or of not in self.k.handles:
+                refuse(c, "'%s' is called of what is not the field its contract names (%s)" % (ref.spelling, of))
+            if ref.exception_specification_kind != ci.ExceptionSpecificationKind.BASIC_NOEXCEPT \
+                    and not OPTIONS["outside"][ref.spelling]["throws"]:
+                refuse(c, "'%s' may throw (it does not say noexcept), and its contract does not say so "
+                          "(`outside %s throws`)" % (ref.spelling, ref.spelling))
         if self.m is None or self.in_ctor or self.plain:
             refuse(c, "a call of a function outside the program in a constructor or the invariant")
         if self.loops or self.outcalls:
@@ -1043,8 +1087,37 @@ class BodyReader:
         if len(given) != len(params):
             refuse(c, "a call with a default argument")
         named_in = {p for p, _ in contract["reads"]} | {p for p, _ in contract["writes"]}
-        args = []
+        if contract["throws"] and ref.result_type.get_canonical().kind != TK.VOID:
+            refuse(c, "'%s' may throw and gives back a value (not yet)" % ref.spelling)
+        args, lengths = [], []
         for p, a in zip(params, given):
+            made = window_made(p.type, a)
+            if made is not None:
+                # A window made here of the class's bytes and handed out (`subarray<T>( p, n )`,
+                # `fixed<N>( p )`): its contract says what it does with the window's own length.
+                place_at, n = made
+                counts = [k for q, k in contract["reads"] + contract["writes"] if q == p.spelling]
+                if counts != ["size"]:
+                    refuse(a, "a window handed to '%s' whose contract does not say once that it reads or writes "
+                              "the window's size (`reads|writes %s size`)" % (ref.spelling, p.spelling))
+                place = self.byte_place(place_at)
+                writes = p.spelling in {q for q, _ in contract["writes"]}
+                if place is None or (writes and place[0] is None):
+                    refuse(a, "a window handed to '%s' that is not made of one of this class's arrays of bytes%s"
+                              % (ref.spelling, "" if writes else ", or a view"))
+                if isinstance(n, int):
+                    length = Lit(n, 64, place=where(a))
+                else:
+                    if int_of(n.type, n).signed and self.literal(n) is None:
+                        refuse(n, "a window's length that is a signed number (it could be negative)")
+                    length = self.expr(n)
+                args.append((p.spelling, "write" if writes else "read", place))
+                lengths.append((p.spelling, length))
+                continue
+            if is_window_type(p.type):
+                refuse(a, "a window handed to '%s' that is not made where it is handed, of the class's bytes (not yet)" % ref.spelling)
+            if (p.spelling, "size") in contract["reads"] + contract["writes"]:
+                refuse(a, "'%s' is said to read or write the size of %s, which is not a window" % (ref.spelling, p.spelling))
             if p.type.get_canonical().kind == TK.POINTER and p.spelling in contract["keeps"]:
                 # The function's own state: a field of the class that only such calls are handed,
                 # which the model does not read (trusted: that it is the function's, and nothing else's).
@@ -1085,7 +1158,7 @@ class BodyReader:
         contract["sig"] = (ref.result_type.spelling, [(p.type.spelling, p.spelling) for p in params], spaces)
         rt = ref.result_type.get_canonical()
         result = None if rt.kind == TK.VOID else (int_of(rt, c).width, int_of(rt, c).signed)
-        return OutCall(ref.spelling, args, result, place=where(c))
+        return OutCall(ref.spelling, args, result, lengths=lengths, place=where(c))
 
     def buffer_call(self, c, which):
         """The buffer field whose data method (which 0) or length method (1) this calls; else None."""
@@ -1117,6 +1190,9 @@ class BodyReader:
             if int_of(off.type, off).signed and self.literal(off) is None:
                 refuse(off, "a place moved by a signed number (it could be negative)")
             k = self.expr(off)      # (the model takes its number: its width does not matter)
+            while c.kind in (CK.CSTYLE_CAST_EXPR, CK.CXX_STATIC_CAST_EXPR, CK.CXX_REINTERPRET_CAST_EXPR, CK.UNEXPOSED_EXPR) \
+                    and len([x for x in c.get_children() if x.kind != CK.TYPE_REF]) == 1:     # `(T*)p.data() + k`: the cast is of p's
+                c = unparen([x for x in c.get_children() if x.kind != CK.TYPE_REF][0])
         if self.buffer_call(c, 0) is not None:      # a buffer's bytes
             return (self.buffer_call(c, 0).name, None, k)
         if c.kind == CK.MEMBER_REF_EXPR:
@@ -1967,6 +2043,14 @@ def read_method(cursor, klass):
         ref = v.referenced if v.kind == CK.CALL_EXPR else None
         if ref is not None and ref.kind == CK.CXX_METHOD:
             owner = ref.semantic_parent.spelling
+            o = OPTIONS["outside"].get(ref.spelling)
+            if o is not None and o["of"] is not None and owner != klass.name:
+                head = next(iter(v.get_children()), None)
+                base = [unparen(x) for x in head.get_children()] if head is not None and head.kind == CK.MEMBER_REF_EXPR else []
+                if len(base) != 1 or base[0].kind != CK.MEMBER_REF_EXPR or base[0].spelling != o["of"]:
+                    refuse(v, "'%s' is called of what is not the field its contract names (%s)" % (ref.spelling, o["of"]))
+                m.throws = m.throws or o["throws"]      # a method outside, by its contract: its class is not read
+                continue
             of = None if owner == klass.name else klass.uses.get(owner) or part_class(v)   # a class it takes or makes, or a part's
             table = ready_of(klass) if owner == klass.name else ready_of(of) if of is not None else {}
             called = table.get(ref.spelling)
@@ -2240,8 +2324,9 @@ def read_whole(cursor):
                 if x.kind == CK.MEMBER_REF_EXPR and x.referenced is not None and x.referenced.kind == CK.FIELD_DECL
                 and x.referenced.semantic_parent == cursor} | set(k.gives.values())
         for c in fields:
-            if c.spelling in used and c.type.get_canonical().kind == TK.POINTER:
-                k.handles.add(c.spelling)       # held for a function outside: not state the model reads
+            if c.spelling in used and (c.type.get_canonical().kind == TK.POINTER
+                                       or c.spelling in {o["of"] for o in OPTIONS["outside"].values()}):
+                k.handles.add(c.spelling)       # held for a function outside, or what its methods are of: not state the model reads
                 continue
             if c.spelling in used:
                 if c.access_specifier != ci.AccessSpecifier.PRIVATE:

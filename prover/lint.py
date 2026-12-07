@@ -42,6 +42,9 @@ SUBJECT is the program's directory, STRONG the directory under it where what is 
              that is not const, not handed to what may write it. Refused otherwise. Outside
              STRONG nothing of a window is called (it is made, and handed over), and each place
              one is made there is said: that its elements are there is that code's to keep.
+  a pointer  A window's pointer (data()) is taken only in the files the program names
+  out        (WINDOW_POINTERS, under SUBJECT, by ':'), where a window is handed to what cannot take
+             one (a C library's function), each place said; refused anywhere else, proved or not.
   nothing    No method gives back a pointer or a reference to its own object's state, or a view
   leaves     or an iterator into it: what a class keeps is reached through its methods, while
              they run, and not after. Refused of a class under STRONG; said, each one, of any
@@ -96,6 +99,7 @@ from clang.cindex import CursorKind as K
 from clang_edge import configure_libclang, probe   # noqa: E402
 from rules.a_context import AContext
 from rules.a_domain import ADomain
+from rules.a_pointer import APointer
 from rules.a_window import AWindow
 from rules.names import CASTS, FUNCTIONS, Program, plain, real
 from rules.nothing_leaves import NothingLeaves
@@ -115,6 +119,7 @@ SAID = (("made", "window%s made by code that is not proved (that its elements ar
         ("outside", "function%s nothing of this program calls that need a context retained (each is entered from outside: that one is retained there is assumed)"),
         ("threads", "thread%s started (that what each is handed is its alone is read by a person)"),
         ("handlers", "signal handler%s (each runs between any two steps: that it touches nothing proved is read by a person)"),
+        ("taken", "window pointer%s taken (data()), each in a file the program names for it (WINDOW_POINTERS): that what it is handed keeps to the window's size is read by a person)"),
         ("crossings", "crossing%s into another domain's inside that the map allows until it goes (DOMAINS: allow)"))
 
 
@@ -273,21 +278,24 @@ def main():
 
     one_name, one_owner, own_bytes = OneName(program), OneOwner(program), OwnBytes(program)
     a_window, nothing_leaves, a_context = AWindow(program), NothingLeaves(program), AContext(program)
-    rules = [one_name, one_owner, a_window, nothing_leaves, own_bytes, a_context]
-    seeing = [one_owner, a_window, nothing_leaves, own_bytes, a_context]
+    a_pointer = APointer(program)
+    rules = [one_name, one_owner, a_window, a_pointer, nothing_leaves, own_bytes, a_context]
+    seeing = [one_owner, a_window, a_pointer, nothing_leaves, own_bytes, a_context]
     a_domain = None
     if os.environ.get("DOMAINS"):
         a_domain = ADomain(program, os.path.join(program.subject, os.environ["DOMAINS"]))
         rules.append(a_domain)
         seeing.append(a_domain)
-    calling, scoped = [one_name, a_window, a_context], [a_context]
-    # RULES="a domain": that rule alone, for code that is held to its domains and to nothing else of this lint's
-    # (code that is not proved, and not written to the lint's other rules)
+    calling, scoped = [one_name, a_window, a_pointer, a_context], [a_context]
+    # RULES="a domain" (or "a domain,a pointer out"): that rule alone, or those two, for code that is held to its
+    # domains and to nothing else of this lint's (code that is not proved, and not written to the lint's other rules)
     only = os.environ.get("RULES")
     if only:
-        if only != "a domain" or a_domain is None:
-            sys.exit("lint: cannot start: RULES may say only \"a domain\", with DOMAINS set")
+        if only not in ("a domain", "a domain,a pointer out") or a_domain is None:
+            sys.exit("lint: cannot start: RULES may say only \"a domain\" or \"a domain,a pointer out\", with DOMAINS set")
         rules, seeing, calling, scoped = [a_domain], [a_domain], [], []
+        if only.endswith("a pointer out"):
+            rules, calling = [a_domain, a_pointer], [a_pointer]
     configure_libclang()
     index = ci.Index.create()
     builtin = probe([os.environ.get("CC", "cc"), "-print-resource-dir"], "-resource-dir") \
@@ -304,7 +312,8 @@ def main():
     root = real(os.environ.get("LINT_ROOT") or program.subject)
     def under(word):        # a word for Clang, or a path, as it is wherever the root is
         return word.replace(root + os.sep, "<root>/").replace(root, "<root>")
-    fixed.update(repr(([under(w) for w in flags], under(program.subject), program.strong_name, only, ci.conf.get_filename())).encode())
+    fixed.update(repr(([under(w) for w in flags], under(program.subject), program.strong_name, only, ci.conf.get_filename(),
+                       os.environ.get("WINDOW_POINTERS", ""))).encode())
     if a_domain is not None:
         fixed.update(open(os.path.join(program.subject, os.environ["DOMAINS"]), "rb").read())
     cache = Cache(os.environ.get("LINT_CACHE") or os.path.join(here, "build", "lint"), fixed.hexdigest(), program.subject, root)
@@ -363,8 +372,9 @@ def main():
         print("lint: REFUSED: %d. What is proved is proved alone; this is what lets it be." % (len(unread) + len(set(refused))))
         sys.exit(1)
     if only:
-        print("lint: ok: %d files, by the rule a domain alone (RULES): each domain is used by another only through its ABI"
-              % len(files))
+        print("lint: ok: %d files, by the rule%s (RULES): each domain is used by another only through its ABI%s"
+              % (len(files), " a domain alone" if only == "a domain" else "s a domain and a pointer out",
+                 "" if only == "a domain" else ", and no window's pointer is taken but where the program names"))
     else:
         print("lint: ok: %d files, %d calls, %d of them of what is under %s/: what a call may write has no second name at it, "
               "no thread is started beside state all share, and nothing outside reaches a proved value's bytes"

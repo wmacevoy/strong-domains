@@ -139,6 +139,9 @@ def outside_stand_ins():
     for name, o in OPTIONS["outside"].items():
         if "sig" not in o:
             continue
+        if o["of"] is not None:
+            continue        # a method of what a field holds: no stand-in can be made of it here, and the class is
+                            # not compared (from/: `compared no REASON`); were it, its link would fail, loudly
         rt, params, spaces = o["sig"]
         L += ["namespace %s {" % sp for sp in spaces]
         L.append("%s %s(%s) {" % (rt, name, ", ".join("%s %s" % (t, p) for t, p in params)))

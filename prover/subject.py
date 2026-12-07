@@ -206,7 +206,8 @@ def subject_text(index, path, name, std, builtin, function=False, uses=(), needs
     for npath, nname in [n for n in dict.fromkeys(needs) if n not in brought]:     # and the names it is written with, each as it stands, once (a class it uses brought its own)
         out += needed_text(index, npath, nname, std, builtin)
     for oname, o in ([] if alone or name in OPTIONS["buffers"] else OPTIONS["outside"].items()):     # the functions outside, declared
-        out += needed_text(index, o["file"], oname, std, builtin, kinds=(CK.FUNCTION_DECL,))
+        if o["of"] is None:     # (a method of what a field holds: its class is declared by `needs` or `includes`)
+            out += needed_text(index, o["file"], oname, std, builtin, kinds=(CK.FUNCTION_DECL,))
     for bpath, bname in ([] if alone or name in OPTIONS["buffers"] else OPTIONS.get("buffer_files", [])):     # and its buffers' types, as they stand: not read, only compiled
         btext = subject_text(index, bpath, bname, std, builtin)[0]
         out += btext.split("\n")[1 + len(PRELUDE):]

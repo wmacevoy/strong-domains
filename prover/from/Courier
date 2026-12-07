@@ -1,0 +1,9 @@
+outside/courier.h
+only deliver
+needs outside/courier.h Lock
+outside open of lock
+outside open reads key size
+outside open reads sealed size
+outside open writes opened size
+outside open throws
+compared no Lock is a library's, and its open a method of a field: no stand-in for it can be made here

@@ -1,3 +1,31 @@
+## 2026-12-07 — a method outside, handed windows; and a window's pointer, fenced
+
+**What happened.** gosh's cipher was to get a strong ABI (gosh's queue item 28, the owner: "yes
+ciphers abi should be strong"): a class `Ocb` in front of OCB's C functions, whose `seal` and
+`open` take windows, one that may be written, and throw. The owner chose that the windows' bytes
+reach OCB by their pointer, not copied ("handle via pointer --- speed remember --- speed"). Two
+things were missing: the prover read a call of a function outside the program, handed pointers,
+but not a method of what a field holds, handed windows, that may throw; and nothing said where a
+window's pointer may be taken, since a window had none to give. **Kind:** K2, found by the design
+note before code (gosh's `docs/PROPOSAL_cipher-abi.md`).
+
+**What changed.** `trusted/subarray.h`: `data()` on `subarray` and `fixed`. The lint: the rule a
+pointer out, `data()` refused but in the files the program names (`WINDOW_POINTERS`), each place
+said; `RULES` may be `"a domain,a pointer out"`, for code held to nothing else. The reader: `outside
+NAME of FIELD` (a method of the object the field holds; the field is the method's state, not
+modelled), a window made at the call of the class's bytes for a parameter whose contract says
+`reads|writes PARAM size`, and `outside NAME throws` (the world says whether it throws; one that does
+not say `noexcept` and whose contract is silent is refused). The sample `Courier`, with cases: a
+window a byte longer than its array, read or written, fails its proof; a window of what is not the
+class's, a window whose size the contract does not name, a call of another field, and a throw the
+contract is silent on are refused; the lint's cases refuse `data()` outside the named file and say it
+inside. Each seen red, the rule turned off for its own.
+
+Seen on the way, and fixed: a place moved by a number after a cast (`(const unsigned char*)p.data() + 1`)
+was not read, since the cast was stripped only before `+ k` was taken off, so such a window was refused
+for the wrong reason rather than failing its proof. The cast is stripped after too; `Courier`'s case of
+a cast pointer moved a byte in now fails its proof, as gosh's red case of `Session`'s nonce window does.
+
 ## 2026-12-07 — gosh's batch by v5: what the prover could not yet read
 
 **What happened.** Bringing gosh to REQUIREMENTS_v5 (queue item 48), the core's reader of bytes

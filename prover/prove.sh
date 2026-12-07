@@ -77,8 +77,10 @@ for c in "$@"; do
         # and "needs REL NAME": a name for a type or a number that it is written with, from the file REL
         needs=$(sed -n 's|^needs \([^ ]*\) \([^ ]*\)$|--needs '"$SUBJECT"'/\1:\2|p' "from/$c")
         # and "outside NAME file FILE", "outside NAME reads|writes PARAM COUNT", "outside NAME gives LO HI":
-        # a function outside the program, called by its contract (COUNT, LO, HI: a literal, a parameter, or PARAM-LIT)
-        needs="$needs $(sed -n 's|^outside \([^ ]*\) file \([^ ]*\)$|--outside \1:file:'"$SUBJECT"'/\2|p; t; s|^outside \([^ ]*\) keeps \([^ ]*\)$|--outside \1:keeps:\2|p; t; s|^outside \([^ ]*\) \([^ ]*\) \([^ ]*\) *\([^ ]*\)$|--outside \1:\2:\3:\4|p' "from/$c")"
+        # a function outside the program, called by its contract (COUNT, LO, HI: a literal, a parameter, or PARAM-LIT;
+        # COUNT `size`: a window's length); "outside NAME of FIELD": a method of what that field holds, not a function;
+        # "outside NAME throws": it may end by a throw, which the method passes on
+        needs="$needs $(sed -n 's|^outside \([^ ]*\) file \([^ ]*\)$|--outside \1:file:'"$SUBJECT"'/\2|p; t; s|^outside \([^ ]*\) keeps \([^ ]*\)$|--outside \1:keeps:\2|p; t; s|^outside \([^ ]*\) of \([^ ]*\)$|--outside \1:of:\2|p; t; s|^outside \([^ ]*\) throws$|--outside \1:throws|p; t; s|^outside \([^ ]*\) \([^ ]*\) \([^ ]*\) *\([^ ]*\)$|--outside \1:\2:\3:\4|p' "from/$c")"
         # and "includes FILE": a header of that program it is written with, included whole: compiled, not read
         needs="$needs $(sed -n 's|^includes \([^ ]*\)$|--includes '"$SUBJECT"'/\1|p' "from/$c")"
         # and "defined FILE": a source file where its methods are defined, outside the class
