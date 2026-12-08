@@ -354,19 +354,20 @@ class Writer:
                 n = self.term(call, count, p)
                 ok.append("0 ≤ %s ∧ %s + %s ≤ %s" % (n, off, n, size))
             width, signed = call.result if call.result else (8, False)
+            world = "world" if call.nth == 0 else "(Prooc.nth world %d)" % call.nth     # this call's own
             if call.result is None:
                 answer = "()"
             elif contract["gives"]:
-                answer = "(Prooc.pick %d %s %s (world 0))" % (width, self.term(call, contract["gives"][0]), self.term(call, contract["gives"][1]))
+                answer = "(Prooc.pick %d %s %s (%s 0))" % (width, self.term(call, contract["gives"][0]), self.term(call, contract["gives"][1]), world)
             else:
-                answer = "((world 0).setWidth %d)" % width
+                answer = "((%s 0).setWidth %d)" % (world, width)
             out.append("%slet «outside» ← Prooc.outside (%s) %s" % (pad, " ∧ ".join("(%s)" % x for x in ok) or "True", answer))
             for p, count in contract["writes"]:
                 field, off, size = sizes[p]
-                out.append("%sme := { me with %s := Prooc.scribble me.%s (%s).toNat (%s).toNat world }"
-                           % (pad, lean_name(field), lean_name(field), off, self.term(call, count, p)))
+                out.append("%sme := { me with %s := Prooc.scribble me.%s (%s).toNat (%s).toNat %s }"
+                           % (pad, lean_name(field), lean_name(field), off, self.term(call, count, p), world))
             if contract["throws"]:      # it may end by its throw (the world says): this passes it on
-                out.append("%sif (world 0) ≠ 0#64 then" % pad)
+                out.append("%sif (%s 0) ≠ 0#64 then" % (pad, world))
                 out.append("%s  %s" % (pad, self.say_return(None, "thrown")))
 
     def stmts(self, s, depth, out):

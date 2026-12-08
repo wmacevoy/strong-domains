@@ -1058,8 +1058,9 @@ class BodyReader:
 
     def outside_call(self, c):
         """OutCall, if a CALL_EXPR calls a function outside the program that the program gives a
-        contract for; else None. Once in a method, outside any loop or branch of its own (so the
-        world it is answered by is its alone)."""
+        contract for; else None. Outside any loop; each call in a method is answered by a world of its
+        own (the method's j-th, from 0, by Prooc.nth world j), so that every answer of each is reached
+        whatever the others answer."""
         c = unparen(c)
         ref = c.referenced if c.kind == CK.CALL_EXPR else None
         if ref is None or ref.spelling not in OPTIONS["outside"]:
@@ -1080,8 +1081,8 @@ class BodyReader:
                           "(`outside %s throws`)" % (ref.spelling, ref.spelling))
         if self.m is None or self.in_ctor or self.plain:
             refuse(c, "a call of a function outside the program in a constructor or the invariant")
-        if self.loops or self.outcalls:
-            refuse(c, "a second call of a function outside the program in a method, or one in a loop (not yet)")
+        if self.loops:
+            refuse(c, "a call of a function outside the program in a loop (not yet: each round would need a world of its own)")
         contract = OPTIONS["outside"][ref.spelling]
         params = [p for p in ref.get_children() if p.kind == CK.PARM_DECL]
         given = list(c.get_children())[1:]
@@ -1149,6 +1150,7 @@ class BodyReader:
         for q, _ in contract["reads"] + contract["writes"]:
             if q not in [p.spelling for p in params]:
                 refuse(c, "the contract of '%s' names a parameter it does not have: %s" % (ref.spelling, q))
+        nth = self.outcalls
         self.outcalls += 1
         self.m.world = True
         spaces, at_ = [], ref.semantic_parent
@@ -1156,10 +1158,11 @@ class BodyReader:
             if at_.kind == CK.NAMESPACE:
                 spaces.insert(0, at_.spelling)
             at_ = at_.semantic_parent
-        contract["sig"] = (ref.result_type.spelling, [(p.type.spelling, p.spelling) for p in params], spaces)
+        contract["sig"] = (ref.result_type.spelling, [(p.type.spelling, p.spelling) for p in params], spaces,
+                           ref.exception_specification_kind == ci.ExceptionSpecificationKind.BASIC_NOEXCEPT)
         rt = ref.result_type.get_canonical()
         result = None if rt.kind == TK.VOID else (int_of(rt, c).width, int_of(rt, c).signed)
-        return OutCall(ref.spelling, args, result, lengths=lengths, place=where(c))
+        return OutCall(ref.spelling, args, result, lengths=lengths, nth=nth, place=where(c))
 
     def buffer_call(self, c, which):
         """The buffer field whose data method (which 0) or length method (1) this calls; else None."""
@@ -1272,6 +1275,26 @@ class BodyReader:
             made = list(made.get_children())[0]
         if made is None or made.kind != CK.CALL_EXPR:
             refuse(v, "a value to be given back that is not made by a constructor, `U x( ... );`")
+        window = window_made(v.type, init[0])
+        if window is not None:
+            # A window given back, made of the class's bytes (`subarray<T> w( p, n ); return w;`): its n
+            # bytes at p are owed within the array, and one that may be written is of an array, not a view.
+            p, n = window
+            place = self.byte_place(p)
+            if place is None:
+                refuse(p, "a window given back that is not made of one of this class's arrays of bytes, or a view")
+            written = not re.search(r"<\s*const ", v.type.get_canonical().spelling.replace("const Strong::", "Strong::"))
+            if written and place[1] is not None:
+                refuse(p, "a window that may be written, given back, made of a view (whose bytes may not be)")
+            if isinstance(n, int):
+                count = Lit(n, 64, place=where(v))
+            else:
+                if int_of(n.type, n).signed and self.literal(n) is None:
+                    refuse(n, "a window's length that is a signed number (it could be negative)")
+                count = self.expr(n)
+            self.unread.add(v.spelling)
+            return Gives(v.spelling, [(named(place[0]) if place[1] is None else None,
+                                       named(place[1]) if place[1] is not None else None, place[2], count)], place=where(v))
         spans = []
         for a in made.get_children():
             s = string_of(a)

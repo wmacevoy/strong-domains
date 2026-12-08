@@ -2,6 +2,7 @@
 their variants for a class template, and the script.
 """
 
+import re
 from cxxtypes import OPTIONS, BytesT, ClassT, GenT, Int, lean_name
 
 
@@ -135,26 +136,30 @@ def outside_stand_ins():
         return []
     L = ["static uint64_t prooc_seeded(uint64_t i) {",
          "  uint64_t z = (i + 1) * 0x9E3779B97F4A7C15ULL; z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;",
-         "  z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL; return z ^ (z >> 31);", "}"]
+         "  z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL; return z ^ (z >> 31);", "}",
+         "static uint64_t prooc_calls = 0;     /* calls outside made in the method driven: the j-th answers by its own world (Prooc.nth) */"]
     for name, o in OPTIONS["outside"].items():
         if "sig" not in o:
             continue
         if o["of"] is not None:
             continue        # a method of what a field holds: no stand-in can be made of it here, and the class is
                             # not compared (from/: `compared no REASON`); were it, its link would fail, loudly
-        rt, params, spaces = o["sig"]
+        rt, params, spaces, noexcept = o["sig"]
         L += ["namespace %s {" % sp for sp in spaces]
-        L.append("%s %s(%s) {" % (rt, name, ", ".join("%s %s" % (t, p) for t, p in params)))
+        L.append("%s %s(%s)%s {" % (rt, name, ", ".join("%s %s" % (t, p) for t, p in params), " noexcept" if noexcept else ""))
         L += ["  (void)%s;" % p for _, p in params]
+        L.append("  uint64_t prooc_at = (prooc_calls++) << 62;")
+        windows = {p for t, p in params if re.match(r"(?:const )?(?:Strong::)?(?:subarray|fixed|aligned)<", t)}
         for p, count in o["writes"]:
-            L.append("  for (int64_t i = 0; i < (int64_t)(%s); i++) ((unsigned char *)%s)[i] = (unsigned char)prooc_seeded(1 + i);" % (count, p))
+            at, count = ("%s.data()" % p, "%s.size()" % p) if p in windows else ("((unsigned char *)%s)" % p, count)
+            L.append("  for (int64_t i = 0; i < (int64_t)(%s); i++) %s[i] = (unsigned char)prooc_seeded(prooc_at + 1 + i);" % (count, at))
         if rt != "void":
             if o["gives"]:
-                L += ["  int64_t v = (int64_t)prooc_seeded(0);",
+                L += ["  int64_t v = (int64_t)prooc_seeded(prooc_at);",
                       "  if (!((int64_t)(%s) <= v && v <= (int64_t)(%s))) v = (int64_t)(%s);" % (o["gives"][0], o["gives"][1], o["gives"][0]),
                       "  return (%s)v;" % rt]
             else:
-                L.append("  return (%s)prooc_seeded(0);" % rt)
+                L.append("  return (%s)prooc_seeded(prooc_at);" % rt)
         L.append("}")
         L += ["}" for _ in spaces]
     return L + [""]
@@ -199,6 +204,8 @@ def emit_diff_cpp(k, header):
         L += ['    if (!at && which < %d) { std::printf("no object\\n"); continue; }' % len(k.public)]
     for i, m in enumerate(k.public):
         L.append("    if (which == %d) {" % i)
+        if any("sig" in o and o["of"] is None for o in OPTIONS["outside"].values()):
+            L.append("      prooc_calls = 0;")
         L.append("      try {" if pre else "      {")
         args = []
         for j, (p, t) in enumerate(m.params):

@@ -234,6 +234,17 @@ RED = [
      replace("from/Gather", "outside take_in gives -1 n", "outside take_in gives -1 64"), 1, "GatherProof.lean"),
     ("a pointer handed to the function outside that its contract says nothing of: refused", "Gather",
      replace("from/Gather", "outside take_in writes out n\n", ""), 2, "its contract does not say how many bytes"),
+    ("as it is: proved, two calls outside in one method, one handed a window, and a window given back; compared, each call answered by its own world", "Twice",
+     lambda work: None, 0, "PROVED Twice: 10 statements; model and C++ agree"),
+    ("two calls outside answered alike would be needed: an invariant that holds only if they agree fails its proof (each answers by a world of its own)", "Twice",
+     lambda work: (replace("sample/outside/twice.h", "got = (uint64_t)a + (uint64_t)b;", "got = (uint64_t)a - (uint64_t)b;")(work),
+                   replace("sample/outside/twice.h", "return got <= 32;", "return got == 0;")(work)), 1, "TwiceProof.lean"),
+    ("a window handed to a function outside one byte longer than its array: its safety proof fails", "Twice",
+     replace("sample/outside/twice.h", "( first, 16 ) )", "( first, 17 ) )"), 1, "TwiceProof.lean"),
+    ("a window given back one byte longer than the array it is made of: its safety proof fails", "Twice",
+     replace("sample/outside/twice.h", "w( second, 16 )", "w( second, 17 )"), 1, "TwiceProof.lean"),
+    ("a call of a function outside in a loop: refused (each round would need a world of its own)", "Twice",
+     replace("sample/outside/twice.h", "    int b = take_in( second, 16 );", "    int b = 0;\n    for ( uint64_t i = 0; i < 2; i++ ) {\n      b = take_in( second, 16 );\n    }"), 2, "in a loop (not yet"),
     ("as it is: proved, a method outside of what a field holds, handed windows of the class's bytes, which may throw; said not compared", "Courier",
      lambda work: None, 0, "NOT COMPARED with the C++"),
     ("a window handed outside one byte longer than the array it is made of: its safety proof fails", "Courier",
@@ -1076,6 +1087,22 @@ def lint_cases():
          '#include <signal.h>', '#include <signal.h>\n#include "nowhere.h"', 1, ["could not be read whole", "weak/use.cc"])
 
 
+def lean_words():
+    """A C++ name that is a word of Lean's is written escaped (cxxtypes.LEAN_WORDS): a definition named
+    by each, so written, is read by Lean; and seal, written bare, is not (a method named seal, gosh's
+    Session::seal, 2026-12-08)."""
+    sys.path.insert(0, HERE)
+    from cxxtypes import LEAN_WORDS, lean_name
+    with tempfile.TemporaryDirectory() as d:
+        path = os.path.join(d, "Words.lean")
+        open(path, "w").write("".join("def %s (me : Nat) : Nat := me\n" % lean_name(w) for w in sorted(LEAN_WORDS)))
+        r = subprocess.run([LEAN, path], capture_output=True, text=True)
+        check("every word of Lean's listed, escaped, names a definition", r.returncode == 0, r.stdout[-300:] + r.stderr[-300:])
+        open(path, "w").write("def seal (me : Nat) : Nat := me\n")
+        r = subprocess.run([LEAN, path], capture_output=True, text=True)
+        check("seal, bare, names no definition, and it is listed", r.returncode != 0 and "seal" in LEAN_WORDS, r.stdout[-200:])
+
+
 def fixed_windows():
     """A Strong::fixed<N, of> is a window of N bytes by its type (the PRELUDE says it, as gosh's
     subarray.h does): read at an index written out below N, so the model reads it with no failure,
@@ -1168,6 +1195,7 @@ elif len(sys.argv) > 1:      # only the red cases whose names have one of these 
     RED = [c for c in RED if any(w in c[0] for w in sys.argv[1:])]
 else:
     refusals()
+    lean_words()
     fixed_windows()
     looping_asks()
     ingress_cases()

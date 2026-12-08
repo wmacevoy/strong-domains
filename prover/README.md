@@ -420,7 +420,13 @@ class's arrays of bytes or a view, or null if its contract says nothing of it; t
 world's, which the method's model is handed (`world`): so what is owed is owed for every answer
 the function could give and keep its contract. **Trusted:** that it keeps it. The comparison
 compiles a stand-in that keeps the contract and answers by the same world (`Prooc.seeded`).
-**Not yet:** two calls in one method, or one in a loop (each would need a world of its own); a
+Each call in a method is answered by a world of its own (since 2026-12-08): the j-th, from 0, by
+`Prooc.nth world j`, which reads from j·2^62 on, past any word another call reads; so what is owed
+is owed for every answer of each, whatever the others answer, and an invariant that would hold only
+if two calls answered alike fails its proof. The comparison's stand-ins count their calls in the
+method driven and answer by the same worlds. A window may be handed to a function as to a method
+(`reads|writes PARAM size`), and the function's stand-in writes through it (`sample/outside/twice.h`).
+**Not yet:** a call in a loop (each round would need a world of its own); a
 pointer it is handed that is not bytes, but for one its contract says it keeps (`outside NAME keeps
 PARAM`): the function's own state, held by a pointer field of a class read for some methods only, and
 handed to nothing else; it is not modelled, and that it is the function's alone is trusted
@@ -575,7 +581,11 @@ by `at( i )` and `size()`: what is owed is that every index is below `size()`, a
 and its length. Its bytes are copied into one of the class's arrays by `copy( to, i, n )`, read as
 memcpy from the view (owed: both within); and it is handed on by `sub( i, n )`, a window of its own,
 or whole, to a method of the class's own or to a part's constructor, read as a view handed on
-(owed: within it). A constructor may take one. The samples `Checksum` and `Kept` (`sample/view/`)
+(owed: within it). A constructor may take one. A method may give one back, made of the class's
+bytes or of a view, `const Strong::subarray<T> w( p, n ); return w;` (since 2026-12-08): owed that
+its n bytes at p lie within the array (or the view); one that may be written is of the class's array,
+not a view. What its caller does with it after is the caller's to keep: that the array is not
+changed while it reads (`sample/outside/twice.h`). The samples `Checksum` and `Kept` (`sample/view/`)
 are read so; and the program this was built for. A `Strong::fixed<N, of>` (the same `subarray.h`) is a window of N bytes by
 its type: it is read only at an index written out below N, and any other index is refused, so its
 reads cannot fail and nothing is owed of them; its `size()` is N. Whoever makes one keeps that the

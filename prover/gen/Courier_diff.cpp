@@ -15,6 +15,7 @@ static uint64_t prooc_seeded(uint64_t i) {
   uint64_t z = (i + 1) * 0x9E3779B97F4A7C15ULL; z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
   z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL; return z ^ (z >> 31);
 }
+static uint64_t prooc_calls = 0;     /* calls outside made in the method driven: the j-th answers by its own world (Prooc.nth) */
 
 [[maybe_unused]] static std::vector<uint8_t> unhex(const std::string &h) {
   std::vector<uint8_t> out;

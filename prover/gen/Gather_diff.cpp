@@ -15,11 +15,13 @@ static uint64_t prooc_seeded(uint64_t i) {
   uint64_t z = (i + 1) * 0x9E3779B97F4A7C15ULL; z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
   z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL; return z ^ (z >> 31);
 }
+static uint64_t prooc_calls = 0;     /* calls outside made in the method driven: the j-th answers by its own world (Prooc.nth) */
 int take_in(unsigned char * out, uint64_t n) {
   (void)out;
   (void)n;
-  for (int64_t i = 0; i < (int64_t)(n); i++) ((unsigned char *)out)[i] = (unsigned char)prooc_seeded(1 + i);
-  int64_t v = (int64_t)prooc_seeded(0);
+  uint64_t prooc_at = (prooc_calls++) << 62;
+  for (int64_t i = 0; i < (int64_t)(n); i++) ((unsigned char *)out)[i] = (unsigned char)prooc_seeded(prooc_at + 1 + i);
+  int64_t v = (int64_t)prooc_seeded(prooc_at);
   if (!((int64_t)(-1) <= v && v <= (int64_t)(n))) v = (int64_t)(-1);
   return (int)v;
 }
@@ -38,12 +40,14 @@ int main() {
     std::istringstream in(line);
     int which; in >> which;
     if (which == 0) {
+      prooc_calls = 0;
       try {
       unsigned long long r = me.gather();
       std::printf("gather %llu inv=%d\n", r, (int)me.invariant());
       } catch (int) { std::printf("gather pre\n"); }
     }
     if (which == 1) {
+      prooc_calls = 0;
       try {
       unsigned long long r = me.size();
       std::printf("size %llu inv=%d\n", r, (int)me.invariant());
