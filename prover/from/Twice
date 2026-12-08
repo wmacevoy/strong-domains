@@ -1,0 +1,6 @@
+outside/twice.h
+outside take_in file outside/twice.h
+outside take_in writes out n
+outside take_in gives -1 n
+outside shred file outside/twice.h
+outside shred writes w size

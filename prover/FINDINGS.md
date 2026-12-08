@@ -1,3 +1,21 @@
+## 2026-12-08 — a wipe after a cipher's call: two calls outside one method, and windows given back
+
+**What happened.** gosh's queue item 29 (the owner, 2026-12-07: "no copies of secret data is it's own
+benefit"; "Also through Transport"; "Wipe it") has a session receive a datagram in place, open it
+into a buffer of its own, hand readers a window of it, and zero it after. The class that does it
+calls OCB and then a wipe in one method, which the prover refused ("a second call of a function
+outside the program in a method ... (not yet)"), and gives back windows of its own buffers, which it
+did not model. **Kind:** K1: each was written down as not yet.
+
+**What changed.** Each call outside in a method is answered by a world of its own (`Prooc.nth`):
+call j reads from j·2^62 on, so no two read the same word and every pair of answers is reached;
+the comparison's stand-ins count their calls and answer alike. A method may give back a window made
+of the class's bytes, owed within them. The sample `Twice` (`sample/outside/twice.h`) calls a
+function twice and hands one a window; its cases: an invariant that holds only if the two calls
+answer alike fails its proof (seen red with every call answered by one world, where it "proved"),
+a window handed out or given back one byte long fails its safety proof, and a call in a loop is
+refused. A loop's calls are still not yet.
+
 ## 2026-12-07 — an alignment is a claim no length shows: a window that says it by its type
 
 **What happened.** Right after OCB's strong ABI was built (gosh's seam 42), the owner, asked about

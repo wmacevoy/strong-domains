@@ -290,6 +290,12 @@ def pick (width : Nat) (lo hi : Int) (w : BitVec 64) : BitVec width :=
 def scribble (v : Vector (BitVec 8) m) (k n : Nat) (world : Nat → BitVec 64) : Vector (BitVec 8) m :=
   Vector.ofFn fun i => if k ≤ i.val ∧ i.val < k + n then (world (1 + (i.val - k))).setWidth 8 else v[i]
 
+/-- The world of a method's call outside it numbered j (from 0): its own. Call 0's is the world
+itself; call j reads from j·2^62 on, and no call reads 2^62 words (its answer at 0, the bytes it
+writes from 1, fewer than any array's size), so no two calls read the same word, and every answer of
+each is reached whatever the others answer. -/
+def nth (world : Nat → BitVec 64) (j : Nat) : Nat → BitVec 64 := fun n => world (j * 2 ^ 62 + n)
+
 /-- For the comparison with the C++ only: a world, the same one the C++'s stand-in for the function
 answers by (splitmix64). -/
 def seeded (i : Nat) : BitVec 64 :=

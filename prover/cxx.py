@@ -410,6 +410,7 @@ class OutCall(Node):
     args: list
     result: object      # (width, signed) of what it gives back, or None
     lengths: list = field(default_factory=list)     # (param, its window's length): a window handed it, by param
+    nth: int = 0        # which of the method's calls outside it is, from 0: its world is its own (Prooc.nth)
 
 
 @dataclass
