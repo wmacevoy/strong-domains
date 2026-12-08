@@ -16,6 +16,12 @@ answer alike fails its proof (seen red with every call answered by one world, wh
 a window handed out or given back one byte long fails its safety proof, and a call in a loop is
 refused. A loop's calls are still not yet.
 
+Then a method named `seal` (the session's, sealing in place) was written bare into the model, and
+Lean, for which `seal` is a command, refused it: the prover's list of Lean's words to escape
+(`cxxtypes.LEAN_WORDS`) held the words of terms, not of commands. **Kind:** K3, "a name C++ allows
+is one Lean reads". The list now holds Lean's commands and do-notation's words too; a case compiles
+a definition named by each, escaped, and asserts `seal` is listed (seen red with it unlisted).
+
 ## 2026-12-07 — an alignment is a claim no length shows: a window that says it by its type
 
 **What happened.** Right after OCB's strong ABI was built (gosh's seam 42), the owner, asked about

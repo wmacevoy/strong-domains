@@ -14,7 +14,10 @@ ABI_V4 = os.environ.get("STRONG_ABI") == "v4"
 OPTIONS = {"no_invariant": False, "buffers": {}, "outside": {}, "only": None, "defined": None, "includes": []}       # buffers: TYPE -> (its data method, its length method)
 LEAN_WORDS = set("""at by do else end for from fun have if in let match mut of open return show then
 where with def theorem structure class instance namespace section import variable universe example
-local private Type Prop given""".split())
+local private Type Prop given
+seal unseal abbrev axiom inductive opaque macro syntax notation infix infixl infixr prefix postfix
+attribute deriving mutual partial unsafe noncomputable protected export omit include calc suffices
+nomatch nofun termination_by decreasing_by repeat unless finally try catch""".split())
 OWN = ("me", "me'", "fuel", "left", "r", "world")       # the model's own names: no name read may be one (reader.named)
 
 
