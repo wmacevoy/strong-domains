@@ -66,7 +66,7 @@ install`), from the root of this repository. Every command below is run from the
 ```sh
 # the facts (lessons 1, 2 and 6): the facts library is vendor/facts
 c++ -std=c++17 -Ivendor/facts course/bottle/bottle-facts.cpp vendor/facts/facts.cpp -o build/bottle-facts && build/bottle-facts
-c++ -std=c++17 -O2 -Ivendor/facts course/mergesort/mergesort-facts.cpp vendor/facts/facts.cpp -o build/mergesort-facts && build/mergesort-facts --facts_timeout=300
+c++ -std=c++17 -O2 -Ivendor/facts course/mergesort/mergesort-facts.cpp vendor/facts/facts.cpp -o build/mergesort-facts && build/mergesort-facts --facts_cpu_timeout=300 --facts_timeout=300
 
 # a claims file compiles as the C++ it is (lessons 3 and 8)
 c++ -std=c++17 -fsyntax-only -Iprover/model -Icourse/bottle course/bottle/Bottle.claims.cpp

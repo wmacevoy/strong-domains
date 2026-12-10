@@ -40,7 +40,9 @@
 #include <unistd.h>
 #include <dlfcn.h>
 #include <signal.h>
+#include <sys/resource.h>
 #include <sys/wait.h>
+#include <time.h>
 #ifndef RTLD_DEFAULT
 #define RTLD_DEFAULT ((void *)0)
 #endif
@@ -249,9 +251,24 @@ static const int facts_watched[] = {SIGCHLD, SIGALRM, SIGINT, SIGTERM, SIGHUP};
 #define FACTS_WATCHED ((int)(sizeof(facts_watched) / sizeof(facts_watched[0])))
 #endif
 
+// How long a run that was ended took, by both clocks, said on the line after
+// "facts: TIMEOUT ...", so a reader can tell a loop (CPU near the wall time),
+// a stuck wait (little CPU) and a busy machine (CPU well under the wall time).
+static void FactsSayTimeout(int cpu_limited, int limit, double cpu, double wall) {
+  if (cpu_limited) {
+    fprintf(stderr, "\nfacts: TIMEOUT after %d seconds of CPU\n", limit);
+    fprintf(stderr, "facts: it took %.1f seconds of wall-clock time\n", wall);
+  } else {
+    fprintf(stderr, "\nfacts: TIMEOUT after %d seconds\n", limit);
+    fprintf(stderr, "facts: it used %.1f seconds of CPU in that time\n", cpu);
+  }
+}
+
 // Re-exec self as a child process with --facts_unsafe, monitoring for
-// crashes and timeouts.  Returns the exit code to propagate.
-static int FactsExecSafe(int argc, const char *argv[], int timeout) {
+// crashes and timeouts.  timeout is wall-clock seconds; cpu_timeout is
+// seconds of the child's CPU time, which a busy machine hardly changes.
+// Returns the exit code to propagate.
+static int FactsExecSafe(int argc, const char *argv[], int timeout, int cpu_timeout) {
   // Build new argv: argv[0] --facts_unsafe [rest of argv...]
   const char **child_argv = (const char **)malloc((argc + 2) * sizeof(const char *));
   if (!child_argv) return 2;
@@ -281,18 +298,52 @@ static int FactsExecSafe(int argc, const char *argv[], int timeout) {
   PROCESS_INFORMATION pi = {0};
   si.cb = sizeof(si);
 
-  if (!CreateProcessA(NULL, cmdline, NULL, NULL, TRUE, 0, NULL, NULL, &si, &pi)) {
+  // The CPU limit is a job object's: the kernel ends the child when its
+  // user-mode time reaches the limit, and the parent still only waits on the
+  // process handle.  The child starts suspended so it is in the job before it
+  // runs.  If the job cannot be made, the run has the wall-clock limit alone.
+  if (!CreateProcessA(NULL, cmdline, NULL, NULL, TRUE, CREATE_SUSPENDED, NULL, NULL, &si, &pi)) {
     fprintf(stderr, "facts: CreateProcess failed (%lu)\n", GetLastError());
     free(child_argv);
     return 2;
   }
   free(child_argv);
 
+  HANDLE job = CreateJobObjectA(NULL, NULL);
+  if (job != NULL) {
+    JOBOBJECT_BASIC_LIMIT_INFORMATION limit;
+    memset(&limit, 0, sizeof(limit));
+    limit.LimitFlags = JOB_OBJECT_LIMIT_PROCESS_TIME;
+    limit.PerProcessUserTimeLimit.QuadPart = (LONGLONG)cpu_timeout * 10000000;   // in units of 100 ns
+    if (!SetInformationJobObject(job, JobObjectBasicLimitInformation, &limit, sizeof(limit))
+        || !AssignProcessToJobObject(job, pi.hProcess)) {
+      CloseHandle(job);
+      job = NULL;
+    }
+  }
+  ULONGLONG started = GetTickCount64();
+  ResumeThread(pi.hThread);
+
   DWORD wait = WaitForSingleObject(pi.hProcess, timeout * 1000);
-  if (wait == WAIT_TIMEOUT) {
+  int timed_out = wait == WAIT_TIMEOUT;
+  if (timed_out) {
     TerminateProcess(pi.hProcess, 1);
     WaitForSingleObject(pi.hProcess, 1000);
-    fprintf(stderr, "\nfacts: TIMEOUT after %d seconds\n", timeout);
+  }
+  double wall = (double)(GetTickCount64() - started) / 1000.0;
+  double cpu = 0, user_cpu = 0;
+  FILETIME created, ended, kernel, user;
+  if (GetProcessTimes(pi.hProcess, &created, &ended, &kernel, &user)) {
+    ULONGLONG k = ((ULONGLONG)kernel.dwHighDateTime << 32) | kernel.dwLowDateTime;
+    ULONGLONG u = ((ULONGLONG)user.dwHighDateTime << 32) | user.dwLowDateTime;
+    cpu = (double)(k + u) / 1e7;
+    user_cpu = (double)u / 1e7;
+  }
+  if (job != NULL) CloseHandle(job);
+  // Ended by the job: its user-mode time reached the limit.
+  int cpu_limited = !timed_out && job != NULL && user_cpu + 0.05 >= cpu_timeout;
+  if (timed_out || cpu_limited) {
+    FactsSayTimeout(cpu_limited, cpu_limited ? cpu_timeout : timeout, cpu, wall);
     CloseHandle(pi.hProcess);
     CloseHandle(pi.hThread);
     return 2;
@@ -352,6 +403,16 @@ static int FactsExecSafe(int argc, const char *argv[], int timeout) {
   if (pid == 0) {
     // Child: the signal mask survives exec, so put it back first.
     sigprocmask(SIG_SETMASK, &before, NULL);
+    // The CPU limit: soft equal to hard, so the kernel ends a run that reaches
+    // it with SIGKILL, not with SIGXCPU, which would dump core.  A hard limit
+    // already lower is kept.
+    struct rlimit cpu_limit;
+    if (getrlimit(RLIMIT_CPU, &cpu_limit) == 0) {
+      rlim_t want = (rlim_t)cpu_timeout;
+      if (cpu_limit.rlim_max != RLIM_INFINITY && cpu_limit.rlim_max < want) want = cpu_limit.rlim_max;
+      cpu_limit.rlim_cur = cpu_limit.rlim_max = want;
+      setrlimit(RLIMIT_CPU, &cpu_limit);
+    }
     // Lower priority and exec
     nice(10);
     execv(argv[0], (char *const *)child_argv);
@@ -367,14 +428,18 @@ static int FactsExecSafe(int argc, const char *argv[], int timeout) {
   int wstatus = 0;
   int timed_out = 0;
   int interrupted = 0;
+  struct rusage use;                // the child's CPU time, from wait4
+  memset(&use, 0, sizeof(use));
+  struct timespec started, now;
+  clock_gettime(CLOCK_MONOTONIC, &started);
   alarm((unsigned)timeout);
   for (;;) {
-    pid_t ended = waitpid(pid, &wstatus, WNOHANG);
-    if (ended != 0) break;          // it ended (or waitpid failed)
+    pid_t ended = wait4(pid, &wstatus, WNOHANG, &use);
+    if (ended != 0) break;          // it ended (or wait4 failed)
     if (facts_alarm_rang || facts_interrupted) {
       // The child may be stuck or ignoring signals, so it is not asked.
       kill(pid, SIGKILL);
-      waitpid(pid, &wstatus, 0);
+      wait4(pid, &wstatus, 0, &use);
       interrupted = facts_interrupted;
       timed_out = !interrupted;
       break;
@@ -382,6 +447,10 @@ static int FactsExecSafe(int argc, const char *argv[], int timeout) {
     sigsuspend(&waiting);           // sleep until one of the watched signals
   }
   alarm(0);
+  clock_gettime(CLOCK_MONOTONIC, &now);
+  double wall = (double)(now.tv_sec - started.tv_sec) + (double)(now.tv_nsec - started.tv_nsec) / 1e9;
+  double cpu = (double)(use.ru_utime.tv_sec + use.ru_stime.tv_sec)
+             + (double)(use.ru_utime.tv_usec + use.ru_stime.tv_usec) / 1e6;
   for (int w = 0; w < FACTS_WATCHED; ++w) sigaction(facts_watched[w], &old[w], NULL);
   sigprocmask(SIG_SETMASK, &before, NULL);
 
@@ -393,7 +462,15 @@ static int FactsExecSafe(int argc, const char *argv[], int timeout) {
   }
 
   if (timed_out) {
-    fprintf(stderr, "\nfacts: TIMEOUT after %d seconds\n", timeout);
+    FactsSayTimeout(0, timeout, cpu, wall);
+    return 2;
+  }
+
+  // A SIGKILL this process did not send, with the CPU limit used up, is the
+  // kernel ending the run at its CPU limit (SIGXCPU, where a system sends it).
+  if (WIFSIGNALED(wstatus) && (WTERMSIG(wstatus) == SIGXCPU
+                               || (WTERMSIG(wstatus) == SIGKILL && cpu + 0.05 >= cpu_timeout))) {
+    FactsSayTimeout(1, cpu_timeout, cpu, wall);
     return 2;
   }
 
@@ -846,27 +923,33 @@ FACTS_EXTERN void FactsCheck()
 // given (NULL when there is none).
 static int FactsMainWith(int argc, const char *argv[], const char *own)
 {
-  // Check for --facts_unsafe and --facts_timeout before anything else.
-  // If --facts_unsafe is absent, re-exec under a safe wrapper.
+  // Check for --facts_unsafe and the two timeouts before anything else.
+  // If --facts_unsafe is absent, re-exec under a safe wrapper.  The CPU limit
+  // catches a loop whatever else the machine is doing; the wall-clock limit,
+  // longer, catches a run that waits forever and uses no CPU.
   int unsafe = 0;
-  int timeout = 10;
+  int timeout = 60;
+  int cpu_timeout = 10;
   for (int i = 1; i < argc; ++i) {
     if (strcmp(argv[i], "--facts_unsafe") == 0) unsafe = 1;
-    else if (strncmp(argv[i], "--facts_timeout=", 16) == 0) {
-      const char *text = argv[i] + 16;
+    else if (strncmp(argv[i], "--facts_timeout=", 16) == 0
+             || strncmp(argv[i], "--facts_cpu_timeout=", 20) == 0) {
+      int cpu = strncmp(argv[i], "--facts_cpu_timeout=", 20) == 0;
+      const char *text = argv[i] + (cpu ? 20 : 16);
       char *end = NULL;
       long seconds = strtol(text, &end, 10);
       // The upper limit keeps seconds * 1000 inside an int for Windows.
       if (end == text || *end != 0 || seconds <= 0 || seconds > 2000000) {
-        fprintf(stderr, "facts: --facts_timeout needs a positive number of seconds, not '%s'\n", text);
+        fprintf(stderr, "facts: --facts_%stimeout needs a positive number of seconds, not '%s'\n", cpu ? "cpu_" : "", text);
         return 2;
       }
-      timeout = (int)seconds;
+      if (cpu) cpu_timeout = (int)seconds;
+      else timeout = (int)seconds;
     }
   }
 
   if (!unsafe) {
-    return FactsExecSafe(argc, argv, timeout);
+    return FactsExecSafe(argc, argv, timeout, cpu_timeout);
   }
 
   // Register what --facts_find names before reading the other options, so
@@ -889,7 +972,8 @@ static int FactsMainWith(int argc, const char *argv[], const char *own)
   {
     const char *arg = (argi < argc) ? argv[argi] : NULL;
     if (strcmp(arg, "--facts_unsafe") == 0 ||
-        strncmp(arg, "--facts_timeout=", 16) == 0)
+        strncmp(arg, "--facts_timeout=", 16) == 0 ||
+        strncmp(arg, "--facts_cpu_timeout=", 20) == 0)
       continue;
     {
       const char *op = "--facts_include=";
@@ -970,7 +1054,8 @@ static int FactsMainWith(int argc, const char *argv[], const char *own)
         printf("    --facts_junit --- use junit format\n");
         printf("    --facts_plain --- no tty colors\n");
         printf("    --facts_unsafe --- run directly (skip fork/exec wrapper)\n");
-        printf("    --facts_timeout=N --- timeout in seconds (default 10)\n");
+        printf("    --facts_timeout=N --- timeout in wall-clock seconds (default 60)\n");
+        printf("    --facts_cpu_timeout=N --- timeout in seconds of CPU time (default 10)\n");
         continue;
       }
     }

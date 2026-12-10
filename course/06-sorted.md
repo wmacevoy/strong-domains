@@ -43,14 +43,15 @@ repeats, where sorts go wrong). A sample of the lengths that matter most.
 
 ```sh
 c++ -std=c++17 -O2 -Ivendor/facts course/mergesort/mergesort-facts.cpp vendor/facts/facts.cpp -o build/mergesort-facts
-build/mergesort-facts --facts_timeout=300
+build/mergesort-facts --facts_cpu_timeout=300 --facts_timeout=300
 ```
 
 ```
 100011 (100.0%) truths and 0 (0.0%) fictions checked.
 ```
 
-(`--facts_timeout`: facts gives up on a run after 10 seconds by default, and this one is longer.)
+(facts gives up on a run after 10 seconds of CPU time, `--facts_cpu_timeout`, or 60 seconds by the
+clock, `--facts_timeout`, and this one uses about ten seconds of CPU, more on a slower machine.)
 
 ## The oracle problem
 

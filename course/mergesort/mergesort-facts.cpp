@@ -1,7 +1,7 @@
 /* Lesson 6: merge sort, tested three ways. Each is more facts than the last, and none is all of
    them: there are 256^8 inputs of eight bytes, and 256^0 + ... + 256^8 of up to eight.
-   Build and run:  c++ -std=c++17 -O2 -I../../vendor/facts mergesort-facts.cpp ../../vendor/facts/facts.cpp -o mergesort-facts && ./mergesort-facts --facts_timeout=300
-   (Every input up to three bytes is 16.8 million sorts: about fifteen seconds here, longer than facts waits by default.) */
+   Build and run:  c++ -std=c++17 -O2 -I../../vendor/facts mergesort-facts.cpp ../../vendor/facts/facts.cpp -o mergesort-facts && ./mergesort-facts --facts_cpu_timeout=300 --facts_timeout=300
+   (Every input up to three bytes is 16.8 million sorts: about ten seconds of CPU here, 2026-12-10, which is all facts allows by default.) */
 #include <algorithm>
 #include <cstdint>
 #include <vector>
