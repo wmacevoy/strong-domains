@@ -83,6 +83,6 @@ to fail, and the map says what is and is not shown.
 
 ## Where things are
 
-- **Working set:** `docs/` — `REQUIREMENTS_v7` (v1 to v6 kept), `DESIGN_v1`, `QUEUE`, `FINDINGS`
+- **Working set:** `docs/` — `REQUIREMENTS_v7` (v1 to v6 kept; `REQUIREMENTS_v8` beside it, a draft, not accepted), `DESIGN_v1`, `QUEUE`, `FINDINGS`
 - **How to develop this way:** `docs/STRONG_DOMAINS.md` — the shape, and 41 guidelines (a draft).
 - **Agents:** read `AGENTS.md` (a copy of the guide's, v1.8, unedited) and this file before acting.
