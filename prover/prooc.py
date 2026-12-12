@@ -139,6 +139,7 @@ def main():
             header = name.rsplit(".", 2 if wanted else 1)[0] + ".read.hpp"
             written.append((header, read))
         READ["text"] = (read or text).encode("utf-8")
+        OPTIONS["term_file"] = here         # where subject_text wrote trusted/term.h, if it did (reader.in_term_h)
         tu = index.parse(here, args=flags + PRE_FLAGS, unsaved_files=[(here, read or text)])
         fatal = [d for d in tu.diagnostics if d.severity >= ci.Diagnostic.Error]
         if fatal:

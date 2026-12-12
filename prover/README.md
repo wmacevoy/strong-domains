@@ -166,6 +166,11 @@ Chosen on purpose (SE1/U4), and all of it outside the proof:
   named one was made from is not changed, and lists each one made by code that is not proved.
   The comparison runs a copy of the class written in `prooc.py`.
 - `Prooc.lean` and `Audit.lean`, written by hand, once; Lean's kernel and its library; the three axioms.
+- **A term is what `trusted/term.h` says, as `Network.lean` says it.** Each of term.h's functions
+  is read as the function of the same name in `Network.Ops`, and that they mean the same is read by
+  a person (term.h's bodies, Network.lean's definitions), and tested by the comparison: a class with
+  terms is compared on terms built by those functions. A program whose terms are bytes gives the
+  same declarations bodies of its own, read by a person.
 - **Lean runs a proof file's commands while it checks it.** `prove.sh` finds a proof file that
   writes over what it is checked against, and no more than that: a proof from a stranger is checked
   in a sandbox.
@@ -590,6 +595,23 @@ are read so; and the program this was built for. A `Strong::fixed<N, of>` (the s
 its type: it is read only at an index written out below N, and any other index is refused, so its
 reads cannot fail and nothing is owed of them; its `size()` is N. Whoever makes one keeps that the
 N bytes are there (gosh: `src/meetup/sealed.h`, where the length has just been found N).
+
+**A term** (since 2026-12-12, `sample/exchange/`: `Sender` and `Receiver`, the toy exchange's two
+ends; REQ8/PRO-1). A `Strong::Term` (`trusted/term.h`) may be a field, a local, a parameter (by value
+or `const&`) or a method's result, and is `Network.Term` in the model (`Network.lean`, which the
+model then imports). A class whose file includes a `term.h` is read with the prover's own text of
+it, written into the text read (`gen/C.subject.hpp`), whatever copy the file includes; a
+`Strong::Term` of any other text is refused. A term is made, taken apart and told by term.h's
+functions alone: `pub`, `key`, `pair`, `first`, `second`, `is_pub`, `number`, `seal`, `opens` and
+`opened`, each read as `Network.Ops`'s of the same name (all total: nothing is owed of a call); and
+it may be kept (`x = term;`, or `T x = term;`), handed to the class's own methods, and given back.
+Anything else done to a term is refused, saying so: a term compared (`==`), its own `kind()`, `n()`,
+`part()`, `make` or constructor, its address, and a function that is not term.h's handed one. A
+field that is a term is assigned by each constructor, as any field. The comparison hands a method a
+term as a word of the script (`p5`, `s0`, `P.a.b`, `S.k.n.p`; half the time the shape an end
+sends: a number beside a term sealed under the key with it), made in the C++ by term.h's functions
+(a secret other than the key by `Term::make`, as no end can), and both print a term given back the
+same way. A constructor that takes a term is not yet read.
 
 **Not yet:** a class that uses a template at a signed or a floating type (the template is proved of
 those; the classes that use it are read with unsigned numbers only); arithmetic on a T;

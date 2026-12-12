@@ -32,7 +32,7 @@ public:
     return Strong::pub( 0 );
   }
 
-  Strong::Term act( const Strong::Term& given ) noexcept
+  Strong::Term act( [[maybe_unused]] const Strong::Term& given ) noexcept
   {
     return Strong::pub( 0 );
   }

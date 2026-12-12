@@ -66,6 +66,16 @@ class GenT:
         return "T"
 
 
+class TermT:
+    """A Strong::Term (trusted/term.h): what an end of an exchange sends, receives and seals, read as
+    Network.Term. Nothing is done to one but by term.h's functions, each read as the one of the same
+    name in Network.Ops; so it is never compared, and nothing of how it is laid out is read."""
+    width, signed, is_bool = None, False, False
+
+    def lean(self):
+        return "Network.Term"
+
+
 class ClassT:
     """A value of another class, as a parameter: a domain of its own, proved apart. What is owed of
     a method that takes one is owed only for values that satisfy that class's invariant, since its

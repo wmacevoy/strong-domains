@@ -1103,6 +1103,59 @@ def lean_words():
         check("seal, bare, names no definition, and it is listed", r.returncode != 0 and "seal" in LEAN_WORDS, r.stdout[-200:])
 
 
+TERMS = """#pragma once
+#include <cstdint>
+#include <utility>
+#include "strong/term.h"
+class A {
+public:
+  A() noexcept { %s }
+  Strong::Term send( const Strong::Term& given ) noexcept { return Strong::seal( key, Strong::pub( count ), given ); }
+%s
+  bool invariant() const { return true; }
+private:
+  Strong::Term key;
+  uint64_t count;
+};
+"""
+TERM_CTOR = "key = Strong::key(); count = 0;"
+
+
+def terms():
+    """A Strong::Term (trusted/term.h) is read as Network.Term, and nothing is done to one but by
+    term.h's functions (Network.Ops): each other way of reaching one is refused, saying so; and a term
+    the constructor leaves unassigned is refused as any field is. (Seen red 2026-12-12: with
+    reader.term_uses answering nothing, each of the first seven was refused, but not as a term, so
+    its message did not say what was wrong; with the constructor's check of what it assigns taken
+    out, the last was read.)"""
+    for name, extra, ctor, expect in [
+            ("a term compared", "  bool same( const Strong::Term& t ) const noexcept { return t == key; }", TERM_CTOR, "a Strong::Term compared"),
+            ("a term's kind()", "  uint64_t k() const noexcept { return key.kind(); }", TERM_CTOR, "`kind`, a Strong::Term's own"),
+            ("a term's n()", "  uint64_t n() const noexcept { return key.n(); }", TERM_CTOR, "`n`, a Strong::Term's own"),
+            ("a term's part()", "  Strong::Term p() const noexcept { return key.part( 0 ); }", TERM_CTOR, "`part`, a Strong::Term's own"),
+            ("Term::make", "  Strong::Term m() const noexcept { return Strong::Term::make( Strong::Term::PUB, 1 ); }", TERM_CTOR, "`make`, a Strong::Term's own"),
+            ("a term's address", "  bool a() const noexcept { const Strong::Term* p = &key; return p != nullptr; }", TERM_CTOR, "the address of a Strong::Term"),
+            ("a term handed to a function not term.h's", "  void s( Strong::Term t ) noexcept { std::swap( key, t ); }", TERM_CTOR, "handed to `swap`"),
+            ("a term the constructor leaves unassigned", "", "count = 0;", "does not assign key")]:
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "A.hpp")
+            open(path, "w").write(TERMS % (ctor, extra))
+            r = subprocess.run([sys.executable, os.path.join(HERE, "prooc.py"), path, "--class", "A", "-o", os.path.join(d, "gen")],
+                               capture_output=True, text=True)
+            check("term: refused: " + name, r.returncode == 2 and expect in r.stderr and not os.path.exists(os.path.join(d, "gen")),
+                  "(exit %d) %s" % (r.returncode, r.stderr.strip()[-200:]))
+    with tempfile.TemporaryDirectory() as d:        # and what is not refused: read as Network.Ops
+        path = os.path.join(d, "A.hpp")
+        open(path, "w").write(TERMS % (TERM_CTOR, ""))
+        r = subprocess.run([sys.executable, os.path.join(HERE, "prooc.py"), path, "--class", "A", "-o", os.path.join(d, "gen")],
+                           capture_output=True, text=True)
+        model = open(os.path.join(d, "gen", "AModel.lean")).read() if r.returncode == 0 else ""
+        check("term: read as Network.Term, each call of term.h's as Network.Ops's",
+              "import Network" in model and "key : Network.Term" in model
+              and "(Network.Ops.«seal» me.key (Network.Ops.pub me.count) «given»)" in model,
+              "(exit %d) %s" % (r.returncode, r.stderr.strip()[-200:]))
+
+
 def fixed_windows():
     """A Strong::fixed<N, of> is a window of N bytes by its type (the PRELUDE says it, as gosh's
     subarray.h does): read at an index written out below N, so the model reads it with no failure,
@@ -1197,6 +1250,7 @@ else:
     refusals()
     lean_words()
     fixed_windows()
+    terms()
     looping_asks()
     ingress_cases()
     lint_cases()

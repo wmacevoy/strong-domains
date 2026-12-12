@@ -230,6 +230,15 @@ class OtherCall(Node):
 
 
 @dataclass
+class TermOp(Node):
+    """A call of one of trusted/term.h's functions, `Strong::name( args )`: the function of the same
+    name in Network.Ops. `gives` is what it gives: "term", "bool" (then it is a condition) or "u64"."""
+    name: str
+    args: list
+    gives: str
+
+
+@dataclass
 class Made(Node):
     """`field( args )` in the initializer list, of a field that is a value of another class
     (`klass`, a ClassT): made by that class's constructor (`ctor`, the one C++ calls)."""

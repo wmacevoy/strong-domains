@@ -30,7 +30,7 @@ public:
     return Strong::pair( nonce, Strong::seal( key, nonce, given ) );
   }
 
-  Strong::Term receive( const Strong::Term& got ) noexcept
+  Strong::Term receive( [[maybe_unused]] const Strong::Term& got ) noexcept
   {
     return Strong::pub( 0 );
   }
