@@ -1,5 +1,5 @@
 /-! The network, and the perfect cipher: what every protocol claim is proved against
-(docs/REQUIREMENTS_v8.md, PRO-1 to PRO-3). Written by hand, once, read by a person, as Prooc.lean is;
+(docs/REQUIREMENTS_v8.md, REQ8/PRO-1 to REQ8/PRO-3). Written by hand, once, read by a person, as Prooc.lean is;
 it names no program. A proof uses these and no other: what is owed of an exchange is stated with
 `Network.Reach`, and the audit refuses a proof of anything else.
 
@@ -66,7 +66,7 @@ inductive Reach (ea : End A) (eb : End B) : World A B → Prop where
   | b_acts : Reach ea eb w → eb.act w.b i = some (b', out) → Reach ea eb ⟨w.a, b', out ++ w.seen⟩
 
 /-- An honest run: the network hands each term on as it was sent, and does nothing else. What a
-protocol claim is about must be reached by one (PRO-2), or the claim proves nothing. -/
+protocol claim is about must be reached by one (REQ8/PRO-2), or the claim proves nothing. -/
 inductive Honest (ea : End A) (eb : End B) : World A B → Prop where
   | start : Honest ea eb ⟨ea.start, eb.start, []⟩
   | to_a : Honest ea eb w → t ∈ w.seen → ea.receive w.a t = some (a', out) →

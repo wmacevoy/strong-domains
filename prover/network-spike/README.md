@@ -1,13 +1,13 @@
 # network-spike: proving an exchange against the network
 
-*(2026-12-12, queue item 52's first step; `docs/REQUIREMENTS_v8.md`, PRO-1 to PRO-3.)* A spike, run
-by the check (`sh network-spike/check.sh`), not yet what PRO-1 asks: **its two ends are written by
+*(2026-12-12, queue item 52's first step; `docs/REQUIREMENTS_v8.md`, REQ8/PRO-1 to REQ8/PRO-3.)* A spike, run
+by the check (`sh network-spike/check.sh`), not yet what REQ8/PRO-1 asks: **its two ends are written by
 hand in Lean**, not generated from C++. It is here to see what a protocol claim costs to prove, and
 whether the network is strong enough, before the generator is grown to read the ends from code.
 
-- `../Network.lean` is the trusted part (PRO-3): terms, what the network `Knows` from what it has
+- `../Network.lean` is the trusted part (REQ8/PRO-3): terms, what the network `Knows` from what it has
   been sent, an `End`, and `Reach`, every world a run can reach; and `Honest`, a run where the network
-  only passes things on (PRO-2). It names no program. One choice in it, toward the network's side:
+  only passes things on (REQ8/PRO-2). It names no program. One choice in it, toward the network's side:
   two different terms sealed under one key and nonce give the network the key (`Knows.twice`), so
   a claim that rests on the cipher cannot be proved without showing no nonce is used twice.
 - `Toy.lean`: a sender that seals what its user gives it under a shared key, with its count as the
