@@ -53,8 +53,55 @@ declares() {
 # "stands WHY" (in from/C, or declares/C of a class of model/): the class is read where it stands, in
 # a program whose text is not shaped here; a raw pointer in its ABI is said, not refused (reader.py, abi_entry).
 with_stands() { if [ -n "$stands" ]; then "$@" --stands "$stands"; else "$@"; fi; }
+# An exchange of two ends (claims/A_B.claims.cpp, of A and B proved before it in this run; model/runs.h
+# says what such a file may claim): its two ends made Network.Ends (exchange.py), what it claims of every
+# run the network can make of them made what is owed (exchange_claims.py), run small, and proved and
+# audited as any claims file is.
+prove_exchange() {
+    x=$1; ea=$2; eb=$3
+    inc="-Imodel -I$home/model ${SUBJECT:+-I$SUBJECT}"
+    "$CXX" -std=c++17 -fsyntax-only -Wall -Wextra -Werror $inc "claims/$x.claims.cpp" || { echo "FAIL: $x: claims/$x.claims.cpp does not compile"; exit 1; }
+    "$PYTHON" "$home/exchange.py" "$ea" "$eb" -o gen >/dev/null || { echo "FAIL: $x: $ea and $eb are not the two ends of an exchange"; exit 1; }
+    "$PYTHON" "$home/exchange_claims.py" "claims/$x.claims.cpp" --ends "$ea" "$eb" $inc -o gen >/dev/null || { echo "FAIL: $x: claims/$x.claims.cpp is not read"; exit 1; }
+    key=$( { "$LEAN" --version
+             (cd "$home" && cat prove.sh exchange.py exchange_claims.py Prooc.lean Network.lean Audit.lean model/forall.h model/runs.h trusted/term.h)
+             for f in "gen/${x}Exchange.lean" "gen/${x}ClaimsOwed.lean" "proofs/${x}ClaimsProof.lean" "claims/$x.claims.cpp"; do echo "== $f"; cat "$f"; done
+             for u in "$ea" "$eb"; do echo "== uses $u"; cat "build/$u.key" 2>/dev/null || echo "(no key)"; done
+           } | sha256sum | cut -d' ' -f1 )
+    if [ "${PROOF_CACHE:-on}" != off ] && [ -f "build/$x.key" ] && [ "$(cat "build/$x.key")" = "$key" ] \
+       && [ -f "build/${x}ClaimsProof.olean" ] && [ -f "build/$x.bundle" ]; then
+        echo "PROVED $x: as when it was last proved here, every input the same (the cache: build/$x.key)"
+        return 0
+    fi
+    rm -f "build/$x.key"
+    "$CXX" -std=c++17 -O1 -g -DPROOC_RUN -DPROOC_CHECKED -fsanitize=address,undefined -fno-sanitize-recover=all $inc "claims/$x.claims.cpp" -o "build/${x}_run" || { echo "FAIL: $x: claims/$x.claims.cpp does not compile to run"; exit 1; }
+    ran=$(ASAN_OPTIONS=detect_leaks=0 "build/${x}_run" 2>&1) || { echo "$ran" | tail -n 8; echo "FAIL: $x: a HOLDS of claims/$x.claims.cpp is not proved: run small, it is false, or the run committed a memory error"; exit 1; }
+    echo "RAN $x, claims/$x.claims.cpp small (every run of up to PROOC_STEPS steps the ends' own terms make): $ran (a test: it proves nothing)"
+    "$LEAN" -o "build/${x}Exchange.olean" "gen/${x}Exchange.lean"
+    "$LEAN" -o "build/${x}ClaimsOwed.olean" "gen/${x}ClaimsOwed.lean"
+    fixed=$(sha256sum build/Prooc.olean build/Network.olean "build/${ea}Model.olean" "build/${eb}Model.olean" "build/${x}Exchange.olean" "build/${x}ClaimsOwed.olean")
+    "$LEAN" -o "build/${x}ClaimsProof.olean" "proofs/${x}ClaimsProof.lean" || { echo "FAIL: $x: a HOLDS of claims/$x.claims.cpp is not proved (proofs/${x}ClaimsProof.lean)"; exit 1; }
+    [ "$fixed" = "$(sha256sum build/Prooc.olean build/Network.olean "build/${ea}Model.olean" "build/${eb}Model.olean" "build/${x}Exchange.olean" "build/${x}ClaimsOwed.olean")" ] || { echo "FAIL: $x: the proof changed what it is checked against"; exit 1; }
+    "$audit" "${x}Claims" > "build/${x}Claims.audit" || { cat "build/${x}Claims.audit"; echo "FAIL: $x: the audit refused the proof (proofs/${x}ClaimsProof.lean)"; exit 1; }
+    "$bin/leanchecker" "${x}ClaimsProof" || { echo "FAIL: $x: Lean's kernel, asked again, does not accept the proof of its claims"; exit 1; }
+    {   echo "exchange $x: $ea and $eb, as their classes were proved above"; "$LEAN" --version
+        (cd "$home" && sha256sum exchange.py exchange_claims.py Prooc.lean Network.lean Audit.lean model/forall.h model/runs.h trusted/term.h)
+        sha256sum "claims/$x.claims.cpp" "gen/${x}Exchange.lean" "gen/${x}ClaimsOwed.lean" "proofs/${x}ClaimsProof.lean"
+        cat "build/${x}Claims.audit"
+        echo "the kernel, asked again (leanchecker): accepted"
+    } > "build/$x.bundle"
+    echo "PROVED $x, as claims/$x.claims.cpp says it: $(grep -c -E 'HOLDS\(' "claims/$x.claims.cpp") HOLDS in $(grep -c -E '^CLAIM\(' "claims/$x.claims.cpp") claims, in every run the network can make of $ea and $eb"
+    echo "$key" > "build/$x.key"
+}
 before=""      # each domain proved so far in this run, NAME:CXXNAME:KIND: a proof file of a later one may use it
 for c in "$@"; do
+    if [ -f "claims/$c.claims.cpp" ] && [ ! -f "from/$c" ] && [ ! -f "model/$c.hpp" ]; then
+        ends=""
+        for p in $before; do for q in $before; do [ "${p%%:*}_${q%%:*}" != "$c" ] || ends="${p%%:*} ${q%%:*}"; done; done
+        [ -n "$ends" ] || { echo "FAIL: $c: claims/$c.claims.cpp is of no class, nor of an exchange A_B of two classes proved before it"; exit 1; }
+        [ -n "$READ_ONLY" ] || prove_exchange "$c" $ends
+        continue
+    fi
     kind=""; cname=""; used=""     # used: the compiled files of each class it uses, which its proof may import
     if [ -f "from/$c" ]; then
         : "${SUBJECT:?prove.sh: from/$c names a file of another program: set SUBJECT to its directory}"

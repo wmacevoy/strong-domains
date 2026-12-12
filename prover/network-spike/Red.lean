@@ -10,13 +10,9 @@ def forgetful : End Nat where
   act c i := some (c, [.pair (.pub c) (.seal K (.pub c) (.secret (i + 1)))])
 
 theorem forgetful_loses_key : ∃ w, Reach forgetful receiver w ∧ Knows w.seen K := by
-  have h1 : Reach forgetful receiver ⟨0, ⟨0, []⟩, [sent 0 (.secret 1)]⟩ := by
-    have := Reach.a_acts (ea := forgetful) (eb := receiver) (i := 0) (a' := 0)
-      (out := [sent 0 (.secret 1)]) (.start rfl rfl) rfl
-    simpa using this
-  have h2 : Reach forgetful receiver ⟨0, ⟨0, []⟩, [sent 0 (.secret 2), sent 0 (.secret 1)]⟩ := by
-    have := Reach.a_acts (i := 1) (a' := 0) (out := [sent 0 (.secret 2)]) h1 rfl
-    simpa using this
+  have h1 := Reach.a_acts (ea := forgetful) (eb := receiver) (i := 0) (a' := 0)
+    (out := [sent 0 (.secret 1)]) (.start rfl rfl) rfl
+  have h2 := Reach.a_acts (i := 1) (a' := 0) (out := [sent 0 (.secret 2)]) h1 rfl
   refine ⟨_, h2, ?_⟩
   show Knows [sent 0 (.secret 2), sent 0 (.secret 1)] K
   have s1 : Knows [sent 0 (.secret 2), sent 0 (.secret 1)] (.seal K (.pub 0) (.secret 1)) :=
@@ -52,11 +48,9 @@ def forgetting : End Rx where
 
 theorem forgetting_keeps_twice :
     ∃ w, Reach sender forgetting w ∧ ¬ w.b.got.Pairwise (fun x y => y.1 < x.1) := by
-  have h1 : Reach sender forgetting ⟨1, ⟨0, []⟩, [sent 0 (.secret 1)]⟩ := by
-    have := Reach.a_acts (ea := sender) (eb := forgetting) (i := 0) (a' := 1)
-      (out := [sent 0 (.secret 1)]) (.start rfl rfl) rfl
-    simpa using this
-  have m : Knows [sent 0 (.secret 1)] (sent 0 (.secret 1)) := .sent (by simp)
+  have h1 := Reach.a_acts (ea := sender) (eb := forgetting) (i := 0) (a' := 1)
+    (out := [sent 0 (.secret 1)]) (.start rfl rfl) rfl
+  have m : Knows ([sent 0 (.secret 1)] ++ []) (sent 0 (.secret 1)) := .sent (by simp)
   have h2 := Reach.to_b (b' := ⟨1, [(0, .secret 1)]⟩) (out := []) h1 m (by simp [forgetting, sent, K])
   have h3 := Reach.to_b (b' := ⟨1, [(0, .secret 1), (0, .secret 1)]⟩) (out := []) h2 (by simpa using m)
     (by simp [forgetting, sent, K])

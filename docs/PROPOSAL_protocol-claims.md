@@ -2,7 +2,10 @@
 
 *(2026-12-12, queue item 52's second step, for REQ8/PRO-1: "each end's steps in the exchange are its
 domains' ABI as their models are generated from the code". A proposal: nothing here is built. The
-first step, the network and a toy by hand, is `prover/network-spike/`.)*
+first step, the network and a toy by hand, is `prover/network-spike/`. Built since, 2026-12-12: step
+1 as `trusted/term.h` (a term, sealed and opened by its functions, in place of `Sealed`), and the
+sample's ends read from C++ with their claims written as a C++ claims file and proved
+(`prover/README.md`, "What is claimed of an exchange"). Not built: steps 3 and 4, the codec.)*
 
 ## The question
 

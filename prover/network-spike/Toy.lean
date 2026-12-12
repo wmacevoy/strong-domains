@@ -170,8 +170,9 @@ theorem no_nonce_twice (h : Reach sender receiver w) :
 
 /-- And it runs: honestly, the receiver keeps something. -/
 theorem runs : ∃ w, Honest sender receiver w ∧ w.b.got ≠ [] := by
-  have h1 : Honest sender receiver ⟨1, ⟨0, []⟩, [sent 0 (.secret 1)]⟩ := by
+  have h1 : Honest sender receiver
+      { a := 1, b := ⟨0, []⟩, seen := [sent 0 (.secret 1)], given_a := [.secret 1] } := by
     have := Honest.a_acts (ea := sender) (eb := receiver) (i := 0) (a' := 1)
       (out := [sent 0 (.secret 1)]) (.start rfl rfl) rfl
-    simpa [receiver] using this
+    simpa [receiver, «given»] using this
   refine ⟨_, .to_b (t := sent 0 (.secret 1)) h1 (by simp) rfl, by simp⟩

@@ -46,6 +46,7 @@ prover ... it will get too big to reason about too"). One boundary matters more 
 | `compare.py` | the tree, as the two programs and the script that compare model and C++ | no | no |
 | `subject.py` | a class where it stands in another program: its text, and `pre(...)` at the head of the body | yes | yes |
 | `claims_reader.py`, `claims.py` | a claims file read into the tree; and what is owed of it | the reader | the reader |
+| `exchange.py`, `exchange_claims.py` | two classes as the ends of an exchange; and a claims file of the exchange (`model/runs.h`) read into what is owed of every run | no; yes | yes |
 | `lint.py`, `rules/` | the command, and one file per rule, each with its own state | yes | the rules |
 | `ingress.py` | the rule between proved and unproved code, by words | no | yes |
 | `prooc.py`, `prove.sh`, `judge.sh` | the commands: read then write; the order of the steps; and that nothing written has changed by a byte | | |
@@ -612,6 +613,36 @@ term as a word of the script (`p5`, `s0`, `P.a.b`, `S.k.n.p`; half the time the 
 sends: a number beside a term sealed under the key with it), made in the C++ by term.h's functions
 (a secret other than the key by `Term::make`, as no end can), and both print a term given back the
 same way. A constructor that takes a term is not yet read.
+
+**What is claimed of an exchange** (since 2026-12-12, `claims/Sender_Receiver.claims.cpp`;
+REQ8/PRO-1 to REQ8/PRO-3). Two classes proved earlier in the run, each with a constructor of no
+arguments and `Strong::Term receive( const Strong::Term& )` and `act( const Strong::Term& )`, are the
+two ends of an exchange (`exchange.py` writes them as `Network.End`s, `gen/A_BExchange.lean`). What
+is claimed of every run the network can make of them is written as a test, `claims/A_B.claims.cpp`,
+in the words of `model/runs.h`:
+
+    for ( const Run<Sender, Receiver>& w : runs<Sender, Receiver>() ) {
+      for ( const Strong::Term& t : w.handed_b() ) {
+        Receiver r = w.b();
+        r.receive( t );
+        HOLDS( r.last() == w.b().last() && r.expects() == w.b().expects() );
+      }
+    }
+
+`prove.sh A B A_B` reads it with `exchange_claims.py` into what is owed
+(`gen/A_BClaimsOwed.lean`: `∀ w, Network.Reach a b w → ...`), runs it small (`PROOC_RUN`: every
+run of up to four steps the ends' own terms make), and proves and audits it as any claims file. To
+what every such file owes is added `Network.Accepts` of the two ends (REQ8/PRO-2): an honest run
+reaches a step where an end accepts what it is handed. Ends that never accept anything have every
+claim of what they keep hold, saying nothing; that one cannot be proved of them, and their claims
+are refused (`sample/exchange/red/deaf.h`). A
+run has its ends (`w.a()`, `w.b()`, copies), what the network can make (`w.knows( t )`), whether a
+key sealed two terms under one nonce (`w.sealed_once( k )`), and, as lists, what was sent, handed
+each end, and given each end by its user. What `exchange_claims.py` does not read it refuses
+(`test_prooc.py`, `exchange_claims_cases`); a method that changes an end made outside the loop it is
+called in among them, since a loop here carries nothing from one round to the next. The red cases
+are the same file said of the faulty ends of `sample/exchange/red/`, false run small and proved false
+(`exchange/check.sh`).
 
 **Not yet:** a class that uses a template at a signed or a floating type (the template is proved of
 those; the classes that use it are read with unsigned numbers only); arithmetic on a T;

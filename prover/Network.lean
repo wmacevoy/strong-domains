@@ -37,6 +37,24 @@ inductive Knows (seen : List Term) : Term → Prop where
   | opened : Knows seen (.seal k n p) → Knows seen k → Knows seen p
   | twice : Knows seen (.seal k n p) → Knows seen (.seal k n q) → p ≠ q → Knows seen k
 
+/-- `t` is a part of `s`: `s` itself, or a part of one of what it is made of. -/
+inductive Part (t : Term) : Term → Prop where
+  | self : Part t t
+  | first : Part t a → Part t (.pair a b)
+  | second : Part t b → Part t (.pair a b)
+  | key : Part t k → Part t (.seal k n p)
+  | nonce : Part t n → Part t (.seal k n p)
+  | plain : Part t p → Part t (.seal k n p)
+
+/-- No two different terms are sealed under the key `k` with one nonce, anywhere in what has been
+sent: what the perfect cipher's one condition asks of the ends (`Knows.twice`). -/
+def SealedOnce (seen : List Term) (k : Term) : Prop :=
+  ∀ n p q s s', s ∈ seen → s' ∈ seen → Part (.seal k n p) s → Part (.seal k n q) s' → p = q
+
+/-- The user of an end hands it what to send: a value of its own, which the network does not know
+(`secret (i + 1)`; `secret 0` is the key). How a generated end's `act` is called. -/
+def given (i : Nat) : Term := .secret (i + 1)
+
 /-- One end of an exchange, as its domain's ABI is read from its code: from a state, what it does
 when the network hands it a term (`receive`), and when its own user or its own clock asks it to
 act (`act`, with a number for which thing it is asked: what to send, or that time has passed).
@@ -48,34 +66,43 @@ structure End (S : Type) where
   act : S → Nat → Option (S × List Term)
 
 /-- Where an exchange of two ends can be: each end's state, and everything either has sent, all of
-which the network has. -/
+which the network has; and, the latest first, every term the network has handed each end, and every
+value each end's user has handed it (`given i`). -/
 structure World (A B : Type) where
   a : A
   b : B
   seen : List Term
+  handed_a : List Term := []
+  handed_b : List Term := []
+  given_a : List Term := []
+  given_b : List Term := []
 
 /-- Every world a run can reach, in any number of steps, the network choosing each: it may hand
 either end anything it knows, at any time, as often as it likes, or nothing (so it drops, holds,
 reorders and sends again whatever it likes); and either end may act at any time. -/
 inductive Reach (ea : End A) (eb : End B) : World A B → Prop where
-  | start : ea.start = some a → eb.start = some b → Reach ea eb ⟨a, b, []⟩
+  | start : ea.start = some a → eb.start = some b → Reach ea eb { a := a, b := b, seen := [] }
   | to_a : Reach ea eb w → Knows w.seen t → ea.receive w.a t = some (a', out) →
-      Reach ea eb ⟨a', w.b, out ++ w.seen⟩
+      Reach ea eb { w with a := a', seen := out ++ w.seen, handed_a := t :: w.handed_a }
   | to_b : Reach ea eb w → Knows w.seen t → eb.receive w.b t = some (b', out) →
-      Reach ea eb ⟨w.a, b', out ++ w.seen⟩
-  | a_acts : Reach ea eb w → ea.act w.a i = some (a', out) → Reach ea eb ⟨a', w.b, out ++ w.seen⟩
-  | b_acts : Reach ea eb w → eb.act w.b i = some (b', out) → Reach ea eb ⟨w.a, b', out ++ w.seen⟩
+      Reach ea eb { w with b := b', seen := out ++ w.seen, handed_b := t :: w.handed_b }
+  | a_acts : Reach ea eb w → ea.act w.a i = some (a', out) →
+      Reach ea eb { w with a := a', seen := out ++ w.seen, given_a := «given» i :: w.given_a }
+  | b_acts : Reach ea eb w → eb.act w.b i = some (b', out) →
+      Reach ea eb { w with b := b', seen := out ++ w.seen, given_b := «given» i :: w.given_b }
 
 /-- An honest run: the network hands each term on as it was sent, and does nothing else. What a
 protocol claim is about must be reached by one (REQ8/PRO-2), or the claim proves nothing. -/
 inductive Honest (ea : End A) (eb : End B) : World A B → Prop where
-  | start : ea.start = some a → eb.start = some b → Honest ea eb ⟨a, b, []⟩
+  | start : ea.start = some a → eb.start = some b → Honest ea eb { a := a, b := b, seen := [] }
   | to_a : Honest ea eb w → t ∈ w.seen → ea.receive w.a t = some (a', out) →
-      Honest ea eb ⟨a', w.b, out ++ w.seen⟩
+      Honest ea eb { w with a := a', seen := out ++ w.seen, handed_a := t :: w.handed_a }
   | to_b : Honest ea eb w → t ∈ w.seen → eb.receive w.b t = some (b', out) →
-      Honest ea eb ⟨w.a, b', out ++ w.seen⟩
-  | a_acts : Honest ea eb w → ea.act w.a i = some (a', out) → Honest ea eb ⟨a', w.b, out ++ w.seen⟩
-  | b_acts : Honest ea eb w → eb.act w.b i = some (b', out) → Honest ea eb ⟨w.a, b', out ++ w.seen⟩
+      Honest ea eb { w with b := b', seen := out ++ w.seen, handed_b := t :: w.handed_b }
+  | a_acts : Honest ea eb w → ea.act w.a i = some (a', out) →
+      Honest ea eb { w with a := a', seen := out ++ w.seen, given_a := «given» i :: w.given_a }
+  | b_acts : Honest ea eb w → eb.act w.b i = some (b', out) →
+      Honest ea eb { w with b := b', seen := out ++ w.seen, given_b := «given» i :: w.given_b }
 
 /-- An honest run is a run. -/
 theorem Honest.reach (h : Honest ea eb w) : Reach ea eb w := by
@@ -85,6 +112,27 @@ theorem Honest.reach (h : Honest ea eb w) : Reach ea eb w := by
   | to_b _ m hr ih => exact .to_b ih (.sent m) hr
   | a_acts _ hr ih => exact .a_acts ih hr
   | b_acts _ hr ih => exact .b_acts ih hr
+
+/-- Some honest run reaches a step where an end takes what it is handed: a term every end has sent,
+handed on, and the end's state changes. Every protocol claim is proved together with this
+(REQ8/PRO-2): of ends that never accept anything, every claim of what they keep holds, and says
+nothing; their claims are refused, as this cannot be proved of them. -/
+def Accepts (ea : End A) (eb : End B) : Prop :=
+  ∃ w t, Honest ea eb w ∧ t ∈ w.seen ∧
+    ((∃ a' out, ea.receive w.a t = some (a', out) ∧ a' ≠ w.a) ∨
+     (∃ b' out, eb.receive w.b t = some (b', out) ∧ b' ≠ w.b))
+
+/-! What is owed of a claims file of an exchange (exchange_claims.py) is said with these two: a value
+there is an Option, `none` where the C++ would commit a memory error. -/
+
+/-- `x` gives something (it ends, with no memory error), and `k` holds of what it gives. -/
+def After (x : Option α) (k : α → Prop) : Prop :=
+  match x with
+  | some v => k v
+  | none => False
+
+/-- `x` gives something, and it is true: a HOLDS. -/
+def Holds (x : Option Prop) : Prop := After x id
 
 /-! What a C++ end may do to a term (prover/trusted/term.h), each the function of the same name
 there. The generator reads a call to one as a call to these, and nothing else is done to a term. -/
@@ -116,9 +164,5 @@ def opened (k n t : Term) : Term :=
   | _ => .pub 0
 
 end Ops
-
-/-- The user of an end hands it what to send: a value of its own, which the network does not know
-(`secret (i + 1)`; `secret 0` is the key). How a generated end's `act` is called. -/
-def given (i : Nat) : Term := .secret (i + 1)
 
 end Network

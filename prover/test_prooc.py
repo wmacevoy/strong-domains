@@ -1156,6 +1156,53 @@ def terms():
               "(exit %d) %s" % (r.returncode, r.stderr.strip()[-200:]))
 
 
+def exchange_claims_cases():
+    """A claims file of an exchange (model/runs.h) is read by exchange_claims.py, and what it does not
+    read is refused, saying where and why, and nothing is written: each case is the sample's own file
+    (claims/Sender_Receiver.claims.cpp) with one thing changed. And the file as it stands is read."""
+    real = open(os.path.join(HERE, "claims", "Sender_Receiver.claims.cpp")).read()
+    again = """      Receiver r = w.b();
+      r.receive( t );"""
+    for name, old, new, expect in [
+            ("an end changed in a loop, made outside it", "    for ( const Strong::Term& t : w.handed_b() ) {\n" + again,
+             "    Receiver r = w.b();\n    for ( const Strong::Term& t : w.handed_b() ) {\n      r.receive( t );",
+             "changes an end made outside the loop"),
+            ("a method that changes an end, in an expression", "      r.receive( t );\n      HOLDS(",
+             "      HOLDS( r.receive( t ) == Strong::pub( 0 ) );\n      HOLDS(", "a method that is not const"),
+            ("runs of other ends than the file's", "HOLDS( w.sealed_once( Strong::key() ) );", "HOLDS( true );\n  }\n  for ( const Run<Receiver, Sender>& v : runs<Receiver, Sender>() ) {\n    HOLDS( true );",
+             "runs of other ends"),
+            ("a literal whose width nothing says", "HOLDS( w.sealed_once( Strong::key() ) );", "HOLDS( 1 );", "a literal whose width"),
+            ("a term made other than by term.h's functions", "HOLDS( w.sealed_once( Strong::key() ) );",
+             "HOLDS( w.sealed_once( Strong::Term::make( Strong::Term::SECRET, 0 ) ) );", "a call this does not read: of `make`"),
+            ("has( list, t ) of a list not a run's", "HOLDS( w.sealed_once( Strong::key() ) );",
+             "HOLDS( has( std::vector<Strong::Term>(), Strong::key() ) );", "of a list that is not a run's"),
+            ("a run's list outside a loop or has()", "HOLDS( w.sealed_once( Strong::key() ) );",
+             "HOLDS( w.seen().empty() );", "a call this does not read")]:
+        assert real.count(old) == 1, name
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "Sender_Receiver.claims.cpp")
+            open(path, "w").write(real.replace(old, new))
+            for m in ("SenderModel.lean", "ReceiverModel.lean"):
+                shutil.copy(os.path.join(HERE, "gen", m), d)
+            r = subprocess.run([sys.executable, os.path.join(HERE, "exchange_claims.py"), path, "--ends", "Sender", "Receiver",
+                                "-I" + os.path.join(HERE, "model"), "-I" + os.path.join(HERE, "sample"), "-o", d],
+                               capture_output=True, text=True)
+            check("exchange claims: refused: " + name,
+                  r.returncode != 0 and "REFUSED" in r.stderr and expect in r.stderr
+                  and not os.path.exists(os.path.join(d, "Sender_ReceiverClaimsOwed.lean")),
+                  "(exit %d) %s" % (r.returncode, r.stderr.strip()[-200:]))
+    with tempfile.TemporaryDirectory() as d:
+        for m in ("SenderModel.lean", "ReceiverModel.lean"):
+            shutil.copy(os.path.join(HERE, "gen", m), d)
+        r = subprocess.run([sys.executable, os.path.join(HERE, "exchange_claims.py"), os.path.join(HERE, "claims", "Sender_Receiver.claims.cpp"),
+                            "--ends", "Sender", "Receiver", "-I" + os.path.join(HERE, "model"), "-I" + os.path.join(HERE, "sample"), "-o", d],
+                           capture_output=True, text=True)
+        said = open(os.path.join(d, "Sender_ReceiverClaimsOwed.lean")).read() if r.returncode == 0 else ""
+        check("exchange claims: the sample's file read, each claim of every run Network.Reach makes",
+              said.count("Network.Reach Sender_Receiver.sender Sender_Receiver.receiver") == 4 and "«what_is_sent_is_kept»" in said,
+              "(exit %d) %s" % (r.returncode, r.stderr.strip()[-200:]))
+
+
 def fixed_windows():
     """A Strong::fixed<N, of> is a window of N bytes by its type (the PRELUDE says it, as gosh's
     subarray.h does): read at an index written out below N, so the model reads it with no failure,
@@ -1251,6 +1298,7 @@ else:
     lean_words()
     fixed_windows()
     terms()
+    exchange_claims_cases()
     looping_asks()
     ingress_cases()
     lint_cases()

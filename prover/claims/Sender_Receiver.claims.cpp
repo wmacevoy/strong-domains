@@ -1,0 +1,61 @@
+/*
+  What is claimed of the exchange of Sender and Receiver (sample/exchange), as a test that cannot be
+  run: for every run the network can make of the two (model/runs.h says what a run is, and what a
+  claim may ask of one). Lean checks a proof of it (proofs/Sender_ReceiverClaimsProof.lean).
+*/
+#include <cstdint>
+
+#include "exchange/receiver.h"
+#include "exchange/sender.h"
+
+#include "forall.h"
+#include "runs.h"
+
+/* The key, and every value the sender's user handed it, the network never has. */
+CLAIM( secrets_are_kept )
+{
+  for ( const Run<Sender, Receiver>& w : runs<Sender, Receiver>() ) {
+    HOLDS( !w.knows( Strong::key() ) );
+    for ( const Strong::Term& t : w.given_a() ) {
+      HOLDS( !w.knows( t ) );
+    }
+  }
+}
+
+/* No two terms are sealed under the key with one nonce. */
+CLAIM( no_nonce_twice )
+{
+  for ( const Run<Sender, Receiver>& w : runs<Sender, Receiver>() ) {
+    HOLDS( w.sealed_once( Strong::key() ) );
+  }
+}
+
+/* What the receiver keeps is nothing yet, or a value the sender's user handed the sender. */
+CLAIM( only_what_was_given_is_kept )
+{
+  for ( const Run<Sender, Receiver>& w : runs<Sender, Receiver>() ) {
+    HOLDS( w.b().last() == Strong::pub( 0 ) || has( w.given_a(), w.b().last() ) );
+  }
+}
+
+/* A term the receiver has been handed, handed it again, changes nothing it holds. */
+CLAIM( a_term_again_changes_nothing )
+{
+  for ( const Run<Sender, Receiver>& w : runs<Sender, Receiver>() ) {
+    for ( const Strong::Term& t : w.handed_b() ) {
+      Receiver r = w.b();
+      r.receive( t );
+      HOLDS( r.last() == w.b().last() && r.expects() == w.b().expects() );
+    }
+  }
+}
+
+/* And it works: what the sender seals, the receiver keeps. */
+CLAIM( what_is_sent_is_kept )
+{
+  Sender s;
+  Receiver r;
+  const Strong::Term m = s.act( Strong::pub( 7 ) );
+  r.receive( m );
+  HOLDS( r.last() == Strong::pub( 7 ) );
+}
