@@ -122,7 +122,7 @@ class ProofReader:
             if obj not in made:
                 refuse(e, "the object is asked something before it is made")
             params = list(m.get_arguments())
-            args = [self.number(a, width(p.type, a), made) for a, p in zip(e.get_arguments(), params)]
+            args = [self.argument(a, p, made) for a, p in zip(e.get_arguments(), params)]     # a number, or a window
             return Ask(m.spelling, *self.objs[obj][:1], self.objs[obj][1], args or None)
         if e.kind == K.CONDITIONAL_OPERATOR:
             c, a, b = list(e.get_children())

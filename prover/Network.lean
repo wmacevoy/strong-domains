@@ -6,7 +6,8 @@ it names no program. A proof uses these and no other: what is owed of an exchang
 What the ends and the network send each other are terms, not bytes (a symbolic model): a sealed
 term can be opened only by one who knows its key, and can be made only by one who knows its key,
 which is what "the perfect cipher" means (v8's glossary). Bytes, lengths and how a term is laid out
-are the ends' own business, and proved of their domains as any code is. -/
+are the ends' own business, and proved of their domains as any code is; a datagram's head of bytes
+is carried to its terms by a codec (`Codec.reach`, below). -/
 namespace Network
 
 /-- A term: what is sent, and what it is made of. -/
@@ -121,6 +122,101 @@ def Accepts (ea : End A) (eb : End B) : Prop :=
   ∃ w t, Honest ea eb w ∧ t ∈ w.seen ∧
     ((∃ a' out, ea.receive w.a t = some (a', out) ∧ a' ≠ w.a) ∨
      (∃ b' out, eb.receive w.b t = some (b', out) ∧ b' ≠ w.b))
+
+/-! Datagrams: a head of bytes in the clear, and a body, a term (docs/PROPOSAL_protocol-claims.md,
+steps 3 and 4). The network may write any head it likes; a body it may send only if it knows it.
+An end that reads datagrams is proved to be an end of terms, read through its codec: then every
+claim of the exchange of terms holds of the exchange of datagrams, as `Codec.reach` says. -/
+
+/-- A datagram: its head's bytes, and its body. -/
+abbrev Datagram := List (BitVec 8) × Term
+
+/-- How a head is read: the number it is (`decode`, or `none` if it is none), and how a number
+is written (`encode`). `back` is what a codec's own claims prove (a number written is read back);
+the theorem below needs only `decode`. -/
+structure Codec where
+  encode : Nat → List (BitVec 8)
+  decode : List (BitVec 8) → Option Nat
+  back : ∀ n, decode (encode n) = some n
+
+/-- What a datagram is as a term: a head read as the number `n`, `pair (pub n) body`; a head that
+is no number, the body alone (a head's bytes are the network's anyway). -/
+def Codec.term (c : Codec) (d : Datagram) : Term :=
+  match c.decode d.1 with
+  | some n => .pair (.pub n) d.2
+  | none => d.2
+
+/-- What an end handed `d` is recorded as handed: its term, if its head is a number. -/
+def Codec.handed (c : Codec) (d : Datagram) : List Term :=
+  match c.decode d.1 with
+  | some _ => [c.term d]
+  | none => []
+
+/-- A datagram written by `encode` is its number and its body. -/
+theorem Codec.term_encode (c : Codec) (n : Nat) (b : Term) :
+    c.term (c.encode n, b) = .pair (.pub n) b := by
+  simp [Codec.term, c.back]
+
+/-- One end of an exchange of datagrams: as `End`, with datagrams for terms. -/
+structure Wire (S : Type) where
+  start : Option S
+  receive : S → Datagram → Option (S × List Datagram)
+  act : S → Nat → Option (S × List Datagram)
+
+/-- A wire end is the end of terms `e`, read through the codec `c`: it starts as `e` does; handed
+a datagram whose head is a number, it does what `e` does handed that datagram's term; handed one
+whose head is none, it changes nothing and sends nothing, or the step does not happen; asked to
+act, it does what `e` does; and what it sends is, read through the codec, what `e` sends. -/
+structure Codec.Is (c : Codec) (e : End S) (E : Wire S) : Prop where
+  start : E.start = e.start
+  receive : ∀ s d s' out, E.receive s d = some (s', out) → c.decode d.1 ≠ none →
+    e.receive s (c.term d) = some (s', out.map c.term)
+  garbage : ∀ s d s' out, E.receive s d = some (s', out) → c.decode d.1 = none →
+    s' = s ∧ out = []
+  act : ∀ s i s' out, E.act s i = some (s', out) → e.act s i = some (s', out.map c.term)
+
+/-- Every world a run of two wire ends can reach: as `Reach`, the network handing either end any
+datagram whose body it knows, under any head. What the network knows is every datagram sent, read
+through the codec; what an end is handed is recorded as its term, when its head is a number. -/
+inductive Codec.Reach (c : Codec) (ea : Wire A) (eb : Wire B) : World A B → Prop where
+  | start : ea.start = some a → eb.start = some b → Codec.Reach c ea eb { a := a, b := b, seen := [] }
+  | to_a : Codec.Reach c ea eb w → Knows w.seen d.2 → ea.receive w.a d = some (a', out) →
+      Codec.Reach c ea eb { w with a := a', seen := out.map c.term ++ w.seen, handed_a := c.handed d ++ w.handed_a }
+  | to_b : Codec.Reach c ea eb w → Knows w.seen d.2 → eb.receive w.b d = some (b', out) →
+      Codec.Reach c ea eb { w with b := b', seen := out.map c.term ++ w.seen, handed_b := c.handed d ++ w.handed_b }
+  | a_acts : Codec.Reach c ea eb w → ea.act w.a i = some (a', out) →
+      Codec.Reach c ea eb { w with a := a', seen := out.map c.term ++ w.seen, given_a := «given» i :: w.given_a }
+  | b_acts : Codec.Reach c ea eb w → eb.act w.b i = some (b', out) →
+      Codec.Reach c ea eb { w with b := b', seen := out.map c.term ++ w.seen, given_b := «given» i :: w.given_b }
+
+/-- Every world two wire ends can reach, their ends of terms can reach: so every claim proved of
+the exchange of terms, over every world it can reach, holds of the exchange of datagrams. -/
+theorem Codec.reach {c : Codec} {ea : End A} {eb : End B} {EA : Wire A} {EB : Wire B}
+    (ha : c.Is ea EA) (hb : c.Is eb EB) (h : Codec.Reach c EA EB w) : Network.Reach ea eb w := by
+  induction h with
+  | start sa sb => exact .start (ha.start ▸ sa) (hb.start ▸ sb)
+  | @to_a w d a' out _ k r ih =>
+    cases m : c.decode d.1 with
+    | none =>
+      obtain ⟨rfl, rfl⟩ := ha.garbage _ _ _ _ r m
+      simpa [Codec.handed, m] using ih
+    | some n =>
+      have g : c.decode d.1 ≠ none := by simp [m]
+      have kt : c.term d = .pair (.pub n) d.2 := by simp [Codec.term, m]
+      have e := Network.Reach.to_a ih (kt ▸ Knows.pair (.pub n) k) (ha.receive _ _ _ _ r g)
+      simpa [Codec.handed, m, kt] using e
+  | @to_b w d b' out _ k r ih =>
+    cases m : c.decode d.1 with
+    | none =>
+      obtain ⟨rfl, rfl⟩ := hb.garbage _ _ _ _ r m
+      simpa [Codec.handed, m] using ih
+    | some n =>
+      have g : c.decode d.1 ≠ none := by simp [m]
+      have kt : c.term d = .pair (.pub n) d.2 := by simp [Codec.term, m]
+      have e := Network.Reach.to_b ih (kt ▸ Knows.pair (.pub n) k) (hb.receive _ _ _ _ r g)
+      simpa [Codec.handed, m, kt] using e
+  | a_acts _ r ih => exact .a_acts ih (ha.act _ _ _ _ r)
+  | b_acts _ r ih => exact .b_acts ih (hb.act _ _ _ _ r)
 
 /-! What is owed of a claims file of an exchange (exchange_claims.py) is said with these two: a value
 there is an Option, `none` where the C++ would commit a memory error. -/

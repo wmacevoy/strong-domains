@@ -611,7 +611,7 @@ class Klass:
 @dataclass
 class Ask(Node):
     """`obj.method( args )`, in a condition: a const method of an object of the proof. `args`:
-    numbers."""
+    numbers, or a Window."""
     method: str
     obj: str = None
     klass: str = None

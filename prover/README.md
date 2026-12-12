@@ -644,6 +644,22 @@ called in among them, since a loop here carries nothing from one round to the ne
 are the same file said of the faulty ends of `sample/exchange/red/`, false run small and proved false
 (`exchange/check.sh`).
 
+**Datagrams, and their codec** (since 2026-12-12; `docs/PROPOSAL_protocol-claims.md`, steps 3 and
+4). What crosses the network is a datagram: a head of bytes in the clear, and a body, a term
+(`Network.Datagram`). The network may write any head; a body it may send only if it knows it. A
+codec (`Network.Codec`) reads a head as a number, or as none; an end of datagrams
+(`Network.Wire`) is an end of terms read through it (`Codec.Is`) when, handed a datagram whose head
+is a number `n`, it does what the end of terms does handed `pair (pub n) body`, and handed one
+whose head is none, it changes nothing and sends nothing. Then `Codec.reach`, proved in
+`Network.lean`: every world two such wire ends reach, their ends of terms reach, so every claim
+proved of the exchange of terms holds of the exchange of datagrams. Seen red: an end that may
+change its state on a head that is none, and the theorem does not go through. A head is a domain
+as any class is: `sample/exchange/head.h`, a count's eight bytes most significant first, and
+`claims/Head.claims.cpp`, the codec's two claims, a count written is read back, and any eight bytes
+are the head of the count they are read as; proved, and seen red with one byte shifted wrong (false
+run small). For that claim a HOLDS may hand a window to a const method (`test_prooc.py`,
+`window_asks`). **Not yet:** a wire end read from C++ and proved `Codec.Is` of its end of terms.
+
 **Not yet:** a class that uses a template at a signed or a floating type (the template is proved of
 those; the classes that use it are read with unsigned numbers only); arithmetic on a T;
 a precondition that reads an array or calls a method; a part of a class template, or in one,
