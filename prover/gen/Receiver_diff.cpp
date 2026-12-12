@@ -61,6 +61,18 @@ int main() {
       std::printf("act %s inv=%d\n", r.c_str(), (int)me.invariant());
       } catch (int) { std::printf("act pre\n"); }
     }
+    if (which == 2) {
+      try {
+      std::string r = prooc_word(me.last());
+      std::printf("last %s inv=%d\n", r.c_str(), (int)me.invariant());
+      } catch (int) { std::printf("last pre\n"); }
+    }
+    if (which == 3) {
+      try {
+      unsigned long long r = me.expects();
+      std::printf("expects %llu inv=%d\n", r, (int)me.invariant());
+      } catch (int) { std::printf("expects pre\n"); }
+    }
   }
   return 0;
 }

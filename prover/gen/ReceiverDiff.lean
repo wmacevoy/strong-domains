@@ -47,6 +47,18 @@ partial def run (me : Receiver) (stdin : IO.FS.Stream) : IO Unit := do
       IO.println s!"act {termWord r} inv={if Receiver.Inv me then 1 else 0}"
       run me stdin
     | none => IO.println "act MEMORY ERROR"
+  | ["2"] =>
+    match Receiver.last me with
+    | some (me, r) =>
+      IO.println s!"last {termWord r} inv={if Receiver.Inv me then 1 else 0}"
+      run me stdin
+    | none => IO.println "last MEMORY ERROR"
+  | ["3"] =>
+    match Receiver.expects me with
+    | some (me, r) =>
+      IO.println s!"expects {r.toNat} inv={if Receiver.Inv me then 1 else 0}"
+      run me stdin
+    | none => IO.println "expects MEMORY ERROR"
   | _ => IO.println "a line the script should not have"
 
 def main : IO Unit := do

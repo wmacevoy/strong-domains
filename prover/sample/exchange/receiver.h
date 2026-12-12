@@ -37,6 +37,17 @@ public:
     return Strong::pub( 0 );
   }
 
+  /* What it kept last, and the least count it will take next: so that what it holds can be seen. */
+  Strong::Term last() const noexcept
+  {
+    return kept;
+  }
+
+  uint64_t expects() const noexcept
+  {
+    return next;
+  }
+
   bool invariant() const
   {
     return true;
