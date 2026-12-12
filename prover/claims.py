@@ -104,7 +104,7 @@ class Owed:
             # rounds is enough (each its own, so that two such calls do not share one)
             fuel = self.fresh("fuel") + " " if self.fuel(e.klass, e.method) else ""
             me = state[e.obj]
-            args = "".join(" (%s)" % self.number(a, state, gets) for a in (e.args or []))
+            args = "".join(" (%s)" % self.argument(a, state, gets) for a in (e.args or []))
             gets.append("%s.%s %s%s%s = some (%s, %s)" % (e.klass, e.method, fuel, me, args, me, self.gave(e.klass, e.method, r)))
             return r
         if isinstance(e, CallFn):

@@ -1288,6 +1288,61 @@ PROOF( steps_are_at_most_nine )
               "(exit %d) %s" % (r.returncode, out.strip()[-300:]))
 
 
+def window_asks():
+    """A HOLDS may hand a window to a const method (sample/exchange/head.h's same, by
+    claims/Head.claims.cpp): the window is the loop's bytes, as a method changing the object takes
+    it, and Lean takes the statement. Until 2026-12-12 an ask took numbers alone, and the claim
+    was refused."""
+    klass = """#pragma once
+#include <cstdint>
+#include "%s"
+class W {
+public:
+  W() noexcept : n( 0 ) {}
+  void load( Strong::fixed<4> d ) noexcept { n = d.at( 0 ); }
+  uint64_t first( Strong::fixed<4> d ) const noexcept { if ( d.at( 0 ) == n ) { return 1; } return 0; }
+  bool invariant() const { return true; }
+private:
+  uint64_t n;
+};
+""" % os.path.join(HERE, "trusted", "subarray.h")
+    proof = """#include <cstdint>
+#include <vector>
+#include "W.hpp"
+#include "forall.h"
+CLAIM( a_loaded_window_is_first )
+{
+  for ( const std::vector<unsigned char>& b : every_bytes( 4 ) ) {
+    W w;
+    w.load( Strong::fixed<4>( b.data() ) );
+    HOLDS( w.first( Strong::fixed<4>( b.data() ) ) == 1 );
+  }
+}
+"""
+    with tempfile.TemporaryDirectory() as d:
+        open(os.path.join(d, "W.hpp"), "w").write(klass)
+        open(os.path.join(d, "W.claims.cpp"), "w").write(proof)
+        gen, build = os.path.join(d, "gen"), os.path.join(d, "build")
+        os.makedirs(build)
+        steps = [[sys.executable, os.path.join(HERE, "prooc.py"), os.path.join(d, "W.hpp"), "--class", "W", "-o", gen],
+                 [sys.executable, os.path.join(HERE, "claims.py"), os.path.join(d, "W.claims.cpp"), "--class", "W", "--named", "W",
+                  "-I" + d, "-I" + os.path.join(HERE, "model"), "-o", gen]]
+        shutil.copy(os.path.join(HERE, "Prooc.lean"), build)
+        for m in ["Prooc", "WModel", "WClaimsOwed"]:
+            src = os.path.join("build", "Prooc.lean") if m == "Prooc" else os.path.join("gen", m + ".lean")
+            steps.append([LEAN, "-o", os.path.join("build", m + ".olean"), src])
+        out = ""
+        for step in steps:
+            r = subprocess.run(step, capture_output=True, text=True, cwd=d, env=dict(os.environ, LEAN_PATH="build"))
+            out = r.stdout + r.stderr
+            if r.returncode != 0:
+                break
+        said = open(os.path.join(gen, "WClaimsOwed.lean")).read() if os.path.exists(os.path.join(gen, "WClaimsOwed.lean")) else ""
+        check("a window handed to a const method, in a HOLDS: the loop's bytes, and Lean takes the statement",
+              r.returncode == 0 and re.search(r"W\.first \w+ \(b\) = some", said) is not None,
+              "(exit %d) %s" % (r.returncode, out.strip()[-300:]))
+
+
 if os.environ.get("ONLY") == "ingress":     # (while working: the ingress rule's cases alone)
     ingress_cases()
     RED = []
@@ -1300,6 +1355,7 @@ else:
     terms()
     exchange_claims_cases()
     looping_asks()
+    window_asks()
     ingress_cases()
     lint_cases()
     lint_cache_cases()
