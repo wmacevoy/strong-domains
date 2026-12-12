@@ -9,7 +9,7 @@ the count beside it, and is not behind the last it accepted, and keeps (count, p
 def K : Term := .secret 0
 
 def sender : End Nat where
-  start := 0
+  start := some 0
   receive _ _ := none
   act c i := some (c + 1, [.pair (.pub c) (.seal K (.pub c) (.secret (i + 1)))])
 
@@ -18,7 +18,7 @@ structure Rx where
   got : List (Nat × Term)
 
 def receiver : End Rx where
-  start := ⟨0, []⟩
+  start := some ⟨0, []⟩
   receive r t := match t with
     | .pair (.pub n) (.seal (.secret 0) (.pub m) p) =>
         if n = m ∧ r.next ≤ n then some (⟨n + 1, (n, p) :: r.got⟩, []) else none
@@ -85,7 +85,10 @@ def good_world (w : World Nat Rx) : Prop :=
 
 theorem good (h : Reach sender receiver w) : good_world w := by
   induction h with
-  | start => simp [good_world, Held, sender, receiver]
+  | start ha hb =>
+    simp only [sender, receiver, Option.some.injEq] at ha hb
+    subst ha hb
+    simp [good_world, Held]
   | to_a _ _ hr => simp [sender] at hr
   | b_acts _ hr => simp [receiver] at hr
   | @a_acts w i a' out _ hr ih =>
@@ -169,6 +172,6 @@ theorem no_nonce_twice (h : Reach sender receiver w) :
 theorem runs : ∃ w, Honest sender receiver w ∧ w.b.got ≠ [] := by
   have h1 : Honest sender receiver ⟨1, ⟨0, []⟩, [sent 0 (.secret 1)]⟩ := by
     have := Honest.a_acts (ea := sender) (eb := receiver) (i := 0) (a' := 1)
-      (out := [sent 0 (.secret 1)]) .start rfl
+      (out := [sent 0 (.secret 1)]) (.start rfl rfl) rfl
     simpa [receiver] using this
   refine ⟨_, .to_b (t := sent 0 (.secret 1)) h1 (by simp) rfl, by simp⟩

@@ -40,9 +40,10 @@ inductive Knows (seen : List Term) : Term → Prop where
 /-- One end of an exchange, as its domain's ABI is read from its code: from a state, what it does
 when the network hands it a term (`receive`), and when its own user or its own clock asks it to
 act (`act`, with a number for which thing it is asked: what to send, or that time has passed).
-Either may give `none`: then the step does not happen. What it sends is every term in the list. -/
+Any may give `none` (a generated model does where the C++ would commit a memory error): then
+the step does not happen, and the end does not start. What it sends is every term in the list. -/
 structure End (S : Type) where
-  start : S
+  start : Option S
   receive : S → Term → Option (S × List Term)
   act : S → Nat → Option (S × List Term)
 
@@ -57,7 +58,7 @@ structure World (A B : Type) where
 either end anything it knows, at any time, as often as it likes, or nothing (so it drops, holds,
 reorders and sends again whatever it likes); and either end may act at any time. -/
 inductive Reach (ea : End A) (eb : End B) : World A B → Prop where
-  | start : Reach ea eb ⟨ea.start, eb.start, []⟩
+  | start : ea.start = some a → eb.start = some b → Reach ea eb ⟨a, b, []⟩
   | to_a : Reach ea eb w → Knows w.seen t → ea.receive w.a t = some (a', out) →
       Reach ea eb ⟨a', w.b, out ++ w.seen⟩
   | to_b : Reach ea eb w → Knows w.seen t → eb.receive w.b t = some (b', out) →
@@ -68,7 +69,7 @@ inductive Reach (ea : End A) (eb : End B) : World A B → Prop where
 /-- An honest run: the network hands each term on as it was sent, and does nothing else. What a
 protocol claim is about must be reached by one (REQ8/PRO-2), or the claim proves nothing. -/
 inductive Honest (ea : End A) (eb : End B) : World A B → Prop where
-  | start : Honest ea eb ⟨ea.start, eb.start, []⟩
+  | start : ea.start = some a → eb.start = some b → Honest ea eb ⟨a, b, []⟩
   | to_a : Honest ea eb w → t ∈ w.seen → ea.receive w.a t = some (a', out) →
       Honest ea eb ⟨a', w.b, out ++ w.seen⟩
   | to_b : Honest ea eb w → t ∈ w.seen → eb.receive w.b t = some (b', out) →
@@ -79,10 +80,45 @@ inductive Honest (ea : End A) (eb : End B) : World A B → Prop where
 /-- An honest run is a run. -/
 theorem Honest.reach (h : Honest ea eb w) : Reach ea eb w := by
   induction h with
-  | start => exact .start
+  | start ha hb => exact .start ha hb
   | to_a _ m hr ih => exact .to_a ih (.sent m) hr
   | to_b _ m hr ih => exact .to_b ih (.sent m) hr
   | a_acts _ hr ih => exact .a_acts ih hr
   | b_acts _ hr ih => exact .b_acts ih hr
+
+/-! What a C++ end may do to a term (prover/trusted/term.h), each the function of the same name
+there. The generator reads a call to one as a call to these, and nothing else is done to a term. -/
+namespace Ops
+
+def pub (n : BitVec 64) : Term := .pub n.toNat
+def key : Term := .secret 0
+def pair (a b : Term) : Term := .pair a b
+def first : Term → Term
+  | .pair a _ => a
+  | t => t
+def second : Term → Term
+  | .pair _ b => b
+  | t => t
+def is_pub : Term → Bool
+  | .pub _ => true
+  | _ => false
+def number : Term → BitVec 64
+  | .pub n => BitVec.ofNat 64 n
+  | _ => 0
+def «seal» (k n p : Term) : Term := .seal k n p
+def opens (k n : Term) : Term → Bool
+  | .seal k' n' _ => k' == k && n' == n
+  | _ => false
+/-- As the cipher: nothing is opened without its key. -/
+def opened (k n t : Term) : Term :=
+  match t with
+  | .seal k' n' p => if k' == k && n' == n then p else .pub 0
+  | _ => .pub 0
+
+end Ops
+
+/-- The user of an end hands it what to send: a value of its own, which the network does not know
+(`secret (i + 1)`; `secret 0` is the key). How a generated end's `act` is called. -/
+def given (i : Nat) : Term := .secret (i + 1)
 
 end Network
