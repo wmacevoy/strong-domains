@@ -4,10 +4,10 @@ What must be observably true, and what is not being built. Changes only with the
 meaning is a new version (`REQUIREMENTS_v9.md`); a spelling or lint fix is not. See
 [SE1/R1–R11](https://github.com/wmacevoy/software-engineering/blob/v1.9/guide/04-requirements.md).
 
-Client: Warren MacEvoy, who is also the owner of gosh and of oopc · Date sent: 2026-11-18; v2, 2026-11-21; v3, 2026-12-03; v4, 2026-12-03; v5, 2026-12-04; v6, 2026-12-06; v7, 2026-12-06; v8, 2026-12-11 (a draft) ·
+Client: Warren MacEvoy, who is also the owner of gosh and of oopc · Date sent: 2026-11-18; v2, 2026-11-21; v3, 2026-12-03; v4, 2026-12-03; v5, 2026-12-04; v6, 2026-12-06; v7, 2026-12-06; v8, 2026-12-11 ·
 *Tell us what is wrong with it.*
 
-**v8 (2026-12-11), a draft, not accepted.** Claims about an exchange, proved against the network.
+**v8 (2026-12-11)** Claims about an exchange, proved against the network.
 gosh's REQUIREMENTS_v30 (accepted 2026-12-11) asks for the transport's security, its SEC-1 to SEC-4,
 to be "proved by strong-domains' prover in a symbolic model, where the cipher is taken as perfect"; the
 client, that day: "it's ok to change mosh to get security", "yes to the rest", and of this
@@ -31,9 +31,10 @@ between them: every claim is of one domain's state between two calls to its ABI.
 - a fault a protocol proof finds in the subject is not written here, in public (*Security, law, and
   ethics*);
 - new assumptions to read back; the operating envelope's time for a protocol proof; and one
-  question: Lean alone, or an established protocol prover beside it (*Not yet answered*).
+  question, answered on acceptance: Lean alone (*Scope decisions*).
 
-Drafted by the agent; **not yet accepted.**
+Drafted by the agent; **accepted by the client, 2026-12-12: "accept v8, lean alone"**, SHAPE-3's new words and the
+narrowed non-goal with it. The assumptions v8 adds stay to be read back, as v7's do.
 
 **v7 (2026-12-06)** A domain is not a class. The client, 2026-12-06, of v6: "they are certainly
 not 'single classes...'", and "yes, draft v7 that way". Until v7 the glossary, SHAPE-1 and DOM-1
@@ -85,7 +86,7 @@ records an answer the client gave the same day (Scope decisions: Lean in gosh's 
 says where the prover's own suite is now (AUD-1). Everything else is v1's, unchanged; v1 is kept.
 
 **Accepted** by the client, 2026-12-03: v3 ("accept v3"), and v4 ("accept v4"). And v5, 2026-12-04 ("accept v5"); v6 and v7, 2026-12-06 ("accept v7"), drafted by Claude Opus 5.5 from what the client said that day and from trying it on `hi/`. Written by Claude Fable 5.2 from what the client said on 2026-11-17 and 18, in the
-sessions where the spike was made. v8 is not accepted: drafted by Claude Opus 5.5 on 2026-12-11 from gosh's REQUIREMENTS_v30 and the client's words that day. The client's words are quoted; everything else is the agent's
+sessions where the spike was made. v8, drafted by Claude Opus 5.5 on 2026-12-11 from gosh's REQUIREMENTS_v30 and the client's words that day, accepted 2026-12-12 ("accept v8, lean alone"). The client's words are quoted; everything else is the agent's
 reading, and is marked *(inferred)* until the client confirms it. The marks are kept, as where each reading came from.
 
 ## Glossary
@@ -136,11 +137,11 @@ Held by: Warren MacEvoy. The holder proposes a change; the client makes it, in a
 - **SHAPE-2** *(since v1)* *(judged)* **The product is the proof.** "the product is the proof."
   *(client, 2026-11-17)* The generator writes what must be proven, "or break[s] on any domain
   boundary break"; it writes nothing that ships.
-- **SHAPE-3** *(since v1; wording since v8, a draft)* *(judged)* **Security first, correctness second; memory errors by
+- **SHAPE-3** *(since v1; wording since v8)* *(judged)* **Security first, correctness second; memory errors by
   domain.** "The goal here is proof of security (first) and proof of correctness (second)."
   "the point is to control memory error by domain, and then the memory error is proved in every
   domain. (except ssh and mosh core in this case, which is exactly where we want it)." *(client,
-  2026-11-17)* *(Since v8, for the client to accept or refuse:)* **and security against the
+  2026-11-17)* *(Since v8; client, 2026-12-12: "accept v8, lean alone")* **and security against the
   network, by exchange.** Where the subject's ends talk across a network, what the network can learn
   and make them do is proved of the exchange (PRO-1), with the cipher taken as perfect. Of mosh's
   core this takes back part of the exception above: its transport's security is proved, while ssh,
@@ -385,6 +386,12 @@ boundaries are tested and fuzzed, and none is proved.
 
 - The subject is gosh alone — the mission names it.
 - Lean 4, one pinned version — the spike used it, and its checker ships with it. *(inferred)*
+- **Protocol claims are proved in Lean alone** *(since v8)*, by this project's prover, and not by an
+  established protocol prover (Tamarin, ProVerif) beside it — client, 2026-12-12: "accept v8, lean alone". Why, the
+  agent's: one prover to trust, the ends' models generated from the code as every other is, the
+  audit unchanged; such a prover's models are written by hand apart from the code, and it is a
+  second tool to trust. Its cost: the network and its proofs are this project's to write, likely the
+  largest prover change yet *(inferred)*.
 - The generator lives in this project, in `prover/` — client, 2026-11-19 ("move the proof project to the strong-domain-driven-design project where you can commit and push as you see fit (private repo)"). Until then it was a subproject, oopc's (client, 2026-11-18).
 
 - **gosh's boundaries may be public here**, the map of what is not proved among them — client, 2026-12-03: "yes,
@@ -413,12 +420,8 @@ Guesses nobody has agreed to.
 - Is this repository hosted, and where? — answered by the client, 2026-11-18: "yes, make the
   private repo"; and 2026-12-03: "changed to public". It is public, on GitHub, as strong-domains.
 - Which boundary of gosh is next? — the client, from the map.
-- *(Since v8)* Are protocol claims proved in Lean alone, or also by an established protocol prover
-  (Tamarin or ProVerif) beside it? — the client. The agent recommends Lean alone: one prover to
-  trust, the models generated from the code as every other is, and the audit unchanged; an
-  established prover would find faults faster and has years of use, but its models are written by
-  hand, apart from the code, and it is a second tool to trust. Cost of Lean alone: the network and
-  its proofs are this project's to write, likely the largest prover change yet *(inferred)*.
+- ~~Are protocol claims proved in Lean alone, or also by an established protocol prover beside
+  it?~~ — answered by the client, 2026-12-12: "accept v8, lean alone" (*Scope decisions*).
 
 ## Deferred
 
