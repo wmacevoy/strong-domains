@@ -37,9 +37,9 @@ look like to be proved.
 
 The ends hold a ciphertext only as `Sealed`, and decode a datagram by a codec that is a domain.
 gosh's core is near this already: the cipher's `decrypt` takes windows and is proved (seam 41, 44),
-and the packet's head is proved. What it would add, by seam patches (gosh's REQ22/SHAPE-1; a refactor, no
+and the packet's head is proved. What it would add, by seam patches (as gosh's requirements allow since their v22: a refactor, no
 byte of the protocol changed): `Session` giving and taking `Sealed`; the datagram's codec as a
-domain with the two claims; the transport's send and receive as an end's steps. REQ30/SEC-2's "a
+domain with the two claims; the transport's send and receive as an end's steps. gosh's second security claim (its v30), "a
 replay changes nothing but the address" reaches the state synchronisation (that an instruction sent
 again is ignored): proved there, as a claim of that domain, and cited by the transport's.
 
@@ -49,7 +49,7 @@ again is ignored): proved there, as a claim of that domain, and cited by the tra
   does): no codec claims, but every parse lives in the network's proofs, which become the hardest
   part of every claim. Refused: the codec is proved once, and the network stays small.
 - **Ends written by hand in Lean** (the spike): what REQ8/PRO-1 forbids, since it is a second text
-  to audit (SHAPE-1).
+  to audit (REQ1/SHAPE-1).
 
 ## Costs and unknowns
 
@@ -61,5 +61,5 @@ again is ignored): proved there, as a claim of that domain, and cited by the tra
 - The theorem of step 4 is the one new proof in the trusted part; it is general, and read by a
   person with `Network.lean` (REQ8/PRO-3).
 - The sample comes first: the toy's two ends written in C++, read by the generator, and the toy's
-  claims and red cases proved again of what was read. Then gosh's transport, its REQ30/SEC-1 to
-  REQ30/SEC-4.
+  claims and red cases proved again of what was read. Then gosh's transport, its four security claims (its
+  requirements, v30).

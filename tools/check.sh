@@ -45,6 +45,7 @@ prover_lane() {
     PATH="$(dirname "$LEAN"):$PATH" "$PYTHON" prover/test_prooc.py > build/prover-tests.log 2>&1 || { tail -n 20 build/prover-tests.log; echo "check: FAIL: the prover's own tests (log: build/prover-tests.log)"; exit 1; }
     echo "prover: its own tests pass ($(grep -c . build/prover-tests.log) lines: build/prover-tests.log)"
     LEAN=$LEAN sh prover/network-spike/check.sh || { echo "check: FAIL: the network spike (prover/network-spike)"; exit 1; }
+    LEAN=$LEAN PYTHON=$PYTHON sh prover/exchange/check.sh || { echo "check: FAIL: the exchange (prover/exchange)"; exit 1; }
     # The tutorial's project (course/00-hello.md) proves as the tutorial says, so the tutorial stays true.
     STRONG_DOMAINS=$PWD LEAN=$LEAN PYTHON=$PYTHON sh course/hello/tools/proofs.sh > build/hello.log 2>&1 \
         || { tail -n 20 build/hello.log; echo "check: FAIL: the tutorial's project (course/hello; log: build/hello.log)"; exit 1; }
