@@ -81,7 +81,7 @@ compile: ok
 READ max
 ...
 PROVED max: 3 statements; model and C++ agree on 2001 lines, the invariant among them
-REVIEW max: its invariant claims nothing: what is proved is memory and ending alone
+REVIEW max: no invariant: each method is proved safe from any state
 proofs: PASS
 ```
 

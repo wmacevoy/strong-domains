@@ -116,11 +116,12 @@ now its draft takes 8 seconds, and leaves one statement).
 
 A proof shows that the invariant holds, not that it says enough. "a fully automatic proof means
 really the invariants should be audited. weak invariants is the core subject of a critical
-review" (the owner, 2026-11-27). So beside each PROVED, `review.py` says what such a review starts
-from: the invariant as the class says it, or that it claims nothing (then what is proved is memory
-and ending alone); the fields it names no claim of; and which public methods' safety rests on it,
-found by asking the automatic proof whether each is safe from any state at all. It judges nothing
-and fails nothing.
+review" (the owner, 2026-11-27). So beside each PROVED, `review.py` prints the invariant as the
+class says it, or that it has none (then each method is proved safe from any state). It judges
+nothing, fails nothing, and runs no Lean. It once also said which fields the invariant names
+nothing of, and asked the automatic proof whether each method was safe without the invariant; the
+owner, 2026-12-13: "if an invariant claims nothing, how does that harm --- it's just promising
+safety", and the asking cost up to 5 GB a class. Both were taken out.
 
 ## When a proof is hard, the code may be
 
