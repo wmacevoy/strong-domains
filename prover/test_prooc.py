@@ -611,6 +611,12 @@ RED = [
     ("pour fills the second jar for all that is wanted, not what the first left: its claim is false, and fails when run small", "fits Jar pour",
      replace("sample/borrow/pour.h", "second.roomFor( want - a )", "second.roomFor( want )"), 1,
      "FAIL: pour: a HOLDS of claims/pour.claims.cpp is not proved: run at small bounds, it is false"),
+    # A write through a window (queue item 45's (j)): part of one window put into another, at a proved offset and length.
+    ("as it is: proved, part of one window put into another at the offset and length a Piece keeps", "Piece", lambda work: None, 0, "PROVED Piece"),
+    ("Piece takes a window one byte short of a whole: a piece may end past its end, and the safety proof fails", "Piece",
+     replace("sample/borrow/piece.h", "    if ( to.size() < WHOLE ) return false;", "    if ( to.size() < WHOLE - 1 ) return false;"), 1, "PieceProof.lean"),
+    ("Piece puts length bytes without testing that from has them: the read may pass from's end, and the safety proof fails", "Piece",
+     replace("sample/borrow/piece.h", "    if ( from.size() < length ) return false;\n", ""), 1, "PieceProof.lean"),
 ]
 
 

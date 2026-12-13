@@ -1,3 +1,22 @@
+## 2026-12-13 — the ABI is a borrow, agreed three weeks before it was held
+
+**What happened.** The borrow (`docs/STRONG_DOMAINS.md`, *Calls, handles and threads*) was agreed with
+the owner on 2026-11-22 and written as design, but never queued, so it read as held. Every adopter
+reshaped its domains to take values and give results by return or a getter, copying where a borrow
+would not (the owner, 2026-12-13: "a traditional domain based design with lots of extra memory
+duplications"). **Kind:** K3, "written in the design is held by the prover"; and K1 for each piece
+of the reading, which was known not to exist.
+
+**What changed.** The reader takes `const T&`, a `T&` of a number and a window that may be written
+at a domain's ABI, each lent for one call; each way of keeping or reaching one otherwise is refused,
+a case each in `test_prooc.py`. A written one is given back by the model beside the result and the
+comparison checks it: a generator that gave a lent number back as 0 proved and was caught there
+(red). Shown first on the toy, strong-coffee's `6-borrow`, by a count of the bytes copied across its
+ABI (36 to 12 for `vend`; a status line 4152 to 38 against a message design). On the way, a draft of
+`append_number` with nine `if`s in a row was stopped by the 4 GB cap (Lean); `decimal_digits` was made
+a function of its own, and the loop proved by hand. Not yet, and refused saying so: a `T&` of a value
+of a proved class, and a call from proved code of something lent for writing.
+
 ## 2026-12-08 — a wipe after a cipher's call: two calls outside one method, and windows given back
 
 **What happened.** gosh's queue item 29 (the owner, 2026-12-07: "no copies of secret data is it's own

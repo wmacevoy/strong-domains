@@ -382,6 +382,17 @@ invariant across them, is design. A domain has two sides, and each has one rule.
   a borrow gives the same isolation for reasoning with no copy: nothing kept after the call (for a message:
   nothing shared once sent), and nothing lent for writing has a second name during it (nobody
   changes a message while it is read). The second is the lint's one-name rule, held today.
+  **Held since 2026-12-13** (branch `batch-borrow`, queue item 45's (l)), at a domain's ABI, by the
+  prover's reader (`prover/README.md`, *The ABI is a borrow*): a `const T&` (a number, or a value of
+  a proved class), a `T&` of a number, and a window that may be written are read as parameters lent
+  for one call; each is used by its own name only, and a reference kept (a field, a local reference,
+  a lambda, given back), its address, a `const_cast`, a cast of it to a pointer or another
+  reference, `&&`, and a window by `T&` are each refused, saying why; the lint's one-name rule
+  covers the written window too. A `T&` and a written window are a value in and a new value out:
+  the model gives each back beside the result, and the comparison with the C++ checks what each is
+  left. Not yet, each refused saying so: a `T&` of a value of a proved class, and a call from proved
+  code of something lent for writing (the write back at a proved caller). The toy, strong-coffee,
+  shows it first (its stage `6-borrow`: the copies across the ABI counted before and after).
 - **The implementation is opaque: a handle only the domain opens.** "domain imp is opaque outside
   domain; so the domain must unhide itself --- this leaves room for globals, thread-locals and
   retained values, but only the domain can unwrap it, and at that point know if it is an alias
@@ -442,8 +453,9 @@ program, a device register, is a hidden input at the boundary. Today the lint's 
 a thread started beside state every thread shares, and says each other start, so that a person
 reads that what each thread is handed is its alone.
 
-**What is not built**, and where it is queued: reference parameters under the borrow (queue
-item 45's (l), queued 2026-12-13); calls that may change another domain or come back, the handle
+**What is not built**, and where it is queued: of the borrow, a `T&` of a value of a proved class
+and the write back at a proved caller (queue item 45's (l): the rest of it held since 2026-12-13);
+calls that may change another domain or come back, the handle
 and its open, and the `volatile` mark (queue item 53). Until 2026-12-13 none of it was queued, so
 this section read as held three weeks after it was agreed.
 
@@ -503,8 +515,9 @@ does not hold, say so.
 4. Write the invariant first, as code in the domain (in its class, where it is one). If you cannot
    say what is always true, there is nothing to prove yet. A comment or a requirement is not an invariant.
 5. Keep numbers and positions, not pointers. "Inside the datagram" is then a comparison.
-6. Take arguments by value, and bytes as a window; once the prover admits it, a reference borrowed
-   for the call and kept by no one. Give nothing out that points in.
+6. Take what a call reads by value or by `const T&`, bytes as a window, and what it writes by `T&` (a
+   number) or a window that may be written: each lent for the call and kept by no one (held since
+   2026-12-13). Give nothing out that points in.
 7. Put the socket, the clock, the environment and the library's types in an edge beside the class,
    a few lines long, so it can be read.
 8. Use unsigned arithmetic where a value can overflow; signed overflow has no meaning to prove.

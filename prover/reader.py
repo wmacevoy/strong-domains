@@ -49,7 +49,7 @@ def int_of(t, cursor):
     k = t.get_canonical().kind
     if k in (TK.LVALUEREFERENCE, TK.RVALUEREFERENCE):
         refuse(cursor, "a reference that is not a parameter (a field, a local, or what is given back): a borrow is "
-                       "lent for one call, as a parameter, and nothing keeps or gives back a reference")
+                       "lent for one call, as a parameter, and nothing keeps or gives back a reference (as a value, a reference is not one the model knows)")
     if k in UNSIGNED:
         return Int(UNSIGNED[k], False, k == TK.BOOL)
     if k in SIGNED:
