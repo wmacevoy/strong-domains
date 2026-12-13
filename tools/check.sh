@@ -6,6 +6,9 @@
 #
 #     tools/check.sh          everything: what a merge is held to (run it by tools/check-at.sh, at a commit)
 #     tools/check.sh --lite   while working: the prover's own tests alone
+#     tools/check.sh --gosh   gosh's proofs by this prover alone: with --lite, the whole check in two
+#                             runs, for a machine that cannot hold both lanes at once (2026-12-13: the
+#                             whole check was killed at a 4 GB cap with the two lanes side by side)
 #
 # gosh's proofs stand in gosh, beside its classes, and gosh runs them by its tools/proofs.sh with
 # its own copy of the prover (since 2026-11-21). Here the same proofs are run by this prover, so
@@ -17,7 +20,8 @@ MODE=heavy
 for a in "$@"; do
     case "$a" in
         --lite) MODE=lite ;;
-        *) echo "check: cannot start: $a is not --lite"; exit 2 ;;
+        --gosh) MODE=gosh ;;
+        *) echo "check: cannot start: $a is not --lite or --gosh"; exit 2 ;;
     esac
 done
 LEAN_VERSION=4.36.0
@@ -94,6 +98,11 @@ if [ "$MODE" = lite ]; then
     exit 0
 fi
 mkdir -p build
+if [ "$MODE" = gosh ]; then
+    gosh_lane
+    echo "check: PASS (gosh: gosh's proofs by this prover; NOT run here: the prover's own tests, which are --lite)"
+    exit 0
+fi
 ( gosh_lane ) > build/gosh-lane.log 2>&1 &
 gosh_pid=$!
 set +e
