@@ -17,7 +17,7 @@ int main()
   try {
     uint32_t least = m.least();
     uint32_t greatest = m.greatest();
-    std::cout << "least " << least << ", greatest " << greatest << ", spread " << Strong::spread( least, greatest ) << "\n";
+    std::cout << "least " << least << ", greatest " << greatest << ", spread " << Strong::spread( m ) << "\n";
   } catch ( const Strong::NoDataException &e ) {
     std::cout << "no numbers: " << e.what() << "\n";
     return 1;

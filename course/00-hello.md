@@ -48,7 +48,11 @@ PROVER=$PWD/build/prover-$c/prover sh tools/proofs.sh
 ## 1. The smallest domain: a function
 
 A domain is a set of classes, functions and state that alone guards that state; its **ABI** is
-what others may call, and its **imp** is the rest. The smallest is one function with no state at
+what others may call, and its **imp** is the rest. What crosses the ABI is a value, copied in or
+given back, or a reference lent for one call (`const T&` to read, `T&` to write): a **borrow**. The
+domain uses a borrow only by its name and keeps none of it after the call, and nothing goes out of
+the ABI that points in (no pointer, reference or view given back). So no one else can reach a
+domain's state, and the caller has back all it lent when the call returns. The smallest is one function with no state at
 all, [`src/strong/max.h`](hello/src/strong/max.h):
 
 ```cpp
@@ -291,23 +295,25 @@ Here one input shows it is the code: from a new `MinMax`, `add( 5 )` leaves `giv
 
 ## 5. A domain that uses another: spread
 
-[`src/strong/spread.h`](hello/src/strong/spread.h) is a function that uses `MinMax`:
+[`src/strong/spread.h`](hello/src/strong/spread.h) is a function that uses `MinMax`, lent to it
+for the call:
 
 ```cpp
-inline uint32_t spread( uint32_t a, uint32_t b ) noexcept
+inline uint32_t spread( const MinMax& seen ) noexcept
 {
-  MinMax seen;
-  seen.add( a );
-  seen.add( b );
+  if ( !seen.any() ) return 0;
   uint32_t most = seen.greatest();
   uint32_t least = seen.least();
   return most - least;
 }
 ```
 
-It calls `greatest` and `least`, which may throw, and it says `noexcept`. So the prover owes that
-they never throw here (`call_never_throws`), and proves it: two numbers are given first. Nothing
-is tested twice. The test is in `MinMax`, once, and `spread` is shown never to fail it.
+The `MinMax` is a borrow: `spread` reads it by its own const methods, as it would a copy, and keeps
+nothing of it. It calls `greatest` and `least`, which may throw, and it says `noexcept`. So the
+prover owes that they never throw here (`call_never_throws`), and proves it: when `any` says a
+number was given, neither throws. (The proof reads MinMax's model today; that a user's proof rests
+on the claims of what it uses alone is queue item 46.) Nothing is tested twice. The test is in `MinMax`, once,
+and `spread` asks first.
 [`spread.from`](hello/src/strong/spread.from) says `src/strong/spread.h function` and `uses
 MinMax`, and `ALL` lists it after `MinMax`, since a domain is proved after what it uses:
 
@@ -316,12 +322,13 @@ draft: spread: 4 of 4 statements proved by the automatic proof
 PROVED spread: 4 statements; model and C++ agree on 2001 lines, the invariant among them
 ```
 
-Its claims, [`spread.claims.cpp`](hello/src/strong/spread.claims.cpp), call `max`, proved before
-it: a number is no distance from itself, and two are never further apart than the larger of them,
-which a subtraction that wrapped below 0 would be.
+Its claims, [`spread.claims.cpp`](hello/src/strong/spread.claims.cpp), make `MinMax`es, give them
+numbers, lend them to `spread`, and call `max`, proved before it: nothing given has no spread, a
+number is no distance from itself, and two are never further apart than the larger of them, which
+a subtraction that wrapped below 0 would be.
 
-**Break it.** Give the `MinMax` the second number only when it is the larger,
-`if ( a < b ) seen.add( b );`, and nothing otherwise. Now `spread( 5, 3 )` asks the least of nothing:
+**Break it.** Take out the first line, `if ( !seen.any() ) return 0;`. Now `spread` of a `MinMax`
+given nothing asks the least of nothing:
 
 ```
 h_2 : r = Prooc.Outcome.thrown
@@ -331,8 +338,8 @@ FAIL: spread: a proof does not hold (proofs/spreadProof.lean)
 ```
 
 The statement that fails is `call_never_throws`: what it says can happen, `noexcept` said could
-not. Either the code gives the numbers, or `spread` says `THROWS( NoDataException )`, and then its
-callers owe the same.
+not. Either the code asks first, or `spread` says `THROWS( NoDataException )`, and then its callers
+owe the same.
 
 ## 6. The edge
 
@@ -346,7 +353,7 @@ while ( std::cin >> x ) m.add( x );
 try {
   uint32_t least = m.least();
   uint32_t greatest = m.greatest();
-  std::cout << "least " << least << ", greatest " << greatest << ", spread " << Strong::spread( least, greatest ) << "\n";
+  std::cout << "least " << least << ", greatest " << greatest << ", spread " << Strong::spread( m ) << "\n";
 } catch ( const Strong::NoDataException &e ) {
   std::cout << "no numbers: " << e.what() << "\n";
   return 1;
@@ -359,7 +366,7 @@ can be seen:
 ```
 ingress: code that is not proved comes in at 2 places (each by the ABI; what it may throw, it declares):
     src/main.cpp:14: Strong::MinMax m;
-    src/main.cpp:20: std::cout << "least " << least << ", greatest " << greatest << ", spread " << Strong::spread( least, greatest ) << "\n";
+    src/main.cpp:20: std::cout << "least " << least << ", greatest " << greatest << ", spread " << Strong::spread( m ) << "\n";
 ```
 
 What a caller must not do, the type or the throw makes impossible or says: there is no way into a

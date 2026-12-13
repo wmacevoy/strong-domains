@@ -8,7 +8,7 @@ Each rule below is one you would want anyway when reasoning by hand.
 |---|---|
 | **All state is `private`.** No friends, no bases, no `virtual`. | Only the class's own methods change its fields, so "kept by every method" (lesson 2) covers every way it can change. One public field, and anyone can break the invariant. |
 | **Unsigned whole numbers** (8 to 64 bits), and arrays of them of a fixed size. | Every operation has one meaning. Unsigned arithmetic wraps, which is defined; signed overflow is undefined behaviour in C++, and a float can be "not a number", false in every comparison. |
-| **No pointer or reference kept, given out, or taken.** Bytes from outside come as a read-only view (`Bytes`), held only for the call. | Nothing outside can reach in and change the state behind the class's back, and "inside the array" becomes a comparison of numbers. |
+| **No pointer or reference kept or given out; a reference taken is lent for the call: a borrow.** A method may take `const T&` (to read) or `T&` (to write), uses it only by that name, and keeps none of it after the call. Bytes from outside come as a read-only view (`Bytes`), the first borrow you meet: lent for the call, never kept. | Nothing outside can reach in and change the state behind the class's back, and nothing the class was lent is reached after the call. "Inside the array" becomes a comparison of numbers. |
 | **No recursion yet; a method calls only methods written before it.** | Each method's model is built from models already built. (Merge sort, therefore, is bottom-up: lesson 7.) |
 | **No local arrays yet.** | Merge sort's scratch space is a field instead. |
 | **Small methods, one decision each.** | A proof walks every path, and so does a reader. |
@@ -33,7 +33,9 @@ cheapest check that could have caught the problem, before any proof is tried.
 `mergesort/MergeSort.hpp` sorts up to 8 bytes. Look at how it keeps the rules:
 
 - the bytes, a copy of what was given, and the scratch space are fixed arrays of 8, all private;
-- the input comes as a `Bytes` view in `load`, copied in, and the view is not kept;
+- the input comes as a `Bytes` view in `load`, lent for the call, copied in, and the view is not
+  kept. It is copied because its claim needs the original (`notAsGiven()` counts against what was
+  given), not because a borrow is refused: a method may read what it is lent and keep nothing;
 - `sort` is two loops, runs of width 1, 2, 4, ... merged pairwise: no recursion;
 - `merge( lo, mid, hi )` says what it expects of its caller, `pre( lo <= mid && mid <= hi && hi <= N )`
   (C++26's contracts), and the prover makes every caller prove it;
@@ -68,8 +70,8 @@ can break it without a word.
 | Rule | What you no longer have to think about |
 |---|---|
 | All state private, and an `invariant()` | Who else changes the fields: nobody. So "true when made, kept by every method" (lesson 2) is true forever. You check a constructor and a few methods, not the program. |
-| No pointer or reference kept, given out, or taken | Aliasing: another name for the same memory, changing it behind your back. The commonest reason local reasoning fails in C and C++. A field changes only where the class's code says so. |
-| Outside bytes as a read-only view, held for the call only | Whether the input changes while you read it, or outlives the call. |
+| No pointer or reference kept or given out; a reference taken is a borrow, lent for the call | Aliasing: another name for the same memory, changing it behind your back. The commonest reason local reasoning fails in C and C++. A field changes only where the class's code says so, and what is lent is the lender's again when the call returns. |
+| Outside bytes as a read-only view, a borrow for the call only | Whether the input changes while you read it, or outlives the call. |
 | What a method expects said at its boundary: `pre(...)`, or a type | Who called it. Its proof assumes only what it expects; each proved caller must show it. |
 | Unsigned numbers, nothing undefined | What the compiler may do with a line elsewhere. Each line has one meaning, and its effect is local. |
 | No globals, statics or threads | Hidden shared state. A method's result depends on its object and its arguments, nothing else. |
@@ -109,3 +111,7 @@ the trade: a few named assumptions about everything else, for reasoning about ea
 4. Make `getVolume()` return a `uint32_t&` instead of a copy, and write three lines of code outside
    the class that break the invariant. Which rule did that break, and what would you now have to
    read to know the invariant holds?
+5. The twin of 4: give the bottle a method `void watch( uint32_t& gauge )` that stores the lent
+   reference in a field (a `uint32_t*` set to `&gauge`, or a reference member) and writes the volume
+   through it in `setVolume`. Which rule did that break, and what would the caller now have to know, after
+   `watch` returned, to know its own `gauge` holds what it put there? Run the prover on it.
