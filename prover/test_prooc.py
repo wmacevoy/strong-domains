@@ -156,9 +156,18 @@ REFUSED += [
     ("two methods that call each other",
      lender("  void a( uint32_t n ) noexcept { if ( n > 0 ) b( n - 1 ); }\n  void b( uint32_t n ) noexcept { if ( n > 0 ) a( n - 1 ); }"),
      "not written before this method (and is not this method calling itself)"),
-    ("a method that calls itself on a sub() of a window lent for writing (not yet: written back into the window it is of)",
-     lender("  void q( Strong::subarray<unsigned char*> to ) noexcept { if ( to.size() > 1 ) q( to.sub( 1, to.size() - 1 ) ); }"),
-     "lent for writing what is not a name of a parameter or a local"),
+    # A part of a window lent for writing, lent on for writing (since 2026-12-13): the call is handed nothing else of it.
+    ("a part of a window lent for writing, and the window, handed to one call",
+     lender("  void t( Strong::subarray<unsigned char*> a, Strong::subarray<unsigned char*> b ) noexcept { if ( a.size() > 0 && b.size() > 0 ) a.set( 0, b.at( 0 ) ); }\n"
+            "  void u( Strong::subarray<unsigned char*> to ) noexcept { if ( to.size() > 1 ) t( to.sub( 0, 1 ), to ); }"),
+     "handed one name twice"),
+    ("two parts of one window lent for writing, handed to one call (not yet: that they do not overlap is not proved)",
+     lender("  void t( Strong::subarray<unsigned char*> a, Strong::subarray<unsigned char*> b ) noexcept { if ( a.size() > 0 && b.size() > 0 ) a.set( 0, b.at( 0 ) ); }\n"
+            "  void u( Strong::subarray<unsigned char*> to ) noexcept { if ( to.size() > 1 ) t( to.sub( 0, 1 ), to.sub( 1, 1 ) ); }"),
+     "handed one name twice"),
+    ("a part of a window lent for writing, kept in a local",
+     lender("  void u( Strong::subarray<unsigned char*> to ) noexcept { if ( to.size() > 1 ) { Strong::subarray<unsigned char*> s = to.sub( 0, 1 ); s.set( 0, 1 ); } }"),
+     "a window kept in a local"),
     ("a call handed one name twice, both lent for writing",
      lender("  void t( uint32_t& x, uint32_t& y ) noexcept { x = 1; y = 2; }\n  void u() noexcept { uint32_t z = 0; t( z, z ); level = z; }"),
      "handed one name twice"),
@@ -247,7 +256,7 @@ def model_wrong(work):
 def recur_wrong(work):
     """The generator made to drop what a call of itself writes back into the window it was lent:
     that model is not the C++."""
-    replace("model.py", 'out.append("%s%s := %s" % (pad, x, f))', 'pass')(work)
+    replace("model.py", 'out.append("%s%s := (← Prooc.Bytes.put %s (%s).toNat %s)" % (pad, lean_name(a.view), lean_name(a.view), at.get(i, "0#64"), f))', 'pass')(work)
 
 
 def borrow_wrong(work):
@@ -640,15 +649,25 @@ RED = [
     # A function that calls itself (since 2026-12-13, QUEUE item 55 part 1): quicksort on a window it is lent.
     ("as it is: proved, a function that calls itself on a window it is lent", "quick", lambda work: None, 0, "PROVED quick"),
     ("quick calls itself on the pivot's place too: a call need not be on less, it may not end, and the proof that it ends fails", "quick",
-     replace("sample/qs/quick.h", "quick( w, store + 1, hi );", "quick( w, store, hi );"), 1, "quickProof.lean"),
+     replace("sample/qs/quick.h", "quick( w.sub( store + 1, n - store - 1 ) );", "quick( w.sub( store, n - store ) );"), 1, "quickProof.lean"),
     ("quick swaps the pivot with one past its range: the swap passes the window's end, and the proof fails", "quick",
-     replace("sample/qs/quick.h", "w.swap( store, hi - 1 );", "w.swap( store, hi );"), 1, "quickProof.lean"),
+     replace("sample/qs/quick.h", "w.swap( store, n - 1 );", "w.swap( store, n );"), 1, "quickProof.lean"),
     ("quick copies a byte where it swapped: what it gives back is not a permutation of what it was lent, and the proof of its post fails", "quick",
      replace("sample/qs/quick.h", "w.swap( i, store );", "w.set( i, w.at( store ) );"), 1, "quickProof.lean"),
     ("as it is: proved, quick's claim, of bytes the claim owns and lends it for writing", "quick", lambda work: None, 0, "PROVED quick, as"),
+    ("quick's claim lends one sequence twice to one call: refused, the two windows would be one memory", "quick",
+     lambda work: (replace("sample/qs/quick.h", "#include \"strong/subarray.h\"\n",
+                           "#include \"strong/subarray.h\"\n\ninline void two( Strong::subarray<unsigned char*> a, Strong::subarray<unsigned char*> b ) noexcept\n"
+                           "{\n  if ( a.size() > 0 && b.size() > 0 ) a.set( 0, b.at( 0 ) );\n}\n")(work),
+                   replace("claims/quick.claims.cpp", "    quick( Strong::subarray<unsigned char*>( b.data(), b.size() ) );\n",
+                           "    quick( Strong::subarray<unsigned char*>( b.data(), b.size() ) );\n"
+                           "    two( Strong::subarray<unsigned char*>( b.data(), b.size() ), Strong::subarray<unsigned char*>( b.data(), b.size() ) );\n")(work)),
+     1, "one sequence lent twice"),
     ("quick's claim says the bytes are in the other order: it is false, and fails when run small", "quick",
      replace("claims/quick.claims.cpp", "b[i] <= b[j]", "b[i] >= b[j]"), 1,
      "FAIL: quick: a HOLDS of claims/quick.claims.cpp is not proved: run at small bounds, it is false"),
+    ("quick leaves its right side unsorted (still a permutation): the proofs, written of two calls, fail first", "quick",
+     replace("sample/qs/quick.h", "  quick( w.sub( store + 1, n - store - 1 ) );\n", ""), 1, "quickProof.lean"),
     # (The comparison is not reached here: the proof carries the window through each call of itself,
     # so it fails first. That the comparison sees a write back dropped is append's case above.)
     ("the generator drops what a call of itself writes back: the model is not the C++, and the proof that carries the window through each call fails",

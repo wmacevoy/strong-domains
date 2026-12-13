@@ -232,8 +232,8 @@ class Writer:
                         names.add(x.target.x)
                     else:
                         me = True
-                if isinstance(x, Call):     # what it is lent for writing is written back (own_call: each a name)
-                    names.update(a.x for (n, _), a in zip(x.method.params, x.args) if n in x.method.lent)
+                if isinstance(x, Call):     # what it is lent for writing is written back (own_call: each a name, or a sub())
+                    names.update(a.view if isinstance(a, Sub) else a.x for (n, _), a in zip(x.method.params, x.args) if n in x.method.lent)
                 if isinstance(x, (Memset, Memcpy, Fill, FieldDo)) or (isinstance(x, Call) and not x.method.const) or \
                         (isinstance(x, OutCall) and OPTIONS["outside"][x.name]["writes"]):
                     me = True
@@ -460,13 +460,23 @@ class Writer:
             out.append(self.pass_on(pad, "«called».2"))
         elif isinstance(s, CallStmt) and s.call.method.lent:     # what it was lent for writing, written back
             m = s.call.method
-            back = [(lean_name(a.x), "«%s'»" % a.x) for (n, _), a in zip(m.params, s.call.args) if n in m.lent]
+            lent = [a for (n, _), a in zip(m.params, s.call.args) if n in m.lent]
+            fresh = ["«lent%d'»" % i for i in range(len(lent))]
+            # where each part lent, `w.sub( j, n )`, begins: taken before the call, which may write what j is of
+            at = {}
+            for i, a in enumerate(lent):
+                if isinstance(a, Sub) and a.j is not None:
+                    at[i] = "«at%d»" % i
+                    out.append("%slet %s := %s" % (pad, at[i], self.expr(a.j)))
             out.append("%slet «called» ← %s" % (pad, self.call(s.call)))
             if not m.const:
                 out.append("%sme := «called».1" % pad)
-            out.append("%slet (_, %s) := «called».2" % (pad, ", ".join(f for _, f in back)))
-            for x, f in back:
-                out.append("%s%s := %s" % (pad, x, f))
+            out.append("%slet (_, %s) := «called».2" % (pad, ", ".join(fresh)))
+            for i, (a, f) in enumerate(zip(lent, fresh)):
+                if isinstance(a, Sub):      # the part's bytes, put back where they were taken from
+                    out.append("%s%s := (← Prooc.Bytes.put %s (%s).toNat %s)" % (pad, lean_name(a.view), lean_name(a.view), at.get(i, "0#64"), f))
+                else:
+                    out.append("%s%s := %s" % (pad, lean_name(a.x), f))
         elif isinstance(s, CallStmt):
             call = self.call(s.call)
             out.append("%sme := (← %s).1" % (pad, call) if not s.call.method.const else "%slet _ ← %s" % (pad, call))

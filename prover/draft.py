@@ -301,7 +301,8 @@ runs of the check what took it 21 without):
    keeps, and a method that calls itself is proved by induction on `fuel`, its step unfolded.
 8. After the cases, `simp_all` then `bv_omega` (or `omega`), chained with `<;>`, closes most.
 
-Give up after {tries} runs of the check. Report the proof you wrote and the check's last line, or
+Run the check one at a time, never two at once and never in the background: each is one run of
+Lean, and the machine allows one. Give up after {tries} runs of the check. Report the proof you wrote and the check's last line, or
 the last error.
 """
 
@@ -310,7 +311,12 @@ CHECK = """#!/bin/sh
 here=$(cd "$(dirname "$0")" && pwd)
 cp "$here/{klass}Proof.lean" "$here/.check.lean"
 printf '\n#print axioms {klass}.Proof.{name}\n' >> "$here/.check.lean"
-cd "{build}" && LEAN_PATH=. "{lean}" "$here/.check.lean" 2>&1
+# Only each error, with its lines, then what it rests on, on one line (Lean wraps a long list of
+# axioms): Lean's warnings on the rest of the file can be long enough that what reads this sees them
+# and not the errors.
+cd "{build}" && LEAN_PATH=. "{lean}" "$here/.check.lean" > "$here/.check.out" 2>&1
+grep -A8 "error" "$here/.check.out" | head -80
+tail -n 4 "$here/.check.out" | tr '\\n' ' ' | sed 's/.*\\('"'"'{klass}.Proof.{name}'"'"' d\\)/\\1/'; echo
 """
 
 

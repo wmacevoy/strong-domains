@@ -198,8 +198,6 @@ class ProofReader:
         own). After it, b is what the call gave back. Each sequence lent once, and nothing else lent
         for writing (not yet)."""
         f = s.referenced.spelling
-        if f not in self.functions:
-            refuse(s, "a call of `%s`, which is not a function of the set proved before this file (%s)" % (f, self.set_names()))
         params = list(s.referenced.get_arguments())
         written = [p for p in params if p.type.get_canonical().spelling.startswith("Strong::subarray<unsigned char *")]
         if s.referenced.result_type.get_canonical().kind != TK.VOID or not written:
@@ -222,6 +220,8 @@ class ProofReader:
         lent = [a.x for a in args if isinstance(a, Window)]
         if len(set(lent)) < len(lent):
             refuse(s, "one sequence lent twice to a call for writing: the two windows would be one memory")
+        if f not in self.functions:
+            refuse(s, "a call of `%s`, which is not a function of the set proved before this file (%s)" % (f, self.set_names()))
         return CallDo(self.functions[f], args, lent)
 
     # conditions ---------------------------------------------------------------------------------

@@ -460,13 +460,21 @@ class BodyReader:
             given.append(self.expr(a))
         if m.lent:      # each is written back after the call: so it is a name of the caller's, and handed once
             lent = [a for (n, _), a in zip(m.params, given) if n in m.lent]
-            if any(not isinstance(a, Name) or a.what not in ("param", "local") for a in lent):
-                refuse(c, "a call of '%s', lent for writing what is not a name of a parameter or a local: what it "
-                          "writes is written back to that name (a window whole, not sub(); a number by its variable)" % m.name)
-            names = [a.x for a in given if isinstance(a, Name)]
-            if any(names.count(a.x) > 1 for a in lent):
-                refuse(c, "a call of '%s' handed one name twice, once lent for writing: the two would be one in the "
-                          "C++, and two in the model" % m.name)
+            for a in lent:
+                # a part of one of this method's windows lent for writing, `w.sub( j, n )` (since 2026-12-13):
+                # written back into w at j when the call returns. What the call may touch is that part alone.
+                if isinstance(a, Sub) and a.field is None and a.view in self.m.lent:
+                    continue
+                if not isinstance(a, Name) or a.what not in ("param", "local"):
+                    refuse(c, "a call of '%s', lent for writing what is not a name of a parameter or a local, nor a "
+                              "sub() of a window this method is lent for writing: what it writes is written back to "
+                              "that (a number by its variable)" % m.name)
+            # The borrow's one name: while a part of w is lent for writing, the call is handed nothing else
+            # of w: not w, and not another part of it (not yet: that two parts do not overlap is not proved)
+            names = [a.x for a in given if isinstance(a, Name)] + [a.view for a in given if isinstance(a, Sub)]
+            if any(names.count(a.x if isinstance(a, Name) else a.view) > 1 for a in lent):
+                refuse(c, "a call of '%s' handed one name twice, once lent for writing (or two windows of one window, "
+                          "one of them lent for writing): the two would be one memory in the C++, and two in the model" % m.name)
         if m.fuel:
             self.calls_fuel = True
         named(m.name)
@@ -2433,6 +2441,9 @@ def read_method(cursor, klass):
     if m.post and (m.throws or m.ends):
         refuse(cursor, "a post on a method that may throw or end the process (not yet: what it gives back is then an Outcome)")
     for v in body.walk_preorder():        # a local that is another class's value: that class is used
+        if v.kind == CK.VAR_DECL and subarray_of(v.type) is not None:
+            refuse(v, "a window kept in a local: a window, or a part of one, is lent for one call, as a parameter; "
+                      "a part is handed on where it is made (`f( w.sub( j, n ) )`)")
         if v.kind == CK.VAR_DECL and v.type.get_canonical().kind == TK.RECORD and plain_type(v.type) != m.unread and not is_term(v.type):
             u = used_class(v, v.type.get_canonical())
             not_checked(v, m.name, u.k.name)

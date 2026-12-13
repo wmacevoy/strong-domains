@@ -197,7 +197,9 @@ becomes two functions as well: its step, one call of it, handed `recur`, what to
 itself; and the knot, which hands the step itself with one less of `fuel`, and gives `none` at none.
 So that it ends is said of one call: `Prooc.rec_within` (written once, as `done_within` is for loops)
 proves the whole from the step, for a measure that each call of itself makes smaller (hi less lo for
-quicksort), and the brief of a statement left says so. It calls itself only directly (two methods
+quicksort), and the brief of a statement left says so. (A proof need not use it: quick's ending proof,
+by Haiku, does its own induction on `fuel`. Commit cb746ce says that proof went through
+`rec_within`; that was so of the first one only, replaced when quick moved to `swap`.) It calls itself only directly (two methods
 that call each other are refused, as a call of a method not written before is), not in a loop, and
 not if it may throw or end the process (not yet). Stack depth is not modelled: enough memory and
 stack is the environment's K4 (docs/STRONG_DOMAINS.md, "No cycles through the ABI").
@@ -557,9 +559,13 @@ window put into itself, a constructor lent something for writing. The lint's one
 that no two names at a call are one thing, a written window counted as written. A call of one of the class's own methods (or of itself) that is lent
 something for writing, as a statement of its own, is written back (since 2026-12-13): the caller
 hands each such parameter a name of its own (a parameter or a local; a window whole), no name twice,
-and takes back what the call leaves in each. Not yet, each refused saying so: a `T&` of a value of a
-proved class, a call lent something for writing inside an expression or of another class's method,
-and a `sub()` of a window lent for writing (written back into the window it is of). A claim may lend a function of the set an object it made
+and takes back what the call leaves in each. A part of a window it is lent for writing, `w.sub( j, n )`,
+may be lent on for writing (since 2026-12-13): the call can touch that part alone, by the borrow's
+rule, and its bytes are put back into `w` at j when it returns (`Prooc.Bytes.put`, j taken before the
+call). While a part of `w` is lent, the call is handed nothing else of `w`: not `w`, and not another
+part (not yet: that two parts do not overlap is not proved). A window kept in a local is refused. Not
+yet, each refused saying so: a `T&` of a value of a proved class, and a call lent something for writing
+inside an expression or of another class's method. A claim may lend a function of the set an object it made
 (`const T&`). The samples: `append`, `decimal_digits`, `append_number` (bytes and a number written
 into a lent window at a lent place; `append_number`'s proof carries the window through its loop),
 `pour` (two jars lent for reading, and a claim of them), and `Piece` (a write through a window: a
@@ -778,10 +784,9 @@ owns those bytes, and may lend them for writing to a void function of the set ca
 ends with no memory error; after it, `b` is what the call gave back, and a loop inside the rest knows
 it (the call's result is said beside the loop's bounds). `b[ i ]` reads a byte of it, owed in it where
 the C++ reads it: the side of an `&&` or `||` that may go unread owes its reads there alone, so
-`!( i < j && j < b.size() ) || b[i] <= b[j]` says "in order" over every two places. The sample's is
-proved of every two bytes (`every_bytes( 2 )`); of every sequence, Haiku left it (QUEUE item 55):
-its proof needs what each call of itself keeps outside its range, and of the range, which quick's post
-does not yet say. Refused, saying
+`!( i < j && j < b.size() ) || b[i] <= b[j]` says "in order" over every two places, of every
+sequence: what each call of quick keeps outside its side is the borrow's (it is lent that side alone),
+and of its side, its post. Refused, saying
 why: a sequence lent twice to one call, a window lent for writing to a method or in a condition, and
 a function so called that gives something or is lent a number for writing (not yet).
 

@@ -29,11 +29,7 @@ int main() {
       std::string h0; in >> h0;
       std::vector<uint8_t> b0 = unhex(h0);
       Strong::subarray<unsigned char *> a0(b0.data(), b0.size());
-      unsigned long long n1; in >> n1;
-      uint64_t a1 = (uint64_t)n1;
-      unsigned long long n2; in >> n2;
-      uint64_t a2 = (uint64_t)n2;
-      quick(a0, a1, a2);
+      quick(a0);
       std::printf("call -");
       std::printf(" w=x");
       for (uint8_t x : b0) std::printf("%02x", (unsigned)x);

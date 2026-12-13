@@ -6,8 +6,8 @@ partial def run (me : quick) (stdin : IO.FS.Stream) : IO Unit := do
   let line ← stdin.getLine
   if line.isEmpty then return
   match (line.splitOn "\n").head!.splitOn " " with
-  | ["0", a0, a1, a2] =>
-    match quick.call 4294967296 me (Prooc.Bytes.ofHex a0) (BitVec.ofNat 64 a1.toNat!) (BitVec.ofNat 64 a2.toNat!) with
+  | ["0", a0] =>
+    match quick.call 4294967296 me (Prooc.Bytes.ofHex a0) with
     | some (me, (_, l0)) =>
       IO.println s!"call - w=x{Prooc.Bytes.toHex l0} inv={if quick.Inv me then 1 else 0}"
       run me stdin

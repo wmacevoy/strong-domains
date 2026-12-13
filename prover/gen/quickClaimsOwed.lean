@@ -7,7 +7,7 @@ from any state the rounds before could leave (the class's invariant, and what th
 HOLDS say without naming its variable), every round's HOLDS hold, and it leaves such a state. -/
 
 structure quickClaims.Owed : Prop where
-  /-- the loop over `j` at line 21: in every round. -/
-  what_quick_is_lent_is_in_order_after_loop3 : ∀ (b : Prooc.Bytes) (fuel1 : Nat) (b2 : Prooc.Bytes) (i : BitVec 64) (j : BitVec 64), Prooc.Bytes.size b = 2#64 → quick.call fuel1 quick.raw (b) (0#64) ((Prooc.Bytes.size b)) = some (quick.raw, ((), b2)) → (((¬ ((i < j) ∧ (j < (Prooc.Bytes.size b2)))) ∨ (∃ v3 v4, Prooc.Bytes.read b2 (i).toNat = some v3 ∧ Prooc.Bytes.read b2 (j).toNat = some v4 ∧ (v3 ≤ v4))) ∧ True)
-  /-- the loop over `b` at line 18: in every round. -/
-  what_quick_is_lent_is_in_order_after_loop1 : ∀ (b : Prooc.Bytes), Prooc.Bytes.size b = 2#64 → (∃ fuel1 b2, quick.call fuel1 quick.raw (b) (0#64) ((Prooc.Bytes.size b)) = some (quick.raw, ((), b2)) ∧ True)
+  /-- the loop over `j` at line 20: in every round. -/
+  what_quick_is_lent_is_in_order_after_loop3 : ∀ (b : Prooc.Bytes) (fuel1 : Nat) (b2 : Prooc.Bytes) (i : BitVec 64) (j : BitVec 64), quick.call fuel1 quick.raw (b) = some (quick.raw, ((), b2)) → (((¬ ((i < j) ∧ (j < (Prooc.Bytes.size b2)))) ∨ (∃ v3 v4, Prooc.Bytes.read b2 (i).toNat = some v3 ∧ Prooc.Bytes.read b2 (j).toNat = some v4 ∧ (v3 ≤ v4))) ∧ True)
+  /-- the loop over `b` at line 17: in every round. -/
+  what_quick_is_lent_is_in_order_after_loop1 : ∀ (b : Prooc.Bytes), (∃ fuel1 b2, quick.call fuel1 quick.raw (b) = some (quick.raw, ((), b2)) ∧ True)

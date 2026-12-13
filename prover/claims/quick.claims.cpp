@@ -11,12 +11,11 @@
 
 #include "forall.h"
 
-/* Every two bytes, sorted, are in order: the first is not above the second. (Of every sequence, as
-   it would be said with every_bytes(), it is not yet proved: QUEUE item 55, what Haiku left.) */
+/* Every sequence of bytes, sorted, is in order: no byte is above one after it. */
 CLAIM( what_quick_is_lent_is_in_order_after )
 {
-  for ( std::vector<unsigned char> b : every_bytes( 2 ) ) {
-    quick( Strong::subarray<unsigned char*>( b.data(), b.size() ), 0, b.size() );
+  for ( std::vector<unsigned char> b : every_bytes() ) {
+    quick( Strong::subarray<unsigned char*>( b.data(), b.size() ) );
     for ( uint64_t i : all<uint64_t>() ) {
       for ( uint64_t j : all<uint64_t>() ) {
         HOLDS( !( i < j && j < b.size() ) || b[i] <= b[j] );
