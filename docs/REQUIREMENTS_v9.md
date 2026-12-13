@@ -13,7 +13,9 @@ each, can point to an original here; until now the word was defined only in `STR
 *Calls, handles and threads*. Its meaning is the client's of 2026-11-22, with the client's words of
 2026-12-13: "const or non-const is fine ---- how else could a place here work?", and "only accross a
 domain boundary, within or to imp more subtle reasoning is fine". What the prover holds of it is
-queue item 45's (l). Nothing else changes. Drafted by the agent;
+queue item 45's (l). The *ABI* row says it too, since a borrow is not a separate idea but how a
+reference crosses an ABI (the client, 2026-12-13: "borrow should be early. it is not a new concept;
+it should be just part of the abi; not an afterthought."). Nothing else changes. Drafted by the agent;
 **accepted by the client, 2026-12-13, in those words.**
 
 **v8 (2026-12-11)** Claims about an exchange, proved against the network.
@@ -104,7 +106,7 @@ reading, and is marked *(inferred)* until the client confirms it. The marks are 
 | ---- | ------- |
 | the subject | gosh, the program whose boundaries are being proved. Private. Read by the check as it is committed on a named branch; changed only on its `strong/...` branches |
 | domain | a Claim-Boundary Domain: a small precise vocabulary, a boundary, and claims in that vocabulary about that boundary (client, 2026-12-03; [SE1/D15](https://github.com/wmacevoy/software-engineering/blob/v1.9/guide/05-design.md#d15)). Here it is a set of classes, functions and state (their fields, thread-locals, retained contexts) that alone guards that state; the simplest is one class or one function (client, 2026-11-22). A domain may have other domains as parts. *Until v7: one C++ class whose fields are all `private`* |
-| ABI | a domain's boundary: its public functions, constructors and methods outside its `imp`, the only way in to its state, and what any caller, proved or not, may call (SHAPE-4). *Until v7, "boundary": the public methods of one class* |
+| ABI | a domain's boundary: its public functions, constructors and methods outside its `imp`, the only way in to its state, and what any caller, proved or not, may call (SHAPE-4). A reference crosses it only as a borrow: lent for one call, none kept (*since v9*). *Until v7, "boundary": the public methods of one class* |
 | imp | a domain's inside: what only its own ABI and `imp` may call, and where a `pre` may stand. "only abi can use imp" (client, 2026-11-18) |
 | borrow | *(since v9)* what crosses a domain's ABI by reference: "the abi callers can pass in references to their state, but that must be ephemeral, none is kept" (client, 2026-11-22). A caller may lend references to its own state, `const` or not, for the length of one call; the domain uses them only through the lent names and keeps none, and nothing lent for writing has a second name during the call. Nothing comes out of the ABI that points into a domain's state. Inside a domain, and into its `imp`, its proof decides (client, 2026-12-13). Held by the prover from queue item 45's (l) on; until then the design (`STRONG_DOMAINS.md`, *Calls, handles and threads*) |
 | invariant | the claim a domain makes of all of its state between any two calls to its ABI. Written in C++, as each strong type's `bool invariant() const` and the domain's own claims. *Until v7: one class's `invariant()`* |
