@@ -207,7 +207,15 @@ not hold, but a k4. strong is k0 given other k4's." *(owner, 2026-12-02)*. That 
 - **The vocabulary**: the few words its claims are written in, each with one meaning (a *ticket*, the
   *line*, *served*). If the words will not settle, no claim in them can be tested.
 - **The ABI**: its public operations, as the C++ declares them: names, parameters, results, and
-  what each requires of its caller (a type first, `pre(...)` second; SHAPE-D).
+  what each requires of its caller (a type first, `pre(...)` second; SHAPE-D). A parameter is a
+  value, copied in, or a **borrow**: a reference to the caller's own state (`const T&` to read,
+  `T&` or a window that may be written, to write) lent for that one call. The domain uses it only
+  by the lent name and keeps none of it after the call (not stored, not captured, not given back,
+  not by its address), and no two names at one call are one thing. So it isolates as a copy does,
+  with no copy: actors and messages get their isolation by copying at each crossing. A written
+  borrow is a value in and a new value out. Nothing goes out of the ABI as a reference, pointer,
+  view or iterator. Held since 2026-12-13 (*Calls, handles and threads*, which says what holds it
+  and what is not yet).
 - **The claims**: statements of what holds, said only through the ABI. Three kinds:
   - an **invariant**, true of every value between calls (`invariant()`, in the C++);
   - a **contract** of one operation: what it requires and what it ensures;

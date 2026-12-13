@@ -525,6 +525,26 @@ each raw pointer in it is said, and not refused, and what is proved says it stan
 owner, 2026-12-05: the samples shaped as such code is, `Mark`, `Keeper`, `Label`, `Opener`, `Inbox`,
 `Holder`, `Digits`, `frame_begins`, `Stamp`, are marked; the rest take a window). Nothing of this
 is asked under `STRONG_ABI=v4`.
+
+**What crosses the ABI: a value, or a borrow** (the borrow since 2026-12-13, `sample/borrow/`;
+`docs/STRONG_DOMAINS.md`, *A domain's interface*). A parameter may be lent for the call: `const T&` of a number or of a value of
+a proved class (read as the value), `T&` of a number, and a window that may be written
+(`Strong::subarray<unsigned char*>`, by value or `const&`). A `T&` and a written window are a value
+in and a new value out: the model gives each back after the result (`R × P1 × P2`), and the
+comparison prints, after each call, what the C++ left in each beside what the model gives (a window's
+bytes in hex). A written window is written by `set( i, byte )` and `put( i, window )` (a memmove;
+owed: within it), never by `data()`. Each is used by its own name only; refused, saying why: a
+reference that is not a parameter (a field, a local, what is given back), a lambda, a `const_cast`,
+the address of a lent name, a cast of one to a pointer or a reference, `&&`, a window by `T&`, a
+window put into itself, a constructor lent something for writing. The lint's one-name rule holds
+that no two names at a call are one thing, a written window counted as written. Not yet, each refused
+saying so: a `T&` of a value of a proved class, and a call from proved code of something lent for
+writing (the write back at a proved caller). A claim may lend a function of the set an object it made
+(`const T&`). The samples: `append`, `decimal_digits`, `append_number` (bytes and a number written
+into a lent window at a lent place; `append_number`'s proof carries the window through its loop),
+`pour` (two jars lent for reading, and a claim of them), and `Piece` (a write through a window: a
+proved offset and length, queue item 45's (j)).
+
 `ingress.py CLASS...` is the rule: every line under `SUBJECT` that is not one of the proved
 classes is code that is not proved, and the program is refused if such a line makes a value whose
 constructor says `pre`, or calls a method that does. It is part of proving, as a type error is part
@@ -596,25 +616,6 @@ are read so; and the program this was built for. A `Strong::fixed<N, of>` (the s
 its type: it is read only at an index written out below N, and any other index is refused, so its
 reads cannot fail and nothing is owed of them; its `size()` is N. Whoever makes one keeps that the
 N bytes are there (gosh: `src/meetup/sealed.h`, where the length has just been found N).
-
-**The ABI is a borrow** (since 2026-12-13, `sample/borrow/`; `docs/STRONG_DOMAINS.md`, *Calls,
-handles and threads*). A parameter may be lent for the call: `const T&` of a number or of a value of
-a proved class (read as the value), `T&` of a number, and a window that may be written
-(`Strong::subarray<unsigned char*>`, by value or `const&`). A `T&` and a written window are a value
-in and a new value out: the model gives each back after the result (`R × P1 × P2`), and the
-comparison prints, after each call, what the C++ left in each beside what the model gives (a window's
-bytes in hex). A written window is written by `set( i, byte )` and `put( i, window )` (a memmove;
-owed: within it), never by `data()`. Each is used by its own name only; refused, saying why: a
-reference that is not a parameter (a field, a local, what is given back), a lambda, a `const_cast`,
-the address of a lent name, a cast of one to a pointer or a reference, `&&`, a window by `T&`, a
-window put into itself, a constructor lent something for writing. The lint's one-name rule holds
-that no two names at a call are one thing, a written window counted as written. Not yet, each refused
-saying so: a `T&` of a value of a proved class, and a call from proved code of something lent for
-writing (the write back at a proved caller). A claim may lend a function of the set an object it made
-(`const T&`). The samples: `append`, `decimal_digits`, `append_number` (bytes and a number written
-into a lent window at a lent place; `append_number`'s proof carries the window through its loop),
-`pour` (two jars lent for reading, and a claim of them), and `Piece` (a write through a window: a
-proved offset and length, queue item 45's (j)).
 
 **A term** (since 2026-12-12, `sample/exchange/`: `Sender` and `Receiver`, the toy exchange's two
 ends; REQ8/PRO-1). A `Strong::Term` (`trusted/term.h`) may be a field, a local, a parameter (by value
