@@ -183,7 +183,7 @@ Unsigned integers of 8 to 64 bits and `bool`, arrays of them with a fixed size, 
 numbers, locals, `if`, `return`, assignment, `+ - * / % & | ^ ~`, shifts, `+= -= *= &= |= ^=`, `++`
 and `--` as statements, comparisons, `! && ||` (the right side not read when the left decides),
 `while` and `for` with `break` and `continue`, bytes given as a view (below),
-calls to the class's own methods written before the caller, `memset( FIELD, BYTE, sizeof( FIELD ) )`
+calls to the class's own methods written before the caller, a method (or a function) calling itself (below), `memset( FIELD, BYTE, sizeof( FIELD ) )`
 of a whole array of the class, `memcpy` (below), and `throw` (below). One class, its fields given values by each
 constructor, in its initializer list or its body.
 
@@ -191,6 +191,16 @@ constructor, in its initializer list or its body.
 number of rounds is not enough; with enough, it is the C++'s run. What is owed says that for some
 number there is a result that keeps the invariant: so the C++ ends, and commits no memory error.
 How many are enough is a hint in the proof, and nothing owed names it.
+
+**A method that calls itself** (since 2026-12-13, `sample/qs/quick.h`; docs/QUEUE.md item 55, part 1)
+becomes two functions as well: its step, one call of it, handed `recur`, what to call where it calls
+itself; and the knot, which hands the step itself with one less of `fuel`, and gives `none` at none.
+So that it ends is said of one call: `Prooc.rec_within` (written once, as `done_within` is for loops)
+proves the whole from the step, for a measure that each call of itself makes smaller (hi less lo for
+quicksort), and the brief of a statement left says so. It calls itself only directly (two methods
+that call each other are refused, as a call of a method not written before is), not in a loop, and
+not if it may throw or end the process (not yet). Stack depth is not modelled: enough memory and
+stack is the environment's K4 (docs/STRONG_DOMAINS.md, "No cycles through the ABI").
 
 **What C++ leaves undefined is `none`**, as a read outside an array is, and "commits no memory
 error" in what is owed includes it: a shift by an amount that is not a literal, at the width or
@@ -538,9 +548,12 @@ owed: within it), never by `data()`. Each is used by its own name only; refused,
 reference that is not a parameter (a field, a local, what is given back), a lambda, a `const_cast`,
 the address of a lent name, a cast of one to a pointer or a reference, `&&`, a window by `T&`, a
 window put into itself, a constructor lent something for writing. The lint's one-name rule holds
-that no two names at a call are one thing, a written window counted as written. Not yet, each refused
-saying so: a `T&` of a value of a proved class, and a call from proved code of something lent for
-writing (the write back at a proved caller). A claim may lend a function of the set an object it made
+that no two names at a call are one thing, a written window counted as written. A call of one of the class's own methods (or of itself) that is lent
+something for writing, as a statement of its own, is written back (since 2026-12-13): the caller
+hands each such parameter a name of its own (a parameter or a local; a window whole), no name twice,
+and takes back what the call leaves in each. Not yet, each refused saying so: a `T&` of a value of a
+proved class, a call lent something for writing inside an expression or of another class's method,
+and a `sub()` of a window lent for writing (written back into the window it is of). A claim may lend a function of the set an object it made
 (`const T&`). The samples: `append`, `decimal_digits`, `append_number` (bytes and a number written
 into a lent window at a lent place; `append_number`'s proof carries the window through its loop),
 `pour` (two jars lent for reading, and a claim of them), and `Piece` (a write through a window: a

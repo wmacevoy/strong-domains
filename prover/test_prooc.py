@@ -145,9 +145,26 @@ REFUSED += [
      "a window put into itself"),
     ("a window lent for writing, given back", lender("  Strong::subarray<unsigned char*> k( Strong::subarray<unsigned char*> to ) noexcept { return to; }"),
      "a return, of a value that is not read"),
-    ("a method lent a number for writing, called from proved code (not yet)",
-     lender("  void inc( uint32_t& x ) noexcept { x = x + 1; }\n  void two() noexcept { uint32_t y = 0; inc( y ); level = y; }"),
+    ("a method lent a number for writing, called inside an expression (not yet: a call of one of the class's own, as "
+     "a statement of its own, is written back since 2026-12-13)",
+     lender("  bool inc( uint32_t& x ) noexcept { x = x + 1; return true; }\n  void two() noexcept { uint32_t y = 0; bool b = inc( y ); level = y; }"),
      "from proved code (not yet: the write back at a proved caller)"),
+    # A method that calls itself (since 2026-12-13, QUEUE item 55 part 1; sample/qs/quick.h): read where
+    # its model can say it, refused elsewhere, saying why.
+    ("a method that calls itself in a loop (not yet)",
+     lender("  void rr( uint32_t n ) noexcept { for ( uint32_t i = 0; i < n; i++ ) rr( i ); }"), "by itself in a loop"),
+    ("two methods that call each other",
+     lender("  void a( uint32_t n ) noexcept { if ( n > 0 ) b( n - 1 ); }\n  void b( uint32_t n ) noexcept { if ( n > 0 ) a( n - 1 ); }"),
+     "not written before this method (and is not this method calling itself)"),
+    ("a method that calls itself on a sub() of a window lent for writing (not yet: written back into the window it is of)",
+     lender("  void q( Strong::subarray<unsigned char*> to ) noexcept { if ( to.size() > 1 ) q( to.sub( 1, to.size() - 1 ) ); }"),
+     "lent for writing what is not a name of a parameter or a local"),
+    ("a call handed one name twice, both lent for writing",
+     lender("  void t( uint32_t& x, uint32_t& y ) noexcept { x = 1; y = 2; }\n  void u() noexcept { uint32_t z = 0; t( z, z ); level = z; }"),
+     "handed one name twice"),
+    ("a call lent a field for writing",
+     lender("  void t( uint32_t& x ) noexcept { x = 1; }\n  void u() noexcept { t( level ); }"),
+     "lent for writing what is not a name of a parameter or a local"),
     ("a T& of a value of a proved class (not yet)",
      "#pragma once\n#include <cstdint>\nclass P { public: P() noexcept { v = 0; } void bump() noexcept { v = v + 1; } bool invariant() const { return true; } private: uint32_t v; };\n"
      "class Gauge { public: Gauge() noexcept { n = 0; } void f( P& p ) noexcept { n = 0; } bool invariant() const { return true; } private: uint32_t n; };\n",
@@ -218,6 +235,12 @@ def model_wrong(work):
     but it is not the C++."""
     replace("model.py", 'out.append(pad + self.say_return(self.expr(s.value) if s.value is not None else "()"))',
             'out.append(pad + self.say_return(("1#32" if isinstance(s.value, Lit) else self.expr(s.value)) if s.value is not None else "()"))')(work)
+
+
+def recur_wrong(work):
+    """The generator made to drop what a call of itself writes back into the window it was lent:
+    that model is not the C++."""
+    replace("model.py", 'out.append("%s%s := %s" % (pad, x, f))', 'pass')(work)
 
 
 def borrow_wrong(work):
@@ -607,6 +630,16 @@ RED = [
      "append_numberProof.lean"),
     ("the generator gives back a lent number as 0, not as it was left: the proofs pass, and the comparison of what is written back fails",
      "append", borrow_wrong, 1, "the model and the C++ differ"),
+    # A function that calls itself (since 2026-12-13, QUEUE item 55 part 1): quicksort on a window it is lent.
+    ("as it is: proved, a function that calls itself on a window it is lent", "quick", lambda work: None, 0, "PROVED quick"),
+    ("quick calls itself on the pivot's place too: a call need not be on less, it may not end, and the proof that it ends fails", "quick",
+     replace("sample/qs/quick.h", "quick( w, store + 1, hi );", "quick( w, store, hi );"), 1, "quickProof.lean"),
+    ("quick moves the pivot to one past its range: the write passes the window's end, and the proof fails", "quick",
+     replace("sample/qs/quick.h", "w.set( hi - 1, w.at( store ) );", "w.set( hi, w.at( store ) );"), 1, "quickProof.lean"),
+    # (The comparison is not reached here: the proof carries the window through each call of itself,
+    # so it fails first. That the comparison sees a write back dropped is append's case above.)
+    ("the generator drops what a call of itself writes back: the model is not the C++, and the proof that carries the window through each call fails",
+     "quick", recur_wrong, 1, "quickProof.lean"),
     ("as it is: proved, two jars lent for reading, and pour's claim of them", "fits Jar pour", lambda work: None, 0, "PROVED pour, as"),
     ("pour fills the second jar for all that is wanted, not what the first left: its claim is false, and fails when run small", "fits Jar pour",
      replace("sample/borrow/pour.h", "second.roomFor( want - a )", "second.roomFor( want )"), 1,

@@ -178,7 +178,7 @@ def loop_lemma(c, L, unfold):
         "    · right; " + tactic(unfold + CONTENTS, intros=False), ""])
 
 
-def write(c, owed, unfold, left, path, second=frozenset()):
+def write(c, owed, unfold, left, path, second=frozenset(), loops=True):
     L = ["import %sOwed" % c, "",
          "/-! The proofs about %s: a DRAFT by draft.py. Nothing here is trusted, and nothing here says" % c,
          "what is owed: that is `%s.Owed`, generated from the class. Each statement was tried by the" % c,
@@ -186,7 +186,7 @@ def write(c, owed, unfold, left, path, second=frozenset()):
          "set_option maxHeartbeats 400000", "",
          "namespace %s" % c, "namespace Proof", ""]
     lemmas = {}
-    for lp in counting_loops(c):
+    for lp in counting_loops(c) if loops else []:
         name, text = loop_lemma(c, lp, unfold)
         lemmas[lp["method"]] = (name, lp)
         L.append(text)
@@ -218,7 +218,7 @@ def write(c, owed, unfold, left, path, second=frozenset()):
 SECONDS = int(os.environ.get("DRAFT_SECONDS", "30"))
 
 
-def alone(lean, c, owed, unfold, path, workers=4, tried=None, second=frozenset()):
+def alone(lean, c, owed, unfold, path, workers=4, tried=None, second=frozenset(), loops=True):
     """The statements the automatic proof does not close, each tried in its own run of Lean, with
     every other statement left as sorry, and given SECONDS of wall clock: one statement whose search
     does not end (maxHeartbeats does not bound all of it) is then LEFT, and does not stall the rest."""
@@ -226,7 +226,7 @@ def alone(lean, c, owed, unfold, path, workers=4, tried=None, second=frozenset()
     names = [n for n, _ in owed]
     def one(name):
         p = "%s.%s.try.lean" % (path[:-len(".lean")], name)
-        write(c, owed, unfold, set(names) - {name}, p, second)
+        write(c, owed, unfold, set(names) - {name}, p, second, loops)
         try:
             bad, r = failing(lean, p, owed, timeout=SECONDS)
             return name if name in bad or r.returncode not in (0, 1) else None
@@ -284,6 +284,11 @@ runs of the check what took it 21 without):
 6. To case on a `BitVec` as a number: `simp only [BitVec.lt_def, BitVec.le_def] at *`, then
    `generalize i.toNat = I at *`.
 7. A method with a loop takes `fuel`: for "it ends", give the most rounds the loop can run.
+   A method that calls itself (its model has `m.step` and `m`, a knot): prove it ends by
+   `Prooc.rec_within`, with `f` the method and `step` its step on one tuple of the state and the
+   arguments (`hs` is `fun _ _ => rfl`), and a measure that each call of itself makes smaller (for
+   quicksort, hi less lo). What is left is one call (`hstep`): unfold the step, not the knot, and use
+   what `hstep` gives of each call of itself (`g`).
 8. After the cases, `simp_all` then `bv_omega` (or `omega`), chained with `<;>`, closes most.
 
 Give up after {tries} runs of the check. Report the proof you wrote and the check's last line, or
@@ -366,10 +371,20 @@ def main():
     unfold = list(dict.fromkeys(definitions(c) + PRIMITIVES))
     if any("Prooc.count" in open("gen/%sModel.lean" % d.split(".")[0]).read() for d in unfold if not d.startswith(("Prooc.", "BitVec."))):
         unfold += COUNTING
-    left = alone(lean, c, owed, unfold, path)
-    second = left - alone(lean, c, owed, unfold, path, tried=left, second=left) if left else set()
+    # A loop's lemma is proved by the automatic proof too, and is not one of what is owed: where that
+    # proof does not close it, no lemma is written, and what is owed is tried without it (an error
+    # before the first statement owed would otherwise be in the draft, and found only by prove.sh).
+    write(c, owed, unfold, {n for n, _ in owed}, path)
+    lines = open(path).read().split("\n")
+    first = next(i + 1 for i, x in enumerate(lines) if any(x.startswith("theorem %s :" % n) for n, _ in owed))
+    r = subprocess.run([lean, path], capture_output=True, text=True, env=dict(os.environ, LEAN_PATH="build"))
+    loops = not any(int(m.group(1)) < first for m in re.finditer(r":(\d+):\d+: error", r.stdout + r.stderr))
+    if not loops:
+        print("draft: %s: a loop's lemma is not closed by the automatic proof: none is written" % c)
+    left = alone(lean, c, owed, unfold, path, loops=loops)
+    second = left - alone(lean, c, owed, unfold, path, tried=left, second=left, loops=loops) if left else set()
     left -= second
-    write(c, owed, unfold, left, path, second)
+    write(c, owed, unfold, left, path, second, loops)
     still, r = failing(lean, path, owed)
     if still or r.returncode not in (0, 1):
         print(r.stdout + r.stderr)

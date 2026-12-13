@@ -18,7 +18,7 @@ local private Type Prop given
 seal unseal abbrev axiom inductive opaque macro syntax notation infix infixl infixr prefix postfix
 attribute deriving mutual partial unsafe noncomputable protected export omit include calc suffices
 nomatch nofun termination_by decreasing_by repeat unless finally try catch""".split())
-OWN = ("me", "me'", "fuel", "left", "r", "world")       # the model's own names: no name read may be one (reader.named)
+OWN = ("me", "me'", "fuel", "left", "r", "world", "recur")       # the model's own names: no name read may be one (reader.named)
 
 
 def lean_name(name):

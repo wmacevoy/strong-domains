@@ -31,8 +31,11 @@ class Writer:
     # ---- expressions
 
     def call(self, e):
-        """The Lean text of a call of a method of this class."""
+        """The Lean text of a call of a method of this class: of itself, `recur`, what its step is
+        handed to call (emit_model)."""
         m = e.method
+        if m is self.m and m.rec:
+            return "recur me%s" % "".join(" " + self.expr(a) for a in e.args)
         return "%s.%s%s%s me%s" % (self.k.name, lean_name(m.name), self.k.ga, " ‹FUEL›" if m.fuel else "",
                                    "".join(" " + self.expr(a) for a in e.args))
 
@@ -229,7 +232,9 @@ class Writer:
                         names.add(x.target.x)
                     else:
                         me = True
-                elif isinstance(x, (Memset, Memcpy, Fill, FieldDo)) or (isinstance(x, Call) and not x.method.const) or \
+                if isinstance(x, Call):     # what it is lent for writing is written back (own_call: each a name)
+                    names.update(a.x for (n, _), a in zip(x.method.params, x.args) if n in x.method.lent)
+                if isinstance(x, (Memset, Memcpy, Fill, FieldDo)) or (isinstance(x, Call) and not x.method.const) or \
                         (isinstance(x, OutCall) and OPTIONS["outside"][x.name]["writes"]):
                     me = True
         return me, names
@@ -239,7 +244,9 @@ class Writer:
         of it but its end. Small functions are what can be reasoned about: one large one cannot."""
         if self.in_ctor or getattr(self.k, "generic", None) or not isinstance(b, Block) or len(b.stmts) < 2:
             return False
-        return not any(isinstance(x, (Break, Continue, Ret, Throw, End)) for x in walk(b))
+        # nor one where the method calls itself (reader.outlined says the same)
+        return not any(isinstance(x, (Break, Continue, Ret, Throw, End)) or (isinstance(x, Call) and x.method is self.m)
+                       for x in walk(b))
 
     def outline(self, b, depth, out):
         pad = "  " * depth
@@ -448,6 +455,15 @@ class Writer:
             if not s.call.method.const:
                 out.append("%sme := «called».1" % pad)
             out.append(self.pass_on(pad, "«called».2"))
+        elif isinstance(s, CallStmt) and s.call.method.lent:     # what it was lent for writing, written back
+            m = s.call.method
+            back = [(lean_name(a.x), "«%s'»" % a.x) for (n, _), a in zip(m.params, s.call.args) if n in m.lent]
+            out.append("%slet «called» ← %s" % (pad, self.call(s.call)))
+            if not m.const:
+                out.append("%sme := «called».1" % pad)
+            out.append("%slet (_, %s) := «called».2" % (pad, ", ".join(f for _, f in back)))
+            for x, f in back:
+                out.append("%s%s := %s" % (pad, x, f))
         elif isinstance(s, CallStmt):
             call = self.call(s.call)
             out.append("%sme := (← %s).1" % (pad, call) if not s.call.method.const else "%slet _ ← %s" % (pad, call))
@@ -723,8 +739,14 @@ def emit_model(k, src):
                      "owed of it is that the bytes that value is made of are there. -/" % (m.name, m.unread))
         if not m.public:
             L.append("/-- `%s` is not public: nothing is owed of it alone, only of the public methods that call it. -/" % m.name)
-        L.append("def %s%s%s (me : %s)%s : Option (%s × %s) := do"
-                 % (lean_name(m.name), k.gb, " (fuel : Nat)" if m.fuel else "", k.lt, binders(m), k.lt, result_type(m)))
+        if m.rec:       # it calls itself: one call of it, a step, handed what to call for that; then the knot
+            L.append("/-- One call of `%s`, which calls itself: where it does, it calls `recur`. -/" % m.name)
+            L.append("def %s.step%s (fuel : Nat) (recur : %s →%s Option (%s × %s)) (me : %s)%s : Option (%s × %s) := do"
+                     % (lean_name(m.name), k.gb, k.lt, "".join(" %s →" % t.lean() for _, t in m.params), k.lt, result_type(m),
+                        k.lt, binders(m), k.lt, result_type(m)))
+        else:
+            L.append("def %s%s%s (me : %s)%s : Option (%s × %s) := do"
+                     % (lean_name(m.name), k.gb, " (fuel : Nat)" if m.fuel else "", k.lt, binders(m), k.lt, result_type(m)))
         L.append("  let mut me := me")
         for n, _ in m.params:
             L.append("  let mut %s := %s" % (lean_name(n), lean_name(n)))
@@ -737,5 +759,12 @@ def emit_model(k, src):
                       "  return (me, (%s))" % ", ".join(["()"] + [lean_name(n) for n in m.lent]) if m.lent else "  return (me, ())") if m.result is None else
                      "  none  -- the C++ falls off the end: undefined")
         L.append("")
+        if m.rec:
+            args = "".join(" " + lean_name(n) for n, _ in m.params)
+            L += ["/-- `%s`: a call of it is its step, handed itself with one less of `fuel` to call; `none` if" % m.name,
+                  "`fuel` is not enough. (`fuel` is also what a loop inside it begins with.) -/",
+                  "def %s%s (fuel : Nat) (me : %s)%s : Option (%s × %s) :=" % (lean_name(m.name), k.gb, k.lt, binders(m), k.lt, result_type(m)),
+                  "  match fuel with", "  | 0 => none",
+                  "  | fuel + 1 => %s.%s.step%s fuel (%s.%s%s fuel) me%s" % (k.name, lean_name(m.name), k.ga, k.name, lean_name(m.name), k.ga, args), ""]
     L.append("end %s" % k.name)
     return "\n".join(L) + "\n"

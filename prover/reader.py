@@ -377,26 +377,49 @@ class BodyReader:
             return outer_constant(ref)       # a name for a number, beside the classes
         return None
 
-    def own_call(self, c):
-        """Call, if a CALL_EXPR calls a method of this class on this object; else None."""
+    def calls_itself(self, c):
+        """Whether a CALL_EXPR calls the method (or the function) being read: it recurs."""
+        ref = c.referenced
+        return (self.m is not None and not self.in_ctor and self.m.usr is not None and ref is not None
+                and ref.kind in (CK.CXX_METHOD, CK.FUNCTION_DECL) and ref.get_usr() == self.m.usr)
+
+    def own_call(self, c, stmt=False):
+        """Call, if a CALL_EXPR calls a method of this class on this object, or the method (or the
+        function) being read calls itself; else None. `stmt`: the call is a statement of its own,
+        where what it is lent for writing is written back."""
         parts = list(c.get_children())
-        if not parts or parts[0].kind != CK.MEMBER_REF_EXPR:
-            return None
-        ref = parts[0].referenced
-        if ref is None or ref.kind != CK.CXX_METHOD or (self.kc is None or ref.semantic_parent != self.kc):
-            return None
-        if any(x.kind != CK.CXX_THIS_EXPR for x in parts[0].get_children()):
-            refuse(c, "a method called on something other than this object")
-        if self.in_ctor or self.plain:
-            refuse(c, "a call in the constructor or the invariant")
-        not_checked(c, self.m.name if self.m else "the constructor", ref.spelling)
-        m = self.ready.get(ref.spelling)
-        if m is None:
-            refuse(c, "a call to '%s', which is not written before this method (or is this method): "
-                      "the model of a call is the model of what is called" % ref.spelling)
-        if m.ends:
-            refuse(c, "a call of '%s', which may end the process: what its caller does then is not read yet" % m.name)
-        self.lent_call(c, m)
+        if parts and self.calls_itself(c):
+            if parts[0].kind == CK.MEMBER_REF_EXPR and any(x.kind != CK.CXX_THIS_EXPR for x in parts[0].get_children()):
+                refuse(c, "a method called on something other than this object")
+            if self.plain:
+                refuse(c, "a call in the invariant or a precondition")
+            if self.loops:
+                refuse(c, "a call of '%s' by itself in a loop (not yet: a loop's round is a function of its own, "
+                          "written before the method)" % c.referenced.spelling)
+            if self.m.throws or self.m.ends:
+                refuse(c, "a call of '%s' by itself, which may throw or end the process (not yet: what it gives back "
+                          "is then an Outcome)" % c.referenced.spelling)
+            not_checked(c, self.m.name, c.referenced.spelling)
+            m = self.m
+            m.rec = True
+        else:
+            if not parts or parts[0].kind != CK.MEMBER_REF_EXPR:
+                return None
+            ref = parts[0].referenced
+            if ref is None or ref.kind != CK.CXX_METHOD or (self.kc is None or ref.semantic_parent != self.kc):
+                return None
+            if any(x.kind != CK.CXX_THIS_EXPR for x in parts[0].get_children()):
+                refuse(c, "a method called on something other than this object")
+            if self.in_ctor or self.plain:
+                refuse(c, "a call in the constructor or the invariant")
+            not_checked(c, self.m.name if self.m else "the constructor", ref.spelling)
+            m = self.ready.get(ref.spelling)
+            if m is None:
+                refuse(c, "a call to '%s', which is not written before this method (and is not this method "
+                          "calling itself): the model of a call is the model of what is called" % ref.spelling)
+            if m.ends:
+                refuse(c, "a call of '%s', which may end the process: what its caller does then is not read yet" % m.name)
+        self.lent_call(c, m, written_back=stmt)
         if m.throws:
             self.may_throw(c, m)
         args = parts[1:]
@@ -435,6 +458,15 @@ class BodyReader:
             if int_of(a.type, a).width != t.width:
                 refuse(a, "an argument that is not the parameter's own type")
             given.append(self.expr(a))
+        if m.lent:      # each is written back after the call: so it is a name of the caller's, and handed once
+            lent = [a for (n, _), a in zip(m.params, given) if n in m.lent]
+            if any(not isinstance(a, Name) or a.what not in ("param", "local") for a in lent):
+                refuse(c, "a call of '%s', lent for writing what is not a name of a parameter or a local: what it "
+                          "writes is written back to that name (a window whole, not sub(); a number by its variable)" % m.name)
+            names = [a.x for a in given if isinstance(a, Name)]
+            if any(names.count(a.x) > 1 for a in lent):
+                refuse(c, "a call of '%s' handed one name twice, once lent for writing: the two would be one in the "
+                          "C++, and two in the model" % m.name)
         if m.fuel:
             self.calls_fuel = True
         named(m.name)
@@ -539,11 +571,15 @@ class BodyReader:
         self.k.uses[u.name] = u
         return OtherCall(u.name, ClassT(u, None, None), m, given, fn=True, place=where(c))
 
-    def lent_call(self, c, m):
-        """A call, from proved code, of what is lent something for writing. Not yet: the caller's
-        model would write back what the call gives back of each (refused, so that nothing is read
+    def lent_call(self, c, m, written_back=False):
+        """A call, from proved code, of what is lent something for writing. A call of a method of
+        this class (or of itself) as a statement of its own: the caller's model writes back what the
+        call gives back of each (own_call). Anywhere else, not yet (refused, so that nothing is read
         as unchanged that the call may write)."""
-        if m.lent:
+        if m.lent and written_back and m.throws:
+            refuse(c, "a call of '%s', which is lent %s for writing and may throw (not yet: the write back of "
+                      "an Outcome)" % (m.name, ", ".join(m.lent)))
+        if m.lent and not written_back:
             refuse(c, "a call of '%s', which is lent %s for writing, from proved code (not yet: the write back at a "
                       "proved caller)" % (m.name, ", ".join(m.lent)))
 
@@ -994,7 +1030,9 @@ class BodyReader:
         written with, a name of the model's own is refused before what is inside it."""
         if self.in_ctor or getattr(self.k, "generic", None) or c.kind != CK.COMPOUND_STMT or len(list(c.get_children())) < 2:
             return False
-        return not any(x.kind in (CK.BREAK_STMT, CK.CONTINUE_STMT, CK.RETURN_STMT) for x in c.walk_preorder())
+        # nor one where the method calls itself: that function would be written before the method
+        return not any(x.kind in (CK.BREAK_STMT, CK.CONTINUE_STMT, CK.RETURN_STMT)
+                       or (x.kind == CK.CALL_EXPR and self.calls_itself(x)) for x in c.walk_preorder())
 
     def branch(self, c):
         mark = len(self.scope)
@@ -1094,8 +1132,8 @@ class BodyReader:
             out = self.outside_call(c)
             if out is not None:
                 return OutDo(out, place=at)
-        if k == CK.CALL_EXPR and self.own_call(c) is not None:
-            return CallStmt(self.own_call(c), place=at)
+        if k == CK.CALL_EXPR and self.own_call(c, stmt=True) is not None:
+            return CallStmt(self.own_call(c, stmt=True), place=at)
         if k == CK.CALL_EXPR and self.part_do(c) is not None:
             return self.part_do(c)
         if k == CK.CALL_EXPR and self.local_do(c) is not None:
@@ -2351,6 +2389,7 @@ def read_method(cursor, klass):
     if not pre and (m.public or cursor.kind == CK.FUNCTION_DECL):
         abi_entry(cursor)
     m.throws_said = throws_said(cursor)
+    m.usr = cursor.get_usr()
     m.words = words(body)
     m.throws = any(v.kind == CK.CXX_THROW_EXPR for v in body.walk_preorder())
     m.ends = any(system_call(v, ENDS + ("__assert_fail", "__assert_rtn", "_assert")) is not None for v in body.walk_preorder())
@@ -2805,7 +2844,9 @@ def read_bodies(k, kc, ctors, inv, texts, buffer_ctor=None):
     for m, text in zip(k.methods, texts):
         body = BodyReader(k, kc, ready, method=m)
         m.body = body.stmt(text.body)
-        m.fuel = body.count > 0 or body.calls_fuel
+        m.fuel = body.count > 0 or body.calls_fuel or m.rec       # (a call of itself is given one less)
+        if m.rec and m.world:
+            refuse(text.cursor, "a method that calls itself and a function outside the program (not yet: each call's world)")
         ready[m.name] = m
         if text.pre:
             if m.name + "_pre" in ready:

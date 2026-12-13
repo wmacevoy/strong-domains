@@ -211,7 +211,8 @@ class Byte(Node):
 @dataclass
 class Call(Node):
     """A call of a method of this class on this object. `method` is that method (a Method, read
-    before this one); `args` the arguments, a value of another class by its Name ("object")."""
+    before this one, or this one: it calls itself); `args` the arguments, a value of another class
+    by its Name ("object"), and each lent for writing by its Name, written back after the call."""
     method: object
     args: list
 
@@ -533,13 +534,14 @@ class Method:
         self.body = None            # a Block
         self.pre, self.tested = [], False
         self.fuel = False
+        self.rec = False            # it calls itself: its model is a step, handed what to call for that (`recur`), and a knot
         self.throws = False         # a `throw` is in its body
         self.world = False          # it calls a function outside the program: its model is handed a world
         self.ends = False           # an `assert`, `exit` or `abort` is: either way its model gives back a Prooc.Outcome
         self.words = []
         self.inits = []             # a constructor's: its initializer list
         self.unread = None          # a method's: the type it gives back, of a class that is not read (its value is not modelled)
-        self.usr = None             # a constructor's: Clang's name for it, by which a maker's call is matched to it
+        self.usr = None             # Clang's name for it: a maker's call is matched to a constructor by it; a method's own call, by it
 
 
 class Klass:

@@ -368,6 +368,30 @@ theorem ok_bind {r : Option β} {f : β → Option α} {Q : β → Prop} {P : α
   obtain ⟨s, rfl, hq⟩ := h
   simpa using hf s hq
 
+/-- What a method that calls itself rests on, said once for every such method (since 2026-12-13): its
+model is a step, handed what to call where it calls itself, and a knot, `f (fuel + 1)` the step at
+`fuel` handed `f fuel` (model.py writes it so: `hs` is `rfl`). If one call, from where `P` holds and
+with `measure` at most its fuel, has a result where `Q` holds whenever each call of itself it makes
+does, from where `P` holds and with a smaller `measure`, then the method has such a result within
+`measure + 1` of fuel. So that it ends is proved of one call: what it calls itself on is assumed.
+For quicksort the measure is hi less lo. -/
+theorem rec_within {α β : Type} (f : Nat → α → Option β) (step : Nat → (α → Option β) → α → Option β)
+    (hs : ∀ n a, f (n + 1) a = step n (f n) a)
+    (measure : α → Nat) (P : α → Prop) (Q : α → β → Prop)
+    (hstep : ∀ n (g : α → Option β) a, P a → measure a ≤ n →
+      (∀ a', P a' → measure a' < measure a → Ok (g a') (Q a')) → Ok (step n g a) (Q a)) :
+    ∀ n a, P a → measure a ≤ n → Ok (f (n + 1) a) (Q a) := by
+  intro n
+  induction n with
+  | zero =>
+    intro a hp hm
+    rw [hs]
+    exact hstep 0 (f 0) a hp hm (fun a' _ h => absurd h (by omega))
+  | succ n ih =>
+    intro a hp hm
+    rw [hs]
+    exact hstep (n + 1) (f (n + 1)) a hp hm (fun a' hp' h => ih a' hp' (by omega))
+
 /-- What follows a loop that is known to be done. -/
 theorem ok_bind_done {r : Option (Step σ ρ)} {f : Step σ ρ → Option α} {Q : σ → Prop} {P : α → Prop}
     (h : DoneWith r Q) (hf : ∀ s, Q s → Ok (f (.done s)) P) : Ok (r.bind f) P := by
