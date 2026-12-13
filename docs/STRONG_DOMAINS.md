@@ -370,7 +370,7 @@ So the two kinds of work meet: **shrinking who may change or view the process is
 proof's K4s.** Running a part as its own user, refusing to be traced or dumped, and holding a key
 in a process apart are security measures and they are proof measures, for the same reason.
 
-## Calls, handles and threads: the design, not yet held
+## Calls, handles and threads: the design, not yet held (queue item 53)
 
 Today a strong method calls only its own class's methods and the public const methods of another
 proved class's value it is handed, and the prover refuses a pointer or reference anywhere (byte

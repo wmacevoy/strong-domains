@@ -4,16 +4,17 @@ What must be observably true, and what is not being built. Changes only with the
 meaning is a new version (`REQUIREMENTS_v11.md`); a spelling or lint fix is not. See
 [SE1/R1–R11](https://github.com/wmacevoy/software-engineering/blob/v1.9/guide/04-requirements.md).
 
-Client: Warren MacEvoy, who is also the owner of gosh and of oopc · Date sent: 2026-11-18; v2, 2026-11-21; v3, 2026-12-03; v4, 2026-12-03; v5, 2026-12-04; v6, 2026-12-06; v7, 2026-12-06; v8, 2026-12-11; v9, 2026-12-13; v10, 2026-12-13 (a draft) ·
+Client: Warren MacEvoy, who is also the owner of gosh and of oopc · Date sent: 2026-11-18; v2, 2026-11-21; v3, 2026-12-03; v4, 2026-12-03; v5, 2026-12-04; v6, 2026-12-06; v7, 2026-12-06; v8, 2026-12-11; v9, 2026-12-13; v10, 2026-12-13 ·
 *Tell us what is wrong with it.*
 
-**v10 (2026-12-13, a draft)** The glossary gains *permutation*. The client, 2026-12-13, of how quicksort
-(queue item 54) says that it keeps the bytes it is lent: 'why not "permutation" with "<=" as a new
-invariant?', then "yes". So it is not a word of a claim alone: a method lent a window for writing
-may say, as a thing each of its steps keeps, that the window is a permutation of what it was lent,
-and the prover holds it as it holds an invariant kept (queue item 55, part 3). A swap of two bytes
-of a window is one (the client, that day: "add swap to the window"). Nothing else changes; how a
-method says it in its C++ is design, not here. Drafted by the agent; **not yet accepted**.
+**v10 (2026-12-13)** The glossary gains *permutation* and *post*. The client, 2026-12-13, of how
+quicksort (queue item 54) says that it keeps the bytes it is lent: 'why not "permutation" with "<="
+as a new invariant?', then "yes". A permutation relates two states, the window as lent and as given
+back, and *invariant* keeps its one-state meaning; so the fact is said as a *post*, what a call
+guarantees when it returns (the client, that day: "post"), and the prover holds it (queue item 55,
+part 3). A swap of two bytes of a window keeps a permutation (the client, that day: "add swap to the
+window"). Nothing else changes. Drafted by the agent; **accepted by the client, 2026-12-13: "post,
+accept v10 with it"**.
 
 **v9 (2026-12-13)** The glossary gains *borrow*. The client, 2026-12-13: "add borrow to the
 glossary", so that gosh's requirements (its v32), which copy this glossary's words with a link to
@@ -117,7 +118,8 @@ reading, and is marked *(inferred)* until the client confirms it. The marks are 
 | ABI | a domain's boundary: its public functions, constructors and methods outside its `imp`, the only way in to its state, and what any caller, proved or not, may call (SHAPE-4). A reference crosses it only as a borrow: lent for one call, none kept (*since v9*). *Until v7, "boundary": the public methods of one class* |
 | imp | a domain's inside: what only its own ABI and `imp` may call, and where a `pre` may stand. "only abi can use imp" (client, 2026-11-18) |
 | borrow | *(since v9)* what crosses a domain's ABI by reference: "the abi callers can pass in references to their state, but that must be ephemeral, none is kept" (client, 2026-11-22). A caller may lend references to its own state, `const` or not, for the length of one call; the domain uses them only through the lent names and keeps none, and nothing lent for writing has a second name during the call. Nothing comes out of the ABI that points into a domain's state. Inside a domain, and into its `imp`, its proof decides (client, 2026-12-13). Held by the prover from queue item 45's (l) on; until then the design (`STRONG_DOMAINS.md`, *Calls, handles and threads*) |
-| permutation | *(since v10)* of a window lent for writing, and the window as it was lent: the same bytes, each as many times, in some order. A method may say its window is a permutation of what it was lent, as a thing each of its steps keeps (client, 2026-12-13); a swap of two of its bytes keeps it |
+| permutation | *(since v10)* of a window lent for writing, and the window as it was lent: the same bytes, each as many times, in some order; a swap of two of its bytes keeps it ('why not "permutation" with "<=" as a new invariant?', client, 2026-12-13) |
+| post | *(since v10)* what a call guarantees when it returns, beside the `pre` it expects of its caller: it may relate what the call gives back, or leaves in what it was lent, to what it was lent at its start, as `post( permutation( w ) )` does. Not an invariant, which is of one state ("post", client, 2026-12-13) |
 | invariant | the claim a domain makes of all of its state between any two calls to its ABI. Written in C++, as each strong type's `bool invariant() const` and the domain's own claims. *Until v7: one class's `invariant()`* |
 | model | what the generator writes from a domain's own code: each function and method as a function, in Lean. Generated, never written by hand *(the client's word, 2026-11-18)* |
 | rewrite | the subject's code written again by hand so that the generator can read it. One more text to audit: allowed only until the generator reads the code itself, and always named as one *(inferred)* |
