@@ -9,13 +9,13 @@ Each rule below is one you would want anyway when reasoning by hand.
 | **All state is `private`.** No friends, no bases, no `virtual`. | Only the class's own methods change its fields, so "kept by every method" (lesson 2) covers every way it can change. One public field, and anyone can break the invariant. |
 | **Unsigned whole numbers** (8 to 64 bits), and arrays of them of a fixed size. | Every operation has one meaning. Unsigned arithmetic wraps, which is defined; signed overflow is undefined behaviour in C++, and a float can be "not a number", false in every comparison. |
 | **No pointer or reference kept or given out; a reference taken is lent for the call: a borrow.** A method may take `const T&` (to read) or `T&` (to write), uses it only by that name, and keeps none of it after the call. Bytes from outside come as a read-only view (`Bytes`), the first borrow you meet: lent for the call, never kept. | Nothing outside can reach in and change the state behind the class's back, and nothing the class was lent is reached after the call. "Inside the array" becomes a comparison of numbers. |
-| **No recursion yet; a method calls only methods written before it.** | Each method's model is built from models already built. (Merge sort, therefore, is bottom-up: lesson 7.) |
+| **A method calls only methods written before it, or itself.** | Each method's model is built from models already built; one that calls itself is proved to end by a measure each call makes smaller (lesson 11). (Merge sort was written bottom-up, before the prover read a call of itself: lesson 7.) |
 | **No local arrays yet.** | Merge sort's scratch space is a field instead. |
 | **Small methods, one decision each.** | A proof walks every path, and so does a reader. |
 | **`bool invariant() const` says what is always true.** | Lesson 2. If you cannot write it, there is nothing to prove yet. |
 
-Some of these are limits of today's prover, not of reasoning: recursion and local arrays are
-marked *yet*. The rest are the shape that makes a class easy to reason about by anyone.
+Some of these are limits of today's prover, not of reasoning: local arrays are marked *yet*
+(recursion was, until lesson 11). The rest are the shape that makes a class easy to reason about by anyone.
 
 ## What a refusal looks like
 

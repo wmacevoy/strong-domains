@@ -35,6 +35,10 @@ install`), from the root of this repository. Every command below is run from the
    lesson 7. *(lesson 9: the capstone)*
 10. **What "proved" means here.** What the proof rests on, and what is still only tested.
     *(lesson 10)*
+11. **Recursion, on a lent window.** Quicksort calls itself on each side of a pivot, each call lent
+    its side alone: the borrow says "nothing outside my side changed", so no proof has to; and
+    "nothing lost" is a `post` proved of every swap, with no copy kept. Merge sort's `original`,
+    beside it. *(lesson 11)*
 
 ## The lessons
 
@@ -51,6 +55,7 @@ install`), from the root of this repository. Every command below is run from the
 | 8 | [Your claim, as code](08-claim.md) | `mergesort/MergeSort.claims.cpp` |
 | 9 | [Proving merge sort](09-proving-merge-sort.md) | the capstone |
 | 10 | [What "proved" means here](10-what-proved-means.md) | |
+| 11 | [Quicksort on a lent window](11-quicksort-on-a-loan.md) | `quicksort/` |
 
 ## Where things stand (2026-11-21)
 
@@ -60,6 +65,9 @@ install`), from the root of this repository. Every command below is run from the
   three bytes; the prover reads the class and the claims file, and Lean accepts the statements.
   **They are not yet proved.** Proving them is the capstone, lesson 9, and nobody has done it yet.
   That is a fair place for a course to stand: the last step is yours.
+- **Quicksort is proved** (2026-12-13): `course/prove.sh quick` prints `PROVED quick, as
+  claims/quick.claims.cpp says it`: sorted, and a permutation of what it was lent, for every
+  sequence of bytes. Broken, each statement fails (lesson 11's table).
 
 ## How to run what is here
 
@@ -74,4 +82,5 @@ c++ -std=c++17 -fsyntax-only -Iprover/model -Icourse/bottle course/bottle/Bottle
 # the proofs (lessons 5 and 9)
 course/prove.sh Bottle
 course/prove.sh MergeSort      # fails today, at the first proof not yet written
+course/prove.sh quick          # lesson 11: proved, quick and its claim
 ```
