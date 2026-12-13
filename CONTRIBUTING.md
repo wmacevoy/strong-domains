@@ -32,11 +32,17 @@ change that makes a line here untrue updates it in the same change.
 
 ## Check it
 
-- **While working:** `tools/check.sh --lite`: the prover's own tests alone (about ten minutes).
+- **While working:** `tools/check.sh --lite`: the prover's own tests alone (900 s, 1.1 GB peak,
+  measured 2026-12-13).
+- **What a merge is held to:** `tools/check.sh --lite` and `tools/check.sh --gosh-lint` (gosh read
+  and linted by this prover, nothing proved: 36 s warm, 160 s cold, 300 MB). The owner, 2026-12-13:
+  "yes, merge on lint and lite". gosh's proofs by a new prover run when gosh moves its prover pin,
+  in gosh's own check, not twice.
 - **The full check:** `tools/check.sh`: the prover's own tests, then gosh's proofs by this prover
   (gosh's `tools/proofs.sh` in its copy at `tools/gosh.commit`, with `PROVER` set to `prover/`
   here and what it writes in `build/gosh`): every domain of gosh proved, the lint of all of gosh, each domain and rule broken.
-  No CI yet.
+  Its two lanes run side by side, and together passed a 4 GB cap (2026-12-13); `--gosh` runs the
+  second alone. No CI yet.
 - **Success prints:** `check: PASS`
 - **Instruments, and how to see each fire:**
   - the audit of the proof: `prover/test_prooc.py`, which runs proof files made to cheat;

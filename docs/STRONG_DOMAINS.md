@@ -566,7 +566,9 @@ does not hold, say so.
 24. While working, check only the domain in hand (`tools/check.sh --lite DOMAIN` here; `--lite PART`
     in gosh), and leave out a test of what is proved, marked as such where it stands. A merge and
     CI are held to the whole check, which runs those tests too: a proof rests on the prover's
-    reading, and that is only tested.
+    reading, and that is only tested. (Here, since 2026-12-13, a merge of the prover is held to
+    its own tests and gosh's lint by it; gosh's proofs by a new prover run in gosh's own check,
+    when gosh moves its pin: the owner, "yes, merge on lint and lite".)
 
 **Growing the prover**
 

@@ -998,3 +998,16 @@ and not proved: a claim calling what may throw, and a class calling its part's m
 (`prover/FINDINGS.md`, that day). What it shows a newcomer, in place of the refusal of a name
 without `_checked`: the refusal of an ABI entry that does not say what it throws. Proposals 1, 2, 3
 and 5 still stand.
+
+## 2026-12-13: the whole check outgrew a merge: a merge is held to --lite and gosh's lint
+
+**Seen** (run, this machine, under a 4 GB cap): `tools/check.sh --lite` took 900 s, 1.1 GB peak (an
+earlier run the same day, 4.4 GB); the whole check, its two lanes side by side, was killed by the
+OOM killer at the cap after about three minutes. On 2026-11-19 (above) the whole check took "about
+three minutes": the prover's own tests have grown since (63 proofs judged, 389 lines of cases).
+gosh's lint by this prover, read only (`--gosh-lint`), took 36 s warm and 160 s cold, 300 MB.
+
+**Changed:** the owner, 2026-12-13: "yes, merge on lint and lite". A merge of the prover is held to
+`--lite` and `--gosh-lint`; gosh's proofs by a new prover run when gosh moves its prover pin, in
+gosh's own check, not twice. `tools/check.sh` gained `--gosh-lint` and `--gosh` (the second lane
+alone); its header, CONTRIBUTING.md and STRONG_DOMAINS.md's guideline 24 say the rule.

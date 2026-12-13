@@ -4,11 +4,16 @@
 # at the commit tools/gosh.commit names, from the checkout beside this project. Success prints "check: PASS". It refuses to start without what it
 # needs (SE1/T2).
 #
-#     tools/check.sh          everything: what a merge is held to (run it by tools/check-at.sh, at a commit)
-#     tools/check.sh --lite   while working: the prover's own tests alone
-#     tools/check.sh --gosh   gosh's proofs by this prover alone: with --lite, the whole check in two
-#                             runs, for a machine that cannot hold both lanes at once (2026-12-13: the
-#                             whole check was killed at a 4 GB cap with the two lanes side by side)
+#     tools/check.sh             everything: the prover's own tests, and gosh's proofs by this prover
+#     tools/check.sh --lite      the prover's own tests alone
+#     tools/check.sh --gosh-lint gosh's lint by this prover: gosh read and linted, nothing proved, no Lean
+#     tools/check.sh --gosh      gosh's proofs by this prover alone: with --lite, the whole check in two
+#                                runs, for a machine that cannot hold both lanes at once (2026-12-13: the
+#                                whole check was killed at a 4 GB cap with the two lanes side by side)
+#
+# What a merge is held to: --lite and --gosh-lint (the owner, 2026-12-13: "yes, merge on lint and
+# lite"). gosh's proofs by a new prover run when gosh moves its prover pin, in gosh's own check, not
+# twice. Measured 2026-12-13: --lite 900 s, 1.1 GB peak; --gosh-lint 36 s warm (160 s cold), 300 MB.
 #
 # gosh's proofs stand in gosh, beside its classes, and gosh runs them by its tools/proofs.sh with
 # its own copy of the prover (since 2026-11-21). Here the same proofs are run by this prover, so
@@ -21,7 +26,8 @@ for a in "$@"; do
     case "$a" in
         --lite) MODE=lite ;;
         --gosh) MODE=gosh ;;
-        *) echo "check: cannot start: $a is not --lite or --gosh"; exit 2 ;;
+        --gosh-lint) MODE=gosh-lint ;;
+        *) echo "check: cannot start: $a is not --lite, --gosh or --gosh-lint"; exit 2 ;;
     esac
 done
 LEAN_VERSION=4.36.0
@@ -88,6 +94,15 @@ gosh_lane() {
     rm -rf "$GP" && mkdir -p "$GP" && cp -R prover/. "$GP/" && rm -rf "$GP/trusted" "$GP/gen" "$GP/build"
     git archive "$GOSH_PROVER" prover/trusted prover/proofs/bounded_ofProof.lean \
         | tar -x -C "$GP" --strip-components=1 || { echo "check: cannot start: no prover $GOSH_PROVER (gosh's tools/prover.commit) here"; exit 2; }
+    if [ "$MODE" = gosh-lint ]; then
+        # gosh's tools/proofs.sh up to its step 3 (prove): compile, read, ingress, the lint of gosh and of its core
+        mark='# 3. prove. Each domain of gosh is proved'
+        grep -q "^$mark" "$G/tools/proofs.sh" || { echo "check: cannot start: gosh's tools/proofs.sh at $GOSH_COMMIT has no line '$mark' to stop at"; exit 2; }
+        sed "s|^$mark.*|echo 'gosh: read and linted, nothing proved'; exit 0|" "$G/tools/proofs.sh" > "$G/tools/.lint-only.sh"
+        (cd "$G" && env -u GOSH PROVER=$GP PROOFS_OUT=$OLDPWD/build/gosh sh tools/.lint-only.sh) || { rm -f "$G/tools/.lint-only.sh"; echo "check: FAIL: gosh's lint (at $GOSH_COMMIT), by this prover"; exit 1; }
+        rm -f "$G/tools/.lint-only.sh"
+        return 0
+    fi
     (cd "$G" && env -u GOSH PROVER=$GP PROOFS_OUT=$OLDPWD/build/gosh tools/proofs.sh) || { echo "check: FAIL: gosh's proofs (at $GOSH_COMMIT), by this prover"; exit 1; }
     echo "gosh: its proofs pass, by this prover (at $GOSH_COMMIT)"
 }
@@ -101,6 +116,11 @@ mkdir -p build
 if [ "$MODE" = gosh ]; then
     gosh_lane
     echo "check: PASS (gosh: gosh's proofs by this prover; NOT run here: the prover's own tests, which are --lite)"
+    exit 0
+fi
+if [ "$MODE" = gosh-lint ]; then
+    gosh_lane
+    echo "check: PASS (gosh-lint: gosh read and linted by this prover, nothing proved; with --lite, what a merge is held to)"
     exit 0
 fi
 ( gosh_lane ) > build/gosh-lane.log 2>&1 &
