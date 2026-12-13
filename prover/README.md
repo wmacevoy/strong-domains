@@ -563,7 +563,7 @@ and takes back what the call leaves in each. A part of a window it is lent for w
 may be lent on for writing (since 2026-12-13): the call can touch that part alone, by the borrow's
 rule, and its bytes are put back into `w` at j when it returns (`Prooc.Bytes.put`, j taken before the
 call). While a part of `w` is lent, the call is handed nothing else of `w`: not `w`, and not another
-part (not yet: that two parts do not overlap is not proved). A window kept in a local is refused. Not
+part (not yet: that two parts do not overlap is not proved). A window lent for writing, or a part of it, kept in a local is refused. Not
 yet, each refused saying so: a `T&` of a value of a proved class, and a call lent something for writing
 inside an expression or of another class's method. A claim may lend a function of the set an object it made
 (`const T&`). The samples: `append`, `decimal_digits`, `append_number` (bytes and a number written

@@ -2441,8 +2441,10 @@ def read_method(cursor, klass):
     if m.post and (m.throws or m.ends):
         refuse(cursor, "a post on a method that may throw or end the process (not yet: what it gives back is then an Outcome)")
     for v in body.walk_preorder():        # a local that is another class's value: that class is used
-        if v.kind == CK.VAR_DECL and subarray_of(v.type) is not None:
-            refuse(v, "a window kept in a local: a window, or a part of one, is lent for one call, as a parameter; "
+        # (a local window of the class's own bytes, made and given back, is not this: Twice's `later`)
+        if v.kind == CK.VAR_DECL and subarray_of(v.type) is not None and \
+                any(x.kind == CK.DECL_REF_EXPR and x.spelling in m.lent for x in v.walk_preorder()):
+            refuse(v, "a window lent for writing, or a part of one, kept in a local: it is lent for one call, as a parameter; "
                       "a part is handed on where it is made (`f( w.sub( j, n ) )`)")
         if v.kind == CK.VAR_DECL and v.type.get_canonical().kind == TK.RECORD and plain_type(v.type) != m.unread and not is_term(v.type):
             u = used_class(v, v.type.get_canonical())

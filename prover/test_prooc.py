@@ -167,7 +167,7 @@ REFUSED += [
      "handed one name twice"),
     ("a part of a window lent for writing, kept in a local",
      lender("  void u( Strong::subarray<unsigned char*> to ) noexcept { if ( to.size() > 1 ) { Strong::subarray<unsigned char*> s = to.sub( 0, 1 ); s.set( 0, 1 ); } }"),
-     "a window kept in a local"),
+     "kept in a local"),
     ("a call handed one name twice, both lent for writing",
      lender("  void t( uint32_t& x, uint32_t& y ) noexcept { x = 1; y = 2; }\n  void u() noexcept { uint32_t z = 0; t( z, z ); level = z; }"),
      "handed one name twice"),
