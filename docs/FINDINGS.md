@@ -1011,3 +1011,29 @@ gosh's lint by this prover, read only (`--gosh-lint`), took 36 s warm and 160 s 
 `--lite` and `--gosh-lint`; gosh's proofs by a new prover run when gosh moves its prover pin, in
 gosh's own check, not twice. `tools/check.sh` gained `--gosh-lint` and `--gosh` (the second lane
 alone); its header, CONTRIBUTING.md and STRONG_DOMAINS.md's guideline 24 say the rule.
+
+## 2026-12-13: a merge is held to the narrow check; the full check runs when gosh moves its pin
+
+**Seen** (from git, the coordinator's count): 160 lands on main since 2026-11-18, about 5 a day since
+12-01; the checks before a merge are recorded catching 3 things (627616c, 8f48cff, 9d6463d), each
+cheap to patch after; main reaches nothing until gosh moves its pin. At 15 minutes a merge (`--lite`
+979 s, measured today), that was more testing than building.
+
+**Seen** (run): a change to the prover's rules reaches samples it never touches. 8628268's new refusal
+of a window kept in a local refused Twice, a class proved before; the judge found it (a53b93c
+narrowed the refusal). So the narrow check reads every class of the prover's own again, with no
+Lean, and holds gen/ to what is committed; with 8628268's reader put back, it fails on Twice in 31 s.
+
+**Changed:** the owner, 2026-12-13: "yes, narrow check per merge, full at pin moves". A merge is held
+to `tools/check.sh --narrow NAME...`: every class and claims file of the prover's own read
+(`READ_ONLY=claims`, no Lean, 39 s) and gen/ as committed; every case of `test_prooc.py` that needs no
+Lean (the ingress cases, 97 s, only when `ingress.py` changed); and the proofs and red cases of each
+NAME (a sample, a class of the prover's own, or a lesson's, by `course/prove.sh`). Measured: 80 s with
+no NAME, 162 s with `quick`, 270 MB. The full check (`--lite`, which runs the judge, and `--gosh-lint`,
+or gosh's own proofs) runs when gosh moves its prover pin. `prove.sh`'s `READ_ONLY` now carries the
+classes read before an exchange's claims (it stopped at `Sender_Receiver`). check.sh's header,
+CONTRIBUTING.md and guideline 24 say the rule.
+
+**Not shown:** what the narrow check misses that the judge would catch: a change whose proofs break
+on a sample not named (the model's text the same, its proof not: a change to `Prooc.lean` is one), and the compiled audit against
+the interpreted one. Both are caught at the next pin move, and patched after.

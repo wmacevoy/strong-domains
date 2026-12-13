@@ -10,7 +10,8 @@
 # "class NAME" after the path: the class is called NAME where it stands (in its namespaces), and C is
 # the name it is proved under here, so that two parts' classes of one name are two domains.
 # READ_ONLY=1 stops after the generator has read each class and written gen/: what ingress.py and
-# lint.py need, so that the program is looked over before anything is proved.
+# lint.py need, so that the program is looked over before anything is proved. READ_ONLY=claims reads
+# each claims file as well (no Lean).
 set -e
 home=$(cd "$(dirname "$0")" && pwd)
 cd "${DOMAIN:-$home}"
@@ -147,7 +148,15 @@ for c in "$@"; do
         stands=$( [ -f "declares/$c" ] && sed -n 's/^stands //p' "declares/$c" || true)
         with_stands "$PYTHON" "$home/prooc.py" "$source" $decl -o gen >/dev/null
     fi
-    if [ -n "$READ_ONLY" ]; then echo "READ $c"; continue; fi
+    if [ -n "$READ_ONLY" ]; then
+        # READ_ONLY=claims: its claims file read too (claims.py, no Lean), for the narrow check (tools/check.sh --narrow)
+        if [ "$READ_ONLY" = claims ] && [ -f "claims/$c.claims.cpp" ]; then
+            withs=""; for w in $before; do withs="$withs --with $w"; done
+            [ "$kind" != function ] || withs="$withs --with $c:${cname:-$c}:function"
+            "$PYTHON" "$home/claims.py" "claims/$c.claims.cpp" --class "$c" --named "${cname:-$c}" $withs -Imodel -I"$home/model" ${SUBJECT:+-I"$SUBJECT"} -o gen >/dev/null || { echo "FAIL: $c: claims/$c.claims.cpp is not read"; exit 1; }
+        fi
+        echo "READ $c"; before="$before $c:${cname:-$c}:${kind:-class}"; continue
+    fi
     # The cache (the owner, 2026-11-29: "development that checks n domains for the n+1 domain is
     # O(n^2) and it shows"): a class whose every input is as it was when it was last proved here is
     # not proved again. Its key is what the proof rests on: the Lean that checks it, the prover's own

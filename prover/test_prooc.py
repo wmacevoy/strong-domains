@@ -1475,6 +1475,20 @@ CLAIM( a_loaded_window_is_first )
 if os.environ.get("ONLY") == "ingress":     # (while working: the ingress rule's cases alone)
     ingress_cases()
     RED = []
+elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every case that needs no Lean, and the red cases of NAME...
+    names = set(sys.argv[2:])
+    refusals()
+    fixed_windows()
+    terms()
+    exchange_claims_cases()
+    looping_asks()
+    window_asks()
+    if os.environ.get("NARROW_INGRESS"):    # (97 s: only when ingress.py changed)
+        ingress_cases()
+    lint_cases()
+    lint_cache_cases()
+    domain_cases()
+    RED = [c for c in RED if names & set(c[1].split())]
 elif len(sys.argv) > 1:      # only the red cases whose names have one of these words
     RED = [c for c in RED if any(w in c[0] for w in sys.argv[1:])]
 else:

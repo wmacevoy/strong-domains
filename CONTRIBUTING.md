@@ -34,10 +34,14 @@ change that makes a line here untrue updates it in the same change.
 
 - **While working:** `tools/check.sh --lite`: the prover's own tests alone (900 s, 1.1 GB peak,
   measured 2026-12-13).
-- **What a merge is held to:** `tools/check.sh --lite` and `tools/check.sh --gosh-lint` (gosh read
-  and linted by this prover, nothing proved: 36 s warm, 160 s cold, 300 MB). The owner, 2026-12-13:
-  "yes, merge on lint and lite". gosh's proofs by a new prover run when gosh moves its prover pin,
-  in gosh's own check, not twice.
+- **What a merge is held to:** `tools/check.sh --narrow NAME...`, NAME each sample, class or lesson
+  the change touched: every class of the prover's own read again with no Lean and gen/ as committed
+  (so a change to the reader, lint or model is seen on every sample), the suite's cases with no
+  Lean, and the proofs and red cases of each NAME (80 s with none, 162 s with `quick`, measured
+  2026-12-13). The owner, 2026-12-13: "yes, narrow check per merge, full at pin moves". Why: 160 lands on main since 2026-11-18, about 5 a day since 12-01; the checks before a merge are recorded catching 3 things (627616c, 8f48cff, 9d6463d), each cheap to patch after; main reaches nothing until gosh moves its pin.
+- **When gosh moves its prover pin:** the full check: `tools/check.sh --lite` (979 s, 660 MB) and
+  `tools/check.sh --gosh-lint` (gosh read and linted by this prover, nothing proved: 210 s cold,
+  710 MB), or gosh's own proofs by it, in gosh's own check.
 - **The full check:** `tools/check.sh`: the prover's own tests, then gosh's proofs by this prover
   (gosh's `tools/proofs.sh` in its copy at `tools/gosh.commit`, with `PROVER` set to `prover/`
   here and what it writes in `build/gosh`): every domain of gosh proved, the lint of all of gosh, each domain and rule broken.

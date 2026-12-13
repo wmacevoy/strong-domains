@@ -5,15 +5,21 @@
 # needs (SE1/T2).
 #
 #     tools/check.sh             everything: the prover's own tests, and gosh's proofs by this prover
+#     tools/check.sh --narrow [NAME...]  what a merge is held to: every class of the prover's own read
+#                                again (no Lean) and gen/ as committed; the suite's cases with no Lean;
+#                                and the proofs and red cases of each NAME changed (a sample, a class of
+#                                the prover's own, or a lesson's). 80 s with no NAME, 162 s with quick
 #     tools/check.sh --lite      the prover's own tests alone
 #     tools/check.sh --gosh-lint gosh's lint by this prover: gosh read and linted, nothing proved, no Lean
 #     tools/check.sh --gosh      gosh's proofs by this prover alone: with --lite, the whole check in two
 #                                runs, for a machine that cannot hold both lanes at once (2026-12-13: the
 #                                whole check was killed at a 4 GB cap with the two lanes side by side)
 #
-# What a merge is held to: --lite and --gosh-lint (the owner, 2026-12-13: "yes, merge on lint and
-# lite"). gosh's proofs by a new prover run when gosh moves its prover pin, in gosh's own check, not
-# twice. Measured 2026-12-13: --lite 900 s, 1.1 GB peak; --gosh-lint 36 s warm (160 s cold), 300 MB.
+# What a merge is held to: --narrow (the owner, 2026-12-13: "yes, narrow check per merge, full at pin moves"; until then --lite
+# and --gosh-lint). The full check (--lite, which runs the judge, and --gosh-lint, or gosh's own proofs)
+# runs when gosh moves its prover pin. Why: 160 lands on main since 2026-11-18, about 5 a day since 12-01; the checks before a merge are recorded catching 3 things (627616c, 8f48cff, 9d6463d), each cheap to patch after; main reaches nothing until gosh moves its pin.
+# Measured 2026-12-13: --narrow 80 s with no NAME, 162 s with quick, 270 MB; --lite 979 s, 660 MB;
+# --gosh-lint 210 s cold, 710 MB.
 #
 # gosh's proofs stand in gosh, beside its classes, and gosh runs them by its tools/proofs.sh with
 # its own copy of the prover (since 2026-11-21). Here the same proofs are run by this prover, so
@@ -22,12 +28,16 @@
 set -e
 cd "$(dirname "$0")/.."
 MODE=heavy
+NAMES=""
 for a in "$@"; do
     case "$a" in
         --lite) MODE=lite ;;
         --gosh) MODE=gosh ;;
         --gosh-lint) MODE=gosh-lint ;;
-        *) echo "check: cannot start: $a is not --lite, --gosh or --gosh-lint"; exit 2 ;;
+        --narrow) MODE=narrow ;;
+        -*) echo "check: cannot start: $a is not --narrow, --lite, --gosh or --gosh-lint"; exit 2 ;;
+        *) [ "$MODE" = narrow ] || { echo "check: cannot start: $a: a name is given only after --narrow"; exit 2; }
+           NAMES="$NAMES $a" ;;
     esac
 done
 LEAN_VERSION=4.36.0
@@ -107,6 +117,35 @@ gosh_lane() {
     echo "gosh: its proofs pass, by this prover (at $GOSH_COMMIT)"
 }
 
+if [ "$MODE" = narrow ]; then
+    # What a merge is held to (the owner, 2026-12-13: "yes, narrow check per merge, full at pin moves"):
+    # (1) every class and claims file of the prover's own read again, no Lean, and what is generated
+    # the same as what is committed: a change to the reader, the lint, the refusals or the model reaches
+    # every sample, and is seen here (it would have seen 8628268 refuse Twice, which the change never
+    # touched); (2) every case of the prover's suite that needs no Lean; (3) the proofs and red cases of
+    # each NAME changed (a sample or a class of the prover's own; a lesson's class, by course/prove.sh).
+    [ -n "$NAMES" ] || echo "narrow: no NAME given: no proof run, only what reaches every sample"
+    start=$(date +%s)
+    mkdir -p build
+    classes=$(sed -n 's/^sh prove.sh \(.*\) >>\{0,1\} build\/judge.log.*/\1/p' prover/judge.sh | tr '\n' ' ')
+    (cd prover && READ_ONLY=claims SUBJECT=$PWD/sample sh prove.sh $classes) > build/narrow-read.log 2>&1 \
+        || { tail -n 5 build/narrow-read.log; echo "check: FAIL: a class of the prover's own is no longer read as it was (log: build/narrow-read.log)"; exit 1; }
+    changed=$(git status --porcelain -- prover/gen)
+    [ -z "$changed" ] || { echo "$changed" | head -n 10; echo "check: FAIL: what is generated differs from what is committed (git diff -- prover/gen)"; exit 1; }
+    echo "narrow: every class of the prover's own read, and gen/ as committed ($(( $(date +%s) - start )) s)"
+    git diff --quiet origin/main -- prover/ingress.py 2>/dev/null || NARROW_INGRESS=1
+    export NARROW_INGRESS
+    PATH="$(dirname "$LEAN"):$PATH" "$PYTHON" prover/test_prooc.py --narrow $NAMES > build/narrow-tests.log 2>&1 \
+        || { grep FAIL build/narrow-tests.log | tail -n 10; echo "check: FAIL: the prover's own tests (log: build/narrow-tests.log)"; exit 1; }
+    echo "narrow: the suite's cases with no Lean${NARROW_INGRESS:+ (ingress.py changed: its cases too)}, and the red cases of:${NAMES:- none} ($(( $(date +%s) - start )) s)"
+    for n in $NAMES; do
+        [ -n "$(find course -name "$n.hpp" | head -n 1)" ] || continue
+        sh course/prove.sh "$n" > build/narrow-course.log 2>&1 || { tail -n 5 build/narrow-course.log; echo "check: FAIL: course/prove.sh $n"; exit 1; }
+        echo "narrow: course/prove.sh $n: $(grep '^PROVED' build/narrow-course.log | tail -n 1)"
+    done
+    echo "check: PASS (narrow, $(( $(date +%s) - start )) s; NOT run: the judge's proofs, the red cases of other names, gosh's lint and proofs: the full check, when gosh moves its prover pin)"
+    exit 0
+fi
 if [ "$MODE" = lite ]; then
     prover_lane
     echo "check: PASS (lite: the prover's own tests; NOT run: gosh's proofs by this prover. The whole check is tools/check.sh)"

@@ -567,8 +567,9 @@ does not hold, say so.
     in gosh), and leave out a test of what is proved, marked as such where it stands. A merge and
     CI are held to the whole check, which runs those tests too: a proof rests on the prover's
     reading, and that is only tested. (Here, since 2026-12-13, a merge of the prover is held to
-    its own tests and gosh's lint by it; gosh's proofs by a new prover run in gosh's own check,
-    when gosh moves its pin: the owner, "yes, merge on lint and lite".)
+    the narrow check, `tools/check.sh --narrow NAME...`: every sample read again with no Lean, the
+    suite's cases with no Lean, and the proofs and red cases of what changed; the full check runs
+    when gosh moves its prover pin: the owner, "yes, narrow check per merge, full at pin moves".)
 
 **Growing the prover**
 
