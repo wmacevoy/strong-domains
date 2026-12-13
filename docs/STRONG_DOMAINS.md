@@ -442,8 +442,10 @@ program, a device register, is a hidden input at the boundary. Today the lint's 
 a thread started beside state every thread shares, and says each other start, so that a person
 reads that what each thread is handed is its alone.
 
-**What is not built:** calls that may change another domain or come back, reference parameters
-under the borrow, the handle and its open, and the `volatile` mark.
+**What is not built**, and where it is queued: reference parameters under the borrow (queue
+item 45's (l), queued 2026-12-13); calls that may change another domain or come back, the handle
+and its open, and the `volatile` mark (queue item 53). Until 2026-12-13 none of it was queued, so
+this section read as held three weeks after it was agreed.
 
 ## How the prover grows
 
