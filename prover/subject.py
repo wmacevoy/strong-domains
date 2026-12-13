@@ -12,7 +12,7 @@ from cxxtypes import OPTIONS
 from reader import named_as, named_in, outer_constant, refuse, spaces_of
 
 
-PRE_FLAGS = ["-Dpre(x)=", "-Dprooc_pre=__builtin_assume"]
+PRE_FLAGS = ["-Dpre(x)=", "-Dpost(x)=", "-Dprooc_pre=__builtin_assume"]
 
 # What stands before a class read from another program. The standard headers a class in the subset
 # can need; and the two names a way in for code that is not proved is written with:
@@ -44,7 +44,10 @@ PRELUDE = ["#include <cstddef>", "#include <cstdint>", "#include <cstring>", "",
            "void set( uint64_t i, typename std::iterator_traits<Iterator>::value_type x ) const { PROOC_INSIDE( i < count ); *( first + i ) = x; } "
            "template <typename F, typename O> void put( uint64_t i, const subarray<F, O>& from ) const { "
            "PROOC_INSIDE( i <= count && from.size() <= count - i ); if ( from.size() != 0 ) std::memmove( &*( first + i ), &*from.data(), "
-           "from.size() * sizeof( typename std::iterator_traits<Iterator>::value_type ) ); } }; }",
+           "from.size() * sizeof( typename std::iterator_traits<Iterator>::value_type ) ); } "
+           # swap( i, j ): a window lent for writing, two elements exchanged; read as Prooc.Bytes.swap (reader.window_write)
+           "void swap( uint64_t i, uint64_t j ) const { PROOC_INSIDE( i < count && j < count ); "
+           "typename std::iterator_traits<Iterator>::value_type x = *( first + i ); *( first + i ) = *( first + j ); *( first + j ) = x; } }; }",
            # Strong::aligned<A, Iterator, Of>( a, n ): a subarray said to begin at a multiple of A (the lint's
            # rule an aligned window keeps where one is made). Handed to what is outside the program, read as
            # a window made there (reader.window_made); its alignment is not modelled.

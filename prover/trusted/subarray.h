@@ -24,7 +24,8 @@
  * copy( to, i, n ) copies n of them, from the i-th, to `to`: as memcpy does, and expecting what at()
  * does of each. It is how a window's bytes reach what keeps its own copy, with no pointer given out.
  *
- * set( i, x ) and put( i, from ) write: one element at i, and the elements of another window from i.
+ * set( i, x ) and put( i, from ) write: one element at i, and the elements of another window from i;
+ * swap( i, j ) exchanges the elements at i and j (since 2026-12-13: a swap keeps a permutation).
  * Only a window of elements that are not const has them (a window of `unsigned char*`, a written
  * window). A proved domain is lent one at its ABI for one call (docs/STRONG_DOMAINS.md, "The ABI is a
  * borrow"): what it writes is the caller's, and it keeps no alias of it. put() copies as memmove
@@ -65,6 +66,15 @@
 #ifndef __cpp_contracts
 #define pre( condition )
 #define STRONG_PRE_IS_NOTHING
+#endif
+
+/* post( condition ): what a call guarantees when it returns (REQUIREMENTS_v10, *post*), beside pre.
+   The prover reads one kind, post( permutation( w ) ), w a window lent for writing: when the call
+   returns, w holds the bytes it was lent, each as many times, in some order (*permutation*). It is
+   proved, never tested: nothing here runs it, and permutation() is declared, never defined, since
+   no run keeps a copy of what was lent to compare with. */
+#ifndef post
+#define post( condition )
 #endif
 
 namespace Strong {
@@ -109,9 +119,23 @@ public:
       std::memmove( &*( first + i ), &*from.data(), from.size() * sizeof( typename std::iterator_traits<Iterator>::value_type ) );
   }
 
+  /* The elements at i and j exchanged, of a window whose elements are not const (i == j changes
+     nothing): a permutation of what the window held. Expects i < size() and j < size(), proved of
+     every writer as at()'s is. */
+  void swap( uint64_t i, uint64_t j ) const pre( i < count && j < count )
+  {
+    typename std::iterator_traits<Iterator>::value_type x = *( first + i );
+    *( first + i ) = *( first + j );
+    *( first + j ) = x;
+  }
+
   /* Where the first element is: only where the program names this file (the lint, a pointer out). */
   Iterator data( void ) const { return first; }
 };
+
+/* A word of post( ... ) alone: never called (see post, above). */
+template <typename Iterator, typename Of>
+bool permutation( const subarray<Iterator, Of>& w );
 
 template <uint64_t A, typename Iterator, typename Of = void>
 class aligned

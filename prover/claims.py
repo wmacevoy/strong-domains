@@ -52,7 +52,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from clang_edge import configure_libclang, probe   # noqa: E402
 import claims_reader   # noqa: E402
 from cxx import (Cmp, Lit, LNot, Logic, Name,   # noqa: E402
-                 AllBytes, Ask, AskInv, CallFn, Choose, Do, Make, Prove, SeqSize, Window)
+                 AllBytes, Ask, AskInv, CallDo, CallFn, Choose, Do, Make, Prove, SeqByte, SeqSize, Window, walk)
 
 WORDS = set("at end from to in do then else if fun let have show match with where by def theorem open".split())
 
@@ -77,7 +77,8 @@ class Owed:
         self.n = 0
         self.loops = 0
         self.of = {}                    # each object: its class (the name it is proved under)
-        self.around = []                # what the loops around say of their variables (`a ≤ x`, `x ≤ b`)
+        self.around = []                # what the loops around say of their variables (`a ≤ x`, `x ≤ b`), and what a call lent a sequence gave back
+        self.now = {}                   # each sequence a call was lent for writing: its name in Lean after the call
 
     def fresh(self, stem):
         self.n += 1
@@ -99,7 +100,13 @@ class Owed:
         if isinstance(e, Name):
             return lean(e.x)
         if isinstance(e, SeqSize):
-            return "(Prooc.Bytes.size %s)" % lean(e.x)     # how many bytes a loop's sequence has
+            return "(Prooc.Bytes.size %s)" % self.seq(e.x)     # how many bytes a loop's sequence has
+        if isinstance(e, SeqByte):
+            # a byte of it, read where the C++ reads it: owed there, that it is in it (claims_reader.cond
+            # keeps the side of an `&&` or `||` that may not be read apart, with what it reads)
+            v = self.fresh("v")
+            gets.append("Prooc.Bytes.read %s (%s).toNat = some %s" % (self.seq(e.x), self.number(e.index, state, gets), v))
+            return v
         if isinstance(e, Ask):
             r = self.fresh("r")
             # a const method that loops takes fuel, as any method that loops does: some number of
@@ -119,11 +126,15 @@ class Owed:
         assert isinstance(e, Choose), e
         return "(if %s then %s else %s)" % (self.cond(e.c, state, gets), self.number(e.a, state, gets), self.number(e.b, state, gets))
 
+    def seq(self, x):
+        """A loop's sequence, by its name in Lean: after a call lent it for writing, what that gave back."""
+        return self.now.get(x, lean(x))
+
     def argument(self, a, state, gets):
         """What a method is handed: a number; or, for a window on bytes, the bytes it is a window on.
         A number may be what a const method of an object gives: `gets` is then what says so."""
         if isinstance(a, Window):
-            return lean(a.x)
+            return self.seq(a.x)
         return self.number(a, state, gets)
 
     @staticmethod
@@ -131,11 +142,17 @@ class Owed:
         """`text`, with what the const methods it names give: they run, leave the object, and give these."""
         if not gets:
             return text
-        names = " ".join(" ".join(re.findall(r"\b(fuel\d+)\b", g) + [g.rsplit(", ", 1)[1].rstrip(")").split(" ")[-1]]) for g in gets)
+        names = " ".join(g.split(" ")[-1] if g.startswith("Prooc.Bytes.read ") else      # (a byte read: its value)
+                         " ".join(re.findall(r"\b(fuel\d+)\b", g) + [g.rsplit(", ", 1)[1].rstrip(")").split(" ")[-1]]) for g in gets)
         return "(∃ %s, %s ∧ %s)" % (names, " ∧ ".join(gets), text)
 
     # conditions ---------------------------------------------------------------------------------
     def cond(self, e, state, gets):
+        if isinstance(e, Logic) and any(isinstance(x, SeqByte) for x in walk(e.b)):
+            # the right side is read only where the left does not decide (C++): what it reads, owed there alone
+            inner = []
+            right = self.asked(inner, self.cond(e.b, state, inner))
+            return "(%s %s %s)" % (self.cond(e.a, state, gets), "∧" if e.op == "&&" else "∨", right)
         if isinstance(e, Logic):
             return "(%s %s %s)" % (self.cond(e.a, state, gets), "∧" if e.op == "&&" else "∨", self.cond(e.b, state, gets))
         if isinstance(e, Cmp):
@@ -176,6 +193,23 @@ class Owed:
             return self.asked(gets, "(∃ %s, %s.new%s = some %s ∧ %s)" % (g, s.klass, args, g, self.chain(rest, now, binders, end)))
         if isinstance(s, Prove):
             return "(%s ∧ %s)" % (self.holds(s.c, state), self.chain(rest, state, binders, end))
+        if isinstance(s, CallDo):
+            # it ends with no memory error, for some fuel; after it each sequence lent is what it gave
+            # back, and a loop inside the rest knows it (as what the loops around say of their variables)
+            gets = []
+            args = "".join(" (%s)" % self.argument(a, state, gets) for a in s.args)
+            fuel = self.fresh("fuel") if self.fuel(s.fn, "call") else None
+            back = [self.fresh(lean(x)) for x in s.written]
+            said = "%s.call %s%s.raw%s = some (%s.raw, ((), %s))" % (s.fn, fuel + " " if fuel else "", s.fn, args, s.fn, ", ".join(back))
+            known = [(fuel, "Nat")] if fuel else []
+            known += [(b, "Prooc.Bytes") for b in back]
+            before, self.now = dict(self.now), dict(self.now, **dict(zip(s.written, back)))
+            outer, self.around = self.around, self.around + [said]
+            try:
+                rest_text = self.chain(rest, state, binders + known, end)
+            finally:
+                self.now, self.around = before, outer
+            return self.asked(gets, "(∃ %s, %s ∧ %s)" % (" ".join(n for n, _ in known), said, rest_text))
         if isinstance(s, Do):
             gets = []
             args = "".join(" (%s)" % self.argument(a, state, gets) for a in s.args)
@@ -283,7 +317,7 @@ def main():
     def walk(n):
         if isinstance(n, (Make, Do, Ask, AskInv)) and n.klass:
             used.add(n.klass)
-        if isinstance(n, CallFn):
+        if isinstance(n, (CallFn, CallDo)):
             used.add(n.fn)
         for v in vars(n).values() if hasattr(n, "__dict__") else ():
             for x in (v if isinstance(v, list) else [v]):

@@ -7,7 +7,7 @@ import re
 from cxx import (Byte, Call, Cmp, Compl, Conv, Count, Div, Elem, Lit, LNot, Logic, Name, NonZero,  # noqa: F401
                  OtherCall, Made, FieldDo, LocalDo, Paren, Bin, SignedBin, Shift, Size, TermOp, Truth, Value,
                  Block, Break, CallStmt, Compound, Continue, Decl, ForLoop, Ite, Fill, Memcpy, Memset, ObjDecl, OutCall, OutDo, Ret, walk,
-                 Seq, Set, Skip, Sorted, Step, Sub, Bswap, Gives, Throw, End, ViewDecl, WhileLoop, WinSet, WinPut, walk)
+                 Seq, Set, Skip, Sorted, Step, Sub, Bswap, Gives, Throw, End, ViewDecl, WhileLoop, WinSet, WinPut, WinSwap, walk)
 from cxxtypes import OPTIONS, ClassT, GenT, TermT, binders, convert, lean_name, result_type
 
 
@@ -225,7 +225,7 @@ class Writer:
             for x in walk(top):
                 if isinstance(x, LocalDo):
                     names.add(x.x)
-                elif isinstance(x, (WinSet, WinPut)):
+                elif isinstance(x, (WinSet, WinPut, WinSwap)):
                     names.add(x.view)
                 elif isinstance(x, (Set, Compound, Step)):
                     if isinstance(x.target, Name) and x.target.what != "field":
@@ -437,6 +437,9 @@ class Writer:
         elif isinstance(s, WinSet):     # a byte of a window lent for writing: it becomes what the write leaves it
             out.append("%s%s := (← Prooc.Bytes.write %s (%s).toNat %s)"
                        % (pad, lean_name(s.view), lean_name(s.view), self.expr(s.index), self.expr(s.value)))
+        elif isinstance(s, WinSwap):    # two bytes of a window lent for writing, exchanged
+            out.append("%s%s := (← Prooc.Bytes.swap %s (%s).toNat (%s).toNat)"
+                       % (pad, lean_name(s.view), lean_name(s.view), self.expr(s.i), self.expr(s.j)))
         elif isinstance(s, WinPut):
             src = s.src
             whole = src.field is None and src.j is None and isinstance(src.n, Size) and src.n.view == src.view

@@ -18,7 +18,7 @@ from clang.cindex import CursorKind as K, TypeKind as TK
 
 from clang_edge import operator_of
 from cxx import (Cmp, Lit, LNot, Logic, Name,
-                 AllBytes, AllValues, Ask, AskInv, CallFn, Choose, Do, Make, Proof, Prove, SeqSize, Window)
+                 AllBytes, AllValues, Ask, AskInv, CallDo, CallFn, Choose, Do, Make, Proof, Prove, SeqByte, SeqSize, Window)
 
 UNSIGNED = (TK.UCHAR, TK.USHORT, TK.UINT, TK.ULONG, TK.ULONGLONG)
 
@@ -109,6 +109,11 @@ class ProofReader:
             on = strip(list(ch[0].get_children())[0]) if ch and ch[0].kind == K.MEMBER_REF_EXPR and list(ch[0].get_children()) else None
             if on is not None and on.kind == K.DECL_REF_EXPR and on.referenced.get_usr() in self.bytes:
                 return SeqSize(on.spelling)
+        if e.kind == K.CALL_EXPR and e.referenced is not None and e.referenced.spelling == "operator[]":
+            ch = [strip(x) for x in e.get_children()]
+            if len(ch) != 3 or ch[0].kind != K.DECL_REF_EXPR or ch[0].referenced.get_usr() not in self.bytes:
+                refuse(e, "`[ i ]` of something that is not a loop's sequence of bytes")
+            return SeqByte(ch[0].spelling, self.number(ch[2], 64, made))
         if e.kind == K.CALL_EXPR and e.referenced is not None and e.referenced.kind == K.FUNCTION_DECL:
             f = e.referenced.spelling
             if f not in self.functions:
@@ -156,9 +161,13 @@ class ProofReader:
             refuse(e, "a call that is not of a method of an object of the set (%s)" % self.set_names())
         return m, on.referenced.get_usr()
 
-    def argument(self, a, p, made):
-        """What a method is handed: a number; or, for a parameter that is a window on bytes, a Window."""
+    def argument(self, a, p, made, written=False):
+        """What a method is handed: a number; or, for a parameter that is a window on bytes, a Window.
+        `written`: a function lent it for writing may be handed one (a Window of a sequence the loop
+        gives by value, so the claim owns its bytes); else a window lent for writing is refused."""
         t = p.type.get_canonical().spelling
+        if t.startswith("Strong::subarray<unsigned char *") and not written:
+            refuse(a, "a window lent for writing, handed to other than a function of the set called as a statement (not yet)")
         fixed = re.match(r"Strong::fixed<(\d+)[UL]*[,>]", t)
         if not (t.startswith("Strong::subarray<") or fixed or t in ("Bytes", "const Bytes")):
             return self.number(a, width(p.type, a), made)
@@ -182,6 +191,38 @@ class ProofReader:
                 or not made_of.endswith("(%s.data(),%s.size())" % (found[0].spelling, found[0].spelling)):
             refuse(a, "a window that is not `W( b.data(), b.size() )` of one loop's sequence of bytes")
         return Window(found[0].spelling)
+
+    def lend(self, s):
+        """`f( W( b.data(), b.size() ), ... );`: a function of the set, called as a statement, lent a
+        written window on a loop's sequence b, which the loop gives by value (its bytes are the claim's
+        own). After it, b is what the call gave back. Each sequence lent once, and nothing else lent
+        for writing (not yet)."""
+        f = s.referenced.spelling
+        if f not in self.functions:
+            refuse(s, "a call of `%s`, which is not a function of the set proved before this file (%s)" % (f, self.set_names()))
+        params = list(s.referenced.get_arguments())
+        written = [p for p in params if p.type.get_canonical().spelling.startswith("Strong::subarray<unsigned char *")]
+        if s.referenced.result_type.get_canonical().kind != TK.VOID or not written:
+            refuse(s, "a function called as a statement that gives something, or is lent no window for writing: what it "
+                      "gives is kept nowhere (call it in a HOLDS)")
+        args = []
+        for a, p in zip(s.get_arguments(), params):
+            if p in written:
+                w = self.argument(a, p, frozenset(), written=True)
+                var = next(x.referenced for x in a.walk_preorder() if x.kind == K.DECL_REF_EXPR and x.spelling == w.x)
+                if var.type.is_const_qualified() or var.type.kind == TK.LVALUEREFERENCE:
+                    refuse(a, "a window lent for writing on `%s`, which the loop gives as const: write "
+                              "`for ( std::vector<unsigned char> %s : every_bytes() )`, so its bytes are the claim's" % (w.x, w.x))
+                args.append(w)
+            else:
+                t = p.type.get_canonical()
+                if t.kind == TK.LVALUEREFERENCE or t.kind == TK.RECORD:
+                    refuse(a, "a function called as a statement handed other than numbers and windows lent for writing (not yet)")
+                args.append(self.number(a, width(t, a), frozenset()))
+        lent = [a.x for a in args if isinstance(a, Window)]
+        if len(set(lent)) < len(lent):
+            refuse(s, "one sequence lent twice to a call for writing: the two windows would be one memory")
+        return CallDo(self.functions[f], args, lent)
 
     # conditions ---------------------------------------------------------------------------------
     def cond(self, e, made):
@@ -276,7 +317,7 @@ class ProofReader:
             return Prove(self.cond(list(s.get_arguments())[0], made)), made
         if k == "call":
             if s.referenced is not None and s.referenced.kind == K.FUNCTION_DECL:
-                refuse(s, "a function called as a statement: what it gives is kept nowhere (call it in a HOLDS)")
+                return self.lend(s), made
             m, obj = self.method(s)
             if obj not in made:
                 refuse(s, "the object is used before it is made")

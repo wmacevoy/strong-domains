@@ -17,7 +17,7 @@ from cxxtypes import ABI_V4, OPTIONS, OWN, READ, USED, BytesT, ClassT, GenT, Int
 from cxx import (Byte, Call, Cmp, Compl, Conv, Count, Div, Elem, Lit, LNot, Logic, Name, NonZero,
                  OtherCall, Made, FieldDo, LocalDo, Paren, Bin, SignedBin, Shift, Size, TermOp, Truth, Value,
                  Block, Break, CallStmt, Compound, Continue, Decl, ForLoop, Ite, Fill, Memcpy, Memset, ObjDecl, OutCall, OutDo, Ret,
-                 Seq, Set, Skip, Sorted, Step, Sub, Bswap, Gives, Throw, End, ViewDecl, WhileLoop, WinSet, WinPut)
+                 Seq, Set, Skip, Sorted, Step, Sub, Bswap, Gives, Throw, End, ViewDecl, WhileLoop, WinSet, WinPut, WinSwap)
 
 
 UNSIGNED = {TK.UCHAR: 8, TK.USHORT: 16, TK.UINT: 32, TK.ULONG: 64, TK.ULONGLONG: 64, TK.BOOL: 8}
@@ -1126,7 +1126,7 @@ class BodyReader:
         put = c
         while put.kind == CK.UNEXPOSED_EXPR and len(list(put.get_children())) == 1:     # (a temporary's cleanup: `w.put( i, v.sub( j, n ) )`)
             put = list(put.get_children())[0]
-        if put.kind == CK.CALL_EXPR and put.spelling in ("set", "put") and self.window_of(put, put.spelling) is not None:
+        if put.kind == CK.CALL_EXPR and put.spelling in ("set", "put", "swap") and self.window_of(put, put.spelling) is not None:
             return self.window_write(put)
         if k == CK.CALL_EXPR:
             out = self.outside_call(c)
@@ -1658,9 +1658,9 @@ class BodyReader:
         return Memcpy(dst[0], dst[2], None, name, offset, count, src_obj=None, place=where(c))
 
     def window_write(self, c):
-        """W.set( i, x ) or W.put( i, from ), W a window parameter lent for writing (trusted/subarray.h):
-        one byte at i, or the bytes of another window (one of this method's, whole or by sub()) from
-        i. What is owed is that each falls within W, and the other within its own; W's bytes are then
+        """W.set( i, x ), W.put( i, from ) or W.swap( i, j ), W a window parameter lent for writing
+        (trusted/subarray.h): one byte at i, the bytes of another window (one of this method's, whole
+        or by sub()) from i, or the bytes at i and j exchanged. What is owed is that each falls within W, and the other within its own; W's bytes are then
         what the write leaves them, and given back at the end (Method.lent). Not into a window that is
         not lent for writing, and not from W itself (the model would read W as it was)."""
         parts = list(c.get_children())
@@ -1670,10 +1670,13 @@ class BodyReader:
             refuse(c, "a write through a window that is not one of this method's parameters lent for writing "
                       "(a `Strong::subarray<unsigned char*>`)")
         if len(parts) != 3:
-            refuse(c, "a window's %s() takes where, and %s" % (c.spelling, "a byte" if c.spelling == "set" else "a window"))
-        if int_of(parts[1].type, parts[1]).signed and self.literal(parts[1]) is None:
-            refuse(parts[1], "a window's %s() takes an unsigned index" % c.spelling)
+            refuse(c, "a window's %s() takes where, and %s" % (c.spelling, {"set": "a byte", "put": "a window", "swap": "where else"}[c.spelling]))
+        for x in (parts[1:] if c.spelling == "swap" else parts[1:2]):
+            if int_of(x.type, x).signed and self.literal(x) is None:
+                refuse(x, "a window's %s() takes an unsigned index" % c.spelling)
         at = self.expr(parts[1])
+        if c.spelling == "swap":
+            return WinSwap(name, at, self.expr(parts[2]), place=where(c))
         if c.spelling == "set":
             v = int_of(parts[2].type, parts[2])
             if v.width != 8 or v.signed:
@@ -2363,6 +2366,34 @@ def part_class(call):
     return used_class(field, t).k
 
 
+def post_of(cursor):
+    """The windows `post( permutation( w ) )` names in a declaration (REQUIREMENTS_v10, *post*), read
+    from its words before the body, as with_pre reads `pre`: (the name, the cursor). Any other
+    post is refused: not yet."""
+    body = [c for c in cursor.get_children() if c.kind == CK.COMPOUND_STMT]
+    stop = body[0].extent.start.offset if body else None
+    toks = [t.spelling for t in cursor.get_tokens() if stop is None or t.extent.start.offset < stop]
+    said, depth, i = [], 0, 0
+    while i < len(toks):
+        if toks[i] == "post" and depth == 0 and toks[i + 1:i + 2] == ["("]:
+            j, d = i + 1, 0
+            while j < len(toks):
+                d += {"(": 1, ")": -1}.get(toks[j], 0)
+                if d == 0:
+                    break
+                j += 1
+            inside = toks[i + 2:j]
+            if len(inside) != 4 or inside[0] != "permutation" or inside[1] != "(" or inside[3] != ")":
+                refuse(cursor, "a post that is not `post( permutation( w ) )`, w a window lent for writing (not yet: "
+                               "`post( %s )`)" % " ".join(inside))
+            said.append(inside[2])
+            i = j + 1
+            continue
+        depth += {"(": 1, ")": -1}.get(toks[i], 0)
+        i += 1
+    return said
+
+
 def read_method(cursor, klass):
     """A method's declaration: (cxx.Method, MethodText). Its body is read after every method's
     declaration is (read_bodies)."""
@@ -2390,9 +2421,17 @@ def read_method(cursor, klass):
         abi_entry(cursor)
     m.throws_said = throws_said(cursor)
     m.usr = cursor.get_usr()
+    m.post = post_of(cursor)
+    for w in m.post:
+        if w not in m.lent or not isinstance(dict(m.params).get(w), BytesT):
+            refuse(cursor, "post( permutation( %s ) ), and %s is not a window this is lent for writing" % (w, w))
+        if m.post.count(w) > 1:
+            refuse(cursor, "post( permutation( %s ) ) said twice" % w)
     m.words = words(body)
     m.throws = any(v.kind == CK.CXX_THROW_EXPR for v in body.walk_preorder())
     m.ends = any(system_call(v, ENDS + ("__assert_fail", "__assert_rtn", "_assert")) is not None for v in body.walk_preorder())
+    if m.post and (m.throws or m.ends):
+        refuse(cursor, "a post on a method that may throw or end the process (not yet: what it gives back is then an Outcome)")
     for v in body.walk_preorder():        # a local that is another class's value: that class is used
         if v.kind == CK.VAR_DECL and v.type.get_canonical().kind == TK.RECORD and plain_type(v.type) != m.unread and not is_term(v.type):
             u = used_class(v, v.type.get_canonical())
@@ -2641,6 +2680,8 @@ def read_whole(cursor):
                         and subarray_of(x.type) is None:        # a window is a view, as a pointer and its number are
                     refuse(x, "a constructor's parameter that is a value of another class (not yet)")
             read_params(c, k, m)
+            if post_of(c):
+                refuse(c, "a post on a constructor: nothing is lent to one for writing")
             d = c.get_definition() or c       # (defined outside the class, after it in the text read: `defined FILE`)
             term_uses(d, cursor)
             m.usr = c.get_usr()

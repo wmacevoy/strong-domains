@@ -104,6 +104,31 @@ def put (b : Bytes) (i : Nat) (s : Bytes) : Option Bytes :=
           by have := b.small; simp [Array.size_extract]; omega⟩
   else none
 
+/-- Two bytes of a window lent for writing exchanged (`w.swap( i, j )`, trusted/subarray.h): `none` if
+either is not in it. -/
+def swap (b : Bytes) (i j : Nat) : Option Bytes :=
+  if h : i < b.bytes.size ∧ j < b.bytes.size then
+    some ⟨b.bytes.swap i j h.1 h.2, by have := b.small; simp; omega⟩
+  else none
+
+/-- *permutation* (REQUIREMENTS_v10): the bytes of `b` are those of `a`, each as many times, in some
+order. What `post( permutation( w ) )` says of what a call gives back of `w`, and what it was lent. -/
+def Perm (a b : Bytes) : Prop := a.bytes.Perm b.bytes
+
+theorem Perm.refl (a : Bytes) : Perm a a := Array.Perm.refl a.bytes
+
+theorem Perm.trans {a b c : Bytes} (h1 : Perm a b) (h2 : Perm b c) : Perm a c := Array.Perm.trans h1 h2
+
+/-- THE LAW OF SWAP: a swap is a permutation of what the window held. -/
+theorem swap_perm (h : swap b i j = some c) : Perm b c := by
+  unfold swap at h; split at h
+  · simp at h; rw [← h]; exact (Array.swap_perm _ _).symm
+  · simp at h
+
+/-- A swap keeps the window's size. -/
+theorem swap_size (h : swap b i j = some c) : c.bytes.size = b.bytes.size := by
+  unfold swap at h; split at h <;> simp_all; rw [← h]; simp
+
 /-- A write keeps the window's size. -/
 theorem write_size (h : write b i x = some c) : c.bytes.size = b.bytes.size := by
   unfold write at h; split at h <;> simp_all; rw [← h]; simp

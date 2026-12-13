@@ -482,6 +482,15 @@ class WinSet(Node):
 
 
 @dataclass
+class WinSwap(Node):
+    """`w.swap( i, j )`: two bytes of a window lent for writing (`view`) exchanged, each owed below
+    its size: a permutation of what it held (Prooc.Bytes.swap_perm)."""
+    view: str
+    i: Node
+    j: Node
+
+
+@dataclass
 class WinPut(Node):
     """`w.put( i, from )`: the bytes of another window (`src`, a Sub: whole, or by sub()), copied into
     a window lent for writing (`view`) from i, owed within both."""
@@ -534,6 +543,7 @@ class Method:
         self.body = None            # a Block
         self.pre, self.tested = [], False
         self.fuel = False
+        self.post = []              # the windows lent for writing it says, by `post( permutation( w ) )`, it gives back a permutation of
         self.rec = False            # it calls itself: its model is a step, handed what to call for that (`recur`), and a knot
         self.throws = False         # a `throw` is in its body
         self.world = False          # it calls a function outside the program: its model is handed a world
@@ -667,6 +677,25 @@ class Choose(Node):
 class SeqSize(Node):
     """`x.size()`: how many bytes the sequence `x` of a loop over every_bytes() has."""
     x: str
+
+
+@dataclass
+class SeqByte(Node):
+    """`x[i]`: a byte of a loop's sequence `x`, read where it is (since 2026-12-13): the claim owes
+    that i is below its size wherever the C++ would read it."""
+    x: str
+    index: Node
+
+
+@dataclass
+class CallDo(Node):
+    """`f( args );`, a function of the set (`fn`) called as a statement of its own, void, lent a
+    written window on a loop's sequence (since 2026-12-13, QUEUE item 55 part 2): it ends, commits no
+    memory error, and the sequence is after it what the call gives back. `args`: numbers, or a Window;
+    `written`: the sequences lent so, by name."""
+    fn: str
+    args: list
+    written: list
 
 
 @dataclass

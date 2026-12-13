@@ -543,8 +543,14 @@ a proved class (read as the value), `T&` of a number, and a window that may be w
 (`Strong::subarray<unsigned char*>`, by value or `const&`). A `T&` and a written window are a value
 in and a new value out: the model gives each back after the result (`R × P1 × P2`), and the
 comparison prints, after each call, what the C++ left in each beside what the model gives (a window's
-bytes in hex). A written window is written by `set( i, byte )` and `put( i, window )` (a memmove;
-owed: within it), never by `data()`. Each is used by its own name only; refused, saying why: a
+bytes in hex). A written window is written by `set( i, byte )`, `put( i, window )` (a memmove;
+owed: within it) and `swap( i, j )` (since 2026-12-13, `Prooc.Bytes.swap`; owed: both within it;
+its law, `Prooc.Bytes.swap_perm`: a swap is a permutation), never by `data()`. **A post**
+(REQUIREMENTS_v10, since 2026-12-13): `post( permutation( w ) )`, beside `pre`, w a window lent for
+writing, says that what the call gives back of w is the bytes it was lent, each as many times, in
+some order (`Prooc.Bytes.Perm`); it is owed of every call that gives a result (`NAME_post_w`), and
+proved, never run (`trusted/subarray.h` declares `permutation`, and defines it nowhere). Any other
+post, a post on a constructor, or on a method that may throw or end, is refused (not yet). Each is used by its own name only; refused, saying why: a
 reference that is not a parameter (a field, a local, what is given back), a lambda, a `const_cast`,
 the address of a lent name, a cast of one to a pointer or a reference, `&&`, a window by `T&`, a
 window put into itself, a constructor lent something for writing. The lint's one-name rule holds
@@ -763,7 +769,21 @@ whose file it is and of every domain proved before it in the run: it may make ob
 their classes, each once, and call their functions (`sample/set/`: `claims/Jar.claims.cpp` makes two
 jars and calls `fits`). Each class and function is still proved alone; the claims file is where
 what they do together is claimed. A function is called in a condition or to make what a method is
-handed, not as a statement, since what it gives would be kept nowhere.
+handed, not as a statement, since what it gives would be kept nowhere; but see the next.
+
+**A claim lends a written window** (since 2026-12-13, `claims/quick.claims.cpp`; QUEUE item 55,
+part 2). A loop that gives its sequence by value, `for ( std::vector<unsigned char> b : every_bytes() )`,
+owns those bytes, and may lend them for writing to a void function of the set called as a statement:
+`quick( Strong::subarray<unsigned char*>( b.data(), b.size() ), 0, b.size() );`. The call owes that it
+ends with no memory error; after it, `b` is what the call gave back, and a loop inside the rest knows
+it (the call's result is said beside the loop's bounds). `b[ i ]` reads a byte of it, owed in it where
+the C++ reads it: the side of an `&&` or `||` that may go unread owes its reads there alone, so
+`!( i < j && j < b.size() ) || b[i] <= b[j]` says "in order" over every two places. The sample's is
+proved of every two bytes (`every_bytes( 2 )`); of every sequence, Haiku left it (QUEUE item 55):
+its proof needs what each call of itself keeps outside its range, and of the range, which quick's post
+does not yet say. Refused, saying
+why: a sequence lent twice to one call, a window lent for writing to a method or in a condition, and
+a function so called that gives something or is lent a number for writing (not yet).
 
 **A call that may throw, in a claim** (since 2026-12-07, `claims/Pile.claims.cpp`). A claim may call
 a method, or a function of the set, that may throw: it owes that the call gives, and does not

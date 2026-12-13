@@ -63,6 +63,15 @@ def emit_owed(k, src):
             L += ["  /-- `%s` leaves the invariant true%s. -/" % (m.name, said),
                   "  %s_inv : %s %s, %s%s me%s = some (me', r) → %s%s me'"
                   % (m.name, me, out, hyp, call, args, "r ≠ Prooc.Outcome.ended → " if m.ends else "", inv)]
+        # What it says it guarantees when it returns (REQUIREMENTS_v10, *post*): of each window named,
+        # what it gives back of it is a permutation of what it was lent, for every fuel that gives a result.
+        lent = [p for p, _ in m.params if p in m.lent]
+        for w in m.post:
+            i = lent.index(w)
+            back = "r.2" + ".2" * i + (".1" if i < len(lent) - 1 else "")
+            L += ["  /-- `%s` gives back a permutation of the window `%s` it was lent: `post( permutation( %s ) )`. -/" % (m.name, w, w),
+                  "  %s_post_%s : ∀%s%s (me : %s)%s %s, %s%s%s me%s = some (me', r) → Prooc.Bytes.Perm %s %s"
+                  % (m.name, w, G, fuel_all, lt, binders(m), out, hyp, call, fuel, args, lean_name(w), back)]
         # What may end the process or throw only where it is declared to (the owner, 2026-11-28:
         # "declare all throws/exits"): an assert that is not, is owed never to fail.
         for kind, what, said in (("ends", "ended", "ends the process"), ("throws", "thrown", "throws")):

@@ -26,7 +26,7 @@ import sys
 # The primitives a model is written with, and the facts of BitVec the arithmetic needs: unfolded
 # or used by the automatic proof, beside the class's own definitions.
 PRIMITIVES = ["Prooc.get", "Prooc.set", "Prooc.shl", "Prooc.shr", "Prooc.div", "Prooc.mod",
-              "Prooc.sadd", "Prooc.ssub", "Prooc.copyIn", "Prooc.copyOwn", "Prooc.bytesOf", "Prooc.fill", "Prooc.Bytes.read", "Prooc.Bytes.sub", "Prooc.Bytes.write", "Prooc.Bytes.put", "Prooc.Bytes.ofArray", "Prooc.span", "Prooc.outside", "Prooc.pick",
+              "Prooc.sadd", "Prooc.ssub", "Prooc.copyIn", "Prooc.copyOwn", "Prooc.bytesOf", "Prooc.fill", "Prooc.Bytes.read", "Prooc.Bytes.sub", "Prooc.Bytes.write", "Prooc.Bytes.put", "Prooc.Bytes.swap", "Prooc.Bytes.ofArray", "Prooc.span", "Prooc.outside", "Prooc.pick",
               "Prooc.Bytes.size_toNat", "Prooc.Bytes.size_eq", "BitVec.lt_def", "BitVec.le_def"]
 # What the bytes a copy leaves are: unfolded only where a statement is of more than memory (a _safe
 # statement is of the bounds alone, and an array of 2048 bytes written out is too much for the kernel).
@@ -118,6 +118,8 @@ def counting_loops(c):
     only made one more, at the end of the round, b does not change in the loop, and no round
     returns. Of each: the names its lemma is written with. What a loop rests on is then derived:
     the measure b less i, and the class's invariant if the loop changes the object."""
+    if not os.path.exists("gen/%sModel.lean" % c):
+        return []       # (what is claimed of a set, CClaims: it has no model of its own)
     text = open("gen/%sModel.lean" % c).read()
     found = []
     for m in re.finditer(r"^def (\S+)\.round(\d+) \(fuel : Nat\)(.*?) : Option \(Prooc\.Step \((.*?)\) \(.*\)\) := do\n(.*?)\n\n",
@@ -179,7 +181,11 @@ def loop_lemma(c, L, unfold):
 
 
 def write(c, owed, unfold, left, path, second=frozenset(), loops=True):
-    L = ["import %sOwed" % c, "",
+    # Of what is claimed (CClaims): what is proved of each domain it is of may be used, as a lemma
+    # (`U.Proof.m_ends`, a post), so that what a domain's proof shows is not shown again here.
+    proved = [] if os.path.exists("gen/%sModel.lean" % c) else [
+        u for u in re.findall(r"^import (\S+)Model$", open("gen/%sOwed.lean" % c).read(), re.M) if os.path.exists("build/%sProof.olean" % u)]
+    L = ["import %sOwed" % c] + ["import %sProof" % u for u in proved] + ["",
          "/-! The proofs about %s: a DRAFT by draft.py. Nothing here is trusted, and nothing here says" % c,
          "what is owed: that is `%s.Owed`, generated from the class. Each statement was tried by the" % c,
          "automatic proofs; a statement they did not close is `sorry`, marked LEFT, which the audit refuses. -/", "",
@@ -289,6 +295,10 @@ runs of the check what took it 21 without):
    arguments (`hs` is `fun _ _ => rfl`), and a measure that each call of itself makes smaller (for
    quicksort, hi less lo). What is left is one call (`hstep`): unfold the step, not the knot, and use
    what `hstep` gives of each call of itself (`g`).
+   A post (`NAME_post_W`, that what it gives back of a window is a permutation of what it was
+   lent): each swap is one (`Prooc.Bytes.swap_perm`), and they compose (`Prooc.Bytes.Perm.refl`,
+   `Prooc.Bytes.Perm.trans`); a loop carries "a permutation of what was lent" as what each round
+   keeps, and a method that calls itself is proved by induction on `fuel`, its step unfolded.
 8. After the cases, `simp_all` then `bv_omega` (or `omega`), chained with `<;>`, closes most.
 
 Give up after {tries} runs of the check. Report the proof you wrote and the check's last line, or
@@ -313,6 +323,17 @@ def theorem_text(text, name):
     return i, j, lines
 
 
+def model_of(c):
+    """The model a brief names; of what is claimed (CClaims), the models it is of, and what is proved
+    of them, which its proof imports and may use."""
+    if os.path.exists("gen/%sModel.lean" % c):
+        return os.path.abspath("gen/%sModel.lean" % c)
+    us = re.findall(r"^import (\S+)Model$", open("gen/%sOwed.lean" % c).read(), re.M)
+    said = ", ".join(os.path.abspath("gen/%sModel.lean" % u) for u in us)
+    proved = [os.path.abspath("proofs/%sProof.lean" % u) for u in us if os.path.exists("build/%sProof.olean" % u)]
+    return said + ("; and what is proved of them, imported, whose theorems you may use as lemmas: " + ", ".join(proved) if proved else "")
+
+
 def briefs(c, owed, left, lean, tries=12):
     home = os.path.dirname(os.path.abspath(__file__))
     for name, st in owed:
@@ -325,7 +346,7 @@ def briefs(c, owed, left, lean, tries=12):
                                                                   lean=os.path.abspath(lean) if os.sep in lean else lean))
         open(os.path.join(d, "BRIEF.md"), "w").write(BRIEF.format(
             file=os.path.join(d, "%sProof.lean" % c), name=name, statement=st, check=os.path.join(d, "check.sh"),
-            forbidden=", ".join(FORBIDDEN), klass=c, model=os.path.abspath("gen/%sModel.lean" % c),
+            forbidden=", ".join(FORBIDDEN), klass=c, model=model_of(c),
             prooc=os.path.join(home, "Prooc.lean"), tries=tries))
 
 
@@ -368,7 +389,9 @@ def main():
     if not os.path.exists("build/%sOwed.olean" % c):
         sys.exit("draft: build/%sOwed.olean is not there: prove.sh compiles what is owed first" % c)
     owed = statements(c)
-    unfold = list(dict.fromkeys(definitions(c) + PRIMITIVES))
+    # (of what is claimed, CClaims, which has no model: the models its statements are of)
+    models = [] if os.path.exists("gen/%sModel.lean" % c) else re.findall(r"^import (\S+)Model$", open("gen/%sOwed.lean" % c).read(), re.M)
+    unfold = list(dict.fromkeys(definitions(c) + [d for u in models for d in definitions(u)] + PRIMITIVES))
     if any("Prooc.count" in open("gen/%sModel.lean" % d.split(".")[0]).read() for d in unfold if not d.startswith(("Prooc.", "BitVec."))):
         unfold += COUNTING
     # A loop's lemma is proved by the automatic proof too, and is not one of what is owed: where that
