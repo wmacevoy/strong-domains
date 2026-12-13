@@ -2,6 +2,34 @@
 
 *Public. Started 2026-11-18.*
 
+## What it is for
+
+A way to build programs, in C++ for now, that are:
+
+1. **Useful first:** worth using whether or not anyone knows how they were made. The other four
+   goals exist to keep this one true.
+2. **Reviewably correct:** every claim a program makes of itself is proved, assumed by name, or
+   listed as not yet proved. A reviewer can tell which by reading the repository and running its
+   check, without trusting whoever wrote the code.
+3. **Bounded in their reasoning:** each domain is reasoned about from its own code and the claims,
+   never the insides, of the domains it uses. What crosses a boundary is lent for one call and
+   none of it kept (the borrow).
+4. **Correct for the long term, because the reasoning is bounded:** a change is checked again by
+   its own domain's proof and the proofs of the domains that use it, not by reading the whole
+   program again.
+5. **Correct and fast together:** no proof is bought with speed, and no speed with a proof. Data
+   crosses a boundary lent, not copied: the isolation that actors and message passing buy with a
+   copy at every crossing.
+
+*The owner's words, 2026-12-13: "1. it is reviewably correct ... 2. it demonstrates bounded
+reasoning. 3. that bounded reasoning makes 1 possible in a long-term sense. 4. it also allows
+correct to co-exist with fast. 5. it is remarkably useful independent of the manner in which it was
+made. I started with just 5, and I want 1-4 to keep 5." Numbered here by priority. Not all of it is
+held yet: the borrow is queue item 45's (l), and the rest of what is not yet held is in
+[issue #5](https://github.com/wmacevoy/strong-domains/issues/5).*
+
+## Where it started
+
 "the goal is to learn from proving the boundaries of gosh, which might change its shape."
 *(the owner, 2026-11-18; `docs/REQUIREMENTS_v5.md`)*
 
