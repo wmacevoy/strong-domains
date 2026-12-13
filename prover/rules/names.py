@@ -58,8 +58,16 @@ def fresh(e):
 
 
 def taken_by_name(t):
-    """'writes' or 'reads' for a parameter that is a reference or a pointer; None for a value."""
+    """'writes' or 'reads' for a parameter that is a reference or a pointer; None for a value. A
+    window of elements that may be written (a `Strong::subarray<unsigned char*>`), by value or by
+    `const&`, writes what it is a window on: it is lent for writing as a `T&` is, so it has one name
+    at the call too. (A window that is only read is a value here, as it was: two names for what is
+    only read change nothing.)"""
     t = t.get_canonical()
+    w = t.get_pointee().get_canonical() if t.kind == TK.LVALUEREFERENCE else t
+    m = re.match(r"(?:const )?Strong::(?:subarray<|aligned<\d+[UL]*, )(const )?", w.spelling)
+    if m and not m.group(1):
+        return "writes"
     if t.kind in (TK.LVALUEREFERENCE, TK.POINTER):
         p = t.get_pointee()
         if p.kind in (TK.FUNCTIONPROTO, TK.FUNCTIONNOPROTO):

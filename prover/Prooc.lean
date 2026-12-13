@@ -89,6 +89,34 @@ def byte (b : Bytes) (i : Nat) : BitVec 8 := b.bytes.getD i 0
 theorem read_of_lt (b : Bytes) (h : i < b.bytes.size) : b.read i = some (b.byte i) := by
   simp [Bytes.read, Bytes.byte, h]
 
+/-- One byte of a window lent for writing (`w.set( i, x )`, trusted/subarray.h), at i: `none` if i is
+not in it. The window is a value in and a new value out (a borrow): its size does not change. -/
+def write (b : Bytes) (i : Nat) (x : BitVec 8) : Option Bytes :=
+  if h : i < b.bytes.size then
+    some ⟨b.bytes.set i x h, by have := b.small; simp; omega⟩
+  else none
+
+/-- The bytes of another window, written into a window lent for writing from i (`w.put( i, s )`):
+`none` if they do not all fall in it. -/
+def put (b : Bytes) (i : Nat) (s : Bytes) : Option Bytes :=
+  if h : i + s.bytes.size ≤ b.bytes.size then
+    some ⟨b.bytes.extract 0 i ++ s.bytes ++ b.bytes.extract (i + s.bytes.size) b.bytes.size,
+          by have := b.small; simp [Array.size_extract]; omega⟩
+  else none
+
+/-- A write keeps the window's size. -/
+theorem write_size (h : write b i x = some c) : c.bytes.size = b.bytes.size := by
+  unfold write at h; split at h <;> simp_all; rw [← h]; simp
+
+/-- A put keeps the window's size. -/
+theorem put_size (h : put b i s = some c) : c.bytes.size = b.bytes.size := by
+  unfold put at h; split at h <;> simp_all; rw [← h]; simp [Array.size_extract]; omega
+
+/-- For the comparison with the C++ only: the bytes of a view, as hex. -/
+def toHex (b : Bytes) : String :=
+  let digit (n : Nat) : Char := if n < 10 then Char.ofNat (n + '0'.toNat) else Char.ofNat (n - 10 + 'a'.toNat)
+  String.join (b.bytes.toList.map fun x => String.ofList [digit (x.toNat / 16), digit (x.toNat % 16)])
+
 /-- For the comparison with the C++ only: a view of the bytes a line of hex names. -/
 def ofHex (s : String) : Bytes :=
   let digit (c : Char) : Nat :=

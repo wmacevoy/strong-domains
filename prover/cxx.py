@@ -472,6 +472,24 @@ class Sub(Node):
 
 
 @dataclass
+class WinSet(Node):
+    """`w.set( i, x )`: one byte of a window lent for writing (a parameter, `view`), at i, owed below
+    its size. The window's bytes are a value in and a new value out (Method.lent)."""
+    view: str
+    index: Node
+    value: Node
+
+
+@dataclass
+class WinPut(Node):
+    """`w.put( i, from )`: the bytes of another window (`src`, a Sub: whole, or by sub()), copied into
+    a window lent for writing (`view`) from i, owed within both."""
+    view: str
+    at: Node
+    src: Node
+
+
+@dataclass
 class Gives(Node):
     """`const U x( ... );`, a value of a class that is not read, made to be given back: what is owed
     is that the bytes each std::string of it is made of are there. `spans`: (field, view, at, n) for
@@ -510,6 +528,8 @@ class Method:
         self.name, self.const, self.public, self.result, self.place = name, const, public, result, place
         self.params = []
         self.lengths = {}
+        self.lent = []              # the parameters lent for writing (`T&`, a written window): given back after the result
+        self.borrowed = []          # the parameters lent (those, and each `const T&`): used by their own names only
         self.body = None            # a Block
         self.pre, self.tested = [], False
         self.fuel = False

@@ -105,6 +105,31 @@ def new_line(k, c, which, made, again):
     return L
 
 
+def lent_said(m):
+    """What the model prints, after the result, of each parameter lent for writing: what it is when
+    the method returns, a number or a window's bytes in hex after an `x`. The C++ prints the same, of
+    what it lent: so the comparison checks what is written back, not only what is given back."""
+    out = ""
+    for j, (p, t) in enumerate(m.params):
+        if p in m.lent:
+            out += " %s=%s" % (p, "x{Prooc.Bytes.toHex l%d}" % j if isinstance(t, BytesT) else "{l%d.toNat}" % j)
+    return out
+
+
+def lent_print(m):
+    """The C++'s lines that print, after the result, what each parameter lent for writing is now."""
+    L = []
+    for j, (p, t) in enumerate(m.params):
+        if p not in m.lent:
+            continue
+        if isinstance(t, BytesT):
+            L += ['      std::printf(" %s=x");' % p,
+                  '      for (uint8_t x : b%d) std::printf("%%02x", (unsigned)x);' % j]
+        else:
+            L.append('      std::printf(" %s=%%llu", (unsigned long long)a%d);' % (p, j))
+    return L
+
+
 def emit_diff_lean(k):
     n = k.name
     made = 's!"new inv={if %s.Inv me then 1 else 0}"' % n
@@ -130,6 +155,7 @@ def emit_diff_lean(k):
         said = "-" if m.result is None else "{termWord r}" if isinstance(m.result, TermT) else "{r.toNat}"
         if m.throws or m.ends:      # a Prooc.Outcome: what it gave, that it threw, or that the process ended
             said = "{said}"
+        said += lent_said(m)
         show = 's!"%s %s inv={if %s.Inv me then 1 else 0}"' % (m.name, said, n)
         L.append("  | [%s] =>" % ", ".join(['"%d"' % i] + pats))
         pad = "    "
@@ -145,8 +171,11 @@ def emit_diff_lean(k):
             pad += "  "
         if m.world:         # the world the C++'s stand-in answers by
             args = " Prooc.seeded" + args
+        got = "r" if m.throws or m.ends or m.result is not None else "_"
+        if m.lent:          # a borrow for writing: what each is when it returns, after the result
+            got = "(%s)" % ", ".join([got] + ["l%d" % j for j, (p, _) in enumerate(m.params) if p in m.lent])
         L += ["%smatch %s.%s%s me%s with" % (pad, n, lean_name(m.name), " 4294967296" if m.fuel else "", args),
-              "%s| some (me, %s) =>" % (pad, "r" if m.throws or m.ends or m.result is not None else "_")]
+              "%s| some (me, %s) =>" % (pad, got)]
         if m.ends:          # the C++ has ended too: nothing more is run of either
             L += ["%s  if r matches Prooc.Outcome.ended then" % pad, "%s    IO.println \"%s ended\"" % (pad, m.name),
                   "%s    return" % pad]
@@ -292,7 +321,10 @@ def emit_diff_cpp(k, header):
         call = "%s(%s)" % (k.qual if k.is_function else me + "." + m.name, ", ".join(args))
         if m.ends:
             L.append('      prooc_at = "%s";' % m.name)
-        if m.result is None:
+        if m.lent:          # what it gives back, then what each it was lent for writing is now
+            L += ["      %s%s;" % ("" if m.result is None else "unsigned long long r = ", call),
+                  '      std::printf("%s -");' % m.name if m.result is None else '      std::printf("%s %%llu", r);' % m.name] + lent_print(m) + ['      std::printf(" inv=%%d\\n", %s);' % inv]
+        elif m.result is None:
             L += ["      %s;" % call, '      std::printf("%s - inv=%%d\\n", %s);' % (m.name, inv)]
         elif isinstance(m.result, TermT):
             L += ["      std::string r = prooc_word(%s);" % call,

@@ -24,6 +24,13 @@
  * copy( to, i, n ) copies n of them, from the i-th, to `to`: as memcpy does, and expecting what at()
  * does of each. It is how a window's bytes reach what keeps its own copy, with no pointer given out.
  *
+ * set( i, x ) and put( i, from ) write: one element at i, and the elements of another window from i.
+ * Only a window of elements that are not const has them (a window of `unsigned char*`, a written
+ * window). A proved domain is lent one at its ABI for one call (docs/STRONG_DOMAINS.md, "The ABI is a
+ * borrow"): what it writes is the caller's, and it keeps no alias of it. put() copies as memmove
+ * does, so a window put into one that overlaps it is not a memory error; that two windows a call is
+ * handed are not one memory is the caller's to keep (the lint's one name, as far as a call shows it).
+ *
  * data() is where the first element is, for code that hands a window to what cannot take one (a C
  * library's function): the lint refuses it in every file but those the program names (WINDOW_POINTERS,
  * the rule a pointer out), and what it is handed there reads or writes no more than size() of them,
@@ -87,6 +94,20 @@ public:
   /* The n elements from the i-th, as a window of their own: what is handed it reads no element of
      this one outside them. Expects i + n <= size(), proved of every reader as at()'s is. */
   subarray sub( uint64_t i, uint64_t n ) const pre( i <= count && n <= count - i ) { return subarray( first + i, n ); }
+
+  /* One element written at i, of a window whose elements are not const. Expects i < size(), proved
+     of every writer as at()'s is. */
+  void set( uint64_t i, typename std::iterator_traits<Iterator>::value_type x ) const pre( i < count ) { *( first + i ) = x; }
+
+  /* The elements of `from`, written from the i-th, of a window whose elements are not const: so a
+     part of one window reaches another with no pointer given out. Expects i + from.size() <= size(),
+     proved of every writer as at()'s is. */
+  template <typename From, typename FromOf>
+  void put( uint64_t i, const subarray<From, FromOf>& from ) const pre( i <= count && from.size() <= count - i )
+  {
+    if ( from.size() != 0 )
+      std::memmove( &*( first + i ), &*from.data(), from.size() * sizeof( typename std::iterator_traits<Iterator>::value_type ) );
+  }
 
   /* Where the first element is: only where the program names this file (the lint, a pointer out). */
   Iterator data( void ) const { return first; }

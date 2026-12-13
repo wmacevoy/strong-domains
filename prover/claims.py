@@ -94,6 +94,8 @@ class Owed:
     def number(self, e, state, gets):
         if isinstance(e, Lit):
             return "%d#%d" % (e.value, e.width)
+        if isinstance(e, Name) and e.what == "object":
+            return state[e.x]       # an object lent to a function of the set, read: as it is now
         if isinstance(e, Name):
             return lean(e.x)
         if isinstance(e, SeqSize):

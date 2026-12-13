@@ -116,6 +116,44 @@ REFUSED = [
 ]
 
 
+
+# The ABI is a borrow (since 2026-12-13): a `const T&`, a `T&` and a written window are lent for one
+# call, used by their own names only, and kept by no one. Each way of keeping or reaching one
+# otherwise is refused, saying why (docs/STRONG_DOMAINS.md, "The ABI is a borrow").
+def lender(extra, fields="private:\n  uint32_t level;"):
+    return ('#pragma once\n#include <cstdint>\n#include "%s"\nclass Gauge {\npublic:\n  Gauge() noexcept { level = 0; }\n'
+            '  bool invariant() const { return true; }\n%s\n%s\n};\n' % (os.path.join(HERE, "trusted", "subarray.h"), extra, fields))
+
+
+REFUSED += [
+    ("a lent reference kept in a field", lender("  void keep( uint32_t& x ) noexcept { x = 0; }",
+                                                "private:\n  uint32_t level;\n  uint32_t& kept = level;"), "nothing keeps or gives back a reference"),
+    ("a lent reference given back", lender("  uint32_t& back( uint32_t& x ) noexcept { return x; }"), "nothing keeps or gives back a reference"),
+    ("a lent reference named again by a local reference", lender("  void again( uint32_t& x ) noexcept { uint32_t& y = x; y = 1; }"),
+     "nothing keeps or gives back a reference"),
+    ("a lent reference captured by a lambda", lender("  void cap( uint32_t& x ) noexcept { auto g = [&x]() { return x; }; level = g(); }"),
+     "a lambda: what it captures by reference could outlive the call"),
+    ("a const reference written through a const_cast", lender("  void cast( const uint32_t& x ) noexcept { const_cast<uint32_t&>( x ) = 1; }"),
+     "a const_cast"),
+    ("a lent reference cast to a reference of another type", lender("  void rc( uint32_t& x ) noexcept { level = reinterpret_cast<uint64_t&>( x ); }"),
+     "cast to a pointer or a reference"),
+    ("the address of a lent reference", lender("  void addr( uint32_t& x ) noexcept { uint32_t* p = &x; *p = 1; }"),
+     "the address of 'x', which is lent for this call"),
+    ("a parameter by &&", lender("  void mv( uint32_t&& x ) noexcept { level = x; }"), "a parameter by `&&`"),
+    ("a window by T&", lender("  void w( Strong::subarray<unsigned char*>& to ) noexcept { to.set( 0, 1 ); }"), "a window by `T&`"),
+    ("a window lent for writing, put into itself", lender("  void w( Strong::subarray<unsigned char*> to ) noexcept { if ( to.size() > 2 ) to.put( 1, to.sub( 0, 1 ) ); }"),
+     "a window put into itself"),
+    ("a window lent for writing, given back", lender("  Strong::subarray<unsigned char*> k( Strong::subarray<unsigned char*> to ) noexcept { return to; }"),
+     "a return, of a value that is not read"),
+    ("a method lent a number for writing, called from proved code (not yet)",
+     lender("  void inc( uint32_t& x ) noexcept { x = x + 1; }\n  void two() noexcept { uint32_t y = 0; inc( y ); level = y; }"),
+     "from proved code (not yet: the write back at a proved caller)"),
+    ("a T& of a value of a proved class (not yet)",
+     "#pragma once\n#include <cstdint>\nclass P { public: P() noexcept { v = 0; } void bump() noexcept { v = v + 1; } bool invariant() const { return true; } private: uint32_t v; };\n"
+     "class Gauge { public: Gauge() noexcept { n = 0; } void f( P& p ) noexcept { n = 0; } bool invariant() const { return true; } private: uint32_t n; };\n",
+     "a `T&` of a value of another class (not yet"),
+]
+
 def refusals():
     for name, source, expect in REFUSED:
         with tempfile.TemporaryDirectory() as d:
@@ -180,6 +218,13 @@ def model_wrong(work):
     but it is not the C++."""
     replace("model.py", 'out.append(pad + self.say_return(self.expr(s.value) if s.value is not None else "()"))',
             'out.append(pad + self.say_return(("1#32" if isinstance(s.value, Lit) else self.expr(s.value)) if s.value is not None else "()"))')(work)
+
+
+def borrow_wrong(work):
+    """The generator made to give back what a method was lent for writing as 0, whatever the method
+    left it: nothing owed of memory is false of that model, but it is not the C++."""
+    replace("model.py", 'value = "(%s)" % ", ".join([value] + [lean_name(n) for n in self.m.lent])',
+            'value = "(%s)" % ", ".join([value] + [("0#64" if n == "at" else lean_name(n)) for n in self.m.lent])')(work)
 
 
 OWED = """/-- Everything owed. -/
@@ -553,6 +598,19 @@ RED = [
      replace("from/Latch", "ends see:", "ends sea:"), 2, "has no method or constructor of that name"),
     ("the generator translates wrongly: the proofs pass, and the comparison with the C++ fails", "Tally",
      model_wrong, 1, "the model and the C++ differ"),
+    # The ABI is a borrow (since 2026-12-13): a number and a window lent for writing, a jar lent for reading.
+    ("as it is: proved, a window and a number lent for writing", "append", lambda work: None, 0, "PROVED append"),
+    ("append drops its test that the bytes fit: the put may pass the end of the window it is lent, and the safety proof fails", "append",
+     replace("sample/borrow/append.h", "  if ( from.size() > to.size() - at ) return false;\n  to.put", "  to.put"), 1, "appendProof.lean"),
+    ("append_number writes each digit one place to the right: the last passes the window's end, and the proof fails",
+     "decimal_digits append_number", replace("sample/borrow/append.h", "to.set( at + digits - 1 - i,", "to.set( at + digits - i,"), 1,
+     "append_numberProof.lean"),
+    ("the generator gives back a lent number as 0, not as it was left: the proofs pass, and the comparison of what is written back fails",
+     "append", borrow_wrong, 1, "the model and the C++ differ"),
+    ("as it is: proved, two jars lent for reading, and pour's claim of them", "fits Jar pour", lambda work: None, 0, "PROVED pour, as"),
+    ("pour fills the second jar for all that is wanted, not what the first left: its claim is false, and fails when run small", "fits Jar pour",
+     replace("sample/borrow/pour.h", "second.roomFor( want - a )", "second.roomFor( want )"), 1,
+     "FAIL: pour: a HOLDS of claims/pour.claims.cpp is not proved: run at small bounds, it is false"),
 ]
 
 

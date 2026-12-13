@@ -7,7 +7,7 @@ import re
 from cxx import (Byte, Call, Cmp, Compl, Conv, Count, Div, Elem, Lit, LNot, Logic, Name, NonZero,  # noqa: F401
                  OtherCall, Made, FieldDo, LocalDo, Paren, Bin, SignedBin, Shift, Size, TermOp, Truth, Value,
                  Block, Break, CallStmt, Compound, Continue, Decl, ForLoop, Ite, Fill, Memcpy, Memset, ObjDecl, OutCall, OutDo, Ret, walk,
-                 Seq, Set, Skip, Sorted, Step, Sub, Bswap, Gives, Throw, End, ViewDecl, WhileLoop, walk)
+                 Seq, Set, Skip, Sorted, Step, Sub, Bswap, Gives, Throw, End, ViewDecl, WhileLoop, WinSet, WinPut, walk)
 from cxxtypes import OPTIONS, ClassT, GenT, TermT, binders, convert, lean_name, result_type
 
 
@@ -207,6 +207,8 @@ class Writer:
         return "%slet .gave %s := %s | %s" % (pad, x, outcome, self.say_return(None, "thrown"))
 
     def say_return(self, value, outcome=None):
+        if self.m.lent and value is not None:   # a borrow for writing: what each is now, after the result
+            value = "(%s)" % ", ".join([value] + [lean_name(n) for n in self.m.lent])
         if self.m.throws or self.m.ends:        # what it gives back is a Prooc.Outcome
             value = "." + outcome if outcome else "(.gave %s)" % value
         return "return .ret (me, %s)" % value if self.loops else "return (me, %s)" % value
@@ -220,6 +222,8 @@ class Writer:
             for x in walk(top):
                 if isinstance(x, LocalDo):
                     names.add(x.x)
+                elif isinstance(x, (WinSet, WinPut)):
+                    names.add(x.view)
                 elif isinstance(x, (Set, Compound, Step)):
                     if isinstance(x.target, Name) and x.target.what != "field":
                         names.add(x.target.x)
@@ -423,6 +427,14 @@ class Writer:
             else:
                 out.append("%sme := { me with %s := (← Prooc.%s me.%s %s %s %s (%s).toNat) }"
                            % (pad, lean_name(s.field), how, lean_name(s.field), k, what, j, self.expr(s.n)))
+        elif isinstance(s, WinSet):     # a byte of a window lent for writing: it becomes what the write leaves it
+            out.append("%s%s := (← Prooc.Bytes.write %s (%s).toNat %s)"
+                       % (pad, lean_name(s.view), lean_name(s.view), self.expr(s.index), self.expr(s.value)))
+        elif isinstance(s, WinPut):
+            src = s.src
+            whole = src.field is None and src.j is None and isinstance(src.n, Size) and src.n.view == src.view
+            out.append("%s%s := (← Prooc.Bytes.put %s (%s).toNat %s)"
+                       % (pad, lean_name(s.view), lean_name(s.view), self.expr(s.at), lean_name(src.view) if whole else self.expr(src)))
         elif isinstance(s, Fill):
             k = "(%s).toNat" % self.expr(s.k) if s.k is not None else "0"
             out.append("%sme := { me with %s := (← Prooc.fill me.%s %s %d#8 (%s).toNat) }"
@@ -721,7 +733,8 @@ def emit_model(k, src):
                      % (k.name, lean_name(m.name + "_pre"), k.ga, "".join(" " + lean_name(n) for n, _ in m.params)))
         L += lines
         if not m.body.stmts or not isinstance(m.body.stmts[-1], (Ret, Throw)) and not (isinstance(m.body.stmts[-1], End) and m.body.stmts[-1].c is None):
-            L.append(("  return (me, .gave ())" if m.throws or m.ends else "  return (me, ())") if m.result is None else
+            L.append(("  return (me, .gave ())" if m.throws or m.ends else
+                      "  return (me, (%s))" % ", ".join(["()"] + [lean_name(n) for n in m.lent]) if m.lent else "  return (me, ())") if m.result is None else
                      "  none  -- the C++ falls off the end: undefined")
         L.append("")
     L.append("end %s" % k.name)

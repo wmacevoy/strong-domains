@@ -114,7 +114,7 @@ class ProofReader:
             if f not in self.functions:
                 refuse(e, "a call of `%s`, which is not a function of the set proved before this file (%s)" % (f, self.set_names()))
             params = list(e.referenced.get_arguments())
-            return CallFn(self.functions[f], [self.number(a, width(p.type, a), made) for a, p in zip(e.get_arguments(), params)])
+            return CallFn(self.functions[f], [self.lent(a, p, made) for a, p in zip(e.get_arguments(), params)])
         if e.kind == K.CALL_EXPR:
             m, obj = self.method(e)
             if not m.is_const_method():
@@ -128,6 +128,24 @@ class ProofReader:
             c, a, b = list(e.get_children())
             return Choose(self.cond(c, made), self.number(a, w, made), self.number(b, w, made))
         refuse(e, "a number this does not read (a loop's variable, a literal, a const method of an object, a function of the set, `?:`)")
+
+    def lent(self, a, p, made):
+        """What a function of the set is handed: a number; or, for a parameter that is a value of a
+        class by `const T&` (lent for the call, read), an object of the claim, made before it, as
+        it is. A `T&` (lent for writing) is not yet read here: what the call leaves it would be kept."""
+        t = p.type.get_canonical()
+        if t.kind == TK.LVALUEREFERENCE:
+            if not t.get_pointee().is_const_qualified():
+                refuse(a, "a function handed something to write (`T&`), in a claim (not yet)")
+            t = t.get_pointee().get_canonical()
+        if t.kind != TK.RECORD:
+            return self.number(a, width(t, a), made)
+        o = strip(a)
+        if o.kind != K.DECL_REF_EXPR or o.referenced is None or o.referenced.get_usr() not in self.objs:
+            refuse(a, "a value of a class handed to a function that is not an object of the claim, by its name")
+        if o.referenced.get_usr() not in made:
+            refuse(a, "the object is handed on before it is made")
+        return Name(self.objs[o.referenced.get_usr()][0], "object")
 
     def method(self, e):
         """A call of a method of an object made here: (the method, the object's USR)."""

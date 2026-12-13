@@ -26,7 +26,7 @@ import sys
 # The primitives a model is written with, and the facts of BitVec the arithmetic needs: unfolded
 # or used by the automatic proof, beside the class's own definitions.
 PRIMITIVES = ["Prooc.get", "Prooc.set", "Prooc.shl", "Prooc.shr", "Prooc.div", "Prooc.mod",
-              "Prooc.sadd", "Prooc.ssub", "Prooc.copyIn", "Prooc.copyOwn", "Prooc.bytesOf", "Prooc.fill", "Prooc.Bytes.read", "Prooc.Bytes.sub", "Prooc.Bytes.ofArray", "Prooc.span", "Prooc.outside", "Prooc.pick",
+              "Prooc.sadd", "Prooc.ssub", "Prooc.copyIn", "Prooc.copyOwn", "Prooc.bytesOf", "Prooc.fill", "Prooc.Bytes.read", "Prooc.Bytes.sub", "Prooc.Bytes.write", "Prooc.Bytes.put", "Prooc.Bytes.ofArray", "Prooc.span", "Prooc.outside", "Prooc.pick",
               "Prooc.Bytes.size_toNat", "Prooc.Bytes.size_eq", "BitVec.lt_def", "BitVec.le_def"]
 # What the bytes a copy leaves are: unfolded only where a statement is of more than memory (a _safe
 # statement is of the bounds alone, and an array of 2048 bytes written out is too much for the kernel).
@@ -149,7 +149,8 @@ def counting_loops(c):
         me = at.get("me", "me")
         start = "(%s)" % ", ".join(init.get(n, n) for n in carried)
         found.append(dict(method=method, k=k, var=var, bound=bound, state=state, carried=carried, start=start,
-                          args=args, fixed=fixed, me=me, at=at, views=[n for n, t in bs if t == "Prooc.Bytes"]))
+                          args=args, fixed=fixed, me=me, at=at,
+                          views=[at.get(n, n) for n, t in bs if t == "Prooc.Bytes"]))     # (a window lent for writing: carried)
     return found
 
 
@@ -161,7 +162,7 @@ def loop_lemma(c, L, unfold):
     inv = "%s.Inv %s" % (c, L["me"])
     measure = "(%s).toNat - (%s).toNat" % (L["bound"], L["at"][L["var"]])
     loop = "(fun left (s : %s) => %s.%s.loop%s fuel left %s)" % (L["state"], c, L["method"], L["k"], L["args"])
-    facts = "".join("    have := Prooc.Bytes.size_toNat %s; have := %s.small\n" % (v, v) for v in L["views"])
+    facts = "".join("    have := Prooc.Bytes.size_toNat %s; have := (%s).small\n" % (v, v) for v in L["views"])
     return name, "\n".join([
         "/-- The loop of `%s` counts: it is done within its bound less its variable, and one more, of" % L["method"],
         "rounds (derived by draft.py from its header, by `Prooc.done_within`). -/",

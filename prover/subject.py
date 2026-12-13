@@ -39,7 +39,12 @@ PRELUDE = ["#include <cstddef>", "#include <cstdint>", "#include <cstring>", "",
            "std::memcpy( to, &*( first + i ), n * sizeof( typename std::iterator_traits<Iterator>::value_type ) ); } "
            # sub( i, n ): n of them from the i-th, a window of their own; read as a view handed on (reader.window_arg)
            "subarray sub( uint64_t i, uint64_t n ) const { PROOC_INSIDE( i <= count && n <= count - i ); "
-           "return subarray( first + i, n ); } }; }",
+           "return subarray( first + i, n ); } "
+           # set( i, x ) and put( i, from ): a window lent for writing, written; read as Prooc.Bytes.write and put (reader.window_write)
+           "void set( uint64_t i, typename std::iterator_traits<Iterator>::value_type x ) const { PROOC_INSIDE( i < count ); *( first + i ) = x; } "
+           "template <typename F, typename O> void put( uint64_t i, const subarray<F, O>& from ) const { "
+           "PROOC_INSIDE( i <= count && from.size() <= count - i ); if ( from.size() != 0 ) std::memmove( &*( first + i ), &*from.data(), "
+           "from.size() * sizeof( typename std::iterator_traits<Iterator>::value_type ) ); } }; }",
            # Strong::aligned<A, Iterator, Of>( a, n ): a subarray said to begin at a multiple of A (the lint's
            # rule an aligned window keeps where one is made). Handed to what is outside the program, read as
            # a window made there (reader.window_made); its alignment is not modelled.
@@ -194,7 +199,10 @@ def subject_text(index, path, name, std, builtin, function=False, uses=(), needs
     around it. The file is parsed here only to find where the class begins and ends: it need not
     compile alone (its other includes may be missing). Everything that is owed is then read from
     this text, which must compile alone, with no error."""
-    tu = index.parse(path, args=["-x", "c++", "-std=" + std] + builtin + PRE_FLAGS, options=0x200)     # keep going past errors
+    # (with where its includes are, under SUBJECT: a function that takes a window is not found by its
+    # declaration where the window's header is not)
+    include = [("-I" + os.environ["SUBJECT"])] if os.environ.get("SUBJECT") else []
+    tu = index.parse(path, args=["-x", "c++", "-std=" + std] + builtin + include + PRE_FLAGS, options=0x200)     # keep going past errors
     here = os.path.abspath(path)
     found = [(c, sp) for c, sp in find_class(tu.cursor, name, function=function)
              if c.location.file and os.path.abspath(c.location.file.name) == here]

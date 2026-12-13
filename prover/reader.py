@@ -17,7 +17,7 @@ from cxxtypes import ABI_V4, OPTIONS, OWN, READ, USED, BytesT, ClassT, GenT, Int
 from cxx import (Byte, Call, Cmp, Compl, Conv, Count, Div, Elem, Lit, LNot, Logic, Name, NonZero,
                  OtherCall, Made, FieldDo, LocalDo, Paren, Bin, SignedBin, Shift, Size, TermOp, Truth, Value,
                  Block, Break, CallStmt, Compound, Continue, Decl, ForLoop, Ite, Fill, Memcpy, Memset, ObjDecl, OutCall, OutDo, Ret,
-                 Seq, Set, Skip, Sorted, Step, Sub, Bswap, Gives, Throw, End, ViewDecl, WhileLoop)
+                 Seq, Set, Skip, Sorted, Step, Sub, Bswap, Gives, Throw, End, ViewDecl, WhileLoop, WinSet, WinPut)
 
 
 UNSIGNED = {TK.UCHAR: 8, TK.USHORT: 16, TK.UINT: 32, TK.ULONG: 64, TK.ULONGLONG: 64, TK.BOOL: 8}
@@ -47,6 +47,9 @@ def named(name):
 def int_of(t, cursor):
     """An integer type the model knows exactly, as Int; refused if it is not one."""
     k = t.get_canonical().kind
+    if k in (TK.LVALUEREFERENCE, TK.RVALUEREFERENCE):
+        refuse(cursor, "a reference that is not a parameter (a field, a local, or what is given back): a borrow is "
+                       "lent for one call, as a parameter, and nothing keeps or gives back a reference")
     if k in UNSIGNED:
         return Int(UNSIGNED[k], False, k == TK.BOOL)
     if k in SIGNED:
@@ -157,10 +160,16 @@ def is_caller(t):
 
 
 def subarray_of(t):
-    """The type as it is said in full, for a Strong::subarray of unsigned bytes that are not written; or None.
-    What it says they are (its second argument) is not read: every window is the one byte view."""
-    m = re.match(r"(?:const )?(Strong::subarray<const unsigned char \*(?:, [\w:<>, ]+)?>)$", t.get_canonical().spelling)
+    """The type as it is said in full, for a Strong::subarray of unsigned bytes, written (`unsigned
+    char*`, a window lent for writing: written_of) or not; or None. What it says they are (its second
+    argument) is not read: every window is the one byte view."""
+    m = re.match(r"(?:const )?(Strong::subarray<(?:const )?unsigned char \*(?:, [\w:<>, ]+)?>)$", t.get_canonical().spelling)
     return m.group(1) if m else None
+
+
+def written_of(t):
+    """Whether a type is a Strong::subarray of unsigned bytes that may be written."""
+    return re.match(r"(?:const )?Strong::subarray<unsigned char \*", t.get_canonical().spelling) is not None
 
 
 def fixed_of(t):
@@ -387,6 +396,7 @@ class BodyReader:
                       "the model of a call is the model of what is called" % ref.spelling)
         if m.ends:
             refuse(c, "a call of '%s', which may end the process: what its caller does then is not read yet" % m.name)
+        self.lent_call(c, m)
         if m.throws:
             self.may_throw(c, m)
         args = parts[1:]
@@ -461,6 +471,7 @@ class BodyReader:
                       "of its own)" if part is not None and m is not None and not m.const else ""))
         if m.ends:
             refuse(c, "a call of '%s', which may end the process: what its caller does then is not read yet" % m.name)
+        self.lent_call(c, m)
         if m.throws:
             self.may_throw(c, m)
         given = []
@@ -517,6 +528,7 @@ class BodyReader:
             refuse(c, "a call with a default argument")
         if m.ends:
             refuse(c, "a call of '%s', which may end the process: what its caller does then is not read yet" % ref.spelling)
+        self.lent_call(c, m)
         if m.throws:
             self.may_throw(c, m)
         given = []
@@ -526,6 +538,14 @@ class BodyReader:
             given.append(self.expr(a))
         self.k.uses[u.name] = u
         return OtherCall(u.name, ClassT(u, None, None), m, given, fn=True, place=where(c))
+
+    def lent_call(self, c, m):
+        """A call, from proved code, of what is lent something for writing. Not yet: the caller's
+        model would write back what the call gives back of each (refused, so that nothing is read
+        as unchanged that the call may write)."""
+        if m.lent:
+            refuse(c, "a call of '%s', which is lent %s for writing, from proved code (not yet: the write back at a "
+                      "proved caller)" % (m.name, ", ".join(m.lent)))
 
     def may_throw(self, c, m):
         """A call of a method that may throw is read where its throw is passed on, and the caller
@@ -557,6 +577,7 @@ class BodyReader:
         if not m.public or len(parts) - 1 != len(m.params):
             refuse(c, "a call on a local value of a class that is not to a public method of its class, with every argument")
         not_checked(c, self.m.name, m.name)
+        self.lent_call(c, m)
         if m.ends:
             refuse(c, "a call of '%s', which may end the process: what its caller does then is not read yet" % m.name)
         if m.throws:
@@ -590,6 +611,7 @@ class BodyReader:
         if not m.public or len(parts) - 1 != len(m.params):
             refuse(c, "a call on a part that is not to a public method of its class, with every argument")
         not_checked(c, self.m.name, m.name)
+        self.lent_call(c, m)
         if m.ends:
             refuse(c, "a call of '%s', which may end the process: what its caller does then is not read yet" % m.name)
         if m.throws:
@@ -1063,6 +1085,11 @@ class BodyReader:
             return self.memcpy(c)
         if k == CK.CALL_EXPR and c.spelling == "copy" and self.window_of(c) is not None:
             return self.window_copy(c)
+        put = c
+        while put.kind == CK.UNEXPOSED_EXPR and len(list(put.get_children())) == 1:     # (a temporary's cleanup: `w.put( i, v.sub( j, n ) )`)
+            put = list(put.get_children())[0]
+        if put.kind == CK.CALL_EXPR and put.spelling in ("set", "put") and self.window_of(put, put.spelling) is not None:
+            return self.window_write(put)
         if k == CK.CALL_EXPR:
             out = self.outside_call(c)
             if out is not None:
@@ -1591,6 +1618,33 @@ class BodyReader:
         self.cover(dst[0], parts[1], unparen(parts[3]))
         named(dst[0])
         return Memcpy(dst[0], dst[2], None, name, offset, count, src_obj=None, place=where(c))
+
+    def window_write(self, c):
+        """W.set( i, x ) or W.put( i, from ), W a window parameter lent for writing (trusted/subarray.h):
+        one byte at i, or the bytes of another window (one of this method's, whole or by sub()) from
+        i. What is owed is that each falls within W, and the other within its own; W's bytes are then
+        what the write leaves them, and given back at the end (Method.lent). Not into a window that is
+        not lent for writing, and not from W itself (the model would read W as it was)."""
+        parts = list(c.get_children())
+        w = self.window_of(c, c.spelling)
+        name = named(w.spelling)
+        if self.in_ctor or self.plain or self.m is None or w.spelling not in self.m.lent:
+            refuse(c, "a write through a window that is not one of this method's parameters lent for writing "
+                      "(a `Strong::subarray<unsigned char*>`)")
+        if len(parts) != 3:
+            refuse(c, "a window's %s() takes where, and %s" % (c.spelling, "a byte" if c.spelling == "set" else "a window"))
+        if int_of(parts[1].type, parts[1]).signed and self.literal(parts[1]) is None:
+            refuse(parts[1], "a window's %s() takes an unsigned index" % c.spelling)
+        at = self.expr(parts[1])
+        if c.spelling == "set":
+            v = int_of(parts[2].type, parts[2])
+            if v.width != 8 or v.signed:
+                refuse(parts[2], "a window's set() takes an unsigned byte")
+            return WinSet(name, at, self.expr(parts[2]), place=where(c))
+        src = self.window_arg(parts[2])
+        if src.view == name:
+            refuse(c, "a window put into itself: its bytes would be read as they were before the write")
+        return WinPut(name, at, src, place=where(c))
 
     def number_place(self, c):
         """(its name, its width) for `&x`, x a local number or a parameter of an unsigned type: its
@@ -2161,12 +2215,17 @@ def read_params(cursor, klass, m):
         c = parms.pop(0)
         if not c.spelling:
             refuse(c, "a parameter with no name")
-        ct = c.type.get_canonical()
-        if subarray_of(c.type):
-            t = BytesT(ctype=subarray_of(c.type))
-        elif fixed_of(c.type):
-            t = BytesT(ctype=fixed_of(c.type)[0], fixed=fixed_of(c.type)[1])
-        elif is_bytes(c.type):
+        pt, lent = borrowed(c, cursor)     # the type lent, and whether it is lent for writing
+        ct = pt.get_canonical()
+        if lent:
+            m.lent.append(c.spelling)
+        if lent or c.type.get_canonical().kind == TK.LVALUEREFERENCE:
+            m.borrowed.append(c.spelling)
+        if subarray_of(pt):
+            t = BytesT(ctype=subarray_of(pt), written=written_of(pt))
+        elif fixed_of(pt):
+            t = BytesT(ctype=fixed_of(pt)[0], fixed=fixed_of(pt)[1])
+        elif is_bytes(pt):
             t = BytesT()
         elif term_of(c.type, c) is not None:
             t = TermT()
@@ -2188,10 +2247,69 @@ def read_params(cursor, klass, m):
             t = BytesT(length=n.spelling, readable=to.kind == TK.UCHAR, ctype=to.spelling.replace("const ", ""), bounds=bounds)
             m.lengths[n.spelling] = c.spelling
         else:
-            t = typ(klass, c.type, c)
+            t = typ(klass, pt, c)
             if t.signed:
                 refuse(c, "a signed parameter")
+        if lent and not (isinstance(t, Int) or (isinstance(t, BytesT) and t.written)):
+            refuse(c, "a `T&` of a value of another class (not yet: a borrow of a proved class for writing; "
+                      "a `const T&` of one is read, and a `T&` of a number)")
         m.params.append((c.spelling, t))
+    if m.lent and cursor.kind == CK.CONSTRUCTOR:
+        refuse(cursor, "a constructor lent something for writing (a `T&`, a written window): not yet")
+
+
+def lent_uses(body, m):
+    """Refuses, in a body, what would let a borrow outlive its call or be reached by another name:
+    a lambda (what it captures by reference could outlive the call), a const_cast, a cast of a lent
+    name to a pointer or a reference, and its address. Asked before the body is read, so that what
+    is refused says why. (A reference kept in a field, a local or a result is refused where its type
+    is read: int_of. No dynamic_cast is read: no class here has a base.)"""
+    lent = set(m.borrowed)
+    for x in body.walk_preorder():
+        if x.kind == CK.LAMBDA_EXPR:
+            refuse(x, "a lambda: what it captures by reference could outlive the call it was lent for")
+        if x.kind == CK.CXX_CONST_CAST_EXPR:
+            refuse(x, "a const_cast: what is lent as const is read, never written")
+        kids = [unparen(y) for y in x.get_children() if y.kind != CK.TYPE_REF]
+        named_lent = [y for y in kids if y.kind == CK.DECL_REF_EXPR and y.spelling in lent and y.referenced is not None
+                      and y.referenced.kind == CK.PARM_DECL]
+        if not named_lent:
+            continue
+        if x.kind == CK.UNARY_OPERATOR and first_token(x) == "&":
+            refuse(x, "the address of '%s', which is lent for this call: it is used by its own name only" % named_lent[0].spelling)
+        # (an expression's type is never a reference: a cast to one is seen by its words, before what it casts)
+        written = [t.spelling for t in x.get_tokens() if t.extent.start.offset < named_lent[0].extent.start.offset]
+        if x.kind == CK.CXX_REINTERPRET_CAST_EXPR or (x.kind in (CK.CSTYLE_CAST_EXPR, CK.CXX_STATIC_CAST_EXPR)
+                                                      and ("&" in written or "*" in written)):
+            refuse(x, "'%s', which is lent for this call, cast to a pointer or a reference: it is used by its own name only"
+                      % named_lent[0].spelling)
+
+
+def borrowed(c, cursor):
+    """A parameter at the ABI is lent for one call (docs/STRONG_DOMAINS.md, "The ABI is a borrow"):
+    (the type lent, whether it is lent for writing). A `const T&` is read as a T, a value in; a `T&`,
+    and a window of bytes that may be written (by value: what it lends is its bytes), as a value in
+    and a new value out, given back after the result and written back at the caller. That nothing is
+    kept of it after the call, and that it is used only by its own name, the reader holds as it reads
+    the body: no reference is a field, a local, a result or a cast's, and no address is taken. A
+    reference to a pointer or to a reference, a `T&&`, and a `T&` to a window are refused."""
+    ct = c.type.get_canonical()
+    if ct.kind == TK.RVALUEREFERENCE:
+        refuse(c, "a parameter by `&&`: what it names is moved from, not lent (a borrow is `const T&` or `T&`)")
+    if ct.kind != TK.LVALUEREFERENCE:
+        return c.type, written_of(c.type)
+    if is_term(c.type):
+        return c.type, False        # term_of reads it, and refuses one that is not const
+    pt = ct.get_pointee()
+    if pt.get_canonical().kind in (TK.POINTER, TK.MEMBERPOINTER, TK.LVALUEREFERENCE, TK.RVALUEREFERENCE):
+        refuse(c, "a reference to a pointer: a borrow lends a value, not a way to reach one")
+    if is_window_type(pt):
+        if not pt.is_const_qualified():
+            refuse(c, "a window by `T&`: a window is lent by value (what it lends is its elements), or by `const T&`")
+        return pt, written_of(pt)
+    if cursor.kind == CK.CONSTRUCTOR and pt.get_canonical().kind == TK.RECORD:
+        refuse(c, "a constructor's parameter that is a reference to a value of another class (not yet)")
+    return pt, not pt.is_const_qualified()
 
 
 def part_class(call):
@@ -2228,6 +2346,7 @@ def read_method(cursor, klass):
     if body is None:
         refuse(cursor, "a method with no body here: the model is the body")
     term_uses(body, cursor.semantic_parent)
+    lent_uses(body, m)
     pre, m.tested = pre_of(cursor, body, m.name)
     if not pre and (m.public or cursor.kind == CK.FUNCTION_DECL):
         abi_entry(cursor)
@@ -2266,6 +2385,9 @@ def read_method(cursor, klass):
                 m.throws = True     # what a function of the set throws, this throws
     if (m.throws or m.ends) and klass.generic:
         refuse(cursor, "a throw, or an end of the process, in a class template")
+    if m.lent and (m.throws or m.ends):
+        refuse(cursor, "a method lent something for writing (a `T&`, a written window) that may throw or end "
+                       "the process (not yet: what it gives back then)")
     return m, MethodText(cursor, body, pre)
 
 
