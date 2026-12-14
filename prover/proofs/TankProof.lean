@@ -43,7 +43,18 @@ theorem fill_inv : ∀ (me : Tank) (to : (bounded_of_S (BitVec 32))) (me' : Tank
   all_goals (try grind)
 
 theorem fill_number_safe : ∀ (me : Tank) (n : BitVec 32), Tank.Inv (bounded_of_S := bounded_of_S) me → (Tank.fill_number (bounded_of_S := bounded_of_S) me n).isSome := by
-  sorry  -- LEFT: the automatic proof did not close it (draft.py); a person or an agent proves it
+  intro me n hme
+  have hlt : (n % 101#32).toNat < 101 := by
+    rw [BitVec.toNat_umod]
+    have h101 : (101#32).toNat = 101 := rfl
+    rw [h101]
+    exact Nat.mod_lt _ (by decide)
+  have hb : (0#32 ≤ n % 101#32) ∧ (n % 101#32 ≤ 100#32) := by constructor <;> bv_omega
+  obtain ⟨to, hn⟩ := Option.isSome_iff_exists.mp
+    (laws_bounded_of.new_safe 0#32 100#32 (n % 101#32) ((laws_bounded_of.new_pre_is 0#32 100#32 (n % 101#32)).2 hb))
+  have hto := laws_bounded_of.new_inv _ _ _ to hn
+  obtain ⟨⟨me1, u⟩, hf⟩ := Option.isSome_iff_exists.mp (fill_safe (bounded_of_S := bounded_of_S) me to hme hto)
+  simp [Tank.fill_number, hn, hf]
 
 theorem fill_number_inv : ∀ (me : Tank) (n : BitVec 32) (me' : Tank) (r : Unit), Tank.Inv (bounded_of_S := bounded_of_S) me → Tank.fill_number (bounded_of_S := bounded_of_S) me n = some (me', r) → Tank.Inv (bounded_of_S := bounded_of_S) me' := by
   intro me n me' r hme h

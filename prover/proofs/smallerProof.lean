@@ -32,7 +32,11 @@ theorem call_safe : ∀ (me : smaller) (a : BitVec 32) (b : BitVec 32), smaller.
   cases r3 <;> simp
 
 theorem call_never_throws : ∀ (me : smaller) (a : BitVec 32) (b : BitVec 32) (me' : smaller) (r : Prooc.Outcome (BitVec 32)), smaller.Inv (Pile_S := Pile_S) me → smaller.call (Pile_S := Pile_S) me a b = some (me', r) → r ≠ Prooc.Outcome.thrown := by
-  sorry  -- LEFT: the automatic proof did not close it (draft.py); a person or an agent proves it
+  intro me a b me' r _ h
+  obtain ⟨p1, hp1, p2, hp2, p3, hp3, ⟨r4, hl, -⟩, -⟩ := Pile.Laws.two_numbers_the_least_is_the_smaller_loop2 (S := Pile_S) a b
+  simp [smaller.call, hp1, hp2, hp3, hl] at h
+  obtain ⟨-, rfl⟩ := h
+  simp
 
 end
 

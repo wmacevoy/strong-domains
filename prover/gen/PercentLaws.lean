@@ -30,9 +30,9 @@ class Laws (S : Type) [ABI S] : Prop where
   number_same : ∀ (me : S) (me' : S) (r : BitVec 32), (Percent.ABI.number (S := S)) me = some (me', r) → me' = me
   /-- claimed: CLAIM( a_percent_is_at_most_100 ), up to and between its loops. -/
   a_percent_is_at_most_100 : ((∀ (p1 : S), (Percent.ABI.Inv (S := S)) p1 → ((∃ r2, (Percent.ABI.number (S := S)) p1 = some (p1, r2) ∧ (r2 ≤ 100#32)) ∧ True)) ∧ True)
-  /-- claimed: the loop over `n` at line 23: in every round. -/
+  /-- claimed: the loop over `n` at line 22: in every round. -/
   a_percent_of_at_most_100_is_itself_loop1 : ∀ (n : BitVec 32), 0#32 ≤ n → n ≤ 100#32 → (∃ p1, (Percent.ABI.new (S := S)) (n) = some p1 ∧ ((∃ r2, (Percent.ABI.number (S := S)) p1 = some (p1, r2) ∧ (r2 = n)) ∧ True))
-  /-- claimed: the loop over `n` at line 32: in every round. -/
+  /-- claimed: the loop over `n` at line 31: in every round. -/
   a_percent_is_the_remainder_loop1 : ∀ (n : BitVec 32), (∃ p1, (Percent.ABI.new (S := S)) (n) = some p1 ∧ ((∃ r2, (Percent.ABI.number (S := S)) p1 = some (p1, r2) ∧ (r2 = (n % 101#32))) ∧ True))
 
 end Percent

@@ -296,9 +296,18 @@ or a part, has laws all the same: its ABI is over its own state alone, and in `D
 plugged in over the models of what it uses, which keep their laws (`DLawsProof` takes each one's).
 Its laws hold only what is said of D alone: a claim that names another domain of the set (Jar's, of
 `{Jar, fits}`) is a claim of the set, proved of the models (`DClaimsProof`), and not one of D's laws.
-A domain whose ABI takes or gives another domain's value has no laws yet (`laws.py` refuses it), and
-nor does one whose ABI gives a view of its own bytes (Mark's `data()`, which Keeper and Opener copy
-from): the laws have no operation for a view, so those users still see Mark's model.
+A domain whose ABI takes or gives another domain's value has no laws yet (`laws.py` refuses it).
+A view of its own bytes lent for one call (Mark's `data()`) is an operation of the ABI
+(`data : S → Vector (BitVec 8) N`), and an invariant that reads only lent arrays is a law (`Inv_is`),
+so Keeper and Opener copy from Mark through its laws, not its model.
+
+**A precondition is a law** (the batch, 2026-12-14). Each `NAME_pre` is stated as
+`NAME_pre_is : NAME_pre ↔ condition`, the condition over the call's arguments and the ABI's own
+operations. A precondition may call a getter (a const method of the class that takes nothing and is
+`return value;` alone), read as that value, and in the law as what the ABI's getter gives; a
+precondition that reads the state any other way is refused, so it is written with getters first
+(Water's `take` reads `level()`, Tray's `add` reads `room()`, Bounds' `least` and `greatest` read a
+new public `any()`, which changes Bounds' ABI).
 
 *Not yet merged* (branch `laws-spike`, issue #7): `prover/laws.py` and the writers; samples in
 `prover/sample/hello-laws/` (MinMax and spread, max and max3).
