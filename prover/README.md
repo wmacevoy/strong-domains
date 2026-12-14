@@ -768,6 +768,18 @@ looks whether it takes the count, false run small and proved false (`roaming_fai
 run's lists of the addresses handed each end, so a claim could say an end replies only where an
 authentic datagram came from.
 
+**An end compared whole** (since 2026-12-14, docs/QUEUE.md item 56, G5). An end whose class says
+`bool operator==( const C& ) const noexcept = default;` may be compared whole in its exchange's
+claims, `HOLDS( r == w.b() )`: every field the same, read as the model's `=` of the two states (the
+reader takes the defaulted `operator==` and owes nothing of it; any other operator is refused, and so
+is an `operator==` written out). A `Strong::Cipher` field compares as the key it holds (term.h gives
+it an `operator==` for this alone; an end's own code that compares a handle is refused). Exchange
+claims compile as C++20 (a defaulted comparison is C++20). The sample's claim that a term handed
+again changes nothing is now said so, whole. Red case: `sample/exchange/red/noting.h`, a receiver
+that counts every term it is handed in a field no method shows: what it keeps, expects and replies to
+are as before, so a claim of those holds; compared whole it fails, run small and proved
+(`noting_fails`).
+
 **A closed set, and text with a bound** (since 2026-12-14, `sample/closed/tags.h`; docs/QUEUE.md item
 45, gap k). A parser written as states: a base whose methods are all public, `virtual`, `const` and
 `noexcept`, with no field, and the classes derived from it in the text read, each overriding a rule

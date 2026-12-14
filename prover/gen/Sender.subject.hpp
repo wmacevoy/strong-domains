@@ -102,8 +102,8 @@ inline Term opened( const Term& key, const Term& nonce, const Term& t ) noexcept
    cannot read it. An end keeps one as a field, made by `Cipher()` in its constructor, and does nothing
    to it but seal and open with it, in place, a term it lends for the call (a local or a parameter
    of its own): `cipher.seal( nonce, body );` and `bool ok = cipher.open( nonce, body );`. It is never
-   sent, paired, compared, copied or given back: the generator refuses anything else done to one. The
-   model reads a handle as the key it holds, and its two methods as Network.Ops: as the perfect
+   sent, paired, compared (but as a field of its end compared whole), copied or given back: the
+   generator refuses anything else done to one. The model reads a handle as the key it holds, and its two methods as Network.Ops: as the perfect
    cipher, what is sealed under the key with the nonce pub( nonce ) is opened only so. A program
    whose cipher is a library's gives these declarations bodies of its own, read by a person. */
 class Cipher {
@@ -119,6 +119,9 @@ public:
     body = opened( key_, pub( nonce ), body );
     return true;
   }
+  /* Two handles are one when they hold one key: so that an end holding one may be compared whole, its
+     `operator==` `= default` (docs/QUEUE.md item 56, G5). An end's own code compares none. */
+  bool operator==( const Cipher& o ) const noexcept { return key_ == o.key_; }
 private:
   Term key_;
 };

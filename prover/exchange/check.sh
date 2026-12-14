@@ -11,7 +11,7 @@ D=$(mktemp -d); trap 'rm -rf "$D"' EXIT
 cd "$home"
 for e in "sample/exchange/sender.h Sender" "sample/exchange/receiver.h Receiver" \
          "sample/exchange/red/forgetful.h Forgetful" "sample/exchange/red/forgetting.h Forgetting" "sample/exchange/red/deaf.h Deaf" \
-         "sample/exchange/red/misread.h Misread" "sample/exchange/red/miswrite.h Miswrite" "sample/exchange/red/credulous.h Credulous" "sample/exchange/red/roaming.h Roaming" \
+         "sample/exchange/red/misread.h Misread" "sample/exchange/red/miswrite.h Miswrite" "sample/exchange/red/credulous.h Credulous" "sample/exchange/red/roaming.h Roaming" "sample/exchange/red/noting.h Noting" \
          "sample/exchange/head.h Head --needs sample/exchange/head.h:Eight"; do
     set -- $e; f=$1; c=$2; shift 2
     "$PYTHON" prooc.py "$f" --class "$c" --as "$c" "$@" --invariant-may-be-absent -o "$D" > "$D/$c.read" 2>&1 \
@@ -23,12 +23,13 @@ sed 's|#include "exchange/sender.h"|#include "exchange/red/forgetful.h"|; s/\bSe
 sed 's|#include "exchange/receiver.h"|#include "exchange/red/forgetting.h"|; s/\bReceiver\b/Forgetting/g' claims/Sender_Receiver.claims.cpp > "$D/claims/Sender_Forgetting.claims.cpp"
 sed 's|#include "exchange/receiver.h"|#include "exchange/red/deaf.h"|; s/\bReceiver\b/Deaf/g' claims/Sender_Receiver.claims.cpp > "$D/claims/Sender_Deaf.claims.cpp"
 sed 's|#include "exchange/receiver.h"|#include "exchange/red/roaming.h"|; s/\bReceiver\b/Roaming/g' claims/Sender_Receiver.claims.cpp > "$D/claims/Sender_Roaming.claims.cpp"
-for p in "Forgetful Receiver" "Sender Forgetting" "Sender Deaf" "Sender Roaming"; do
+sed 's|#include "exchange/receiver.h"|#include "exchange/red/noting.h"|; s/\bReceiver\b/Noting/g' claims/Sender_Receiver.claims.cpp > "$D/claims/Sender_Noting.claims.cpp"
+for p in "Forgetful Receiver" "Sender Forgetting" "Sender Deaf" "Sender Roaming" "Sender Noting"; do
     set -- $p; x="$1_$2"
     "$PYTHON" exchange.py "$1" "$2" -o "$D" > /dev/null || { echo "exchange: FAIL: $1 and $2 are not ends"; exit 1; }
     "$PYTHON" exchange_claims.py "$D/claims/$x.claims.cpp" --ends "$1" "$2" -Imodel -Isample -o "$D" > /dev/null \
         || { echo "exchange: FAIL: the claims, of $x, are not read"; exit 1; }
-    "$CXX" -std=c++17 -O1 -DPROOC_RUN -Imodel -Isample "$D/claims/$x.claims.cpp" -o "$D/${x}_run" || { echo "exchange: FAIL: the claims, of $x, do not compile to run"; exit 1; }
+    "$CXX" -std=c++20 -O1 -DPROOC_RUN -Imodel -Isample "$D/claims/$x.claims.cpp" -o "$D/${x}_run" || { echo "exchange: FAIL: the claims, of $x, do not compile to run"; exit 1; }
     if "$D/${x}_run" > "$D/$x.ran" 2>&1; then cat "$D/$x.ran"; echo "exchange: FAIL: the claims, of $x, run small, all hold"; exit 1; fi
     grep -q "false when run" "$D/$x.ran" || { cat "$D/$x.ran"; echo "exchange: FAIL: the claims, of $x, run small, end other than by a false HOLDS"; exit 1; }
 done
@@ -52,9 +53,9 @@ sed 's|#include "exchange/receiver.h"|#include "exchange/red/credulous.h"|; s/\b
     || { echo "exchange: FAIL: the claims, of Sender_Credulous, are not read"; exit 1; }
 cp ProocCore.lean Prooc.lean Network.lean exchange/Attacks.lean exchange/Axioms.lean "$D/"
 cd "$D"
-for m in ProocCore Prooc Network SenderModel ReceiverModel ForgetfulModel ForgettingModel DeafModel MisreadModel MiswriteModel CredulousModel RoamingModel HeadModel \
-         Forgetful_ReceiverExchange Sender_ForgettingExchange Sender_DeafExchange Sender_CredulousExchange Sender_MisreadExchange Miswrite_ReceiverExchange Sender_RoamingExchange \
-         Forgetful_ReceiverClaimsOwed Sender_ForgettingClaimsOwed Sender_DeafClaimsOwed Sender_CredulousClaimsOwed Sender_MisreadClaimsOwed Miswrite_ReceiverClaimsOwed Sender_RoamingClaimsOwed Attacks; do
+for m in ProocCore Prooc Network SenderModel ReceiverModel ForgetfulModel ForgettingModel DeafModel MisreadModel MiswriteModel CredulousModel RoamingModel NotingModel HeadModel \
+         Forgetful_ReceiverExchange Sender_ForgettingExchange Sender_DeafExchange Sender_CredulousExchange Sender_MisreadExchange Miswrite_ReceiverExchange Sender_RoamingExchange Sender_NotingExchange \
+         Forgetful_ReceiverClaimsOwed Sender_ForgettingClaimsOwed Sender_DeafClaimsOwed Sender_CredulousClaimsOwed Sender_MisreadClaimsOwed Miswrite_ReceiverClaimsOwed Sender_RoamingClaimsOwed Sender_NotingClaimsOwed Attacks; do
     LEAN_PATH=. "$LEAN" -o "$m.olean" "$m.lean" > "$m.out" 2>&1 || { cat "$m.out"; echo "exchange: FAIL: $m.lean"; exit 1; }
     ! grep -q "sorry" "$m.out" || { cat "$m.out"; echo "exchange: FAIL: $m.lean is not whole"; exit 1; }
 done
@@ -63,4 +64,4 @@ LEAN_PATH=. "$LEAN" Axioms.lean > axioms.out 2>&1 || { cat axioms.out; echo "exc
 if sed 's/.*axioms: \[\(.*\)\]/\1/' axioms.out | tr ', ' '\n\n' | grep -v '^$' | grep -v -x 'propext\|Quot.sound\|Classical.choice'; then
     echo "exchange: FAIL: a theorem rests on an axiom not Lean's own"; exit 1
 fi
-echo "exchange: the sample's claims, of each of four faulty ends (a receiver that moves where it replies on a term sent again among them): false run small, and proved false; of a receiver that keeps what its cipher did not open, of a receiver that misreads a datagram's head, and of a sender that miswrites one: proved false (Lean's axioms only)"
+echo "exchange: the sample's claims, of each of five faulty ends (a receiver that moves where it replies on a term sent again, and one changed by it in a field no method shows, among them): false run small, and proved false; of a receiver that keeps what its cipher did not open, of a receiver that misreads a datagram's head, and of a sender that miswrites one: proved false (Lean's axioms only)"

@@ -38,8 +38,8 @@ CLAIM( only_what_was_given_is_kept )
   }
 }
 
-/* A term the receiver has been handed, handed it again from any address, changes nothing it holds,
-   nor where it replies. */
+/* A term the receiver has been handed, handed it again from any address, changes nothing it holds:
+   it is, compared whole, as it was (and so is where it replies). */
 CLAIM( a_term_again_changes_nothing )
 {
   for ( const Run<Sender, Receiver>& w : runs<Sender, Receiver>() ) {
@@ -47,7 +47,7 @@ CLAIM( a_term_again_changes_nothing )
       for ( uint64_t from : all<uint64_t>() ) {
         Receiver r = w.b();
         r.receive( from, t );
-        HOLDS( r.last() == w.b().last() && r.expects() == w.b().expects() && r.replies_to() == w.b().replies_to() );
+        HOLDS( r == w.b() );
       }
     }
   }

@@ -40,7 +40,7 @@ structure Sender_ReceiverClaims.Owed : Prop where
       ∀ «from» : BitVec 64,
       let «r» := «w».b;
       Network.After (Receiver.«receive» «r» «from» «t») fun («r», _) =>
-      Network.Holds (((((Receiver.«last» «r»).map (·.2)) >>= fun «·1» => (((Receiver.«last» «w».b).map (·.2)) >>= fun «·2» => some ((«·1» = «·2»)))) >>= fun «·5» => ((((Receiver.«expects» «r»).map (·.2)) >>= fun «·3» => (((Receiver.«expects» «w».b).map (·.2)) >>= fun «·4» => some ((«·3» = «·4»)))) >>= fun «·6» => some ((«·5» ∧ «·6»)))) >>= fun «·9» => ((((Receiver.«replies_to» «r»).map (·.2)) >>= fun «·7» => (((Receiver.«replies_to» «w».b).map (·.2)) >>= fun «·8» => some ((«·7» = «·8»)))) >>= fun «·10» => some ((«·9» ∧ «·10»))))
+      («r» = «w».b)
   /-- CLAIM( what_is_sent_is_kept ), line 57. -/
   «what_is_sent_is_kept» :
     Network.After Sender.new fun «s» =>

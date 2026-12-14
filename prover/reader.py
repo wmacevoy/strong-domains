@@ -160,6 +160,9 @@ def term_uses(body, kc):
                     (ref.kind == CK.CONSTRUCTOR and not list(x.get_arguments())) or
                     (ref.kind == CK.CXX_METHOD and ref.spelling in ("seal", "open"))):
                 continue        # a handle of the cipher made, or sealed and opened with (BodyReader.cipher_call; G4)
+            if ref.semantic_parent is not None and ref.semantic_parent.spelling == "Cipher":
+                refuse(x, "a Strong::Cipher's `%s`: a handle is only sealed and opened with (its end may be compared "
+                          "whole, by an `operator==` that is `= default`)" % ref.spelling)
             if ref.spelling.startswith("operator"):
                 refuse(x, "a Strong::Term compared (`%s`): a term is told apart only by term.h's functions (%s), "
                           "as the cipher tells it" % (ref.spelling, said))
@@ -3325,6 +3328,10 @@ def read_whole(cursor, closed=None):
             if c.is_virtual_method() or c.is_static_method():
                 refuse(c, "a virtual or static method (the spike reads plain methods; a closed set's are read through "
                           "`std::shared_ptr<const B>`)")
+            if c.spelling == "operator==" and c.is_default_method() and c.is_const_method() \
+                    and [x.type.get_canonical().spelling.replace("const ", "").rstrip(" &") for x in c.get_arguments()] \
+                    == [cursor.type.get_canonical().spelling]:
+                continue        # the class compared whole (docs/QUEUE.md item 56, G5): every field, the model's `=`; owed nothing
             if c.spelling.startswith("operator"):
                 refuse(c, "an operator")
             if gives_bytes(c, k) is not None:

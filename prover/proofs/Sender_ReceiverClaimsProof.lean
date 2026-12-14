@@ -589,8 +589,7 @@ theorem owed : Sender_ReceiverClaims.Owed where
     · exact .inr (hg c _ m)
   «a_term_again_changes_nothing» w h t ht x := by
     have e := inert_receive (x := x) ((reached h).2.2.2.2.2 t ht)
-    simp only [e, Holds, After, Receiver.last, Receiver.expects, Receiver.replies_to, Option.map, Option.bind, pure, id]
-    exact ⟨⟨rfl, rfl⟩, rfl⟩
+    simp [e, Holds, After]
   «what_is_sent_is_kept» := by
     simp [Holds, After, Sender.new, Receiver.new, Sender.act, Receiver.receive, Receiver.receive.block1,
       Receiver.receive.block2, Receiver.receive.block3, Ops.opened_in, Receiver.last, Receiver.replies_to, Ops.key, Ops.pub, Ops.pair, Ops.«seal», Ops.first,

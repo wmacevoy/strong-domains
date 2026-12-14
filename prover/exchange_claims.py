@@ -22,8 +22,9 @@ How each thing is read (and nothing else is: it is refused, saying where):
 
 and in an expression: Strong::Term's functions (trusted/term.h, as Network.Ops), ==, !=, <, <=, >,
 >=, &&, ||, !, literals, the variables above, a const method of an end, w.a() and w.b(),
-w.knows( t ) (Network.Knows w.seen t), w.sealed_once( k ) (Network.SealedOnce w.seen k), and
-has( w.LIST(), t ) (t ∈ w.LIST). And to every file's statement is added Network.Accepts of
+w.knows( t ) (Network.Knows w.seen t), w.sealed_once( k ) (Network.SealedOnce w.seen k),
+has( w.LIST(), t ) (t ∈ w.LIST), and two ends of one class compared whole, `x == y`, when the
+class's `operator==` is `= default` (every field the same: x = y; docs/QUEUE.md item 56, G5). And to every file's statement is added Network.Accepts of
 the two ends (REQ8/PRO-2): an honest run in which an end accepts what it is handed. Each is a value that may be none (a method may commit a memory
 error): HOLDS owes that it is some, and true. A method that changes an end made outside the loop it
 is called in is refused: a loop here carries nothing from one round to the next.
@@ -154,11 +155,17 @@ class Claim:
             return self.call(e, want)
         refuse(e, "an expression this does not read (model/runs.h, exchange_claims.py's docstring)")
 
-    def compare(self, e, op, a, b):
+    def compare(self, e, op, a, b, whole=False):
+        """`whole`: an end's operator== that is `= default` (G5): two ends compared whole, every field."""
         ta, tb = self.peek(a), self.peek(b)
         w = ta if ta and ta.startswith("bv") else tb if tb and tb.startswith("bv") else None
         xa, xb = self.expr(a, w), self.expr(b, w)
         ya = xa[1]
+        if whole and ya == xb[1] and ya.startswith("obj:"):
+            t, o = self.bind([xa, xb], lambda v: "(%s %s %s)" % (v[0], "=" if op == "==" else "≠", v[1]))
+            return t, "prop", o
+        if ya.startswith("obj:"):
+            refuse(e, "an end compared whole by other than an `operator==` that is `= default`")
         if ya != xb[1] or not (ya in ("term", "bool") or ya.startswith("bv")):
             refuse(e, "a comparison of two things of different types, or of something not a term or a number")
         if ya in ("term", "bool") and op not in ("==", "!="):
@@ -222,7 +229,8 @@ class Claim:
             return tx, "prop", o
         if r.kind == K.CXX_METHOD and r.spelling in ("operator==", "operator!="):
             a, b = self.operands(e)
-            return self.compare(e, "==" if r.spelling == "operator==" else "!=", a, b)
+            return self.compare(e, "==" if r.spelling == "operator==" else "!=", a, b,
+                                whole=r.semantic_parent.spelling in self.ends and r.is_default_method())
         if r.kind == K.CXX_METHOD and in_file(e, "runs.h"):
             w = self.run_of(e)
             if r.spelling in ("a", "b"):
@@ -399,7 +407,7 @@ def main():
     ap.add_argument("--ends", nargs=2, required=True, metavar=("A", "B"))
     ap.add_argument("-o", "--out", default="gen")
     ap.add_argument("-I", dest="include", action="append", default=[])
-    ap.add_argument("--std", default="c++17")
+    ap.add_argument("--std", default="c++20")       # (an end compared whole, `operator==` `= default`, is C++20)
     ap.add_argument("--codec", help="the ends are also wire ends, reading datagrams through this class (exchange.py)")
     args = ap.parse_args()
     a, b = args.ends

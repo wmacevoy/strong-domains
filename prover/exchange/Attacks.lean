@@ -5,6 +5,7 @@ import Sender_CredulousClaimsOwed
 import Sender_MisreadClaimsOwed
 import Miswrite_ReceiverClaimsOwed
 import Sender_RoamingClaimsOwed
+import Sender_NotingClaimsOwed
 open Network
 
 /-! Each fault of prover/sample/exchange/red, and the attack on it proved: what claims/
@@ -151,3 +152,23 @@ theorem roaming_fails : ¬ Sender_RoamingClaims.Owed := by
   simp [Holds, After, Roaming.receive, Roaming.receive.block1, Roaming.receive.block2,
     Roaming.receive.block3, Roaming.last, Roaming.expects, Roaming.replies_to, Ops.first, Ops.second,
     Ops.is_pub, Ops.opens, Ops.opened_in, Ops.number, Ops.opened, Ops.pub, Ops.pair, m] at this
+
+/-- A receiver that notes every term it is handed in a field no method shows (G5): handed a count
+beside a term it cannot open, then handed it again, its note moves; compared whole, it is not as it
+was, though what it keeps, expects and replies to are. -/
+theorem noting_fails : ¬ Sender_NotingClaims.Owed := by
+  intro o
+  let t : Term := .pair (.pub 0) (.pub 0)
+  have h0 := Reach.start (ea := Sender_Noting.sender) (eb := Sender_Noting.noting)
+    (a := ⟨.secret 0, 0#64⟩) (b := ⟨.secret 0, 0#64, .pub 0, 0#64, 0#64⟩)
+    (by simp [Sender_Noting.sender, Sender.new, Ops.key, pure])
+    (by simp [Sender_Noting.noting, Noting.new, Ops.key, Ops.pub, pure])
+  have h1 := Reach.to_b (x := 0) (t := t) (b' := ⟨.secret 0, 0#64, .pub 0, 0#64, 1#64⟩)
+    (out := [.pair (.pub 0) (.pub 0)]) h0 (.pair (.pub 0) (.pub 0))
+    (by simp [Sender_Noting.noting, Noting.receive, Noting.receive.block1, Noting.receive.block2,
+      Noting.receive.block3, Ops.first, Ops.second, Ops.is_pub, Ops.opens, Ops.opened_in, Ops.number,
+      Ops.opened, Ops.pub, Ops.pair, t])
+  have := o.a_term_again_changes_nothing _ h1 t (by simp) 0
+  simp [Holds, After, Noting.receive, Noting.receive.block1, Noting.receive.block2,
+    Noting.receive.block3, Ops.first, Ops.second, Ops.is_pub, Ops.opens, Ops.opened_in, Ops.number,
+    Ops.opened, Ops.pub, Ops.pair, t] at this

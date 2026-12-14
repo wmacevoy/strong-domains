@@ -96,6 +96,9 @@ public:
     return peer;
   }
 
+  /* Compared whole: every field the same (docs/QUEUE.md item 56, G5). */
+  bool operator==( const Credulous& ) const noexcept = default;
+
   bool invariant() const
   {
     return true;

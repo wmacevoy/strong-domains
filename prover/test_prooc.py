@@ -1509,7 +1509,12 @@ def ciphers():
             ("a handle the constructor leaves unassigned", "", "count = 0; kept = Strong::pub( 0 );", "does not assign cipher"),
             ("a field lent to the handle", "  void o() noexcept { cipher.seal( 1, kept ); }", CIPHER_CTOR,
              "a term lent to the cipher that is not a term local or parameter"),
-            ("a handle lent to a method", "  void s( [[maybe_unused]] const Strong::Cipher& c ) noexcept {}", CIPHER_CTOR, "a Strong::Cipher other than a field")]:
+            ("a handle lent to a method", "  void s( [[maybe_unused]] const Strong::Cipher& c ) noexcept {}", CIPHER_CTOR, "a Strong::Cipher other than a field"),
+            # G5: an end compared whole only by an `operator==` that is `= default`
+            ("an operator== written out", "  bool operator==( const A& o ) const noexcept { return count == o.count; }", CIPHER_CTOR,
+             "an operator"),
+            ("a handle compared in the end's own code", "  bool same() const noexcept { return cipher == cipher; }", CIPHER_CTOR,
+             "a Strong::Cipher's `operator==`")]:
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "A.hpp")
             open(path, "w").write(CIPHERS % (ctor, extra))
@@ -1519,7 +1524,8 @@ def ciphers():
                   "(exit %d) %s" % (r.returncode, r.stderr.strip()[-200:]))
     with tempfile.TemporaryDirectory() as d:        # and what is not refused: the key, and Network.Ops
         path = os.path.join(d, "A.hpp")
-        open(path, "w").write(CIPHERS % (CIPHER_CTOR, "  bool o( const Strong::Term& got ) noexcept { Strong::Term b = got; bool ok = cipher.open( 0, b ); return ok; }"))
+        open(path, "w").write(CIPHERS % (CIPHER_CTOR, "  bool o( const Strong::Term& got ) noexcept { Strong::Term b = got; bool ok = cipher.open( 0, b ); return ok; }\n"
+                                         "  bool operator==( const A& ) const noexcept = default;"))
         r = subprocess.run([sys.executable, os.path.join(HERE, "prooc.py"), path, "--class", "A", "-o", os.path.join(d, "gen")],
                            capture_output=True, text=True)
         model = open(os.path.join(d, "gen", "AModel.lean")).read() if r.returncode == 0 else ""
