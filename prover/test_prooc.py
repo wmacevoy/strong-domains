@@ -215,8 +215,15 @@ def prove(edit, klass):
         edit(work)
         v4 = {"STRONG_ABI": "v4"} if set(klass.split()) & V4_CLASSES else {}
         r = subprocess.run(["sh", os.path.join(work, "prove.sh")] + klass.split(), capture_output=True, text=True,
-                           env=dict(os.environ, LEAN=LEAN, PYTHON=sys.executable, SUBJECT=os.path.join(work, "sample"), **v4))
+                           env=dict(os.environ, LEAN=LEAN, PYTHON=sys.executable, SUBJECT=os.path.join(work, "sample"), **v4,
+                                    **getattr(edit, "env", {})))
         return r.returncode, r.stdout + r.stderr
+
+
+def with_env(edit, **env):
+    """`edit`, with prove.sh run under env as well (READ_ONLY=claims: the narrow check's read step)."""
+    edit.env = env
+    return edit
 
 
 def ingress(edit):
@@ -758,6 +765,10 @@ RED += [
     ("Percent's claim made wrong, n % 100 for n % 101: false, and it fails when run small", "Percent",
      drafted("Percent", replace("claims/Percent.claims.cpp", "HOLDS( p.number() == n % 101 );", "HOLDS( p.number() == n % 100 );")), 1,
      "run at small bounds, it is false"),
+    # The narrow check's read step reads claims as where they are proved: Score's header includes a
+    # file that is not there (stats/not-here.h), stubbed as empty in both.
+    ("Score's claims read by the narrow check's read step, its header including a file that is not there", "Score",
+     with_env(lambda work: None, READ_ONLY="claims"), 0, "READ Score"),
     ("as it is: proved, Inbox from the laws of bounded_of, a class template", "bounded_of Inbox",
      lambda work: os.remove(os.path.join(work, "proofs", "InboxProof.lean")), 0,
      "PROVED Inbox"),

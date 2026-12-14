@@ -9,7 +9,7 @@ HOLDS say without naming its variable), every round's HOLDS hold, and it leaves 
 structure PercentClaims.Owed : Prop where
   /-- CLAIM( a_percent_is_at_most_100 ), up to and between its loops. -/
   a_percent_is_at_most_100 : ((∀ (p1 : Percent), Percent.Inv p1 → ((∃ r2, Percent.number p1 = some (p1, r2) ∧ (r2 ≤ 100#32)) ∧ True)) ∧ True)
-  /-- the loop over `n` at line 23: in every round. -/
+  /-- the loop over `n` at line 22: in every round. -/
   a_percent_of_at_most_100_is_itself_loop1 : ∀ (n : BitVec 32), 0#32 ≤ n → n ≤ 100#32 → (∃ p1, Percent.new (n) = some p1 ∧ ((∃ r2, Percent.number p1 = some (p1, r2) ∧ (r2 = n)) ∧ True))
-  /-- the loop over `n` at line 32: in every round. -/
+  /-- the loop over `n` at line 31: in every round. -/
   a_percent_is_the_remainder_loop1 : ∀ (n : BitVec 32), (∃ p1, Percent.new (n) = some p1 ∧ ((∃ r2, Percent.number p1 = some (p1, r2) ∧ (r2 = (n % 101#32))) ∧ True))

@@ -95,6 +95,20 @@ prove_exchange() {
     echo "$key" > "build/$x.key"
 }
 before=""      # each domain proved so far in this run, NAME:CXXNAME:KIND: a proof file of a later one may use it
+# The flags a class's claims are compiled and read with (both where they are proved and in the read
+# step of the narrow check), stubbing as empty each file its header includes that is not there.
+claims_flags() {
+    stubs="build/claims-stubs/$1"; rm -rf "$stubs"; mkdir -p "$stubs"
+    hdr=$( [ ! -f "from/$1" ] || awk 'NR == 1 { print $1 }' "from/$1" )     # (a class of model/ has no from/ file)
+    if [ -n "$hdr" ] && [ -f "${SUBJECT:-.}/$hdr" ]; then
+        for inc in $(sed -n 's/^#include "\(.*\)".*/\1/p' "${SUBJECT:-.}/$hdr"); do
+            [ -f "${SUBJECT:-.}/$inc" ] || [ -f "$(dirname "${SUBJECT:-.}/$hdr")/$inc" ] || [ -f "model/$inc" ] || [ -f "$home/model/$inc" ] || [ -f "$home/trusted/$inc" ] \
+                || { mkdir -p "$stubs/$(dirname "$inc")"; : > "$stubs/$inc"; }
+        done
+    fi
+    echo "-Dpre(condition)= -Dpost(condition)= -I$stubs -I$home/trusted"     # (trusted/: what the proofs rest on, throws.h)
+}
+
 for c in "$@"; do
     if [ -f "claims/$c.claims.cpp" ] && [ ! -f "from/$c" ] && [ ! -f "model/$c.hpp" ]; then
         ends=""
@@ -159,7 +173,8 @@ for c in "$@"; do
         if [ "$READ_ONLY" = claims ] && [ -f "claims/$c.claims.cpp" ]; then
             withs=""; for w in $before; do withs="$withs --with $w"; done
             [ "$kind" != function ] || withs="$withs --with $c:${cname:-$c}:function"
-            "$PYTHON" "$home/claims.py" "claims/$c.claims.cpp" --class "$c" --named "${cname:-$c}" $withs -Imodel -I"$home/model" ${SUBJECT:+-I"$SUBJECT"} -o gen >/dev/null || { echo "FAIL: $c: claims/$c.claims.cpp is not read"; exit 1; }
+            cflags=$(claims_flags "$c")      # (read as where it is proved: a missing include stubbed, its laws named)
+            "$PYTHON" "$home/claims.py" "claims/$c.claims.cpp" --class "$c" --named "${cname:-$c}" $withs $lawflags $cflags -Imodel -I"$home/model" ${SUBJECT:+-I"$SUBJECT"} -o gen >/dev/null || { echo "FAIL: $c: claims/$c.claims.cpp is not read"; exit 1; }
         fi
         echo "READ $c"; before="$before $c:${cname:-$c}:${kind:-class}"; continue
     fi
@@ -245,15 +260,7 @@ for c in "$@"; do
         # each by its words), and a file it includes that is not there as empty, since the generator
         # reads the class's own text alone. (Spelled `condition`, as the headers that define it
         # themselves do, so that theirs is the same macro and not a second.)
-        stubs="build/claims-stubs/$c"; rm -rf "$stubs"; mkdir -p "$stubs"
-        hdr=$( [ ! -f "from/$c" ] || awk 'NR == 1 { print $1 }' "from/$c" )     # (a class of model/ has no from/ file)
-        if [ -n "$hdr" ] && [ -f "${SUBJECT:-.}/$hdr" ]; then
-            for inc in $(sed -n 's/^#include "\(.*\)".*/\1/p' "${SUBJECT:-.}/$hdr"); do
-                [ -f "${SUBJECT:-.}/$inc" ] || [ -f "$(dirname "${SUBJECT:-.}/$hdr")/$inc" ] || [ -f "model/$inc" ] || [ -f "$home/model/$inc" ] || [ -f "$home/trusted/$inc" ] \
-                    || { mkdir -p "$stubs/$(dirname "$inc")"; : > "$stubs/$inc"; }
-            done
-        fi
-        cflags="-Dpre(condition)= -Dpost(condition)= -I$stubs -I$home/trusted"     # (trusted/: what the proofs rest on, throws.h)
+        cflags=$(claims_flags "$c")
         "$CXX" -std=c++17 -fsyntax-only -Wall -Wextra -Werror $cflags -Imodel -I"$home/model" ${SUBJECT:+-I"$SUBJECT"} "claims/$c.claims.cpp" || { echo "FAIL: $c: claims/$c.claims.cpp does not compile"; exit 1; }
         withs=""; for w in $before; do withs="$withs --with $w"; done
         [ "$kind" != function ] || withs="$withs --with $c:${cname:-$c}:function"    # a function's own file calls it
