@@ -30,7 +30,7 @@ import sys
 import clang.cindex as ci
 
 from clang_edge import configure_libclang, probe, Unsupported   # noqa: E402
-from cxxtypes import ABI_V4, OPTIONS, READ
+from cxxtypes import ABI_V4, OPTIONS, READ, ClassT
 import reader
 from model import emit_model
 from owed import emit_owed, owed_fields
@@ -163,7 +163,8 @@ def main():
             if wanted and args.as_name:
                 k.name = args.as_name       # the Lean names and the files; the C++ is written with k.qual
             OPTIONS["templates"] = {u for u, uk in k.uses.items() if uk.generic}
-            OPTIONS["seen"] = {k.name: args.laws}    # each of its definitions is given their states (cxxtypes.given_binders)
+            OPTIONS["seen"] = {k.name: args.laws}
+            OPTIONS["parts"] = {k.name: [u for u in args.laws if any(isinstance(f.type, ClassT) and f.type.k.name == u for f in k.fields)]}    # each of its definitions is given their states (cxxtypes.given_binders)
             OPTIONS["laws"] = {u: "%s_S" % u for u in args.laws}     # seen by their laws: the model and what is owed
             written += [(k.name + "Model.lean", emit_model(k, said)),
                         (k.name + "Owed.lean", emit_owed(k, said))]

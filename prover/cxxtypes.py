@@ -103,6 +103,12 @@ def state_kind(u):
     return "Type → Type" if u in OPTIONS.get("templates", ()) else "Type"
 
 
+def part_states(name):
+    """Of the domains a class sees through their laws, those it has as parts (fields): its structure
+    is of their states. OPTIONS["parts"]: {class: [U, ...]}."""
+    return OPTIONS.get("parts", {}).get(name, [])
+
+
 def given_binders(name):
     """What each of a class's definitions is given, where the class sees a domain U through its laws:
     the state `U_S` and its operations. Written into every definition, as a class template's type is,

@@ -11,7 +11,7 @@ and the model's comments say it. Where spike-tree/Cxx.lean names a node, the nam
 
 from dataclasses import dataclass, field, fields
 
-from cxxtypes import given_args, given_binders, lean_name
+from cxxtypes import dom_type, given_args, given_binders, lean_name, part_states
 
 
 @dataclass
@@ -616,8 +616,18 @@ class Klass:
 
     @property
     def lt(self):
-        """Its type, in Lean."""
-        return "%s %s" % (self.name, self.generic[0]) if self.generic else self.name
+        """Its type, in Lean. Of a class whose parts are seen through their laws, of each part's state:
+        `(Station Water_S Tray_S)` (the owner, 2026-12-14, DOM-4: a part shows its container its ABI)."""
+        if self.generic:
+            return "%s %s" % (self.name, self.generic[0])
+        states = part_states(self.name)
+        return "(%s %s)" % (self.name, " ".join(dom_type(u) for u in states)) if states else self.name
+
+    @property
+    def me_t(self):
+        """Its type where the generator's own helpers (a branch, a loop) are given it: its name, as
+        always, unless its parts are seen through their laws."""
+        return self.lt if part_states(self.name) else self.name
 
     @property
     def tb(self):

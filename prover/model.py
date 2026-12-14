@@ -8,7 +8,7 @@ from cxx import (Byte, Call, Cmp, Compl, Conv, Count, Div, Elem, Lit, LNot, Logi
                  OtherCall, Made, FieldDo, LocalDo, Paren, Bin, SignedBin, Shift, Size, TermOp, Truth, Value,
                  Block, Break, CallStmt, Compound, Continue, Decl, ForLoop, Ite, Fill, Memcpy, Memset, ObjDecl, OutCall, OutDo, Ret, walk,
                  Seq, Set, Skip, Sorted, Step, Sub, Bswap, Gives, Throw, End, ViewDecl, WhileLoop, WinSet, WinPut, WinSwap, walk)
-from cxxtypes import OPTIONS, ClassT, GenT, TermT, binders, convert, dom_op, lean_name, result_type, seen_by_laws
+from cxxtypes import OPTIONS, ClassT, GenT, TermT, binders, convert, dom_op, lean_name, part_states, result_type, seen_by_laws
 
 
 class Writer:
@@ -254,10 +254,10 @@ class Writer:
         me_changed, names = self.changed_in([b])
         state = [(n, t) for n, t in self.scope if n in names]
         state_names = (["me"] if me_changed else []) + [lean_name(n) for n, _ in state]
-        types = ([self.k.name] if me_changed else []) + [t for _, t in state]
+        types = ([self.k.me_t] if me_changed else []) + [t for _, t in state]
         self.blocks += 1
         name = "%s.block%d" % (lean_name(self.m.name), self.blocks)
-        binders = " (me : %s)" % self.k.name + "".join(" (%s : %s)" % (lean_name(n), t) for n, t in self.scope)
+        binders = " (me : %s)" % self.k.me_t + "".join(" (%s : %s)" % (lean_name(n), t) for n, t in self.scope)
         args = " ".join(["me"] + [lean_name(n) for n, _ in self.scope])
         B = ["/-- A branch of `%s` (%s): what it changes. -/" % (self.m.name, b.place),
              "def %s%s (fuel : Nat)%s : Option (%s) := do" % (name, self.k.gb, binders, " × ".join(types) or "Unit"),
@@ -296,11 +296,11 @@ class Writer:
         me_changed, names = self.changed_in([cond, body, inc])
         state = [(n, t) for n, t in self.scope if n in names]      # what the loop hands back: only what it changes
         state_names = (["me"] if me_changed else []) + [lean_name(n) for n, _ in state]
-        types = ([self.k.name] if me_changed else []) + [t for _, t in state]
+        types = ([self.k.me_t] if me_changed else []) + [t for _, t in state]
         self.count += 1
         base = "%s.%%s%d" % (lean_name(self.m.name), self.count)
-        binders = " (me : %s)" % self.k.name + "".join(" (%s : %s)" % (lean_name(n), t) for n, t in self.scope)
-        kind = "Option (Prooc.Step (%s) (%s × %s))" % (" × ".join(types) or "Unit", self.k.name, result_type(self.m))
+        binders = " (me : %s)" % self.k.me_t + "".join(" (%s : %s)" % (lean_name(n), t) for n, t in self.scope)
+        kind = "Option (Prooc.Step (%s) (%s × %s))" % (" × ".join(types) or "Unit", self.k.me_t, result_type(self.m))
         here = "(%s)" % ", ".join(state_names)
         B = ["/-- One round of a loop of `%s` (%s). -/" % (self.m.name, s.place),
              "def %s%s (fuel : Nat)%s : %s := do" % (base % "round", self.k.gb, binders, kind),
@@ -637,7 +637,7 @@ def emit_ctor(k, c):
         L += pre_def(k, name, k.gb + cb, [Writer(k, in_ctor=True).cond(x) for x in c.pre],
                      "the constructor%s: `pre(...)`" % ("" if len(k.ctors) == 1 else " `%s`" % name), c.tested)
         must = ["  let _ ← (if %s.%s_pre%s%s then some () else none)" % (k.name, name, k.ga, ca)]
-    made = "(%s)" % k.lt if k.generic else k.name
+    made = "(%s)" % k.lt if k.generic else k.me_t
     if throws:      # it may throw: then no object is made (Prooc.Outcome.thrown)
         L += ["/-- The constructor may throw: what it gives back is the object made, or that it threw. -/"]
     L += ["def %s%s%s : Option %s := do" % (name, k.gb, cb, "(Prooc.Outcome %s)" % made if throws else made),
@@ -657,7 +657,7 @@ def emit_factory(k, c):
         lines.pop()
     cb = "".join(" (%s : %s)" % (lean_name(n), t.lean()) for n, t in c.params)
     ca = "".join(" " + lean_name(n) for n, _ in c.makes.params)
-    made = "(%s)" % k.lt if k.generic else k.name
+    made = "(%s)" % k.lt if k.generic else k.me_t
     return ["/-- `checked`, the way in for code that is not proved: it tests, and may throw; else it makes one by",
             "the constructor, from what it was given. -/",
             "def checked%s%s : Option (Prooc.Outcome %s) := do" % (k.gb, cb, made)] + lines + [
@@ -709,7 +709,8 @@ def emit_model(k, src):
          "if that is not enough. So a result at all means the C++ ends, with no memory error. -/", "",
          "set_option linter.unusedVariables false", "",
 
-         "structure %s%s where" % (k.name, " (%s : Type)" % k.generic[0] if k.generic else "")]
+         "structure %s%s%s where" % (k.name, " (%s : Type)" % k.generic[0] if k.generic else "",
+                                     "".join(" (%s_S : Type)" % u for u in part_states(k.name)))]
     for f in k.fields:
         L.append("  %s : %s" % (lean_name(f.name), field_type(f)))
     inv, pure = Writer(k, plain=True).inv_cond(k.inv) if k.inv is not None else ("True", True)

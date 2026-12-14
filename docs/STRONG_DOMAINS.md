@@ -272,7 +272,17 @@ model at all. The prover writes, from the domain's code and its claims and nothi
 The audit's line to check is now: no proof imports both `DLaws` and `DModel`, unless it is D's own.
 A claim over every value D's invariant keeps is written `for ( D x : all<D>() )` (the same `all` as
 of numbers), so a law is generated from the C++, never written in Lean by hand (SHAPE-C).
-*Spike, unmerged:* `prover/laws.py`, on `prover/sample/hello-laws/` (MinMax and spread).
+**A part is seen as a user sees it** (DOM-4; the owner, 2026-12-14: "a domain should only expose the
+abi to it's container, even if it's contents are another domain. i think this is what you are asking
+and what allows domains to scale inward as well."). A domain held as a part, a field of another, is
+seen by its container through its ABI and laws, never its model, exactly as a used domain is seen by
+its user: the container's state is of each part's state (`Station Water_S Tray_S`), and its invariant
+may ask a part only what the part's ABI answers. So a domain is reasoned about the same way whether it
+is used or contained, and a domain of domains is proved one boundary at a time, inward as well as
+outward.
+
+*Not yet merged* (branch `laws-spike`, issue #7): `prover/laws.py` and the writers; samples in
+`prover/sample/hello-laws/` (MinMax and spread, max and max3).
 
 **Versions follow the claims.** With the ABI unchanged, a claim added or made stronger is a patch:
 no user's proof can break. A claim weakened or removed, or the ABI changed, is breaking.

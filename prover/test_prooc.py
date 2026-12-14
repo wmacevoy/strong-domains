@@ -732,6 +732,13 @@ RED += [
     ("Score's claims, its header including a file that is not there: compiled and run small", "Score",
      lambda work: shutil.copy(os.path.join(HERE, "laws-draft", "Score.claims.cpp"), os.path.join(work, "claims")), 1,
      "RAN Score, claims/Score.claims.cpp at small bounds"),
+    # A part seen through its laws (DOM-4; the owner, 2026-12-14): Station's state is of Water's and
+    # Tray's states, and what it owes is written over their ABIs and compiles (the draft is reached).
+    # Proving it waits for Water's and Tray's claims (prover/laws-draft/), so the case ends at the draft.
+    ("Station over the laws of its parts, Water and Tray: what it owes compiles, over their ABIs", "Water Tray Station",
+     lambda work: ([open(os.path.join(work, "from", d), "a").write("laws\n") for d in ("Water", "Tray")],
+                   os.remove(os.path.join(work, "proofs", "StationProof.lean"))), 1,
+     "draft: Station:"),
     ("as it is: proved, Inbox from the laws of bounded_of, a class template", "bounded_of Inbox",
      lambda work: (open(os.path.join(work, "from", "bounded_of"), "a").write("laws\n"), os.remove(os.path.join(work, "proofs", "InboxProof.lean"))), 0,
      "PROVED Inbox"),

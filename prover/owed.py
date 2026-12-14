@@ -21,7 +21,7 @@ def owed_fields(k):
     """Each statement owed of the class, as a field. Its own operations and those of what it uses are
     named by the namer (cxxtypes.dom_op): its model's, or, of a domain seen by its laws, its ABI's."""
     n, G, ga = k.name, k.tb, k.ga     # (a statement is of every value of a template's parameters; the states given are the Given's)
-    lt = "%s %s" % (dom_type(n), k.generic[0]) if k.generic else dom_type(n)
+    lt = "%s %s" % (dom_type(n), k.generic[0]) if k.generic else dom_type(n) if dom_type(n) != n else k.me_t
     inv = "%s%s" % (dom_op(n, "Inv"), ga)
     L = []
     # (a class read for some methods only: its constructors are not read unless `only` names it, and
@@ -100,7 +100,7 @@ def owed_ctor(k, c, inv):
     """What is owed of a constructor (None: a function's `new`, of nothing): no memory error, and
     the invariant of what it makes. Of a class of several, each is named by its own name."""
     n, G, ga = k.name, k.tb, k.ga     # (a statement is of every value of a template's parameters; the states given are the Given's)
-    lt = "%s %s" % (dom_type(n), k.generic[0]) if k.generic else dom_type(n)
+    lt = "%s %s" % (dom_type(n), k.generic[0]) if k.generic else dom_type(n) if dom_type(n) != n else k.me_t
     name = c.name if c else "new"
     params = c.params if c else []
     cb = "".join(" (%s : %s)" % (lean_name(p), t.lean()) for p, t in params)
