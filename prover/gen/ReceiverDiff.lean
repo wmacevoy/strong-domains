@@ -41,19 +41,25 @@ partial def run (me : Receiver) (stdin : IO.FS.Stream) : IO Unit := do
       IO.println s!"receive {termWord r} inv={if Receiver.Inv me then 1 else 0}"
       run me stdin
     | none => IO.println "receive MEMORY ERROR"
-  | ["1", a0] =>
+  | ["1", a0, a1] =>
+    match Receiver.take me (Prooc.Bytes.ofHex a0) (term a1) with
+    | some (me, r) =>
+      IO.println s!"take {termWord r} inv={if Receiver.Inv me then 1 else 0}"
+      run me stdin
+    | none => IO.println "take MEMORY ERROR"
+  | ["2", a0] =>
     match Receiver.act me (term a0) with
     | some (me, r) =>
       IO.println s!"act {termWord r} inv={if Receiver.Inv me then 1 else 0}"
       run me stdin
     | none => IO.println "act MEMORY ERROR"
-  | ["2"] =>
+  | ["3"] =>
     match Receiver.last me with
     | some (me, r) =>
       IO.println s!"last {termWord r} inv={if Receiver.Inv me then 1 else 0}"
       run me stdin
     | none => IO.println "last MEMORY ERROR"
-  | ["3"] =>
+  | ["4"] =>
     match Receiver.expects me with
     | some (me, r) =>
       IO.println s!"expects {r.toNat} inv={if Receiver.Inv me then 1 else 0}"

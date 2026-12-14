@@ -126,18 +126,23 @@ def Accepts (ea : End A) (eb : End B) : Prop :=
 /-! Datagrams: a head of bytes in the clear, and a body, a term (docs/PROPOSAL_protocol-claims.md,
 steps 3 and 4). The network may write any head it likes; a body it may send only if it knows it.
 An end that reads datagrams is proved to be an end of terms, read through its codec: then every
-claim of the exchange of terms holds of the exchange of datagrams, as `Codec.reach` says. -/
+claim of the exchange of terms holds of the exchange of datagrams, as `Codec.reach` says. What an
+exchange of wire ends owes besides its claims (exchange_claims.py): `Codec.Back`, `Codec.Is` of each
+end, and `Codec.Accepts`. -/
 
 /-- A datagram: its head's bytes, and its body. -/
 abbrev Datagram := List (BitVec 8) × Term
 
-/-- How a head is read: the number it is (`decode`, or `none` if it is none), and how a number
-is written (`encode`). `back` is what a codec's own claims prove (a number written is read back);
-the theorem below needs only `decode`. -/
+/-- How a head is read: the number it is (`decode`, or `none` if it is none), and the head written
+for a number (`encode`). -/
 structure Codec where
   encode : Nat → List (BitVec 8)
   decode : List (BitVec 8) → Option Nat
-  back : ∀ n, decode (encode n) = some n
+
+/-- What a codec's own claims are for: every number an end may write (a 64-bit one, `Ops.pub`),
+written as a head, is read back. -/
+def Codec.Back (c : Codec) : Prop :=
+  ∀ n : BitVec 64, c.decode (c.encode n.toNat) = some n.toNat
 
 /-- What a datagram is as a term: a head read as the number `n`, `pair (pub n) body`; a head that
 is no number, the body alone (a head's bytes are the network's anyway). -/
@@ -152,10 +157,32 @@ def Codec.handed (c : Codec) (d : Datagram) : List Term :=
   | some _ => [c.term d]
   | none => []
 
-/-- A datagram written by `encode` is its number and its body. -/
-theorem Codec.term_encode (c : Codec) (n : Nat) (b : Term) :
+/-- A datagram written by `encode`, of a number read back, is that number and its body. -/
+theorem Codec.term_encode (c : Codec) (h : c.decode (c.encode n) = some n) (b : Term) :
     c.term (c.encode n, b) = .pair (.pub n) b := by
-  simp [Codec.term, c.back]
+  simp [Codec.term, h]
+
+/-- What an end of terms sends, written as a datagram: a number beside a body, as the head the
+codec writes for the number (where it is read back) and the body; anything else, as the body of a
+datagram with an empty head. How a generated wire end sends what its C++ gives back
+(exchange.py): the bytes of a head an end sends are the codec's, not the end's own. -/
+def Codec.datagram (c : Codec) : Term → Datagram
+  | .pair (.pub n) b => if c.decode (c.encode n) = some n then (c.encode n, b) else ([], .pair (.pub n) b)
+  | t => ([], t)
+
+/-- Read back, a datagram so written is the term it was written of, when an empty head is no number. -/
+theorem Codec.term_datagram (c : Codec) (h : c.decode [] = none) (t : Term) :
+    c.term (c.datagram t) = t := by
+  cases t with
+  | pair a b =>
+    cases a with
+    | pub n =>
+      simp only [Codec.datagram]
+      split
+      · simp [Codec.term, *]
+      · simp [Codec.term, h]
+    | _ => simp [Codec.datagram, Codec.term, h]
+  | _ => simp [Codec.datagram, Codec.term, h]
 
 /-- One end of an exchange of datagrams: as `End`, with datagrams for terms. -/
 structure Wire (S : Type) where
@@ -217,6 +244,26 @@ theorem Codec.reach {c : Codec} {ea : End A} {eb : End B} {EA : Wire A} {EB : Wi
       simpa [Codec.handed, m, kt] using e
   | a_acts _ r ih => exact .a_acts ih (ha.act _ _ _ _ r)
   | b_acts _ r ih => exact .b_acts ih (hb.act _ _ _ _ r)
+
+/-- An honest run of two wire ends: the network hands each end a datagram whose term was sent, and
+does nothing else. -/
+inductive Codec.Honest (c : Codec) (ea : Wire A) (eb : Wire B) : World A B → Prop where
+  | start : ea.start = some a → eb.start = some b → Codec.Honest c ea eb { a := a, b := b, seen := [] }
+  | to_a : Codec.Honest c ea eb w → c.term d ∈ w.seen → ea.receive w.a d = some (a', out) →
+      Codec.Honest c ea eb { w with a := a', seen := out.map c.term ++ w.seen, handed_a := c.handed d ++ w.handed_a }
+  | to_b : Codec.Honest c ea eb w → c.term d ∈ w.seen → eb.receive w.b d = some (b', out) →
+      Codec.Honest c ea eb { w with b := b', seen := out.map c.term ++ w.seen, handed_b := c.handed d ++ w.handed_b }
+  | a_acts : Codec.Honest c ea eb w → ea.act w.a i = some (a', out) →
+      Codec.Honest c ea eb { w with a := a', seen := out.map c.term ++ w.seen, given_a := «given» i :: w.given_a }
+  | b_acts : Codec.Honest c ea eb w → eb.act w.b i = some (b', out) →
+      Codec.Honest c ea eb { w with b := b', seen := out.map c.term ++ w.seen, given_b := «given» i :: w.given_b }
+
+/-- As `Accepts`, of two wire ends: some honest run reaches a step where an end takes a datagram
+whose term was sent, and its state changes (REQ8/PRO-2, of the datagrams). -/
+def Codec.Accepts (c : Codec) (ea : Wire A) (eb : Wire B) : Prop :=
+  ∃ w d, Codec.Honest c ea eb w ∧ c.term d ∈ w.seen ∧
+    ((∃ a' out, ea.receive w.a d = some (a', out) ∧ a' ≠ w.a) ∨
+     (∃ b' out, eb.receive w.b d = some (b', out) ∧ b' ≠ w.b))
 
 /-! What is owed of a claims file of an exchange (exchange_claims.py) is said with these two: a value
 there is an Option, `none` where the C++ would commit a memory error. -/

@@ -68,17 +68,25 @@ with_stands() { if [ -n "$stands" ]; then "$@" --stands "$stands"; else "$@"; fi
 # An exchange of two ends (claims/A_B.claims.cpp, of A and B proved before it in this run; model/runs.h
 # says what such a file may claim): its two ends made Network.Ends (exchange.py), what it claims of every
 # run the network can make of them made what is owed (exchange_claims.py), run small, and proved and
-# audited as any claims file is.
+# audited as any claims file is. With a file from/A_B saying `codec C` (C proved before it in this run),
+# the two ends are wire ends too, reading datagrams through C (exchange.py), and what is owed says so.
 prove_exchange() {
     x=$1; ea=$2; eb=$3
     inc="-Imodel -I$home/model ${SUBJECT:+-I$SUBJECT}"
+    codec=""; withcodec=""; codecolean=""
+    if [ -f "from/$x" ]; then
+        codec=$(sed -n 's/^codec \([A-Za-z_][A-Za-z0-9_]*\)$/\1/p' "from/$x")
+        [ -n "$codec" ] && [ "$(grep -c . "from/$x")" -eq 1 ] || { echo "FAIL: $x: from/$x says other than \`codec C\`"; exit 1; }
+        case " $before " in *" $codec:"*) ;; *) echo "FAIL: $x: its codec $codec is not proved before it in this run"; exit 1 ;; esac
+        withcodec="--codec $codec"; codecolean="build/${codec}Model.olean"
+    fi
     "$CXX" -std=c++17 -fsyntax-only -Wall -Wextra -Werror $inc "claims/$x.claims.cpp" || { echo "FAIL: $x: claims/$x.claims.cpp does not compile"; exit 1; }
-    "$PYTHON" "$home/exchange.py" "$ea" "$eb" -o gen >/dev/null || { echo "FAIL: $x: $ea and $eb are not the two ends of an exchange"; exit 1; }
-    "$PYTHON" "$home/exchange_claims.py" "claims/$x.claims.cpp" --ends "$ea" "$eb" $inc -o gen >/dev/null || { echo "FAIL: $x: claims/$x.claims.cpp is not read"; exit 1; }
+    "$PYTHON" "$home/exchange.py" "$ea" "$eb" $withcodec -o gen >/dev/null || { echo "FAIL: $x: $ea and $eb are not the two ends of an exchange"; exit 1; }
+    "$PYTHON" "$home/exchange_claims.py" "claims/$x.claims.cpp" --ends "$ea" "$eb" $withcodec $inc -o gen >/dev/null || { echo "FAIL: $x: claims/$x.claims.cpp is not read"; exit 1; }
     key=$( { "$LEAN" --version
              (cd "$home" && cat prove.sh exchange.py exchange_claims.py ProocCore.lean Prooc.lean Network.lean Audit.lean model/forall.h model/runs.h trusted/term.h)
              for f in "gen/${x}Exchange.lean" "gen/${x}ClaimsOwed.lean" "proofs/${x}ClaimsProof.lean" "claims/$x.claims.cpp"; do echo "== $f"; cat "$f"; done
-             for u in "$ea" "$eb"; do echo "== uses $u"; cat "build/$u.key" 2>/dev/null || echo "(no key)"; done
+             for u in "$ea" "$eb" $codec; do echo "== uses $u"; cat "build/$u.key" 2>/dev/null || echo "(no key)"; done
            } | sha256sum | cut -d' ' -f1 )
     if [ "${PROOF_CACHE:-on}" != off ] && [ -f "build/$x.key" ] && [ "$(cat "build/$x.key")" = "$key" ] \
        && [ -f "build/${x}ClaimsProof.olean" ] && [ -f "build/$x.bundle" ]; then
@@ -91,9 +99,9 @@ prove_exchange() {
     echo "RAN $x, claims/$x.claims.cpp small (every run of up to PROOC_STEPS steps the ends' own terms make): $ran (a test: it proves nothing)"
     "$LEAN" -o "build/${x}Exchange.olean" "gen/${x}Exchange.lean"
     "$LEAN" -o "build/${x}ClaimsOwed.olean" "gen/${x}ClaimsOwed.lean"
-    fixed=$(sha256sum build/ProocCore.olean build/Prooc.olean build/Network.olean "build/${ea}Model.olean" "build/${eb}Model.olean" "build/${x}Exchange.olean" "build/${x}ClaimsOwed.olean")
+    fixed=$(sha256sum build/ProocCore.olean build/Prooc.olean build/Network.olean "build/${ea}Model.olean" "build/${eb}Model.olean" $codecolean "build/${x}Exchange.olean" "build/${x}ClaimsOwed.olean")
     "$LEAN" -o "build/${x}ClaimsProof.olean" "proofs/${x}ClaimsProof.lean" || { echo "FAIL: $x: a HOLDS of claims/$x.claims.cpp is not proved (proofs/${x}ClaimsProof.lean)"; exit 1; }
-    [ "$fixed" = "$(sha256sum build/ProocCore.olean build/Prooc.olean build/Network.olean "build/${ea}Model.olean" "build/${eb}Model.olean" "build/${x}Exchange.olean" "build/${x}ClaimsOwed.olean")" ] || { echo "FAIL: $x: the proof changed what it is checked against"; exit 1; }
+    [ "$fixed" = "$(sha256sum build/ProocCore.olean build/Prooc.olean build/Network.olean "build/${ea}Model.olean" "build/${eb}Model.olean" $codecolean "build/${x}Exchange.olean" "build/${x}ClaimsOwed.olean")" ] || { echo "FAIL: $x: the proof changed what it is checked against"; exit 1; }
     "$audit" "${x}Claims" > "build/${x}Claims.audit" || { cat "build/${x}Claims.audit"; echo "FAIL: $x: the audit refused the proof (proofs/${x}ClaimsProof.lean)"; exit 1; }
     "$bin/leanchecker" "${x}ClaimsProof" || { echo "FAIL: $x: Lean's kernel, asked again, does not accept the proof of its claims"; exit 1; }
     {   echo "exchange $x: $ea and $eb, as their classes were proved above"; "$LEAN" --version
@@ -121,7 +129,7 @@ claims_flags() {
 }
 
 for c in "$@"; do
-    if [ -f "claims/$c.claims.cpp" ] && [ ! -f "from/$c" ] && [ ! -f "model/$c.hpp" ]; then
+    if [ -f "claims/$c.claims.cpp" ] && { [ ! -f "from/$c" ] || grep -q '^codec ' "from/$c"; } && [ ! -f "model/$c.hpp" ]; then
         ends=""
         for p in $before; do for q in $before; do [ "${p%%:*}_${q%%:*}" != "$c" ] || ends="${p%%:*} ${q%%:*}"; done; done
         [ -n "$ends" ] || { echo "FAIL: $c: claims/$c.claims.cpp is of no class, nor of an exchange A_B of two classes proved before it"; exit 1; }

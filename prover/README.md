@@ -709,7 +709,25 @@ as any class is: `sample/exchange/head.h`, a count's eight bytes most significan
 `claims/Head.claims.cpp`, the codec's two claims, a count written is read back, and any eight bytes
 are the head of the count they are read as; proved, and seen red with one byte shifted wrong (false
 run small). For that claim a HOLDS may hand a window to a const method (`test_prooc.py`,
-`window_asks`). **Not yet:** a wire end read from C++ and proved `Codec.Is` of its end of terms.
+`window_asks`). **A wire end read from C++** (since 2026-12-14): an end that also has
+`Strong::Term take( Strong::fixed<N> head, const Strong::Term& body )`, handed a datagram, is a
+wire end (`Network.Wire`) when its exchange's file `from/A_B` says `codec C`, C a class proved
+before it with `load( Strong::fixed<N> )` and `number()` (`exchange.py --codec`). The codec reads a
+head of N bytes as C does and any other head as none; a datagram whose head is none is not handed to
+the end. What a wire end sends is the term it gives back, written by `Network.Codec.datagram`: a
+number beside a body as the head the codec writes for it (so the bytes of a head *sent* are the
+codec's, not the end's own C++: the sending program is taken to write its head with the codec). What
+is owed of the exchange then adds four statements (`exchange_claims.py --codec`): the codec reads back
+the head it writes for every 64-bit number (`Codec.Back`), each end is its end of terms read through
+the codec (`Codec.Is`), and an honest run of datagrams reaches a step where an end accepts one
+(`Codec.Accepts`, REQ8/PRO-2); with `Codec.reach`, every claim of the terms holds of every run of the
+datagrams. `sample/exchange/`: `Sender` and `Receiver`, whose `take` reads the head itself, most
+significant byte first, and `claims/Sender_Receiver.claims.cpp`, with `codec Head`: proved. Seen red:
+`sample/exchange/red/misread.h`, a receiver that reads the head least significant byte first, and
+what is owed of its datagrams is proved false (`exchange/check.sh`). **Not yet:** a wire end that
+makes its codec as a local (a local's method is handed numbers only, and a constructor no window: so
+`take` reads the head inline, and is proved to read it as the codec does), and the head a wire end
+sends written by its own C++.
 
 **A closed set, and text with a bound** (since 2026-12-14, `sample/closed/tags.h`; docs/QUEUE.md item
 45, gap k). A parser written as states: a base whose methods are all public, `virtual`, `const` and

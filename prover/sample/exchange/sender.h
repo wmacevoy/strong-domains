@@ -9,6 +9,7 @@
 */
 #include <cstdint>
 
+#include "../strong/subarray.h"
 #include "../strong/term.h"
 
 class Sender
@@ -31,6 +32,12 @@ public:
   }
 
   Strong::Term receive( [[maybe_unused]] const Strong::Term& got ) noexcept
+  {
+    return Strong::pub( 0 );
+  }
+
+  /* A datagram: it takes none, as receive. */
+  Strong::Term take( [[maybe_unused]] Strong::fixed<8> head, [[maybe_unused]] const Strong::Term& body ) noexcept
   {
     return Strong::pub( 0 );
   }

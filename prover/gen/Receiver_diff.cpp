@@ -55,6 +55,18 @@ int main() {
     }
     if (which == 1) {
       try {
+      std::string h0; in >> h0;
+      std::vector<uint8_t> b0 = unhex(h0);
+      Strong::fixed<8> a0(b0.data());
+      std::string w1; in >> w1;
+      std::istringstream t1(w1);
+      Strong::Term a1 = prooc_term(t1);
+      std::string r = prooc_word(me.take(a0, a1));
+      std::printf("take %s inv=%d\n", r.c_str(), (int)me.invariant());
+      } catch (int) { std::printf("take pre\n"); }
+    }
+    if (which == 2) {
+      try {
       std::string w0; in >> w0;
       std::istringstream t0(w0);
       Strong::Term a0 = prooc_term(t0);
@@ -62,13 +74,13 @@ int main() {
       std::printf("act %s inv=%d\n", r.c_str(), (int)me.invariant());
       } catch (int) { std::printf("act pre\n"); }
     }
-    if (which == 2) {
+    if (which == 3) {
       try {
       std::string r = prooc_word(me.last());
       std::printf("last %s inv=%d\n", r.c_str(), (int)me.invariant());
       } catch (int) { std::printf("last pre\n"); }
     }
-    if (which == 3) {
+    if (which == 4) {
       try {
       unsigned long long r = me.expects();
       std::printf("expects %llu inv=%d\n", r, (int)me.invariant());

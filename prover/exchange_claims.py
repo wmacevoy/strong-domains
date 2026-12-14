@@ -4,7 +4,11 @@ may say), into what must be proved of it: gen/A_BClaimsOwed.lean, a statement ab
 runs (Network.Reach) of the two ends as the generator read them (gen/A_BExchange.lean, which
 exchange.py writes). Every question asked of Clang, and every refusal, is here.
 
-    python exchange_claims.py claims/A_B.claims.cpp --ends A B -I DIR ... -o gen
+    python exchange_claims.py claims/A_B.claims.cpp --ends A B [--codec C] -I DIR ... -o gen
+
+With --codec C (the ends are wire ends too, exchange.py), what is owed adds: Network.Codec.Back of
+the codec, Network.Codec.Is of each end, and Network.Codec.Accepts of the two wire ends; with
+Network.Codec.reach, every claim then holds of every run of the datagrams.
 
 How each thing is read (and nothing else is: it is refused, saying where):
 
@@ -396,6 +400,7 @@ def main():
     ap.add_argument("-o", "--out", default="gen")
     ap.add_argument("-I", dest="include", action="append", default=[])
     ap.add_argument("--std", default="c++17")
+    ap.add_argument("--codec", help="the ends are also wire ends, reading datagrams through this class (exchange.py)")
     args = ap.parse_args()
     a, b = args.ends
     if a == b:
@@ -432,6 +437,17 @@ def main():
     L += ["  /-- And with them (REQ8/PRO-2): an honest run reaches a step where an end accepts what it is",
           "  handed. Of ends that never do, every claim holds and says nothing; this refuses them. -/",
           "  «an honest run accepts» : Network.Accepts %s.%s %s.%s" % (X, ends[a], X, ends[b])]
+    if args.codec:
+        wa, wb = "%s.wire%s" % (X, a), "%s.wire%s" % (X, b)
+        L += ["  /-- And of the datagrams (Network.Codec.reach): the codec, %s, reads back the head it writes for" % args.codec,
+              "  every number an end may write; -/",
+              "  «the codec reads back every head it writes» : Network.Codec.Back %s.codec" % X,
+              "  /-- each end, handed a datagram, does what it does handed its term, and sends what it sends; so",
+              "  every claim below, of every run of the terms, holds of every run of the datagrams; -/",
+              "  «%s reads datagrams through the codec» : Network.Codec.Is %s.codec %s.%s %s" % (a, X, X, ends[a], wa),
+              "  «%s reads datagrams through the codec» : Network.Codec.Is %s.codec %s.%s %s" % (b, X, X, ends[b], wb),
+              "  /-- and an honest run of the datagrams reaches a step where an end accepts one (REQ8/PRO-2). -/",
+              "  «an honest run of datagrams accepts» : Network.Codec.Accepts %s.codec %s %s" % (X, wa, wb)]
     for name, line, text in claims:
         L += ["  /-- CLAIM( %s ), line %d. -/" % (name, line), "  %s :" % lean(name)]
         L += ["    " + x for x in text.split("\n")]

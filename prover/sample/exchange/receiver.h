@@ -6,6 +6,7 @@
 */
 #include <cstdint>
 
+#include "../strong/subarray.h"
 #include "../strong/term.h"
 
 class Receiver
@@ -30,6 +31,17 @@ public:
       }
     }
     return Strong::pub( 0 );
+  }
+
+  /* A datagram as it comes: its head, eight bytes in the clear, read as the count beside the body,
+     most significant byte first (the codec of head.h); then as receive. */
+  Strong::Term take( Strong::fixed<8> head, const Strong::Term& body ) noexcept
+  {
+    uint64_t n = ( static_cast<uint64_t>( head.at( 0 ) ) << 56 ) | ( static_cast<uint64_t>( head.at( 1 ) ) << 48 )
+                 | ( static_cast<uint64_t>( head.at( 2 ) ) << 40 ) | ( static_cast<uint64_t>( head.at( 3 ) ) << 32 )
+                 | ( static_cast<uint64_t>( head.at( 4 ) ) << 24 ) | ( static_cast<uint64_t>( head.at( 5 ) ) << 16 )
+                 | ( static_cast<uint64_t>( head.at( 6 ) ) << 8 ) | static_cast<uint64_t>( head.at( 7 ) );
+    return receive( Strong::pair( Strong::pub( n ), body ) );
   }
 
   Strong::Term act( [[maybe_unused]] const Strong::Term& given ) noexcept

@@ -1,6 +1,7 @@
 import Forgetful_ReceiverClaimsOwed
 import Sender_ForgettingClaimsOwed
 import Sender_DeafClaimsOwed
+import Sender_MisreadClaimsOwed
 open Network
 
 /-! Each fault of prover/sample/exchange/red, and the attack on it proved: what claims/
@@ -62,3 +63,39 @@ theorem deaf_fails : ¬ Sender_DeafClaims.Owed := by
     exact ne ha.1.symm
   · simp [Sender_Deaf.deaf, Deaf.receive] at hb
     exact ne hb.1.symm
+
+section
+open Sender_Misread
+
+set_option maxHeartbeats 1000000 in
+/-- A receiver that reads a head least significant byte first is not its end of terms read through
+the codec: handed the head of the count 1, it reads 2^56. -/
+theorem misread_fails : ¬ Sender_MisreadClaims.Owed := by
+  intro o
+  have hi := o.«Misread reads datagrams through the codec»
+  have hdec : codec.decode [0#8, 0#8, 0#8, 0#8, 0#8, 0#8, 0#8, 1#8] = some 1 := by
+    rfl
+  have hnone : codec.decode [] = none := by
+    rfl
+  have hw : wireMisread.receive { key := Term.secret 0, next := 0#64, kept := Term.pub 0 }
+      ([0#8, 0#8, 0#8, 0#8, 0#8, 0#8, 0#8, 1#8], Term.seal (.secret 0) (.pub 1) (.pub 5))
+      = some ({ key := Term.secret 0, next := 0#64, kept := Term.pub 0 }, [([], Term.pub 0)]) := by
+    rfl
+  have he : misread.receive { key := Term.secret 0, next := 0#64, kept := Term.pub 0 }
+      (codec.term ([0#8, 0#8, 0#8, 0#8, 0#8, 0#8, 0#8, 1#8], Term.seal (.secret 0) (.pub 1) (.pub 5)))
+      = some ({ key := Term.secret 0, next := 0#64, kept := Term.pub 0 }, [codec.term ([], Term.pub 0)]) :=
+    hi.receive _ _ _ _ hw (by rw [hdec]; simp)
+  have ht : codec.term ([0#8, 0#8, 0#8, 0#8, 0#8, 0#8, 0#8, 1#8], Term.seal (.secret 0) (.pub 1) (.pub 5))
+      = Term.pair (.pub 1) (.seal (.secret 0) (.pub 1) (.pub 5)) := by
+    simp only [Network.Codec.term, hdec]
+  have hnt : codec.term ([], Term.pub 0) = Term.pub 0 := by
+    simp only [Network.Codec.term, hnone]
+  have hm : misread.receive { key := Term.secret 0, next := 0#64, kept := Term.pub 0 }
+      (Term.pair (.pub 1) (.seal (.secret 0) (.pub 1) (.pub 5)))
+      = some ({ key := Term.secret 0, next := 2#64, kept := Term.pub 5 }, [Term.pub 0]) := by
+    simp only [Sender_Misread.misread]
+    rfl
+  rw [ht, hnt, hm] at he
+  simp at he
+
+end

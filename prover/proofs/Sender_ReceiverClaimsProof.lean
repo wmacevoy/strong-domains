@@ -2,6 +2,7 @@ import Sender_ReceiverClaimsOwed
 open Network Sender_Receiver
 
 set_option linter.unusedSimpArgs false
+set_option maxHeartbeats 1000000
 
 /-! The proof of what claims/Sender_Receiver.claims.cpp claims of the exchange of Sender and
 Receiver (sample/exchange), as the generator read them, against the network. Trusted for nothing:
@@ -260,7 +261,194 @@ theorem part_sent (h : Part (.seal K n p) (sent c (given i))) : n = .pub c ∧ p
 
 theorem part_pub (h : Part (.seal K n p) (.pub 0)) : False := by cases h
 
+/-! Of the datagrams (from/Sender_Receiver: `codec Head`): the codec reads back what it writes,
+each end is its end of terms read through it, and an honest run of datagrams accepts. -/
+
+/-- The 8 bytes of n, most significant first: the head `Head.set` writes for n. -/
+def bytesOf (n : BitVec 64) : List (BitVec 8) :=
+  [(n >>> 56).setWidth 8, (n >>> 48).setWidth 8, (n >>> 40).setWidth 8, (n >>> 32).setWidth 8,
+   (n >>> 24).setWidth 8, (n >>> 16).setWidth 8, (n >>> 8).setWidth 8, n.setWidth 8]
+
+theorem decode_bytesOf (n : BitVec 64) : decode (bytesOf n) = some n.toNat := by
+  have hlen : (bytesOf n).length = 8 := rfl
+  unfold decode
+  rw [dite_eq_left_of_eq_true (eq_true hlen)]
+  simp only [Head.new, Head.load, Head.number, Prooc.Bytes.byte, bytesOf, bind, pure, Option.bind, Option.map, Option.some.injEq, Array.getD]
+  simp only [List.size_toArray, List.length_cons, List.length_nil, Nat.zero_add, Nat.reduceAdd,
+    Nat.zero_lt_succ, ↓reduceDIte, Array.getInternal_eq_getElem, List.getElem_toArray, List.getElem_cons_zero,
+    Nat.reduceLT, List.getElem_cons_succ, Nat.lt_add_one]
+  simp only [BitVec.toNat_or, BitVec.toNat_shiftLeft, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight, BitVec.toNat_setWidth]
+  have hx := n.isLt
+  generalize n.toNat = x at *
+  apply Nat.eq_of_testBit_eq
+  intro i
+  by_cases hi : i < 64
+  · have hc : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ i = 5 ∨ i = 6 ∨ i = 7 ∨ i = 8 ∨ i = 9 ∨ i = 10 ∨ i = 11 ∨ i = 12 ∨ i = 13 ∨ i = 14 ∨ i = 15 ∨ i = 16 ∨ i = 17 ∨ i = 18 ∨ i = 19 ∨ i = 20 ∨ i = 21 ∨ i = 22 ∨ i = 23 ∨ i = 24 ∨ i = 25 ∨ i = 26 ∨ i = 27 ∨ i = 28 ∨ i = 29 ∨ i = 30 ∨ i = 31 ∨ i = 32 ∨ i = 33 ∨ i = 34 ∨ i = 35 ∨ i = 36 ∨ i = 37 ∨ i = 38 ∨ i = 39 ∨ i = 40 ∨ i = 41 ∨ i = 42 ∨ i = 43 ∨ i = 44 ∨ i = 45 ∨ i = 46 ∨ i = 47 ∨ i = 48 ∨ i = 49 ∨ i = 50 ∨ i = 51 ∨ i = 52 ∨ i = 53 ∨ i = 54 ∨ i = 55 ∨ i = 56 ∨ i = 57 ∨ i = 58 ∨ i = 59 ∨ i = 60 ∨ i = 61 ∨ i = 62 ∨ i = 63 := by omega
+    rcases hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      simp [-Nat.reducePow, Nat.testBit_or, Nat.testBit_shiftLeft, Nat.testBit_mod_two_pow, Nat.testBit_shiftRight]
+  · simp [-Nat.reducePow, Nat.testBit_or, Nat.testBit_shiftLeft, Nat.testBit_mod_two_pow, Nat.testBit_shiftRight, hi]
+    exact Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hx (Nat.pow_le_pow_right (by omega) (by omega)))
+
+theorem back : Codec.Back codec := by
+  intro n
+  have key : ∃ bs, decode bs = some n.toNat := ⟨bytesOf n, decode_bytesOf n⟩
+  show decode (encode n.toNat) = some n.toNat
+  unfold encode
+  rw [dite_eq_left]
+  exact Classical.choose_spec key
+
+theorem sender_is : Codec.Is codec sender wireSender := by
+  have hdn : codec.decode [] = none := by simp [codec, decode]
+  have ht : ∀ t, codec.term (codec.datagram t) = t := fun t => Codec.term_datagram codec hdn t
+  have hsome : ∀ bs : List (BitVec 8), bs.length = 8 → codec.decode bs ≠ none := by
+    intro bs h
+    simp [codec, decode, h, Head.new, Head.load, Head.number]
+  refine ⟨rfl, ?_, ?_, ?_⟩
+  · intro s d s' out hr _
+    simp only [wireSender] at hr
+    split at hr
+    · simp [Sender.take, Sender.receive, sender] at hr ⊢
+      obtain ⟨rfl, rfl⟩ := hr
+      simp [ht]
+    · simp at hr
+  · intro s d s' out hr hm
+    simp only [wireSender] at hr
+    split at hr
+    · exact absurd hm (hsome _ ‹_›)
+    · simp at hr
+  · intro s i s' out hr
+    change (Sender.act s (given i)).map (fun r => (r.1, [codec.datagram r.2])) = some (s', out) at hr
+    change (Sender.act s (given i)).map (fun r => (r.1, [r.2])) = some (s', out.map codec.term)
+    cases h : Sender.act s (given i) with
+    | none => simp [h] at hr
+    | some p =>
+      obtain ⟨a, b⟩ := p
+      simp only [h, Option.map_some, Option.some.injEq, Prod.mk.injEq] at hr ⊢
+      obtain ⟨rfl, rfl⟩ := hr
+      simp [ht]
+
+theorem receiver_is : Codec.Is codec receiver wireReceiver := by
+  have hlen : ∀ bs : List (BitVec 8), Sender_Receiver.decode bs ≠ none → bs.length = 8 := by
+    intro bs hb
+    by_cases hl : bs.length = 8
+    · exact hl
+    · exact absurd (by simp [Sender_Receiver.decode, hl]) hb
+  have shape : ∀ bs : List (BitVec 8), bs.length = 8 →
+      ∃ b0 b1 b2 b3 b4 b5 b6 b7 : BitVec 8, bs = [b0, b1, b2, b3, b4, b5, b6, b7] := by
+    intro bs h
+    match bs, h with
+    | [b0, b1, b2, b3, b4, b5, b6, b7], _ => exact ⟨_, _, _, _, _, _, _, _, rfl⟩
+  have dec_eq : ∀ b0 b1 b2 b3 b4 b5 b6 b7 : BitVec 8,
+      Sender_Receiver.decode [b0, b1, b2, b3, b4, b5, b6, b7] = some ((((((((((b0.setWidth 64) <<< 56) ||| ((b1.setWidth 64) <<< 48)) ||| ((b2.setWidth 64) <<< 40)) ||| ((b3.setWidth 64) <<< 32)) ||| ((b4.setWidth 64) <<< 24)) ||| ((b5.setWidth 64) <<< 16)) ||| ((b6.setWidth 64) <<< 8)) ||| (b7.setWidth 64)).toNat) := by
+    intro b0 b1 b2 b3 b4 b5 b6 b7
+    simp [Sender_Receiver.decode, Head.new, Head.load, Head.number, Prooc.Bytes.byte]
+  have bind_id : ∀ x : Option (Receiver × Term), x.bind (fun c => some (c.1, c.2)) = x := by
+    intro x
+    cases x <;> simp
+  have h0 : codec.decode [] = none := by simp [codec, Sender_Receiver.decode]
+  have wire_recv : ∀ (s : Receiver) (t : Term) (s' : Receiver) (out : List Datagram),
+      Option.map (fun r => (r.1, [codec.datagram r.2])) (Receiver.receive s t) = some (s', out) →
+      Option.map (fun r => (r.1, [r.2])) (Receiver.receive s t) = some (s', out.map codec.term) := by
+    intro s t s' out h
+    cases hR : Receiver.receive s t with
+    | none => simp [hR] at h
+    | some r =>
+      simp only [hR, Option.map_some, Option.some.injEq, Prod.mk.injEq] at h ⊢
+      obtain ⟨rfl, rfl⟩ := h
+      simp only [List.map_cons, List.map_nil, Codec.term_datagram codec h0, and_self]
+  have take_eq : ∀ (me : Receiver) (b0 b1 b2 b3 b4 b5 b6 b7 : BitVec 8) (body : Term),
+      Receiver.take me ⟨[b0, b1, b2, b3, b4, b5, b6, b7].toArray, by simp⟩ body =
+        Receiver.receive me (.pair (.pub (((((((((b0.setWidth 64) <<< 56) ||| ((b1.setWidth 64) <<< 48)) ||| ((b2.setWidth 64) <<< 40)) ||| ((b3.setWidth 64) <<< 32)) ||| ((b4.setWidth 64) <<< 24)) ||| ((b5.setWidth 64) <<< 16)) ||| ((b6.setWidth 64) <<< 8)) ||| (b7.setWidth 64)).toNat) body) := by
+    intro me b0 b1 b2 b3 b4 b5 b6 b7 body
+    simp [Receiver.take, Prooc.Bytes.byte, Ops.pub]
+    exact bind_id _
+  refine ⟨rfl, ?_, ?_, ?_⟩
+  · intro s d s' out hE hne
+    obtain ⟨bs, body⟩ := d
+    obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, rfl⟩ := shape bs (hlen _ hne)
+    simp only [wireReceiver] at hE
+    rw [dif_pos (by simp)] at hE
+    rw [take_eq] at hE
+    simp only [Codec.term, codec, dec_eq, receiver]
+    exact wire_recv _ _ _ _ hE
+  · intro s d s' out hE hne
+    obtain ⟨bs, body⟩ := d
+    by_cases hl : bs.length = 8
+    · obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, rfl⟩ := shape bs hl
+      have hd := dec_eq b0 b1 b2 b3 b4 b5 b6 b7
+      dsimp only [codec] at hne
+      rw [hd] at hne
+      simp at hne
+    · simp [wireReceiver, hl] at hE
+  · intro s i s' out hE
+    simp only [wireReceiver, receiver] at hE ⊢
+    cases hA : Receiver.act s (Network.given i) with
+    | none => simp [hA] at hE
+    | some r =>
+      simp [hA] at hE ⊢
+      obtain ⟨rfl, rfl⟩ := hE
+      simp only [List.map_cons, List.map_nil, Codec.term_datagram codec h0, and_self]
+
+/-- The number Head reads a head as (`Head.load`, then `Head.number`, as `decode`): the bytes
+most significant first, which is how `Receiver.take` reads them too. -/
+def numOf (bs : List (BitVec 8)) : BitVec 64 :=
+  ((bs.toArray.getD 0 0).setWidth 64 <<< 56) ||| ((bs.toArray.getD 1 0).setWidth 64 <<< 48) |||
+  ((bs.toArray.getD 2 0).setWidth 64 <<< 40) ||| ((bs.toArray.getD 3 0).setWidth 64 <<< 32) |||
+  ((bs.toArray.getD 4 0).setWidth 64 <<< 24) ||| ((bs.toArray.getD 5 0).setWidth 64 <<< 16) |||
+  ((bs.toArray.getD 6 0).setWidth 64 <<< 8) ||| (bs.toArray.getD 7 0).setWidth 64
+
+theorem decode_numOf (bs : List (BitVec 8)) (h : bs.length = 8) :
+    decode bs = some (numOf bs).toNat := by
+  unfold decode
+  rw [dif_pos h]
+  rfl
+
+theorem take_numOf (s : Receiver) (hp : (encode 0).length = 8) (body : Term) :
+    Receiver.take s ⟨(encode 0).toArray, by simp [hp]⟩ body
+      = (Receiver.receive s (.pair (.pub (numOf (encode 0)).toNat) body)) >>= fun c => some (c.1, c.2) := by
+  rfl
+
+theorem wire_accepts : Codec.Accepts codec wireSender wireReceiver := by
+  have hb : decode (encode 0) = some 0 := by
+    have := back 0#64
+    simpa [codec] using this
+  have hlen : (encode 0).length = 8 := by
+    unfold decode at hb
+    split at hb
+    · assumption
+    · simp at hb
+  have hz : numOf (encode 0) = 0 := by
+    have h := decode_numOf _ hlen
+    rw [hb] at h
+    have h2 := (Option.some.inj h).symm
+    exact BitVec.eq_of_toNat_eq (by simpa using h2)
+  let m : Term := .pair (.pub 0) (.seal (.secret 0) (.pub 0) («given» 0))
+  have h0 := Codec.Honest.start (c := codec) (ea := wireSender) (eb := wireReceiver) (a := ⟨.secret 0, 0#64⟩)
+      (b := ⟨.secret 0, 0#64, .pub 0⟩) (by simp [wireSender, Sender.new, Ops.key, pure])
+      (by simp [wireReceiver, Receiver.new, Ops.key, Ops.pub, pure])
+  have h1 := Codec.Honest.a_acts (c := codec) (i := 0) (a' := ⟨.secret 0, 1#64⟩) (out := [codec.datagram m]) h0
+      (by simp [wireSender, Sender.act, Ops.pub, Ops.pair, Ops.«seal», m, codec, Codec.datagram, hb, «given»])
+  have hd : codec.datagram m = (encode 0, .seal (.secret 0) (.pub 0) («given» 0)) := by
+    simp [Codec.datagram, m, codec, hb]
+  have hr : wireReceiver.receive ⟨.secret 0, 0#64, .pub 0⟩ (encode 0, .seal (.secret 0) (.pub 0) («given» 0))
+      = some (⟨.secret 0, 1#64, .secret 1⟩, [([], .pub 0)]) := by
+    simp only [wireReceiver, hlen]
+    simp only [take_numOf _ hlen]
+    simp only [hz]
+    simp [Receiver.receive, Receiver.receive.block1, Receiver.receive.block2, Ops.first, Ops.second,
+      Ops.is_pub, Ops.opens, Ops.number, Ops.opened, Ops.pub, Codec.datagram, codec, decode, «given»]
+  refine ⟨_, codec.datagram m, h1, ?_, Or.inr ⟨⟨.secret 0, 1#64, .secret 1⟩, [([], .pub 0)], ?_, ?_⟩⟩
+  · simp [Codec.term, Codec.datagram, m, codec, hb]
+  · rw [hd]; exact hr
+  · intro h
+    have := congrArg Receiver.kept h
+    simp at this
+
 theorem owed : Sender_ReceiverClaims.Owed where
+  «the codec reads back every head it writes» := back
+  «Sender reads datagrams through the codec» := sender_is
+  «Receiver reads datagrams through the codec» := receiver_is
+  «an honest run of datagrams accepts» := wire_accepts
   «an honest run accepts» := by
     let m : Term := .pair (.pub 0) (.seal (.secret 0) (.pub 0) («given» 0))
     have h0 := Honest.start (ea := sender) (eb := receiver) (a := ⟨.secret 0, 0#64⟩)

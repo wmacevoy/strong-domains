@@ -5,7 +5,9 @@ domains' ABI as their models are generated from the code". A proposal: nothing h
 first step, the network and a toy by hand, is `prover/network-spike/`. Built since, 2026-12-12: step
 1 as `trusted/term.h` (a term, sealed and opened by its functions, in place of `Sealed`), and the
 sample's ends read from C++ with their claims written as a C++ claims file and proved
-(`prover/README.md`, "What is claimed of an exchange"). Not built: steps 3 and 4, the codec.)*
+(`prover/README.md`, "What is claimed of an exchange"); steps 3 and 4, the codec and its theorem
+(2026-12-12); and the sample's ends as wire ends read from C++, proved through the codec (2026-12-14,
+"A wire end read from C++"). Not built: gosh's transport.)*
 
 ## The question
 

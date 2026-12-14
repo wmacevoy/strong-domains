@@ -22,4 +22,8 @@ keeps). And `receiver.h` taking a count one behind is not proved, though no run 
 it takes again only the term it took last, which changes nothing it holds, so the claim may hold;
 the proof's invariant (each term handed it, it would not take again) does not.
 
-**Not yet what the proposal asks:** the codec (bytes to terms) is not built: these ends send terms.
+Of datagrams (since 2026-12-14, `from/Sender_Receiver`: `codec Head`): the sample's ends are wire
+ends too, and what is owed of them is proved with the claims (the prover's README, "A wire end read
+from C++"). Here, `sample/exchange/red/misread.h`, a receiver that reads a head least significant
+byte first: handed terms it does as the receiver does, but handed the head of the count 1 it reads
+2^56, and what is owed of its datagrams is proved false (`Attacks.lean`, `misread_fails`).

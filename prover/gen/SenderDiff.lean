@@ -47,6 +47,12 @@ partial def run (me : Sender) (stdin : IO.FS.Stream) : IO Unit := do
       IO.println s!"receive {termWord r} inv={if Sender.Inv me then 1 else 0}"
       run me stdin
     | none => IO.println "receive MEMORY ERROR"
+  | ["2", a0, a1] =>
+    match Sender.take me (Prooc.Bytes.ofHex a0) (term a1) with
+    | some (me, r) =>
+      IO.println s!"take {termWord r} inv={if Sender.Inv me then 1 else 0}"
+      run me stdin
+    | none => IO.println "take MEMORY ERROR"
   | _ => IO.println "a line the script should not have"
 
 def main : IO Unit := do
