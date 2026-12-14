@@ -1,3 +1,21 @@
+## 2026-12-14 — a template's laws said nothing of its range at any instance but one: claims of every instance
+
+**What happened.** Once gosh saw bounded_of through its laws alone (f661fb4), CounterWindow's `take_ends`
+became false over them: its invariant is `top <= 2^62 - 1`, `take` sets `top` to what a
+`bounded<0, 2^62 - 1, uint64_t>` gives, and the range was claimed only of `bounded<0, 100, uint32_t>`,
+since a C++ claim names one instance. A Haiku agent built a bounded_of that keeps every law and breaks
+it, in Lean, with no sorry. It was found at gosh's pin move, 71 commits after the laws batch: no user
+here leaned on a template's range at an instance of its own, so no inner ring could see it (SE1/D15).
+
+**What it changed.** `CLAIM_OF_EVERY( name, ( typename T, T A, T B ), at )` (model/forall.h): a claim
+read for every T and every A and B, whose law is of every instance; bounded_of claims
+`every_number_is_within_its_bounds` so. `sample/strong/latest.h` (Latest) is the user that was missing,
+in the judge and the narrow check, with a red case: take the claim out, and Latest is not proved.
+The instance claims stay, so no user's proof breaks (a patch).
+
+**Still open.** A claim of every instance reads loops over all<D>() and HOLDS alone: no object made,
+no method called, no loop over all<T>(). So `it_is_what_it_was_made_of` is still of Tank's instance.
+
 ## 2026-12-14 — users proved over laws: what the sample statements still open teach
 
 **What happened.** The batch of issue #7, step 2, was made in the prover in general:

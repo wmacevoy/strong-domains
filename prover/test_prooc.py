@@ -516,6 +516,17 @@ RED = [
      replace("sample/strong/bounded.h", "return bounded_of( raw );", "return bounded_of( A );"), 2, "its parameters as they were given"),
     ("a proved method tests what it is given when the program runs (STRONG_CHECK): refused", "bounded_of Tank",
      replace("sample/strong/tank.h", "    Level to( n % 101 );", "    STRONG_CHECK( n <= FULL, caller() );\n    Level to( n );"), 2, "REQUIREMENTS_v5 has none"),
+    # A claim of every instance (CLAIM_OF_EVERY), and a class over bounded_of's laws that rests on it at an
+    # instance of its own (gosh's counter window, 2026-12-14: its take_ends was false over the laws).
+    ("as it is, a class over bounded_of's laws keeps the number a bounded one of 2^62 - 1 gives: proved by the claim of every instance", "bounded_of Latest",
+     lambda work: None, 0, "PROVED Latest"),
+    ("bounded_of claims its range of Tank's instance alone (its claim of every instance taken out): Latest, of another, is not proved", "bounded_of Latest",
+     lambda work: (replace("claims/bounded_of.claims.cpp", 'CLAIM_OF_EVERY( every_number_is_within_its_bounds, ( typename T, T A, T B ), ( uint32_t, 0, 100 ) )\n{\n  for ( Strong::bounded_of<T, A, B> b : all<Strong::bounded_of<T, A, B>>() ) {\n    HOLDS( A <= b.number() && b.number() <= B );\n  }\n}\n', "")(work), replace("proofs/bounded_ofClaimsProof.lean", "every_number_is_within_its_bounds, it_is", "it_is")(work)), 1, "LatestProof.lean"),
+    ("a claim of every instance of an object at other parameters than its own (B, A): refused", "bounded_of",
+     replace("claims/bounded_of.claims.cpp", "for ( Strong::bounded_of<T, A, B> b : all<Strong::bounded_of<T, A, B>>() )",
+             "for ( Strong::bounded_of<T, B, A> b : all<Strong::bounded_of<T, B, A>>() )"), 1, "not of the class at the claim's own parameters"),
+    ("a claim of every instance compares by `<`, which T is not known to have: refused", "bounded_of",
+     replace("claims/bounded_of.claims.cpp", "HOLDS( A <= b.number() && b.number() <= B );", "HOLDS( A <= b.number() && !( B < b.number() ) );"), 1, "write it with `<=` and `!`"),
     ("a class named before the type it uses is proved: refused", "Dial", lambda work: None, 1, "which is not proved yet"),
     ("as it is, a proof of a set: two objects of one class, and a function of the set called in it", "fits Jar",
      lambda work: None, 0, "PROVED Jar, as claims/Jar.claims.cpp says it"),

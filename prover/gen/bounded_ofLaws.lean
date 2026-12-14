@@ -38,7 +38,9 @@ class Laws (S : Type → Type) [ABI S] : Prop where
   new_pre_is : ∀ {T : Type} [LE T] [DecidableLE T] [Inhabited T] (A : T) (B : T) (raw : T), ((bounded_of.ABI.new_pre (S := S)) A B raw ↔ ((A ≤ raw) ∧ (raw ≤ B)))
   /-- claimed: CLAIM( a_number_is_within_its_bounds ), up to and between its loops. -/
   a_number_is_within_its_bounds : ((∀ (b1 : (S (BitVec 32))), ((bounded_of.ABI.Inv (S := S)) 0#32 100#32) b1 → ((∃ r2, ((bounded_of.ABI.number (S := S)) 0#32 100#32) b1 = some (b1, r2) ∧ (r2 ≤ 100#32)) ∧ True)) ∧ True)
-  /-- claimed: the loop over `n` at line 25: in every round. -/
+  /-- claimed: CLAIM( every_number_is_within_its_bounds ), up to and between its loops, of every instance. -/
+  every_number_is_within_its_bounds : ∀ {T : Type} [LE T] [DecidableLE T] [Inhabited T] (A : T) (B : T), ((∀ (b1 : (S (T))), ((bounded_of.ABI.Inv (S := S)) A B) b1 → ((∃ r2 r3, ((bounded_of.ABI.number (S := S)) A B) b1 = some (b1, r2) ∧ ((bounded_of.ABI.number (S := S)) A B) b1 = some (b1, r3) ∧ ((A ≤ r2) ∧ (r3 ≤ B))) ∧ True)) ∧ True)
+  /-- claimed: the loop over `n` at line 36: in every round. -/
   it_is_what_it_was_made_of_loop1 : ∀ (n : BitVec 32), 0#32 ≤ n → n ≤ 100#32 → (∃ b1, ((bounded_of.ABI.new (S := S)) 0#32 100#32) (n) = some b1 ∧ ((∃ r2, ((bounded_of.ABI.number (S := S)) 0#32 100#32) b1 = some (b1, r2) ∧ (r2 = n)) ∧ True))
 
 end bounded_of

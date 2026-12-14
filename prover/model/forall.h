@@ -249,9 +249,16 @@ private:
 };
 #endif
 
+/* `( typename T, T A, T B )` without its parentheses. */
+#define PROOC_UNPAREN( ... ) __VA_ARGS__
+
 #ifndef PROOC_RUN
 /* A claim: a function nobody calls. */
 #define CLAIM( name ) void claim_##name( void )
+
+/* A claim of every instance of a class template: a function template nobody calls, read (claims.py)
+   for every value of its parameters. `at` is the instance a run small takes; it is not read. */
+#define CLAIM_OF_EVERY( name, params, at ) template <PROOC_UNPAREN params> void claim_##name( void )
 
 /* What must be shown to hold here. (Were the claim ever run, a false one would end it.) */
 inline void HOLDS( bool holds )
@@ -286,6 +293,11 @@ struct prooc_register
   void claim_##name( void ); \
   static prooc_register prooc_registered_##name( #name, claim_##name ); \
   void claim_##name( void )
+/* Run small, a claim of every instance is run at one, `at`. */
+#define CLAIM_OF_EVERY( name, params, at ) \
+  template <PROOC_UNPAREN params> void claim_##name( void ); \
+  static prooc_register prooc_registered_##name( #name, claim_##name<PROOC_UNPAREN at> ); \
+  template <PROOC_UNPAREN params> void claim_##name( void )
 inline void prooc_prove( bool holds, const char* what, int line )
 {
   if ( !holds ) {

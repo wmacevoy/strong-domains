@@ -59,7 +59,7 @@ def read(tu, source, klass, classes=None, functions=None):
     classes.setdefault(klass[1] if isinstance(klass, tuple) else klass, klass[0] if isinstance(klass, tuple) else klass)
     out = []
     for c in tu.cursor.get_children():
-        if (c.kind == K.FUNCTION_DECL and c.is_definition() and c.spelling.startswith("claim_")
+        if (c.kind in (K.FUNCTION_DECL, K.FUNCTION_TEMPLATE) and c.is_definition() and c.spelling.startswith("claim_")
                 and c.location.file and os.path.realpath(c.location.file.name) == here):
             out.append(ProofReader(c, klass[1] if isinstance(klass, tuple) else klass, classes, functions or {}).read())
     return out
@@ -79,6 +79,18 @@ class ProofReader:
         self.objs = {}                  # each object's declaration's USR: (its name, its class, proved under)
         self.instances = {}             # of each object of a class template, by its name: (its type, its parameters' values)
         self.obj = None                 # (kept for what reads one object: the first made)
+        self.generic = None             # of a claim of every instance (CLAIM_OF_EVERY): (its type's name, its values' names)
+        if fn.kind == K.FUNCTION_TEMPLATE:
+            self.generic = self.parameters(fn)
+
+    def parameters(self, fn):
+        """Of a claim of every instance, its parameters: `typename T` and then values of T, as a class
+        template of the set takes them (bounded_of's). Of the claim's own names."""
+        ps = [c for c in fn.get_children() if c.kind in (K.TEMPLATE_TYPE_PARAMETER, K.TEMPLATE_NON_TYPE_PARAMETER, K.TEMPLATE_TEMPLATE_PARAMETER)]
+        if not ps or ps[0].kind != K.TEMPLATE_TYPE_PARAMETER or len(ps) < 2 \
+                or any(p.kind != K.TEMPLATE_NON_TYPE_PARAMETER or p.type.spelling != ps[0].spelling for p in ps[1:]):
+            refuse(fn, "a claim of every instance whose parameters are not `typename T` and then values of T")
+        return ps[0].spelling, [p.spelling for p in ps[1:]]
 
     def set_names(self):
         return ", ".join(sorted(set(self.classes.values()) | set(self.functions.values())))
@@ -86,9 +98,19 @@ class ProofReader:
     # numbers ------------------------------------------------------------------------------------
     def instance(self, var):
         """Of an object of a class template (`bounded<0, 100, uint32_t>`), the instance it is of:
-        its type, unsigned, and the values of its other parameters, in the template's order."""
+        its type, unsigned, and the values of its other parameters, in the template's order. In a claim
+        of every instance, the instance is the claim's own parameters, in their order."""
         t = var.type.get_canonical()
         n = t.get_num_template_arguments()
+        if self.generic:
+            T, vs = self.generic
+            # (canonical, the claim's type is `type-parameter-0-0`, whatever its name or the alias it is written with)
+            inner = t.spelling[t.spelling.index("<") + 1:t.spelling.rindex(">")] if "<" in t.spelling else ""
+            if [a.strip() for a in inner.split(",")] != ["type-parameter-0-0"] + vs:
+                refuse(var, "in a claim of every instance, an object that is not of the class at the claim's own "
+                            "parameters, in their order (`%s<%s>`)" % (t.get_declaration().spelling, ", ".join([T] + vs)))
+            self.instances[var.spelling] = (T, "".join(" " + v for v in vs))
+            return
         if n <= 0:
             return
         T = t.get_template_argument_type(0)
@@ -116,6 +138,8 @@ class ProofReader:
 
     def number(self, e, w, made):
         e = strip(e)
+        if self.generic:
+            return self.number_of_every(e, made)
         if e.kind == K.INTEGER_LITERAL:
             if w is None:
                 refuse(e, "a literal whose width nothing beside it says")
@@ -168,6 +192,42 @@ class ProofReader:
                     refuse(e, "`%` by other than a number written out that is not 0")
             return Bin(op, self.number(a, bw, made), self.number(b, bw, made))
         refuse(e, "a number this does not read (a loop's variable, a literal, a const method of an object, a function of the set, `?:`, + - % & of them)")
+
+    def number_of_every(self, e, made):
+        """A number of a claim of every instance: a value of T, all that is known of which is how two
+        compare by `<=`. One of the claim's parameters, or what a const method of an object that takes
+        nothing and gives a T gives."""
+        T, vs = self.generic
+        if e.kind == K.DECL_REF_EXPR and e.referenced is not None and e.referenced.kind == K.TEMPLATE_NON_TYPE_PARAMETER \
+                and e.spelling in vs:
+            return Name(e.spelling, "var")
+        if e.kind == K.CALL_EXPR and e.referenced is None:
+            m, obj = self.method_of_every(e)
+            params = [p for p in m.semantic_parent.get_children() if p.kind == K.TEMPLATE_TYPE_PARAMETER]
+            if not m.is_const_method() or list(m.get_arguments()) or not params \
+                    or m.result_type.spelling != params[0].spelling:
+                refuse(e, "in a claim of every instance, a method that is not const, takes something, or gives other than T (not yet)")
+            if obj not in made:
+                refuse(e, "the object is asked something before it is made")
+            return Ask(m.spelling, *self.objs[obj][:1], self.objs[obj][1], None)
+        refuse(e, "in a claim of every instance, a number that is not one of its parameters (%s) or what a const "
+                  "method of an object gives" % ", ".join(vs))
+
+    def method_of_every(self, e):
+        """In a claim of every instance, Clang does not say which method a call is of (its object's
+        type is not yet known): the method of the class template of that name, and the object's USR."""
+        ch = list(e.get_children())
+        if not ch or ch[0].kind != K.MEMBER_REF_EXPR or not list(ch[0].get_children()):
+            refuse(e, "a call that is not of a method of an object of the set (%s)" % self.set_names())
+        on = strip(list(ch[0].get_children())[0])
+        name = list(ch[0].get_tokens())[-1].spelling
+        if on.kind != K.DECL_REF_EXPR or on.referenced is None or on.referenced.get_usr() not in self.objs:
+            refuse(e, "a call that is not of a method of an object of the set (%s)" % self.set_names())
+        klass = on.referenced.type.get_canonical().get_declaration()
+        ms = [m for m in klass.get_children() if m.kind == K.CXX_METHOD and m.spelling == name]
+        if len(ms) != 1:
+            refuse(e, "a call of `%s`, which is not one method of the class template" % name)
+        return ms[0], on.referenced.get_usr()
 
     def lent(self, a, p, made):
         """What a function of the set is handed: a number; or, for a parameter that is a value of a
@@ -267,12 +327,23 @@ class ProofReader:
             op = operator_of(e)
             if op in ("&&", "||"):
                 return Logic(op, self.cond(a, made), self.cond(b, made))
+            if self.generic and op in ("<", ">"):
+                # (of T, a claim of every instance knows `<=` alone, as the template's proof does)
+                refuse(e, "in a claim of every instance, `%s`: write it with `<=` and `!`" % op)
             if op in ("<=", "<", ">=", ">", "==", "!="):
-                w = self.wide(a) or self.wide(b)
+                w = None if self.generic else self.wide(a) or self.wide(b)
                 return Cmp(op, self.number(a, w, made), self.number(b, w, made), False)
             refuse(e, "the operator `%s` in a condition" % op)
         if e.kind == K.UNARY_OPERATOR and next(iter(e.get_tokens())).spelling == "!":
             return LNot(self.cond(list(e.get_children())[0], made))
+        if self.generic and e.kind == K.CALL_EXPR and e.referenced is None \
+                and list(e.get_children()) and list(e.get_children())[0].kind == K.MEMBER_REF_EXPR:
+            m, obj = self.method_of_every(e)
+            if m.spelling != "invariant":
+                refuse(e, "in a claim of every instance, a condition of a method other than `invariant()` (not yet)")
+            if obj not in made:
+                refuse(e, "the object is asked something before it is made")
+            return AskInv(*self.objs[obj][:1], self.objs[obj][1])
         if e.kind == K.CALL_EXPR and e.referenced is not None and e.referenced.spelling == "invariant":
             _, obj = self.method(e)
             if obj not in made:
@@ -306,6 +377,8 @@ class ProofReader:
             return "loop", s
         if s.kind == K.CALL_EXPR and s.referenced is not None and s.referenced.spelling == "HOLDS":
             return "prove", s
+        if self.generic and s.kind == K.CALL_EXPR and s.referenced is None and next(s.get_tokens()).spelling == "HOLDS":
+            return "prove", s       # (in a template, Clang leaves HOLDS unresolved: its argument's type is not yet known)
         if s.kind == K.CALL_EXPR:
             return "call", s
         refuse(s, "a statement this does not read (an object made, a loop over all<T>, a call of an object's method, HOLDS)")
@@ -336,6 +409,8 @@ class ProofReader:
 
     def stmt(self, c, made):
         k, s = self.kind(c)
+        if self.generic and k in ("make", "call"):
+            refuse(s, "in a claim of every instance, an object made or a method called (not yet: a loop over all<D>() and HOLDS)")
         if k == "make":
             v = [c for c in s.get_children() if c.kind == K.VAR_DECL]
             named = v[0].type.get_canonical().get_declaration().spelling if len(v) == 1 else None
@@ -390,6 +465,8 @@ class ProofReader:
             self.instance(var)
             inside, _ = self.stmts(body, made | {var.get_usr()})
             return AllOf(var.spelling, self.classes[named], inside, s.location.line), made
+        if self.generic:
+            refuse(s, "in a claim of every instance, a loop over other than all<D>() (not yet)")
         w = None if seq else width(var.type, var)
         ctor = None
         def find(c):
@@ -428,4 +505,4 @@ class ProofReader:
         if len(body) != 1:
             refuse(self.fn, "a CLAIM with no body")
         stmts, _ = self.stmts(list(body[0].get_children()), frozenset())
-        return Proof(self.fn.spelling[len("claim_"):], stmts, dict(self.instances))
+        return Proof(self.fn.spelling[len("claim_"):], stmts, dict(self.instances), self.generic)

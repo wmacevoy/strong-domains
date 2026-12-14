@@ -1,0 +1,5 @@
+strong/latest.h
+uses bounded_of
+needs strong/bounded.h bounded
+needs strong/latest.h MOST
+needs strong/latest.h Count
