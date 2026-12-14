@@ -240,17 +240,31 @@ for c in "$@"; do
     # What is claimed of the class as a test that cannot be run (claims/C.claims.cpp; model/forall.h says how
     # it is read): compiled as the C++ it is, made what is owed by claims.py, and proved and audited as above.
     if [ -f "claims/$c.claims.cpp" ]; then
-        "$CXX" -std=c++17 -fsyntax-only -Wall -Wextra -Werror -Imodel -I"$home/model" ${SUBJECT:+-I"$SUBJECT"} "claims/$c.claims.cpp" || { echo "FAIL: $c: claims/$c.claims.cpp does not compile"; exit 1; }
+        # The claims see the class through its header, read as the generator reads it: C++26's
+        # pre( condition ) and post( condition ) as nothing (subject.py, PRE_FLAGS: the generator finds
+        # each by its words), and a file it includes that is not there as empty, since the generator
+        # reads the class's own text alone. (Spelled `condition`, as the headers that define it
+        # themselves do, so that theirs is the same macro and not a second.)
+        stubs="build/claims-stubs/$c"; rm -rf "$stubs"; mkdir -p "$stubs"
+        hdr=$( [ ! -f "from/$c" ] || awk 'NR == 1 { print $1 }' "from/$c" )     # (a class of model/ has no from/ file)
+        if [ -n "$hdr" ] && [ -f "${SUBJECT:-.}/$hdr" ]; then
+            for inc in $(sed -n 's/^#include "\(.*\)".*/\1/p' "${SUBJECT:-.}/$hdr"); do
+                [ -f "${SUBJECT:-.}/$inc" ] || [ -f "$(dirname "${SUBJECT:-.}/$hdr")/$inc" ] || [ -f "model/$inc" ] || [ -f "$home/model/$inc" ] \
+                    || { mkdir -p "$stubs/$(dirname "$inc")"; : > "$stubs/$inc"; }
+            done
+        fi
+        cflags="-Dpre(condition)= -Dpost(condition)= -I$stubs"
+        "$CXX" -std=c++17 -fsyntax-only -Wall -Wextra -Werror $cflags -Imodel -I"$home/model" ${SUBJECT:+-I"$SUBJECT"} "claims/$c.claims.cpp" || { echo "FAIL: $c: claims/$c.claims.cpp does not compile"; exit 1; }
         withs=""; for w in $before; do withs="$withs --with $w"; done
         [ "$kind" != function ] || withs="$withs --with $c:${cname:-$c}:function"    # a function's own file calls it
-        "$PYTHON" "$home/claims.py" "claims/$c.claims.cpp" --class "$c" --named "${cname:-$c}" $withs $lawflags -Imodel -I"$home/model" ${SUBJECT:+-I"$SUBJECT"} -o gen >/dev/null || { echo "FAIL: $c: claims/$c.claims.cpp is not read"; exit 1; }
+        "$PYTHON" "$home/claims.py" "claims/$c.claims.cpp" --class "$c" --named "${cname:-$c}" $withs $lawflags $cflags -Imodel -I"$home/model" ${SUBJECT:+-I"$SUBJECT"} -o gen >/dev/null || { echo "FAIL: $c: claims/$c.claims.cpp is not read"; exit 1; }
         # the models of the domains beside it that the file uses, which the proof may not change either
         beside=$(sed -n 's/^import \(.*\)\(Model\|Laws\)$/build\/\1\2.olean/p' "gen/${c}ClaimsOwed.lean" | grep -v "^build/${c}Model.olean$" || true)
         # Run small (model/forall.h, PROOC_RUN), once claims.py has read it (what it does not know is
         # refused first, not run): the same file as a test that runs, at its loops' edges and a seeded
         # sample, with the byte view checked and under the sanitizers. A claim that is false fails here
         # in a second, before Lean; and what claims.py made of the file is set against a run of it.
-        "$CXX" -std=c++17 -O1 -g -DPROOC_RUN -DPROOC_CHECKED -fsanitize=address,undefined -fno-sanitize-recover=all -Imodel -I"$home/model" ${SUBJECT:+-I"$SUBJECT"} "claims/$c.claims.cpp" -o "build/${c}_run" || { echo "FAIL: $c: claims/$c.claims.cpp does not compile to run"; exit 1; }
+        "$CXX" -std=c++17 -O1 -g -DPROOC_RUN -DPROOC_CHECKED -fsanitize=address,undefined -fno-sanitize-recover=all $cflags -Imodel -I"$home/model" ${SUBJECT:+-I"$SUBJECT"} "claims/$c.claims.cpp" -o "build/${c}_run" || { echo "FAIL: $c: claims/$c.claims.cpp does not compile to run"; exit 1; }
         ran=$(ASAN_OPTIONS=detect_leaks=0 "build/${c}_run" 2>&1) || { echo "$ran" | tail -n 8; echo "FAIL: $c: a HOLDS of claims/$c.claims.cpp is not proved: run at small bounds, it is false, or the run committed a memory error"; exit 1; }
         echo "RAN $c, claims/$c.claims.cpp at small bounds: $ran (a test: it proves nothing)"
         "$LEAN" -o "build/${c}ClaimsOwed.olean" "gen/${c}ClaimsOwed.lean"

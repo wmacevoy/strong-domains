@@ -293,6 +293,7 @@ def main():
     ap.add_argument("--named", help="the class's own name in the C++, if not the name it is proved under")
     ap.add_argument("-o", "--out", default="gen")
     ap.add_argument("-I", dest="include", action="append", default=[])
+    ap.add_argument("-D", dest="define", action="append", default=[], help="a macro, as the compiler is given it (prove.sh: pre and post as nothing)")
     ap.add_argument("--std", default="c++17")
     ap.add_argument("--laws", action="append", default=[], metavar="NAME",
                     help="a domain proved before this one that is seen through its laws alone (gen/NAMELaws.lean), never its model")
@@ -306,7 +307,7 @@ def main():
     configure_libclang()
     builtin = probe([os.environ.get("CC", "cc"), "-print-resource-dir"], "-resource-dir") \
         or probe([os.environ.get("CC", "cc"), "-print-file-name=include"], "-isystem")
-    tu = ci.Index.create().parse(args.source, args=["-x", "c++", "-std=" + args.std] + ["-I" + d for d in args.include] + builtin)
+    tu = ci.Index.create().parse(args.source, args=["-x", "c++", "-std=" + args.std] + ["-D" + d for d in args.define] + ["-I" + d for d in args.include] + builtin)
     errors = [d for d in tu.diagnostics if d.severity >= ci.Diagnostic.Error]
     if errors:
         sys.exit("proofs: %s does not compile: %s" % (args.source, errors[0].spelling))

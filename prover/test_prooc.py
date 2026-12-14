@@ -723,6 +723,15 @@ RED += [
      hello_laws(replace("claims/MinMax.claims.cpp", "CLAIM( least_at_most_greatest )\n{\n",
                         "CLAIM( least_at_most_greatest )\n{\n  Strong::MinMax first;\n")), 1,
      "a loop over all<MinMax>() after an object is made"),
+    # Claims of a class whose header says pre( condition ) bare (Water) or includes a file that is not
+    # there (Score: stats/not-here.h): the claims step reads the header as the generator does, so they
+    # compile and run small. (No proof of them is written: the step ends at Lean, which is the point.)
+    ("Water's claims, its header saying pre(...) bare: compiled and run small", "Water",
+     lambda work: shutil.copy(os.path.join(HERE, "laws-draft", "Water.claims.cpp"), os.path.join(work, "claims")), 1,
+     "RAN Water, claims/Water.claims.cpp at small bounds"),
+    ("Score's claims, its header including a file that is not there: compiled and run small", "Score",
+     lambda work: shutil.copy(os.path.join(HERE, "laws-draft", "Score.claims.cpp"), os.path.join(work, "claims")), 1,
+     "RAN Score, claims/Score.claims.cpp at small bounds"),
     ("as it is: proved, Inbox from the laws of bounded_of, a class template", "bounded_of Inbox",
      lambda work: (open(os.path.join(work, "from", "bounded_of"), "a").write("laws\n"), os.remove(os.path.join(work, "proofs", "InboxProof.lean"))), 0,
      "PROVED Inbox"),
