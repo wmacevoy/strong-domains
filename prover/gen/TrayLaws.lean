@@ -46,6 +46,14 @@ class Laws (S : Type) [ABI S] : Prop where
   empty_inv : ∀ (me : S) (me' : S) (r : Unit), (Tray.ABI.Inv (S := S)) me → (Tray.ABI.empty (S := S)) me = some (me', r) → (Tray.ABI.Inv (S := S)) me'
   /-- What `add` expects of its caller, said by Tray's ABI: what a user shows to call it. -/
   add_pre_is : ∀ (me : S) (n : BitVec 32), (Tray.ABI.Inv (S := S)) me → ((Tray.ABI.add_pre (S := S)) me n ↔ ∃ g_room, (Tray.ABI.room (S := S)) me = some (me, g_room) ∧ (n ≤ g_room))
+  /-- What `held` gives after `add`, said by Tray's ABI. -/
+  after_add_held : ∀ (me : S) (n : BitVec 32) (me' : S) (r : Unit), (Tray.ABI.Inv (S := S)) me → (Tray.ABI.add_pre (S := S)) me n → (Tray.ABI.add (S := S)) me n = some (me', r) → ∃ g_held, (Tray.ABI.held (S := S)) me = some (me, g_held) ∧ (Tray.ABI.held (S := S)) me' = some (me', ((g_held + n)))
+  /-- What `room` gives after `add`, said by Tray's ABI. -/
+  after_add_room : ∀ (me : S) (n : BitVec 32) (me' : S) (r : Unit), (Tray.ABI.Inv (S := S)) me → (Tray.ABI.add_pre (S := S)) me n → (Tray.ABI.add (S := S)) me n = some (me', r) → ∃ g_held, (Tray.ABI.held (S := S)) me = some (me, g_held) ∧ (Tray.ABI.room (S := S)) me' = some (me', (40#32 - ((g_held + n))))
+  /-- What `held` gives after `empty`, said by Tray's ABI. -/
+  after_empty_held : ∀ (me : S) (me' : S) (r : Unit), (Tray.ABI.Inv (S := S)) me → (Tray.ABI.empty (S := S)) me = some (me', r) → (Tray.ABI.held (S := S)) me' = some (me', (0#32))
+  /-- What `room` gives after `empty`, said by Tray's ABI. -/
+  after_empty_room : ∀ (me : S) (me' : S) (r : Unit), (Tray.ABI.Inv (S := S)) me → (Tray.ABI.empty (S := S)) me = some (me', r) → (Tray.ABI.room (S := S)) me' = some (me', (40#32 - (0#32)))
   /-- claimed: CLAIM( never_more_than_full ), up to and between its loops. -/
   never_more_than_full : ((∀ (t1 : S), (Tray.ABI.Inv (S := S)) t1 → ((∃ r2, (Tray.ABI.held (S := S)) t1 = some (t1, r2) ∧ (r2 ≤ 40#32)) ∧ ((∃ r3, (Tray.ABI.room (S := S)) t1 = some (t1, r3) ∧ (r3 ≤ 40#32)) ∧ True))) ∧ True)
   /-- claimed: CLAIM( empty_has_all_its_room ), up to and between its loops. -/
