@@ -176,6 +176,34 @@ class ClassT:
         return other is not None and self.k is other.k and self.ga == other.ga
 
 
+class ClosedT:
+    """A value of a closed set (since 2026-12-14; docs/QUEUE.md item 45, gap k): `std::shared_ptr<const B>`,
+    B a base whose subclasses are the set, read as the Lean inductive of B's name, one constructor of
+    each subclass's state. What it points to is const, and is made only by `std::make_shared` of a
+    subclass, in code that is proved: so it is a value, which two names may share and none can change,
+    and it is never null. `name`: B's."""
+    width, signed, is_bool = None, False, False
+
+    def __init__(self, name):
+        self.name = name
+
+    def lean(self):
+        return self.name
+
+
+class TextT:
+    """Text with a bound (since 2026-12-14; docs/QUEUE.md item 45, gap k): a std::vector of numbers or of
+    wchar_t, or a std::wstring, as a field, read as a Lean List of its elements (`elem`, an Int). Its
+    bound, a constant, is said by the class's invariant (`f.size() <= N`), which the reader requires."""
+    width, signed, is_bool = None, False, False
+
+    def __init__(self, elem, ctype):
+        self.elem, self.ctype = elem, ctype
+
+    def lean(self):
+        return "List (%s)" % self.elem.lean()
+
+
 USED = {}       # the classes used as parameters, by name: read once each
 
 READ = {"text": b""}     # the text being read, as bytes: what a cursor's place is a place in

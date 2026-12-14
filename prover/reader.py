@@ -13,15 +13,16 @@ import sys
 
 import cxx
 from clang_edge import where, Unsupported, operator_of
-from cxxtypes import ABI_V4, OPTIONS, OWN, READ, USED, BytesT, ClassT, GenT, Int, TermT
+from cxxtypes import ABI_V4, OPTIONS, OWN, READ, USED, BytesT, ClassT, ClosedT, GenT, Int, TermT, TextT
 from cxx import (Byte, Call, Getter, Cmp, Compl, Conv, Count, Div, Elem, Lit, LNot, Logic, Name, NonZero,
                  OtherCall, Made, FieldDo, LocalDo, Paren, Bin, SignedBin, Shift, Size, TermOp, Truth, Value,
                  Block, Break, CallStmt, Compound, Continue, Decl, ForLoop, Ite, Fill, Memcpy, Memset, ObjDecl, OutCall, OutDo, Ret,
-                 Seq, Set, Skip, Sorted, Step, Sub, Bswap, Gives, Throw, End, ViewDecl, WhileLoop, WinSet, WinPut, WinSwap)
+                 Seq, Set, Skip, Sorted, Step, Sub, Bswap, Gives, Throw, End, ViewDecl, WhileLoop, WinSet, WinPut, WinSwap,
+                 Every, MakeShared, TextAt, TextClear, TextElem, TextFrom, TextPush, TextSize, Virtual)
 
 
 UNSIGNED = {TK.UCHAR: 8, TK.USHORT: 16, TK.UINT: 32, TK.ULONG: 64, TK.ULONGLONG: 64, TK.BOOL: 8}
-SIGNED = {TK.INT: 32, TK.LONG: None, TK.LONGLONG: None}     # None: the width is the type's own (std::count's ptrdiff_t)
+SIGNED = {TK.INT: 32, TK.LONG: None, TK.LONGLONG: None, TK.WCHAR: None}     # None: the width is the type's own (std::count's ptrdiff_t; wchar_t, a code point)
 
 
 def named_in(c, only):
@@ -233,6 +234,8 @@ def plain_literal(c):
     a macro stands for (`AE_FINALIZE`, `( 1 )`) has no words of its own where it is used: Clang is
     asked its value."""
     c = unparen(c)
+    if c.kind == CK.CHARACTER_LITERAL and c.type.get_canonical().kind == TK.WCHAR:
+        return evaluated(c)         # `L'['`: a code point (since 2026-12-14), as Clang gives its value
     if c.kind != CK.INTEGER_LITERAL:
         return None
     if not any(True for _ in c.get_tokens()):
@@ -296,6 +299,180 @@ def qual_of(cursor):
     return "::".join(names)
 
 
+# ---------------------------------------------------------------------------
+# A closed set, and text with a bound (since 2026-12-14; docs/QUEUE.md item 45, gap k)
+# ---------------------------------------------------------------------------
+
+def std_held(t):
+    """Whether t is a std::shared_ptr, a std::vector or a std::basic_string: a closed set's value or text,
+    which only the forms read for them may name (closed_type, text_of)."""
+    ct = t.get_canonical()
+    return ct.kind == TK.RECORD and re.match(r"(const )?std::(__\w+::)?(shared_ptr|vector|basic_string)<", ct.spelling) is not None
+
+
+def closed_base(t):
+    """The base's cursor, where t is `std::shared_ptr<const B>` of a class B; else None."""
+    ct = t.get_canonical()
+    if ct.kind != TK.RECORD or not re.match(r"(const )?std::(__\w+::)?shared_ptr<", ct.spelling):
+        return None
+    if ct.get_num_template_arguments() != 1:
+        return None
+    a = ct.get_template_argument_type(0)
+    d = a.get_canonical().get_declaration()
+    if d is None or d.kind not in (CK.CLASS_DECL, CK.STRUCT_DECL):
+        return None
+    return d if a.is_const_qualified() else False
+
+
+def text_of(t, cursor):
+    """A TextT, where t is a std::vector of numbers or of wchar_t, or a std::wstring; else None."""
+    ct = t.get_canonical()
+    m = re.match(r"(const )?std::(__\w+::)?(vector|basic_string)<", ct.spelling) if ct.kind == TK.RECORD else None
+    if m is None:
+        return None
+    e = ct.get_template_argument_type(0).get_canonical()
+    if m.group(3) == "basic_string" and e.kind != TK.WCHAR:
+        refuse(cursor, "text of `char` (a std::string; not yet: its elements are signed bytes, read as numbers nowhere "
+                       "yet): a std::wstring, or a std::vector of wchar_t or of unsigned numbers, is read")
+    it = int_of(e, cursor)
+    if it.signed and e.kind != TK.WCHAR:
+        refuse(cursor, "text of a signed type other than wchar_t")
+    return TextT(it, ct.spelling)
+
+
+CLOSED = {}         # the closed sets read for the class being read, by their base's name: each after those it makes
+CLOSED_READING = set()
+
+
+def closed_type(t, cursor):
+    """A ClosedT, where t is `std::shared_ptr<const B>`, with B's set read (once); else None."""
+    b = closed_base(t)
+    if b is False:
+        refuse(cursor, "a std::shared_ptr to what is not const: what it points to could be changed by any name "
+                       "that shares it (a closed set is `std::shared_ptr<const B>`)")
+    if b is None:
+        return None
+    read_closed(b, cursor)
+    return ClosedT(b.spelling)
+
+
+def subclasses(base):
+    """Every class defined in the text read whose base is `base`, in the order of the text."""
+    found = []
+
+    def walk(c):
+        for x in c.get_children():
+            if x.kind == CK.NAMESPACE:
+                walk(x)
+            elif x.kind in (CK.CLASS_DECL, CK.STRUCT_DECL) and x.is_definition():
+                bs = [b for b in x.get_children() if b.kind == CK.CXX_BASE_SPECIFIER]
+                if any(b.type.get_canonical().get_declaration().get_usr() == base.get_usr() for b in bs):
+                    found.append(x)
+    walk(base.translation_unit.cursor)
+    return found
+
+
+def closed_members(classes):
+    """The Clang names (USRs) of the classes of closed sets that these classes hold values of: each
+    base, and its subclasses. They are read where a class holds one (read_closed), not alone."""
+    out = set()
+    for c in classes:
+        for x in c.walk_preorder():
+            b = closed_base(x.type) if x.kind in (CK.FIELD_DECL, CK.VAR_DECL, CK.CXX_METHOD) else None
+            if x.kind == CK.CXX_METHOD:
+                b = closed_base(x.result_type)
+            if b:
+                out.add(b.get_usr())
+                out.update(s.get_usr() for s in subclasses(b))
+    return out
+
+
+def read_closed(base, at):
+    """A closed set: its base and every subclass of it in the text read. Its values are made only by
+    `std::make_shared` of one of those, in code that is proved, and are never handed in by code that
+    is not (a closed set is not a parameter of the ABI): so the set is closed by construction, and
+    the model's inductive is every value there can be."""
+    name = base.spelling
+    if name in CLOSED:
+        return CLOSED[name]
+    if name in CLOSED_READING:
+        refuse(at, "closed sets that make values of each other, or of themselves (not yet: the model's inductives "
+                   "would be one another's)")
+    CLOSED_READING.add(name)
+    if not base.is_definition() or base.kind != CK.CLASS_DECL:
+        refuse(at, "a closed set whose base '%s' is not a class defined in the text read" % name)
+    z = cxx.Closed(name, place=where(base))
+    texts = []
+    for c in base.get_children():
+        if c.kind == CK.CXX_ACCESS_SPEC_DECL:
+            continue
+        if c.kind == CK.DESTRUCTOR:
+            body = [x for x in c.get_children() if x.kind == CK.COMPOUND_STMT]
+            if (body and list(body[0].get_children())) or (not body and not any(t.spelling == "default" for t in c.get_tokens())):
+                refuse(c, "a destructor that does something")
+            continue
+        if c.kind == CK.CXX_METHOD:
+            if not c.is_virtual_method() or not c.is_const_method() or c.access_specifier != ci.AccessSpecifier.PUBLIC:
+                refuse(c, "a method of a closed set's base that is not public, `virtual` and `const` (a value of a closed "
+                          "set is const: what its methods give is all it does)")
+            m = cxx.Method(c.spelling, True, True, None, place=where(c))
+            rt = c.result_type
+            if rt.get_canonical().kind == TK.VOID:
+                refuse(c, "a method of a closed set that gives nothing: it is const, so it would do nothing")
+            m.result = closed_type(rt, c) or typ(None, rt, c)
+            if isinstance(m.result, ClosedT) and m.result.name == name:
+                refuse(c, "a method of a closed set that gives a value of its own set (not yet)")
+            for x in c.get_children():
+                if x.kind == CK.PARM_DECL:
+                    if x.type.get_canonical().kind not in UNSIGNED and x.type.get_canonical().kind != TK.WCHAR:
+                        refuse(x, "a parameter of a closed set's method that is not a number or a wchar_t (not yet)")
+                    m.params.append((x.spelling, int_of(x.type, x)))
+            m.pure = c.is_pure_virtual_method()
+            z.methods.append(m)
+            texts.append(c)
+            continue
+        refuse(c, "%s in a closed set's base: it says its methods, and nothing else (no state, no constructor)"
+                  % c.kind.name.lower().replace("_", " "))
+    if not z.methods:
+        refuse(base, "a closed set whose base says no method")
+    subs = subclasses(base)
+    if not subs:
+        refuse(base, "a closed set with no subclass in the text read")
+    for c in subs:
+        k = read_closed_sub(c, base, z, texts)
+        for m in k.methods:
+            if m.fuel or m.rec or m.throws or m.ends or m.pre or m.lent or m.world or m.unread:
+                refuse(c, "a method of a closed set, '%s', with a loop, a call of itself, a throw, an end of the process, "
+                          "a pre, a borrow for writing, or a call outside (not yet)" % m.name)
+        if k.ctor is not None and (k.ctor.throws or k.ctor.pre or len(k.ctors) > 1):
+            refuse(c, "a subclass of a closed set whose constructor expects something or throws, or of more than one (not yet)")
+        for f in k.fields:
+            if not isinstance(f.type, Int) or f.count is not None:
+                refuse(c, "a subclass of a closed set that holds other than numbers (not yet)")
+        z.subs.append(k)
+    CLOSED_READING.discard(name)
+    CLOSED[name] = z
+    return z
+
+
+def read_closed_sub(cursor, base, z, base_texts):
+    """A subclass of a closed set, read as a class is (read_whole), with the base's methods it does not
+    override read as its own: every method of the base is then a method of each subclass."""
+    for b in cursor.get_children():
+        if b.kind == CK.CXX_BASE_SPECIFIER and b.access_specifier != ci.AccessSpecifier.PUBLIC:
+            refuse(b, "a subclass of a closed set whose base is not public")
+    mine = OPTIONS["only"], OPTIONS["no_invariant"]
+    OPTIONS["only"], OPTIONS["no_invariant"] = None, True
+    try:
+        k, _ = read_whole(cursor, closed=(base, z, base_texts))
+    finally:
+        OPTIONS["only"], OPTIONS["no_invariant"] = mine
+    if k.inv is not None:
+        refuse(cursor, "an invariant of a subclass of a closed set (not yet: its values are made anywhere in what "
+                       "is proved, and what holds of them is what the code that makes them shows)")
+    return k
+
+
 class BodyReader:
     """A method's body, the constructor's, or the invariant, read into the tree."""
 
@@ -321,6 +498,220 @@ class BodyReader:
         self.views = {n: n for n, t in method.params if isinstance(t, BytesT) and t.length and t.readable} if method else {}
         self.raw = {n for n, t in method.params if isinstance(t, BytesT) and t.length} if method else set()
         self.fixed = {n: t.fixed for n, t in method.params if isinstance(t, BytesT) and t.fixed} if method else {}
+        self.closed_locals = {}     # the locals that are values of a closed set, by name: the set's
+        self.every = None           # in the invariant's loop over every element of a text field: (the field, the loop's variable)
+
+    # ---- a closed set, and text with a bound (since 2026-12-14; docs/QUEUE.md item 45, gap k)
+
+    def text_field(self, c):
+        """The text field a name of a field of this object is, through C++'s casts; or None."""
+        c = unparen(c)
+        if c.kind != CK.MEMBER_REF_EXPR or c.referenced is None or c.referenced.kind != CK.FIELD_DECL:
+            return None
+        f = self.k.field.get(c.referenced.spelling)
+        if f is None or not isinstance(f.type, TextT):
+            return None
+        self.own_field(c)
+        return f
+
+    def text_call(self, c):
+        """(the text field, the method's name, its arguments) of a call of a method of one of this
+        object's text fields (`[]` for `f[i]`); or None."""
+        if c.kind != CK.CALL_EXPR:
+            return None
+        parts = list(c.get_children())
+        if c.spelling == "operator[]" and len(parts) == 3 and self.text_field(parts[0]) is not None:
+            return self.text_field(parts[0]), "[]", [parts[2]]
+        if parts and parts[0].kind == CK.MEMBER_REF_EXPR:
+            base = list(parts[0].get_children())
+            if len(base) == 1 and self.text_field(base[0]) is not None:
+                return self.text_field(base[0]), c.spelling, parts[1:]
+        return None
+
+    def text_expr(self, c):
+        """A number read of text: `f.size()`, or `f[i]`, owed below its size."""
+        f, op, args = self.text_call(c)
+        at = where(c)
+        if self.in_ctor:
+            refuse(c, "text read in the constructor")
+        named(f.name)
+        if op == "size" and not args:
+            if int_of(c.type, c).width != 64:
+                refuse(c, "size() of text, as other than 64 bits")
+            return TextSize(f.name, place=at)
+        if op == "[]":
+            i = unparen(args[0])
+            if self.every is not None and self.every[0] == f.name and i.kind == CK.DECL_REF_EXPR and i.spelling == self.every[1]:
+                return TextElem(f.name, place=at)
+            if self.plain:
+                refuse(c, "an element of text in the invariant, but in a loop over every element of it, "
+                          "`for ( T i = 0; i < %s.size(); i++ ) if ( !( ... %s[i] ... ) ) return false;`" % (f.name, f.name))
+            it = int_of(args[0].type, args[0])
+            if it.signed:
+                refuse(args[0], "an index of a signed type (it could be negative): use an unsigned one")
+            return TextAt(f.name, self.expr(args[0]), place=at)
+        refuse(c, "text read by '%s' (size() and [] are read; push_back, clear, assign and = change it)" % op)
+
+    def text_stmt(self, c):
+        """A statement that changes one of this object's text fields: `f.push_back( x );`, `f.clear();`,
+        `f.assign( g.begin() [+ i], g.end() );`, `f = g;`; or None."""
+        x = c
+        while x.kind == CK.UNEXPOSED_EXPR and len(list(x.get_children())) == 1:
+            x = list(x.get_children())[0]
+        if x.kind != CK.CALL_EXPR:
+            return None
+        at = where(c)
+        parts = list(x.get_children())
+        if x.spelling == "operator=" and len(parts) == 3 and self.text_field(parts[0]) is not None:
+            f, g = self.text_field(parts[0]), self.text_field(parts[2])
+            if g is None or g.type.ctype != f.type.ctype:
+                refuse(x, "text assigned other than another text field of its own type, whole")
+            named(f.name)
+            named(g.name)
+            return Set(Name(f.name, "field", place=where(parts[0])), Name(g.name, "field", place=where(parts[2])), place=at)
+        called = self.text_call(x)
+        if called is None:
+            return None
+        f, op, args = called
+        named(f.name)
+        if op == "push_back" and len(args) == 1:
+            t = int_of(args[0].type, args[0])
+            if (t.width, t.signed) != (f.type.elem.width, f.type.elem.signed):
+                refuse(args[0], "an element pushed that is not of the text's own type")
+            return TextPush(f.name, self.expr(args[0]), place=at)
+        if op == "clear" and not args:
+            return TextClear(f.name, place=at)
+        if op == "assign" and len(args) == 2:
+            first, last = unparen(args[0]), unparen(args[1])
+            n = None
+            if first.kind == CK.CALL_EXPR and first.spelling == "operator+":
+                bits = list(first.get_children())
+                first, n = unparen(bits[0]), bits[-1]
+            ends = []
+            for e, want in ((first, "begin"), (last, "end")):
+                e = unparen(e)
+                inner = list(e.get_children())
+                g = self.text_field(list(inner[0].get_children())[0]) if (e.kind == CK.CALL_EXPR and e.spelling == want and len(inner) == 1
+                                                                       and inner[0].kind == CK.MEMBER_REF_EXPR
+                                                                       and len(list(inner[0].get_children())) == 1) else None
+                ends.append(g)
+            if ends[0] is None or ends[1] is None or ends[0].name != ends[1].name or ends[0].type.ctype != f.type.ctype:
+                refuse(x, "text assigned other than another text field's elements from an index to its end, "
+                          "`%s.assign( g.begin() + i, g.end() )`" % f.name)
+            g = ends[0]
+            named(g.name)
+            if n is None:
+                return TextFrom(f.name, g.name, None, place=at)
+            lit = self.literal(n)
+            if lit is not None:
+                if lit < 0:
+                    refuse(n, "text from a negative index")
+                return TextFrom(f.name, g.name, Lit(lit, 64, place=where(n)), place=at)
+            inner = unparen(n)
+            while inner.kind in (CK.UNEXPOSED_EXPR, CK.CSTYLE_CAST_EXPR, CK.CXX_STATIC_CAST_EXPR) and \
+                    len([y for y in inner.get_children() if y.kind != CK.TYPE_REF]) == 1:
+                inner = [y for y in inner.get_children() if y.kind != CK.TYPE_REF][0]
+            it = int_of(inner.type, inner)
+            if it.signed or it.width != 64:
+                refuse(n, "text from an index that is not an unsigned number of 64 bits")
+            return TextFrom(f.name, g.name, self.expr(inner), place=at)
+        refuse(x, "text changed by '%s' (push_back, clear, assign from an index to the end, and = are read)" % op)
+
+    def closed_holder(self, c):
+        """(a Name, its set's name), where c names a value of a closed set: a field of this object, a
+        local, through C++'s casts; else None."""
+        c = unparen(c)
+        if c.kind == CK.MEMBER_REF_EXPR and c.referenced is not None and c.referenced.kind == CK.FIELD_DECL:
+            f = self.k.field.get(c.referenced.spelling)
+            if f is not None and isinstance(f.type, ClosedT):
+                self.own_field(c)
+                if self.in_ctor:
+                    refuse(c, "a field read in the constructor (it may not have a value yet)")
+                return Name(named(f.name), "field", place=where(c)), f.type.name
+        if c.kind == CK.DECL_REF_EXPR and c.spelling in self.closed_locals:
+            return Name(named(c.spelling), "local", place=where(c)), self.closed_locals[c.spelling]
+        return None
+
+    def virtual_call(self, c):
+        """Virtual, for `p->m( args )` on a value of a closed set; or None."""
+        if c.kind != CK.CALL_EXPR:
+            return None
+        parts = list(c.get_children())
+        if not parts or parts[0].kind != CK.MEMBER_REF_EXPR:
+            return None
+        arrow = list(parts[0].get_children())
+        if len(arrow) != 1 or unparen(arrow[0]).kind != CK.CALL_EXPR or unparen(arrow[0]).spelling != "operator->":
+            return None
+        held = list(unparen(arrow[0]).get_children())
+        h = self.closed_holder(held[0]) if held else None
+        if h is None:
+            refuse(c, "a call through `->` of what is not the name of a value of a closed set (a field or a local "
+                      "`std::shared_ptr<const B>`)")
+        obj, name = h
+        m = next((x for x in CLOSED[name].methods if x.name == c.spelling), None)
+        if m is None:
+            refuse(c, "a call of '%s', which is not a method of the closed set %s" % (c.spelling, name))
+        if self.plain:
+            refuse(c, "a closed set's method called in the invariant or a precondition (not yet)")
+        args = parts[1:]
+        if len(args) != len(m.params):
+            refuse(c, "a call with a default argument")
+        given = []
+        for a, (_, t) in zip(args, m.params):
+            ta = int_of(a.type, a)
+            if (ta.width, ta.signed) != (t.width, t.signed):
+                refuse(a, "an argument that is not the parameter's own type")
+            given.append(self.expr(a))
+        named(m.name)
+        return Virtual(obj, name, m.name, given, place=where(c))
+
+    def closed_value(self, c, want):
+        """A value of the closed set `want` (its base's name): made by `std::make_shared` of one of its
+        subclasses, given by a method of a closed set, or a name of one."""
+        x = c
+        while True:
+            x = unparen(x)
+            kids = [y for y in x.get_children() if y.kind not in (CK.TYPE_REF, CK.TEMPLATE_REF, CK.NAMESPACE_REF)]
+            if x.kind == CK.CALL_EXPR and x.referenced is not None and x.referenced.kind == CK.CONSTRUCTOR and len(kids) == 1:
+                x = kids[0]         # (std::shared_ptr's own: a copy, a move, or from a pointer to a subclass)
+                continue
+            break
+        at = where(c)
+        if x.kind == CK.CALL_EXPR and x.spelling == "make_shared":
+            t = x.type.get_canonical()
+            made = t.get_template_argument_type(0).get_canonical().get_declaration() if t.get_num_template_arguments() == 1 else None
+            z = CLOSED.get(want)
+            sub = next((k for k in z.subs if made is not None and k.qual == qual_of(made) and k.name == made.spelling), None) if z else None
+            if sub is None:
+                refuse(c, "std::make_shared of what is not a subclass of the closed set %s read here" % want)
+            args = kids[1:]
+            if len(sub.ctors) > 1:
+                refuse(c, "std::make_shared of a subclass of more than one constructor (not yet)")
+            params = sub.ctor_params
+            if len(args) != len(params):
+                refuse(c, "std::make_shared handed other than what %s's constructor takes" % sub.name)
+            given = []
+            for a, (_, pt) in zip(args, params):
+                ta = int_of(a.type, a)
+                if (ta.width, ta.signed) != (pt.width, pt.signed):
+                    refuse(a, "an argument that is not the parameter's own type")
+                given.append(self.expr(a))
+            if sub.ctor is not None and (sub.ctor.throws or sub.ctor.pre):
+                refuse(c, "std::make_shared of a subclass whose constructor expects something, or throws (not yet)")
+            return MakeShared(want, sub, given, place=at)
+        v = self.virtual_call(x) if x.kind == CK.CALL_EXPR else None
+        if v is not None:
+            r = next(m for m in CLOSED[v.closed].methods if m.name == v.method).result
+            if not isinstance(r, ClosedT) or r.name != want:
+                refuse(c, "a value of the closed set %s that is not one: what %s gives" % (want, v.method))
+            return v
+        h = self.closed_holder(x)
+        if h is not None:
+            if h[1] != want:
+                refuse(c, "a value of the closed set %s that is of %s" % (want, h[1]))
+            return h[0]
+        refuse(c, "a value of the closed set %s made other than by std::make_shared of one of its subclasses, a method of "
+                  "a closed set, or a name of one (a field or a local)" % want)
 
     # ---- expressions
 
@@ -791,6 +1182,9 @@ class BodyReader:
         if k == CK.INTEGER_LITERAL:
             t = int_of(c.type, c)
             return Lit(self.literal(c), t.width, written=next((x.spelling for x in c.get_tokens()), None), place=at)
+        if k == CK.CHARACTER_LITERAL and self.literal(c) is not None:
+            t = int_of(c.type, c)
+            return Lit(self.literal(c) % (1 << t.width), t.width, place=at)
         if k == CK.PAREN_EXPR:
             return Paren(self.expr(list(c.get_children())[0]), place=at)
         if k in (CK.UNEXPOSED_EXPR, CK.CSTYLE_CAST_EXPR, CK.CXX_STATIC_CAST_EXPR, CK.CXX_FUNCTIONAL_CAST_EXPR):
@@ -810,6 +1204,13 @@ class BodyReader:
                         same=c.type.get_canonical() == inner[0].type.get_canonical(), place=at)
         if k == CK.CXX_BOOL_LITERAL_EXPR:
             return Truth(first_token(c) == "true", place=at)
+        if k == CK.CALL_EXPR and self.text_call(c) is not None:
+            return self.text_expr(c)
+        if k == CK.CALL_EXPR and self.virtual_call(c) is not None:
+            v = self.virtual_call(c)
+            if not isinstance(next(m for m in CLOSED[v.closed].methods if m.name == v.method).result, Int):
+                refuse(c, "a value of a closed set where a number is wanted")
+            return v
         if k == CK.CALL_EXPR and is_std_count(c):
             return self.std_count(c)
         if k == CK.CALL_EXPR:
@@ -841,6 +1242,8 @@ class BodyReader:
             return Name(named(c.spelling), "param" if ref.kind == CK.PARM_DECL else "local", place=at)
         if k == CK.MEMBER_REF_EXPR:
             f = self.own_field(c)
+            if isinstance(f.type, (TextT, ClosedT)):
+                refuse(c, "text, or a value of a closed set, used whole where a number is wanted")
             if f.count is not None:
                 refuse(c, "an array used whole: only its elements are read")
             if self.in_ctor:
@@ -1143,6 +1546,18 @@ class BodyReader:
             put = list(put.get_children())[0]
         if put.kind == CK.CALL_EXPR and put.spelling in ("set", "put", "swap") and self.window_of(put, put.spelling) is not None:
             return self.window_write(put)
+        if k in (CK.CALL_EXPR, CK.UNEXPOSED_EXPR) and self.text_stmt(c) is not None:
+            return self.text_stmt(c)
+        assigned = c
+        while assigned.kind == CK.UNEXPOSED_EXPR and len(list(assigned.get_children())) == 1:
+            assigned = list(assigned.get_children())[0]
+        if assigned.kind == CK.CALL_EXPR and assigned.spelling == "operator=" and len(list(assigned.get_children())) == 3:
+            lhs, _, rhs = list(assigned.get_children())
+            h = self.closed_holder(lhs)
+            if h is not None:       # a value of a closed set, assigned: what it names becomes another value
+                if h[0].what == "field":
+                    self.assigned.add(h[0].x)
+                return Set(h[0], self.closed_value(rhs, h[1]), place=at)
         if k == CK.CALL_EXPR:
             out = self.outside_call(c)
             if out is not None:
@@ -1185,6 +1600,18 @@ class BodyReader:
                     self.declare(v, v.spelling)
                     decls.append(Decl(named(v.spelling), TermT(), value, word=next((w.spelling for w in v.get_tokens()), ""), place=where(v)))
                     continue
+                ct = closed_type(v.type, v)
+                if ct is not None:          # a value of a closed set: `const std::shared_ptr<const B> d = ...;`
+                    init = [x for x in init if x.kind not in (CK.TEMPLATE_REF, CK.NAMESPACE_REF)]
+                    if len(init) != 1:
+                        refuse(v, "the local '%s' has no first value: a value of a closed set is never null" % v.spelling)
+                    value = self.closed_value(init[0], ct.name)
+                    self.declare(v, v.spelling)
+                    self.closed_locals[v.spelling] = ct.name
+                    decls.append(Decl(named(v.spelling), ct, value, word=next((w.spelling for w in v.get_tokens()), ""), place=where(v)))
+                    continue
+                if std_held(v.type):
+                    refuse(v, "a local that is text (not yet: text is a field)")
                 if vt.kind == TK.RECORD and self.m is not None and self.m.unread == plain_type(v.type):
                     decls.append(self.gives(v))
                     continue
@@ -1249,6 +1676,8 @@ class BodyReader:
                 return Ret(call, place=at)
             if value and isinstance(self.m.result, TermT):
                 return Ret(self.texpr(value[0]), place=at)
+            if value and isinstance(self.m.result, ClosedT):
+                return Ret(self.closed_value(value[0], self.m.result.name), place=at)
             return Ret(self.expr(value[0]) if value else None, place=at)
         if k in (CK.WHILE_STMT, CK.FOR_STMT) and getattr(self.k, "generic", None):
             refuse(c, "a loop in a class template")
@@ -2030,7 +2459,7 @@ def can_fail(c, plain, parts=False):
     known only when it runs. With `parts` (the invariant), a call of a part's const method, and a
     std::count, are let through: the invariant is then that the condition has a value, and is true
     (in C++'s order, so a count after `&&` is had only where what is before it holds)."""
-    return any((isinstance(x, (Byte, Call, OtherCall, Count)) and not (parts and isinstance(x, OtherCall) and x.field)
+    return any((isinstance(x, (Byte, Call, OtherCall, Count, Virtual, TextAt, MakeShared)) and not (parts and isinstance(x, OtherCall) and x.field)
                 and not (parts and isinstance(x, Count)))
                or (isinstance(x, Elem) and not plain)
                or (isinstance(x, Div) and not x.known) or (isinstance(x, Shift) and x.amount is None)
@@ -2233,6 +2662,12 @@ def read_field(cursor, klass):
         return cxx.Field(cursor.spelling, GenT())
     if term_of(cursor.type, cursor) is not None:
         return cxx.Field(cursor.spelling, TermT())
+    if closed_type(t, cursor) is not None:
+        return cxx.Field(cursor.spelling, closed_type(t, cursor))
+    if text_of(t, cursor) is not None:
+        return cxx.Field(cursor.spelling, text_of(t, cursor))
+    if t.kind == TK.WCHAR and getattr(klass, "closed", None):
+        return cxx.Field(cursor.spelling, int_of(t, cursor))      # a code point a value of a closed set holds: it never changes
     if t.kind == TK.RECORD:
         # A part: a value of another class read here, which this class has. It is proved apart; here
         # it is given its own invariant, and changed by its own methods alone.
@@ -2297,6 +2732,9 @@ def read_params(cursor, klass, m):
             t = BytesT()
         elif term_of(c.type, c) is not None:
             t = TermT()
+        elif std_held(ct):
+            refuse(c, "a parameter that is a value of a closed set, or text (not yet: a closed set is closed because its "
+                      "values are made only by what is proved)")
         elif ct.kind == TK.RECORD:
             t = used_class(c, ct)
             if t.k.ctor is not None and (t.k.ctor.throws or any(isinstance(x, BytesT) for _, x in t.k.ctor_params)):     # (it is made by its first)
@@ -2316,7 +2754,7 @@ def read_params(cursor, klass, m):
             m.lengths[n.spelling] = c.spelling
         else:
             t = typ(klass, pt, c)
-            if t.signed:
+            if t.signed and ct.kind != TK.WCHAR:        # (a wchar_t is a code point: a character given)
                 refuse(c, "a signed parameter")
         if lent and not (isinstance(t, Int) or (isinstance(t, BytesT) and t.written)):
             refuse(c, "a `T&` of a value of another class (not yet: a borrow of a proved class for writing; "
@@ -2388,7 +2826,7 @@ def part_class(call):
     base = [unparen(x) for x in callee.get_children()] if callee is not None and callee.kind == CK.MEMBER_REF_EXPR else []
     field = base[0].referenced if len(base) == 1 and base[0].kind == CK.MEMBER_REF_EXPR else None
     t = field.type.get_canonical() if field is not None and field.kind == CK.FIELD_DECL else None
-    if t is None or t.kind != TK.RECORD or buffer_of(t) or is_term(t):
+    if t is None or t.kind != TK.RECORD or buffer_of(t) or is_term(t) or std_held(t):
         return None         # not a part: a buffer of bytes is read as an array (read_field); a term is a value
     return used_class(field, t).k
 
@@ -2426,7 +2864,9 @@ def read_method(cursor, klass):
     declaration is (read_bodies)."""
     rt = cursor.result_type
     # A value of a class given back is not read (piece of what is owed: only that what it is made of is there).
-    term = term_of(rt, cursor)
+    term = term_of(rt, cursor) or closed_type(rt, cursor)
+    if term is None and std_held(rt):
+        refuse(cursor, "a method that gives back text (not yet: a copy of it, by value)")
     unread = rt.get_canonical().kind == TK.RECORD and term is None
     m = cxx.Method(cursor.spelling, cursor.is_const_method(), cursor.access_specifier == ci.AccessSpecifier.PUBLIC,
                    None if rt.get_canonical().kind == TK.VOID or unread else term or typ(klass, rt, cursor), place=where(cursor))
@@ -2465,7 +2905,8 @@ def read_method(cursor, klass):
                 any(x.kind == CK.DECL_REF_EXPR and x.spelling in m.lent for x in v.walk_preorder()):
             refuse(v, "a window lent for writing, or a part of one, kept in a local: it is lent for one call, as a parameter; "
                       "a part is handed on where it is made (`f( w.sub( j, n ) )`)")
-        if v.kind == CK.VAR_DECL and v.type.get_canonical().kind == TK.RECORD and plain_type(v.type) != m.unread and not is_term(v.type):
+        if v.kind == CK.VAR_DECL and v.type.get_canonical().kind == TK.RECORD and plain_type(v.type) != m.unread and not is_term(v.type) \
+                and not std_held(v.type):
             u = used_class(v, v.type.get_canonical())
             not_checked(v, m.name, u.k.name)
             klass.uses[u.k.name] = u.k
@@ -2485,6 +2926,8 @@ def read_method(cursor, klass):
                     refuse(v, "'%s' is called of what is not the field its contract names (%s)" % (ref.spelling, o["of"]))
                 m.throws = m.throws or o["throws"]      # a method outside, by its contract: its class is not read
                 continue
+            if ref.semantic_parent.spelling in CLOSED or any(ref.semantic_parent.spelling in [x.name for x in z.subs] for z in CLOSED.values()):
+                continue        # a method of a closed set: noexcept, every one (read_closed)
             of = None if owner == klass.name else klass.uses.get(owner) or part_class(v)   # a class it takes or makes, or a part's
             table = ready_of(klass) if owner == klass.name else ready_of(of) if of is not None else {}
             called = table.get(ref.spelling)
@@ -2552,7 +2995,7 @@ def invariant_of(cursor):
                 items.append(("cond", list(test.get_children())[0]))
                 continue
         if s.kind == CK.FOR_STMT:
-            items.append(neighbours(s, shape))
+            items.append(every_of(s) or neighbours(s, shape))
             continue
         refuse(s, shape)
     items.append(("cond", list(stmts[-1].get_children())[0]))
@@ -2563,6 +3006,43 @@ def bare_words(s):
     """A statement's words without its last `;` (Clang's extent of a statement may hold it or not)."""
     w = words(s)
     return w[:-1] if w[-1:] == [";"] else w
+
+
+def every_of(loop):
+    """("every", the field, the loop's variable, the condition, the loop), of a loop over every element of
+    a text field in the invariant (since 2026-12-14), `for ( T i = 0; i < f.size(); i++ ) if ( !( c ) )
+    return false;`, read by its cursors; or None, where it does not begin `T i = 0`."""
+    parts = list(loop.get_children())
+    if len(parts) != 4 or parts[0].kind != CK.DECL_STMT:
+        return None
+    var = [x for x in parts[0].get_children() if x.kind == CK.VAR_DECL]
+    first = [x for x in var[0].get_children() if x.kind != CK.TYPE_REF] if len(var) == 1 else []
+    if len(first) != 1 or plain_literal(first[0]) != 0:
+        return None
+    v = var[0].spelling
+    shape = ("a loop over every element of text in the invariant is `for ( T %s = 0; %s < f.size(); %s++ ) "
+             "if ( !( condition ) ) return false;`" % (v, v, v))
+    test, inc, body = unparen(parts[1]), parts[2], parts[3]
+    if body.kind == CK.COMPOUND_STMT and len(list(body.get_children())) == 1:
+        body = list(body.get_children())[0]
+    sides = list(test.get_children()) if test.kind == CK.BINARY_OPERATOR else []
+    size = unparen(sides[1]) if len(sides) == 2 else None
+    callee = list(size.get_children()) if size is not None and size.kind == CK.CALL_EXPR and size.spelling == "size" else []
+    held = list(callee[0].get_children()) if len(callee) == 1 and callee[0].kind == CK.MEMBER_REF_EXPR else []
+    field = unparen(held[0]) if len(held) == 1 else None
+    if (len(sides) != 2 or tokens_after(test, sides[0]) != "<" or unparen(sides[0]).kind != CK.DECL_REF_EXPR
+            or unparen(sides[0]).spelling != v or field is None or field.kind != CK.MEMBER_REF_EXPR
+            or words(inc) not in ([v, "++"], ["++", v]) or body.kind != CK.IF_STMT
+            or bare_words(body)[-2:] != ["return", "false"]):
+        refuse(loop, shape)
+    tv = int_of(var[0].type, var[0])
+    if tv.signed or tv.width != 64:
+        refuse(loop, "a loop over every element of text whose variable is not an unsigned number of 64 bits")
+    ifs = list(body.get_children())
+    neg = unparen(ifs[0]) if len(ifs) == 2 else None
+    if neg is None or neg.kind != CK.UNARY_OPERATOR or first_token(neg) != "!":
+        refuse(loop, shape)
+    return ("every", field.spelling, v, list(neg.get_children())[0], loop)
 
 
 def neighbours(loop, shape):
@@ -2608,12 +3088,16 @@ def read(cursor):
     """A class, or a function read as a class, as the command reads it: whole, and then what the
     comparison needs of a class template."""
     del ABI_FOUND[:]
+    CLOSED.clear()
     if cursor.kind == CK.FUNCTION_DECL:
         k = read_function(cursor)
     else:
         k = read_class_for_read(cursor)
     if ABI_FOUND:
         refuse(*ABI_FOUND[0])
+    k.sets = list(CLOSED.values())
+    if k.sets and k.generic:
+        refuse(cursor, "a closed set in a class template (not yet)")
     return k
 
 
@@ -2638,10 +3122,12 @@ def ctor_copy(c):
     return len(ps) == 1 and ps[0].type.get_canonical().kind in (TK.LVALUEREFERENCE, TK.RVALUEREFERENCE)
 
 
-def read_whole(cursor):
+def read_whole(cursor, closed=None):
     """A class: its declarations, then its bodies, in the order the generator always read them.
-    (the class, the text of each of its methods)"""
+    (the class, the text of each of its methods). `closed`: a subclass of a closed set, (its base's
+    cursor, the Closed, the cursors of the base's methods)."""
     k = cxx.Klass(cursor.spelling, qual_of(cursor), place=where(cursor))
+    k.closed = closed
     if cursor.kind == CK.CLASS_TEMPLATE:
         types = [c for c in cursor.get_children() if c.kind == CK.TEMPLATE_TYPE_PARAMETER]
         values = [c for c in cursor.get_children() if c.kind == CK.TEMPLATE_NON_TYPE_PARAMETER]
@@ -2685,8 +3171,13 @@ def read_whole(cursor):
             continue        # (a name for a type, in the class: no state)
         if kind == CK.STATIC_ASSERT:
             continue        # the compiler's to check, and nothing here rests on it
+        if kind == CK.CXX_FINAL_ATTR and closed:
+            continue        # (a subclass of a closed set that nothing may derive from: as the set is read, nothing does)
+        if kind == CK.CXX_BASE_SPECIFIER and closed and c.type.get_canonical().get_declaration().get_usr() == closed[0].get_usr():
+            continue        # the closed set's base: what it says is read with it (read_closed)
         if kind == CK.CXX_BASE_SPECIFIER:
-            refuse(c, "a base class (the spike reads one class alone)")
+            refuse(c, "a base class (the spike reads one class alone; a closed set, `std::shared_ptr<const B>` of B's "
+                      "subclasses, is read where a class holds one)")
         if kind == CK.FRIEND_DECL:
             refuse(c, "a friend: it could reach the state from outside the class")
         if kind == CK.FIELD_DECL:
@@ -2731,9 +3222,16 @@ def read_whole(cursor):
                 refuse(c, "a destructor that does something")
         elif kind == CK.CXX_METHOD and c.is_static_method() and c.spelling == "checked":
             factories.append(read_factory(c, k, cursor))
+        elif kind == CK.CXX_METHOD and closed:
+            if not c.is_virtual_method() or not c.is_const_method() or c.spelling not in [x.name for x in closed[1].methods]:
+                refuse(c, "a method of a subclass of a closed set that is not one of its base's, `const` (not yet)")
+            m, text = read_method(c, k)
+            k.methods.append(m)
+            texts.append(text)
         elif kind == CK.CXX_METHOD:
             if c.is_virtual_method() or c.is_static_method():
-                refuse(c, "a virtual or static method (the spike reads plain methods)")
+                refuse(c, "a virtual or static method (the spike reads plain methods; a closed set's are read through "
+                          "`std::shared_ptr<const B>`)")
             if c.spelling.startswith("operator"):
                 refuse(c, "an operator")
             if gives_bytes(c, k) is not None:
@@ -2776,6 +3274,17 @@ def read_whole(cursor):
                     refuse(c, "the field '%s' is not private" % c.spelling)
                 k.fields.append(read_field(c, k))
         k.only = True
+    elif closed:
+        for x, text in zip(closed[1].methods, closed[2]):      # what it does not override, its base's
+            if x.name in [m.name for m in k.methods]:
+                continue
+            if x.pure:
+                refuse(cursor, "a subclass of a closed set that does not say '%s'" % x.name)
+            m, t = read_method(text, k)
+            k.methods.append(m)
+            texts.append(t)
+        if not k.ctors and k.fields:
+            refuse(cursor, "no constructor: the state would begin as anything")
     elif not k.ctors:
         refuse(cursor, "no constructor: the state would begin as anything")
     if len(k.ctors) > 1 and k.generic:
@@ -2883,6 +3392,18 @@ def read_bodies(k, kc, ctors, inv, texts, buffer_ctor=None):
         reader = BodyReader(k, kc, ready, plain=True)
         conds, fits = [], set()
         for item in inv:
+            if item[0] == "every":
+                _, fname, v, cc, loop = item
+                if fname not in k.field or not isinstance(k.field[fname].type, TextT):
+                    refuse(loop, "a loop over every element of what is not a text field of this class")
+                reader.every = (fname, v)
+                c = reader.cond(cc)
+                reader.every = None
+                if any(isinstance(x, Name) and x.x == v for x in cxx.walk(c)):
+                    refuse(loop, "the loop's variable '%s' read but as `%s[%s]`" % (v, fname, v))
+                named(fname)
+                conds.append(Every(fname, c, place=where(loop)))
+                continue
             if item[0] == "cond":
                 c = reader.cond(item[1])
                 conds.append(c)
@@ -2903,6 +3424,12 @@ def read_bodies(k, kc, ctors, inv, texts, buffer_ctor=None):
             named(a)
             named(count)
             conds.append(Sorted(a, count, op, place=where(loop)))
+        bounded = {bare(c.a).field for c in conds if isinstance(c, Cmp) and c.op in ("<", "<=")
+                   and isinstance(bare(c.a), TextSize) and isinstance(bare(c.b), Lit)}
+        for f in k.fields:
+            if isinstance(f.type, TextT) and f.name not in bounded:
+                refuse(kc, "text with no bound: the invariant says, of its own, `if ( !( %s.size() <= N ) ) return false;`, "
+                           "N a constant" % f.name)
         if len(conds) > 1 and isinstance(conds[-1], Truth) and conds[-1].value:
             conds.pop()             # `return true;` after the conditions says nothing more
         k.inv = conds[-1]
@@ -2910,6 +3437,8 @@ def read_bodies(k, kc, ctors, inv, texts, buffer_ctor=None):
             k.inv = Logic("&&", c, k.inv, place=c.place)
         if can_fail(k.inv, True, parts=True):
             refuse(inv[-1][1], "an invariant that could fail to have a value")
+    elif any(isinstance(f.type, TextT) for f in k.fields):
+        refuse(kc, "text with no bound: a class that keeps text says its bound in its invariant")
     for v in (k.generic[1] if k.generic else []):
         named(v)
     for m, (ctor, ctor_pre) in zip(k.ctors, ctors):
@@ -2959,6 +3488,18 @@ def read_ctor(k, kc, ready, m, ctor, ctor_pre):
             body.assigned.update((f.name, i) for i in range(f.count))
             continue
         zeros = init is None or (init.kind == CK.UNEXPOSED_EXPR and not list(init.get_children()))
+        if isinstance(f.type, ClosedT):     # `mode( std::make_shared<const S>() )`
+            if zeros:
+                refuse(c, "a value of a closed set made null: it is made by std::make_shared, and is never null")
+            m.inits.append(cxx.Init(named(f.name), body.closed_value(init, f.type.name), place=where(c)))
+            body.assigned.add(f.name)
+            continue
+        if isinstance(f.type, TextT):       # `tag()`: empty
+            if not (zeros or (init.kind == CK.CALL_EXPR and not [x for x in init.get_children() if x.kind != CK.TYPE_REF])):
+                refuse(c, "text made other than empty, `%s()`" % f.name)
+            m.inits.append(cxx.Init(named(f.name), None, place=where(c)))
+            body.assigned.add(f.name)
+            continue
         if isinstance(f.type, TermT):       # `key( Strong::key() )`: a term, made by term.h's functions
             if zeros:
                 refuse(c, "a Strong::Term made by its own constructor: a term is made by term.h's functions alone")

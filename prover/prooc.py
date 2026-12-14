@@ -63,6 +63,8 @@ def main():
                     help="a header of that program the class is written with, included whole before it: compiled, not read")
     ap.add_argument("--needs", action="append", default=[], metavar="FILE:NAME",
                     help="with --class: a name for a type or a number that it is written with, read from its own file")
+    ap.add_argument("--closed", action="append", default=[], metavar="FILE:BASE",
+                    help="with --class: a closed set it holds values of, the class BASE of FILE and every subclass of it there")
     ap.add_argument("--declares", action="append", default=[], metavar="NAME:ends|throws",
                     help="that method or constructor may end the process, or throw: what is not declared is owed never to")
     ap.add_argument("--invariant-may-be-absent", action="store_true",
@@ -83,6 +85,7 @@ def main():
     OPTIONS["defined"] = args.defined
     OPTIONS["stands"] = args.stands
     OPTIONS["includes"] = args.includes
+    OPTIONS["closed"] = [tuple(c.rsplit(":", 1)) for c in args.closed]
     OPTIONS["of"] = {}
     for u in args.uses_option:
         cls, what, value = u.split(":", 2)
@@ -156,6 +159,9 @@ def main():
             raise Unsupported("%s: no class at file scope" % path)
         if wanted:          # the classes it uses stand before it in the text: they are read as parameters' types
             classes = [c for c in classes if named_as(spaces_of(c), c.spelling, wanted)]
+        else:               # a closed set's classes are read where a class holds a value of it, not alone
+            members = reader.closed_members(classes)
+            classes = [c for c in classes if c.get_usr() not in members]
         for c in classes:
             k = reader.read(c)      # all that is refused is refused here: what follows writes
             k.declared = declared(k, args.declares) if (not wanted or c.spelling == wanted) else {}

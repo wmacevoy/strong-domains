@@ -26,7 +26,7 @@ import sys
 # The primitives a model is written with, and the facts of BitVec the arithmetic needs: unfolded
 # or used by the automatic proof, beside the class's own definitions.
 PRIMITIVES = ["Prooc.get", "Prooc.set", "Prooc.shl", "Prooc.shr", "Prooc.div", "Prooc.mod",
-              "Prooc.sadd", "Prooc.ssub", "Prooc.copyIn", "Prooc.copyOwn", "Prooc.bytesOf", "Prooc.fill", "Prooc.Bytes.read", "Prooc.Bytes.sub", "Prooc.Bytes.write", "Prooc.Bytes.put", "Prooc.Bytes.swap", "Prooc.Bytes.ofArray", "Prooc.span", "Prooc.outside", "Prooc.pick",
+              "Prooc.sadd", "Prooc.ssub", "Prooc.copyIn", "Prooc.copyOwn", "Prooc.bytesOf", "Prooc.fill", "Prooc.Bytes.read", "Prooc.Bytes.sub", "Prooc.Bytes.write", "Prooc.Bytes.put", "Prooc.Bytes.swap", "Prooc.Bytes.ofArray", "Prooc.span", "Prooc.outside", "Prooc.pick", "Prooc.dropFrom",
               "Prooc.Bytes.size_toNat", "Prooc.Bytes.size_eq", "BitVec.lt_def", "BitVec.le_def"]
 # What the bytes a copy leaves are: unfolded only where a statement is of more than memory (a _safe
 # statement is of the bounds alone, and an array of 2048 bytes written out is too much for the kernel).
@@ -102,7 +102,17 @@ def definitions(c, seen=None):
         return []
     seen.add(c)
     text = open("gen/%sModel.lean" % c).read()
-    out = ["%s.%s" % (c, n) for n in re.findall(r"^def (\S+)", text, re.M)]
+    # each by the namespace it stands in: the class's own, or (a closed set's, since 2026-12-14) a
+    # subclass's; one written with its whole name at the top, by that name
+    out, space = [], None
+    for line in text.split("\n"):
+        m = re.match(r"^(namespace|end|def) (\S+)", line)
+        if m and m.group(1) == "namespace":
+            space = m.group(2)
+        elif m and m.group(1) == "end":
+            space = None
+        elif m:
+            out.append("%s.%s" % (space, m.group(2)) if space else m.group(2))
     for u in re.findall(r"^import (\S+)Model$", text, re.M):
         out += definitions(u, seen)
     return out
@@ -325,6 +335,12 @@ runs of the check what took it 21 without):
    `Prooc.Bytes.Perm.trans`); a loop carries "a permutation of what was lent" as what each round
    keeps, and a method that calls itself is proved by induction on `fuel`, its step unfolded.
 8. After the cases, `simp_all` then `bv_omega` (or `omega`), chained with `<;>`, closes most.
+9. A value of a closed set (an `inductive`, one constructor of each subclass's state; a field such as
+   `me.mode`, or what a method of one gives): `cases` it (`rcases me with ⟨mode, ...⟩` then
+   `cases mode`), one case per subclass, and unfold that subclass's methods and the set's (`Mode.rule`).
+   Text is a `List`: `List.mem_append`, `List.mem_singleton`, `List.mem_of_mem_drop`,
+   `List.length_append`, `List.length_drop`; its size is `BitVec.ofNat 64 l.length`, which
+   `BitVec.toNat_ofNat` and the invariant's bound make a small number for omega.
 
 Read {file} before you edit it: what is around the proof (the section's variables, the lemmas
 above) is part of what you may use. There is no Mathlib: `norm_num`, `linarith` and `positivity`
@@ -432,7 +448,8 @@ def main():
     # (of what is claimed, CClaims, which has no model: the models its statements are of)
     models = [] if os.path.exists("gen/%sModel.lean" % c) else re.findall(r"^import (\S+)Model$", open("gen/%sOwed.lean" % c).read(), re.M)
     unfold = list(dict.fromkeys(definitions(c) + [d for u in models for d in definitions(u)] + PRIMITIVES))
-    if any("Prooc.count" in open("gen/%sModel.lean" % d.split(".")[0]).read() for d in unfold if not d.startswith(("Prooc.", "BitVec."))):
+    models_read = {"gen/%sModel.lean" % d.split(".")[0] for d in unfold if not d.startswith(("Prooc.", "BitVec."))}
+    if any(os.path.exists(f) and "Prooc.count" in open(f).read() for f in models_read):     # (a closed set's subclass has no file of its own)
         unfold += COUNTING
     # A loop's lemma is proved by the automatic proof too, and is not one of what is owed: where that
     # proof does not close it, no lemma is written, and what is owed is tried without it (an error

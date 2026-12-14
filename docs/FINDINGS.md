@@ -1037,3 +1037,33 @@ CONTRIBUTING.md and guideline 24 say the rule.
 **Not shown:** what the narrow check misses that the judge would catch: a change whose proofs break
 on a sample not named (the model's text the same, its proof not: a change to `Prooc.lean` is one), and the compiled audit against
 the interpreted one. Both are caught at the next pin move, and patched after.
+
+## 2026-12-14: a closed set, and text with a bound (item 45, gap k)
+
+**Seen** (run): the prover reads a parser written as states (`sample/closed/tags.h`, a reader of
+`[tag]` of its own invention: two closed sets, four actions and two modes, and two texts bounded by
+32), and proves it: 8 statements, model and C++ alike on 2001 lines. The draft closed 6 of 8 once
+its unfolding knew the subclasses' methods by their namespaces (`draft.py` named every definition by
+the class's own, and missed them) and `Prooc.dropFrom`. The 2 it left, `take_safe` and `take_inv`,
+went to Haiku, one agent each, with a brief that now says how to take a closed set apart
+(`cases` of it, one case per subclass) and which `List` lemmas text needs: both proved, `take_safe` in
+9 runs of the check, `take_inv` in 17 (over the brief's 12; its proof is a chain of `split` and
+`simp`, by cases of the mode and of the character, that works but reads badly). Not a refactor
+signal by the measure (Haiku proved both); a sign that one statement of a whole parser step is
+large, and the place to look first if the next parser's is not closed.
+
+**Seen** (run): the invariant's "every element" written `∀ x ∈ l, P x` compiles and proves, and the
+comparison never ends: Lean's instance that decides it at run time was found through
+`∀ x : BitVec 32`, every value of the type, so even a new, empty object hung (60 s and killed). As
+`l.all (fun x => decide (P x)) = true` it runs at once, and the proofs were unchanged (simp makes one
+the other).
+
+**Changed:** gap (k) closed: the reader, the model, the comparison (a signed result printed as its
+bits; code points among the script's characters), `draft.py` (definitions by namespace, `dropFrom`
+unfolded, a brief's hint on closed sets and text), `Prooc.dropFrom`, the from/ line `closed FILE
+BASE`; `prover/README.md` says what is read and what is not yet; four red cases with Lean and five
+refusals in `test_prooc.py`; Tags in the judge.
+
+**Not shown:** `std::string` (a `char` is not yet a character), a closed set's method with a loop,
+and mosh's terminal itself: what gosh's item 37 needs beyond this sample is not known until it is
+read.

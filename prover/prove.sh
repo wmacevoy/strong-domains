@@ -161,6 +161,8 @@ for c in "$@"; do
         # COUNT `size`: a window's length); "outside NAME of FIELD": a method of what that field holds, not a function;
         # "outside NAME throws": it may end by a throw, which the method passes on
         needs="$needs $(sed -n 's|^outside \([^ ]*\) file \([^ ]*\)$|--outside \1:file:'"$SUBJECT"'/\2|p; t; s|^outside \([^ ]*\) keeps \([^ ]*\)$|--outside \1:keeps:\2|p; t; s|^outside \([^ ]*\) of \([^ ]*\)$|--outside \1:of:\2|p; t; s|^outside \([^ ]*\) throws$|--outside \1:throws|p; t; s|^outside \([^ ]*\) \([^ ]*\) \([^ ]*\) *\([^ ]*\)$|--outside \1:\2:\3:\4|p' "from/$c")"
+        # and "closed FILE BASE": a closed set it holds values of, the class BASE of FILE and every subclass of it there
+        needs="$needs $(sed -n 's|^closed \([^ ]*\) \([^ ]*\)$|--closed '"$SUBJECT"'/\1:\2|p' "from/$c")"
         # and "includes FILE": a header of that program it is written with, included whole: compiled, not read
         needs="$needs $(sed -n 's|^includes \([^ ]*\)$|--includes '"$SUBJECT"'/\1|p' "from/$c")"
         # and "defined FILE": a source file where its methods are defined, outside the class

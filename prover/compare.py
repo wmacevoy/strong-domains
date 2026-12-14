@@ -330,8 +330,8 @@ def emit_diff_cpp(k, header):
         elif isinstance(m.result, TermT):
             L += ["      std::string r = prooc_word(%s);" % call,
                   '      std::printf("%s %%s inv=%%d\\n", r.c_str(), %s);' % (m.name, inv)]
-        else:
-            L += ["      unsigned long long r = %s;" % call,
+        else:       # (a signed result, a wchar_t, as its bits: as the model prints it)
+            L += ["      unsigned long long r = %s;" % ("(uint%d_t)(%s)" % (m.result.width, call) if m.result.signed else call),
                   '      std::printf("%s %%llu inv=%%d\\n", r, %s);' % (m.name, inv)]
         L.append('      } catch (int) { std::printf("%s pre\\n"); }' % m.name if pre else "      }")
         if m.throws:        # what it throws is a value of a class (the generator checked): never the int a pre throws here
@@ -531,6 +531,8 @@ def emit_script(k, steps):
             return term(3)
         if isinstance(t, GenT):     # its bits: small, or an edge of one of the four types, or anything
             return str(rng.choice([rng.randrange(8), rng.choice(SPECIAL), rng.randrange(1 << 64)]))
+        if t.signed and t.width == 32 and rng.random() < 0.8:      # a code point (a wchar_t): the brackets, a mark, letters, controls, past the edges
+            return str(rng.choice([0x5b, 0x5d, 0x21, 0x61, 0x7a, 0x20, 0x1f, 0x0, 0x7f, 0x1b, 0x7, 0x10ffff, (1 << 32) - 1, 1 << 31]))
         return str(rng.randrange(2) if t.is_bool else rng.randrange(8) if rng.random() < 0.5 else rng.randrange(1 << t.width))
 
     lines = []

@@ -258,6 +258,52 @@ class Made(Node):
     ctor: object = field(default=None, kw_only=True)
 
 
+@dataclass
+class Virtual(Node):
+    """`p->m( args )`: the method `method` of the closed set `closed` (its base's name), called on `obj`,
+    a Name of a value of it (a field, a local or a parameter): the subclass's own, of the one it is."""
+    obj: Node
+    closed: str
+    method: str
+    args: list
+
+
+@dataclass
+class MakeShared(Node):
+    """`std::make_shared<const S>( args )`: a value of the closed set `closed`, of its subclass `sub`
+    (its Klass), made by its constructor."""
+    closed: str
+    sub: object
+    args: list
+
+
+@dataclass
+class TextSize(Node):
+    """`f.size()`: how many elements the text field `f` holds, a number of 64 bits."""
+    field: str
+
+
+@dataclass
+class TextAt(Node):
+    """`f[i]`: an element of the text field `f`, owed below its size."""
+    field: str
+    index: Node
+
+
+@dataclass
+class TextElem(Node):
+    """In the invariant's loop over every element of the text field `field`, `field[i]`: the element."""
+    field: str
+
+
+@dataclass
+class Every(Node):
+    """The invariant's loop over every element of a text field, `for ( T i = 0; i < f.size(); i++ ) if ( !( c ) )
+    return false;`: c holds of each element (TextElem in c)."""
+    field: str
+    c: Node
+
+
 # ---- statements
 
 @dataclass
@@ -519,6 +565,28 @@ class Gives(Node):
     spans: list
 
 
+@dataclass
+class TextPush(Node):
+    """`f.push_back( value );`: the text field f, one longer."""
+    field: str
+    value: Node
+
+
+@dataclass
+class TextClear(Node):
+    """`f.clear();`: the text field f, empty."""
+    field: str
+
+
+@dataclass
+class TextFrom(Node):
+    """`f.assign( src.begin() + at, src.end() );`: the text field f, made of the elements of the text
+    field src from at on (at None: all of them); owed that at is not past src's end."""
+    field: str
+    src: str
+    at: object
+
+
 # ---- the class
 
 @dataclass
@@ -565,12 +633,26 @@ class Method:
         self.usr = None             # Clang's name for it: a maker's call is matched to a constructor by it; a method's own call, by it
 
 
+class Closed:
+    """A closed set: a base (`name`) whose methods are each `virtual ... const`, with or without a
+    body of its own, and its subclasses in the text read (`subs`, each a Klass read as a class is,
+    every method of the base its own, inherited or overriding). `methods`: the base's, each a Method
+    with no body (its name, parameters and result)."""
+
+    def __init__(self, name, place=""):
+        self.name, self.place = name, place
+        self.subs = []
+        self.methods = []
+
+
 class Klass:
     """A class read whole, or (is_function) a function read as a class with no state and one
     method, `call`. `generic`: of a class template, (the type parameter's name, the names of its
     value parameters). `inv`: the condition `invariant()` returns, or None."""
 
     generic = None
+    closed = None       # a subclass of a closed set: (its base's cursor, the Closed, the base's methods' cursors)
+    sets = ()           # the closed sets the class holds values of, each after those it makes (reader.CLOSED)
 
     def __init__(self, name, qual, place=""):
         self.name, self.qual, self.place = name, qual, place

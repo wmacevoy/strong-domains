@@ -711,12 +711,38 @@ are the head of the count they are read as; proved, and seen red with one byte s
 run small). For that claim a HOLDS may hand a window to a const method (`test_prooc.py`,
 `window_asks`). **Not yet:** a wire end read from C++ and proved `Codec.Is` of its end of terms.
 
+**A closed set, and text with a bound** (since 2026-12-14, `sample/closed/tags.h`; docs/QUEUE.md item
+45, gap k). A parser written as states: a base whose methods are all public, `virtual`, `const` and
+`noexcept`, with no field, and the classes derived from it in the text read, each overriding a rule
+(say, for the next character). That is the whole set: a class holds a value of it as a field or a
+local `std::shared_ptr<const B>`, made only by `std::make_shared<const S>( ... )` of one of those
+subclasses, or given by a method of a closed set; a value of one is never a parameter, never null,
+and never comes from code that is not proved, so the set is closed by construction. Each subclass is
+read as a class is (its fields numbers, its constructor's, its methods `const`, no loop, no call of
+itself, nothing outside); the set becomes an `inductive` with one constructor of each subclass's
+state, and `p->m( x )` the method of the subclass it is (`B.m`). Nothing is owed of a closed set
+alone: its methods are proved where the class that holds it is. A character is a `wchar_t`, a code
+point (read as a signed 32-bit number, as it is here), a parameter or a subclass's field. Text is a
+`std::vector` of numbers or a `std::wstring`, a field, a `List` in the model: read by `size()` and
+`f[i]` (`none` past its end), changed by `push_back`, `clear()`, `= g` (whole) and
+`f.assign( g.begin() + i, g.end() )` (`Prooc.dropFrom`, `none` past its end). The invariant must
+say a constant bounds each (`f.size() <= N`), or the class is refused, "text with no bound"; it may
+say something of every element, `for ( uint64_t i = 0; i < f.size(); i++ ) if ( !( ... f[i] ... ) )
+return false;`, which is `f.all` in the model. The from/ line `closed FILE BASE` names a set the class
+holds; its text goes into the subject. Seen red (`test_prooc.py`): a character kept past the bound,
+a rule that keeps a `]`, the first element read with no test that there is one, and an element read
+with no test of its index, each a proof that fails; and refused, a value that may be changed, one as
+a parameter, text with no bound, a base with a field. **Not yet**, refused saying so: `std::string`
+(a `char` is not yet a character), text as a local, a parameter or a result, a closed set's method
+with a loop, a throw or a precondition, or called in the invariant, a set that holds a set, a closed
+set in a class template.
+
 **Not yet:** a class that uses a template at a signed or a floating type (the template is proved of
 those; the classes that use it are read with unsigned numbers only); arithmetic on a T;
 a precondition that reads an array or calls a method; a part of a class template, or in one,
 and a part handed to a method or one of its methods handed a part or a view,
 a reference parameter (so a function cannot
-give back more than one number), a local array, bases and `virtual`, `switch`, `std::string`. A
+give back more than one number), a local array, bases and `virtual` but a closed set's, `switch`, `std::string`. A
 class named as something of Lean's own (`Sum`, `List`) does not compile there, and fails loudly.
 
 ## What is claimed, written as a test that cannot be run

@@ -327,4 +327,9 @@ def seeded (i : Nat) : BitVec 64 :=
   let z := (z ^^^ (z >>> 27)) * 0x94D049BB133111EB#64
   z ^^^ (z >>> 31)
 
+/-- Text (a std::vector, or a std::wstring; since 2026-12-14, docs/QUEUE.md item 45 gap k) copied from an
+index to its end, `f.assign( g.begin() + i, g.end() )`: the elements of g from i on; `none` past its
+end, where the C++'s iterator would be past it (undefined). -/
+def dropFrom (l : List α) (i : Nat) : Option (List α) := if i ≤ l.length then some (l.drop i) else none
+
 end Prooc

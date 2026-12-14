@@ -187,6 +187,32 @@ REFUSED += [
      "a `T&` of a value of another class (not yet"),
 ]
 
+def closed(holder, base="class D { public: virtual ~D() = default; virtual uint32_t n() const noexcept { return 0; } };\n"
+                          "class E final : public D { public: uint32_t n() const noexcept override { return 1; } };\n"):
+    """A class Gauge that holds a value of a closed set (D, E) and text, by the shape of
+    sample/closed/tags.h (docs/QUEUE.md item 45, gap k)."""
+    return "#pragma once\n#include <cstdint>\n#include <memory>\n#include <string>\n#include <vector>\n" + base + holder
+
+
+CLOSED_OK = ("class Gauge { public: Gauge() noexcept : d( std::make_shared<const E>() ), t() {}\n"
+             "  void f( wchar_t c ) noexcept { if ( d->n() == 1 && t.size() < 4 ) t.push_back( c ); }\n"
+             "  bool invariant() const { if ( !( t.size() <= 4 ) ) return false; return true; }\n"
+             "private: std::shared_ptr<const D> d; std::vector<wchar_t> t; };\n")
+
+REFUSED += [
+    ("text with no bound in the invariant", closed(CLOSED_OK.replace("if ( !( t.size() <= 4 ) ) return false; ", "")), "text with no bound"),
+    ("a closed set's value that may be changed (not const)",
+     closed(CLOSED_OK.replace("std::shared_ptr<const D> d;", "std::shared_ptr<D> d;").replace("make_shared<const E>", "make_shared<E>")), "const"),
+    ("a closed set's value as a parameter",
+     closed(CLOSED_OK.replace("  bool invariant()", "  void g( std::shared_ptr<const D> e ) noexcept { d = e; }\n  bool invariant()")), "a parameter that is a value of a closed set"),
+    ("text of std::string (not yet)",
+     closed(CLOSED_OK.replace("std::vector<wchar_t> t;", "std::string t;").replace("t.push_back( c )", "t.push_back( 'a' )")), "not yet"),
+    ("a closed set whose base holds a field",
+     closed(CLOSED_OK, base="class D { public: virtual ~D() = default; virtual uint32_t n() const noexcept { return k; } private: uint32_t k = 0; };\n"
+                            "class E final : public D { public: uint32_t n() const noexcept override { return 1; } };\n"), "field"),
+]
+
+
 def refusals():
     for name, source, expect in REFUSED:
         with tempfile.TemporaryDirectory() as d:
@@ -799,6 +825,21 @@ RED += [
     ("as it is: proved, Inbox from the laws of bounded_of, a class template", "bounded_of Inbox",
      lambda work: os.remove(os.path.join(work, "proofs", "InboxProof.lean")), 0,
      "PROVED Inbox"),
+]
+
+
+# A closed set, and text with a bound (docs/QUEUE.md item 45, gap k, 2026-12-14): sample/closed/tags.h.
+RED += [
+    ("as it is: proved, a closed set of rules and text with a bound", "Tags", lambda work: None, 0, "PROVED Tags"),
+    ("the C++ keeps a character past the bound: the text may grow past 32, and the invariant's proof fails", "Tags",
+     replace("sample/closed/tags.h", "if ( d->holds() && tag.size() < MOST ) tag.push_back", "if ( d->holds() ) tag.push_back"), 1, "TagsProof.lean"),
+    ("a subclass's rule holds a ']': the text may keep one, and the invariant's proof fails", "Tags",
+     replace("sample/closed/tags.h", "if ( c == L']' ) return std::make_shared<const Close>();", "if ( c == L'}' ) return std::make_shared<const Close>();"),
+     1, "TagsProof.lean"),
+    ("the C++ reads the text's first element without testing it has one: the safety proof fails", "Tags",
+     replace("sample/closed/tags.h", "if ( tag.size() > 0 && tag[0] == L'!' ) {", "if ( tag[0] == L'!' ) {"), 1, "TagsProof.lean"),
+    ("the C++ reads an element of the text without testing the index: the safety proof fails", "Tags",
+     replace("sample/closed/tags.h", "    if ( i < last.size() ) return last[i];", "    return last[i];"), 1, "TagsProof.lean"),
 ]
 
 

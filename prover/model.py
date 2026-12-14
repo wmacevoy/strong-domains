@@ -7,8 +7,9 @@ import re
 from cxx import (Byte, Call, Getter, Cmp, Compl, Conv, Count, Div, Elem, Lit, LNot, Logic, Name, NonZero,  # noqa: F401
                  OtherCall, Made, FieldDo, LocalDo, Paren, Bin, SignedBin, Shift, Size, TermOp, Truth, Value,
                  Block, Break, CallStmt, Compound, Continue, Decl, ForLoop, Ite, Fill, Memcpy, Memset, ObjDecl, OutCall, OutDo, Ret, walk,
-                 Seq, Set, Skip, Sorted, Step, Sub, Bswap, Gives, Throw, End, ViewDecl, WhileLoop, WinSet, WinPut, WinSwap, walk)
-from cxxtypes import OPTIONS, ClassT, GenT, TermT, binders, convert, dom_op, lean_name, part_states, result_type, seen_by_laws, laws_var
+                 Seq, Set, Skip, Sorted, Step, Sub, Bswap, Gives, Throw, End, ViewDecl, WhileLoop, WinSet, WinPut, WinSwap, walk,
+                 Every, MakeShared, TextAt, TextClear, TextElem, TextFrom, TextPush, TextSize, Virtual)
+from cxxtypes import OPTIONS, ClassT, ClosedT, GenT, TermT, TextT, binders, convert, dom_op, lean_name, part_states, result_type, seen_by_laws, laws_var
 
 
 class Writer:
@@ -118,6 +119,17 @@ class Writer:
             return "(~~~%s)" % self.expr(e.e)
         if isinstance(e, TermOp):
             return self.term_op(e)
+        if isinstance(e, TextSize):         # how many elements: a size_t
+            return "(BitVec.ofNat 64 me.%s.length)" % lean_name(e.field)
+        if isinstance(e, TextAt):           # none past its end
+            return "(← me.%s[(%s).toNat]?)" % (lean_name(e.field), self.expr(e.index))
+        if isinstance(e, TextElem):         # the element, in the invariant's loop over every one
+            return "x"
+        if isinstance(e, Virtual):          # the subclass's own method, of the one it is
+            return "(← %s.%s %s%s)" % (e.closed, lean_name(e.method), self.expr(e.obj), "".join(" " + self.expr(a) for a in e.args))
+        if isinstance(e, MakeShared):       # a value of the set: the subclass's state, made by its constructor
+            return "(%s.%s (← %s.%s%s))" % (e.closed, e.sub.name, e.sub.name, e.sub.ctor.name if e.sub.ctor else "new",
+                                          "".join(" " + self.expr(a) for a in e.args))
         raise TypeError("not an expression of the tree: %r" % (e,))
 
     def term_op(self, e):
@@ -154,6 +166,13 @@ class Writer:
             if c.op == "&&":
                 return "(do if (← %s) then %s else pure false)" % (x, y), False
             return "(do if (← %s) then pure true else %s)" % (x, y), False
+        if isinstance(c, Every):
+            text, pure = self.cond(c.c)
+            assert pure, "the reader let through an element's condition that could fail"
+            # (as `List.all`, not `∀ x ∈ l`: Lean's instance that decides the latter at run time is found
+            # through `∀ x : BitVec 32`, every value of the type, and the comparison never ends; simp
+            # makes one the other, `List.all_eq_true`)
+            return "(me.%s.all (fun x => decide %s) = true)" % (lean_name(c.field), text), True
         if isinstance(c, Sorted):
             return "(Prooc.Sorted (· %s ·) me.%s me.%s.toNat)" % ("<" if c.op == "<" else "≤", lean_name(c.field),
                                                                   lean_name(c.count)), True
@@ -238,7 +257,7 @@ class Writer:
                         me = True
                 if isinstance(x, Call):     # what it is lent for writing is written back (own_call: each a name, or a sub())
                     names.update(a.view if isinstance(a, Sub) else a.x for (n, _), a in zip(x.method.params, x.args) if n in x.method.lent)
-                if isinstance(x, (Memset, Memcpy, Fill, FieldDo)) or (isinstance(x, Call) and not x.method.const) or \
+                if isinstance(x, (Memset, Memcpy, Fill, FieldDo, TextPush, TextClear, TextFrom)) or (isinstance(x, Call) and not x.method.const) or \
                         (isinstance(x, OutCall) and OPTIONS["outside"][x.name]["writes"]):
                     me = True
         return me, names
@@ -560,6 +579,13 @@ class Writer:
             out.append("%sreturn .next %s" % (pad, self.loops[-1][0]))
         elif isinstance(s, Set):
             self.assign(s.target, self.expr(s.value), pad, out)
+        elif isinstance(s, TextPush):
+            out.append("%sme := { me with %s := me.%s ++ [%s] }" % (pad, lean_name(s.field), lean_name(s.field), self.expr(s.value)))
+        elif isinstance(s, TextClear):
+            out.append("%sme := { me with %s := [] }" % (pad, lean_name(s.field)))
+        elif isinstance(s, TextFrom):
+            src = "me.%s" % lean_name(s.src) if s.at is None else "(← Prooc.dropFrom me.%s (%s).toNat)" % (lean_name(s.src), self.expr(s.at))
+            out.append("%sme := { me with %s := %s }" % (pad, lean_name(s.field), src))
         else:
             raise TypeError("not a statement of the tree: %r" % (s,))
 
@@ -600,6 +626,10 @@ def field_zero(f):
         return "default"        # storage of a type of which nothing is known: any value of it
     if isinstance(f.type, TermT):
         return "Network.Term.pub 0"
+    if isinstance(f.type, ClosedT):
+        return "default"        # a value of the set, before the constructor has made one
+    if isinstance(f.type, TextT):
+        return "[]"
     z = "0#%d" % f.type.width
     return z if f.count is None else "Vector.replicate %d %s" % (f.count, z)
 
@@ -703,6 +733,45 @@ def has_terms(k):
     return any(isinstance(t, TermT) for t in types) or any(isinstance(x, TermOp) for x in trees)
 
 
+def emit_closed(z):
+    """A closed set's model (since 2026-12-14; docs/QUEUE.md item 45, gap k): each subclass's state and
+    constructor; the inductive of every value of the set, one constructor of each subclass; each
+    subclass's methods; and each of the base's methods, of a value of the set: the subclass's own, of
+    the one it is. A value of a closed set is const, so a method of one gives its result and nothing
+    else."""
+    L = ["/-! THE CLOSED SET `%s` (%s): %s. -/" % (z.name, z.place, ", ".join("`%s`" % x.name for x in z.subs)), ""]
+    for sub in z.subs:
+        L += ["structure %s where" % sub.name] + ["  %s : %s" % (lean_name(f.name), field_type(f)) for f in sub.fields] + [""]
+        L += ["namespace %s" % sub.name, "",
+              "def raw : %s := { %s }" % (sub.name, ", ".join("%s := %s" % (lean_name(f.name), field_zero(f)) for f in sub.fields)), ""]
+        L += emit_ctor(sub, sub.ctor)
+        L += ["end %s" % sub.name, ""]
+    L += ["/-- Every value of `%s` there can be: one of each subclass's. -/" % z.name, "inductive %s where" % z.name]
+    L += ["  | %s (s : %s)" % (sub.name, sub.name) for sub in z.subs]
+    L += ["", "instance : Inhabited %s := ⟨.%s %s.raw⟩" % (z.name, z.subs[0].name, z.subs[0].name), ""]
+    for sub in z.subs:
+        L += ["namespace %s" % sub.name, ""]
+        for m in sub.methods:
+            lines = []
+            Writer(sub, method=m).stmts(m.body, 1, lines)
+            L.append("def %s (me : %s)%s : Option (%s × %s) := do" % (lean_name(m.name), sub.name, binders(m), sub.name, result_type(m)))
+            L.append("  let mut me := me")
+            L += ["  let mut %s := %s" % (lean_name(n), lean_name(n)) for n, _ in m.params]
+            L += lines
+            if not m.body.stmts or not isinstance(m.body.stmts[-1], Ret):
+                L.append("  none  -- the C++ falls off the end: undefined")
+            L.append("")
+        L += ["end %s" % sub.name, ""]
+    for m in z.methods:
+        args = "".join(" " + lean_name(n) for n, _ in m.params)
+        L += ["/-- `%s` of a value of `%s`: the method of the subclass it is. -/" % (m.name, z.name),
+              "def %s.%s (me : %s)%s : Option (%s) :=" % (z.name, lean_name(m.name), z.name, binders(m), result_type(m)),
+              "  match me with"]
+        L += ["  | .%s s => Option.map Prod.snd (_root_.%s.%s s%s)" % (sub.name, sub.name, lean_name(m.name), args) for sub in z.subs]
+        L.append("")
+    return L
+
+
 def emit_model(k, src):
     us = seen_by_laws(k.uses, k.name)
     L = ["import Prooc"] + (["import Network"] if has_terms(k) else []) + [
@@ -713,7 +782,8 @@ def emit_model(k, src):
          "result out, or `none` where the C++ would read or write outside an array or a view.",
          "A method with a loop takes `fuel`, the most rounds any of its loops may run: `none` also",
          "if that is not enough. So a result at all means the C++ ends, with no memory error. -/", "",
-         "set_option linter.unusedVariables false", "",
+         "set_option linter.unusedVariables false", ""] + [
+         x for z in getattr(k, "sets", ()) for x in emit_closed(z)] + [
 
          "structure %s%s%s where" % (k.name, " (%s : Type)" % k.generic[0] if k.generic else "",
                                      "".join(" (%s_S : Type)" % u for u in part_states(k.name)))]

@@ -249,6 +249,8 @@ def subject_text(index, path, name, std, builtin, function=False, uses=(), needs
                            [OPTIONS.get("of", {}).get(u, {}).get("defined") for _, u in uses]):
         if f and not alone:
             out += standard_headers(f)     # what its own file and the definitions are written with, of the standard library
+    for cpath, base in ([] if alone else OPTIONS.get("closed", [])):
+        out += standard_headers(cpath) + closed_text(index, cpath, base, std, builtin)     # a closed set it holds (`closed FILE BASE`)
     out += ["namespace %s {" % sp for sp in spaces]
     out += [text + ("" if function else ";")]
     if OPTIONS["defined"] and not function and not alone and name not in OPTIONS["buffers"]:
@@ -262,6 +264,34 @@ def subject_text(index, path, name, std, builtin, function=False, uses=(), needs
             out += defined_text(index, theirs["defined"], uname, std, builtin, only=theirs.get("only"))
             out += ["}" for _ in uspaces] + [USES_END % uname]
     return "\n".join(out) + "\n", lines, "::".join(spaces + (name,))
+
+
+def closed_text(index, path, base, std, builtin):
+    """A closed set (since 2026-12-14; docs/QUEUE.md item 45, gap k): its base, the class `base` of the
+    file, and every class of that file whose base it is, each as it stands, in its namespaces, in the
+    order of the file. The reader takes the set to be the subclasses in the text read: these."""
+    include = [("-I" + os.environ["SUBJECT"])] if os.environ.get("SUBJECT") else []
+    tu = index.parse(path, args=["-x", "c++", "-std=" + std] + builtin + include + PRE_FLAGS, options=0x200)
+    here = os.path.abspath(path)
+    found = [(c, sp) for c, sp in find_class(tu.cursor, base) if c.location.file and os.path.abspath(c.location.file.name) == here]
+    if len(found) != 1:
+        raise Unsupported("%s: %d definitions of a class %s, the base of a closed set (one is wanted)" % (path, len(found), base))
+    usr = found[0][0].get_usr()
+    out = ["/* the closed set %s, as it stands in %s */" % (base, os.path.basename(path))]
+    data = open(path, "rb").read()
+
+    def walk(c, spaces):
+        for x in c.get_children():
+            if x.kind == CK.NAMESPACE:
+                walk(x, spaces + (x.spelling,))
+            elif (x.kind in (CK.CLASS_DECL, CK.STRUCT_DECL) and x.is_definition() and x.location.file
+                  and os.path.abspath(x.location.file.name) == here
+                  and (x.get_usr() == usr or any(b.kind == CK.CXX_BASE_SPECIFIER and b.type.get_canonical().get_declaration().get_usr() == usr
+                                                 for b in x.get_children()))):
+                out.extend(["namespace %s {" % sp for sp in spaces] + [data[x.extent.start.offset:x.extent.end.offset].decode("utf-8") + ";"]
+                           + ["}" for _ in spaces])
+    walk(tu.cursor, ())
+    return out
 
 
 def standard_headers(path):
