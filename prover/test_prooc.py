@@ -531,19 +531,16 @@ RED = [
      lambda work: (replace("claims/Jar.claims.cpp", '#include "forall.h"\n', '#include "forall.h"\n\nclass Other { public: void add( uint32_t ) {} uint32_t count() const { return 0; } };\n')(work),
                    replace("claims/Jar.claims.cpp", "    Jar b;\n", "    Other b;\n")(work)),
      1, "not one object of a class of the set"),
-    # pull_inv is open: Tray's laws do not say what add does to held (FINDINGS.md, 2026-12-14). Until
-    # a law says it, Station stops at that one LEFT, and the two-shots edit, which only pull_inv
-    # catches, is not caught. Both cases name it and change back when pull_inv is proved.
-    ("as it is, a class that has-a two proved classes and keeps a rule that spans them: proved but for pull_inv, open", "Water Tray Station",
-     lambda work: None, 1, "FAIL: Station: 1 statements LEFT"),
+    ("as it is, a class that has-a two proved classes and keeps a rule that spans them: proved", "Water Tray Station",
+     lambda work: None, 0, "PROVED Station"),
     ("the station tests the tank's water and not the tray's room: what the tray expects of its caller is not kept: the station is not proved", "Water Tray Station",
      replace("sample/has/station.h", "if ( water.level() < SHOT || tray.room() < DRIP ) return 0;", "if ( water.level() < SHOT ) return 0;"),
      1, "a proof does not hold (proofs/StationProof.lean)"),
     ("the tray says it has 10 ml more room than it has: add, whose precondition reads room(), breaks the tray's own invariant: caught by the tray's own proof", "Water Tray Station",
      replace("sample/has/tray.h", "uint32_t room() const noexcept { return FULL - ml; }", "uint32_t room() const noexcept { return FULL - ml + 10; }"),
      1, "a proof does not hold (proofs/TrayProof.lean)"),
-    ("the station counts two shots for one: the rule that spans it and the tray is broken: NOT CAUGHT while pull_inv is open", "Water Tray Station",
-     replace("sample/has/station.h", "    shots = shots + 1;", "    shots = shots + 2;"), 1, "FAIL: Station: 1 statements LEFT"),
+    ("the station counts two shots for one: the rule that spans it and the tray is broken: the station is not proved", "Water Tray Station",
+     replace("sample/has/station.h", "    shots = shots + 1;", "    shots = shots + 2;"), 1, "a proof does not hold (proofs/StationProof.lean)"),
     ("as it is, a function that makes a local value of a class and changes it by its methods: proved", "Bounds larger",
      lambda work: None, 0, "PROVED larger"),
     ("the function asks the local for its greatest before giving it a number: what greatest expects is not kept: not proved", "Bounds larger",

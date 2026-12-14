@@ -70,7 +70,72 @@ theorem pull_safe : ∀ (me : (Station Water_S Tray_S)), Station.Inv (Water_S :=
       simp [hL, hR, h1, h2, hW2, hT2]
 
 theorem pull_inv : ∀ (me : (Station Water_S Tray_S)) (me' : (Station Water_S Tray_S)) (r : BitVec 32), Station.Inv (Water_S := Water_S) (Tray_S := Tray_S) me → Station.pull (Water_S := Water_S) (Tray_S := Tray_S) me = some (me', r) → Station.Inv (Water_S := Water_S) (Tray_S := Tray_S) me' := by
-  sorry  -- LEFT: the automatic proof did not close it (draft.py); a person or an agent proves it
+  intro me me' r h hop
+  obtain ⟨w, t, s⟩ := me
+  obtain ⟨w', t', s'⟩ := me'
+  simp only [Station.Inv] at h ⊢
+  obtain ⟨hw, ht, hs⟩ := h
+  have h40 : (40#32 / 10#32 : BitVec 32) = 4#32 := by decide
+  have hl := Water.Laws.level_safe (S := Water_S) w hw
+  have hr := Tray.Laws.room_safe (S := Tray_S) t ht
+  cases hL : Water.ABI.level (S := Water_S) w with
+  | none => simp_all [Station.pull]
+  | some p =>
+    obtain ⟨w1, lv⟩ := p
+    have e1 := Water.Laws.level_same (S := Water_S) w w1 lv hL
+    subst e1
+    by_cases h1 : lv < 30#32
+    · have hp : Station.pull (Water_S := Water_S) (Tray_S := Tray_S) { water := w1, tray := t, shots := s } = some ({ water := w1, tray := t, shots := s }, 0#32) := by
+        simp [Station.pull, hL, h1]
+      rw [hp] at hop
+      have hme := (Prod.mk.inj (Option.some.inj hop)).1
+      cases hme
+      exact ⟨hw, ht, hs⟩
+    cases hR : Tray.ABI.room (S := Tray_S) t with
+    | none => simp_all [Station.pull]
+    | some q =>
+      obtain ⟨t1, rm⟩ := q
+      have e2 := Tray.Laws.room_same (S := Tray_S) t t1 rm hR
+      subst e2
+      by_cases h2 : rm < 10#32
+      · have hp : Station.pull (Water_S := Water_S) (Tray_S := Tray_S) { water := w1, tray := t1, shots := s } = some ({ water := w1, tray := t1, shots := s }, 0#32) := by
+          simp [Station.pull, hL, hR, h1, h2]
+        rw [hp] at hop
+        have hme := (Prod.mk.inj (Option.some.inj hop)).1
+        cases hme
+        exact ⟨hw, ht, hs⟩
+      have hp1 : Water.ABI.take_pre (S := Water_S) w1 30#32 :=
+        (Water.Laws.take_pre_is (S := Water_S) w1 30#32 hw).2 ⟨lv, hL, by bv_omega⟩
+      have hT := Water.Laws.take_safe (S := Water_S) w1 30#32 hw hp1
+      obtain ⟨⟨w2, u⟩, hW2⟩ := Option.isSome_iff_exists.mp hT
+      have hp2 : Tray.ABI.add_pre (S := Tray_S) t1 10#32 :=
+        (Tray.Laws.add_pre_is (S := Tray_S) t1 10#32 ht).2 ⟨rm, hR, by bv_omega⟩
+      have hA := Tray.Laws.add_safe (S := Tray_S) t1 10#32 ht hp2
+      obtain ⟨⟨t2, u2⟩, hT2⟩ := Option.isSome_iff_exists.mp hA
+      have hWi := Water.Laws.take_inv (S := Water_S) w1 30#32 w2 u hw hp1 hW2
+      have hTi := Tray.Laws.add_inv (S := Tray_S) t1 10#32 t2 u2 ht hp2 hT2
+      obtain ⟨g, hg, hg2⟩ := Tray.Laws.after_add_held (S := Tray_S) t1 10#32 t2 u2 ht hp2 hT2
+      have hsle : s ≤ 4#32 := by
+        by_cases hc : s ≤ 4#32
+        · exact hc
+        · simp [hc, h40] at hs
+      have hgs : g = s * 10#32 := by simpa [hg, hsle, h40] using hs
+      obtain ⟨⟨r2, r3, hr2, hr3, hr23⟩, -⟩ := (Tray.Laws.room_is_what_is_left (S := Tray_S)).1 t1 ht
+      have hrm : rm = r2 := by simpa using hR.symm.trans hr2
+      have hgr : g = r3 := by simpa using hg.symm.trans hr3
+      have hs3 : s ≤ 3#32 := by bv_omega
+      have hcase : s = 0#32 ∨ s = 1#32 ∨ s = 2#32 ∨ s = 3#32 := by bv_omega
+      have hk1 : s + 1#32 ≤ 4#32 := by
+        rcases hcase with rfl | rfl | rfl | rfl <;> decide
+      have hk2 : g + 10#32 = (s + 1#32) * 10#32 := by
+        rcases hcase with rfl | rfl | rfl | rfl <;> rw [hgs] <;> decide
+      have hpull : Station.pull (Water_S := Water_S) (Tray_S := Tray_S) { water := w1, tray := t1, shots := s } = some ({ water := w2, tray := t2, shots := s + 1#32 }, 1#32) := by
+        simp [Station.pull, hL, hR, h1, h2, hW2, hT2]
+      rw [hpull] at hop
+      have hme := (Prod.mk.inj (Option.some.inj hop)).1
+      cases hme
+      refine ⟨hWi, hTi, ?_⟩
+      simp [hg2, h40, hk1, hk2]
 
 theorem emptyTray_safe : ∀ (me : (Station Water_S Tray_S)), Station.Inv (Water_S := Water_S) (Tray_S := Tray_S) me → (Station.emptyTray (Water_S := Water_S) (Tray_S := Tray_S) me).isSome := by
   intro me h

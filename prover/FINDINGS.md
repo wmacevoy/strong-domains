@@ -34,8 +34,14 @@ claim from Jar's. Nothing was proved by hand. The samples are a toy to learn fro
 
 **Kind:** K2 for the missing postcondition law, found only by a user that needed it.
 
-**What changed:** the laws writer (`laws.py`), the reader's getters, the red cases. The kind of law
-above is not built. It is the next general piece, if the owner wants it.
+**What changed:**
+- The laws writer (`laws.py`), the reader's getters, and the red cases.
+- Then, the same day, the kind of law missing was built in `laws.py` (the coordinator, for the owner).
+  For a method that changes the state by `field = value;` alone, each getter gets a law
+  `after_M_G`: what it gives after M, written through what the getters gave before.
+- Water and Tray gained six such laws, proved of their models by a generated proof. Haiku then
+  closed `pull_inv` from `after_add_held` in 3 checks, and both of Station's cases are back as they
+  were. The two-shots edit is caught again, by Station's own proof.
 
 ## 2026-12-13 — the ABI is a borrow, agreed three weeks before it was held
 
