@@ -2,6 +2,7 @@ import Forgetful_ReceiverClaimsOwed
 import Sender_ForgettingClaimsOwed
 import Sender_DeafClaimsOwed
 import Sender_MisreadClaimsOwed
+import Miswrite_ReceiverClaimsOwed
 open Network
 
 /-! Each fault of prover/sample/exchange/red, and the attack on it proved: what claims/
@@ -67,35 +68,46 @@ theorem deaf_fails : ¬ Sender_DeafClaims.Owed := by
 section
 open Sender_Misread
 
-set_option maxHeartbeats 1000000 in
 /-- A receiver that reads a head least significant byte first is not its end of terms read through
-the codec: handed the head of the count 1, it reads 2^56. -/
+the codec: handed the head of the count 1 beside a term sealed with 1, it reads 2^56, and leaves
+its state as it was; handed the term, it opens it. -/
 theorem misread_fails : ¬ Sender_MisreadClaims.Owed := by
   intro o
   have hi := o.«Misread reads datagrams through the codec»
-  have hdec : codec.decode [0#8, 0#8, 0#8, 0#8, 0#8, 0#8, 0#8, 1#8] = some 1 := by
-    rfl
-  have hnone : codec.decode [] = none := by
-    rfl
   have hw : wireMisread.receive { key := Term.secret 0, next := 0#64, kept := Term.pub 0 }
-      ([0#8, 0#8, 0#8, 0#8, 0#8, 0#8, 0#8, 1#8], Term.seal (.secret 0) (.pub 1) (.pub 5))
-      = some ({ key := Term.secret 0, next := 0#64, kept := Term.pub 0 }, [([], Term.pub 0)]) := by
+      ([0#8, 0#8, 0#8, 0#8, 0#8, 0#8, 0#8, 1#8], Term.seal (.secret 0) (.pub 1) (.pub 5)) = some ({ key := Term.secret 0, next := 0#64, kept := Term.pub 0 }, [([0#8, 0#8, 0#8, 0#8, 0#8, 0#8, 0#8, 0#8], Term.pub 0)]) := by
     rfl
-  have he : misread.receive { key := Term.secret 0, next := 0#64, kept := Term.pub 0 }
-      (codec.term ([0#8, 0#8, 0#8, 0#8, 0#8, 0#8, 0#8, 1#8], Term.seal (.secret 0) (.pub 1) (.pub 5)))
-      = some ({ key := Term.secret 0, next := 0#64, kept := Term.pub 0 }, [codec.term ([], Term.pub 0)]) :=
-    hi.receive _ _ _ _ hw (by rw [hdec]; simp)
-  have ht : codec.term ([0#8, 0#8, 0#8, 0#8, 0#8, 0#8, 0#8, 1#8], Term.seal (.secret 0) (.pub 1) (.pub 5))
-      = Term.pair (.pub 1) (.seal (.secret 0) (.pub 1) (.pub 5)) := by
-    simp only [Network.Codec.term, hdec]
-  have hnt : codec.term ([], Term.pub 0) = Term.pub 0 := by
-    simp only [Network.Codec.term, hnone]
-  have hm : misread.receive { key := Term.secret 0, next := 0#64, kept := Term.pub 0 }
-      (Term.pair (.pub 1) (.seal (.secret 0) (.pub 1) (.pub 5)))
-      = some ({ key := Term.secret 0, next := 2#64, kept := Term.pub 5 }, [Term.pub 0]) := by
-    simp only [Sender_Misread.misread]
+  have hdec : codec.decode ([0#8, 0#8, 0#8, 0#8, 0#8, 0#8, 0#8, 1#8], Term.seal (.secret 0) (.pub 1) (.pub 5)).1 = some 1 := by
     rfl
-  rw [ht, hnt, hm] at he
-  simp at he
+  have he := hi.receive _ _ _ _ hw (by rw [hdec]; simp)
+  have hm : misread.receive { key := Term.secret 0, next := 0#64, kept := Term.pub 0 } (codec.term ([0#8, 0#8, 0#8, 0#8, 0#8, 0#8, 0#8, 1#8], Term.seal (.secret 0) (.pub 1) (.pub 5)))
+      = some ({ key := Term.secret 0, next := 2#64, kept := Term.pub 5 }, [Term.pair (.pub 0) (.pub 0)]) := by
+    rfl
+  rw [hm] at he
+  have := congrArg (fun x => x.map (·.1.next)) he
+  simp at this
+
+end
+
+section
+open Miswrite_Receiver
+
+/-- A sender that writes its head least significant byte first is not its end of terms read through
+the codec (G1, docs/QUEUE.md item 56): at its count 1, the head it writes is read as 2^56. -/
+theorem miswrite_fails : ¬ Miswrite_ReceiverClaims.Owed := by
+  intro o
+  have hi := o.«Miswrite reads datagrams through the codec»
+  have hw : wireMiswrite.act { key := Term.secret 0, count := 1#64 } 0 = some ({ key := Term.secret 0, count := 2#64 },
+      [([1#8, 0#8, 0#8, 0#8, 0#8, 0#8, 0#8, 0#8], Term.seal (.secret 0) (.pub 1) («given» 0))]) := by
+    rfl
+  have he := hi.act _ _ _ _ hw
+  have hm : miswrite.act { key := Term.secret 0, count := 1#64 } 0 = some ({ key := Term.secret 0, count := 2#64 },
+      [Term.pair (.pub 1) (.seal (.secret 0) (.pub 1) («given» 0))]) := by
+    rfl
+  have ht : codec.term ([1#8, 0#8, 0#8, 0#8, 0#8, 0#8, 0#8, 0#8], Term.seal (.secret 0) (.pub 1) («given» 0))
+      = Term.pair (.pub 72057594037927936) (.seal (.secret 0) (.pub 1) («given» 0)) := by
+    rfl
+  rw [hm] at he
+  simp [ht] at he
 
 end

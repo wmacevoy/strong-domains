@@ -322,7 +322,10 @@ def emit_diff_cpp(k, header):
         call = "%s(%s)" % (k.qual if k.is_function else me + "." + m.name, ", ".join(args))
         if m.ends:
             L.append('      prooc_at = "%s";' % m.name)
-        if m.lent:          # what it gives back, then what each it was lent for writing is now
+        if m.lent and isinstance(m.result, TermT):     # a term given back, then what each lent is now
+            L += ["      std::string r = prooc_word(%s);" % call, '      std::printf("%s %%s", r.c_str());' % m.name] \
+                + lent_print(m) + ['      std::printf(" inv=%%d\\n", %s);' % inv]
+        elif m.lent:          # what it gives back, then what each it was lent for writing is now
             L += ["      %s%s;" % ("" if m.result is None else "unsigned long long r = ", call),
                   '      std::printf("%s -");' % m.name if m.result is None else '      std::printf("%s %%llu", r);' % m.name] + lent_print(m) + ['      std::printf(" inv=%%d\\n", %s);' % inv]
         elif m.result is None:

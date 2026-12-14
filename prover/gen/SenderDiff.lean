@@ -35,24 +35,36 @@ partial def run (me : Sender) (stdin : IO.FS.Stream) : IO Unit := do
   let line ← stdin.getLine
   if line.isEmpty then return
   match (line.splitOn "\n").head!.splitOn " " with
-  | ["0", a0] =>
+  | ["0", a0, a1] =>
+    match Sender.write_head me (BitVec.ofNat 64 a0.toNat!) (Prooc.Bytes.ofHex a1) with
+    | some (me, (_, l1)) =>
+      IO.println s!"write_head - out=x{Prooc.Bytes.toHex l1} inv={if Sender.Inv me then 1 else 0}"
+      run me stdin
+    | none => IO.println "write_head MEMORY ERROR"
+  | ["1", a0] =>
     match Sender.act me (term a0) with
     | some (me, r) =>
       IO.println s!"act {termWord r} inv={if Sender.Inv me then 1 else 0}"
       run me stdin
     | none => IO.println "act MEMORY ERROR"
-  | ["1", a0] =>
+  | ["2", a0] =>
     match Sender.receive me (term a0) with
     | some (me, r) =>
       IO.println s!"receive {termWord r} inv={if Sender.Inv me then 1 else 0}"
       run me stdin
     | none => IO.println "receive MEMORY ERROR"
-  | ["2", a0, a1] =>
-    match Sender.take me (Prooc.Bytes.ofHex a0) (term a1) with
-    | some (me, r) =>
-      IO.println s!"take {termWord r} inv={if Sender.Inv me then 1 else 0}"
+  | ["3", a0, a1, a2] =>
+    match Sender.take me (Prooc.Bytes.ofHex a0) (term a1) (Prooc.Bytes.ofHex a2) with
+    | some (me, (r, l2)) =>
+      IO.println s!"take {termWord r} out=x{Prooc.Bytes.toHex l2} inv={if Sender.Inv me then 1 else 0}"
       run me stdin
     | none => IO.println "take MEMORY ERROR"
+  | ["4", a0, a1] =>
+    match Sender.send me (term a0) (Prooc.Bytes.ofHex a1) with
+    | some (me, (r, l1)) =>
+      IO.println s!"send {termWord r} out=x{Prooc.Bytes.toHex l1} inv={if Sender.Inv me then 1 else 0}"
+      run me stdin
+    | none => IO.println "send MEMORY ERROR"
   | _ => IO.println "a line the script should not have"
 
 def main : IO Unit := do

@@ -528,6 +528,11 @@ class Writer:
                 out.append("%slet .gave %s ← %s | %s" % (pad, lean_name(s.x), made, self.say_return(None, "thrown")))
             else:
                 out.append("%slet %s%s ← %s" % (pad, "mut " if s.changed else "", lean_name(s.x), made))
+        elif isinstance(s, Decl) and isinstance(s.value, Call):     # `T x = method( ... );`: its state, then its answer
+            out.append("%slet «called» ← %s" % (pad, self.call(s.value)))
+            out.append("%sme := «called».1" % pad)
+            self.scope.append((s.x, s.type.lean()))
+            out.append("%slet mut %s : %s := «called».2" % (pad, lean_name(s.x), s.type.lean()))
         elif isinstance(s, Decl) and self.throws_at(s.value):
             out.append(self.pass_on(pad, self.expr(s.value), "«gave»"))
             self.scope.append((s.x, s.type.lean()))

@@ -1562,6 +1562,10 @@ class BodyReader:
             out = self.outside_call(c)
             if out is not None:
                 return OutDo(out, place=at)
+        if k == CK.UNEXPOSED_EXPR and len(list(c.get_children())) == 1 and list(c.get_children())[0].kind == CK.CALL_EXPR \
+                and self.own_call(list(c.get_children())[0], stmt=True) is not None:
+            # a call of this object's own handed a window by value, which C++ wraps (its copy's end)
+            return CallStmt(self.own_call(list(c.get_children())[0], stmt=True), place=at)
         if k == CK.CALL_EXPR and self.own_call(c, stmt=True) is not None:
             return CallStmt(self.own_call(c, stmt=True), place=at)
         if k == CK.CALL_EXPR and self.part_do(c) is not None:
@@ -1596,6 +1600,20 @@ class BodyReader:
                     init = [x for x in init if x.kind != CK.NAMESPACE_REF]
                     if len(init) != 1:
                         refuse(v, "the local '%s' has no first value: a term is made by term.h's functions" % v.spelling)
+                    # `Strong::Term t = method( ... );`, a method of this object's that changes it: its
+                    # state, then its answer, as `return method( ... );` (since 2026-12-14, docs/QUEUE.md
+                    # item 56, G1: a wire end's send is its act, then the head of what that gives written)
+                    called = unparen(init[0])
+                    while called.kind in (CK.CALL_EXPR, CK.UNEXPOSED_EXPR) and len(list(called.get_children())) == 1:
+                        called = unparen(list(called.get_children())[0])     # the copy C++ makes of it
+                    call = self.own_call(called) if called.kind == CK.CALL_EXPR else None
+                    if call is not None and not isinstance(call, Getter) and not call.method.const:
+                        if not isinstance(call.method.result, TermT) or call.method.lent or call.method.throws or call.method.ends:
+                            refuse(v, "a term given by a call that gives no term, is lent something for writing, or may "
+                                      "throw or end the process (not yet)")
+                        self.declare(v, v.spelling)
+                        decls.append(Decl(named(v.spelling), TermT(), call, word=next((w.spelling for w in v.get_tokens()), ""), place=where(v)))
+                        continue
                     value = self.texpr(init[0])
                     self.declare(v, v.spelling)
                     decls.append(Decl(named(v.spelling), TermT(), value, word=next((w.spelling for w in v.get_tokens()), ""), place=where(v)))

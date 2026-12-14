@@ -12,10 +12,8 @@ structure Sender_ReceiverClaims.Owed : Prop where
   /-- And with them (REQ8/PRO-2): an honest run reaches a step where an end accepts what it is
   handed. Of ends that never do, every claim holds and says nothing; this refuses them. -/
   «an honest run accepts» : Network.Accepts Sender_Receiver.sender Sender_Receiver.receiver
-  /-- And of the datagrams (Network.Codec.reach): the codec, Head, reads back the head it writes for
-  every number an end may write; -/
-  «the codec reads back every head it writes» : Network.Codec.Back Sender_Receiver.codec
-  /-- each end, handed a datagram, does what it does handed its term, and sends what it sends; so
+  /-- And of the datagrams (Network.Codec.reach): each end, handed a datagram, does what it does
+  handed its term, and the datagrams it writes are, read through the codec (Head), what it sends; so
   every claim below, of every run of the terms, holds of every run of the datagrams; -/
   «Sender reads datagrams through the codec» : Network.Codec.Is Sender_Receiver.codec Sender_Receiver.sender Sender_Receiver.wireSender
   «Receiver reads datagrams through the codec» : Network.Codec.Is Sender_Receiver.codec Sender_Receiver.receiver Sender_Receiver.wireReceiver

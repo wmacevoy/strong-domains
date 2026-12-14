@@ -35,31 +35,43 @@ partial def run (me : Receiver) (stdin : IO.FS.Stream) : IO Unit := do
   let line ← stdin.getLine
   if line.isEmpty then return
   match (line.splitOn "\n").head!.splitOn " " with
-  | ["0", a0] =>
+  | ["0", a0, a1] =>
+    match Receiver.write_head me (BitVec.ofNat 64 a0.toNat!) (Prooc.Bytes.ofHex a1) with
+    | some (me, (_, l1)) =>
+      IO.println s!"write_head - out=x{Prooc.Bytes.toHex l1} inv={if Receiver.Inv me then 1 else 0}"
+      run me stdin
+    | none => IO.println "write_head MEMORY ERROR"
+  | ["1", a0] =>
     match Receiver.receive me (term a0) with
     | some (me, r) =>
       IO.println s!"receive {termWord r} inv={if Receiver.Inv me then 1 else 0}"
       run me stdin
     | none => IO.println "receive MEMORY ERROR"
-  | ["1", a0, a1] =>
-    match Receiver.take me (Prooc.Bytes.ofHex a0) (term a1) with
-    | some (me, r) =>
-      IO.println s!"take {termWord r} inv={if Receiver.Inv me then 1 else 0}"
+  | ["2", a0, a1, a2] =>
+    match Receiver.take me (Prooc.Bytes.ofHex a0) (term a1) (Prooc.Bytes.ofHex a2) with
+    | some (me, (r, l2)) =>
+      IO.println s!"take {termWord r} out=x{Prooc.Bytes.toHex l2} inv={if Receiver.Inv me then 1 else 0}"
       run me stdin
     | none => IO.println "take MEMORY ERROR"
-  | ["2", a0] =>
+  | ["3", a0] =>
     match Receiver.act me (term a0) with
     | some (me, r) =>
       IO.println s!"act {termWord r} inv={if Receiver.Inv me then 1 else 0}"
       run me stdin
     | none => IO.println "act MEMORY ERROR"
-  | ["3"] =>
+  | ["4", a0, a1] =>
+    match Receiver.send me (term a0) (Prooc.Bytes.ofHex a1) with
+    | some (me, (r, l1)) =>
+      IO.println s!"send {termWord r} out=x{Prooc.Bytes.toHex l1} inv={if Receiver.Inv me then 1 else 0}"
+      run me stdin
+    | none => IO.println "send MEMORY ERROR"
+  | ["5"] =>
     match Receiver.last me with
     | some (me, r) =>
       IO.println s!"last {termWord r} inv={if Receiver.Inv me then 1 else 0}"
       run me stdin
     | none => IO.println "last MEMORY ERROR"
-  | ["4"] =>
+  | ["6"] =>
     match Receiver.expects me with
     | some (me, r) =>
       IO.println s!"expects {r.toNat} inv={if Receiver.Inv me then 1 else 0}"

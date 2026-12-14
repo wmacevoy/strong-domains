@@ -6,8 +6,8 @@ exchange.py writes). Every question asked of Clang, and every refusal, is here.
 
     python exchange_claims.py claims/A_B.claims.cpp --ends A B [--codec C] -I DIR ... -o gen
 
-With --codec C (the ends are wire ends too, exchange.py), what is owed adds: Network.Codec.Back of
-the codec, Network.Codec.Is of each end, and Network.Codec.Accepts of the two wire ends; with
+With --codec C (the ends are wire ends too, exchange.py), what is owed adds: Network.Codec.Is of
+each end, and Network.Codec.Accepts of the two wire ends; with
 Network.Codec.reach, every claim then holds of every run of the datagrams.
 
 How each thing is read (and nothing else is: it is refused, saying where):
@@ -439,10 +439,8 @@ def main():
           "  «an honest run accepts» : Network.Accepts %s.%s %s.%s" % (X, ends[a], X, ends[b])]
     if args.codec:
         wa, wb = "%s.wire%s" % (X, a), "%s.wire%s" % (X, b)
-        L += ["  /-- And of the datagrams (Network.Codec.reach): the codec, %s, reads back the head it writes for" % args.codec,
-              "  every number an end may write; -/",
-              "  «the codec reads back every head it writes» : Network.Codec.Back %s.codec" % X,
-              "  /-- each end, handed a datagram, does what it does handed its term, and sends what it sends; so",
+        L += ["  /-- And of the datagrams (Network.Codec.reach): each end, handed a datagram, does what it does",
+              "  handed its term, and the datagrams it writes are, read through the codec (%s), what it sends; so" % args.codec,
               "  every claim below, of every run of the terms, holds of every run of the datagrams; -/",
               "  «%s reads datagrams through the codec» : Network.Codec.Is %s.codec %s.%s %s" % (a, X, X, ends[a], wa),
               "  «%s reads datagrams through the codec» : Network.Codec.Is %s.codec %s.%s %s" % (b, X, X, ends[b], wb),

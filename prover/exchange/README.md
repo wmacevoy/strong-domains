@@ -27,3 +27,9 @@ ends too, and what is owed of them is proved with the claims (the prover's READM
 from C++"). Here, `sample/exchange/red/misread.h`, a receiver that reads a head least significant
 byte first: handed terms it does as the receiver does, but handed the head of the count 1 it reads
 2^56, and what is owed of its datagrams is proved false (`Attacks.lean`, `misread_fails`).
+
+Of the head a wire end sends (since 2026-12-14, docs/QUEUE.md item 56, G1: the head is written by the
+end's own code, no longer by the codec in Lean): `sample/exchange/red/miswrite.h`, a sender that
+writes the head least significant byte first. Of terms it is the sender; at its count 1 the head it
+writes is read as 2^56, and what is owed of its datagrams is proved false (`Attacks.lean`,
+`miswrite_fails`). Before G1 this fault could not be written: the codec wrote every head sent.
