@@ -88,50 +88,119 @@ theorem held_pub (hi : Held cnt seen) : Held cnt (Q :: seen) := by
     · simp at e
     exact hi.2 c p q mp mq
 
-/-- A term the receiver has been handed that it would not take again: not sealed under its key with
-the public count beside it, or a count it has passed, or the last count there is. -/
+/-- A term the receiver has been handed that it would not take again: no public count beside it,
+or a count it has passed or the last there is, or not sealed under its key with that count. -/
 def Inert (b : Receiver) (t : Term) : Prop :=
-  ¬ (Ops.is_pub (Ops.first t) = true ∧ Ops.opens b.key (Ops.first t) (Ops.second t) = true) ∨
-  ¬ (b.next ≤ Ops.number (Ops.first t) ∧ Ops.number (Ops.first t) < 18446744073709551615#64)
+  ¬ (Ops.is_pub (Ops.first t) = true) ∨
+  ¬ (b.next ≤ Ops.number (Ops.first t) ∧ Ops.number (Ops.first t) < 18446744073709551615#64) ∨
+  ¬ (Ops.opens b.cipher (Ops.pub (Ops.number (Ops.first t))) (Ops.second t) = true)
 
 theorem inert_receive (h : Inert b t) : Receiver.receive b t = some (b, Ops.pair (Ops.pub 0#64) (Ops.pub 0#64)) := by
-  rcases h with h | h
-  · simp [Receiver.receive, h]
-  · by_cases c : Ops.is_pub (Ops.first t) = true ∧ Ops.opens b.key (Ops.first t) (Ops.second t) = true
-    · simp [Receiver.receive, Receiver.receive.block1, c, h]
-    · simp [Receiver.receive, c]
+  unfold Inert at h
+  rcases h with h | h | h
+  · simp [Receiver.receive, Receiver.receive.block1, Receiver.receive.block2, Receiver.receive.block3, Ops.opened_in, h]
+  · simp only [Receiver.receive, Receiver.receive.block1, Receiver.receive.block2, Receiver.receive.block3, Ops.opened_in]
+    by_cases hp : Ops.is_pub (Ops.first t) = true <;> simp [hp, h]
+  · simp_all [Receiver.receive, Receiver.receive.block1, Receiver.receive.block2, Receiver.receive.block3, Ops.opened_in]
 
-theorem inert_mono (hk : b'.key = b.key) (hn : b.next ≤ b'.next) (h : Inert b t) : Inert b' t := by
-  rcases h with h | h
-  · exact .inl (by rw [hk]; exact h)
-  · refine .inr fun ⟨h1, h2⟩ => h ⟨?_, h2⟩
-    exact BitVec.le_trans hn h1
+theorem inert_mono (hk : b'.cipher = b.cipher) (hn : b.next ≤ b'.next) (h : Inert b t) : Inert b' t := by
+  unfold Inert at *
+  rw [hk]
+  rcases h with h | h | h
+  · exact Or.inl h
+  · refine Or.inr (Or.inl ?_)
+    rintro ⟨h1, h2⟩
+    exact h ⟨BitVec.le_trans hn h1, h2⟩
+  · exact Or.inr (Or.inr h)
 
-/-- One step of the receiver: it sends `pub 0`, keeps its key, never moves its count back, would
+/-- One step of the receiver: it sends nothing, keeps its key, never moves its count back, would
 not take the same term again, and either changes nothing or took a count it had not passed. -/
 theorem receive_step (h : Receiver.receive b t = some (b', o)) :
-    o = Ops.pair (Ops.pub 0#64) (Ops.pub 0#64) ∧ b'.key = b.key ∧ b.next ≤ b'.next ∧ Inert b' t ∧
-    (b' = b ∨ (Ops.is_pub (Ops.first t) = true ∧ Ops.opens b.key (Ops.first t) (Ops.second t) = true ∧
-      b'.kept = Ops.opened b.key (Ops.first t) (Ops.second t) ∧
+    o = Ops.pair (Ops.pub 0#64) (Ops.pub 0#64) ∧ b'.cipher = b.cipher ∧ b.next ≤ b'.next ∧ Inert b' t ∧
+    (b' = b ∨ (Ops.is_pub (Ops.first t) = true ∧
+      Ops.opens b.cipher (Ops.pub (Ops.number (Ops.first t))) (Ops.second t) = true ∧
+      b'.kept = Ops.opened b.cipher (Ops.pub (Ops.number (Ops.first t))) (Ops.second t) ∧
       b'.next = Ops.number (Ops.first t) + 1#64 ∧ b.next ≤ Ops.number (Ops.first t) ∧
       Ops.number (Ops.first t) < 18446744073709551615#64)) := by
-  by_cases c : Ops.is_pub (Ops.first t) = true ∧ Ops.opens b.key (Ops.first t) (Ops.second t) = true
-  · by_cases d : b.next ≤ Ops.number (Ops.first t) ∧ Ops.number (Ops.first t) < 18446744073709551615#64
-    · simp [Receiver.receive, Receiver.receive.block1, Receiver.receive.block2, c, d] at h
+  have hneg : (-1#64 : BitVec 64) = 18446744073709551615#64 := by decide
+  unfold Receiver.receive Receiver.receive.block1 Receiver.receive.block2 Receiver.receive.block3 at h
+  by_cases hp : Ops.is_pub (Ops.first t) = true
+  · by_cases hr : b.next ≤ Ops.number (Ops.first t) ∧ Ops.number (Ops.first t) < -1#64
+    · have hn : Ops.number (Ops.first t) < 18446744073709551615#64 := by
+        rw [← hneg]; exact hr.2
+      by_cases ho : Ops.opens b.cipher (Ops.pub (Ops.number (Ops.first t))) (Ops.second t) = true
+      · simp [hp, hr, ho, hn, Ops.opened_in, hneg] at h
+        obtain ⟨rfl, rfl⟩ := h
+        have hle : b.next ≤ Ops.number (Ops.first t) + 1#64 := by
+          have := hr.1; bv_omega
+        refine ⟨rfl, rfl, hle, ?_, Or.inr ⟨hp, ho, rfl, rfl, hr.1, hn⟩⟩
+        unfold Inert
+        refine Or.inr (Or.inl (fun hc => ?_))
+        have h1 : Ops.number (Ops.first t) + 1#64 ≤ Ops.number (Ops.first t) := hc.1
+        bv_omega
+      · simp [hp, hr, ho, hn, Ops.opened_in, hneg] at h
+        obtain ⟨rfl, rfl⟩ := h
+        refine ⟨rfl, rfl, by bv_omega, ?_, Or.inl rfl⟩
+        unfold Inert
+        exact Or.inr (Or.inr ho)
+    · have hr' : ¬ (b.next ≤ Ops.number (Ops.first t) ∧ Ops.number (Ops.first t) < 18446744073709551615#64) := by
+        rw [← hneg]; exact hr
+      simp [hp, hr'] at h
       obtain ⟨rfl, rfl⟩ := h
-      refine ⟨rfl, rfl, ?_, .inr ?_, .inr ⟨c.1, c.2, rfl, rfl, d.1, d.2⟩⟩
-      · have := d.1; have := d.2; bv_omega
-      · intro ⟨h1, h2⟩; have := d.2; simp only [] at h1; bv_omega
-    · simp [Receiver.receive, Receiver.receive.block1, c, d] at h
-      obtain ⟨rfl, rfl⟩ := h
-      exact ⟨rfl, rfl, BitVec.le_refl _, .inr d, .inl rfl⟩
-  · simp [Receiver.receive, c] at h
+      refine ⟨rfl, rfl, by bv_omega, ?_, Or.inl rfl⟩
+      unfold Inert
+      refine Or.inr (Or.inl (fun hc => hr ⟨hc.1, ?_⟩))
+      rw [hneg]; exact hc.2
+  · simp [hp] at h
     obtain ⟨rfl, rfl⟩ := h
-    exact ⟨rfl, rfl, BitVec.le_refl _, .inl c, .inl rfl⟩
+    refine ⟨rfl, rfl, by bv_omega, ?_, Or.inl rfl⟩
+    unfold Inert
+    exact Or.inl hp
+
+/-- What the receiver takes, of what the network can make, is a count beside a term the sender
+sealed under the key with that count: it opens to what the sender's user gave it. -/
+theorem taken (hi : Held cnt seen) (hcnt : cnt ≤ 2 ^ 64) (hm : mine seen t)
+    (c1 : Ops.is_pub (Ops.first t) = true)
+    (c2 : Ops.opens K (Ops.pub (Ops.number (Ops.first t))) (Ops.second t) = true) :
+    ∃ c i, c < 2 ^ 64 ∧ sent c (given i) ∈ seen ∧ Ops.number (Ops.first t) = BitVec.ofNat 64 c ∧
+      Ops.opened K (Ops.pub (Ops.number (Ops.first t))) (Ops.second t) = given i := by
+  cases t with
+  | pub n => simp [Ops.second, Ops.opens] at c2
+  | secret n => simp [Ops.first, Ops.is_pub] at c1
+  | «seal» k n p => simp [Ops.first, Ops.is_pub] at c1
+  | pair x y =>
+    cases x with
+    | pub m =>
+      cases y with
+      | pub n => simp [Ops.second, Ops.opens] at c2
+      | secret n => simp [Ops.second, Ops.opens] at c2
+      | pair a b => simp [Ops.second, Ops.opens] at c2
+      | «seal» k n p =>
+        simp only [Ops.first, Ops.second, Ops.opens, Ops.number, Ops.pub, Bool.and_eq_true,
+          beq_iff_eq] at c2
+        obtain ⟨rfl, hn⟩ := c2
+        obtain ⟨c, i, hc, hp, ms⟩ := hm.2.1 rfl
+        have hcm : (BitVec.ofNat 64 m).toNat = c := Term.pub.inj (hn.symm.trans hc)
+        subst hcm
+        subst hp
+        refine ⟨(BitVec.ofNat 64 m).toNat, i, (BitVec.ofNat 64 m).isLt, ms, ?_, ?_⟩
+        · show BitVec.ofNat 64 m = BitVec.ofNat 64 (BitVec.ofNat 64 m).toNat
+          rw [BitVec.ofNat_toNat, BitVec.setWidth_eq]
+        · simp [Ops.first, Ops.second, Ops.number, Ops.pub, Ops.opened, K, hn]
+    | secret n => simp [Ops.first, Ops.is_pub] at c1
+    | pair a b => simp [Ops.first, Ops.is_pub] at c1
+    | «seal» k n p => simp [Ops.first, Ops.is_pub] at c1
+
+/-- A count below the last, moved on by one, is past it. -/
+theorem next_after (hc : c < 2 ^ 64) (hlt : BitVec.ofNat 64 c < 18446744073709551615#64) :
+    c < (BitVec.ofNat 64 c + 1#64).toNat := by
+  rw [BitVec.lt_def] at hlt
+  simp [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hc] at hlt ⊢
+  omega
 
 /-- What holds of every world a run reaches. -/
 def good (w : World Sender Receiver) : Prop :=
-  w.a.key = K ∧ w.b.key = K ∧ Held w.a.count.toNat w.seen ∧
+  w.a.cipher = K ∧ w.b.cipher = K ∧ Held w.a.count.toNat w.seen ∧
   (w.b.kept = .pub 0 ∨ ∃ c, c < w.b.next.toNat ∧ sent c w.b.kept ∈ w.seen) ∧
   (∀ c p, sent c p ∈ w.seen → p ∈ w.given_a) ∧
   (∀ t ∈ w.handed_b, Inert w.b t)
@@ -218,32 +287,12 @@ theorem reached (h : Reach sender receiver w) : good w := by
     · rcases hcase with rfl | ⟨c1, c2, hkept, hnext, hge, hlt⟩
       · exact kept_pub hk
       rw [hkb] at c2 hkept
-      -- what passes is a count beside a term sealed under the key with it
-      obtain ⟨m, p, rfl⟩ : ∃ m p, t = .pair (.pub m) (.seal K (.pub m) p) := by
-        cases t with
-        | pair x y =>
-          cases x <;> simp [Ops.first, Ops.is_pub] at c1
-          cases y <;> simp [Ops.first, Ops.second, Ops.opens] at c2
-          rename_i m k n p
-          obtain ⟨rfl, rfl⟩ := c2
-          exact ⟨m, p, rfl⟩
-        | _ => simp [Ops.first, Ops.second, Ops.is_pub, Ops.opens] at c1 c2
-      obtain ⟨c, i, hc, rfl, ms⟩ := hm.2.1 rfl
-      simp only [Term.pub.injEq] at hc
-      subst hc
-      have hlt' : m < 2 ^ 64 := by
-        rcases hi.1 _ ms with e | ⟨c', j, hc', e⟩
-        · simp [sent, Q] at e
-        · simp [sent, Q] at e
-          have := w.a.count.isLt
-          omega
-      simp only [Ops.first, Ops.second, Ops.number, Ops.opened, K, beq_self_eq_true, Bool.and_self,
-        ite_true] at hkept hnext hlt
-      refine .inr ⟨m, ?_, ?_⟩
-      · have e1 : (BitVec.ofNat 64 m).toNat = m := by simp; omega
-        have e2 : (BitVec.ofNat 64 m) ≠ -1#64 := by intro h; rw [h] at hlt; exact absurd hlt (by decide)
-        rw [hnext, step _ e2, e1]; omega
-      · rw [hkept]; exact List.mem_cons_of_mem _ (by simpa [K] using ms)
+      obtain ⟨c, i, hc, ms, hn, ho⟩ := taken hi (by have := w.a.count.isLt; omega) hm c1 c2
+      rw [hkept, ho]
+      refine .inr ⟨c, ?_, List.mem_cons_of_mem _ ms⟩
+      rw [hnext, hn]
+      rw [hn] at hlt
+      exact next_after hc hlt
     · intro x hx
       simp only [List.mem_cons] at hx
       rcases hx with rfl | hx
@@ -502,7 +551,7 @@ theorem owed : Sender_ReceiverClaims.Owed where
     have h1 := Honest.a_acts (i := 0) (a' := ⟨.secret 0, 1#64⟩) (out := [m]) h0
       (by simp [sender, Sender.act, Ops.pub, Ops.pair, Ops.«seal», m])
     refine ⟨_, m, h1, by simp, .inr ⟨⟨.secret 0, 1#64, «given» 0⟩, [Q], ?_, ?_⟩⟩
-    · simp [receiver, Receiver.receive, Receiver.receive.block1, Receiver.receive.block2, m, Ops.first,
+    · simp [receiver, Receiver.receive, Receiver.receive.block1, Receiver.receive.block2, Receiver.receive.block3, Ops.opened_in, m, Ops.first,
         Ops.second, Ops.is_pub, Ops.opens, Ops.number, Ops.opened, Ops.pub, Ops.pair, Q]
     · simp [«given»]
   «secrets_are_kept» w h := by
@@ -544,7 +593,7 @@ theorem owed : Sender_ReceiverClaims.Owed where
     exact ⟨rfl, rfl⟩
   «what_is_sent_is_kept» := by
     simp [Holds, After, Sender.new, Receiver.new, Sender.act, Receiver.receive, Receiver.receive.block1,
-      Receiver.receive.block2, Receiver.last, Ops.key, Ops.pub, Ops.pair, Ops.«seal», Ops.first,
+      Receiver.receive.block2, Receiver.receive.block3, Ops.opened_in, Receiver.last, Ops.key, Ops.pub, Ops.pair, Ops.«seal», Ops.first,
       Ops.second, Ops.is_pub, Ops.opens, Ops.number, Ops.opened, pure, Option.map, Option.bind]
 
 end Sender_ReceiverClaims.Proof

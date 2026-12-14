@@ -1,7 +1,8 @@
 /*
   prover sample: the other end of the exchange in sender.h. It opens a term sealed under the key it
   shares with the sender whose nonce is the count beside it, if that count is not behind the next it
-  expects, and keeps what it opened. Anything else, it leaves as it was. It sends nothing:
+  expects, and keeps what it opened. It holds the key only as a handle of the cipher (Strong::Cipher,
+  G4), and opens in place what it is lent. Anything else, it leaves as it was. It sends nothing:
   pair( pub( 0 ), pub( 0 ) ), which tells the network nothing.
 
   As a wire end (Network.Wire): `take` reads a datagram's head itself, and `send` sends what `act`
@@ -17,7 +18,7 @@ class Receiver
 public:
   Receiver() noexcept
   {
-    key = Strong::key();
+    cipher = Strong::Cipher();
     next = 0;
     kept = Strong::pub( 0 );
   }
@@ -42,12 +43,15 @@ public:
   Strong::Term receive( const Strong::Term& got ) noexcept
   {
     Strong::Term nonce = Strong::first( got );
-    Strong::Term sealed = Strong::second( got );
-    if ( Strong::is_pub( nonce ) && Strong::opens( key, nonce, sealed ) ) {
+    Strong::Term body = Strong::second( got );
+    if ( Strong::is_pub( nonce ) ) {
       uint64_t n = Strong::number( nonce );
       if ( n >= next && n < UINT64_MAX ) {
-        kept = Strong::opened( key, nonce, sealed );
-        next = n + 1;
+        bool ok = cipher.open( n, body );
+        if ( ok ) {
+          kept = body;
+          next = n + 1;
+        }
       }
     }
     return Strong::pair( Strong::pub( 0 ), Strong::pub( 0 ) );
@@ -97,7 +101,7 @@ public:
   }
 
 private:
-  Strong::Term key;
+  Strong::Cipher cipher;
   uint64_t next;
   Strong::Term kept;
 };

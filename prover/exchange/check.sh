@@ -11,7 +11,7 @@ D=$(mktemp -d); trap 'rm -rf "$D"' EXIT
 cd "$home"
 for e in "sample/exchange/sender.h Sender" "sample/exchange/receiver.h Receiver" \
          "sample/exchange/red/forgetful.h Forgetful" "sample/exchange/red/forgetting.h Forgetting" "sample/exchange/red/deaf.h Deaf" \
-         "sample/exchange/red/misread.h Misread" "sample/exchange/red/miswrite.h Miswrite" \
+         "sample/exchange/red/misread.h Misread" "sample/exchange/red/miswrite.h Miswrite" "sample/exchange/red/credulous.h Credulous" \
          "sample/exchange/head.h Head --needs sample/exchange/head.h:Eight"; do
     set -- $e; f=$1; c=$2; shift 2
     "$PYTHON" prooc.py "$f" --class "$c" --as "$c" "$@" --invariant-may-be-absent -o "$D" > "$D/$c.read" 2>&1 \
@@ -43,11 +43,17 @@ sed 's|#include "exchange/sender.h"|#include "exchange/red/miswrite.h"|; s/\bSen
 "$PYTHON" exchange.py Miswrite Receiver --codec Head -o "$D" > /dev/null || { echo "exchange: FAIL: Miswrite and Receiver are not wire ends"; exit 1; }
 "$PYTHON" exchange_claims.py "$D/claims/Miswrite_Receiver.claims.cpp" --ends Miswrite Receiver --codec Head -Imodel -Isample -o "$D" > /dev/null \
     || { echo "exchange: FAIL: the claims, of Miswrite_Receiver, are not read"; exit 1; }
+# A receiver that keeps what its cipher was lent whether or not it opened (sample/exchange/red/
+# credulous.h, G4): run small, the network makes no term it would keep, so what is owed is proved false only.
+sed 's|#include "exchange/receiver.h"|#include "exchange/red/credulous.h"|; s/\bReceiver\b/Credulous/g' claims/Sender_Receiver.claims.cpp > "$D/claims/Sender_Credulous.claims.cpp"
+"$PYTHON" exchange.py Sender Credulous -o "$D" > /dev/null || { echo "exchange: FAIL: Sender and Credulous are not ends"; exit 1; }
+"$PYTHON" exchange_claims.py "$D/claims/Sender_Credulous.claims.cpp" --ends Sender Credulous -Imodel -Isample -o "$D" > /dev/null \
+    || { echo "exchange: FAIL: the claims, of Sender_Credulous, are not read"; exit 1; }
 cp ProocCore.lean Prooc.lean Network.lean exchange/Attacks.lean exchange/Axioms.lean "$D/"
 cd "$D"
-for m in ProocCore Prooc Network SenderModel ReceiverModel ForgetfulModel ForgettingModel DeafModel MisreadModel MiswriteModel HeadModel \
-         Forgetful_ReceiverExchange Sender_ForgettingExchange Sender_DeafExchange Sender_MisreadExchange Miswrite_ReceiverExchange \
-         Forgetful_ReceiverClaimsOwed Sender_ForgettingClaimsOwed Sender_DeafClaimsOwed Sender_MisreadClaimsOwed Miswrite_ReceiverClaimsOwed Attacks; do
+for m in ProocCore Prooc Network SenderModel ReceiverModel ForgetfulModel ForgettingModel DeafModel MisreadModel MiswriteModel CredulousModel HeadModel \
+         Forgetful_ReceiverExchange Sender_ForgettingExchange Sender_DeafExchange Sender_CredulousExchange Sender_MisreadExchange Miswrite_ReceiverExchange \
+         Forgetful_ReceiverClaimsOwed Sender_ForgettingClaimsOwed Sender_DeafClaimsOwed Sender_CredulousClaimsOwed Sender_MisreadClaimsOwed Miswrite_ReceiverClaimsOwed Attacks; do
     LEAN_PATH=. "$LEAN" -o "$m.olean" "$m.lean" > "$m.out" 2>&1 || { cat "$m.out"; echo "exchange: FAIL: $m.lean"; exit 1; }
     ! grep -q "sorry" "$m.out" || { cat "$m.out"; echo "exchange: FAIL: $m.lean is not whole"; exit 1; }
 done
@@ -56,4 +62,4 @@ LEAN_PATH=. "$LEAN" Axioms.lean > axioms.out 2>&1 || { cat axioms.out; echo "exc
 if sed 's/.*axioms: \[\(.*\)\]/\1/' axioms.out | tr ', ' '\n\n' | grep -v '^$' | grep -v -x 'propext\|Quot.sound\|Classical.choice'; then
     echo "exchange: FAIL: a theorem rests on an axiom not Lean's own"; exit 1
 fi
-echo "exchange: the sample's claims, of each of three faulty ends: false run small, and proved false; of a receiver that misreads a datagram's head, and of a sender that miswrites one: proved false (Lean's axioms only)"
+echo "exchange: the sample's claims, of each of three faulty ends: false run small, and proved false; of a receiver that keeps what its cipher did not open, of a receiver that misreads a datagram's head, and of a sender that miswrites one: proved false (Lean's axioms only)"

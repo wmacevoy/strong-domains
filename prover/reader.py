@@ -13,7 +13,7 @@ import sys
 
 import cxx
 from clang_edge import where, Unsupported, operator_of
-from cxxtypes import ABI_V4, OPTIONS, OWN, READ, USED, BytesT, ClassT, ClosedT, GenT, Int, TermT, TextT
+from cxxtypes import ABI_V4, OPTIONS, OWN, READ, USED, BytesT, CipherT, ClassT, ClosedT, GenT, Int, TermT, TextT
 from cxx import (Byte, Call, Getter, Cmp, Compl, Conv, Count, Div, Elem, Lit, LNot, Logic, Name, NonZero,
                  OtherCall, Made, FieldDo, LocalDo, Paren, Bin, SignedBin, Shift, Size, TermOp, Truth, Value,
                  Block, Break, CallStmt, Compound, Continue, Decl, ForLoop, Ite, Fill, Memcpy, Memset, ObjDecl, OutCall, OutDo, Ret,
@@ -106,9 +106,23 @@ def is_term(t):
             and d.semantic_parent.kind == CK.NAMESPACE and d.semantic_parent.spelling == "Strong")
 
 
+def is_cipher(t):
+    """Whether a type is a Strong::Cipher, a handle of the cipher (trusted/term.h): by value or by reference."""
+    t = t.get_canonical()
+    if t.kind in (TK.LVALUEREFERENCE, TK.RVALUEREFERENCE):
+        t = t.get_pointee().get_canonical()
+    d = t.get_declaration() if t.kind == TK.RECORD else None
+    return (d is not None and d.spelling == "Cipher" and d.semantic_parent is not None
+            and d.semantic_parent.kind == CK.NAMESPACE and d.semantic_parent.spelling == "Strong")
+
+
 def term_of(t, cursor):
     """TermT, for trusted/term.h's Strong::Term by value or by const reference; None for a type that
-    is no Strong::Term. Refused: another's, or one that may be written through."""
+    is no Strong::Term. Refused: another's, or one that may be written through; a Strong::Cipher, a
+    handle, anywhere but a field of the class (G4)."""
+    if is_cipher(t) and cursor.kind != CK.FIELD_DECL:
+        refuse(cursor, "a Strong::Cipher other than a field of the class: a handle is made by the constructor, "
+                       "and only sealed and opened with")
     if not is_term(t):
         return None
     ct = t.get_canonical()
@@ -142,6 +156,10 @@ def term_uses(body, kc):
             if ref.kind == CK.CXX_METHOD and ref.spelling == "operator=" and (ref.is_copy_assignment_operator_method()
                                                                               or ref.is_move_assignment_operator_method()):
                 continue        # a term kept: read where it stands (BodyReader.term_set)
+            if ref.semantic_parent is not None and ref.semantic_parent.spelling == "Cipher" and (
+                    (ref.kind == CK.CONSTRUCTOR and not list(x.get_arguments())) or
+                    (ref.kind == CK.CXX_METHOD and ref.spelling in ("seal", "open"))):
+                continue        # a handle of the cipher made, or sealed and opened with (BodyReader.cipher_call; G4)
             if ref.spelling.startswith("operator"):
                 refuse(x, "a Strong::Term compared (`%s`): a term is told apart only by term.h's functions (%s), "
                           "as the cipher tells it" % (ref.spelling, said))
@@ -1158,6 +1176,14 @@ class BodyReader:
         if lhs.kind == CK.MEMBER_REF_EXPR:
             f = self.own_field(lhs)
             target = Name(named(f.name), "field", place=where(lhs))
+            if isinstance(f.type, CipherT):
+                # A handle of the cipher (G4) is made once, by the constructor, and is then only sealed
+                # and opened with: it holds the key the two ends share (Network.Ops.key).
+                words = [w.spelling for w in value.get_tokens()]
+                if not self.in_ctor or words not in (["Strong", "::", "Cipher", "(", ")"], ["Cipher", "(", ")"]):
+                    refuse(c, "a Strong::Cipher assigned other than by the constructor, `%s = Strong::Cipher();`" % f.name)
+                self.assigned.add(f.name)
+                return Set(target, TermOp("key", [], "term", place=where(value)), place=where(c))
             if self.in_ctor:
                 self.assigned.add(f.name)
         elif lhs.kind == CK.DECL_REF_EXPR and lhs.referenced is not None and lhs.referenced.kind in (CK.VAR_DECL, CK.PARM_DECL):
@@ -1165,6 +1191,36 @@ class BodyReader:
         else:
             refuse(c, "an assignment to something that is not a local, a parameter or a field")
         return Set(target, self.texpr(value), place=where(c))
+
+    def cipher_call(self, c):
+        """For `h.seal( n, body )` or `h.open( n, body )`, h a field of this class that is a Strong::Cipher
+        (trusted/term.h; G4): (the method's name, the key h holds, n, the body lent, a term local or
+        parameter of this method's). Else None. The body is sealed or opened in place: as Network.Ops,
+        `seal key (pub n) body`, or `opened_in key (pub n) body`; `open` also gives whether it opened."""
+        while c.kind == CK.UNEXPOSED_EXPR and len(list(c.get_children())) == 1:
+            c = list(c.get_children())[0]
+        c = unparen(c)
+        ref = c.referenced if c.kind == CK.CALL_EXPR else None
+        if ref is None or ref.kind != CK.CXX_METHOD or ref.semantic_parent is None or ref.semantic_parent.spelling != "Cipher" \
+                or not in_term_h(ref):
+            return None
+        if ref.spelling not in ("seal", "open"):
+            refuse(c, "a Strong::Cipher's `%s`: a handle is only sealed and opened with" % ref.spelling)
+        callee = list(c.get_children())[0]
+        base = [unparen(x) for x in callee.get_children()] if callee.kind == CK.MEMBER_REF_EXPR else []
+        if len(base) != 1 or base[0].kind != CK.MEMBER_REF_EXPR:
+            refuse(c, "a Strong::Cipher's method called on other than a field of this class")
+        f = self.own_field(base[0])
+        args = list(c.get_arguments())
+        n, body = args[0], unparen(args[1])
+        it = int_of(n.type, n)
+        if it.signed or it.width != 64:
+            refuse(n, "a nonce that is not an unsigned 64-bit number")
+        if body.kind != CK.DECL_REF_EXPR or body.referenced is None or body.referenced.kind not in (CK.VAR_DECL, CK.PARM_DECL) \
+                or term_of(body.type, body) is None:
+            refuse(body, "a term lent to the cipher that is not a term local or parameter of this method's")
+        lent = Name(named(body.spelling), "param" if body.referenced.kind == CK.PARM_DECL else "local", place=where(body))
+        return ref.spelling, Name(named(f.name), "field", place=where(base[0])), self.expr(n), lent
 
     def expr(self, c):
         """An integer expression: a number of c.type's width."""
@@ -1533,6 +1589,10 @@ class BodyReader:
             self.expr(lhs)
             value = self.expr(rhs)
             return Compound(op, self.assign(lhs), value, place=at)
+        if k in (CK.CALL_EXPR, CK.UNEXPOSED_EXPR) and not self.in_ctor and self.cipher_call(c) is not None:
+            name, key, n, body = self.cipher_call(c)
+            nonce = TermOp("pub", [n], "term", place=at)
+            return Set(body, TermOp("seal" if name == "seal" else "opened_in", [key, nonce, body], "term", place=at), place=at)
         if k in (CK.CALL_EXPR, CK.UNEXPOSED_EXPR) and self.term_set(c) is not None:
             return self.term_set(c)
         if k == CK.CALL_EXPR and c.spelling == "memset":
@@ -1595,6 +1655,17 @@ class BodyReader:
                         refuse(v, "a local pointer that is not `const unsigned char*`, made once from a view's own pointer")
                     self.views[v.spelling] = src.spelling
                     decls.append(ViewDecl(v.spelling, src.spelling, place=where(v)))
+                    continue
+                opened = self.cipher_call(init[0]) if len(init) == 1 and v.type.get_canonical().kind == TK.BOOL else None
+                if opened is not None and opened[0] == "open":
+                    # whether it opened, then the body, opened in place (G4)
+                    _, key, n, body = opened
+                    self.declare(v, v.spelling)
+                    test = TermOp("opens", [key, TermOp("pub", [n], "term", place=where(v)), body], "bool", place=where(v))
+                    decls.append(Decl(named(v.spelling), typ(self.k, v.type, v), Value(test, place=where(v)),
+                                      word=next((w.spelling for w in v.get_tokens()), ""), place=where(v)))
+                    decls.append(Set(body, TermOp("opened_in", [key, TermOp("pub", [n], "term", place=where(v)), body], "term",
+                                                  place=where(v)), place=where(v)))
                     continue
                 if term_of(v.type, v) is not None:
                     init = [x for x in init if x.kind != CK.NAMESPACE_REF]
@@ -2678,6 +2749,10 @@ def read_field(cursor, klass):
         return f
     if is_gen(klass, cursor.type):
         return cxx.Field(cursor.spelling, GenT())
+    if is_cipher(cursor.type):
+        if not in_term_h(t.get_declaration()):
+            refuse(cursor, "a Strong::Cipher that is not trusted/term.h's")
+        return cxx.Field(cursor.spelling, CipherT())     # a handle of the cipher (G4): the key it holds
     if term_of(cursor.type, cursor) is not None:
         return cxx.Field(cursor.spelling, TermT())
     if closed_type(t, cursor) is not None:
@@ -2844,7 +2919,7 @@ def part_class(call):
     base = [unparen(x) for x in callee.get_children()] if callee is not None and callee.kind == CK.MEMBER_REF_EXPR else []
     field = base[0].referenced if len(base) == 1 and base[0].kind == CK.MEMBER_REF_EXPR else None
     t = field.type.get_canonical() if field is not None and field.kind == CK.FIELD_DECL else None
-    if t is None or t.kind != TK.RECORD or buffer_of(t) or is_term(t) or std_held(t):
+    if t is None or t.kind != TK.RECORD or buffer_of(t) or is_term(t) or is_cipher(t) or std_held(t):
         return None         # not a part: a buffer of bytes is read as an array (read_field); a term is a value
     return used_class(field, t).k
 

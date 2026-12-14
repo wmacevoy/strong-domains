@@ -1,7 +1,8 @@
 /*
   prover sample: one end of an exchange (docs/PROPOSAL_protocol-claims.md). It seals what its user
   gives it under the key it shares with the receiver, with its count as the nonce, and sends the
-  count beside it. Read by the generator as Network.End: `act` is what it does when its user hands it
+  count beside it. It holds the key only as a handle of the cipher (Strong::Cipher, G4), and seals in
+  place what it is lent. Read by the generator as Network.End: `act` is what it does when its user hands it
   something to send, `receive` when the network hands it a term (it ignores every one). When it has
   nothing to say it sends pair( pub( 0 ), pub( 0 ) ): a count of 0 beside nothing, which tells the
   network nothing, and is a datagram as any other.
@@ -22,7 +23,7 @@ class Sender
 public:
   Sender() noexcept
   {
-    key = Strong::key();
+    cipher = Strong::Cipher();
     count = 0;
   }
 
@@ -48,9 +49,11 @@ public:
     if ( count == UINT64_MAX ) {
       return Strong::pair( Strong::pub( 0 ), Strong::pub( 0 ) );
     }
+    Strong::Term body = given;
+    cipher.seal( count, body );
     Strong::Term nonce = Strong::pub( count );
     count = count + 1;
-    return Strong::pair( nonce, Strong::seal( key, nonce, given ) );
+    return Strong::pair( nonce, body );
   }
 
   Strong::Term receive( [[maybe_unused]] const Strong::Term& got ) noexcept
@@ -80,6 +83,6 @@ public:
   }
 
 private:
-  Strong::Term key;
+  Strong::Cipher cipher;
   uint64_t count;
 };

@@ -1472,6 +1472,58 @@ def terms():
               "(exit %d) %s" % (r.returncode, r.stderr.strip()[-200:]))
 
 
+
+CIPHERS = """#pragma once
+#include <cstdint>
+#include <utility>
+#include "strong/term.h"
+class A {
+public:
+  A() noexcept { %s }
+  Strong::Term send( const Strong::Term& given ) noexcept { Strong::Term body = given; cipher.seal( count, body ); return body; }
+%s
+  bool invariant() const { return true; }
+private:
+  Strong::Cipher cipher;
+  uint64_t count;
+  Strong::Term kept;
+};
+"""
+CIPHER_CTOR = "cipher = Strong::Cipher(); count = 0; kept = Strong::pub( 0 );"
+
+
+def ciphers():
+    """A Strong::Cipher (trusted/term.h, G4) is an opaque handle: made once by the constructor, then
+    only sealed and opened with, in place, in a term of the method's own; read as the key it holds,
+    each use as Network.Ops's. Each other way of reaching one is refused, saying so. (Seen red
+    2026-12-14: with cipher_call's refusal of a method other than seal and open taken out, the first
+    was refused but not as a cipher; with its refusal of what is lent taken out, the third was read.)"""
+    for name, extra, ctor, expect in [
+            ("a handle assigned outside the constructor", "  void r() noexcept { cipher = Strong::Cipher(); }", CIPHER_CTOR,
+             "a Strong::Cipher's `operator=`"),
+            ("a handle the constructor leaves unassigned", "", "count = 0; kept = Strong::pub( 0 );", "does not assign cipher"),
+            ("a field lent to the handle", "  void o() noexcept { cipher.seal( 1, kept ); }", CIPHER_CTOR,
+             "a term lent to the cipher that is not a term local or parameter"),
+            ("a handle lent to a method", "  void s( [[maybe_unused]] const Strong::Cipher& c ) noexcept {}", CIPHER_CTOR, "a Strong::Cipher other than a field")]:
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "A.hpp")
+            open(path, "w").write(CIPHERS % (ctor, extra))
+            r = subprocess.run([sys.executable, os.path.join(HERE, "prooc.py"), path, "--class", "A", "-o", os.path.join(d, "gen")],
+                               capture_output=True, text=True)
+            check("cipher: refused: " + name, r.returncode == 2 and expect in r.stderr and not os.path.exists(os.path.join(d, "gen")),
+                  "(exit %d) %s" % (r.returncode, r.stderr.strip()[-200:]))
+    with tempfile.TemporaryDirectory() as d:        # and what is not refused: the key, and Network.Ops
+        path = os.path.join(d, "A.hpp")
+        open(path, "w").write(CIPHERS % (CIPHER_CTOR, "  bool o( const Strong::Term& got ) noexcept { Strong::Term b = got; bool ok = cipher.open( 0, b ); return ok; }"))
+        r = subprocess.run([sys.executable, os.path.join(HERE, "prooc.py"), path, "--class", "A", "-o", os.path.join(d, "gen")],
+                           capture_output=True, text=True)
+        model = open(os.path.join(d, "gen", "AModel.lean")).read() if r.returncode == 0 else ""
+        check("cipher: read as the key it holds, sealing and opening as Network.Ops's",
+              "cipher : Network.Term" in model and "cipher := (Network.Ops.key)" in model
+              and "(Network.Ops.«seal» me.cipher (Network.Ops.pub me.count) body)" in model
+              and "Network.Ops.opened_in me.cipher" in model,
+              "(exit %d) %s" % (r.returncode, r.stderr.strip()[-300:]))
+
 def exchange_claims_cases():
     """A claims file of an exchange (model/runs.h) is read by exchange_claims.py, and what it does not
     read is refused, saying where and why, and nothing is written: each case is the sample's own file
@@ -1669,6 +1721,7 @@ elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every c
     refusals()
     fixed_windows()
     terms()
+    ciphers()
     exchange_claims_cases()
     looping_asks()
     window_asks()
@@ -1685,6 +1738,7 @@ else:
     lean_words()
     fixed_windows()
     terms()
+    ciphers()
     exchange_claims_cases()
     looping_asks()
     window_asks()

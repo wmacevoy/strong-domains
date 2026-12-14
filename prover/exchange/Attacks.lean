@@ -1,6 +1,7 @@
 import Forgetful_ReceiverClaimsOwed
 import Sender_ForgettingClaimsOwed
 import Sender_DeafClaimsOwed
+import Sender_CredulousClaimsOwed
 import Sender_MisreadClaimsOwed
 import Miswrite_ReceiverClaimsOwed
 open Network
@@ -111,3 +112,19 @@ theorem miswrite_fails : ¬ Miswrite_ReceiverClaims.Owed := by
   simp [ht] at he
 
 end
+
+/-- A receiver that keeps what its cipher was lent whether or not it opened (G4): handed a count
+beside a term the network made, not sealed, it keeps that term, which nobody gave the sender. -/
+theorem credulous_fails : ¬ Sender_CredulousClaims.Owed := by
+  intro o
+  have h0 := Reach.start (ea := Sender_Credulous.sender) (eb := Sender_Credulous.credulous)
+    (a := ⟨.secret 0, 0#64⟩) (b := ⟨.secret 0, 0#64, .pub 0⟩)
+    (by simp [Sender_Credulous.sender, Sender.new, Ops.key, pure])
+    (by simp [Sender_Credulous.credulous, Credulous.new, Ops.key, Ops.pub, pure])
+  have h1 := Reach.to_b (t := .pair (.pub 0) (.pub 1)) (b' := ⟨.secret 0, 1#64, .pub 1⟩)
+    (out := [.pair (.pub 0) (.pub 0)]) h0 (.pair (.pub 0) (.pub 1))
+    (by simp [Sender_Credulous.credulous, Credulous.receive, Credulous.receive.block1,
+      Credulous.receive.block2, Ops.first, Ops.second, Ops.is_pub, Ops.opens, Ops.opened_in,
+      Ops.number, Ops.pub, Ops.pair])
+  have := o.only_what_was_given_is_kept _ h1
+  simp [Holds, After, Credulous.last, Ops.pub] at this

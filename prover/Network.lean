@@ -274,6 +274,11 @@ def opened (k n t : Term) : Term :=
   | .seal k' n' p => if k' == k && n' == n then p else .pub 0
   | _ => .pub 0
 
+/-- What a term lent to a cipher's `open` is after it (trusted/term.h, `Strong::Cipher::open`; a
+handle's `seal` is `seal` above): what it was sealed from, if it was sealed under this key and nonce;
+otherwise as it was. -/
+def opened_in (k n t : Term) : Term := if opens k n t then opened k n t else t
+
 end Ops
 
 end Network

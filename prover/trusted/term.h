@@ -75,5 +75,29 @@ inline Term opened( const Term& key, const Term& nonce, const Term& t ) noexcept
 {
   return opens( key, nonce, t ) ? t.part( 2 ) : pub( 0 );
 }
+/* A handle of the cipher (docs/QUEUE.md item 56, G4): the key the two ends share, held where the end
+   cannot read it. An end keeps one as a field, made by `Cipher()` in its constructor, and does nothing
+   to it but seal and open with it, in place, a term it lends for the call (a local or a parameter
+   of its own): `cipher.seal( nonce, body );` and `bool ok = cipher.open( nonce, body );`. It is never
+   sent, paired, compared, copied or given back: the generator refuses anything else done to one. The
+   model reads a handle as the key it holds, and its two methods as Network.Ops: as the perfect
+   cipher, what is sealed under the key with the nonce pub( nonce ) is opened only so. A program
+   whose cipher is a library's gives these declarations bodies of its own, read by a person. */
+class Cipher {
+public:
+  Cipher() noexcept : key_( key() ) {}
+  /* `body`, lent: sealed in place under the key and the nonce pub( nonce ). */
+  void seal( uint64_t nonce, Term& body ) const noexcept { body = Strong::seal( key_, pub( nonce ), body ); }
+  /* `body`, lent: if it was sealed under the key and the nonce pub( nonce ), opened in place, and
+     true; else left as it was, and false. */
+  bool open( uint64_t nonce, Term& body ) const noexcept
+  {
+    if ( !opens( key_, pub( nonce ), body ) ) return false;
+    body = opened( key_, pub( nonce ), body );
+    return true;
+  }
+private:
+  Term key_;
+};
 }
 #endif

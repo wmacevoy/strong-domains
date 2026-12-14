@@ -9,7 +9,7 @@ from cxx import (Byte, Call, Getter, Cmp, Compl, Conv, Count, Div, Elem, Lit, LN
                  Block, Break, CallStmt, Compound, Continue, Decl, ForLoop, Ite, Fill, Memcpy, Memset, ObjDecl, OutCall, OutDo, Ret, walk,
                  Seq, Set, Skip, Sorted, Step, Sub, Bswap, Gives, Throw, End, ViewDecl, WhileLoop, WinSet, WinPut, WinSwap, walk,
                  Every, MakeShared, TextAt, TextClear, TextElem, TextFrom, TextPush, TextSize, Virtual)
-from cxxtypes import OPTIONS, ClassT, ClosedT, GenT, TermT, TextT, binders, convert, dom_op, lean_name, part_states, result_type, seen_by_laws, laws_var
+from cxxtypes import OPTIONS, CipherT, ClassT, ClosedT, GenT, TermT, TextT, binders, convert, dom_op, lean_name, part_states, result_type, seen_by_laws, laws_var
 
 
 class Writer:
@@ -629,7 +629,7 @@ def field_zero(f):
         return dom_op(f.type.k.name, "raw")      # a part's storage before its constructor has run
     if isinstance(f.type, GenT):
         return "default"        # storage of a type of which nothing is known: any value of it
-    if isinstance(f.type, TermT):
+    if isinstance(f.type, (TermT, CipherT)):
         return "Network.Term.pub 0"
     if isinstance(f.type, ClosedT):
         return "default"        # a value of the set, before the constructor has made one
@@ -735,7 +735,7 @@ def has_terms(k):
     types = [f.type for f in k.fields] + [m.result for m in methods] + [t for m in methods for _, t in m.params]
     tops = [k.inv] + [top for m in methods for top in [getattr(m, "body", None)] + [i.value for i in getattr(m, "inits", [])]]
     trees = [x for top in tops if top is not None for x in walk(top)]
-    return any(isinstance(t, TermT) for t in types) or any(isinstance(x, TermOp) for x in trees)
+    return any(isinstance(t, (TermT, CipherT)) for t in types) or any(isinstance(x, TermOp) for x in trees)
 
 
 def emit_closed(z):

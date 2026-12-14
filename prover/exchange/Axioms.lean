@@ -4,3 +4,4 @@ import Attacks
 #print axioms deaf_fails
 #print axioms misread_fails
 #print axioms miswrite_fails
+#print axioms credulous_fails

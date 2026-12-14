@@ -665,6 +665,22 @@ sends: a number beside a term sealed under the key with it), made in the C++ by 
 (a secret other than the key by `Term::make`, as no end can), and both print a term given back the
 same way. A constructor that takes a term is not yet read.
 
+**A handle of the cipher** (since 2026-12-14, queue item 56, G4; the sample's two ends hold one). A
+`Strong::Cipher` (`trusted/term.h`) is an opaque handle of a cipher library: the key is inside it, and
+nothing of the class reaches it but `seal( n, body )` and `open( n, body )`, which seal or open a
+term in place, with the count `n` as the nonce; `open` says whether it opened, and leaves the term as
+it was if not. The cipher is perfect in the trusted part, as `Network.lean` says a seal is. It is
+read as the key it holds (`cipher : Network.Term` in the model; `cipher = Strong::Cipher();` in the
+constructor is `Network.Ops.key`), `h.seal( n, b );` as `b := seal key (pub n) b` and
+`h.open( n, b )` as `b := opened_in key (pub n) b`, `Network.Ops.opened_in` being `opened` when it
+opens and the term as it was when not; `bool ok = h.open( n, b );` also gives `opens key (pub n) b`.
+Anything else is refused, saying so: a handle other than a field of the class (a local, a
+parameter), one assigned other than by the constructor, any of its methods but `seal` and `open`,
+and a term lent to it that is not a local or parameter of the method's own. Red case:
+`sample/exchange/red/credulous.h`, a receiver that keeps what it lent its handle whether or not it
+opened, proved false (`credulous_fails`). **Not yet:** the handle sealing or opening bytes in a lent
+window (`Strong::subarray`): what it seals here is a term, lent in place by reference.
+
 **What is claimed of an exchange** (since 2026-12-12, `claims/Sender_Receiver.claims.cpp`;
 REQ8/PRO-1 to REQ8/PRO-3). Two classes proved earlier in the run, each with a constructor of no
 arguments and `Strong::Term receive( const Strong::Term& )` and `act( const Strong::Term& )`, are the

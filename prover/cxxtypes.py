@@ -79,6 +79,16 @@ class TermT:
         return "Network.Term"
 
 
+class CipherT:
+    """A Strong::Cipher (trusted/term.h; docs/QUEUE.md item 56, G4): a handle of the cipher, held as a
+    field and only sealed and opened with. Read as the key it holds, a Network.Term; but it is never a
+    term of the end's: it is not sent, paired, compared, copied or given back."""
+    width, signed, is_bool = None, False, False
+
+    def lean(self):
+        return "Network.Term"
+
+
 def laws_var(name):
     """The state a domain is seen by, where it is seen through its laws (issue #7, step 2): `U_S` in a
     user, `S` in its own laws; None where its model is meant. OPTIONS["laws"]: {domain: that state}."""
