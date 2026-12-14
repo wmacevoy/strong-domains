@@ -22,8 +22,8 @@ change that makes a line here untrue updates it in the same change.
     a few minutes; its log `build/gosh-build.log`). So gosh may be worked on while it runs. A
     prover change gosh needs moves both pins: this one, and gosh's `tools/prover.commit`.
 - **The image** (`tools/image/Dockerfile`): Lean (what the prover uses of it, `tools/lean-slim.sh`:
-  about two thirds of the release), the Python with libclang (pinned, `libclang==18.1.1`), a C++
-  compiler and git, on Ubuntu 24.04. A program's CI runs its proofs in it, so nothing is fetched
+  about nine tenths of the release, leanc and its clang included), the Python with libclang
+  (pinned, `libclang==18.1.1`), a C++ compiler and git, on Ubuntu 24.04. A program's CI runs its proofs in it, so nothing is fetched
   for them per run. `.github/workflows/image.yml` builds and publishes it to GitHub's registry as
   `ghcr.io/wmacevoy/strong-domains-prover:lean-4.36.0` when what it is made of changes, on main; a
   program names it by digest. Not yet published (2026-11-21): that needs this repository pushed.
