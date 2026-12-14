@@ -73,6 +73,9 @@ def operations(k):
         ops.append((c.name if c else "new", params, "Option (Prooc.Outcome %s)" % S if c is not None and c.throws else "Option %s" % S))
     for c in k.factories:
         ops.append(("checked", [t.lean() for _, t in c.params], "Option (Prooc.Outcome %s)" % S))
+    for g, f in k.gives.items():        # a lent view of its bytes, by a const method: the array, as it is
+        field = next(x for x in k.fields if x.name == f)
+        ops.append((g, [S], "Vector (BitVec %d) %d" % (field.type.width, field.count)))
     for m in k.public:
         world = ["Nat → BitVec 64"] if getattr(m, "world", False) else []
         ins = [S] + world + [t.lean() for _, t in m.params]
@@ -80,6 +83,55 @@ def operations(k):
             ops.append((m.name + "_pre", ins, "Prop"))
         ops.append((m.name, (["Nat"] if m.fuel else []) + ins, "Option (%s × %s)" % (S, result_type(m))))
     return ops
+
+
+def pre_laws(k, fields):
+    """What each operation expects of its caller (`NAME_pre`), said by D's ABI: a law
+    `NAME_pre_is : ∀ ..., NAME_pre ... ↔ condition`, so that a user can show it has kept it. The
+    condition is the one D's code says, written of `S`: a getter it calls (a const method that takes
+    nothing and is `return value;` alone, reader.getter_value) as what that getter gives. One that
+    reads D's state any other way cannot be said by the ABI: refused, to be written with D's own
+    methods. `fields`: what is owed (owed.py), whose NAME_safe gives each one's binders. [(name,
+    the law's lines, the getters it names)]"""
+    from model import Writer
+    d, out = k.name, []
+    owed = "\n".join(fields)
+    for m, w in [(c, Writer(k, in_ctor=True)) for c in k.ctors if c is not None and c.pre] + \
+                [(m, Writer(k, method=m, plain=True)) for m in k.public if m.pre]:
+        name = m.name
+        safe = re.search(r"^  %s_safe : ∀ (.*?), ((?:\(%s\.ABI\.Inv \(S := S\)\) me → )?)(\(%s\.ABI\.%s_pre \(S := S\)\)[^→]*?) → "
+                         % (re.escape(name), re.escape(d), re.escape(d), re.escape(name)), owed, re.M)
+        if safe is None:
+            raise SystemExit("laws: %s: no %s_safe to say %s_pre by (the generator's fault)" % (d, name, name))
+        binders, inv, applied = safe.group(1), safe.group(2), safe.group(3).strip()
+        got = []
+        w.said_by = lambda g: got.append(g) or "g_%s" % g
+        cond = " ∧ ".join(w.cond(c)[0] for c in m.pre)
+        if re.search(r"\bme\.", cond):
+            raise SystemExit("laws: REFUSED: %s: what `%s` expects (%s) reads its state, which no user sees: say it with "
+                             "%s's own methods, a getter (`pre( n <= level() )`)" % (d, name, cond, d))
+        got = list(dict.fromkeys(got))
+        for g in reversed(got):
+            cond = "∃ g_%s, (%s.ABI.%s (S := S)) me = some (me, g_%s) ∧ %s" % (g, d, lean_name(g), g, cond)
+        out.append((name, ["  /-- What `%s` expects of its caller, said by %s's ABI: what a user shows to call it. -/" % (name, d),
+                           "  %s_pre_is : ∀ %s, %s(%s ↔ %s)" % (name, binders, inv, applied, cond)], got))
+    return out
+
+
+def inv_law(k):
+    """D's invariant said by its ABI, where it reads only arrays D lends (a const method that gives
+    where one begins, `data()`): `Inv_is`, each such array read as what that method lends. So a user
+    that copies the bytes can know what the invariant says of them. Else nothing."""
+    from model import Writer
+    if k.inv is None or not k.gives:
+        return []
+    text = Writer(k, plain=True).inv_cond(k.inv)[0]
+    for g, f in k.gives.items():
+        text = re.sub(r"\bme\.%s\b" % re.escape(lean_name(f)), "(%s.ABI.%s (S := S) me)" % (k.name, lean_name(g)), text)
+    if re.search(r"\bme\.", text):
+        return []
+    return ["  /-- %s's invariant, said by what it lends: what a user that copies those bytes knows of them. -/" % k.name,
+            "  Inv_is : ∀ (me : S), ((%s.ABI.Inv (S := S)) me ↔ %s)" % (k.name, text)]
 
 
 def refuse_unless_alone(k):
@@ -106,6 +158,9 @@ def emit(k, owed_fields):
         if name == "raw":
             continue
         args = ", ".join(neutral(t) for t in ins if t not in (S, "Nat"))
+        if out.startswith("Vector "):       # (a lent view: its bytes, for the call that asked)
+            abi.append("%s.%s() -> lent u8[%s]" % (d, name, out.split()[-1]))
+            continue
         gives = "bool" if out == "Prop" else out[len("Option "):]      # (NAME_pre: whether what it expects is so)
         gives = d if gives == S else "%s throws" % d if gives == "(Prooc.Outcome %s)" % S else neutral(gives.replace("(%s × " % S, "(", 1))
         abi.append("%s.%s(%s) -> %s" % (d, name, args, gives))
@@ -128,6 +183,10 @@ def emit(k, owed_fields):
             "  decInv : %s(s : %s) → Decidable (Inv%s s)" % (head(k), S, "".join(" " + v for v in k.generic[1]) if k.generic else "")]
     for name, ins, out in ops:
         part.append("  %s : %s%s%s" % (lean_name(name), head(k), "".join("%s → " % t for t in ins), out))
+    pres = pre_laws(k, fields)
+    fields += inv_law(k)
+    for _, lines, _ in pres:
+        fields += lines
     if k.is_function:       # a call of a function is handed its storage (`raw`): what its constructor makes
         fields += ["  /-- A function's storage is what its constructor makes: what each call of it is handed. -/",
                    "  new_raw : (%s.ABI.new (S := S)) = some (%s.ABI.raw (S := S))" % (d, d)]
@@ -137,9 +196,10 @@ def emit(k, owed_fields):
     used = list(seen.get(d, []))       # what it sees through their laws: its model, plugged in, is over their models
     inst = ["import %sModel" % d, "import %sLaws" % d] + ["import %sInstance" % u for u in used] + ["",
             "/-! GENERATED by prover/laws.py. Do not edit. %s's model, as %s's ABI: the real thing, plugged in once. -/" % (d, d), "",
-            "instance : %s.ABI %s where" % (d, d),
+            "instance %s.modelABI : %s.ABI %s where" % (d, d, d),
             "  Inv := %s.Inv%s" % (d, given_args(d)), "  decInv := fun _ => inferInstance"] + [
-            "  %s := %s.%s%s" % (lean_name(name), d, lean_name(name), given_args(d)) for name, _, _ in ops]
+            "  %s := %s" % (lean_name(name), "fun me => me.%s" % lean_name(k.gives[name]) if name in k.gives
+                            else "%s.%s%s" % (d, lean_name(name), given_args(d))) for name, _, _ in ops]
     return [(d + ".abi", "\n".join(abi) + "\n"), (d + "Laws.owed.part", "\n".join(part) + "\n"),
             (d + "Instance.lean", "\n".join(inst) + "\n")]
 
@@ -173,7 +233,19 @@ def domain(d, out):
          "theorem %sLaws.Proof.owed : %sLaws.Owed where" % (d, d)]
     at = lambda proof: "(%s %s)" % (proof, " ".join(us)) if us else proof
     # (new_raw, a function's, is so of its model by definition: its constructor makes `raw` and nothing else)
-    P += ["  %s := %s" % (n, "rfl" if n == "new_raw" else "%s.%s" % (at("%s.Proof.owed" % d), n)) for n in names]
+    def law(n):
+        if n == "new_raw":
+            return "rfl"
+        if n == "Inv_is":       # (inv_law: the invariant, each array read as what lends it: so by definition)
+            return "fun _ => Iff.rfl"
+        if n.endswith("_pre_is"):       # (pre_laws: D's own condition, by unfolding the model and each getter it names)
+            text = re.search(r"^  %s : (.*)$" % n, owed, re.M).group(1)
+            getters = re.findall(r"%s\.ABI\.(\S+) \(S := S\)\) me = some" % re.escape(d), text)
+            ops = [n[:-len("_is")]] + getters
+            return "by intros; first | exact Iff.rfl | (simp only [%s]; simp [%s])" % (
+                ", ".join("%s.ABI.%s" % (d, o) for o in ops), ", ".join("%s.%s" % (d, o) for o in ops))
+        return "%s.%s" % (at("%s.Proof.owed" % d), n)
+    P += ["  %s := %s" % (n, law(n)) for n in names]
     P += ["  %s := %s.%s" % (n, at("%sClaims.Proof.owed" % d), n) for n in claimed]
     open(g("%sLawsProof.lean" % d), "w").write("\n".join(P) + "\n")
 

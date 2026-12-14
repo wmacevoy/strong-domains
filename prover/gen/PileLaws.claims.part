@@ -1,2 +1,4 @@
   /-- claimed: the loop over `x` at line 16: in every round. -/
   one_number_is_the_least_loop1 : ∀ (x : BitVec 32), (∃ p1, (Pile.ABI.new (S := S)) = some p1 ∧ (∃ p2, (Pile.ABI.add (S := S)) p1 (x) = some (p2, ()) ∧ ((∃ r3, (Pile.ABI.least (S := S)) p2 = some (p2, Prooc.Outcome.gave r3) ∧ (r3 = x)) ∧ True)))
+  /-- claimed: the loop over `b` at line 28: in every round. -/
+  two_numbers_the_least_is_the_smaller_loop2 : ∀ (a : BitVec 32) (b : BitVec 32), (∃ p1, (Pile.ABI.new (S := S)) = some p1 ∧ (∃ p2, (Pile.ABI.add (S := S)) p1 (a) = some (p2, ()) ∧ (∃ p3, (Pile.ABI.add (S := S)) p2 (b) = some (p3, ()) ∧ ((∃ r4, (Pile.ABI.least (S := S)) p3 = some (p3, Prooc.Outcome.gave r4) ∧ (r4 = (if (a < b) then a else b))) ∧ True))))

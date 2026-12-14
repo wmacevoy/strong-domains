@@ -15,6 +15,7 @@ class ABI (S : Type) where
   raw : S
   new : Option S
   add : S → BitVec 32 → Option (S × Unit)
+  any : S → Option (S × BitVec 8)
   least_pre : S → Prop
   least : S → Option (S × BitVec 32)
   greatest_pre : S → Prop
@@ -32,6 +33,10 @@ class Laws (S : Type) [ABI S] : Prop where
   add_safe : ∀ (me : S) (x : BitVec 32), (Bounds.ABI.Inv (S := S)) me → ((Bounds.ABI.add (S := S)) me x).isSome
   /-- `add` leaves the invariant true. -/
   add_inv : ∀ (me : S) (x : BitVec 32) (me' : S) (r : Unit), (Bounds.ABI.Inv (S := S)) me → (Bounds.ABI.add (S := S)) me x = some (me', r) → (Bounds.ABI.Inv (S := S)) me'
+  /-- `any` commits no memory error, from any state that satisfies the invariant. -/
+  any_safe : ∀ (me : S), (Bounds.ABI.Inv (S := S)) me → ((Bounds.ABI.any (S := S)) me).isSome
+  /-- `any` is const: it leaves the state as it was. -/
+  any_same : ∀ (me : S) (me' : S) (r : BitVec 8), (Bounds.ABI.any (S := S)) me = some (me', r) → me' = me
   /-- `least` commits no memory error, from any state that satisfies the invariant. -/
   least_safe : ∀ (me : S), (Bounds.ABI.Inv (S := S)) me → (Bounds.ABI.least_pre (S := S)) me → ((Bounds.ABI.least (S := S)) me).isSome
   /-- `least` is const: it leaves the state as it was. -/
@@ -40,6 +45,10 @@ class Laws (S : Type) [ABI S] : Prop where
   greatest_safe : ∀ (me : S), (Bounds.ABI.Inv (S := S)) me → (Bounds.ABI.greatest_pre (S := S)) me → ((Bounds.ABI.greatest (S := S)) me).isSome
   /-- `greatest` is const: it leaves the state as it was. -/
   greatest_same : ∀ (me : S) (me' : S) (r : BitVec 32), (Bounds.ABI.greatest (S := S)) me = some (me', r) → me' = me
+  /-- What `least` expects of its caller, said by Bounds's ABI: what a user shows to call it. -/
+  least_pre_is : ∀ (me : S), (Bounds.ABI.Inv (S := S)) me → ((Bounds.ABI.least_pre (S := S)) me ↔ ∃ g_any, (Bounds.ABI.any (S := S)) me = some (me, g_any) ∧ (g_any ≠ 0#8))
+  /-- What `greatest` expects of its caller, said by Bounds's ABI: what a user shows to call it. -/
+  greatest_pre_is : ∀ (me : S), (Bounds.ABI.Inv (S := S)) me → ((Bounds.ABI.greatest_pre (S := S)) me ↔ ∃ g_any, (Bounds.ABI.any (S := S)) me = some (me, g_any) ∧ (g_any ≠ 0#8))
   /-- claimed: the loop over `x` at line 14: in every round. -/
   given_x_it_spans_x_loop1 : ∀ (x : BitVec 32), ((∀ (b1 : S), (Bounds.ABI.Inv (S := S)) b1 → (∃ b2, (Bounds.ABI.add (S := S)) b1 (x) = some (b2, ()) ∧ ((∃ r3 r4, (Bounds.ABI.least (S := S)) b2 = some (b2, r3) ∧ (Bounds.ABI.greatest (S := S)) b2 = some (b2, r4) ∧ ((r3 ≤ x) ∧ (x ≤ r4))) ∧ True))) ∧ True)
   /-- claimed: the loop over `b` at line 26: in every round. -/

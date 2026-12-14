@@ -34,6 +34,8 @@ class Laws (S : Type → Type) [ABI S] : Prop where
   number_safe : ∀ {T : Type} [LE T] [DecidableLE T] [Inhabited T] (A : T) (B : T) (me : S T), (bounded_of.ABI.Inv (S := S)) A B me → ((bounded_of.ABI.number (S := S)) A B me).isSome
   /-- `number` is const: it leaves the state as it was. -/
   number_same : ∀ {T : Type} [LE T] [DecidableLE T] [Inhabited T] (A : T) (B : T) (me : S T) (me' : S T) (r : T), (bounded_of.ABI.number (S := S)) A B me = some (me', r) → me' = me
+  /-- What `new` expects of its caller, said by bounded_of's ABI: what a user shows to call it. -/
+  new_pre_is : ∀ {T : Type} [LE T] [DecidableLE T] [Inhabited T] (A : T) (B : T) (raw : T), ((bounded_of.ABI.new_pre (S := S)) A B raw ↔ ((A ≤ raw) ∧ (raw ≤ B)))
   /-- claimed: CLAIM( a_number_is_within_its_bounds ), up to and between its loops. -/
   a_number_is_within_its_bounds : ((∀ (b1 : (S (BitVec 32))), ((bounded_of.ABI.Inv (S := S)) 0#32 100#32) b1 → ((∃ r2, ((bounded_of.ABI.number (S := S)) 0#32 100#32) b1 = some (b1, r2) ∧ (r2 ≤ 100#32)) ∧ True)) ∧ True)
   /-- claimed: the loop over `n` at line 25: in every round. -/

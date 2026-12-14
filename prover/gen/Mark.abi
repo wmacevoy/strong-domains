@@ -2,4 +2,5 @@
 # MarkLaws.lean, never on Mark's code (queue item 49).
 Mark.new_s(window u8[]) -> Mark throws
 Mark.new_b(u32) -> Mark
+Mark.data() -> lent u8[12]
 Mark.at(u64) -> u32

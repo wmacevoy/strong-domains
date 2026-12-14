@@ -219,6 +219,15 @@ class Call(Node):
 
 
 @dataclass
+class Getter(Node):
+    """In a precondition, a call of a const method of this class that takes nothing and is
+    `return value;` alone (a getter): it is that value (`value`, read as the method's body has it),
+    and the laws say it by the method's name (`method`), as a user of the ABI can."""
+    method: str
+    value: object
+
+
+@dataclass
 class OtherCall(Node):
     """A call of a public const method of `obj`, a value of another class (`klass`, a ClassT):
     a parameter or a local, or (`field`) a field of this class that is such a value; or (`fn`) a
@@ -443,7 +452,8 @@ class Fill(Node):
 class Memcpy(Node):
     """`memcpy( dst + k, src + j, n )`: n bytes into one of the object's byte arrays at k, from
     another (src_field), from a view (src_view), or from an array of a value of another class
-    (src_obj: the value's name, its field), at j; k and j None where nothing is added."""
+    (src_obj: the value's name, its field, its class, the method that lends them), at j; k and j None
+    where nothing is added."""
     field: str
     k: object
     src_field: object

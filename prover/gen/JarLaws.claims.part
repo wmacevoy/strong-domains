@@ -1,1 +1,2 @@
-
+  /-- claimed: the loop over `n` at line 32: in every round. -/
+  room_for_is_at_most_what_is_asked_and_what_is_left_loop1 : ∀ (n : BitVec 32), ((∀ (j1 : S), (Jar.ABI.Inv (S := S)) j1 → ((∃ r2 r3 r4, (Jar.ABI.roomFor (S := S)) j1 (n) = some (j1, r2) ∧ (Jar.ABI.roomFor (S := S)) j1 (n) = some (j1, r3) ∧ (Jar.ABI.count (S := S)) j1 = some (j1, r4) ∧ ((r2 ≤ n) ∧ (r3 ≤ (100#32 - r4)))) ∧ True)) ∧ True)

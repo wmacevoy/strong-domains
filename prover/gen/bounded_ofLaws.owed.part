@@ -34,3 +34,5 @@ class Laws (S : Type → Type) [ABI S] : Prop where
   number_safe : ∀ {T : Type} [LE T] [DecidableLE T] [Inhabited T] (A : T) (B : T) (me : S T), (bounded_of.ABI.Inv (S := S)) A B me → ((bounded_of.ABI.number (S := S)) A B me).isSome
   /-- `number` is const: it leaves the state as it was. -/
   number_same : ∀ {T : Type} [LE T] [DecidableLE T] [Inhabited T] (A : T) (B : T) (me : S T) (me' : S T) (r : T), (bounded_of.ABI.number (S := S)) A B me = some (me', r) → me' = me
+  /-- What `new` expects of its caller, said by bounded_of's ABI: what a user shows to call it. -/
+  new_pre_is : ∀ {T : Type} [LE T] [DecidableLE T] [Inhabited T] (A : T) (B : T) (raw : T), ((bounded_of.ABI.new_pre (S := S)) A B raw ↔ ((A ≤ raw) ∧ (raw ≤ B)))

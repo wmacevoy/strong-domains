@@ -5,16 +5,19 @@ WHAT MUST BE PROVEN of Keeper, derived from the class and from nothing else: thi
 the model, and nothing written by hand. A proof of `Keeper.Owed` is the product. With the
 first two statements, the rest are induction over every history of calls, with no bound. -/
 
-structure Keeper.Owed : Prop where
+structure Keeper.Owed.Given (Mark_S : Type) [Mark.ABI Mark_S] [Mark.Laws Mark_S] : Prop where
   /-- The constructor commits no memory error. -/
-  new_safe : Keeper.new.isSome
+  new_safe : (Keeper.new (Mark_S := Mark_S)).isSome
   /-- A new object satisfies the invariant. -/
-  new_inv : ∀ (me : Keeper), Keeper.new = some me → Keeper.Inv me
+  new_inv : ∀ (me : Keeper), Keeper.new (Mark_S := Mark_S) = some me → Keeper.Inv (Mark_S := Mark_S) me
   /-- `keep` commits no memory error, from any state that satisfies the invariant. -/
-  keep_safe : ∀ (me : Keeper) (p : Prooc.Bytes), Keeper.Inv me → (Keeper.keep me p).isSome
+  keep_safe : ∀ (me : Keeper) (p : Prooc.Bytes), Keeper.Inv (Mark_S := Mark_S) me → (Keeper.keep (Mark_S := Mark_S) me p).isSome
   /-- `keep` leaves the invariant true, whether it gives back or throws. -/
-  keep_inv : ∀ (me : Keeper) (p : Prooc.Bytes) (me' : Keeper) (r : Prooc.Outcome (Unit)), Keeper.Inv me → Keeper.keep me p = some (me', r) → Keeper.Inv me'
+  keep_inv : ∀ (me : Keeper) (p : Prooc.Bytes) (me' : Keeper) (r : Prooc.Outcome (Unit)), Keeper.Inv (Mark_S := Mark_S) me → Keeper.keep (Mark_S := Mark_S) me p = some (me', r) → Keeper.Inv (Mark_S := Mark_S) me'
   /-- `kept_count` commits no memory error, from any state that satisfies the invariant. -/
-  kept_count_safe : ∀ (me : Keeper), Keeper.Inv me → (Keeper.kept_count me).isSome
+  kept_count_safe : ∀ (me : Keeper), Keeper.Inv (Mark_S := Mark_S) me → (Keeper.kept_count (Mark_S := Mark_S) me).isSome
   /-- `kept_count` is const: it leaves the state as it was. -/
-  kept_count_same : ∀ (me : Keeper) (me' : Keeper) (r : BitVec 64), Keeper.kept_count me = some (me', r) → me' = me
+  kept_count_same : ∀ (me : Keeper) (me' : Keeper) (r : BitVec 64), Keeper.kept_count (Mark_S := Mark_S) me = some (me', r) → me' = me
+
+/-- Owed of every implementation of Mark that keeps its laws: what a user may know of it. -/
+def Keeper.Owed : Prop := ∀ (Mark_S : Type) [Mark.ABI Mark_S] [Mark.Laws Mark_S], Keeper.Owed.Given Mark_S

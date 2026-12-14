@@ -29,6 +29,8 @@ class Laws (S : Type) [ABI S] : Prop where
   number_safe : ∀ (me : S), (Score.ABI.Inv (S := S)) me → ((Score.ABI.number (S := S)) me).isSome
   /-- `number` is const: it leaves the state as it was. -/
   number_same : ∀ (me : S) (me' : S) (r : BitVec 32), (Score.ABI.number (S := S)) me = some (me', r) → me' = me
+  /-- What `new` expects of its caller, said by Score's ABI: what a user shows to call it. -/
+  new_pre_is : ∀ (raw : BitVec 32), ((Score.ABI.new_pre (S := S)) raw ↔ (raw ≤ 100#32))
   /-- claimed: CLAIM( a_score_is_at_most_100 ), up to and between its loops. -/
   a_score_is_at_most_100 : ((∀ (s1 : S), (Score.ABI.Inv (S := S)) s1 → ((∃ r2, (Score.ABI.number (S := S)) s1 = some (s1, r2) ∧ (r2 ≤ 100#32)) ∧ True)) ∧ True)
   /-- claimed: the loop over `n` at line 21: in every round. -/

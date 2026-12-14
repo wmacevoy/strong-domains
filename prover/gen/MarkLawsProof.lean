@@ -12,6 +12,7 @@ theorem MarkLaws.Proof.owed : MarkLaws.Owed where
   new_b_inv := Mark.Proof.owed.new_b_inv
   at_safe := Mark.Proof.owed.at_safe
   at_same := Mark.Proof.owed.at_same
+  Inv_is := fun _ => Iff.rfl
   a_mark_begins_with_four_zeros := MarkClaims.Proof.owed.a_mark_begins_with_four_zeros
   past_the_end_is_zero_loop1 := MarkClaims.Proof.owed.past_the_end_is_zero_loop1
   each_is_a_byte_loop1 := MarkClaims.Proof.owed.each_is_a_byte_loop1

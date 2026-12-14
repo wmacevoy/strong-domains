@@ -24,3 +24,14 @@ CLAIM( what_fits_is_what_a_jar_takes )
     HOLDS( fits( a.count(), 100 ) == a.count() );
   }
 }
+
+/* Of every jar: what it has room for, of n, is at most n, and at most what is left of its 100 (the
+   owner, 2026-12-14: a claim of Jar alone, so that it is one of Jar's laws, which pour is proved by). */
+CLAIM( room_for_is_at_most_what_is_asked_and_what_is_left )
+{
+  for ( uint32_t n : all<uint32_t>() ) {
+    for ( Jar j : all<Jar>() ) {
+      HOLDS( j.roomFor( n ) <= n && j.roomFor( n ) <= 100 - j.count() );
+    }
+  }
+}

@@ -36,11 +36,17 @@ int main() {
     }
     if (which == 1) {
       try {
+      unsigned long long r = me.any();
+      std::printf("any %llu inv=%d\n", r, (int)me.invariant());
+      } catch (int) { std::printf("any pre\n"); }
+    }
+    if (which == 2) {
+      try {
       unsigned long long r = me.least();
       std::printf("least %llu inv=%d\n", r, (int)me.invariant());
       } catch (int) { std::printf("least pre\n"); }
     }
-    if (which == 2) {
+    if (which == 3) {
       try {
       unsigned long long r = me.greatest();
       std::printf("greatest %llu inv=%d\n", r, (int)me.invariant());

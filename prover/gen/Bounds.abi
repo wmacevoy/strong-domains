@@ -2,6 +2,7 @@
 # BoundsLaws.lean, never on Bounds's code (queue item 49).
 Bounds.new() -> Bounds
 Bounds.add(u32) -> void
+Bounds.any() -> u8
 Bounds.least_pre() -> bool
 Bounds.least() -> u32
 Bounds.greatest_pre() -> bool

@@ -478,8 +478,10 @@ RED = [
     ("as it is, a class and the type its methods take: both proved", "Percent Dial", lambda work: None, 0, "PROVED Dial"),
     ("the type's constructor lets 101 through: the type's own proof fails", "Percent Dial",
      replace("sample/stats/dial.h", "value( raw % 101 )", "value( raw % 102 )"), 1, "PercentProof.lean"),
-    ("the type says less than its user needs (at most 101): the type is proved, and its user's proof fails", "Percent Dial",
-     replace("sample/stats/dial.h", "return value <= MOST;", "return value <= MOST + 1;"), 1, "DialProof.lean"),
+    # Since Percent's laws claim "at most 100" (2026-12-14), the type's own claim is what catches it: earlier, and better.
+    ("the type says less than its user needs (at most 101): caught by the type's own claim, at most 100, before its user", "Percent Dial",
+     replace("sample/stats/dial.h", "return value <= MOST;", "return value <= MOST + 1;"), 1,
+     "FAIL: Percent: a HOLDS of claims/Percent.claims.cpp is not proved (proofs/PercentClaimsProof.lean)"),
     ("the user's array is one short of what the type allows: its proof fails", "Percent Dial",
      replace("sample/stats/dial.h", "uint32_t seen[101];", "uint32_t seen[100];"), 1, "DialProof.lean"),
     ("as it is, preconditions: a constructor's, kept by the class that makes one; a method's, kept by a method of its own class", "Score Shelf Board", lambda work: None, 0, "PROVED Board"),
@@ -542,7 +544,8 @@ RED = [
     ("as it is, a function that makes a local value of a class and changes it by its methods: proved", "Bounds larger",
      lambda work: None, 0, "PROVED larger"),
     ("the function asks the local for its greatest before giving it a number: what greatest expects is not kept: not proved", "Bounds larger",
-     replace("sample/local/bounds.h", "  bounds.add( a );\n  bounds.add( b );\n  return bounds.greatest();", "  return bounds.greatest();"),
+     replace("sample/local/bounds.h", "  bounds.add( a );\n  bounds.add( b );\n  return bounds.greatest();",
+             "  (void)a; (void)b;\n  return bounds.greatest();"),
      1, "a proof does not hold (proofs/largerProof.lean)"),
     ("the function changes the local in a loop: refused (a local is changed only in the body's own statements)", "Bounds larger",
      replace("sample/local/bounds.h", "  bounds.add( a );\n  bounds.add( b );", "  for ( uint32_t i = 0; i < 2; i++ ) bounds.add( a );\n  bounds.add( b );"),
@@ -680,9 +683,10 @@ RED = [
     ("the generator drops what a call of itself writes back: the model is not the C++, and the proof that carries the window through each call fails",
      "quick", recur_wrong, 1, "quickProof.lean"),
     ("as it is: proved, two jars lent for reading, and pour's claim of them", "fits Jar pour", lambda work: None, 0, "PROVED pour, as"),
-    ("pour fills the second jar for all that is wanted, not what the first left: its claim is false, and fails when run small", "fits Jar pour",
+    # Since pour is proved over Jar's laws (2026-12-14), its own proof is what catches it, before the claims run small.
+    ("pour fills the second jar for all that is wanted, not what the first left: caught by its own proof, before its claim is run", "fits Jar pour",
      replace("sample/borrow/pour.h", "second.roomFor( want - a )", "second.roomFor( want )"), 1,
-     "FAIL: pour: a HOLDS of claims/pour.claims.cpp is not proved: run at small bounds, it is false"),
+     "FAIL: pour: a proof does not hold (proofs/pourProof.lean)"),
     # A write through a window (queue item 45's (j)): part of one window put into another, at a proved offset and length.
     ("as it is: proved, part of one window put into another at the offset and length a Piece keeps", "Piece", lambda work: None, 0, "PROVED Piece"),
     ("Piece takes a window one byte short of a whole: a piece may end past its end, and the safety proof fails", "Piece",
@@ -765,6 +769,18 @@ RED += [
     ("Percent's claim made wrong, n % 100 for n % 101: false, and it fails when run small", "Percent",
      drafted("Percent", replace("claims/Percent.claims.cpp", "HOLDS( p.number() == n % 101 );", "HOLDS( p.number() == n % 100 );")), 1,
      "run at small bounds, it is false"),
+    # What each operation expects of its caller is one of the laws (the owner, 2026-12-14), said by the
+    # ABI: Water's `take` by its getter level(). One that reads the state any other way cannot be said.
+    ("a precondition of a domain with laws that reads its state, not by a getter: its laws refused", "Water",
+     replace("sample/has/water.h", "pre( n <= level() )", "pre( n <= ml )"), 1, "laws: REFUSED: Water: what `take` expects"),
+    ("a precondition that calls a method that is not `return value;` alone: refused", "Water",
+     replace("sample/has/water.h", "uint32_t level() const noexcept { return ml; }",
+             "uint32_t level() const noexcept { uint32_t l = ml; return l; }"), 2, "in a precondition, a call of a const"),
+    # A lent view in the laws (Mark's data(), the owner, 2026-12-14): Keeper copies Mark's bytes by
+    # Mark's ABI, and its proof may not reach for Mark's model instead.
+    ("Keeper's proof imports Mark's model as well as its laws: the audit refuses it", "Mark Keeper",
+     replace("proofs/KeeperProof.lean", "import KeeperOwed\n", "import KeeperOwed\nimport MarkModel\n"), 1,
+     "it imports the model of Mark, which has laws"),
     # The narrow check's read step reads claims as where they are proved: Score's header includes a
     # file that is not there (stats/not-here.h), stubbed as empty in both.
     ("Score's claims read by the narrow check's read step, its header including a file that is not there", "Score",

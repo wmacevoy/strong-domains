@@ -4,11 +4,11 @@ of Clang and refuses nothing: what it is given was read, and checked, by reader.
 
 import re
 
-from cxx import (Byte, Call, Cmp, Compl, Conv, Count, Div, Elem, Lit, LNot, Logic, Name, NonZero,  # noqa: F401
+from cxx import (Byte, Call, Getter, Cmp, Compl, Conv, Count, Div, Elem, Lit, LNot, Logic, Name, NonZero,  # noqa: F401
                  OtherCall, Made, FieldDo, LocalDo, Paren, Bin, SignedBin, Shift, Size, TermOp, Truth, Value,
                  Block, Break, CallStmt, Compound, Continue, Decl, ForLoop, Ite, Fill, Memcpy, Memset, ObjDecl, OutCall, OutDo, Ret, walk,
                  Seq, Set, Skip, Sorted, Step, Sub, Bswap, Gives, Throw, End, ViewDecl, WhileLoop, WinSet, WinPut, WinSwap, walk)
-from cxxtypes import OPTIONS, ClassT, GenT, TermT, binders, convert, dom_op, lean_name, part_states, result_type, seen_by_laws
+from cxxtypes import OPTIONS, ClassT, GenT, TermT, binders, convert, dom_op, lean_name, part_states, result_type, seen_by_laws, laws_var
 
 
 class Writer:
@@ -52,6 +52,10 @@ class Writer:
             return "1#8" if e.value else "0#8"
         if isinstance(e, Name):
             return "me.%s" % lean_name(e.x) if e.what == "field" else lean_name(e.x)
+        if isinstance(e, Getter):       # its value; or, writing the laws (`said_by`), what the getter gives
+            if getattr(self, "said_by", None) is not None:
+                return self.said_by(e.method)
+            return "(%s)" % self.expr(e.value)
         if isinstance(e, Paren):
             return "(%s)" % self.expr(e.e)
         if isinstance(e, Conv):
@@ -424,7 +428,8 @@ class Writer:
             k = "(%s).toNat" % self.expr(s.k) if s.k is not None else "0"
             j = "(%s).toNat" % self.expr(s.j) if s.j is not None else "0"
             how = "copyOwn" if s.src_field or s.src_obj or s.src_num else "copyIn"
-            what = ("%s.%s" % (lean_name(s.src_obj[0]), lean_name(s.src_obj[1])) if s.src_obj else
+            what = (("(%s %s)" % (dom_op(s.src_obj[2], lean_name(s.src_obj[3])), lean_name(s.src_obj[0]))
+                     if laws_var(s.src_obj[2]) else "%s.%s" % (lean_name(s.src_obj[0]), lean_name(s.src_obj[1]))) if s.src_obj else
                     "(Prooc.bytesOf %s)" % lean_name(s.src_num[0]) if s.src_num else
                     "me.%s" % lean_name(s.src_field) if s.src_field else lean_name(s.src_view))
             if s.dst_num:       # into a number's bytes: it becomes the number they are

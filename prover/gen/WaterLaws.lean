@@ -39,6 +39,8 @@ class Laws (S : Type) [ABI S] : Prop where
   fill_safe : ∀ (me : S), (Water.ABI.Inv (S := S)) me → ((Water.ABI.fill (S := S)) me).isSome
   /-- `fill` leaves the invariant true. -/
   fill_inv : ∀ (me : S) (me' : S) (r : Unit), (Water.ABI.Inv (S := S)) me → (Water.ABI.fill (S := S)) me = some (me', r) → (Water.ABI.Inv (S := S)) me'
+  /-- What `take` expects of its caller, said by Water's ABI: what a user shows to call it. -/
+  take_pre_is : ∀ (me : S) (n : BitVec 32), (Water.ABI.Inv (S := S)) me → ((Water.ABI.take_pre (S := S)) me n ↔ ∃ g_level, (Water.ABI.level (S := S)) me = some (me, g_level) ∧ (n ≤ g_level))
   /-- claimed: CLAIM( never_more_than_full ), up to and between its loops. -/
   never_more_than_full : ((∀ (w1 : S), (Water.ABI.Inv (S := S)) w1 → ((∃ r2, (Water.ABI.level (S := S)) w1 = some (w1, r2) ∧ (r2 ≤ 1000#32)) ∧ True)) ∧ True)
   /-- claimed: CLAIM( new_is_full ), up to and between its loops. -/

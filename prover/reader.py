@@ -14,7 +14,7 @@ import sys
 import cxx
 from clang_edge import where, Unsupported, operator_of
 from cxxtypes import ABI_V4, OPTIONS, OWN, READ, USED, BytesT, ClassT, GenT, Int, TermT
-from cxx import (Byte, Call, Cmp, Compl, Conv, Count, Div, Elem, Lit, LNot, Logic, Name, NonZero,
+from cxx import (Byte, Call, Getter, Cmp, Compl, Conv, Count, Div, Elem, Lit, LNot, Logic, Name, NonZero,
                  OtherCall, Made, FieldDo, LocalDo, Paren, Bin, SignedBin, Shift, Size, TermOp, Truth, Value,
                  Block, Break, CallStmt, Compound, Continue, Decl, ForLoop, Ite, Fill, Memcpy, Memset, ObjDecl, OutCall, OutDo, Ret,
                  Seq, Set, Skip, Sorted, Step, Sub, Bswap, Gives, Throw, End, ViewDecl, WhileLoop, WinSet, WinPut, WinSwap)
@@ -410,8 +410,13 @@ class BodyReader:
                 return None
             if any(x.kind != CK.CXX_THIS_EXPR for x in parts[0].get_children()):
                 refuse(c, "a method called on something other than this object")
+            if self.plain and not self.in_ctor and self.m is not None and len(parts) == 1:
+                g = getter_value(self.ready.get(ref.spelling))      # a precondition said by the ABI: by a getter
+                if g is not None:
+                    return Getter(ref.spelling, g, place=where(c))
             if self.in_ctor or self.plain:
-                refuse(c, "a call in the constructor or the invariant")
+                refuse(c, "a call in the constructor or the invariant (in a precondition, a call of a const "
+                          "method that takes nothing and is `return value;` alone is read as that value)")
             not_checked(c, self.m.name if self.m else "the constructor", ref.spelling)
             m = self.ready.get(ref.spelling)
             if m is None:
@@ -871,6 +876,8 @@ class BodyReader:
             return self.other_call(c)
         if k == CK.CALL_EXPR and self.own_call(c) is not None:
             call = self.own_call(c)
+            if isinstance(call, Getter):
+                return call
             if not call.method.const or call.method.result is None:
                 refuse(c, "a call inside an expression to a method that is not const, or gives nothing: "
                           "make the call a statement of its own")
@@ -1589,7 +1596,8 @@ class BodyReader:
             return None
         if self.loops or self.in_block:
             refuse(c, "the bytes of a value of another class read in a loop or a branch of its own (not yet)")
-        return (named(obj[0].spelling), u.k.gives[parts[0].spelling], self.expr(k) if k is not None else None)
+        return (named(obj[0].spelling), u.k.gives[parts[0].spelling], self.expr(k) if k is not None else None,
+                u.k.name, parts[0].spelling)
 
     def memcpy(self, c):
         """memcpy( FIELD [+ k], SOURCE [+ j], n ): n bytes into one of the class's byte arrays,
@@ -1622,11 +1630,11 @@ class BodyReader:
             refuse(c, "a copy from a field in the constructor (it may not have a value yet)")
         count = self.expr(n)
         if dnum:
-            return Memcpy(None, None, src[0], src[1], src[2], count, src_obj=obj[:2] if obj else None, dst_num=dnum, place=where(c))
+            return Memcpy(None, None, src[0], src[1], src[2], count, src_obj=(obj[0], obj[1], obj[3], obj[4]) if obj else None, dst_num=dnum, place=where(c))
         self.assigned.add(dst[0])
         self.cover(dst[0], parts[1], n)
         named(dst[0])
-        return Memcpy(dst[0], dst[2], src[0], src[1], src[2], count, src_obj=obj[:2] if obj else None, src_num=snum, place=where(c))
+        return Memcpy(dst[0], dst[2], src[0], src[1], src[2], count, src_obj=(obj[0], obj[1], obj[3], obj[4]) if obj else None, src_num=snum, place=where(c))
 
     def window_of(self, c, method="copy"):
         """The window parameter a call `W.copy( ... )` (or `W.sub( ... )`) is made on (trusted/subarray.h), or None."""
@@ -2003,6 +2011,17 @@ def bare(n):
     while isinstance(n, (Paren, Conv)):
         n = n.e
     return n
+
+
+def getter_value(m):
+    """Of a method read before: if it is const, takes nothing, and is `return value;` alone, with a
+    value that cannot fail to have one, that value; else None."""
+    if m is None or not m.const or m.params or m.pre or m.throws or m.ends or m.world or m.fuel:
+        return None
+    body = m.body.stmts if isinstance(m.body, Block) else []
+    if len(body) != 1 or not isinstance(body[0], Ret) or body[0].value is None or can_fail(body[0].value, True):
+        return None
+    return body[0].value
 
 
 def can_fail(c, plain, parts=False):

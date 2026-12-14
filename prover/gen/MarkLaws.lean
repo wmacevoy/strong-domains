@@ -15,6 +15,7 @@ class ABI (S : Type) where
   raw : S
   new_s : Prooc.Bytes → Option (Prooc.Outcome S)
   new_b : BitVec 32 → Option S
+  data : S → Vector (BitVec 8) 12
   «at» : S → BitVec 64 → Option (S × BitVec 32)
 
 attribute [instance] ABI.decInv
@@ -33,6 +34,8 @@ class Laws (S : Type) [ABI S] : Prop where
   at_safe : ∀ (me : S) (i : BitVec 64), (Mark.ABI.Inv (S := S)) me → ((Mark.ABI.«at» (S := S)) me i).isSome
   /-- `at` is const: it leaves the state as it was. -/
   at_same : ∀ (me : S) (i : BitVec 64) (me' : S) (r : BitVec 32), (Mark.ABI.«at» (S := S)) me i = some (me', r) → me' = me
+  /-- Mark's invariant, said by what it lends: what a user that copies those bytes knows of them. -/
+  Inv_is : ∀ (me : S), ((Mark.ABI.Inv (S := S)) me ↔ (((((((Mark.ABI.data (S := S) me)[0]).setWidth 32) = 0#32) ∧ ((((Mark.ABI.data (S := S) me)[1]).setWidth 32) = 0#32)) ∧ ((((Mark.ABI.data (S := S) me)[2]).setWidth 32) = 0#32)) ∧ ((((Mark.ABI.data (S := S) me)[3]).setWidth 32) = 0#32)))
   /-- claimed: CLAIM( a_mark_begins_with_four_zeros ), up to and between its loops. -/
   a_mark_begins_with_four_zeros : ((∀ (m1 : S), (Mark.ABI.Inv (S := S)) m1 → ((∃ r2 r3 r4 r5, (Mark.ABI.at (S := S)) m1 (0#64) = some (m1, r2) ∧ (Mark.ABI.at (S := S)) m1 (1#64) = some (m1, r3) ∧ (Mark.ABI.at (S := S)) m1 (2#64) = some (m1, r4) ∧ (Mark.ABI.at (S := S)) m1 (3#64) = some (m1, r5) ∧ ((((r2 = 0#32) ∧ (r3 = 0#32)) ∧ (r4 = 0#32)) ∧ (r5 = 0#32))) ∧ True)) ∧ True)
   /-- claimed: the loop over `i` at line 20: in every round. -/

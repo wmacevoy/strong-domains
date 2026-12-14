@@ -16,6 +16,7 @@ theorem TrayLaws.Proof.owed : TrayLaws.Owed where
   add_inv := Tray.Proof.owed.add_inv
   empty_safe := Tray.Proof.owed.empty_safe
   empty_inv := Tray.Proof.owed.empty_inv
+  add_pre_is := by intros; first | exact Iff.rfl | (simp only [Tray.ABI.add_pre, Tray.ABI.room]; simp [Tray.add_pre, Tray.room])
   never_more_than_full := TrayClaims.Proof.owed.never_more_than_full
   empty_has_all_its_room := TrayClaims.Proof.owed.empty_has_all_its_room
   new_is_empty := TrayClaims.Proof.owed.new_is_empty

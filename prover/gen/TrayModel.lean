@@ -36,7 +36,7 @@ def room (me : Tray) : Option (Tray × BitVec 32) := do
   return (me, (40#32 - me.ml))
 
 /-- WHAT IS EXPECTED OF THE CALLER of `add`: `pre(...)`. Not checked when the program runs: owed by whoever calls. -/
-def add_pre (me : Tray) (n : BitVec 32) : Prop := (n ≤ (40#32 - me.ml))
+def add_pre (me : Tray) (n : BitVec 32) : Prop := (n ≤ ((40#32 - me.ml)))
 
 instance (me : Tray) (n : BitVec 32) : Decidable (add_pre me n) := by unfold add_pre; infer_instance
 

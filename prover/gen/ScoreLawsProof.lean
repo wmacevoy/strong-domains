@@ -10,5 +10,6 @@ theorem ScoreLaws.Proof.owed : ScoreLaws.Owed where
   new_inv := Score.Proof.owed.new_inv
   number_safe := Score.Proof.owed.number_safe
   number_same := Score.Proof.owed.number_same
+  new_pre_is := by intros; first | exact Iff.rfl | (simp only [Score.ABI.new_pre]; simp [Score.new_pre])
   a_score_is_at_most_100 := ScoreClaims.Proof.owed.a_score_is_at_most_100
   a_score_is_what_it_was_made_of_loop1 := ScoreClaims.Proof.owed.a_score_is_what_it_was_made_of_loop1

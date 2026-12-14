@@ -14,6 +14,7 @@ theorem WaterLaws.Proof.owed : WaterLaws.Owed where
   take_inv := Water.Proof.owed.take_inv
   fill_safe := Water.Proof.owed.fill_safe
   fill_inv := Water.Proof.owed.fill_inv
+  take_pre_is := by intros; first | exact Iff.rfl | (simp only [Water.ABI.take_pre, Water.ABI.level]; simp [Water.take_pre, Water.level])
   never_more_than_full := WaterClaims.Proof.owed.never_more_than_full
   new_is_full := WaterClaims.Proof.owed.new_is_full
   filled_is_full := WaterClaims.Proof.owed.filled_is_full

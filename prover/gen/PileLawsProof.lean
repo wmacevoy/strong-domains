@@ -13,3 +13,4 @@ theorem PileLaws.Proof.owed : PileLaws.Owed where
   least_safe := Pile.Proof.owed.least_safe
   least_same := Pile.Proof.owed.least_same
   one_number_is_the_least_loop1 := PileClaims.Proof.owed.one_number_is_the_least_loop1
+  two_numbers_the_least_is_the_smaller_loop2 := PileClaims.Proof.owed.two_numbers_the_least_is_the_smaller_loop2

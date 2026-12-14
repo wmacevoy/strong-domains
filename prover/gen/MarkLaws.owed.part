@@ -15,6 +15,7 @@ class ABI (S : Type) where
   raw : S
   new_s : Prooc.Bytes → Option (Prooc.Outcome S)
   new_b : BitVec 32 → Option S
+  data : S → Vector (BitVec 8) 12
   «at» : S → BitVec 64 → Option (S × BitVec 32)
 
 attribute [instance] ABI.decInv
@@ -33,3 +34,5 @@ class Laws (S : Type) [ABI S] : Prop where
   at_safe : ∀ (me : S) (i : BitVec 64), (Mark.ABI.Inv (S := S)) me → ((Mark.ABI.«at» (S := S)) me i).isSome
   /-- `at` is const: it leaves the state as it was. -/
   at_same : ∀ (me : S) (i : BitVec 64) (me' : S) (r : BitVec 32), (Mark.ABI.«at» (S := S)) me i = some (me', r) → me' = me
+  /-- Mark's invariant, said by what it lends: what a user that copies those bytes knows of them. -/
+  Inv_is : ∀ (me : S), ((Mark.ABI.Inv (S := S)) me ↔ (((((((Mark.ABI.data (S := S) me)[0]).setWidth 32) = 0#32) ∧ ((((Mark.ABI.data (S := S) me)[1]).setWidth 32) = 0#32)) ∧ ((((Mark.ABI.data (S := S) me)[2]).setWidth 32) = 0#32)) ∧ ((((Mark.ABI.data (S := S) me)[3]).setWidth 32) = 0#32)))
