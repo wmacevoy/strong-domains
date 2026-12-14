@@ -33,7 +33,8 @@ from clang_edge import configure_libclang, probe, Unsupported   # noqa: E402
 from cxxtypes import ABI_V4, OPTIONS, READ
 import reader
 from model import emit_model
-from owed import emit_owed
+from owed import emit_owed, owed_fields
+import laws
 from compare import (emit_diff_cpp, emit_diff_cpp_generic, emit_diff_lean, emit_diff_lean_generic,
                      emit_script)
 from subject import PRE_FLAGS, file_scope, named_as, spaces_of, subject_text, with_pre
@@ -66,6 +67,10 @@ def main():
                     help="that method or constructor may end the process, or throw: what is not declared is owed never to")
     ap.add_argument("--invariant-may-be-absent", action="store_true",
                     help="a class with no `bool invariant() const` claims nothing of its state (for a class that cannot be changed)")
+    ap.add_argument("--laws", action="append", default=[], metavar="CLASS",
+                    help="a class it uses that is seen through its laws alone (gen/CLASSLaws.lean), never its model")
+    ap.add_argument("--laws-self", action="store_true",
+                    help="the class has laws: write its ABI and what it owes said of that ABI too (laws.py)")
     ap.add_argument("-o", "--out", default="prover/gen")
     ap.add_argument("--stands", help="WHY: the class is read where it stands in a program whose text is not shaped here, "
                                      "so a raw pointer in its ABI is said, not refused (REQUIREMENTS_v5 SHAPE-4)")
@@ -157,9 +162,14 @@ def main():
             k.qual = qual or k.name
             if wanted and args.as_name:
                 k.name = args.as_name       # the Lean names and the files; the C++ is written with k.qual
+            OPTIONS["laws"] = {u: "%s_S" % u for u in args.laws}     # seen by their laws: the model and what is owed
             written += [(k.name + "Model.lean", emit_model(k, said)),
-                        (k.name + "Owed.lean", emit_owed(k, said)),
-                        (k.name + "Diff.lean", emit_diff_lean_generic(k) if k.generic else emit_diff_lean(k)),
+                        (k.name + "Owed.lean", emit_owed(k, said))]
+            OPTIONS["laws"] = {}        # the comparison runs the real thing: each such domain's model, as its ABI
+            if args.laws_self:
+                written += laws.emit(k, owed_fields)
+            written += [(k.name + "Diff.lean", "".join("import %sInstance\n" % u for u in args.laws) +
+                         (emit_diff_lean_generic(k) if k.generic else emit_diff_lean(k))),
                         (k.name + "_diff.cpp", emit_diff_cpp_generic(k, header) if k.generic else emit_diff_cpp(k, header)),
                         (k.name + ".script", emit_script(k, args.steps))]
     os.makedirs(args.out, exist_ok=True)       # everything is read before anything is written

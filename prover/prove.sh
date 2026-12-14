@@ -104,7 +104,7 @@ for c in "$@"; do
         continue
     fi
     kind=""; cname=""; used=""     # used: the compiled files of each class it uses, which its proof may import
-    lawsused=""                     # of those, each that has laws (a line "laws" in its from/ file): seen through them alone
+    lawsused=""; lawflags=""        # of those, each that has laws (a line "laws" in its from/ file): seen through them alone
     if [ -f "from/$c" ]; then
         : "${SUBJECT:?prove.sh: from/$c names a file of another program: set SUBJECT to its directory}"
         read -r rel kind cname < "from/$c"  # the file; "function" if C is one, not a class; or "class NAME"; or "function NAME", its C++ name (Stats::imp::max)
@@ -146,8 +146,8 @@ for c in "$@"; do
         needs="$needs $(sed -n 's|^buffer \([^ ]*\) \([^ ]*\) \([^ ]*\) \([^ ]*\)$|--buffer '"$SUBJECT"'/\1:\2:\3:\4|p' "from/$c")"
         decl=$(declares "from/$c")
         stands=$(sed -n 's/^stands //p' "from/$c")
-        with_stands "$PYTHON" "$home/prooc.py" "$source" "--${kind:-class}" "$cname" --as "$c" $uses $needs $decl --invariant-may-be-absent -o gen >/dev/null
-        [ -z "$lawsused" ] || "$PYTHON" "$home/laws.py" --user "$c" $lawsused -o gen || { echo "FAIL: $c: not written over the laws of$lawsused"; exit 1; }
+        lawflags=$(for u in $lawsused; do printf ' --laws %s' "$u"; done; ! grep -q '^laws$' "from/$c" || printf ' --laws-self')
+        with_stands "$PYTHON" "$home/prooc.py" "$source" "--${kind:-class}" "$cname" --as "$c" $uses $needs $decl $lawflags --invariant-may-be-absent -o gen >/dev/null
     else
         source="model/$c.hpp"
         decl=$(declares "declares/$c")
@@ -243,8 +243,7 @@ for c in "$@"; do
         "$CXX" -std=c++17 -fsyntax-only -Wall -Wextra -Werror -Imodel -I"$home/model" ${SUBJECT:+-I"$SUBJECT"} "claims/$c.claims.cpp" || { echo "FAIL: $c: claims/$c.claims.cpp does not compile"; exit 1; }
         withs=""; for w in $before; do withs="$withs --with $w"; done
         [ "$kind" != function ] || withs="$withs --with $c:${cname:-$c}:function"    # a function's own file calls it
-        "$PYTHON" "$home/claims.py" "claims/$c.claims.cpp" --class "$c" --named "${cname:-$c}" $withs -Imodel -I"$home/model" ${SUBJECT:+-I"$SUBJECT"} -o gen >/dev/null || { echo "FAIL: $c: claims/$c.claims.cpp is not read"; exit 1; }
-        [ -z "$lawsused" ] || "$PYTHON" "$home/laws.py" --user "$c" $lawsused -o gen || { echo "FAIL: $c: its claims not written over the laws of$lawsused"; exit 1; }
+        "$PYTHON" "$home/claims.py" "claims/$c.claims.cpp" --class "$c" --named "${cname:-$c}" $withs $lawflags -Imodel -I"$home/model" ${SUBJECT:+-I"$SUBJECT"} -o gen >/dev/null || { echo "FAIL: $c: claims/$c.claims.cpp is not read"; exit 1; }
         # the models of the domains beside it that the file uses, which the proof may not change either
         beside=$(sed -n 's/^import \(.*\)\(Model\|Laws\)$/build\/\1\2.olean/p' "gen/${c}ClaimsOwed.lean" | grep -v "^build/${c}Model.olean$" || true)
         # Run small (model/forall.h, PROOC_RUN), once claims.py has read it (what it does not know is

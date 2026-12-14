@@ -79,6 +79,44 @@ class TermT:
         return "Network.Term"
 
 
+def laws_var(name):
+    """The state a domain is seen by, where it is seen through its laws (issue #7, step 2): `U_S` in a
+    user, `S` in its own laws; None where its model is meant. OPTIONS["laws"]: {domain: that state}."""
+    return OPTIONS.get("laws", {}).get(name)
+
+
+def dom_type(name):
+    """A domain's type as a statement names it: its model's, or the state its laws are over."""
+    return laws_var(name) or name
+
+
+def dom_op(name, op):
+    """One of a domain's operations (or `Inv`, or `raw`) as a statement names it: its model's
+    function, or its ABI's, of the state its laws are over."""
+    v = laws_var(name)
+    return "(%s.ABI.%s (S := %s))" % (name, op, v) if v else "%s.%s" % (name, op)
+
+
+def seen_by_laws(uses):
+    """Of the domains a class uses, those it sees through their laws alone, in order."""
+    return [u for u in uses if OPTIONS.get("laws", {}).get(u) == "%s_S" % u]
+
+
+def laws_binders(us):
+    """`(U_S : Type) [U.ABI U_S] [U.Laws U_S]` for each domain seen through its laws."""
+    return " ".join("(%s_S : Type) [%s.ABI %s_S] [%s.Laws %s_S]" % (u, u, u, u, u) for u in us)
+
+
+def owed_over_laws(structure, us, fields):
+    """`structure X : Prop where` and its fields, where what is owed is owed of every state of each
+    domain in `us` that keeps its laws: X.Given, of those states, and X, that it is so of every one."""
+    if not us:
+        return ["structure %s : Prop where" % structure] + fields
+    return (["structure %s.Given %s : Prop where" % (structure, laws_binders(us))] + fields +
+            ["", "/-- Owed of every implementation of %s that keeps its laws: what a user may know of it. -/" % ", ".join(us),
+             "def %s : Prop := ∀ %s, %s.Given %s" % (structure, laws_binders(us), structure, " ".join("%s_S" % u for u in us))])
+
+
 class ClassT:
     """A value of another class, as a parameter: a domain of its own, proved apart. What is owed of
     a method that takes one is owed only for values that satisfy that class's invariant, since its
@@ -93,10 +131,10 @@ class ClassT:
         self.ga = "".join(" %d#%d" % (v % (1 << at[0].width), at[0].width) for v in at[1]) if at else ""
 
     def lean(self):
-        return "(%s (%s))" % (self.k.name, self.at[0].lean()) if self.at else self.k.name
+        return "(%s (%s))" % (self.k.name, self.at[0].lean()) if self.at else dom_type(self.k.name)
 
     def inv(self, name):
-        return "%s.Inv%s %s" % (self.k.name, self.ga, name)
+        return "%s%s %s" % (dom_op(self.k.name, "Inv"), self.ga, name)
 
     def of(self, t):
         """A type of the class's own, as it is here: its T is the type it was given."""

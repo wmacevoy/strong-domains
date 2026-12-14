@@ -8,7 +8,7 @@ from cxx import (Byte, Call, Cmp, Compl, Conv, Count, Div, Elem, Lit, LNot, Logi
                  OtherCall, Made, FieldDo, LocalDo, Paren, Bin, SignedBin, Shift, Size, TermOp, Truth, Value,
                  Block, Break, CallStmt, Compound, Continue, Decl, ForLoop, Ite, Fill, Memcpy, Memset, ObjDecl, OutCall, OutDo, Ret, walk,
                  Seq, Set, Skip, Sorted, Step, Sub, Bswap, Gives, Throw, End, ViewDecl, WhileLoop, WinSet, WinPut, WinSwap, walk)
-from cxxtypes import OPTIONS, ClassT, GenT, TermT, binders, convert, lean_name, result_type
+from cxxtypes import OPTIONS, ClassT, GenT, TermT, binders, convert, dom_op, lean_name, result_type, seen_by_laws
 
 
 class Writer:
@@ -80,8 +80,8 @@ class Writer:
             return "(← Prooc.count me.%s %s %s %s)" % (lean_name(e.field), self.nat(e.lo), self.nat(e.hi), self.expr(e.value))
         if isinstance(e, OtherCall):
             m = e.method
-            return "((← %s.%s%s%s %s%s)).2" % (e.klass.k.name, lean_name(m.name), e.klass.ga, " ‹FUEL›" if m.fuel else "",
-                                              "%s.raw" % e.klass.k.name if e.fn else ("me." if e.field else "") + lean_name(e.obj),
+            return "((← %s%s%s %s%s)).2" % (dom_op(e.klass.k.name, lean_name(m.name)), e.klass.ga, " ‹FUEL›" if m.fuel else "",
+                                              dom_op(e.klass.k.name, "raw") if e.fn else ("me." if e.field else "") + lean_name(e.obj),
                                               "".join(" " + self.expr(a) for a in e.args))
         if isinstance(e, Bswap):
             return "(Prooc.bswap %s)" % self.expr(e.e)
@@ -91,7 +91,7 @@ class Writer:
                 return "(← Prooc.Bytes.ofArray me.%s %s (%s).toNat)" % (lean_name(e.field), at, self.expr(e.n))
             return "(← Prooc.Bytes.sub %s %s (%s).toNat)" % (lean_name(e.view), at, self.expr(e.n))
         if isinstance(e, Made):
-            return "(← %s.%s%s%s)" % (e.klass.k.name, e.ctor.name, e.klass.ga, "".join(" " + self.expr(a) for a in e.args))
+            return "(← %s%s%s)" % (dom_op(e.klass.k.name, e.ctor.name), e.klass.ga, "".join(" " + self.expr(a) for a in e.args))
         if isinstance(e, Call):
             return "((← %s)).2" % self.call(e)
         if isinstance(e, Value):
@@ -481,25 +481,25 @@ class Writer:
             call = self.call(s.call)
             out.append("%sme := (← %s).1" % (pad, call) if not s.call.method.const else "%slet _ ← %s" % (pad, call))
         elif isinstance(s, FieldDo) and s.method.throws:
-            out.append("%slet «called» ← %s.%s%s%s me.%s%s" % (pad, s.klass.k.name, lean_name(s.method.name), s.klass.ga,
+            out.append("%slet «called» ← %s%s%s me.%s%s" % (pad, dom_op(s.klass.k.name, lean_name(s.method.name)), s.klass.ga,
                        " ‹FUEL›" if s.method.fuel else "", lean_name(s.field), "".join(" " + self.expr(a) for a in s.args)))
             out.append("%sme := { me with %s := «called».1 }" % (pad, lean_name(s.field)))
             out.append(self.pass_on(pad, "«called».2"))
         elif isinstance(s, FieldDo):        # the part becomes what its method leaves it
-            out.append("%sme := { me with %s := (← %s.%s%s%s me.%s%s).1 }"
-                       % (pad, lean_name(s.field), s.klass.k.name, lean_name(s.method.name), s.klass.ga,
+            out.append("%sme := { me with %s := (← %s%s%s me.%s%s).1 }"
+                       % (pad, lean_name(s.field), dom_op(s.klass.k.name, lean_name(s.method.name)), s.klass.ga,
                           " ‹FUEL›" if s.method.fuel else "", lean_name(s.field), "".join(" " + self.expr(a) for a in s.args)))
         elif isinstance(s, LocalDo) and s.method.throws:
-            out.append("%slet «called» ← %s.%s%s%s %s%s" % (pad, s.klass.k.name, lean_name(s.method.name), s.klass.ga,
+            out.append("%slet «called» ← %s%s%s %s%s" % (pad, dom_op(s.klass.k.name, lean_name(s.method.name)), s.klass.ga,
                        " ‹FUEL›" if s.method.fuel else "", lean_name(s.x), "".join(" " + self.expr(a) for a in s.args)))
             out.append("%s%s := «called».1" % (pad, lean_name(s.x)))
             out.append(self.pass_on(pad, "«called».2"))
         elif isinstance(s, LocalDo):        # the local becomes what its method leaves it
-            out.append("%s%s := (← %s.%s%s%s %s%s).1"
-                       % (pad, lean_name(s.x), s.klass.k.name, lean_name(s.method.name), s.klass.ga,
+            out.append("%s%s := (← %s%s%s %s%s).1"
+                       % (pad, lean_name(s.x), dom_op(s.klass.k.name, lean_name(s.method.name)), s.klass.ga,
                           " ‹FUEL›" if s.method.fuel else "", lean_name(s.x), "".join(" " + self.expr(a) for a in s.args)))
         elif isinstance(s, ObjDecl):
-            made = "%s.%s%s%s" % (s.klass.k.name, s.ctor.name, s.klass.ga, "".join(" " + self.expr(a) for a in s.args))
+            made = "%s%s%s" % (dom_op(s.klass.k.name, s.ctor.name), s.klass.ga, "".join(" " + self.expr(a) for a in s.args))
             if s.ctor.throws:       # what it throws, this throws: it is not caught
                 out.append("%slet .gave %s ← %s | %s" % (pad, lean_name(s.x), made, self.say_return(None, "thrown")))
             else:
@@ -590,7 +590,7 @@ def field_type(f):
 def field_zero(f):
     """A field's value before the constructor has run."""
     if isinstance(f.type, ClassT):
-        return "%s.raw" % f.type.k.name      # a part's storage before its constructor has run
+        return dom_op(f.type.k.name, "raw")      # a part's storage before its constructor has run
     if isinstance(f.type, GenT):
         return "default"        # storage of a type of which nothing is known: any value of it
     if isinstance(f.type, TermT):
@@ -620,7 +620,7 @@ def emit_ctor(k, c):
     for i in (c.inits if c else []):
         f = k.field[i.field]
         if isinstance(i.value, Made) and i.value.ctor.throws:     # what the part's constructor throws, this throws
-            made = "%s.%s%s%s" % (i.value.klass.k.name, i.value.ctor.name, i.value.klass.ga, "".join(" " + body.expr(a) for a in i.value.args))
+            made = "%s%s%s" % (dom_op(i.value.klass.k.name, i.value.ctor.name), i.value.klass.ga, "".join(" " + body.expr(a) for a in i.value.args))
             lines += ["  let .gave «%s» ← %s | return .thrown" % (f.name, made),
                       "  me := { me with %s := «%s» }" % (lean_name(f.name), f.name)]
             continue
@@ -699,13 +699,18 @@ def has_terms(k):
 
 
 def emit_model(k, src):
-    L = ["import Prooc"] + (["import Network"] if has_terms(k) else []) + ["import %sModel" % u for u in k.uses] + ["",
+    us = seen_by_laws(k.uses)
+    L = ["import Prooc"] + (["import Network"] if has_terms(k) else []) + [
+         "import %s%s" % (u, "Laws" if u in us else "Model") for u in k.uses] + ["",
          "/-! GENERATED by prover/prooc.py from %s. Do not edit." % src,
          "Each method of %s as a function: the state and the arguments in, the new state and the" % k.name,
          "result out, or `none` where the C++ would read or write outside an array or a view.",
          "A method with a loop takes `fuel`, the most rounds any of its loops may run: `none` also",
          "if that is not enough. So a result at all means the C++ ends, with no memory error. -/", "",
-         "set_option linter.unusedVariables false", "",
+         "set_option linter.unusedVariables false", ""] + [
+         "-- %s, seen through its laws alone: any state that has its operations\nvariable {%s_S : Type} [%s.ABI %s_S]\n" % (u, u, u, u)
+         for u in us] + [
+
          "structure %s%s where" % (k.name, " (%s : Type)" % k.generic[0] if k.generic else "")]
     for f in k.fields:
         L.append("  %s : %s" % (lean_name(f.name), field_type(f)))

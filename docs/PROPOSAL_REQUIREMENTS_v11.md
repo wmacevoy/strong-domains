@@ -3,6 +3,10 @@
 A proposal (issue #7, step 2, 2026-12-14), not the live requirements: for the owner to accept, change
 or refuse, as a new version. Built with these words on branch `laws-spike`, so that a rename is cheap.
 
+The names are the owner's choice, 2026-12-14: "yes, laws and all<D>()". So *laws* and `all<D>()` are
+settled, with no *contract* and no `every<T>()`. The version as a whole is not yet accepted, and stays a
+proposal until it is.
+
 ## The diff, against REQUIREMENTS_v10's glossary
 
 A new row:
