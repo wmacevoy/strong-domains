@@ -12,6 +12,10 @@ it and says what NAME's proof rests on, and a brief: what an agent needs to prov
 else, so that one agent may be given each, all at once. `draft.py --gather C` then puts each proof
 an agent wrote back into proofs/CProof.lean, if its check passes, and says which are still left.
 
+`draft.py --exchange A_B` does the same for an exchange of two ends: what claims/A_B.claims.cpp owes
+(build/A_BClaimsOwed.olean) drafted into proofs/A_BClaimsProof.lean, the briefs in
+build/left/A_BClaims/, and `--gather A_BClaims` to put back what agents proved.
+
 Nothing here is trusted, as nothing in a proof file is: what the automatic proof finds is checked
 by Lean's kernel and audited as any proof is. It is only a way to spend less attention on the
 statements whose proof is to unfold the method, split on each `if`, and do the arithmetic.
@@ -259,7 +263,7 @@ def write(c, owed, unfold, left, path, second=frozenset(), loops=True):
 SECONDS = int(os.environ.get("DRAFT_SECONDS", "30"))
 
 
-def alone(lean, c, owed, unfold, path, workers=4, tried=None, second=frozenset(), loops=True):
+def alone(lean, c, owed, unfold, path, workers=4, tried=None, second=frozenset(), loops=True, writer=None):
     """The statements the automatic proof does not close, each tried in its own run of Lean, with
     every other statement left as sorry, and given SECONDS of wall clock: one statement whose search
     does not end (maxHeartbeats does not bound all of it) is then LEFT, and does not stall the rest."""
@@ -267,7 +271,10 @@ def alone(lean, c, owed, unfold, path, workers=4, tried=None, second=frozenset()
     names = [n for n, _ in owed]
     def one(name):
         p = "%s.%s.try.lean" % (path[:-len(".lean")], name)
-        write(c, owed, unfold, set(names) - {name}, p, second, loops)
+        if writer:
+            writer(set(names) - {name}, p)
+        else:
+            write(c, owed, unfold, set(names) - {name}, p, second, loops)
         try:
             bad, r = failing(lean, p, owed, timeout=SECONDS)
             return name if name in bad or r.returncode not in (0, 1) else None
@@ -275,7 +282,7 @@ def alone(lean, c, owed, unfold, path, workers=4, tried=None, second=frozenset()
             return name
         finally:
             os.remove(p)
-    with ThreadPoolExecutor(workers) as pool:
+    with ThreadPoolExecutor(int(os.environ.get("DRAFT_WORKERS", workers))) as pool:
         return {n for n in pool.map(one, names if tried is None else [n for n in names if n in tried]) if n}
 
 
@@ -430,15 +437,188 @@ def gather(c, lean):
                                         "; still LEFT: " + ", ".join(refused) if refused else ""))
 
 
+# An exchange (claims/A_B.claims.cpp, its two ends A and B; prove.sh's prove_exchange): what it owes,
+# gen/A_BClaimsOwed.lean, drafted as a class's is, into proofs/A_BClaimsProof.lean. Each field of
+# `A_BClaims.Owed` is a statement; `Network.Codec.Is` of a wire end is four (its own fields), each
+# tried alone. What an honest run accepts is tried by its first two steps (NetworkFacts.lean,
+# `accepts_a_to_b`): one end acts, the other is handed what it sent. A claim that the network knows
+# no secret, or that the key seals nothing twice, is drafted from one statement, `sent` (what every
+# run sends: `Network.Sent`, each term covered and no nonce twice), LEFT once for one agent; the
+# network's side, what it can make of what was sent, is `Network.known_covered`, proved once in
+# NetworkFacts.lean and never again in a proof.
+OPS = ["Network.Ops.pub", "Network.Ops.key", "Network.Ops.pair", "Network.Ops.first", "Network.Ops.second",
+       "Network.Ops.is_pub", "Network.Ops.number", "Network.Ops.«seal»", "Network.Ops.opens", "Network.Ops.opened",
+       "Network.Ops.opened_in", "Network.given", "Network.Codec.term", "Network.Codec.handed", "Network.Holds",
+       "Network.After"]
+# The automatic proof of an exchange's statement: first with each Option do-block split before simp
+# sees it (a `simp_all` over a whole do-block was seen to go past 2 GB), then the class's.
+SPLIT = ("intros; simp only [%s, bind, Option.bind, pure, Option.map] at *; repeat (first | split at * | split); "
+         "all_goals (try simp_all [%s]); all_goals grind")
+ACCEPT = ("first | (refine Network.%saccepts_a_to_b (i := 0) (x := 0) rfl rfl rfl List.mem_cons_self rfl ?_; intro h; simp [%s] at h)"
+          " | (refine Network.%saccepts_b_to_a (i := 0) (x := 0) rfl rfl rfl List.mem_cons_self rfl ?_; intro h; simp [%s] at h)")
+SECRET = ("intro w h; have hu := fun t => Network.Sent.unknown sent h (t := t); have ga := Network.Reach.given_a h; "
+          "have gb := Network.Reach.given_b h; have hc := (sent w h).1; have ho := (sent w h).2; "
+          "simp only [Network.Ops.key] at *; grind")
+# Network.Codec.Is, field by field (Network.lean): (name, statement of codec C, end e, wire end E).
+IS_FIELDS = [
+    ("start", "{E}.start = {e}.start"),
+    ("receive", "∀ s x d s' out, {E}.receive s x d = some (s', out) → {C}.decode d.1 ≠ none → "
+                "{e}.receive s x ({C}.term d) = some (s', out.map {C}.term)"),
+    ("garbage", "∀ s x d s' out, {E}.receive s x d = some (s', out) → {C}.decode d.1 = none → s' = s ∧ out = []"),
+    ("act", "∀ s i s' out, {E}.act s i = some (s', out) → {e}.act s i = some (s', out.map {C}.term)"),
+]
+
+
+def exchange_fields(x):
+    """(field, statement) of each field of X_Claims.Owed, as gen/XClaimsOwed.lean says them."""
+    lines = open("gen/%sClaimsOwed.lean" % x).read().split("\n")
+    i = next(k for k, l in enumerate(lines) if l.startswith("structure %sClaims.Owed : Prop where" % x)) + 1
+    out, doc = [], False
+    for l in lines[i:]:
+        if doc:
+            doc = "-/" not in l
+        elif l.startswith("  /--"):
+            doc = "-/" not in l
+        elif re.match(r"^  «[^»]+» :", l):
+            f, _, st = l[2:].partition(" :")
+            out.append([f, st.strip()])
+        elif l.startswith("    ") and out:
+            out[-1][1] += "\n" + l
+        elif l.strip():
+            break
+    return [(f, st) for f, st in out]
+
+
+def exchange_plan(x):
+    """The theorems of the draft, (name, statement, tactic), in order, and how each field of what is
+    owed is made of them; and the names of the theorems drafted as LEFT from the start."""
+    fields = exchange_fields(x)
+    text = open("gen/%sExchange.lean" % x).read()
+    models = re.findall(r"^import (\S+)Model$", text, re.M)
+    defs = ["%s.%s" % (x, d) for d in re.findall(r"^def (\w+)", text, re.M)]
+    unfold = list(dict.fromkeys([d for m in models for d in definitions(m)] + defs + OPS + PRIMITIVES))
+    names = ", ".join(unfold)
+    plain = "first | (%s) | (%s)" % (SPLIT % (names, names), tactic(unfold))
+    secret = any("Network.Knows" in st or "Network.SealedOnce" in st for _, st in fields)
+    thms, build, start_left = [], [], set()
+    if secret:
+        m = re.search(r"Network\.Accepts (\S+) (\S+)", "\n".join(st for _, st in fields))
+        thms.append(("sent", "Network.Sent %s %s 0" % (m.group(1), m.group(2)), None))
+        start_left.add("sent")
+    short = ", ".join(OPS + defs + PRIMITIVES + ["Prooc.Bytes.byte"])     # (a state, after a step: its head's bytes read)
+    for f, st in fields:
+        is_ = re.match(r"^Network\.Codec\.Is (\S+) (\S+) (\S+)$", st)
+        if re.match(r"^Network\.Accepts \S+ \S+$", st):
+            thms.append(("accepts", st, ACCEPT % ("", short, "", short)))
+            build.append((f, "accepts"))
+        elif re.match(r"^Network\.Codec\.Accepts \S+ \S+ \S+$", st):
+            thms.append(("datagrams_accept", st, ACCEPT % ("Codec.", short, "Codec.", short)))
+            build.append((f, "datagrams_accept"))
+        elif is_:
+            C, e, E = is_.groups()
+            parts = []
+            for k, form in IS_FIELDS:
+                n = "%s_%s" % (E.split(".")[-1], k)
+                thms.append((n, form.format(C=C, e=e, E=E), "rfl" if k == "start" else plain))
+                parts.append(n)
+            build.append((f, "⟨%s⟩" % ", ".join(parts)))
+        else:
+            n = f.strip("«»")
+            t = "first | (%s) | (%s)" % (SECRET, plain) if secret and ("Network.Knows" in st or "Network.SealedOnce" in st) else plain
+            thms.append((n, st, t))
+            build.append((f, n))
+    return thms, build, start_left
+
+
+def write_exchange(x, thms, build, left, path):
+    c = "%sClaims" % x
+    L = ["import %sOwed" % c, "import NetworkFacts", "",
+         "/-! The proof of what claims/%s.claims.cpp claims of the exchange: a DRAFT by draft.py. Nothing" % x,
+         "here is trusted, and nothing here says what is owed: that is `%s.Owed`. Each statement was tried" % c,
+         "by the automatic proofs; a statement they did not close is `sorry`, marked LEFT, which the audit refuses. -/", "",
+         "set_option maxHeartbeats 400000", "set_option linter.unusedSimpArgs false", "set_option linter.unusedVariables false", "",
+         "namespace %s" % c, "namespace Proof", ""]
+    for name, st, t in thms:
+        if name == "sent":
+            L.append("/-- What every run sends: each term covered (no secret but under the key), and no nonce twice under\n"
+                     "the key. Once this is proved, every claim that the network knows no secret follows by\n"
+                     "`Network.Sent.unknown` (NetworkFacts.lean); a proof of it reasons about what the ends send, by\n"
+                     "induction over `Network.Reach`, and never about `Network.Knows`. -/")
+        L.append("theorem %s : %s := by" % (name, st))
+        L.append(LEFT if name in left else "  " + t)
+        L.append("")
+    L += ["/-- Everything owed. -/", "theorem owed : %s.Owed where" % c] + ["  %s := %s" % b for b in build] + \
+         ["", "end Proof", "end %s" % c, ""]
+    open(path, "w").write("\n".join(L))
+
+
+XBRIEF = BRIEF.replace("""What the names mean: the model of {klass} is {model} (each method of the C++ as a function, `none`
+where the C++ would commit a memory error); its primitives are {prooc}. Read them; edit neither.""",
+"""What the names mean: this is a statement of an exchange of two ends. The ends, and the codec of
+their datagrams, are {model} (each method of the C++ as a function, `none` where the C++ would
+commit a memory error); the network is {network}, and what is proved of it once, which you may use,
+is {facts} (`Network.known_covered`: what the network can know, given what was sent;
+`Network.Sent`). Their primitives are {prooc}. Read them; edit none.
+A theorem above yours in the file (`sent`, among them) may be used even if it is LEFT: it is
+another agent's.""")
+
+
+def exchange_briefs(x, thms, left, lean):
+    c = "%sClaims" % x
+    home = os.path.dirname(os.path.abspath(__file__))
+    text = open("gen/%sExchange.lean" % x).read()
+    files = [os.path.abspath("gen/%sExchange.lean" % x)] + [os.path.abspath("gen/%sModel.lean" % m) for m in re.findall(r"^import (\S+)Model$", text, re.M)]
+    for name, st, _ in thms:
+        if name not in left:
+            continue
+        d = os.path.abspath(os.path.join("build", "left", c, name))
+        os.makedirs(d, exist_ok=True)
+        shutil.copy("proofs/%sProof.lean" % c, os.path.join(d, "%sProof.lean" % c))
+        open(os.path.join(d, "check.sh"), "w").write(CHECK.format(name=name, klass=c, build=os.path.abspath("build"),
+                                                                  lean=os.path.abspath(lean) if os.sep in lean else lean))
+        open(os.path.join(d, "BRIEF.md"), "w").write(XBRIEF.format(
+            file=os.path.join(d, "%sProof.lean" % c), name=name, statement=st, check=os.path.join(d, "check.sh"),
+            forbidden=", ".join(FORBIDDEN), klass=c, model=", ".join(files), network=os.path.join(home, "Network.lean"),
+            facts=os.path.join(home, "NetworkFacts.lean"),
+            prooc=os.path.join(home, "Prooc.lean") + " and " + os.path.join(home, "ProocCore.lean"), tries=12))
+
+
+def draft_exchange(x, lean, out=None):
+    c = "%sClaims" % x
+    path = out or "proofs/%sProof.lean" % c
+    if out is None and os.path.exists(path):
+        sys.exit("draft: %s is there already: a draft is written only where there is no proof (or name one with -o)" % path)
+    if not os.path.exists("build/%sOwed.olean" % c):
+        sys.exit("draft: build/%sOwed.olean is not there: prove.sh compiles what is owed first" % c)
+    thms, build, start_left = exchange_plan(x)
+    owed = [(n, st) for n, st, _ in thms]
+    writer = lambda left, p: write_exchange(x, thms, build, left, p)
+    tried = [n for n, _ in owed if n not in start_left]
+    left = start_left | alone(lean, c, owed, [], path, tried=tried, writer=writer)
+    writer(left, path)
+    still, r = failing(lean, path, owed)
+    if still or r.returncode not in (0, 1):
+        print(r.stdout + r.stderr)
+        sys.exit("draft: %s does not compile with what is left as sorry: the draft is wrong, not the exchange" % path)
+    if out is None:
+        exchange_briefs(x, thms, left, lean)
+    print("draft: %s: %d of %d statements proved by the automatic proof%s" % (
+        c, len(owed) - len(left), len(owed), "; LEFT: " + ", ".join(n for n, _ in owed if n in left) +
+        (" (a brief for each: build/left/%s/)" % c if out is None else "") if left else ""))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("klass")
     ap.add_argument("-o", dest="out")
     ap.add_argument("--gather", action="store_true", help="put back the proofs agents wrote in build/left/C")
+    ap.add_argument("--exchange", action="store_true", help="KLASS is an exchange A_B: draft what its claims owe")
     a = ap.parse_args()
     c, lean = a.klass, os.environ.get("LEAN", "lean")
     if a.gather:
         return gather(c, lean)
+    if a.exchange:
+        return draft_exchange(c, lean, a.out)
     path = a.out or "proofs/%sProof.lean" % c
     if a.out is None and os.path.exists(path):
         sys.exit("draft: %s is there already: a draft is written only where there is no proof (or name one with -o)" % path)

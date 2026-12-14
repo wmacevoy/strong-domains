@@ -21,25 +21,26 @@ PATH="$bin:$PATH"; export PATH          # the audit and leanchecker ask `lean` w
 mkdir -p build gen
 export LEAN_PATH=build
 if [ -z "$READ_ONLY" ]; then
-    cp "$home/ProocCore.lean" "$home/Prooc.lean" "$home/Network.lean" "$home/Audit.lean" build/      # lean reads only what is under the directory it runs in
+    cp "$home/ProocCore.lean" "$home/Prooc.lean" "$home/Network.lean" "$home/NetworkFacts.lean" "$home/Audit.lean" build/      # lean reads only what is under the directory it runs in
     # The prelude (ProocCore, the neutral core, and Prooc, C++'s primitives over it), the network (Network: a model with a Strong::Term imports it) and the audit
     # are made once for each text of them and each Lean, and kept
     # (PROVER_CACHE; the prover's own build/cache if not set), so that a run starts with them made:
     # Prooc compiled, and the audit compiled to a program by the same Lean (`lean -c`, `leanc`), not
     # elaborated again and interpreted at each proof. What the audit asks is its text, as before;
     # judge.sh holds the program to the interpreted audit on every class it proves.
-    cache=${PROVER_CACHE:-$home/build/cache}/$( (cat "$home/ProocCore.lean" "$home/Prooc.lean" "$home/Network.lean" "$home/Audit.lean"; "$LEAN" --version) | sha256sum | cut -c1-16)
+    cache=${PROVER_CACHE:-$home/build/cache}/$( (cat "$home/ProocCore.lean" "$home/Prooc.lean" "$home/Network.lean" "$home/NetworkFacts.lean" "$home/Audit.lean"; "$LEAN" --version) | sha256sum | cut -c1-16)
     if [ ! -x "$cache/audit" ]; then
         mkdir -p "$(dirname "$cache")"
         made=$(mktemp -d "$cache.part.XXXXXX")
-        cp "$home/ProocCore.lean" "$home/Prooc.lean" "$home/Network.lean" "$home/Audit.lean" "$made/"
-        (cd "$made" && export LEAN_PATH=. && "$LEAN" -o ProocCore.olean ProocCore.lean && "$LEAN" -o Prooc.olean Prooc.lean && "$LEAN" -o Network.olean Network.lean && "$LEAN" -c Audit.c Audit.lean && "$bin/leanc" Audit.c -o audit) \
+        cp "$home/ProocCore.lean" "$home/Prooc.lean" "$home/Network.lean" "$home/NetworkFacts.lean" "$home/Audit.lean" "$made/"
+        (cd "$made" && export LEAN_PATH=. && "$LEAN" -o ProocCore.olean ProocCore.lean && "$LEAN" -o Prooc.olean Prooc.lean && "$LEAN" -o Network.olean Network.lean && "$LEAN" -o NetworkFacts.olean NetworkFacts.lean && "$LEAN" -c Audit.c Audit.lean && "$bin/leanc" Audit.c -o audit) \
             || { rm -rf "$made"; echo "FAIL: the prelude, the network or the audit does not compile"; exit 1; }
         mv -T "$made" "$cache" 2>/dev/null || rm -rf "$made"      # another run made it first: the same
     fi
     cp "$cache/ProocCore.olean" build/ProocCore.olean
     cp "$cache/Prooc.olean" build/Prooc.olean
     cp "$cache/Network.olean" build/Network.olean
+    cp "$cache/NetworkFacts.olean" build/NetworkFacts.olean     # (proved, not trusted: what a proof of an exchange may use)
     audit=$cache/audit
 fi
 # "ends NAME: why", in a class's from/C (or declares/C, for one of model/): that method or constructor
@@ -84,7 +85,7 @@ prove_exchange() {
     "$PYTHON" "$home/exchange.py" "$ea" "$eb" $withcodec -o gen >/dev/null || { echo "FAIL: $x: $ea and $eb are not the two ends of an exchange"; exit 1; }
     "$PYTHON" "$home/exchange_claims.py" "claims/$x.claims.cpp" --ends "$ea" "$eb" $withcodec $inc -o gen >/dev/null || { echo "FAIL: $x: claims/$x.claims.cpp is not read"; exit 1; }
     key=$( { "$LEAN" --version
-             (cd "$home" && cat prove.sh exchange.py exchange_claims.py ProocCore.lean Prooc.lean Network.lean Audit.lean model/forall.h model/runs.h trusted/term.h)
+             (cd "$home" && cat prove.sh exchange.py exchange_claims.py ProocCore.lean Prooc.lean Network.lean NetworkFacts.lean Audit.lean model/forall.h model/runs.h trusted/term.h)
              for f in "gen/${x}Exchange.lean" "gen/${x}ClaimsOwed.lean" "proofs/${x}ClaimsProof.lean" "claims/$x.claims.cpp"; do echo "== $f"; cat "$f"; done
              for u in "$ea" "$eb" $codec; do echo "== uses $u"; cat "build/$u.key" 2>/dev/null || echo "(no key)"; done
            } | sha256sum | cut -d' ' -f1 )
@@ -99,13 +100,17 @@ prove_exchange() {
     echo "RAN $x, claims/$x.claims.cpp small (every run of up to PROOC_STEPS steps the ends' own terms make): $ran (a test: it proves nothing)"
     "$LEAN" -o "build/${x}Exchange.olean" "gen/${x}Exchange.lean"
     "$LEAN" -o "build/${x}ClaimsOwed.olean" "gen/${x}ClaimsOwed.lean"
-    fixed=$(sha256sum build/ProocCore.olean build/Prooc.olean build/Network.olean "build/${ea}Model.olean" "build/${eb}Model.olean" $codecolean "build/${x}Exchange.olean" "build/${x}ClaimsOwed.olean")
+    # No proof yet: draft.py writes a first one, as of a class (`sorry` marked LEFT where it did not close).
+    [ -f "proofs/${x}ClaimsProof.lean" ] || "$PYTHON" "$home/draft.py" --exchange "$x"
+    fixed=$(sha256sum build/ProocCore.olean build/Prooc.olean build/Network.olean build/NetworkFacts.olean "build/${ea}Model.olean" "build/${eb}Model.olean" $codecolean "build/${x}Exchange.olean" "build/${x}ClaimsOwed.olean")
     "$LEAN" -o "build/${x}ClaimsProof.olean" "proofs/${x}ClaimsProof.lean" || { echo "FAIL: $x: a HOLDS of claims/$x.claims.cpp is not proved (proofs/${x}ClaimsProof.lean)"; exit 1; }
-    [ "$fixed" = "$(sha256sum build/ProocCore.olean build/Prooc.olean build/Network.olean "build/${ea}Model.olean" "build/${eb}Model.olean" $codecolean "build/${x}Exchange.olean" "build/${x}ClaimsOwed.olean")" ] || { echo "FAIL: $x: the proof changed what it is checked against"; exit 1; }
+    [ "$fixed" = "$(sha256sum build/ProocCore.olean build/Prooc.olean build/Network.olean build/NetworkFacts.olean "build/${ea}Model.olean" "build/${eb}Model.olean" $codecolean "build/${x}Exchange.olean" "build/${x}ClaimsOwed.olean")" ] || { echo "FAIL: $x: the proof changed what it is checked against"; exit 1; }
+    left=$(grep -c -- '-- LEFT: the automatic proof' "proofs/${x}ClaimsProof.lean" || true)
+    [ "$left" = 0 ] || { echo "FAIL: $x: $left statements LEFT by draft.py in proofs/${x}ClaimsProof.lean: prove them there"; exit 1; }
     "$audit" "${x}Claims" > "build/${x}Claims.audit" || { cat "build/${x}Claims.audit"; echo "FAIL: $x: the audit refused the proof (proofs/${x}ClaimsProof.lean)"; exit 1; }
     "$bin/leanchecker" "${x}ClaimsProof" || { echo "FAIL: $x: Lean's kernel, asked again, does not accept the proof of its claims"; exit 1; }
     {   echo "exchange $x: $ea and $eb, as their classes were proved above"; "$LEAN" --version
-        (cd "$home" && sha256sum exchange.py exchange_claims.py ProocCore.lean Prooc.lean Network.lean Audit.lean model/forall.h model/runs.h trusted/term.h)
+        (cd "$home" && sha256sum exchange.py exchange_claims.py ProocCore.lean Prooc.lean Network.lean NetworkFacts.lean Audit.lean model/forall.h model/runs.h trusted/term.h)
         sha256sum "claims/$x.claims.cpp" "gen/${x}Exchange.lean" "gen/${x}ClaimsOwed.lean" "proofs/${x}ClaimsProof.lean"
         cat "build/${x}Claims.audit"
         echo "the kernel, asked again (leanchecker): accepted"

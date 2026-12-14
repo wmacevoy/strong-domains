@@ -113,6 +113,26 @@ stalls nothing else (2026-11-29: `Seats`, whose invariant counts, stalled the dr
 minutes when its statements were tried in one run, before its counts were written as numbers;
 now its draft takes 8 seconds, and leaves one statement).
 
+**An exchange's draft** (since 2026-12-14, docs/QUEUE.md item 57). `draft.py --exchange A_B`
+(prove.sh runs it for an exchange with no `proofs/A_BClaimsProof.lean`) drafts what its claims owe
+in the same way: each field of `A_BClaims.Owed` a statement, and `Network.Codec.Is` of a wire end
+four, one per field (start, a datagram read, one whose head is none, an act), each tried alone with
+its Option do-blocks split before `simp` sees them, then the class's automatic proof (a `simp_all`
+over a whole do-block was seen past 2 GB). What an honest run accepts, of terms and of datagrams, is
+tried by its first two steps (`accepts_a_to_b`: one end acts, the other is handed what it sent). A
+claim that the network knows no secret, or that the key seals nothing twice, is drafted from one
+statement, `sent` (`Network.Sent`: in every world reached each term sent is covered, no secret but
+under the key, and no nonce sealed twice), LEFT once for one agent; what the network can make of
+what it was sent is `Network.known_covered`, proved once in `NetworkFacts.lean`, so no proof of a
+claim reasons about `Network.Knows` again. `NetworkFacts.lean` is proved, not trusted: the trusted
+part (`Network.lean`) is unchanged by it, and a proof that uses it is audited to its axioms as any
+is. Of the sample's exchange (`claims/Sender_Receiver.claims.cpp`), 9 of the 16 statements are
+closed by the draft (both runs accepted, the codecs' start and garbage, and the two secrecy claims,
+7 and 5 lines, from `sent`); the 7 left were given one Haiku agent each and all proved, none by
+hand (`wireSender_receive` on a second try). The proof is 730 lines, where the one written before
+was 598: `sent` took 172, and the agent of `only_what_was_given_is_kept` (324 lines), working while
+`sent` was not yet proved, built that run invariant again inside its own proof rather than use it.
+
 ## The invariant reviewed
 
 A proof shows that the invariant holds, not that it says enough. "a fully automatic proof means

@@ -847,6 +847,16 @@ RED += [
 ]
 
 
+# The draft of an exchange (docs/QUEUE.md item 57): with its proof taken away, draft.py --exchange
+# writes one, closing what an honest run accepts, the codecs' start and garbage, and the secrecy
+# claims from `sent`; the rest is LEFT, and not proved.
+RED += [
+    ("no proof of the exchange's claims: draft.py writes one, 9 of its 16 statements closed, the rest LEFT", "Head Sender Receiver Sender_Receiver",
+     lambda work: os.remove(os.path.join(work, "proofs", "Sender_ReceiverClaimsProof.lean")), 1,
+     "draft: Sender_ReceiverClaims: 9 of 16 statements proved by the automatic proof"),
+]
+
+
 def red():
     for name, klass, edit, code, expect in RED:
         got, out = prove(edit, klass)
