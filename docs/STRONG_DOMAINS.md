@@ -272,6 +272,16 @@ model at all. The prover writes, from the domain's code and its claims and nothi
 The audit's line to check is now: no proof imports both `DLaws` and `DModel`, unless it is D's own.
 A claim over every value D's invariant keeps is written `for ( D x : all<D>() )` (the same `all` as
 of numbers), so a law is generated from the C++, never written in Lean by hand (SHAPE-C).
+
+**What the claims language reads** (the owner, 2026-12-14: "yes, add arithmetic and template claims
+before the batch"): objects of the set's classes, made or over `all<D>()`; loops over `all<T>()` and
+`all<T>( a, b )` of unsigned numbers and over `every_bytes()`; calls of their methods and of the set's
+functions; and `HOLDS` of comparisons, `&&`, `||`, `!`, `?:`, `invariant()` and a const method giving
+a bool. Of numbers it reads `+ - % &` on one unsigned type of 32 bits or more, as C++ computes them
+(modulo 2^w; `%` by a number written out that is not 0, since by 0 C++ is undefined), and refuses a
+narrower one (C++ makes it an int first). A claim of a class template is said of one instance, its
+parameters written out (`bounded<0, 100, uint32_t>`): C++ cannot quantify over them; the template's
+own laws, from what it owes, are of every instance. `prover/claims.py`'s docstring says it in full.
 **A part is seen as a user sees it** (DOM-4; the owner, 2026-12-14: "a domain should only expose the
 abi to it's container, even if it's contents are another domain. i think this is what you are asking
 and what allows domains to scale inward as well."). A domain held as a part, a field of another, is

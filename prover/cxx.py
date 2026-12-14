@@ -84,7 +84,8 @@ class Paren(Node):
 
 @dataclass
 class Bin(Node):
-    """`a op b`, op one of + - * & | ^, on one unsigned type. (spike: bin)"""
+    """`a op b`, op one of + - * & | ^, on one unsigned type. (spike: bin) In a claim: + - % &, on
+    one unsigned type of 32 bits or more (claims_reader.number), % by a literal that is not 0."""
     op: str
     a: Node
     b: Node
@@ -780,6 +781,8 @@ class AllBytes(Node):
 
 @dataclass
 class Proof(Node):
-    """`CLAIM( name ) { body }`."""
+    """`CLAIM( name ) { body }`. `instances`: of each object of a class template, by its name, the
+    instance it is of: (its type T, in Lean; the values of its parameters, each `v#w`)."""
     name: str
     body: list
+    instances: dict = None

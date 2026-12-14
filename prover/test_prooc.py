@@ -704,6 +704,16 @@ def hello_laws(*edits):
     return edit
 
 
+def drafted(d, *edits):
+    """laws-draft/D.claims.cpp and its drafted proof, set where a domain's claims are."""
+    def edit(work):
+        shutil.copy(os.path.join(HERE, "laws-draft", d + ".claims.cpp"), os.path.join(work, "claims"))
+        shutil.copy(os.path.join(HERE, "laws-draft", d + ".claims-proof.lean"), os.path.join(work, "proofs", d + "ClaimsProof.lean"))
+        for e in edits:
+            e(work)
+    return edit
+
+
 RED += [
     ("as it is: proved, max3 from max's laws alone (a function seen through its laws)", "max max3", hello_laws(), 0,
      "PROVED max3, as claims/max3.claims.cpp says it"),
@@ -739,6 +749,20 @@ RED += [
      lambda work: ([open(os.path.join(work, "from", d), "a").write("laws\n") for d in ("Water", "Tray")],
                    os.remove(os.path.join(work, "proofs", "StationProof.lean"))), 1,
      "draft: Station:"),
+    # The claims language reads + - % & on one unsigned type of 32 bits or more, and claims of a class
+    # template said of an instance (the owner, 2026-12-14: "yes, add arithmetic and template claims").
+    # The drafted claims of laws-draft/, with their drafted proofs, set in claims/ and proofs/.
+    ("bounded_of's claims, of its instance bounded<0, 100, uint32_t>: proved", "bounded_of",
+     drafted("bounded_of"), 0, "PROVED bounded_of, as claims/bounded_of.claims.cpp says it"),
+    ("Water's claims, 1000 - n among them: proved", "Water", drafted("Water"), 0, "PROVED Water, as claims/Water.claims.cpp says it"),
+    ("Percent's claims, n % 101 among them: proved", "Percent", drafted("Percent"), 0, "PROVED Percent, as claims/Percent.claims.cpp says it"),
+    ("Water's claim made wrong where the run small does not look (the level is never 523): its proof fails", "Water",
+     drafted("Water", replace("claims/Water.claims.cpp", "HOLDS( w.level() == 1000 - n );",
+                              "HOLDS( w.level() == 1000 - n && w.level() + 477 != 1000 );")), 1,
+     "a HOLDS of claims/Water.claims.cpp is not proved (proofs/WaterClaimsProof.lean)"),
+    ("Percent's claim made wrong, n % 100 for n % 101: false, and it fails when run small", "Percent",
+     drafted("Percent", replace("claims/Percent.claims.cpp", "HOLDS( p.number() == n % 101 );", "HOLDS( p.number() == n % 100 );")), 1,
+     "run at small bounds, it is false"),
     ("as it is: proved, Inbox from the laws of bounded_of, a class template", "bounded_of Inbox",
      lambda work: (open(os.path.join(work, "from", "bounded_of"), "a").write("laws\n"), os.remove(os.path.join(work, "proofs", "InboxProof.lean"))), 0,
      "PROVED Inbox"),

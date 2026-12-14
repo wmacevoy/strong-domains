@@ -249,11 +249,11 @@ for c in "$@"; do
         hdr=$( [ ! -f "from/$c" ] || awk 'NR == 1 { print $1 }' "from/$c" )     # (a class of model/ has no from/ file)
         if [ -n "$hdr" ] && [ -f "${SUBJECT:-.}/$hdr" ]; then
             for inc in $(sed -n 's/^#include "\(.*\)".*/\1/p' "${SUBJECT:-.}/$hdr"); do
-                [ -f "${SUBJECT:-.}/$inc" ] || [ -f "$(dirname "${SUBJECT:-.}/$hdr")/$inc" ] || [ -f "model/$inc" ] || [ -f "$home/model/$inc" ] \
+                [ -f "${SUBJECT:-.}/$inc" ] || [ -f "$(dirname "${SUBJECT:-.}/$hdr")/$inc" ] || [ -f "model/$inc" ] || [ -f "$home/model/$inc" ] || [ -f "$home/trusted/$inc" ] \
                     || { mkdir -p "$stubs/$(dirname "$inc")"; : > "$stubs/$inc"; }
             done
         fi
-        cflags="-Dpre(condition)= -Dpost(condition)= -I$stubs"
+        cflags="-Dpre(condition)= -Dpost(condition)= -I$stubs -I$home/trusted"     # (trusted/: what the proofs rest on, throws.h)
         "$CXX" -std=c++17 -fsyntax-only -Wall -Wextra -Werror $cflags -Imodel -I"$home/model" ${SUBJECT:+-I"$SUBJECT"} "claims/$c.claims.cpp" || { echo "FAIL: $c: claims/$c.claims.cpp does not compile"; exit 1; }
         withs=""; for w in $before; do withs="$withs --with $w"; done
         [ "$kind" != function ] || withs="$withs --with $c:${cname:-$c}:function"    # a function's own file calls it
