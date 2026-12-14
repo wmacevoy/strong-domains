@@ -1,0 +1,10 @@
+Line.MOST = 64 i32 const
+Line.add(i32) -> bool
+Line.addAll(reading i32[], i32, i32) -> i32
+Line.at(i32) -> i32 query
+Line.invariant() -> bool query
+Line.serve() -> i32
+Line.serveInto(window i32[], i32, i32) -> i32
+Line.serveTo(emplacer i32, i32) -> i32
+Line.size() -> i32 query
+domain Line

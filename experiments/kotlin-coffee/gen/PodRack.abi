@@ -1,0 +1,5 @@
+PodRack.invariant() -> bool query
+PodRack.podsIn(i32) -> i32 query
+PodRack.restock(i32, i32) -> bool
+PodRack.take(i32) -> bool
+domain PodRack

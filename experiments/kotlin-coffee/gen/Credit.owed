@@ -1,0 +1,6 @@
+Credit(): a new one satisfies invariant()
+Credit.balance: from every reachable state, throws nothing and leaves invariant() true; a query: leaves the state as it was
+Credit.insert: from every reachable state, throws nothing and leaves invariant() true
+Credit.pay: from every reachable state, throws nothing and leaves invariant() true
+Credit.refund: from every reachable state, throws nothing and leaves invariant() true
+Credit.invariant: from every reachable state, throws nothing and leaves invariant() true; a query: leaves the state as it was

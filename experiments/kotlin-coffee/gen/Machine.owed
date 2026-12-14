@@ -1,0 +1,11 @@
+Machine(): a new one satisfies invariant()
+Machine.insert: from every reachable state, throws nothing and leaves invariant() true
+Machine.buy: from every reachable state, throws nothing and leaves invariant() true
+Machine.takeChange: from every reachable state, throws nothing and leaves invariant() true
+Machine.refund: from every reachable state, throws nothing and leaves invariant() true
+Machine.restock: from every reachable state, throws nothing and leaves invariant() true
+Machine.fill: from every reachable state, throws nothing and leaves invariant() true
+Machine.balance: from every reachable state, throws nothing and leaves invariant() true; a query: leaves the state as it was
+Machine.podsIn: from every reachable state, throws nothing and leaves invariant() true; a query: leaves the state as it was
+Machine.level: from every reachable state, throws nothing and leaves invariant() true; a query: leaves the state as it was
+Machine.invariant: from every reachable state, throws nothing and leaves invariant() true; a query: leaves the state as it was

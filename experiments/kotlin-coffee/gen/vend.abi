@@ -1,0 +1,1 @@
+vend(reading Credit, i32, reading PodRack, i32, reading WaterTank) -> i32

@@ -1,0 +1,9 @@
+Line(): a new one satisfies invariant()
+Line.size: from every reachable state, throws nothing and leaves invariant() true; a query: leaves the state as it was
+Line.at: from every reachable state, throws nothing and leaves invariant() true; a query: leaves the state as it was
+Line.add: from every reachable state, throws nothing and leaves invariant() true
+Line.serve: from every reachable state, throws nothing and leaves invariant() true
+Line.addAll: from every reachable state, throws nothing and leaves invariant() true; src only read: as it was lent
+Line.serveInto: from every reachable state, throws nothing and leaves invariant() true; dst may be written (the body passes it on): nothing owed of it here, its claims file says its frame
+Line.serveTo: from every reachable state, throws nothing and leaves invariant() true; out lent to put: a refusal is final, nothing put after the call
+Line.invariant: from every reachable state, throws nothing and leaves invariant() true; a query: leaves the state as it was

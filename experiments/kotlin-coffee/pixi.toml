@@ -1,0 +1,10 @@
+# The experiment's own toolchain: Kotlin and a JDK from conda-forge, into .pixi/ here, nothing system-wide.
+[workspace]
+name = "kotlin-coffee"
+channels = ["conda-forge"]
+platforms = ["osx-arm64", "linux-64", "linux-aarch64"]
+
+[dependencies]
+kotlin = "2.5.*"
+openjdk = "*"
+python = ">=3.9"

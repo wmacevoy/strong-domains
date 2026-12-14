@@ -1,0 +1,6 @@
+Credit.balance() -> i32 query
+Credit.insert(i32) -> bool
+Credit.invariant() -> bool query
+Credit.pay(i32) -> i32
+Credit.refund() -> i32
+domain Credit

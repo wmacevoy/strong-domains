@@ -1,0 +1,5 @@
+WaterTank.draw(i32) -> bool
+WaterTank.fill(i32) -> void
+WaterTank.invariant() -> bool query
+WaterTank.level() -> i32 query
+domain WaterTank

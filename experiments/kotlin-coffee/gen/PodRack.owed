@@ -1,0 +1,5 @@
+PodRack(): a new one satisfies invariant()
+PodRack.podsIn: from every reachable state, throws nothing and leaves invariant() true; a query: leaves the state as it was
+PodRack.take: from every reachable state, throws nothing and leaves invariant() true
+PodRack.restock: from every reachable state, throws nothing and leaves invariant() true
+PodRack.invariant: from every reachable state, throws nothing and leaves invariant() true; a query: leaves the state as it was

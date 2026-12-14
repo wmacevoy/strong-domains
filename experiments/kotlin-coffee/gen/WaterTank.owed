@@ -1,0 +1,5 @@
+WaterTank(): a new one satisfies invariant()
+WaterTank.level: from every reachable state, throws nothing and leaves invariant() true; a query: leaves the state as it was
+WaterTank.fill: from every reachable state, throws nothing and leaves invariant() true
+WaterTank.draw: from every reachable state, throws nothing and leaves invariant() true
+WaterTank.invariant: from every reachable state, throws nothing and leaves invariant() true; a query: leaves the state as it was

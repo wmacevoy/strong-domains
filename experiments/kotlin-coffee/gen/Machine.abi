@@ -1,0 +1,13 @@
+Machine.CUP = 250 i32 const
+Machine.OWED = 1000 i32 const
+Machine.balance() -> i32 query
+Machine.buy(i32, i32) -> i32
+Machine.fill(i32) -> void
+Machine.insert(i32) -> bool
+Machine.invariant() -> bool query
+Machine.level() -> i32 query
+Machine.podsIn(i32) -> i32 query
+Machine.refund() -> i32
+Machine.restock(i32, i32) -> bool
+Machine.takeChange() -> i32
+domain Machine
