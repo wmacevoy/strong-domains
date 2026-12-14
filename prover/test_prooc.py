@@ -1507,9 +1507,10 @@ PROOF( steps_are_at_most_nine )
         steps = [[sys.executable, os.path.join(HERE, "prooc.py"), os.path.join(d, "C.hpp"), "--class", "C", "-o", gen],
                  [sys.executable, os.path.join(HERE, "claims.py"), os.path.join(d, "C.claims.cpp"), "--class", "C", "--named", "C",
                   "-I" + d, "-I" + os.path.join(HERE, "model"), "-o", gen]]
-        shutil.copy(os.path.join(HERE, "Prooc.lean"), build)
-        for m in ["Prooc", "CModel", "CClaimsOwed"]:      # (lean reads only what is under the directory it runs in)
-            src = os.path.join("build", "Prooc.lean") if m == "Prooc" else os.path.join("gen", m + ".lean")
+        for f in ["ProocCore.lean", "Prooc.lean"]:
+            shutil.copy(os.path.join(HERE, f), build)
+        for m in ["ProocCore", "Prooc", "CModel", "CClaimsOwed"]:      # (lean reads only what is under the directory it runs in)
+            src = os.path.join("build", m + ".lean") if m.startswith("Prooc") else os.path.join("gen", m + ".lean")
             steps.append([LEAN, "-o", os.path.join("build", m + ".olean"), src])
         out = ""
         for step in steps:
@@ -1562,9 +1563,10 @@ CLAIM( a_loaded_window_is_first )
         steps = [[sys.executable, os.path.join(HERE, "prooc.py"), os.path.join(d, "W.hpp"), "--class", "W", "-o", gen],
                  [sys.executable, os.path.join(HERE, "claims.py"), os.path.join(d, "W.claims.cpp"), "--class", "W", "--named", "W",
                   "-I" + d, "-I" + os.path.join(HERE, "model"), "-o", gen]]
-        shutil.copy(os.path.join(HERE, "Prooc.lean"), build)
-        for m in ["Prooc", "WModel", "WClaimsOwed"]:
-            src = os.path.join("build", "Prooc.lean") if m == "Prooc" else os.path.join("gen", m + ".lean")
+        for f in ["ProocCore.lean", "Prooc.lean"]:
+            shutil.copy(os.path.join(HERE, f), build)
+        for m in ["ProocCore", "Prooc", "WModel", "WClaimsOwed"]:
+            src = os.path.join("build", m + ".lean") if m.startswith("Prooc") else os.path.join("gen", m + ".lean")
             steps.append([LEAN, "-o", os.path.join("build", m + ".olean"), src])
         out = ""
         for step in steps:

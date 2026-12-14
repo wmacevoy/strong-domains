@@ -29,9 +29,9 @@ for p in "Forgetful Receiver" "Sender Forgetting" "Sender Deaf"; do
     if "$D/${x}_run" > "$D/$x.ran" 2>&1; then cat "$D/$x.ran"; echo "exchange: FAIL: the claims, of $x, run small, all hold"; exit 1; fi
     grep -q "false when run" "$D/$x.ran" || { cat "$D/$x.ran"; echo "exchange: FAIL: the claims, of $x, run small, end other than by a false HOLDS"; exit 1; }
 done
-cp Prooc.lean Network.lean exchange/Attacks.lean exchange/Axioms.lean "$D/"
+cp ProocCore.lean Prooc.lean Network.lean exchange/Attacks.lean exchange/Axioms.lean "$D/"
 cd "$D"
-for m in Prooc Network SenderModel ReceiverModel ForgetfulModel ForgettingModel DeafModel \
+for m in ProocCore Prooc Network SenderModel ReceiverModel ForgetfulModel ForgettingModel DeafModel \
          Forgetful_ReceiverExchange Sender_ForgettingExchange Sender_DeafExchange \
          Forgetful_ReceiverClaimsOwed Sender_ForgettingClaimsOwed Sender_DeafClaimsOwed Attacks; do
     LEAN_PATH=. "$LEAN" -o "$m.olean" "$m.lean" > "$m.out" 2>&1 || { cat "$m.out"; echo "exchange: FAIL: $m.lean"; exit 1; }
