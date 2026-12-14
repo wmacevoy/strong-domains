@@ -123,13 +123,18 @@ private:
 };
 
 /* all<D>(), D a class: every value of D that its invariant keeps, read by claims.py as a law of D.
-   Run small, it is one value alone, D as its constructor of nothing makes it: what the run shows
-   of a law is that one value; the proof is of every value. */
+   Run small, it is one value alone, D as its constructor of nothing makes it, or none where D has
+   no such constructor: what the run shows of a law is that one value; the proof is of every value. */
 template <typename T>
 class all<T, typename std::enable_if<std::is_class<T>::value>::type>
 {
 public:
-  all() : values( 1 ) {}
+  all()
+  {
+    if constexpr ( std::is_default_constructible<T>::value ) {
+      values.resize( 1 );
+    }
+  }
   typename std::vector<T>::const_iterator begin() const { return values.begin(); }
   typename std::vector<T>::const_iterator end() const { return values.end(); }
 

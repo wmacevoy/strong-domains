@@ -685,6 +685,50 @@ RED = [
 ]
 
 
+# A domain's laws (REQUIREMENTS_v11, *laws*; issue #7): hello-laws' domains, set beside the prover's own.
+# max and MinMax have laws; max3 and spread are proved from them alone.
+HELLO_LAWS = os.path.join(HERE, "sample", "hello-laws", "src", "strong")
+
+
+def hello_laws(*edits):
+    def edit(work):
+        shutil.copytree(HELLO_LAWS, os.path.join(work, "sample", "src", "strong"))
+        for d in ("max", "max3", "MinMax", "spread"):
+            shutil.copy(os.path.join(HELLO_LAWS, d + ".from"), os.path.join(work, "from", d))
+            for kind, name in (("proof.lean", "proofs/%sProof.lean"), ("claims.cpp", "claims/%s.claims.cpp"),
+                               ("claims-proof.lean", "proofs/%sClaimsProof.lean")):
+                if os.path.exists(os.path.join(HELLO_LAWS, "%s.%s" % (d, kind))):
+                    shutil.copy(os.path.join(HELLO_LAWS, "%s.%s" % (d, kind)), os.path.join(work, name % d))
+        for e in edits:
+            e(work)
+    return edit
+
+
+RED += [
+    ("as it is: proved, max3 from max's laws alone (a function seen through its laws)", "max max3", hello_laws(), 0,
+     "PROVED max3, as claims/max3.claims.cpp says it"),
+    ("max3's proof imports max's model as well as its laws: the audit refuses it", "max max3",
+     hello_laws(replace("proofs/max3Proof.lean", "import max3Owed\n", "import max3Owed\nimport maxModel\n")), 1,
+     "it imports the model of max, which has laws"),
+    ("as it is: proved, spread from MinMax's laws alone, a claim over all<MinMax>() among them", "max MinMax spread", hello_laws(), 0,
+     "PROVED spread, as claims/spread.claims.cpp says it"),
+    ("a claim that a new MinMax has one: a bool method read as a condition, and its proof fails", "MinMax",
+     hello_laws(replace("claims/MinMax.claims.cpp", "HOLDS( !( m.any() ) );", "HOLDS( m.any() );")), 1,
+     "a HOLDS of claims/MinMax.claims.cpp is not proved"),
+    ("least asked before any, on the left of ||: owed where nothing was given, where it throws, and the proof fails", "MinMax",
+     hello_laws(replace("claims/MinMax.claims.cpp", "HOLDS( !m.any() || m.least() <= m.greatest() );",
+                        "HOLDS( m.least() <= m.greatest() || !m.any() );")), 1,
+     "a HOLDS of claims/MinMax.claims.cpp is not proved"),
+    ("a loop over all<MinMax>() after an object is made: refused", "MinMax",
+     hello_laws(replace("claims/MinMax.claims.cpp", "CLAIM( least_at_most_greatest )\n{\n",
+                        "CLAIM( least_at_most_greatest )\n{\n  Strong::MinMax first;\n")), 1,
+     "a loop over all<MinMax>() after an object is made"),
+    ("as it is: proved, Inbox from the laws of bounded_of, a class template", "bounded_of Inbox",
+     lambda work: (open(os.path.join(work, "from", "bounded_of"), "a").write("laws\n"), os.remove(os.path.join(work, "proofs", "InboxProof.lean"))), 0,
+     "PROVED Inbox"),
+]
+
+
 def red():
     for name, klass, edit, code, expect in RED:
         got, out = prove(edit, klass)
