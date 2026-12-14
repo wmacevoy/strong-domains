@@ -21,6 +21,7 @@ namespace Strong { template <uint64_t N, typename Of = void> class fixed { const
 #define STRONG_CHECK( condition, from ) prooc_pre( condition )
 #endif
 
+/* uses Pile: its text, as it stands */
 class Pile
 {
 public:
@@ -45,6 +46,7 @@ private:
   uint32_t lo;
 };
 
+/* uses Pile: end */
 #include <cstdint>
 #include <stdexcept>
 inline uint32_t least_or_throw( uint32_t a ) THROWS( std::logic_error )

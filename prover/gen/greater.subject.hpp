@@ -21,6 +21,7 @@ namespace Strong { template <uint64_t N, typename Of = void> class fixed { const
 #define STRONG_CHECK( condition, from ) prooc_pre( condition )
 #endif
 
+/* uses Bounds: its text, as it stands */
 class Bounds
 {
 public:
@@ -48,6 +49,8 @@ private:
   uint32_t hi;
 };
 
+/* uses Bounds: end */
+/* uses imp_greater: its text, as it stands */
 namespace Measure {
 namespace imp {
 inline uint32_t greater( uint32_t a, uint32_t b )
@@ -60,6 +63,7 @@ inline uint32_t greater( uint32_t a, uint32_t b )
 }
 }
 
+/* uses imp_greater: end */
 #include <cstdint>
 namespace Measure {
 inline uint32_t greater( uint32_t a, uint32_t b ) noexcept { return imp::greater( a, b ); }

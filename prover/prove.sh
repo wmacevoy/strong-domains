@@ -54,6 +54,16 @@ declares() {
 }
 # "stands WHY" (in from/C, or declares/C of a class of model/): the class is read where it stands, in
 # a program whose text is not shaped here; a raw pointer in its ABI is said, not refused (reader.py, abi_entry).
+# FILE, less the text of each class named after it, as subject.py marks it ("/* uses U: its text, as
+# it stands */" to "/* uses U: end */").
+without_text_of() {
+    f=$1; shift
+    awk -v seen="$*" '
+        BEGIN { n = split(seen, a, " "); for (i = 1; i <= n; i++) begins["/* uses " a[i] ": its text, as it stands */"] = a[i] }
+        skip == "" && ($0 in begins) { skip = begins[$0]; next }
+        skip != "" { if ($0 == "/* uses " skip ": end */") skip = ""; next }
+        { print }' "$f"
+}
 with_stands() { if [ -n "$stands" ]; then "$@" --stands "$stands"; else "$@"; fi; }
 # An exchange of two ends (claims/A_B.claims.cpp, of A and B proved before it in this run; model/runs.h
 # says what such a file may claim): its two ends made Network.Ends (exchange.py), what it claims of every
@@ -191,7 +201,13 @@ for c in "$@"; do
     [ ! -f "claims/$c.claims.cpp" ] || deps="$deps $(for b in $before; do echo "${b%%:*}"; done)"
     key=$( { "$LEAN" --version
              (cd "$home" && cat prove.sh prooc.py cxx.py reader.py model.py cxxtypes.py owed.py compare.py subject.py clang_edge.py claims.py claims_reader.py laws.py ProocCore.lean Prooc.lean Network.lean Audit.lean model/Bytes.hpp model/forall.h)
-             for f in "gen/${c}Model.lean" "gen/${c}Owed.lean" "gen/${c}Diff.lean" "gen/${c}_diff.cpp" "gen/$c.script" "gen/$c.subject.hpp" "gen/$c.read.hpp" \
+             # (the text of a class it sees by its laws is left out of its subject: that class's own proof
+             # and comparison stand for it, and its contract is below; subject.py marks where it is)
+             laws_seen=""; for u in $deps; do [ ! -f "from/$u" ] || ! grep -q '^laws$' "from/$u" || laws_seen="$laws_seen $u"; done
+             for f in "gen/$c.subject.hpp" "gen/$c.read.hpp"; do
+                 [ ! -f "$f" ] || { echo "== $f, but what it sees by laws"; without_text_of "$f" $laws_seen; }
+             done
+             for f in "gen/${c}Model.lean" "gen/${c}Owed.lean" "gen/${c}Diff.lean" "gen/${c}_diff.cpp" "gen/$c.script" \
                       "proofs/${c}Proof.lean" "proofs/${c}ClaimsProof.lean" "claims/$c.claims.cpp" "scripts/$c.py" "from/$c" "declares/$c"; do
                  [ ! -f "$f" ] || { echo "== $f"; cat "$f"; }
              done

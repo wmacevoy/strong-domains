@@ -1140,6 +1140,35 @@ def domain_cases():
          ["lint: ok"])
 
 
+def contract_cache_cases():
+    """The cache keyed by contract (queue item 49, REQ5/SHAPE-4; issue #7, step 3): a user is keyed on
+    what it may see of a domain with laws, its ABI and laws (gen/U.abi, gen/ULaws.lean), never that
+    domain's code. So a change inside MinMax that keeps its ABI and claims proves MinMax alone again,
+    and spread, its user, is as it was; a change to MinMax's claims proves spread again."""
+    with tempfile.TemporaryDirectory() as d:
+        work = os.path.join(d, "w")
+        shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("build", "gen", "__pycache__"))
+        hello_laws()(work)
+        env = dict(os.environ, LEAN=LEAN, PYTHON=sys.executable, SUBJECT=os.path.join(work, "sample"), PROOF_CACHE="on")
+
+        def run():
+            r = subprocess.run(["sh", os.path.join(work, "prove.sh"), "max", "MinMax", "spread"], capture_output=True, text=True, env=env)
+            return r.returncode, r.stdout + r.stderr
+        cached = lambda out, c: ("PROVED %s: as when it was last proved here" % c) in out
+        got, out = run()
+        check("cache by contract: as it is: max, MinMax and spread proved", got == 0, out.strip()[-300:])
+        replace("sample/src/strong/minmax.h", "if ( !given || x < lo ) lo = x;", "if ( !given || lo > x ) lo = x;")(work)
+        got, out = run()
+        check("cache by contract: a change inside MinMax that keeps its ABI and claims: MinMax proved again, spread as it was",
+              got == 0 and not cached(out, "MinMax") and "PROVED MinMax:" in out and cached(out, "spread"),
+              "(exit %d) %s" % (got, out.strip()[-400:]))
+        replace("claims/MinMax.claims.cpp", "HOLDS( !( m.any() ) );", "HOLDS( !( m.any() ) );\n  HOLDS( !( m.any() ) );")(work)
+        got, out = run()
+        check("cache by contract: a claim of MinMax said twice: its laws change, and spread is proved again",
+              not cached(out, "spread") and ("PROVED spread" in out or "FAIL: spread" in out),
+              "(exit %d) %s" % (got, out.strip()[-400:]))
+
+
 def lint_cache_cases():
     """The lint's cache: a file is read as it was before only if nothing it rests on has changed,
     and a copy of the program elsewhere reads what another copy read."""
@@ -1611,6 +1640,7 @@ else:
     lint_cases()
     lint_cache_cases()
     domain_cases()
+    contract_cache_cases()
 red()
 print("FAIL: %d" % len(failures) if failures else "PASS")
 sys.exit(1 if failures else 0)

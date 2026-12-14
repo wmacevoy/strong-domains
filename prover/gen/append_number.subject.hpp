@@ -21,6 +21,7 @@ namespace Strong { template <uint64_t N, typename Of = void> class fixed { const
 #define STRONG_CHECK( condition, from ) prooc_pre( condition )
 #endif
 
+/* uses decimal_digits: its text, as it stands */
 inline uint64_t decimal_digits( uint32_t n ) noexcept
 {
   if ( n >= 1000000000 ) return 10;
@@ -35,6 +36,7 @@ inline uint64_t decimal_digits( uint32_t n ) noexcept
   return 1;
 }
 
+/* uses decimal_digits: end */
 #include <cstdint>
 inline bool append_number( uint32_t n, Strong::subarray<unsigned char*> to, uint64_t& at ) noexcept
 {
