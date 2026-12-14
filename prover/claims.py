@@ -215,7 +215,7 @@ class Owed:
             g = self.fresh(lean(s.x))
             now = dict(state or {})
             now[s.x] = g
-            return self.asked(gets, "(∃ %s, %s%s = some %s ∧ %s)" % (g, self.oop(s.x, s.klass, "new"), args, g, self.chain(rest, now, binders, end)))
+            return self.asked(gets, "(∃ %s, %s%s = some %s ∧ %s)" % (g, self.oop(s.x, s.klass, s.ctor), args, g, self.chain(rest, now, binders, end)))
         if isinstance(s, Prove):
             return "(%s ∧ %s)" % (self.holds(s.c, state), self.chain(rest, state, binders, end))
         if isinstance(s, CallDo):
@@ -393,8 +393,12 @@ def main():
         fields += ["  /-- %s. -/" % what, "  %s : %s" % (name, text)]
     L += owed_over_laws("%sClaims.Owed" % C, us, fields)
     if args.laws_self:
+        # A claim that names another domain of the set (Jar's of {Jar, fits}) is a claim of the set,
+        # not of D alone: it is proved (DClaimsProof) but is not one of D's laws, which say D's ABI alone.
+        others = [w.split(":")[0] for w in args.also if w.split(":")[0] != args.klass]
+        alone = lambda text: not any(re.search(r"(?<![\w.])%s\." % re.escape(u), text) for u in others)
         part = []
-        for name, what, text in [o for o in lawful if says(o)]:
+        for name, what, text in [o for o in lawful if says(o) and alone(o[2])]:
             part += ["  /-- claimed: %s. -/" % what, "  %s : %s" % (name, text)]
         open(os.path.join(args.out, "%sLaws.claims.part" % C), "w").write("\n".join(part) + "\n")
     os.makedirs(args.out, exist_ok=True)

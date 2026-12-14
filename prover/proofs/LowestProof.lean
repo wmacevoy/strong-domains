@@ -9,27 +9,78 @@ set_option maxHeartbeats 400000
 namespace Lowest
 namespace Proof
 
-theorem new_safe : Lowest.new.isSome := by
-  intros; simp_all [Lowest.Inv, Lowest.raw, Lowest.new, Lowest.add, Lowest.least, Pile.Inv, Pile.raw, Pile.new, Pile.add, Pile.least, Prooc.get, Prooc.set, Prooc.shl, Prooc.shr, Prooc.div, Prooc.mod, Prooc.sadd, Prooc.ssub, Prooc.copyIn, Prooc.copyOwn, Prooc.bytesOf, Prooc.fill, Prooc.Bytes.read, Prooc.Bytes.sub, Prooc.Bytes.ofArray, Prooc.span, Prooc.outside, Prooc.pick, Prooc.Bytes.size_toNat, Prooc.Bytes.size_eq, BitVec.lt_def, BitVec.le_def] <;> (try split) <;> (try split at *) <;> grind
+section
+variable {Pile_S : Type} [Pile.ABI Pile_S] [laws_Pile : Pile.Laws Pile_S]
+include laws_Pile
 
-theorem new_inv : ∀ (me : Lowest), Lowest.new = some me → Lowest.Inv me := by
-  intros; simp_all [Lowest.Inv, Lowest.raw, Lowest.new, Lowest.add, Lowest.least, Pile.Inv, Pile.raw, Pile.new, Pile.add, Pile.least, Prooc.get, Prooc.set, Prooc.shl, Prooc.shr, Prooc.div, Prooc.mod, Prooc.sadd, Prooc.ssub, Prooc.copyIn, Prooc.copyOwn, Prooc.bytesOf, Prooc.fill, Prooc.Bytes.read, Prooc.Bytes.sub, Prooc.Bytes.ofArray, Prooc.span, Prooc.outside, Prooc.pick, Prooc.Bytes.size_toNat, Prooc.Bytes.size_eq, BitVec.lt_def, BitVec.le_def, Prooc.copied, Prooc.filled, Prooc.copiedOwn] <;> (try split) <;> (try split at *) <;> grind
+theorem new_safe : (Lowest.new (Pile_S := Pile_S)).isSome := by
+  have h := laws_Pile.new_safe
+  obtain ⟨p, hp⟩ := Option.isSome_iff_exists.mp h
+  unfold Lowest.new
+  simp [hp]
 
-theorem add_safe : ∀ (me : Lowest) (x : BitVec 32), Lowest.Inv me → (Lowest.add me x).isSome := by
-  intros; simp_all [Lowest.Inv, Lowest.raw, Lowest.new, Lowest.add, Lowest.least, Pile.Inv, Pile.raw, Pile.new, Pile.add, Pile.least, Prooc.get, Prooc.set, Prooc.shl, Prooc.shr, Prooc.div, Prooc.mod, Prooc.sadd, Prooc.ssub, Prooc.copyIn, Prooc.copyOwn, Prooc.bytesOf, Prooc.fill, Prooc.Bytes.read, Prooc.Bytes.sub, Prooc.Bytes.ofArray, Prooc.span, Prooc.outside, Prooc.pick, Prooc.Bytes.size_toNat, Prooc.Bytes.size_eq, BitVec.lt_def, BitVec.le_def] <;> (try split) <;> (try split at *) <;> grind
+theorem new_inv : ∀ (me : (Lowest Pile_S)), Lowest.new (Pile_S := Pile_S) = some me → Lowest.Inv (Pile_S := Pile_S) me := by
+  intro me h
+  simp only [Lowest.new] at h
+  cases hn : (Pile.ABI.new (S := Pile_S)) with
+  | none => simp [hn] at h
+  | some s =>
+    simp [hn] at h
+    subst h
+    unfold Lowest.Inv
+    exact ⟨laws_Pile.new_inv s hn, trivial⟩
 
-theorem add_inv : ∀ (me : Lowest) (x : BitVec 32) (me' : Lowest) (r : Unit), Lowest.Inv me → Lowest.add me x = some (me', r) → Lowest.Inv me' := by
-  intros; simp_all [Lowest.Inv, Lowest.raw, Lowest.new, Lowest.add, Lowest.least, Pile.Inv, Pile.raw, Pile.new, Pile.add, Pile.least, Prooc.get, Prooc.set, Prooc.shl, Prooc.shr, Prooc.div, Prooc.mod, Prooc.sadd, Prooc.ssub, Prooc.copyIn, Prooc.copyOwn, Prooc.bytesOf, Prooc.fill, Prooc.Bytes.read, Prooc.Bytes.sub, Prooc.Bytes.ofArray, Prooc.span, Prooc.outside, Prooc.pick, Prooc.Bytes.size_toNat, Prooc.Bytes.size_eq, BitVec.lt_def, BitVec.le_def, Prooc.copied, Prooc.filled, Prooc.copiedOwn] <;> (try split) <;> (try split at *) <;> grind
+theorem add_safe : ∀ (me : (Lowest Pile_S)) (x : BitVec 32), Lowest.Inv (Pile_S := Pile_S) me → (Lowest.add (Pile_S := Pile_S) me x).isSome := by
+  intro me x h
+  obtain ⟨p⟩ := me
+  unfold Lowest.Inv at h
+  have hs := Pile.Laws.add_safe (S := Pile_S) p x h.1
+  obtain ⟨r, hr⟩ := Option.isSome_iff_exists.mp hs
+  unfold Lowest.add
+  simp [hr]
 
-theorem least_safe : ∀ (me : Lowest), Lowest.Inv me → (Lowest.least me).isSome := by
-  intros; simp_all [Lowest.Inv, Lowest.raw, Lowest.new, Lowest.add, Lowest.least, Pile.Inv, Pile.raw, Pile.new, Pile.add, Pile.least, Prooc.get, Prooc.set, Prooc.shl, Prooc.shr, Prooc.div, Prooc.mod, Prooc.sadd, Prooc.ssub, Prooc.copyIn, Prooc.copyOwn, Prooc.bytesOf, Prooc.fill, Prooc.Bytes.read, Prooc.Bytes.sub, Prooc.Bytes.ofArray, Prooc.span, Prooc.outside, Prooc.pick, Prooc.Bytes.size_toNat, Prooc.Bytes.size_eq, BitVec.lt_def, BitVec.le_def] <;> (try split) <;> (try split at *) <;> grind
+theorem add_inv : ∀ (me : (Lowest Pile_S)) (x : BitVec 32) (me' : (Lowest Pile_S)) (r : Unit), Lowest.Inv (Pile_S := Pile_S) me → Lowest.add (Pile_S := Pile_S) me x = some (me', r) → Lowest.Inv (Pile_S := Pile_S) me' := by
+  intro me x me' r hinv hadd
+  obtain ⟨f1⟩ := me
+  obtain ⟨f1'⟩ := me'
+  simp only [Lowest.Inv] at hinv ⊢
+  simp only [Lowest.add] at hadd
+  cases hp : (Pile.ABI.add (S := Pile_S)) f1 x with
+  | none => simp [hp] at hadd
+  | some q =>
+    obtain ⟨p, u⟩ := q
+    have hinv' := Pile.Laws.add_inv (S := Pile_S) f1 x p u hinv.1 hp
+    simp_all
 
-theorem least_same : ∀ (me : Lowest) (me' : Lowest) (r : Prooc.Outcome (BitVec 32)), Lowest.least me = some (me', r) → me' = me := by
-  intros; simp_all [Lowest.Inv, Lowest.raw, Lowest.new, Lowest.add, Lowest.least, Pile.Inv, Pile.raw, Pile.new, Pile.add, Pile.least, Prooc.get, Prooc.set, Prooc.shl, Prooc.shr, Prooc.div, Prooc.mod, Prooc.sadd, Prooc.ssub, Prooc.copyIn, Prooc.copyOwn, Prooc.bytesOf, Prooc.fill, Prooc.Bytes.read, Prooc.Bytes.sub, Prooc.Bytes.ofArray, Prooc.span, Prooc.outside, Prooc.pick, Prooc.Bytes.size_toNat, Prooc.Bytes.size_eq, BitVec.lt_def, BitVec.le_def, Prooc.copied, Prooc.filled, Prooc.copiedOwn] <;> (try split) <;> (try split at *) <;> grind
+theorem least_safe : ∀ (me : (Lowest Pile_S)), Lowest.Inv (Pile_S := Pile_S) me → (Lowest.least (Pile_S := Pile_S) me).isSome := by
+  intro me h
+  obtain ⟨f1⟩ := me
+  simp only [Lowest.Inv] at h
+  have hl := Pile.Laws.least_safe (S := Pile_S) f1 h.1
+  obtain ⟨⟨s, r⟩, hs⟩ := Option.isSome_iff_exists.mp hl
+  simp only [Lowest.least, hs]
+  cases r <;> simp
 
-/-- Everything owed. -/
+theorem least_same : ∀ (me : (Lowest Pile_S)) (me' : (Lowest Pile_S)) (r : Prooc.Outcome (BitVec 32)), Lowest.least (Pile_S := Pile_S) me = some (me', r) → me' = me := by
+  intro me me' r h
+  obtain ⟨p⟩ := me
+  obtain ⟨p'⟩ := me'
+  unfold Lowest.least at h
+  cases hl : (Pile.ABI.least (S := Pile_S)) p with
+  | none => simp [hl] at h
+  | some q =>
+    obtain ⟨p2, r2⟩ := q
+    have hp := laws_Pile.least_same p p2 r2 hl
+    subst hp
+    simp [hl] at h
+    all_goals (try split at h)
+    all_goals simp_all
+
+end
+
+/-- Everything owed, of every implementation of what it uses that keeps its laws. -/
 theorem owed : Lowest.Owed :=
-  { new_safe, new_inv, add_safe, add_inv, least_safe, least_same }
+  fun Pile_S _ _ => { new_safe := new_safe (Pile_S := Pile_S), new_inv := new_inv (Pile_S := Pile_S), add_safe := add_safe (Pile_S := Pile_S), add_inv := add_inv (Pile_S := Pile_S), least_safe := least_safe (Pile_S := Pile_S), least_same := least_same (Pile_S := Pile_S) }
 
 end Proof
 end Lowest

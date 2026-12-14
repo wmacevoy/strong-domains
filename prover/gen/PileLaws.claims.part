@@ -1,0 +1,2 @@
+  /-- claimed: the loop over `x` at line 16: in every round. -/
+  one_number_is_the_least_loop1 : ∀ (x : BitVec 32), (∃ p1, (Pile.ABI.new (S := S)) = some p1 ∧ (∃ p2, (Pile.ABI.add (S := S)) p1 (x) = some (p2, ()) ∧ ((∃ r3, (Pile.ABI.least (S := S)) p2 = some (p2, Prooc.Outcome.gave r3) ∧ (r3 = x)) ∧ True)))

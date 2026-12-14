@@ -1,6 +1,5 @@
 /*
-  DRAFT for the owner's review (issue #7, step 2): what Percent promises, as its users see it. Not
-  yet proved; not in claims/ until reviewed. Dial indexes 101 counts by number().
+  Its laws' claims (issue #7, step 2; approved by the owner, 2026-12-14): what Percent promises, as its users see it. Dial indexes 101 counts by number().
 */
 #include <cstdint>
 

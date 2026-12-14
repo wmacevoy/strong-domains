@@ -53,7 +53,9 @@ unsafe def main (args : List String) : IO UInt32 := do
       return ← refuse s!"`{proof}` is not a theorem"
     let own := ((c.dropSuffix "Claims").toString.dropSuffix "Laws").toString
     let mods := env.header.moduleNames
-    for m in mods do
+    -- (a domain's laws' own proof, `DLaws`, generated, is where D's model is plugged in over the models of
+    -- what D uses: it imports them by design; a user's proof never does)
+    for m in (if c.endsWith "Laws" then #[] else mods) do
       let s := m.toString
       if s.endsWith "Laws" then
         let u := (s.dropSuffix "Laws").toString

@@ -1,0 +1,10 @@
+  /-- claimed: CLAIM( a_mark_begins_with_four_zeros ), up to and between its loops. -/
+  a_mark_begins_with_four_zeros : ((∀ (m1 : S), (Mark.ABI.Inv (S := S)) m1 → ((∃ r2 r3 r4 r5, (Mark.ABI.at (S := S)) m1 (0#64) = some (m1, r2) ∧ (Mark.ABI.at (S := S)) m1 (1#64) = some (m1, r3) ∧ (Mark.ABI.at (S := S)) m1 (2#64) = some (m1, r4) ∧ (Mark.ABI.at (S := S)) m1 (3#64) = some (m1, r5) ∧ ((((r2 = 0#32) ∧ (r3 = 0#32)) ∧ (r4 = 0#32)) ∧ (r5 = 0#32))) ∧ True)) ∧ True)
+  /-- claimed: the loop over `i` at line 20: in every round. -/
+  past_the_end_is_zero_loop1 : ∀ (i : BitVec 64), ((∀ (m1 : S), (Mark.ABI.Inv (S := S)) m1 → ((∃ r2, (Mark.ABI.at (S := S)) m1 (i) = some (m1, r2) ∧ ((i < 12#64) ∨ (r2 = 0#32))) ∧ True)) ∧ True)
+  /-- claimed: the loop over `i` at line 30: in every round. -/
+  each_is_a_byte_loop1 : ∀ (i : BitVec 64), ((∀ (m1 : S), (Mark.ABI.Inv (S := S)) m1 → ((∃ r2, (Mark.ABI.at (S := S)) m1 (i) = some (m1, r2) ∧ (r2 ≤ 255#32)) ∧ True)) ∧ True)
+  /-- claimed: the loop over `b` at line 41: in every round. -/
+  a_byte_is_its_last_byte_loop1 : ∀ (b : BitVec 32), 0#32 ≤ b → b ≤ 255#32 → (∃ m1, (Mark.ABI.new_b (S := S)) (b) = some m1 ∧ ((∃ r2, (Mark.ABI.at (S := S)) m1 (11#64) = some (m1, r2) ∧ (r2 = b)) ∧ True))
+  /-- claimed: the loop over `b` at line 51: in every round. -/
+  a_number_is_its_last_byte_loop1 : ∀ (b : BitVec 32), (∃ m1, (Mark.ABI.new_b (S := S)) (b) = some m1 ∧ ((∃ r2, (Mark.ABI.at (S := S)) m1 (11#64) = some (m1, r2) ∧ (r2 = (b &&& 255#32))) ∧ True))

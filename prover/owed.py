@@ -14,7 +14,7 @@ def emit_owed(k, src):
     if k.generic:
         L[3:3] = ["%s is a class template: each statement is of every type %s whose values compare, and of" % (n, k.generic[0]),
                     "every value of %s. So it is proved once, for all of them." % " and ".join(k.generic[1])]
-    return "\n".join(L + owed_over_laws("%s.Owed" % n, seen_by_laws(k.uses), owed_fields(k))) + "\n"
+    return "\n".join(L + owed_over_laws("%s.Owed" % n, seen_by_laws(k.uses, k.name), owed_fields(k))) + "\n"
 
 
 def owed_fields(k):

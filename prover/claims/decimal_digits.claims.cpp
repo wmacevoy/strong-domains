@@ -1,6 +1,6 @@
 /*
-  DRAFT for the owner's review (issue #7, step 2): what decimal_digits promises, as append_number
-  sees it. Not yet proved; not in claims/ until reviewed.
+  Its laws' claims (issue #7, step 2; approved by the owner, 2026-12-14): what decimal_digits promises, as append_number
+  sees it.
 */
 #include <cstdint>
 

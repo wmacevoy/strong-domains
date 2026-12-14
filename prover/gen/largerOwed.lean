@@ -5,10 +5,13 @@ WHAT MUST BE PROVEN of larger, derived from the class and from nothing else: thi
 the model, and nothing written by hand. A proof of `larger.Owed` is the product. With the
 first two statements, the rest are induction over every history of calls, with no bound. -/
 
-structure larger.Owed : Prop where
+structure larger.Owed.Given (Bounds_S : Type) [Bounds.ABI Bounds_S] [Bounds.Laws Bounds_S] : Prop where
   /-- The constructor commits no memory error. -/
-  new_safe : larger.new.isSome
+  new_safe : (larger.new (Bounds_S := Bounds_S)).isSome
   /-- A new object satisfies the invariant. -/
-  new_inv : ∀ (me : larger), larger.new = some me → larger.Inv me
+  new_inv : ∀ (me : larger), larger.new (Bounds_S := Bounds_S) = some me → larger.Inv (Bounds_S := Bounds_S) me
   /-- `call` commits no memory error, from any state that satisfies the invariant. -/
-  call_safe : ∀ (me : larger) (a : BitVec 32) (b : BitVec 32), larger.Inv me → (larger.call me a b).isSome
+  call_safe : ∀ (me : larger) (a : BitVec 32) (b : BitVec 32), larger.Inv (Bounds_S := Bounds_S) me → (larger.call (Bounds_S := Bounds_S) me a b).isSome
+
+/-- Owed of every implementation of Bounds that keeps its laws: what a user may know of it. -/
+def larger.Owed : Prop := ∀ (Bounds_S : Type) [Bounds.ABI Bounds_S] [Bounds.Laws Bounds_S], larger.Owed.Given Bounds_S

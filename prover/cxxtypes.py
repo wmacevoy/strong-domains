@@ -122,9 +122,12 @@ def given_args(name):
     return "".join(" (%s_S := %s)" % (u, dom_type(u)) for u in OPTIONS.get("seen", {}).get(name, []))
 
 
-def seen_by_laws(uses):
-    """Of the domains a class uses, those it sees through their laws alone, in order."""
-    return [u for u in uses if OPTIONS.get("laws", {}).get(u) == "%s_S" % u]
+def seen_by_laws(uses, name=None):
+    """Of the domains a class uses, those it sees through their laws alone, in order; with its name,
+    also each it reaches only through another (greater, Bounds through imp_greater), which is given
+    to each of its definitions as well (given_binders)."""
+    more = [u for u in OPTIONS.get("seen", {}).get(name, []) if u not in uses] if name else []
+    return [u for u in list(uses) + more if OPTIONS.get("laws", {}).get(u) == "%s_S" % u]
 
 
 def laws_binders(us):

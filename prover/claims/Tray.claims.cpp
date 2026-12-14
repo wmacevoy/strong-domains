@@ -1,6 +1,6 @@
 /*
-  DRAFT for the owner's review (issue #7, step 2): what Tray promises, as its container (Station)
-  sees it. Not yet proved; not in claims/ until reviewed.
+  Its laws' claims (issue #7, step 2; approved by the owner, 2026-12-14): what Tray promises, as its container (Station)
+  sees it.
 */
 #include <cstdint>
 

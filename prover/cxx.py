@@ -722,10 +722,12 @@ class Window(Node):
 
 @dataclass
 class Make(Node):
-    """`C x;` or `C x( args );`: an object of a class of the set, made. `args`: numbers."""
+    """`C x;` or `C x( args );`: an object of a class of the set, made. `args`: numbers; `ctor`: the
+    model's name of the constructor called."""
     x: str
     args: list
     klass: str = None
+    ctor: str = "new"
 
 
 @dataclass

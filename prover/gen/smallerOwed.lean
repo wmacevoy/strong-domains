@@ -5,12 +5,15 @@ WHAT MUST BE PROVEN of smaller, derived from the class and from nothing else: th
 the model, and nothing written by hand. A proof of `smaller.Owed` is the product. With the
 first two statements, the rest are induction over every history of calls, with no bound. -/
 
-structure smaller.Owed : Prop where
+structure smaller.Owed.Given (Pile_S : Type) [Pile.ABI Pile_S] [Pile.Laws Pile_S] : Prop where
   /-- The constructor commits no memory error. -/
-  new_safe : smaller.new.isSome
+  new_safe : (smaller.new (Pile_S := Pile_S)).isSome
   /-- A new object satisfies the invariant. -/
-  new_inv : ∀ (me : smaller), smaller.new = some me → smaller.Inv me
+  new_inv : ∀ (me : smaller), smaller.new (Pile_S := Pile_S) = some me → smaller.Inv (Pile_S := Pile_S) me
   /-- `call` commits no memory error, from any state that satisfies the invariant. -/
-  call_safe : ∀ (me : smaller) (a : BitVec 32) (b : BitVec 32), smaller.Inv me → (smaller.call me a b).isSome
+  call_safe : ∀ (me : smaller) (a : BitVec 32) (b : BitVec 32), smaller.Inv (Pile_S := Pile_S) me → (smaller.call (Pile_S := Pile_S) me a b).isSome
   /-- `call` never throws: nothing declares that it may. -/
-  call_never_throws : ∀ (me : smaller) (a : BitVec 32) (b : BitVec 32) (me' : smaller) (r : Prooc.Outcome (BitVec 32)), smaller.Inv me → smaller.call me a b = some (me', r) → r ≠ Prooc.Outcome.thrown
+  call_never_throws : ∀ (me : smaller) (a : BitVec 32) (b : BitVec 32) (me' : smaller) (r : Prooc.Outcome (BitVec 32)), smaller.Inv (Pile_S := Pile_S) me → smaller.call (Pile_S := Pile_S) me a b = some (me', r) → r ≠ Prooc.Outcome.thrown
+
+/-- Owed of every implementation of Pile that keeps its laws: what a user may know of it. -/
+def smaller.Owed : Prop := ∀ (Pile_S : Type) [Pile.ABI Pile_S] [Pile.Laws Pile_S], smaller.Owed.Given Pile_S

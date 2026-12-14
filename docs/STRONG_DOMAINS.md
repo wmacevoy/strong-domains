@@ -291,6 +291,15 @@ may ask a part only what the part's ABI answers. So a domain is reasoned about t
 is used or contained, and a domain of domains is proved one boundary at a time, inward as well as
 outward.
 
+**What is in a domain's laws** (the batch, 2026-12-14). A domain that uses another inside, as a local
+or a part, has laws all the same: its ABI is over its own state alone, and in `DInstance` its model is
+plugged in over the models of what it uses, which keep their laws (`DLawsProof` takes each one's).
+Its laws hold only what is said of D alone: a claim that names another domain of the set (Jar's, of
+`{Jar, fits}`) is a claim of the set, proved of the models (`DClaimsProof`), and not one of D's laws.
+A domain whose ABI takes or gives another domain's value has no laws yet (`laws.py` refuses it), and
+nor does one whose ABI gives a view of its own bytes (Mark's `data()`, which Keeper and Opener copy
+from): the laws have no operation for a view, so those users still see Mark's model.
+
 *Not yet merged* (branch `laws-spike`, issue #7): `prover/laws.py` and the writers; samples in
 `prover/sample/hello-laws/` (MinMax and spread, max and max3).
 

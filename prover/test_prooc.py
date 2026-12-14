@@ -705,10 +705,8 @@ def hello_laws(*edits):
 
 
 def drafted(d, *edits):
-    """laws-draft/D.claims.cpp and its drafted proof, set where a domain's claims are."""
+    """D's claims (claims/D.claims.cpp) and their proof, as they are, with edits."""
     def edit(work):
-        shutil.copy(os.path.join(HERE, "laws-draft", d + ".claims.cpp"), os.path.join(work, "claims"))
-        shutil.copy(os.path.join(HERE, "laws-draft", d + ".claims-proof.lean"), os.path.join(work, "proofs", d + "ClaimsProof.lean"))
         for e in edits:
             e(work)
     return edit
@@ -735,23 +733,20 @@ RED += [
      "a loop over all<MinMax>() after an object is made"),
     # Claims of a class whose header says pre( condition ) bare (Water) or includes a file that is not
     # there (Score: stats/not-here.h): the claims step reads the header as the generator does, so they
-    # compile and run small. (No proof of them is written: the step ends at Lean, which is the point.)
-    ("Water's claims, its header saying pre(...) bare: compiled and run small", "Water",
-     lambda work: shutil.copy(os.path.join(HERE, "laws-draft", "Water.claims.cpp"), os.path.join(work, "claims")), 1,
+    # compile and run small.
+    ("Water's claims, its header saying pre(...) bare: compiled and run small", "Water", lambda work: None, 0,
      "RAN Water, claims/Water.claims.cpp at small bounds"),
-    ("Score's claims, its header including a file that is not there: compiled and run small", "Score",
-     lambda work: shutil.copy(os.path.join(HERE, "laws-draft", "Score.claims.cpp"), os.path.join(work, "claims")), 1,
+    ("Score's claims, its header including a file that is not there: compiled and run small", "Score", lambda work: None, 0,
      "RAN Score, claims/Score.claims.cpp at small bounds"),
     # A part seen through its laws (DOM-4; the owner, 2026-12-14): Station's state is of Water's and
     # Tray's states, and what it owes is written over their ABIs and compiles (the draft is reached).
-    # Proving it waits for Water's and Tray's claims (prover/laws-draft/), so the case ends at the draft.
+    # Its proof drafted afresh leaves statements to prove, so the case ends at the draft.
     ("Station over the laws of its parts, Water and Tray: what it owes compiles, over their ABIs", "Water Tray Station",
-     lambda work: ([open(os.path.join(work, "from", d), "a").write("laws\n") for d in ("Water", "Tray")],
-                   os.remove(os.path.join(work, "proofs", "StationProof.lean"))), 1,
+     lambda work: os.remove(os.path.join(work, "proofs", "StationProof.lean")), 1,
      "draft: Station:"),
     # The claims language reads + - % & on one unsigned type of 32 bits or more, and claims of a class
     # template said of an instance (the owner, 2026-12-14: "yes, add arithmetic and template claims").
-    # The drafted claims of laws-draft/, with their drafted proofs, set in claims/ and proofs/.
+    # The claims as they are in claims/, with their proofs.
     ("bounded_of's claims, of its instance bounded<0, 100, uint32_t>: proved", "bounded_of",
      drafted("bounded_of"), 0, "PROVED bounded_of, as claims/bounded_of.claims.cpp says it"),
     ("Water's claims, 1000 - n among them: proved", "Water", drafted("Water"), 0, "PROVED Water, as claims/Water.claims.cpp says it"),
@@ -764,7 +759,7 @@ RED += [
      drafted("Percent", replace("claims/Percent.claims.cpp", "HOLDS( p.number() == n % 101 );", "HOLDS( p.number() == n % 100 );")), 1,
      "run at small bounds, it is false"),
     ("as it is: proved, Inbox from the laws of bounded_of, a class template", "bounded_of Inbox",
-     lambda work: (open(os.path.join(work, "from", "bounded_of"), "a").write("laws\n"), os.remove(os.path.join(work, "proofs", "InboxProof.lean"))), 0,
+     lambda work: os.remove(os.path.join(work, "proofs", "InboxProof.lean")), 0,
      "PROVED Inbox"),
 ]
 

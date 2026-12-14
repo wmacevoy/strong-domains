@@ -1,104 +1,54 @@
 import StationOwed
-import WaterProof
-import TrayProof
 
-/-! The proofs about Station, which has-a a Water and a Tray. Nothing here is trusted, and nothing
-here says what is owed: that is `Station.Owed`, generated from the class as it stands in its own
-file, and `owed`, at the end, is a proof of it.
+/-! The proofs about Station: a DRAFT by draft.py. Nothing here is trusted, and nothing here says
+what is owed: that is `Station.Owed`, generated from the class. Each statement was tried by the
+automatic proofs; a statement they did not close is `sorry`, marked LEFT, which the audit refuses. -/
 
-Each part was proved alone (`Water.Proof.owed`, `Tray.Proof.owed`). Here the station is proved
-from what each part's methods do: that each part keeps its own invariant is had from the part's
-proof, and what is the station's own is the rule that spans them. -/
+set_option maxHeartbeats 400000
 
 namespace Station
 namespace Proof
 
-/-- The invariant, as plain arithmetic: each part's own, and the tray holds the drips of the shots. -/
-theorem inv_iff (me : Station) :
-    Inv me ↔ Water.Inv me.water ∧ Tray.Inv me.tray ∧ me.shots ≤ 4#32 ∧ me.tray.ml = me.shots * 10#32 := by
-  have h4 : (40#32 / 10#32) = 4#32 := by decide
-  simp only [Inv, Tray.held, h4]
-  by_cases a : me.shots ≤ 4#32 <;> by_cases b : me.tray.ml = me.shots * 10#32 <;> simp [a, b]
+section
+variable {Water_S : Type} [Water.ABI Water_S] [laws_Water : Water.Laws Water_S]
+variable {Tray_S : Type} [Tray.ABI Tray_S] [laws_Tray : Tray.Laws Tray_S]
+include laws_Water laws_Tray
 
-theorem new_safe : Station.new.isSome := by
-  simp [Station.new, Water.new, Tray.new]
+theorem new_safe : (Station.new (Water_S := Water_S) (Tray_S := Tray_S)).isSome := by
+  sorry  -- LEFT: the automatic proof did not close it (draft.py); a person or an agent proves it
 
-theorem new_inv : ∀ (me : Station), Station.new = some me → Inv me := by
-  intro me h
-  simp [Station.new, Water.new, Tray.new] at h
-  subst h
-  rw [inv_iff]
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> simp [Water.Inv, Tray.Inv]
+theorem new_inv : ∀ (me : (Station Water_S Tray_S)), Station.new (Water_S := Water_S) (Tray_S := Tray_S) = some me → Station.Inv (Water_S := Water_S) (Tray_S := Tray_S) me := by
+  sorry  -- LEFT: the automatic proof did not close it (draft.py); a person or an agent proves it
 
-/-- A shot is pulled only where the tank has the water and the tray the room: so what each part
-expects of its caller is kept. -/
-theorem pull_safe : ∀ (me : Station), Inv me → (Station.pull me).isSome := by
-  intro me hi
-  rw [inv_iff] at hi
-  obtain ⟨hw, ht, -, -⟩ := hi
-  simp only [Water.Inv, Tray.Inv] at hw ht
-  simp only [Station.pull, Water.level, Tray.room]
-  by_cases a : me.water.ml < 30#32
-  · simp [a]
-  by_cases b : 40#32 - me.tray.ml < 10#32
-  · simp [a, b]
-  have hp : Water.take_pre me.water 30#32 := by simp only [Water.take_pre]; bv_omega
-  have hq : Tray.add_pre me.tray 10#32 := by simp only [Tray.add_pre]; bv_omega
-  simp [a, b, Water.take, Tray.add, hp, hq]
+theorem pull_safe : ∀ (me : (Station Water_S Tray_S)), Station.Inv (Water_S := Water_S) (Tray_S := Tray_S) me → (Station.pull (Water_S := Water_S) (Tray_S := Tray_S) me).isSome := by
+  sorry  -- LEFT: the automatic proof did not close it (draft.py); a person or an agent proves it
 
-theorem pull_inv : ∀ (me : Station) (me' : Station) (r : BitVec 32),
-    Inv me → Station.pull me = some (me', r) → Inv me' := by
-  intro me me' r hi h
-  rw [inv_iff] at hi ⊢
-  obtain ⟨hw, ht, hs, hd⟩ := hi
-  simp only [Station.pull, Water.level, Tray.room] at h
-  by_cases a : me.water.ml < 30#32
-  · simp [a] at h; obtain ⟨rfl, -⟩ := h; exact ⟨hw, ht, hs, hd⟩
-  by_cases b : 40#32 - me.tray.ml < 10#32
-  · simp [a, b] at h; obtain ⟨rfl, -⟩ := h; exact ⟨hw, ht, hs, hd⟩
-  simp only [Water.Inv, Tray.Inv] at hw ht
-  have hp : Water.take_pre me.water 30#32 := by simp only [Water.take_pre]; bv_omega
-  have hq : Tray.add_pre me.tray 10#32 := by simp only [Tray.add_pre]; bv_omega
-  simp [a, b, Water.take, Tray.add, hp, hq] at h
-  obtain ⟨rfl, -⟩ := h
-  simp only [Water.Inv, Tray.Inv]
-  -- at most four shots: each case is plain numbers (omega reads `shots * 10` as not linear)
-  have hk : me.shots = 0#32 ∨ me.shots = 1#32 ∨ me.shots = 2#32 ∨ me.shots = 3#32 ∨ me.shots = 4#32 := by
-    bv_omega
-  rcases hk with hk | hk | hk | hk | hk <;> simp [hk] at hd b ⊢ <;> (try refine ⟨?_, ?_, ?_⟩) <;> bv_omega
+theorem pull_inv : ∀ (me : (Station Water_S Tray_S)) (me' : (Station Water_S Tray_S)) (r : BitVec 32), Station.Inv (Water_S := Water_S) (Tray_S := Tray_S) me → Station.pull (Water_S := Water_S) (Tray_S := Tray_S) me = some (me', r) → Station.Inv (Water_S := Water_S) (Tray_S := Tray_S) me' := by
+  sorry  -- LEFT: the automatic proof did not close it (draft.py); a person or an agent proves it
 
-theorem emptyTray_safe : ∀ (me : Station), Inv me → (Station.emptyTray me).isSome := by
-  intro me _; simp [Station.emptyTray, Tray.empty]
+theorem emptyTray_safe : ∀ (me : (Station Water_S Tray_S)), Station.Inv (Water_S := Water_S) (Tray_S := Tray_S) me → (Station.emptyTray (Water_S := Water_S) (Tray_S := Tray_S) me).isSome := by
+  sorry  -- LEFT: the automatic proof did not close it (draft.py); a person or an agent proves it
 
-theorem emptyTray_inv : ∀ (me : Station) (me' : Station) (r : Unit),
-    Inv me → Station.emptyTray me = some (me', r) → Inv me' := by
-  intro me me' r hi h
-  rw [inv_iff] at hi ⊢
-  simp [Station.emptyTray, Tray.empty] at h
-  obtain ⟨rfl, -⟩ := h
-  exact ⟨hi.1, by simp [Tray.Inv], by simp, by simp⟩
+theorem emptyTray_inv : ∀ (me : (Station Water_S Tray_S)) (me' : (Station Water_S Tray_S)) (r : Unit), Station.Inv (Water_S := Water_S) (Tray_S := Tray_S) me → Station.emptyTray (Water_S := Water_S) (Tray_S := Tray_S) me = some (me', r) → Station.Inv (Water_S := Water_S) (Tray_S := Tray_S) me' := by
+  sorry  -- LEFT: the automatic proof did not close it (draft.py); a person or an agent proves it
 
-theorem refill_safe : ∀ (me : Station), Inv me → (Station.refill me).isSome := by
-  intro me _; simp [Station.refill, Water.fill]
+theorem refill_safe : ∀ (me : (Station Water_S Tray_S)), Station.Inv (Water_S := Water_S) (Tray_S := Tray_S) me → (Station.refill (Water_S := Water_S) (Tray_S := Tray_S) me).isSome := by
+  sorry  -- LEFT: the automatic proof did not close it (draft.py); a person or an agent proves it
 
-theorem refill_inv : ∀ (me : Station) (me' : Station) (r : Unit),
-    Inv me → Station.refill me = some (me', r) → Inv me' := by
-  intro me me' r hi h
-  rw [inv_iff] at hi ⊢
-  simp [Station.refill, Water.fill] at h
-  obtain ⟨rfl, -⟩ := h
-  exact ⟨by simp [Water.Inv], hi.2.1, hi.2.2.1, hi.2.2.2⟩
+theorem refill_inv : ∀ (me : (Station Water_S Tray_S)) (me' : (Station Water_S Tray_S)) (r : Unit), Station.Inv (Water_S := Water_S) (Tray_S := Tray_S) me → Station.refill (Water_S := Water_S) (Tray_S := Tray_S) me = some (me', r) → Station.Inv (Water_S := Water_S) (Tray_S := Tray_S) me' := by
+  sorry  -- LEFT: the automatic proof did not close it (draft.py); a person or an agent proves it
 
-theorem pulled_safe : ∀ (me : Station), Inv me → (Station.pulled me).isSome := by
-  intro me _; simp [Station.pulled]
+theorem pulled_safe : ∀ (me : (Station Water_S Tray_S)), Station.Inv (Water_S := Water_S) (Tray_S := Tray_S) me → (Station.pulled (Water_S := Water_S) (Tray_S := Tray_S) me).isSome := by
+  intros; simp_all [Station.Inv, Station.raw, Station.new, Station.pull, Station.emptyTray, Station.refill, Station.pulled, Prooc.get, Prooc.set, Prooc.shl, Prooc.shr, Prooc.div, Prooc.mod, Prooc.sadd, Prooc.ssub, Prooc.copyIn, Prooc.copyOwn, Prooc.bytesOf, Prooc.fill, Prooc.Bytes.read, Prooc.Bytes.sub, Prooc.Bytes.write, Prooc.Bytes.put, Prooc.Bytes.swap, Prooc.Bytes.ofArray, Prooc.span, Prooc.outside, Prooc.pick, Prooc.Bytes.size_toNat, Prooc.Bytes.size_eq, BitVec.lt_def, BitVec.le_def] <;> (try split) <;> (try split at *) <;> grind
 
-theorem pulled_same : ∀ (me me' : Station) (r : BitVec 32), Station.pulled me = some (me', r) → me' = me := by
-  intro me me' r h; simp [Station.pulled] at h; exact h.1.symm
+theorem pulled_same : ∀ (me : (Station Water_S Tray_S)) (me' : (Station Water_S Tray_S)) (r : BitVec 32), Station.pulled (Water_S := Water_S) (Tray_S := Tray_S) me = some (me', r) → me' = me := by
+  intros; simp_all [Station.Inv, Station.raw, Station.new, Station.pull, Station.emptyTray, Station.refill, Station.pulled, Prooc.get, Prooc.set, Prooc.shl, Prooc.shr, Prooc.div, Prooc.mod, Prooc.sadd, Prooc.ssub, Prooc.copyIn, Prooc.copyOwn, Prooc.bytesOf, Prooc.fill, Prooc.Bytes.read, Prooc.Bytes.sub, Prooc.Bytes.write, Prooc.Bytes.put, Prooc.Bytes.swap, Prooc.Bytes.ofArray, Prooc.span, Prooc.outside, Prooc.pick, Prooc.Bytes.size_toNat, Prooc.Bytes.size_eq, BitVec.lt_def, BitVec.le_def, Prooc.copied, Prooc.filled, Prooc.copiedOwn] <;> (try split) <;> (try split at *) <;> grind
 
-/-- Everything owed. -/
+end
+
+/-- Everything owed, of every implementation of what it uses that keeps its laws. -/
 theorem owed : Station.Owed :=
-  { new_safe, new_inv, pull_safe, pull_inv, emptyTray_safe, emptyTray_inv, refill_safe, refill_inv,
-    pulled_safe, pulled_same }
+  fun Water_S _ _ Tray_S _ _ => { new_safe := new_safe (Water_S := Water_S) (Tray_S := Tray_S), new_inv := new_inv (Water_S := Water_S) (Tray_S := Tray_S), pull_safe := pull_safe (Water_S := Water_S) (Tray_S := Tray_S), pull_inv := pull_inv (Water_S := Water_S) (Tray_S := Tray_S), emptyTray_safe := emptyTray_safe (Water_S := Water_S) (Tray_S := Tray_S), emptyTray_inv := emptyTray_inv (Water_S := Water_S) (Tray_S := Tray_S), refill_safe := refill_safe (Water_S := Water_S) (Tray_S := Tray_S), refill_inv := refill_inv (Water_S := Water_S) (Tray_S := Tray_S), pulled_safe := pulled_safe (Water_S := Water_S) (Tray_S := Tray_S), pulled_same := pulled_same (Water_S := Water_S) (Tray_S := Tray_S) }
 
 end Proof
 end Station

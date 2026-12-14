@@ -1,6 +1,5 @@
 /*
-  DRAFT for the owner's review (issue #7, step 2): what Mark promises, as its users see it. Not yet
-  proved; not in claims/ until reviewed.
+  Its laws' claims (issue #7, step 2; approved by the owner, 2026-12-14): what Mark promises, as its users see it.
 */
 #include <cstdint>
 

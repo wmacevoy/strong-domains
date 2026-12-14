@@ -351,7 +351,12 @@ class ProofReader:
             if by and list(by[0].get_arguments()):
                 params = list(by[0].referenced.get_arguments())
                 args = [self.number(a, width(p.type, a), made) for a, p in zip(by[0].get_arguments(), params)]
-            return Make(v[0].spelling, args, self.classes[named]), made | {v[0].get_usr()}
+            # Of a class of more than one constructor, each is named by what it takes, as the model has it.
+            ctor = by[0].referenced if by else None
+            ctors = [x for x in ctor.semantic_parent.get_children() if x.kind == K.CONSTRUCTOR
+                     and not (x.is_copy_constructor() or x.is_move_constructor())] if ctor is not None else []
+            name = "new_" + "_".join(p.spelling for p in ctor.get_arguments()) if len(ctors) > 1 and args else "new"
+            return Make(v[0].spelling, args, self.classes[named], name), made | {v[0].get_usr()}
         if k == "prove":
             return Prove(self.cond(list(s.get_arguments())[0], made)), made
         if k == "call":

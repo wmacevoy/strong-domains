@@ -5,20 +5,23 @@ WHAT MUST BE PROVEN of Tank, derived from the class and from nothing else: this 
 the model, and nothing written by hand. A proof of `Tank.Owed` is the product. With the
 first two statements, the rest are induction over every history of calls, with no bound. -/
 
-structure Tank.Owed : Prop where
+structure Tank.Owed.Given (bounded_of_S : Type → Type) [bounded_of.ABI bounded_of_S] [bounded_of.Laws bounded_of_S] : Prop where
   /-- The constructor commits no memory error. -/
-  new_safe : Tank.new.isSome
+  new_safe : (Tank.new (bounded_of_S := bounded_of_S)).isSome
   /-- A new object satisfies the invariant. -/
-  new_inv : ∀ (me : Tank), Tank.new = some me → Tank.Inv me
+  new_inv : ∀ (me : Tank), Tank.new (bounded_of_S := bounded_of_S) = some me → Tank.Inv (bounded_of_S := bounded_of_S) me
   /-- `fill` commits no memory error, from any state that satisfies the invariant. -/
-  fill_safe : ∀ (me : Tank) (to : (bounded_of (BitVec 32))), Tank.Inv me → bounded_of.Inv 0#32 100#32 to → (Tank.fill me to).isSome
+  fill_safe : ∀ (me : Tank) (to : (bounded_of_S (BitVec 32))), Tank.Inv (bounded_of_S := bounded_of_S) me → (bounded_of.ABI.Inv (S := bounded_of_S)) 0#32 100#32 to → (Tank.fill (bounded_of_S := bounded_of_S) me to).isSome
   /-- `fill` leaves the invariant true. -/
-  fill_inv : ∀ (me : Tank) (to : (bounded_of (BitVec 32))) (me' : Tank) (r : Unit), Tank.Inv me → bounded_of.Inv 0#32 100#32 to → Tank.fill me to = some (me', r) → Tank.Inv me'
+  fill_inv : ∀ (me : Tank) (to : (bounded_of_S (BitVec 32))) (me' : Tank) (r : Unit), Tank.Inv (bounded_of_S := bounded_of_S) me → (bounded_of.ABI.Inv (S := bounded_of_S)) 0#32 100#32 to → Tank.fill (bounded_of_S := bounded_of_S) me to = some (me', r) → Tank.Inv (bounded_of_S := bounded_of_S) me'
   /-- `fill_number` commits no memory error, from any state that satisfies the invariant. -/
-  fill_number_safe : ∀ (me : Tank) (n : BitVec 32), Tank.Inv me → (Tank.fill_number me n).isSome
+  fill_number_safe : ∀ (me : Tank) (n : BitVec 32), Tank.Inv (bounded_of_S := bounded_of_S) me → (Tank.fill_number (bounded_of_S := bounded_of_S) me n).isSome
   /-- `fill_number` leaves the invariant true. -/
-  fill_number_inv : ∀ (me : Tank) (n : BitVec 32) (me' : Tank) (r : Unit), Tank.Inv me → Tank.fill_number me n = some (me', r) → Tank.Inv me'
+  fill_number_inv : ∀ (me : Tank) (n : BitVec 32) (me' : Tank) (r : Unit), Tank.Inv (bounded_of_S := bounded_of_S) me → Tank.fill_number (bounded_of_S := bounded_of_S) me n = some (me', r) → Tank.Inv (bounded_of_S := bounded_of_S) me'
   /-- `at` commits no memory error, from any state that satisfies the invariant. -/
-  at_safe : ∀ (me : Tank), Tank.Inv me → (Tank.«at» me).isSome
+  at_safe : ∀ (me : Tank), Tank.Inv (bounded_of_S := bounded_of_S) me → (Tank.«at» (bounded_of_S := bounded_of_S) me).isSome
   /-- `at` is const: it leaves the state as it was. -/
-  at_same : ∀ (me : Tank) (me' : Tank) (r : BitVec 32), Tank.«at» me = some (me', r) → me' = me
+  at_same : ∀ (me : Tank) (me' : Tank) (r : BitVec 32), Tank.«at» (bounded_of_S := bounded_of_S) me = some (me', r) → me' = me
+
+/-- Owed of every implementation of bounded_of that keeps its laws: what a user may know of it. -/
+def Tank.Owed : Prop := ∀ (bounded_of_S : Type → Type) [bounded_of.ABI bounded_of_S] [bounded_of.Laws bounded_of_S], Tank.Owed.Given bounded_of_S
