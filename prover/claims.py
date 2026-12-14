@@ -42,6 +42,13 @@ a literal that is not 0). An object may be of a class template's instance (`boun
 uint32_t>`): what is claimed is of that instance. `for ( D x : all<D>() )`, D a domain of the set:
 every value its invariant keeps.
 
+A claim of every instance of a class template, `CLAIM_OF_EVERY( name, ( typename T, T A, T B ), ( uint32_t,
+0, 100 ) )`, is read for every type T whose values compare and every A and B (the last is the instance
+a run small takes, and is not read). It reads less: loops over all<D>() of D at the claim's own
+parameters, in their order, and HOLDS of `<=`, `>=`, `==`, `!=`, `&&`, `||`, `!` and `invariant()` of
+the parameters and of what const methods that take nothing and give a T give. Of a T nothing is known
+but how two compare by `<=`, as in the template's own proof.
+
 claims_reader.py reads the file into a tree (cxx.py's last section), and alone refuses; this is the
 command, and writes what is owed from the tree.
 """
@@ -299,7 +306,15 @@ class Owed:
 
     def write(self):
         whole = self.chain(self.proof.body, None, [], lambda st: "True")
-        return [(self.name, "CLAIM( %s ), up to and between its loops" % self.name, whole)] + self.owed
+        out = [(self.name, "CLAIM( %s ), up to and between its loops" % self.name, whole)] + self.owed
+        if self.proof.generic:
+            # a claim of every instance: each statement for every type T whose values compare, and
+            # every value of its parameters, as the class template's own model is said
+            T, vs = self.proof.generic
+            T = lean(T)
+            every = "∀ {%s : Type} [LE %s] [DecidableLE %s] [Inhabited %s]%s, " % (T, T, T, T, "".join(" (%s : %s)" % (lean(v), T) for v in vs))
+            out = [(n, "%s, of every instance" % w, every + t) for n, w, t in out]
+        return out
 
 
 def main():

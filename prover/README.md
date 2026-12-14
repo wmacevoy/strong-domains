@@ -510,7 +510,10 @@ what is not a number are tried. A `static_assert` in a class is the compiler's, 
 
 A class may take and make a value of such a template at an unsigned type and whole-number bounds
 (`sample/strong/tank.h`): it is given the template's invariant at those bounds, and owes the
-constructor's precondition where it makes one. The names such a class is written with (a
+constructor's precondition where it makes one. What it may know of the value is the template's laws, at its
+instance: a claim of every instance (`CLAIM_OF_EVERY`, `claims/bounded_of.claims.cpp`) is a law at
+every instance, so `sample/strong/latest.h`, at `bounded<0, 2^62 - 1, uint64_t>`, rests on the range
+claimed of every instance, where Tank could rest on the one claimed of its own. The names such a class is written with (a
 `typedef`, a `using`, a `static const` number beside the classes) are read from their own files:
 `from/C` says `needs FILE NAME` for each.
 

@@ -794,7 +794,9 @@ class AllBytes(Node):
 @dataclass
 class Proof(Node):
     """`CLAIM( name ) { body }`. `instances`: of each object of a class template, by its name, the
-    instance it is of: (its type T, in Lean; the values of its parameters, each `v#w`)."""
+    instance it is of: (its type T, in Lean; the values of its parameters, each `v#w`). `generic`: of a
+    claim of every instance (CLAIM_OF_EVERY), (its type's name, its values' names); else None."""
     name: str
     body: list
     instances: dict = None
+    generic: tuple = None

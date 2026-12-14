@@ -282,8 +282,14 @@ functions; and `HOLDS` of comparisons, `&&`, `||`, `!`, `?:`, `invariant()` and 
 a bool. Of numbers it reads `+ - % &` on one unsigned type of 32 bits or more, as C++ computes them
 (modulo 2^w; `%` by a number written out that is not 0, since by 0 C++ is undefined), and refuses a
 narrower one (C++ makes it an int first). A claim of a class template is said of one instance, its
-parameters written out (`bounded<0, 100, uint32_t>`): C++ cannot quantify over them; the template's
-own laws, from what it owes, are of every instance. `prover/claims.py`'s docstring says it in full.
+parameters written out (`bounded<0, 100, uint32_t>`), or of every instance: `CLAIM_OF_EVERY( name,
+( typename T, T A, T B ), ( uint32_t, 0, 100 ) )` is a function template, read for every T whose values
+compare and every A and B, and its law is of every instance too (the last is the instance a run small
+takes). Why (2026-12-14): a law of one instance helps no user of another, and the laws batch left gosh's
+CounterWindow, at `bounded<0, 2^62 - 1, uint64_t>`, unable to prove `take_ends` over bounded_of's laws;
+`sample/strong/latest.h` is now that user, proved in the narrow check. Of a T it reads only `<=` and
+what follows from it (`>=`, `==`, `!=`), as the template's own proof knows nothing more of T.
+`prover/claims.py`'s docstring says it in full.
 **A part is seen as a user sees it** (DOM-4; the owner, 2026-12-14: "a domain should only expose the
 abi to it's container, even if it's contents are another domain. i think this is what you are asking
 and what allows domains to scale inward as well."). A domain held as a part, a field of another, is
