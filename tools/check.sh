@@ -133,11 +133,13 @@ if [ "$MODE" = narrow ]; then
     changed=$(git status --porcelain -- prover/gen)
     [ -z "$changed" ] || { echo "$changed" | head -n 10; echo "check: FAIL: what is generated differs from what is committed (git diff -- prover/gen)"; exit 1; }
     echo "narrow: every class of the prover's own read, and gen/ as committed ($(( $(date +%s) - start )) s)"
-    git diff --quiet origin/main -- prover/ingress.py 2>/dev/null || NARROW_INGRESS=1
+    # (and when a sample changes: its files are what the ingress cases walk; two cases went red on main
+    # unseen, 97294e3 and cce9152, each adding a sample)
+    git diff --quiet origin/main -- prover/ingress.py prover/sample 2>/dev/null || NARROW_INGRESS=1
     export NARROW_INGRESS
     PATH="$(dirname "$LEAN"):$PATH" "$PYTHON" prover/test_prooc.py --narrow $NAMES > build/narrow-tests.log 2>&1 \
         || { grep FAIL build/narrow-tests.log | tail -n 10; echo "check: FAIL: the prover's own tests (log: build/narrow-tests.log)"; exit 1; }
-    echo "narrow: the suite's cases with no Lean${NARROW_INGRESS:+ (ingress.py changed: its cases too)}, and the red cases of:${NAMES:- none} ($(( $(date +%s) - start )) s)"
+    echo "narrow: the suite's cases with no Lean${NARROW_INGRESS:+ (ingress.py or a sample changed: its cases too)}, and the red cases of:${NAMES:- none} ($(( $(date +%s) - start )) s)"
     for n in $NAMES; do
         [ -n "$(find course -name "$n.hpp" | head -n 1)" ] || continue
         sh course/prove.sh "$n" > build/narrow-course.log 2>&1 || { tail -n 5 build/narrow-course.log; echo "check: FAIL: course/prove.sh $n"; exit 1; }

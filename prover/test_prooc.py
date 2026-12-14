@@ -259,7 +259,11 @@ def ingress(edit):
     with tempfile.TemporaryDirectory() as d:
         work = os.path.join(d, "w")
         shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("build", "gen", "__pycache__"))
-        shutil.rmtree(os.path.join(work, "sample", "stats"))      # the other samples' classes are not proved here
+        # The other samples' classes are not proved here: stats, hello-laws (a strong/ of its own, since
+        # 97294e3) and Latest (under strong/, since cce9152); each, left in, is code not proved under strong/.
+        shutil.rmtree(os.path.join(work, "sample", "stats"))
+        shutil.rmtree(os.path.join(work, "sample", "hello-laws"))
+        os.remove(os.path.join(work, "sample", "strong", "latest.h"))
         edit(work)
         env = dict(os.environ, LEAN=LEAN, PYTHON=sys.executable, SUBJECT=os.path.join(work, "sample"), STRONG="strong")
         env.pop("STRONG_ABI", None)
@@ -878,6 +882,7 @@ def ingress_v5(weak):
         work = os.path.join(d, "w")
         shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("build", "gen", "__pycache__"))
         shutil.rmtree(os.path.join(work, "sample", "stats"))
+        shutil.rmtree(os.path.join(work, "sample", "hello-laws"))     # its spread.h calls a `least` (since 97294e3)
         open(os.path.join(work, "sample", "weak", "v5.h"), "w").write(weak)
         env = dict(os.environ, LEAN=LEAN, PYTHON=sys.executable, SUBJECT=os.path.join(work, "sample"))
         env.pop("STRONG_ABI", None)
@@ -1725,7 +1730,7 @@ elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every c
     exchange_claims_cases()
     looping_asks()
     window_asks()
-    if os.environ.get("NARROW_INGRESS"):    # (97 s: only when ingress.py changed)
+    if os.environ.get("NARROW_INGRESS"):    # (97 s: only when ingress.py or a sample changed)
         ingress_cases()
     lint_cases()
     lint_cache_cases()
