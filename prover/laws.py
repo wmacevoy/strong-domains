@@ -118,6 +118,60 @@ def pre_laws(k, fields):
     return out
 
 
+def post_laws(k, fields):
+    """What each method that changes D's state does to what its getters give, said by D's ABI: a
+    law `after_M_G` for each such method M and each getter G (a const method that takes nothing and
+    is `return value;` alone), that after M, G gives its value with M's assignments put in, each
+    field read written as what a getter of the state before gives. So a user whose invariant spans
+    what a part's getter gives can show it kept, from the laws alone (Station's `tray.held()` after
+    `tray.add( DRIP )`). Of a method that is a sequence of `field = value;` alone, each value one
+    that cannot fail; else nothing, as of a getter whose value after reads a field no getter gives
+    alone. The law's binders and hypotheses are those of M_inv (owed.py). [the law's lines]"""
+    from cxx import Block, Name, Set, Skip
+    from model import Writer
+    from reader import can_fail, getter_value
+    d, owed, out = k.name, "\n".join(fields), []
+    getters = [(g.name, getter_value(g)) for g in k.public]
+    getters = [(g, v) for g, v in getters if v is not None]
+    if not getters:
+        return out
+    plain = {}      # (a field, by the getter that gives it alone)
+    for g, v in getters:
+        text = Writer(k, plain=True).expr(v)
+        while text.startswith("(") and text.endswith(")"):
+            text = text[1:-1]
+        if re.fullmatch(r"me\.\w+", text):
+            plain.setdefault(text[len("me."):], g)
+    for m in k.public:
+        body = [s for s in m.body.stmts if not isinstance(s, Skip)] if isinstance(m.body, Block) else None
+        if m.const or m.throws or m.ends or getattr(m, "world", False) or m.fuel or not body:
+            continue
+        if not all(isinstance(s, Set) and isinstance(s.target, Name) and s.target.what == "field"
+                   and not can_fail(s.value, True) for s in body):
+            continue
+        inv = re.search(r"^  %s_inv : ∀ (.*?), (.*) → \(%s\.ABI\.Inv \(S := S\)\) me'$"
+                        % (re.escape(m.name), re.escape(d)), owed, re.M)
+        if inv is None:
+            continue
+        w = Writer(k, method=m, plain=True)
+        new = {}
+        put = lambda text: re.sub(r"\bme\.(\w+)\b", lambda x: new.get(x.group(1), x.group(0)), text)
+        for s in body:      # (in order: a value reads what the assignments before it left)
+            new[lean_name(s.target.x)] = "(%s)" % put(w.expr(s.value))
+        for g, v in getters:
+            after = put(Writer(k, plain=True).expr(v))
+            if any(f not in plain for f in re.findall(r"\bme\.(\w+)\b", after)):
+                continue
+            used = []
+            after = re.sub(r"\bme\.(\w+)\b", lambda x: used.append(plain[x.group(1)]) or "g_%s" % plain[x.group(1)], after)
+            said = "(%s.ABI.%s (S := S)) me' = some (me', %s)" % (d, lean_name(g), after)
+            for u in reversed(list(dict.fromkeys(used))):
+                said = "∃ g_%s, (%s.ABI.%s (S := S)) me = some (me, g_%s) ∧ %s" % (u, d, lean_name(u), u, said)
+            out += ["  /-- What `%s` gives after `%s`, said by %s's ABI. -/" % (g, m.name, d),
+                    "  after_%s_%s : ∀ %s, %s → %s" % (m.name, g, inv.group(1), inv.group(2), said)]
+    return out
+
+
 def inv_law(k):
     """D's invariant said by its ABI, where it reads only arrays D lends (a const method that gives
     where one begins, `data()`): `Inv_is`, each such array read as what that method lends. So a user
@@ -187,6 +241,7 @@ def emit(k, owed_fields):
     fields += inv_law(k)
     for _, lines, _ in pres:
         fields += lines
+    fields += post_laws(k, fields)
     if k.is_function:       # a call of a function is handed its storage (`raw`): what its constructor makes
         fields += ["  /-- A function's storage is what its constructor makes: what each call of it is handed. -/",
                    "  new_raw : (%s.ABI.new (S := S)) = some (%s.ABI.raw (S := S))" % (d, d)]
@@ -238,6 +293,12 @@ def domain(d, out):
             return "rfl"
         if n == "Inv_is":       # (inv_law: the invariant, each array read as what lends it: so by definition)
             return "fun _ => Iff.rfl"
+        if n.startswith("after_"):      # (post_laws: the method and the getters, unfolded)
+            text = re.search(r"^  %s : (.*)$" % n, owed, re.M).group(1)
+            ops = list(dict.fromkeys(re.findall(r"%s\.ABI\.(\S+) \(S := S\)\)" % re.escape(d), text)))
+            ops = [o for o in ops if o != "Inv"]
+            return "by intros; simp only [%s] at *; simp_all [%s] <;> (subst_vars; simp_all)" % (
+                ", ".join("%s.ABI.%s" % (d, o) for o in ops), ", ".join("%s.%s" % (d, o) for o in ops))
         if n.endswith("_pre_is"):       # (pre_laws: D's own condition, by unfolding the model and each getter it names)
             text = re.search(r"^  %s : (.*)$" % n, owed, re.M).group(1)
             getters = re.findall(r"%s\.ABI\.(\S+) \(S := S\)\) me = some" % re.escape(d), text)

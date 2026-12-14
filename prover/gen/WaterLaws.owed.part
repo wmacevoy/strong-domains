@@ -41,3 +41,7 @@ class Laws (S : Type) [ABI S] : Prop where
   fill_inv : ∀ (me : S) (me' : S) (r : Unit), (Water.ABI.Inv (S := S)) me → (Water.ABI.fill (S := S)) me = some (me', r) → (Water.ABI.Inv (S := S)) me'
   /-- What `take` expects of its caller, said by Water's ABI: what a user shows to call it. -/
   take_pre_is : ∀ (me : S) (n : BitVec 32), (Water.ABI.Inv (S := S)) me → ((Water.ABI.take_pre (S := S)) me n ↔ ∃ g_level, (Water.ABI.level (S := S)) me = some (me, g_level) ∧ (n ≤ g_level))
+  /-- What `level` gives after `take`, said by Water's ABI. -/
+  after_take_level : ∀ (me : S) (n : BitVec 32) (me' : S) (r : Unit), (Water.ABI.Inv (S := S)) me → (Water.ABI.take_pre (S := S)) me n → (Water.ABI.take (S := S)) me n = some (me', r) → ∃ g_level, (Water.ABI.level (S := S)) me = some (me, g_level) ∧ (Water.ABI.level (S := S)) me' = some (me', ((g_level - n)))
+  /-- What `level` gives after `fill`, said by Water's ABI. -/
+  after_fill_level : ∀ (me : S) (me' : S) (r : Unit), (Water.ABI.Inv (S := S)) me → (Water.ABI.fill (S := S)) me = some (me', r) → (Water.ABI.level (S := S)) me' = some (me', (1000#32))

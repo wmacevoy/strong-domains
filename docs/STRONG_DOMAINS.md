@@ -309,6 +309,14 @@ precondition that reads the state any other way is refused, so it is written wit
 (Water's `take` reads `level()`, Tray's `add` reads `room()`, Bounds' `least` and `greatest` read a
 new public `any()`, which changes Bounds' ABI).
 
+**What a method does is a law, where the getters can say it** (2026-12-14). For a method that changes the
+state and is a sequence of `field = value;` alone, each getter gets a law `after_M_G`: after M, G gives
+its value with M's assignments put in, each field read written as what a getter gave before
+(`after_add_held`: after Tray's `add( n )`, `held()` gives what it gave plus n). A getter whose value
+after would read a field no getter gives alone gets none, and so does a method with a branch, a call
+or a loop. These laws are what a container needs to keep an invariant that spans what a part's getter
+gives (Station's `tray.held() == shots * DRIP`).
+
 *Not yet merged* (branch `laws-spike`, issue #7): `prover/laws.py` and the writers; samples in
 `prover/sample/hello-laws/` (MinMax and spread, max and max3).
 

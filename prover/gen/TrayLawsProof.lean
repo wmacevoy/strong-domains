@@ -17,6 +17,10 @@ theorem TrayLaws.Proof.owed : TrayLaws.Owed where
   empty_safe := Tray.Proof.owed.empty_safe
   empty_inv := Tray.Proof.owed.empty_inv
   add_pre_is := by intros; first | exact Iff.rfl | (simp only [Tray.ABI.add_pre, Tray.ABI.room]; simp [Tray.add_pre, Tray.room])
+  after_add_held := by intros; simp only [Tray.ABI.add_pre, Tray.ABI.add, Tray.ABI.held] at *; simp_all [Tray.add_pre, Tray.add, Tray.held] <;> (subst_vars; simp_all)
+  after_add_room := by intros; simp only [Tray.ABI.add_pre, Tray.ABI.add, Tray.ABI.held, Tray.ABI.room] at *; simp_all [Tray.add_pre, Tray.add, Tray.held, Tray.room] <;> (subst_vars; simp_all)
+  after_empty_held := by intros; simp only [Tray.ABI.empty, Tray.ABI.held] at *; simp_all [Tray.empty, Tray.held] <;> (subst_vars; simp_all)
+  after_empty_room := by intros; simp only [Tray.ABI.empty, Tray.ABI.room] at *; simp_all [Tray.empty, Tray.room] <;> (subst_vars; simp_all)
   never_more_than_full := TrayClaims.Proof.owed.never_more_than_full
   empty_has_all_its_room := TrayClaims.Proof.owed.empty_has_all_its_room
   new_is_empty := TrayClaims.Proof.owed.new_is_empty
