@@ -25,3 +25,12 @@ CLAIM( a_percent_of_at_most_100_is_itself )
     HOLDS( p.number() == n );
   }
 }
+
+/* NEW (arithmetic, the owner, 2026-12-14): a Percent made of any n is n's remainder by 101. */
+CLAIM( a_percent_is_the_remainder )
+{
+  for ( uint32_t n : all<uint32_t>() ) {
+    Stats::Percent p( n );
+    HOLDS( p.number() == n % 101 );
+  }
+}

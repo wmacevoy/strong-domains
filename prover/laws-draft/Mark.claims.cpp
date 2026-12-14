@@ -44,3 +44,13 @@ CLAIM( a_byte_is_its_last_byte )
     HOLDS( m.at( 11 ) == b );
   }
 }
+
+/* NEW (arithmetic, the owner, 2026-12-14): made of any number, its last byte is that number's
+   lowest byte. */
+CLAIM( a_number_is_its_last_byte )
+{
+  for ( uint32_t b : all<uint32_t>() ) {
+    Mark m( b );
+    HOLDS( m.at( 11 ) == ( b & 255 ) );
+  }
+}

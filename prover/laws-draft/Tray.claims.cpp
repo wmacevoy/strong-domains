@@ -49,3 +49,11 @@ CLAIM( added_is_held )
     HOLDS( t.held() == n );
   }
 }
+
+/* NEW (arithmetic, the owner, 2026-12-14): its room is 40 less what it holds. */
+CLAIM( room_is_what_is_left )
+{
+  for ( Tray t : all<Tray>() ) {
+    HOLDS( t.room() == 40 - t.held() );
+  }
+}

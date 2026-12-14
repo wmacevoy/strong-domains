@@ -2,8 +2,8 @@
   DRAFT for the owner's review (issue #7, step 2): what bounded_of promises, as Tank and Inbox see
   it. Not yet proved; not in claims/ until reviewed. A class template's law is of every A and B;
   C++ can say it only of one instance, so this says it of Tank's, bounded<0, 100, uint32_t>.
-  Read, the loop over all<bounded<...>>() is written as of `bounded_of` with no type and no bounds,
-  which Lean would refuse: claims of a class template are not yet held by the claims writer.
+  NEW (template claims, the owner, 2026-12-14): read as of that instance, `(bounded_of (BitVec 32))`
+  at 0 and 100; the claims are as approved.
 */
 #include <cstdint>
 

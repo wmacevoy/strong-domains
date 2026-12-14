@@ -39,3 +39,13 @@ CLAIM( all_taken_from_full_is_empty )
   w.take( 1000 );
   HOLDS( w.level() == 0 );
 }
+
+/* NEW (arithmetic, the owner, 2026-12-14): from full, n ml taken leaves 1000 - n. */
+CLAIM( taken_from_full )
+{
+  for ( uint32_t n : all<uint32_t>( 0, 1000 ) ) {
+    Water w;
+    w.take( n );
+    HOLDS( w.level() == 1000 - n );
+  }
+}
