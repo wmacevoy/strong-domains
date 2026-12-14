@@ -190,11 +190,13 @@ judged.
   once; a reader, or a proof, that must hold a whole domain to change one function; a check that
   grows with the program, not with the change. Refuses: two ABI functions in one file; a file that
   reaches into another function's inside. Judged by the lint (not yet), and by the check's time
-  for a one-function change. **Not yet held, the third fear:** the prover's cache (`prove.sh`) keys
-  a domain on its own files and on the *key* of each domain it uses, which hashes that domain's
-  code; so a change inside `MinMax` that leaves its ABI and claims as they were still proves every
-  user of it again. To retire the fear, a user's key holds what its proof may see of a used domain,
-  its ABI and claims (queue item 46), not its code; and the key is per function, not per domain.
+  for a one-function change. **The third fear, held per domain** (issue #7, step 3): the prover's
+  cache (`prove.sh`) keys a user on what its proof may see of a domain with laws, that domain's
+  ABI and laws (`gen/U.abi`, `gen/ULaws.lean`), never its code. A change inside `MinMax` that leaves
+  its ABI and claims as they were proves `MinMax` alone again, and a change to its claims proves its
+  users again (`test_prooc.py`, `contract_cache_cases`). A user of a domain with no laws is still keyed
+  on that domain's own key, and so on its code. **Not yet held:** the key is per domain, not per
+  function, so a change to one function of a domain proves all of that domain's users again.
   Queue item 49.
 
 ## A domain's interface: its vocabulary, its ABI and its claims

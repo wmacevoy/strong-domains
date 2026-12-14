@@ -387,7 +387,7 @@ def briefs(c, owed, left, lean, tries=12):
         open(os.path.join(d, "BRIEF.md"), "w").write(BRIEF.format(
             file=os.path.join(d, "%sProof.lean" % c), name=name, statement=st, check=os.path.join(d, "check.sh"),
             forbidden=", ".join(FORBIDDEN), klass=c, model=model_of(c),
-            prooc=os.path.join(home, "Prooc.lean"), tries=tries))
+            prooc=os.path.join(home, "Prooc.lean") + " and " + os.path.join(home, "ProocCore.lean"), tries=tries))
 
 
 def gather(c, lean):

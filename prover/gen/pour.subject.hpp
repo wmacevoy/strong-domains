@@ -21,6 +21,7 @@ namespace Strong { template <uint64_t N, typename Of = void> class fixed { const
 #define STRONG_CHECK( condition, from ) prooc_pre( condition )
 #endif
 
+/* uses Jar: its text, as it stands */
 class Jar
 {
 public:
@@ -52,6 +53,7 @@ private:
   uint32_t beans;
 };
 
+/* uses Jar: end */
 #include <cstdint>
 inline uint32_t pour( const Jar& first, const Jar& second, const uint32_t& want ) noexcept
 {

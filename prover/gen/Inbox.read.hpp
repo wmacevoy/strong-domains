@@ -21,6 +21,7 @@ namespace Strong { template <uint64_t N, typename Of = void> class fixed { const
 #define STRONG_CHECK( condition, from ) prooc_pre( condition )
 #endif
 
+/* uses bounded_of: its text, as it stands */
 namespace Strong {
 class out_of_bounds : public std::exception
 {
@@ -56,6 +57,7 @@ public:
 };
 }
 
+/* uses bounded_of: end */
 namespace Strong {
 template <auto A, auto B, typename T> using bounded = bounded_of<T, T{ A }, T{ B }>;
 }

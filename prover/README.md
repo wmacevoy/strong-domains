@@ -21,7 +21,8 @@ LEAN=/path/to/lean pixi run python prover/test_prooc.py                # 49 refu
 | `from/C`, `sample/` | a class read **where it stands** in a file of another program: `from/C` is one line, the file's path under `SUBJECT`. `Histogram` is the example, in a file that does not compile alone; `frame_begins` (a function) and `Checksum` take a pointer and its length; `Dial` takes a `Percent`, and relies on what that type says |
 | `model/Bytes.hpp` | the byte view, a pointer and a length: the one way a model reads memory that is not its own |
 | `prooc.py` | the generator |
-| `Prooc.lean` | the primitives a model touches memory by, and how a loop says what happened; written by hand, once |
+| `ProocCore.lean` | the neutral core of the primitives, of no language: failure as `none`, how a loop says what happened, what a loop and a recursion rest on, what a method gives, a collection and the bridge; written by hand, once |
+| `Prooc.lean` | C++'s primitives over the core (it imports `ProocCore`): its numbers, its views of bytes, its copies; what a model imports; written by hand, once |
 | `gen/CModel.lean` | generated: each method as a function, or `none` for a memory error; and the invariant, from `invariant()` |
 | `gen/COwed.lean` | generated: **what is owed**, one statement, `C.Owed`. It imports the model and nothing written by hand |
 | `proofs/CProof.lean` | by hand (or an agent): the proof, ending in `C.Proof.owed`, a proof of `C.Owed`. Trusted for nothing |
@@ -167,7 +168,7 @@ Chosen on purpose (SE1/U4), and all of it outside the proof:
   is whoever makes one to keep: `lint.py` holds that it is a local or a parameter and that what a
   named one was made from is not changed, and lists each one made by code that is not proved.
   The comparison runs a copy of the class written in `prooc.py`.
-- `Prooc.lean` and `Audit.lean`, written by hand, once; Lean's kernel and its library; the three axioms.
+- `ProocCore.lean`, `Prooc.lean` and `Audit.lean`, written by hand, once; Lean's kernel and its library; the three axioms.
 - **A term is what `trusted/term.h` says, as `Network.lean` says it.** Each of term.h's functions
   is read as the function of the same name in `Network.Ops`, and that they mean the same is read by
   a person (term.h's bodies, Network.lean's definitions), and tested by the comparison: a class with
@@ -391,7 +392,7 @@ invariant may be more than one condition: any number of `if ( !( c ) ) return fa
 neighbours, written exactly `for ( T i = 1; i < count; i++ ) if ( !( a[i - 1] < a[i] ) ) return
 false;` (or `<=`), of an array of unsigned numbers counted by an unsigned field. It is `Prooc.Sorted`
 in the model, which also gives the array's **view**, what it holds as a list (`view_a`, its length
-and its elements), and **the bridge**, proved once in `Prooc.lean` for any transitive order: the
+and its elements), and **the bridge**, proved once in `ProocCore.lean` for any transitive order: the
 loop holds iff the view is `Pairwise`. So a proof says what a method does to the collection by what
 it does to the list. Any other loop in an invariant is refused. `Line` is 64 tickets in order; its
 laws (`proofs/LineProof.lean`, `Laws`) are said of its view.

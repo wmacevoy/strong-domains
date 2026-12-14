@@ -21,6 +21,7 @@ namespace Strong { template <uint64_t N, typename Of = void> class fixed { const
 #define STRONG_CHECK( condition, from ) prooc_pre( condition )
 #endif
 
+/* uses Percent: its text, as it stands */
 namespace Stats {
 class Percent
 {
@@ -39,6 +40,7 @@ public:
 };
 }
 
+/* uses Percent: end */
 #include <cstdint>
 namespace Stats {
 class Dial

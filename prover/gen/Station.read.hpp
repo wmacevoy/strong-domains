@@ -21,6 +21,7 @@ namespace Strong { template <uint64_t N, typename Of = void> class fixed { const
 #define STRONG_CHECK( condition, from ) prooc_pre( condition )
 #endif
 
+/* uses Water: its text, as it stands */
 class Water
 {
 public:
@@ -41,6 +42,8 @@ private:
   uint32_t ml;
 };
 
+/* uses Water: end */
+/* uses Tray: its text, as it stands */
 class Tray
 {
 public:
@@ -63,6 +66,7 @@ private:
   uint32_t ml;
 };
 
+/* uses Tray: end */
 #include <cstdint>
 class Station
 {

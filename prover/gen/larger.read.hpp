@@ -21,6 +21,7 @@ namespace Strong { template <uint64_t N, typename Of = void> class fixed { const
 #define STRONG_CHECK( condition, from ) prooc_pre( condition )
 #endif
 
+/* uses Bounds: its text, as it stands */
 class Bounds
 {
 public:
@@ -48,6 +49,7 @@ private:
   uint32_t hi;
 };
 
+/* uses Bounds: end */
 #include <cstdint>
 inline uint32_t larger( uint32_t a, uint32_t b ) noexcept
 {
