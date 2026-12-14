@@ -13,6 +13,15 @@ section
 variable {bounded_of_S : Type → Type} [bounded_of.ABI bounded_of_S] [laws_bounded_of : bounded_of.Laws bounded_of_S]
 include laws_bounded_of
 
+/-- Tank's instance, 0 to 100, of the range claimed of every instance. -/
+theorem number_within : ∀ (to : (bounded_of_S (BitVec 32))), (bounded_of.ABI.Inv (S := bounded_of_S)) 0#32 100#32 to → ∃ r2, (bounded_of.ABI.number (S := bounded_of_S)) 0#32 100#32 to = some (to, r2) ∧ r2 ≤ 100#32 := by
+  intro to hto
+  obtain ⟨⟨r2, r3, h2, h3, -, hle⟩, -⟩ := (laws_bounded_of.every_number_is_within_its_bounds 0#32 100#32).1 to hto
+  rw [h2] at h3
+  simp only [Option.some.injEq, Prod.mk.injEq, true_and] at h3
+  subst h3
+  exact ⟨r2, h2, hle⟩
+
 theorem new_safe : (Tank.new (bounded_of_S := bounded_of_S)).isSome := by
   intros; simp_all [Tank.Inv, Tank.raw, Tank.new, Tank.fill, Tank.fill_number, Tank.«at», Prooc.get, Prooc.set, Prooc.shl, Prooc.shr, Prooc.div, Prooc.mod, Prooc.sadd, Prooc.ssub, Prooc.copyIn, Prooc.copyOwn, Prooc.bytesOf, Prooc.fill, Prooc.Bytes.read, Prooc.Bytes.sub, Prooc.Bytes.write, Prooc.Bytes.put, Prooc.Bytes.swap, Prooc.Bytes.ofArray, Prooc.span, Prooc.outside, Prooc.pick, Prooc.Bytes.size_toNat, Prooc.Bytes.size_eq, BitVec.lt_def, BitVec.le_def] <;> (try split) <;> (try split at *) <;> grind
 
@@ -24,7 +33,7 @@ theorem fill_safe : ∀ (me : Tank) (to : (bounded_of_S (BitVec 32))), Tank.Inv 
   obtain ⟨marks, level⟩ := me
   have hs := laws_bounded_of.number_safe 0#32 100#32 to hto
   obtain ⟨⟨to', r⟩, hnum⟩ := Option.isSome_iff_exists.mp hs
-  obtain ⟨⟨r2, h2, hle⟩, -⟩ := laws_bounded_of.a_number_is_within_its_bounds.1 to hto
+  obtain ⟨r2, h2, hle⟩ := number_within (bounded_of_S := bounded_of_S) to hto
   rw [h2] at hnum
   simp only [Option.some.injEq, Prod.mk.injEq] at hnum
   obtain ⟨-, hr⟩ := hnum
@@ -33,7 +42,7 @@ theorem fill_safe : ∀ (me : Tank) (to : (bounded_of_S (BitVec 32))), Tank.Inv 
 
 theorem fill_inv : ∀ (me : Tank) (to : (bounded_of_S (BitVec 32))) (me' : Tank) (r : Unit), Tank.Inv (bounded_of_S := bounded_of_S) me → (bounded_of.ABI.Inv (S := bounded_of_S)) 0#32 100#32 to → Tank.fill (bounded_of_S := bounded_of_S) me to = some (me', r) → Tank.Inv (bounded_of_S := bounded_of_S) me' := by
   intro me to me' r hme hto hfill
-  obtain ⟨⟨r2, hr2, hle⟩, -⟩ := (bounded_of.Laws.a_number_is_within_its_bounds (S := bounded_of_S)).1 to hto
+  obtain ⟨r2, hr2, hle⟩ := number_within (bounded_of_S := bounded_of_S) to hto
   simp [Tank.fill, hr2] at hfill
   simp only [Tank.Inv] at hme ⊢
   unfold Option.bind at hfill
@@ -63,7 +72,7 @@ theorem fill_number_inv : ∀ (me : Tank) (n : BitVec 32) (me' : Tank) (r : Unit
   | none => simp [hn] at h
   | some to =>
     have hto := laws_bounded_of.new_inv _ _ _ to hn
-    obtain ⟨r2, hr2, hle⟩ := (laws_bounded_of.a_number_is_within_its_bounds.1 to hto).1
+    obtain ⟨r2, hr2, hle⟩ := number_within (bounded_of_S := bounded_of_S) to hto
     simp only [Tank.Inv] at hme ⊢
     simp [hn, Tank.fill, hr2] at h
     cases hg : Prooc.get me.marks r2.toNat with

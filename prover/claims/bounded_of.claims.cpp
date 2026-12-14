@@ -1,25 +1,17 @@
 /*
   Its laws' claims (issue #7, step 2; approved by the owner, 2026-12-14): what bounded_of promises, as Tank and Inbox see
-  it. A class template's law is of every A and B;
-  C++ can say it only of one instance, so this says it of Tank's, bounded<0, 100, uint32_t>.
-  NEW (template claims, the owner, 2026-12-14): read as of that instance, `(bounded_of (BitVec 32))`
-  at 0 and 100; the claims are as approved.
-  NEW (2026-12-14): CLAIM_OF_EVERY says a claim of every instance, for every T, A and B, so a user of
-  any instance may rest on it (gosh's counter of 2^62 - 1 could not rest on the one of 0 to 100).
+  it. A class template's law is of every A and B: CLAIM_OF_EVERY says a claim of every instance, for
+  every T, A and B, so a user of any instance may rest on it (gosh's counter of 2^62 - 1 could not
+  rest on a claim of 0 to 100). A plain CLAIM is of one instance, written out: Tank's,
+  bounded<0, 100, uint32_t>, read as `(bounded_of (BitVec 32))` at 0 and 100.
+  The range claimed of Tank's instance alone was taken out (the owner, 2026-12-14): the claim of
+  every instance says it of that one too, and Tank rests on that.
 */
 #include <cstdint>
 
 #include "strong/bounded.h"
 
 #include "forall.h"
-
-/* Every bounded number is within its bounds. */
-CLAIM( a_number_is_within_its_bounds )
-{
-  for ( Strong::bounded<0, 100, uint32_t> b : all<Strong::bounded<0, 100, uint32_t>>() ) {
-    HOLDS( b.number() <= 100 );
-  }
-}
 
 /* Every bounded number is within its bounds, of every instance: for every type and bounds. (Run small at
    Tank's.) */

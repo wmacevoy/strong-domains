@@ -285,7 +285,8 @@ narrower one (C++ makes it an int first). A claim of a class template is said of
 parameters written out (`bounded<0, 100, uint32_t>`), or of every instance: `CLAIM_OF_EVERY( name,
 ( typename T, T A, T B ), ( uint32_t, 0, 100 ) )` is a function template, read for every T whose values
 compare and every A and B, and its law is of every instance too (the last is the instance a run small
-takes). Why (2026-12-14): a law of one instance helps no user of another, and the laws batch left gosh's
+takes). The name is the owner's (2026-12-14: keep `CLAIM_OF_EVERY`), and a claim of one instance that
+one of every instance covers is taken out (bounded_of's range of Tank's). Why (2026-12-14): a law of one instance helps no user of another, and the laws batch left gosh's
 CounterWindow, at `bounded<0, 2^62 - 1, uint64_t>`, unable to prove `take_ends` over bounded_of's laws;
 `sample/strong/latest.h` is now that user, proved in the narrow check. Of a T it reads only `<=` and
 what follows from it (`>=`, `==`, `!=`), as the template's own proof knows nothing more of T.

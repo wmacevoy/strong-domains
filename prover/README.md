@@ -513,7 +513,8 @@ A class may take and make a value of such a template at an unsigned type and who
 constructor's precondition where it makes one. What it may know of the value is the template's laws, at its
 instance: a claim of every instance (`CLAIM_OF_EVERY`, `claims/bounded_of.claims.cpp`) is a law at
 every instance, so `sample/strong/latest.h`, at `bounded<0, 2^62 - 1, uint64_t>`, rests on the range
-claimed of every instance, where Tank could rest on the one claimed of its own. The names such a class is written with (a
+claimed of every instance, and Tank, at its own, on the same claim (the range claimed of Tank's
+instance alone was taken out, the owner, 2026-12-14). The names such a class is written with (a
 `typedef`, a `using`, a `static const` number beside the classes) are read from their own files:
 `from/C` says `needs FILE NAME` for each.
 

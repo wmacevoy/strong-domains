@@ -11,7 +11,9 @@ here leaned on a template's range at an instance of its own, so no inner ring co
 read for every T and every A and B, whose law is of every instance; bounded_of claims
 `every_number_is_within_its_bounds` so. `sample/strong/latest.h` (Latest) is the user that was missing,
 in the judge and the narrow check, with a red case: take the claim out, and Latest is not proved.
-The instance claims stay, so no user's proof breaks (a patch).
+The instance claims stay, so no user's proof breaks (a patch). Then (the owner, 2026-12-14) the name
+`CLAIM_OF_EVERY` was kept, and `a_number_is_within_its_bounds`, the range claimed of Tank's instance
+alone, was taken out: the claim of every instance says it, and Tank rests on that.
 
 **Still open.** A claim of every instance reads loops over all<D>() and HOLDS alone: no object made,
 no method called, no loop over all<T>(). So `it_is_what_it_was_made_of` is still of Tank's instance.

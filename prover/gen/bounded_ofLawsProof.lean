@@ -13,6 +13,5 @@ theorem bounded_ofLaws.Proof.owed : bounded_ofLaws.Owed where
   number_safe := bounded_of.Proof.owed.number_safe
   number_same := bounded_of.Proof.owed.number_same
   new_pre_is := by intros; first | exact Iff.rfl | (simp only [bounded_of.ABI.new_pre]; simp [bounded_of.new_pre])
-  a_number_is_within_its_bounds := bounded_ofClaims.Proof.owed.a_number_is_within_its_bounds
   every_number_is_within_its_bounds := bounded_ofClaims.Proof.owed.every_number_is_within_its_bounds
   it_is_what_it_was_made_of_loop1 := bounded_ofClaims.Proof.owed.it_is_what_it_was_made_of_loop1
