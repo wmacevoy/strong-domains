@@ -19,4 +19,7 @@ RUN apt-get update -q && apt-get install -y -q --no-install-recommends \
 RUN python3 -m venv /opt/prover-python && /opt/prover-python/bin/pip install --no-cache-dir libclang==18.1.1
 COPY --from=lean /opt/lean /opt/lean
 ENV LEAN=/opt/lean/bin/lean PYTHON=/opt/prover-python/bin/python PATH=/opt/lean/bin:$PATH
-RUN lean --version && "$PYTHON" -c 'import clang.cindex'
+# leanc is checked by compiling and running a program, as prove.sh compiles the audit
+RUN lean --version && "$PYTHON" -c 'import clang.cindex' \
+    && cd /tmp && echo 'def main : IO Unit := pure ()' > m.lean && lean -c m.c m.lean && leanc m.c -o m && ./m \
+    && rm m.lean m.c m
