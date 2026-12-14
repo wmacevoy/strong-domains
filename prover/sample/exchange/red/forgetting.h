@@ -15,9 +15,10 @@ public:
     key = Strong::key();
     next = 0;
     kept = Strong::pub( 0 );
+    peer = 0;
   }
 
-  Strong::Term receive( const Strong::Term& got ) noexcept
+  Strong::Term receive( uint64_t from, const Strong::Term& got ) noexcept
   {
     Strong::Term nonce = Strong::first( got );
     Strong::Term sealed = Strong::second( got );
@@ -26,6 +27,7 @@ public:
       if ( n < UINT64_MAX ) {   /* (the fault: the count is not compared with next) */
         kept = Strong::opened( key, nonce, sealed );
         next = n + 1;
+        peer = from;
       }
     }
     return Strong::pub( 0 );
@@ -47,6 +49,11 @@ public:
     return next;
   }
 
+  uint64_t replies_to() const noexcept
+  {
+    return peer;
+  }
+
   bool invariant() const
   {
     return true;
@@ -56,4 +63,5 @@ private:
   Strong::Term key;
   uint64_t next;
   Strong::Term kept;
+  uint64_t peer;
 };

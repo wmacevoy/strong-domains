@@ -41,16 +41,16 @@ partial def run (me : Receiver) (stdin : IO.FS.Stream) : IO Unit := do
       IO.println s!"write_head - out=x{Prooc.Bytes.toHex l1} inv={if Receiver.Inv me then 1 else 0}"
       run me stdin
     | none => IO.println "write_head MEMORY ERROR"
-  | ["1", a0] =>
-    match Receiver.receive me (term a0) with
+  | ["1", a0, a1] =>
+    match Receiver.receive me (BitVec.ofNat 64 a0.toNat!) (term a1) with
     | some (me, r) =>
       IO.println s!"receive {termWord r} inv={if Receiver.Inv me then 1 else 0}"
       run me stdin
     | none => IO.println "receive MEMORY ERROR"
-  | ["2", a0, a1, a2] =>
-    match Receiver.take me (Prooc.Bytes.ofHex a0) (term a1) (Prooc.Bytes.ofHex a2) with
-    | some (me, (r, l2)) =>
-      IO.println s!"take {termWord r} out=x{Prooc.Bytes.toHex l2} inv={if Receiver.Inv me then 1 else 0}"
+  | ["2", a0, a1, a2, a3] =>
+    match Receiver.take me (BitVec.ofNat 64 a0.toNat!) (Prooc.Bytes.ofHex a1) (term a2) (Prooc.Bytes.ofHex a3) with
+    | some (me, (r, l3)) =>
+      IO.println s!"take {termWord r} out=x{Prooc.Bytes.toHex l3} inv={if Receiver.Inv me then 1 else 0}"
       run me stdin
     | none => IO.println "take MEMORY ERROR"
   | ["3", a0] =>
@@ -77,6 +77,12 @@ partial def run (me : Receiver) (stdin : IO.FS.Stream) : IO Unit := do
       IO.println s!"expects {r.toNat} inv={if Receiver.Inv me then 1 else 0}"
       run me stdin
     | none => IO.println "expects MEMORY ERROR"
+  | ["7"] =>
+    match Receiver.replies_to me with
+    | some (me, r) =>
+      IO.println s!"replies_to {r.toNat} inv={if Receiver.Inv me then 1 else 0}"
+      run me stdin
+    | none => IO.println "replies_to MEMORY ERROR"
   | _ => IO.println "a line the script should not have"
 
 def main : IO Unit := do

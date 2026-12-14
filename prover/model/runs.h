@@ -13,8 +13,9 @@
 
   A run is the network's (prover/Network.lean, Network.Reach): from the two ends as each is made,
   any number of steps, each chosen by the network: it hands either end anything it can make of what
-  it has seen, at any time, as often as it likes, or nothing; and either end's user hands it a value
-  of its own, which the network does not know. What a run has, a claim may ask:
+  it has seen, from any address it likes (to an end whose receive takes one, `receive( uint64_t from,
+  const Strong::Term& got )`), at any time, as often as it likes, or nothing; and either end's user
+  hands it a value of its own, which the network does not know. What a run has, a claim may ask:
 
     w.a(), w.b()            each end, as the run left it (a copy: what is done to it is done to the copy)
     w.knows( t )            the network can make t, of all it has seen (Network.Knows)
@@ -31,8 +32,9 @@
   method says, as in any claim, that it ends with no memory error: that too is proved.
 
   RUN SMALL. Compiled with PROOC_RUN, runs<A, B>() makes every run of up to PROOC_STEPS steps in
-  which the network hands an end only what has been sent, or pub( 0 ), and each user gives one of
-  two values: a test, at small bounds, of what is claimed. It does not make the network's own
+  which the network hands an end only what has been sent, or pub( 0 ), from the address that is the
+  step's number from 1, and each user gives one of two values: a test, at small bounds, of what is
+  claimed. It does not make the network's own
   forgeries, which the proof does; a run that passes shows only the runs it made.
 */
 #pragma once
@@ -56,6 +58,18 @@ inline bool has( const std::vector<Strong::Term>& list, const Strong::Term& t )
 #ifdef PROOC_RUN
 /* How many steps a run made small has, at most. */
 static const int PROOC_STEPS = 4;
+
+/* An end handed t from an address: by its receive of two arguments, or else of one. */
+template <class E>
+auto hand( E& e, uint64_t from, const Strong::Term& t, int ) -> decltype( e.receive( from, t ) )
+{
+  return e.receive( from, t );
+}
+template <class E>
+Strong::Term hand( E& e, uint64_t, const Strong::Term& t, long )
+{
+  return e.receive( t );
+}
 #endif
 
 template <class A, class B>
@@ -193,11 +207,11 @@ public:
             continue; /* each term once */
           }
           Run<A, B> x = w;
-          add( x.seen_, x.a_.receive( handed[k] ) );
+          add( x.seen_, hand( x.a_, step + 1, handed[k], 0 ) );
           x.handed_a_.push_back( handed[k] );
           next.push_back( x );
           Run<A, B> y = w;
-          add( y.seen_, y.b_.receive( handed[k] ) );
+          add( y.seen_, hand( y.b_, step + 1, handed[k], 0 ) );
           y.handed_b_.push_back( handed[k] );
           next.push_back( y );
         }

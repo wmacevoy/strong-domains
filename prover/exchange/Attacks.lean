@@ -4,6 +4,7 @@ import Sender_DeafClaimsOwed
 import Sender_CredulousClaimsOwed
 import Sender_MisreadClaimsOwed
 import Miswrite_ReceiverClaimsOwed
+import Sender_RoamingClaimsOwed
 open Network
 
 /-! Each fault of prover/sample/exchange/red, and the attack on it proved: what claims/
@@ -17,7 +18,7 @@ theorem forgetful_fails : ¬ Forgetful_ReceiverClaims.Owed := by
   intro o
   let m (i : Nat) : Term := .pair (.pub 0) (.seal (.secret 0) (.pub 0) («given» i))
   have h0 := Reach.start (ea := Forgetful_Receiver.forgetful) (eb := Forgetful_Receiver.receiver)
-    (a := ⟨.secret 0, 0#64⟩) (b := ⟨.secret 0, 0#64, .pub 0⟩)
+    (a := ⟨.secret 0, 0#64⟩) (b := ⟨.secret 0, 0#64, .pub 0, 0#64⟩)
     (by simp [Forgetful_Receiver.forgetful, Forgetful.new, Ops.key, pure])
     (by simp [Forgetful_Receiver.receiver, Receiver.new, Ops.key, Ops.pub, pure])
   have h1 := Reach.a_acts (i := 0) (a' := ⟨.secret 0, 0#64⟩) (out := [m 0]) h0
@@ -35,31 +36,31 @@ theorem forgetting_fails : ¬ Sender_ForgettingClaims.Owed := by
   intro o
   let m (c i : Nat) : Term := .pair (.pub c) (.seal (.secret 0) (.pub c) («given» i))
   have h0 := Reach.start (ea := Sender_Forgetting.sender) (eb := Sender_Forgetting.forgetting)
-    (a := ⟨.secret 0, 0#64⟩) (b := ⟨.secret 0, 0#64, .pub 0⟩)
+    (a := ⟨.secret 0, 0#64⟩) (b := ⟨.secret 0, 0#64, .pub 0, 0#64⟩)
     (by simp [Sender_Forgetting.sender, Sender.new, Ops.key, pure])
     (by simp [Sender_Forgetting.forgetting, Forgetting.new, Ops.key, Ops.pub, pure])
   have h1 := Reach.a_acts (i := 0) (a' := ⟨.secret 0, 1#64⟩) (out := [m 0 0]) h0
     (by simp [Sender_Forgetting.sender, Sender.act, Ops.pub, Ops.pair, Ops.«seal», m])
   have h2 := Reach.a_acts (i := 1) (a' := ⟨.secret 0, 2#64⟩) (out := [m 1 1]) h1
     (by simp [Sender_Forgetting.sender, Sender.act, Ops.pub, Ops.pair, Ops.«seal», m])
-  have h3 := Reach.to_b (t := m 0 0) (b' := ⟨.secret 0, 1#64, «given» 0⟩) (out := [.pub 0]) h2
+  have h3 := Reach.to_b (x := 0) (t := m 0 0) (b' := ⟨.secret 0, 1#64, «given» 0, 0#64⟩) (out := [.pub 0]) h2
     (.sent (by simp [m]))
     (by simp [Sender_Forgetting.forgetting, Forgetting.receive, Forgetting.receive.block1,
       Forgetting.receive.block2, m, Ops.first, Ops.second, Ops.is_pub, Ops.opens, Ops.number, Ops.opened, Ops.pub])
-  have h4 := Reach.to_b (t := m 1 1) (b' := ⟨.secret 0, 2#64, «given» 1⟩) (out := [.pub 0]) h3
+  have h4 := Reach.to_b (x := 0) (t := m 1 1) (b' := ⟨.secret 0, 2#64, «given» 1, 0#64⟩) (out := [.pub 0]) h3
     (.sent (by simp [m]))
     (by simp [Sender_Forgetting.forgetting, Forgetting.receive, Forgetting.receive.block1,
       Forgetting.receive.block2, m, Ops.first, Ops.second, Ops.is_pub, Ops.opens, Ops.number, Ops.opened, Ops.pub])
-  have := o.a_term_again_changes_nothing _ h4 (m 0 0) (by simp)
+  have := o.a_term_again_changes_nothing _ h4 (m 0 0) (by simp) 0
   simp [After, Holds, Forgetting.receive, Forgetting.receive.block1, Forgetting.receive.block2,
-    Forgetting.last, Forgetting.expects, m, Ops.first, Ops.second, Ops.is_pub, Ops.opens, Ops.number,
+    Forgetting.last, Forgetting.expects, Forgetting.replies_to, m, Ops.first, Ops.second, Ops.is_pub, Ops.opens, Ops.number,
     Ops.opened, Ops.pub, «given»] at this
 
 /-- A receiver that takes nothing: no honest run reaches a step where either end accepts what it is
 handed, so what is owed is refused (REQ8/PRO-2), whatever else holds of it. -/
 theorem deaf_fails : ¬ Sender_DeafClaims.Owed := by
   intro o
-  obtain ⟨w, t, -, -, h⟩ := o.«an honest run accepts»
+  obtain ⟨w, t, x, -, -, h⟩ := o.«an honest run accepts»
   rcases h with ⟨a', out, ha, ne⟩ | ⟨b', out, hb, ne⟩
   · simp [Sender_Deaf.sender, Sender.receive] at ha
     exact ne ha.1.symm
@@ -75,14 +76,14 @@ its state as it was; handed the term, it opens it. -/
 theorem misread_fails : ¬ Sender_MisreadClaims.Owed := by
   intro o
   have hi := o.«Misread reads datagrams through the codec»
-  have hw : wireMisread.receive { key := Term.secret 0, next := 0#64, kept := Term.pub 0 }
-      ([0#8, 0#8, 0#8, 0#8, 0#8, 0#8, 0#8, 1#8], Term.seal (.secret 0) (.pub 1) (.pub 5)) = some ({ key := Term.secret 0, next := 0#64, kept := Term.pub 0 }, [([0#8, 0#8, 0#8, 0#8, 0#8, 0#8, 0#8, 0#8], Term.pub 0)]) := by
+  have hw : wireMisread.receive { key := Term.secret 0, next := 0#64, kept := Term.pub 0, peer := 0#64 } 0
+      ([0#8, 0#8, 0#8, 0#8, 0#8, 0#8, 0#8, 1#8], Term.seal (.secret 0) (.pub 1) (.pub 5)) = some ({ key := Term.secret 0, next := 0#64, kept := Term.pub 0, peer := 0#64 }, [([0#8, 0#8, 0#8, 0#8, 0#8, 0#8, 0#8, 0#8], Term.pub 0)]) := by
     rfl
   have hdec : codec.decode ([0#8, 0#8, 0#8, 0#8, 0#8, 0#8, 0#8, 1#8], Term.seal (.secret 0) (.pub 1) (.pub 5)).1 = some 1 := by
     rfl
-  have he := hi.receive _ _ _ _ hw (by rw [hdec]; simp)
-  have hm : misread.receive { key := Term.secret 0, next := 0#64, kept := Term.pub 0 } (codec.term ([0#8, 0#8, 0#8, 0#8, 0#8, 0#8, 0#8, 1#8], Term.seal (.secret 0) (.pub 1) (.pub 5)))
-      = some ({ key := Term.secret 0, next := 2#64, kept := Term.pub 5 }, [Term.pair (.pub 0) (.pub 0)]) := by
+  have he := hi.receive _ _ _ _ _ hw (by rw [hdec]; simp)
+  have hm : misread.receive { key := Term.secret 0, next := 0#64, kept := Term.pub 0, peer := 0#64 } 0 (codec.term ([0#8, 0#8, 0#8, 0#8, 0#8, 0#8, 0#8, 1#8], Term.seal (.secret 0) (.pub 1) (.pub 5)))
+      = some ({ key := Term.secret 0, next := 2#64, kept := Term.pub 5, peer := 0#64 }, [Term.pair (.pub 0) (.pub 0)]) := by
     rfl
   rw [hm] at he
   have := congrArg (fun x => x.map (·.1.next)) he
@@ -118,13 +119,35 @@ beside a term the network made, not sealed, it keeps that term, which nobody gav
 theorem credulous_fails : ¬ Sender_CredulousClaims.Owed := by
   intro o
   have h0 := Reach.start (ea := Sender_Credulous.sender) (eb := Sender_Credulous.credulous)
-    (a := ⟨.secret 0, 0#64⟩) (b := ⟨.secret 0, 0#64, .pub 0⟩)
+    (a := ⟨.secret 0, 0#64⟩) (b := ⟨.secret 0, 0#64, .pub 0, 0#64⟩)
     (by simp [Sender_Credulous.sender, Sender.new, Ops.key, pure])
     (by simp [Sender_Credulous.credulous, Credulous.new, Ops.key, Ops.pub, pure])
-  have h1 := Reach.to_b (t := .pair (.pub 0) (.pub 1)) (b' := ⟨.secret 0, 1#64, .pub 1⟩)
+  have h1 := Reach.to_b (x := 0) (t := .pair (.pub 0) (.pub 1)) (b' := ⟨.secret 0, 1#64, .pub 1, 0#64⟩)
     (out := [.pair (.pub 0) (.pub 0)]) h0 (.pair (.pub 0) (.pub 1))
     (by simp [Sender_Credulous.credulous, Credulous.receive, Credulous.receive.block1,
       Credulous.receive.block2, Ops.first, Ops.second, Ops.is_pub, Ops.opens, Ops.opened_in,
       Ops.number, Ops.pub, Ops.pair])
   have := o.only_what_was_given_is_kept _ h1
   simp [Holds, After, Credulous.last, Ops.pub] at this
+
+/-- A receiver that moves where it replies on any count it is handed, before it looks whether it
+takes it (G3, docs/QUEUE.md item 56): having taken count 0 from address 1, it is handed that term
+again from address 2, and replies to 2: a datagram sent again moves where its replies go. -/
+theorem roaming_fails : ¬ Sender_RoamingClaims.Owed := by
+  intro o
+  let m : Term := .pair (.pub 0) (.seal (.secret 0) (.pub 0) («given» 0))
+  have h0 := Reach.start (ea := Sender_Roaming.sender) (eb := Sender_Roaming.roaming)
+    (a := ⟨.secret 0, 0#64⟩) (b := ⟨.secret 0, 0#64, .pub 0, 0#64⟩)
+    (by simp [Sender_Roaming.sender, Sender.new, Ops.key, pure])
+    (by simp [Sender_Roaming.roaming, Roaming.new, Ops.key, Ops.pub, pure])
+  have h1 := Reach.a_acts (i := 0) (a' := ⟨.secret 0, 1#64⟩) (out := [m]) h0
+    (by simp [Sender_Roaming.sender, Sender.act, Ops.pub, Ops.pair, Ops.«seal», m])
+  have h2 := Reach.to_b (x := 1) (t := m) (b' := ⟨.secret 0, 1#64, «given» 0, 1#64⟩)
+    (out := [.pair (.pub 0) (.pub 0)]) h1 (.sent (by simp))
+    (by simp [Sender_Roaming.roaming, Roaming.receive, Roaming.receive.block1, Roaming.receive.block2,
+      Roaming.receive.block3, Ops.first, Ops.second, Ops.is_pub, Ops.opens, Ops.opened_in, Ops.number,
+      Ops.opened, Ops.pub, Ops.pair, m])
+  have := o.a_term_again_changes_nothing _ h2 m (by simp) 2
+  simp [Holds, After, Roaming.receive, Roaming.receive.block1, Roaming.receive.block2,
+    Roaming.receive.block3, Roaming.last, Roaming.expects, Roaming.replies_to, Ops.first, Ops.second,
+    Ops.is_pub, Ops.opens, Ops.opened_in, Ops.number, Ops.opened, Ops.pub, Ops.pair, m] at this

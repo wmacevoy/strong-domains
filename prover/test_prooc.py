@@ -1534,14 +1534,14 @@ def exchange_claims_cases():
     read is refused, saying where and why, and nothing is written: each case is the sample's own file
     (claims/Sender_Receiver.claims.cpp) with one thing changed. And the file as it stands is read."""
     real = open(os.path.join(HERE, "claims", "Sender_Receiver.claims.cpp")).read()
-    again = """      Receiver r = w.b();
-      r.receive( t );"""
+    again = """        Receiver r = w.b();
+        r.receive( from, t );"""
     for name, old, new, expect in [
-            ("an end changed in a loop, made outside it", "    for ( const Strong::Term& t : w.handed_b() ) {\n" + again,
-             "    Receiver r = w.b();\n    for ( const Strong::Term& t : w.handed_b() ) {\n      r.receive( t );",
+            ("an end changed in a loop, made outside it", "      for ( uint64_t from : all<uint64_t>() ) {\n" + again,
+             "      Receiver r = w.b();\n      for ( uint64_t from : all<uint64_t>() ) {\n        r.receive( from, t );",
              "changes an end made outside the loop"),
-            ("a method that changes an end, in an expression", "      r.receive( t );\n      HOLDS(",
-             "      HOLDS( r.receive( t ) == Strong::pub( 0 ) );\n      HOLDS(", "a method that is not const"),
+            ("a method that changes an end, in an expression", "        r.receive( from, t );\n        HOLDS(",
+             "        HOLDS( r.receive( from, t ) == Strong::pub( 0 ) );\n        HOLDS(", "a method that is not const"),
             ("runs of other ends than the file's", "HOLDS( w.sealed_once( Strong::key() ) );", "HOLDS( true );\n  }\n  for ( const Run<Receiver, Sender>& v : runs<Receiver, Sender>() ) {\n    HOLDS( true );",
              "runs of other ends"),
             ("a literal whose width nothing says", "HOLDS( w.sealed_once( Strong::key() ) );", "HOLDS( 1 );", "a literal whose width"),

@@ -683,16 +683,18 @@ window (`Strong::subarray`): what it seals here is a term, lent in place by refe
 
 **What is claimed of an exchange** (since 2026-12-12, `claims/Sender_Receiver.claims.cpp`;
 REQ8/PRO-1 to REQ8/PRO-3). Two classes proved earlier in the run, each with a constructor of no
-arguments and `Strong::Term receive( const Strong::Term& )` and `act( const Strong::Term& )`, are the
+arguments and `Strong::Term receive( const Strong::Term& )` (or `receive( uint64_t from, const Strong::Term& )`, below) and `act( const Strong::Term& )`, are the
 two ends of an exchange (`exchange.py` writes them as `Network.End`s, `gen/A_BExchange.lean`). What
 is claimed of every run the network can make of them is written as a test, `claims/A_B.claims.cpp`,
 in the words of `model/runs.h`:
 
     for ( const Run<Sender, Receiver>& w : runs<Sender, Receiver>() ) {
       for ( const Strong::Term& t : w.handed_b() ) {
-        Receiver r = w.b();
-        r.receive( t );
-        HOLDS( r.last() == w.b().last() && r.expects() == w.b().expects() );
+        for ( uint64_t from : all<uint64_t>() ) {
+          Receiver r = w.b();
+          r.receive( from, t );
+          HOLDS( r.last() == w.b().last() && r.expects() == w.b().expects() && r.replies_to() == w.b().replies_to() );
+        }
       }
     }
 
@@ -751,6 +753,20 @@ and `claims/Sender_Receiver.claims.cpp`, with `codec Head`: proved. Seen red:
 is proved false (`exchange/check.sh`). **Not yet:** a wire end that makes its codec as a local (a
 local's method is handed numbers only, and a constructor no window: so `take` reads the head
 inline, and `write_head` writes it).
+
+**Where a datagram came from** (since 2026-12-14, docs/QUEUE.md item 56, G3). The network hands an
+end each term, and each datagram, from an address, any it likes (`Network.End.receive` and
+`Network.Wire.receive` take it, a `Nat`; an honest run's is any too, as a path rewrites it): so a
+claim of where an end replies can be read, and must hold however the network readdresses. An end
+that reads it has `Strong::Term receive( uint64_t from, const Strong::Term& got )`, and as a wire
+end `take( uint64_t from, Strong::fixed<N> head, ... )`; an end of the first form is read as ignoring
+it (`exchange.py`). The sample's receiver keeps the address of the last count it took, where it
+replies (`replies_to()`), and its claims say a term handed again from any address moves nothing,
+that among it (`for ( uint64_t from : all<uint64_t>() )`). Run small, each step hands from its own
+number. Red case: `sample/exchange/red/roaming.h`, a receiver that moves where it replies before it
+looks whether it takes the count, false run small and proved false (`roaming_fails`). **Not yet:** a
+run's lists of the addresses handed each end, so a claim could say an end replies only where an
+authentic datagram came from.
 
 **A closed set, and text with a bound** (since 2026-12-14, `sample/closed/tags.h`; docs/QUEUE.md item
 45, gap k). A parser written as states: a base whose methods are all public, `virtual`, `const` and

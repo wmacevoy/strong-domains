@@ -6,7 +6,7 @@ open Network
 /-- The sender forgets to count: two terms sealed under one key and nonce. The network learns the key. -/
 def forgetful : End Nat where
   start := some 0
-  receive _ _ := none
+  receive _ _ _ := none
   act c i := some (c, [.pair (.pub c) (.seal K (.pub c) (.secret (i + 1)))])
 
 theorem forgetful_loses_key : ∃ w, Reach forgetful receiver w ∧ Knows w.seen K := by
@@ -24,7 +24,7 @@ theorem forgetful_loses_key : ∃ w, Reach forgetful receiver w ∧ Knows w.seen
 /-- The receiver takes a plain term as well as a sealed one: the network makes one up. -/
 def credulous : End Rx where
   start := some ⟨0, []⟩
-  receive r t := match t with
+  receive r _ t := match t with
     | .pair (.pub n) (.seal (.secret 0) (.pub m) p) =>
         if n = m ∧ r.next ≤ n then some (⟨n + 1, (n, p) :: r.got⟩, []) else none
     | .pair (.pub n) p => if r.next ≤ n then some (⟨n + 1, (n, p) :: r.got⟩, []) else none
@@ -33,14 +33,14 @@ def credulous : End Rx where
 
 theorem credulous_keeps_a_forgery :
     ∃ w, Reach sender credulous w ∧ ∃ n p, (n, p) ∈ w.b.got ∧ sent n p ∉ w.seen := by
-  have := Reach.to_b (ea := sender) (eb := credulous) (t := .pair (.pub 0) (.pub 7))
+  have := Reach.to_b (ea := sender) (eb := credulous) (x := 0) (t := .pair (.pub 0) (.pub 7))
     (b' := ⟨1, [(0, .pub 7)]⟩) (out := []) (.start rfl rfl) (.pair (.pub 0) (.pub 7)) (by simp [credulous])
   exact ⟨_, this, 0, .pub 7, by simp, by simp⟩
 
 /-- The receiver does not look at the count: a term sent again is kept again. -/
 def forgetting : End Rx where
   start := some ⟨0, []⟩
-  receive r t := match t with
+  receive r _ t := match t with
     | .pair (.pub n) (.seal (.secret 0) (.pub m) p) =>
         if n = m then some (⟨n + 1, (n, p) :: r.got⟩, []) else none
     | _ => none
@@ -51,15 +51,15 @@ theorem forgetting_keeps_twice :
   have h1 := Reach.a_acts (ea := sender) (eb := forgetting) (i := 0) (a' := 1)
     (out := [sent 0 (.secret 1)]) (.start rfl rfl) rfl
   have m : Knows ([sent 0 (.secret 1)] ++ []) (sent 0 (.secret 1)) := .sent (by simp)
-  have h2 := Reach.to_b (b' := ⟨1, [(0, .secret 1)]⟩) (out := []) h1 m (by simp [forgetting, sent, K])
-  have h3 := Reach.to_b (b' := ⟨1, [(0, .secret 1), (0, .secret 1)]⟩) (out := []) h2 (by simpa using m)
+  have h2 := Reach.to_b (x := 0) (b' := ⟨1, [(0, .secret 1)]⟩) (out := []) h1 m (by simp [forgetting, sent, K])
+  have h3 := Reach.to_b (x := 0) (b' := ⟨1, [(0, .secret 1), (0, .secret 1)]⟩) (out := []) h2 (by simpa using m)
     (by simp [forgetting, sent, K])
   exact ⟨_, h3, by simp⟩
 
 /-- The sender sends the key beside what it seals. -/
 def careless : End Nat where
   start := some 0
-  receive _ _ := none
+  receive _ _ _ := none
   act c i := some (c + 1, [K, .pair (.pub c) (.seal K (.pub c) (.secret (i + 1)))])
 
 theorem careless_loses_plaintext : ∃ w, Reach careless receiver w ∧ Knows w.seen (.secret 1) := by

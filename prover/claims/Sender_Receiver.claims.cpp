@@ -38,24 +38,27 @@ CLAIM( only_what_was_given_is_kept )
   }
 }
 
-/* A term the receiver has been handed, handed it again, changes nothing it holds. */
+/* A term the receiver has been handed, handed it again from any address, changes nothing it holds,
+   nor where it replies. */
 CLAIM( a_term_again_changes_nothing )
 {
   for ( const Run<Sender, Receiver>& w : runs<Sender, Receiver>() ) {
     for ( const Strong::Term& t : w.handed_b() ) {
-      Receiver r = w.b();
-      r.receive( t );
-      HOLDS( r.last() == w.b().last() && r.expects() == w.b().expects() );
+      for ( uint64_t from : all<uint64_t>() ) {
+        Receiver r = w.b();
+        r.receive( from, t );
+        HOLDS( r.last() == w.b().last() && r.expects() == w.b().expects() && r.replies_to() == w.b().replies_to() );
+      }
     }
   }
 }
 
-/* And it works: what the sender seals, the receiver keeps. */
+/* And it works: what the sender seals, the receiver keeps, and replies where it came from. */
 CLAIM( what_is_sent_is_kept )
 {
   Sender s;
   Receiver r;
   const Strong::Term m = s.act( Strong::pub( 7 ) );
-  r.receive( m );
-  HOLDS( r.last() == Strong::pub( 7 ) );
+  r.receive( 5, m );
+  HOLDS( r.last() == Strong::pub( 7 ) && r.replies_to() == 5 );
 }

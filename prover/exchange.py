@@ -8,14 +8,20 @@ gen/A_BExchange.lean. An end is a class with a constructor and
 
 each giving back the one term it sends (one that tells the network nothing, such as pub( 0 ), when
 it has nothing to say). What its user hands it is Network.given i, a value the network does not
-know. It refuses a class without those two methods of those types, and writes nothing then.
+know. An end that reads where what it is handed came from (docs/QUEUE.md item 56, G3) has instead
+
+    Strong::Term receive( uint64_t from, const Strong::Term& got )
+
+`from` the address the network hands it from (any it likes); an end of the first form ignores it. It
+refuses a class without those methods of those types, and writes nothing then.
 
 With `--codec C`, the two ends are also wire ends (Network.Wire), reading datagrams through the
 codec C, a class proved earlier with a constructor of no arguments, `void load( Strong::fixed<N> )`
 and `uint64_t number() const`. Each end then has
 
     Strong::Term take( Strong::fixed<N> head, const Strong::Term& body, Strong::subarray<unsigned char*> out )
-                                                       handed a datagram
+                                                       handed a datagram (or, as receive, with
+                                                       `uint64_t from` first)
     Strong::Term send( const Strong::Term& given, Strong::subarray<unsigned char*> out )
                                                        when its user hands it a term, as a wire end
 
@@ -33,42 +39,48 @@ import re
 import sys
 
 
-def method(model, cls, name):
-    """The signature the generator wrote for `name`, or None."""
-    m = re.search(r"^def %s \(me : %s\) \((?:«)?(\w+)(?:»)? : Network\.Term\) : Option \(%s × Network\.Term\) := do$"
-                  % (name, cls, cls), model, re.M)
+def method(model, cls, name, addressed=False):
+    """Whether the generator wrote `name` as taking a term (after an address, if `addressed`)."""
+    m = re.search(r"^def %s \(me : %s\) %s\((?:«)?(\w+)(?:»)? : Network\.Term\) : Option \(%s × Network\.Term\) := do$"
+                  % (name, cls, r"\((?:«)?\w+(?:»)? : BitVec 64\) " if addressed else "", cls), model, re.M)
     return m is not None
+
+
+def addressed(gen, cls):
+    """Whether the end's receive takes the address first (G3), as the generator read it."""
+    return method(open(os.path.join(gen, cls + "Model.lean"), encoding="utf-8").read(), cls, "receive", True)
 
 
 def end(gen, cls):
     path = os.path.join(gen, cls + "Model.lean")
     model = open(path, encoding="utf-8").read()
     for name in ("receive", "act"):
-        if not method(model, cls, name):
-            sys.exit("exchange: refused: %s has no `Strong::Term %s( const Strong::Term& )` (as %s reads it)"
-                     % (cls, name, path))
+        if not method(model, cls, name) and not (name == "receive" and method(model, cls, name, True)):
+            sys.exit("exchange: refused: %s has no `Strong::Term %s( const Strong::Term& )`%s (as %s reads it)"
+                     % (cls, name, " nor `receive( uint64_t, const Strong::Term& )`" if name == "receive" else "", path))
     if not re.search(r"^def new : Option %s := do$" % cls, model, re.M):
         sys.exit("exchange: refused: %s has no constructor of no arguments" % cls)
     return ("""def %(lc)s : Network.End %(c)s where
   start := %(c)s.new
-  receive s t := (%(c)s.receive s t).map fun r => (r.1, [r.2])
+  receive s %(xn)s t := (%(c)s.receive s %(x)st).map fun r => (r.1, [r.2])
   act s i := (%(c)s.act s (Network.given i)).map fun r => (r.1, [r.2])
-""" % {"c": cls, "lc": cls[0].lower() + cls[1:]})
+""" % {"c": cls, "lc": cls[0].lower() + cls[1:], "x": "(BitVec.ofNat 64 x) " if addressed(gen, cls) else "", "xn": "x" if addressed(gen, cls) else "_"})
 
 
 def take_width(gen, cls):
     """N of the end's `take( Strong::fixed<N>, const Strong::Term&, Strong::subarray<unsigned char*> )`,
     as the generator read it; and the end has `send` as a wire end."""
     model = open(os.path.join(gen, cls + "Model.lean"), encoding="utf-8").read()
-    if not re.search(r"^def take \(me : %s\) \(\w+ : Prooc\.Bytes\) \(\w+ : Network\.Term\) \(\w+ : Prooc\.Bytes\) "
-                     r": Option \(%s × Network\.Term × Prooc\.Bytes\) := do$" % (cls, cls), model, re.M):
-        sys.exit("exchange: refused: %s has no `Strong::Term take( Strong::fixed<N>, const Strong::Term&, "
-                 "Strong::subarray<unsigned char*> )`" % cls)
+    x = r"\((?:«)?\w+(?:»)? : BitVec 64\) " if addressed(gen, cls) else ""
+    if not re.search(r"^def take \(me : %s\) %s\(\w+ : Prooc\.Bytes\) \(\w+ : Network\.Term\) \(\w+ : Prooc\.Bytes\) "
+                     r": Option \(%s × Network\.Term × Prooc\.Bytes\) := do$" % (cls, x, cls), model, re.M):
+        sys.exit("exchange: refused: %s has no `Strong::Term take( %sStrong::fixed<N>, const Strong::Term&, "
+                 "Strong::subarray<unsigned char*> )`" % (cls, "uint64_t, " if x else ""))
     if not re.search(r"^def send \(me : %s\) \((?:«)?\w+(?:»)? : Network\.Term\) \(\w+ : Prooc\.Bytes\) "
                      r": Option \(%s × Network\.Term × Prooc\.Bytes\) := do$" % (cls, cls), model, re.M):
         sys.exit("exchange: refused: %s has no `Strong::Term send( const Strong::Term&, Strong::subarray<unsigned char*> )`" % cls)
     text = open(os.path.join(gen, cls + ".subject.hpp"), encoding="utf-8").read()
-    m = re.findall(r"Strong::Term\s+take\s*\(\s*(?:\[\[maybe_unused\]\]\s*)?Strong::fixed<\s*(\d+)\s*>", text)
+    m = re.findall(r"Strong::Term\s+take\s*\(\s*(?:(?:\[\[maybe_unused\]\]\s*)?uint64_t\s+\w+\s*,\s*)?(?:\[\[maybe_unused\]\]\s*)?Strong::fixed<\s*(\d+)\s*>", text)
     if len(m) != 1:
         sys.exit("exchange: refused: %s's take does not take a Strong::fixed<N> head" % cls)
     return int(m[0])
@@ -100,10 +112,10 @@ def blank : Prooc.Bytes := ⟨Array.replicate %(n)d 0#8, by decide⟩
 def wire(gen, cls, n):
     return ("""def wire%(C)s : Network.Wire %(c)s where
   start := %(c)s.new
-  receive s d := if h : d.1.length = %(n)d then
-    (%(c)s.take s ⟨d.1.toArray, by simp [h]⟩ d.2 blank).map fun r => (r.1, [(r.2.2.bytes.toList, r.2.1)]) else none
+  receive s %(xn)s d := if h : d.1.length = %(n)d then
+    (%(c)s.take s %(x)s⟨d.1.toArray, by simp [h]⟩ d.2 blank).map fun r => (r.1, [(r.2.2.bytes.toList, r.2.1)]) else none
   act s i := (%(c)s.send s (Network.given i) blank).map fun r => (r.1, [(r.2.2.bytes.toList, r.2.1)])
-""" % {"c": cls, "C": cls, "n": n})
+""" % {"c": cls, "C": cls, "n": n, "x": "(BitVec.ofNat 64 x) " if addressed(gen, cls) else "", "xn": "x" if addressed(gen, cls) else "_"})
 
 
 def main():

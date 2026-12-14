@@ -60,28 +60,32 @@ int main() {
     }
     if (which == 1) {
       try {
-      std::string w0; in >> w0;
-      std::istringstream t0(w0);
-      Strong::Term a0 = prooc_term(t0);
-      std::string r = prooc_word(me.receive(a0));
+      unsigned long long n0; in >> n0;
+      uint64_t a0 = (uint64_t)n0;
+      std::string w1; in >> w1;
+      std::istringstream t1(w1);
+      Strong::Term a1 = prooc_term(t1);
+      std::string r = prooc_word(me.receive(a0, a1));
       std::printf("receive %s inv=%d\n", r.c_str(), (int)me.invariant());
       } catch (int) { std::printf("receive pre\n"); }
     }
     if (which == 2) {
       try {
-      std::string h0; in >> h0;
-      std::vector<uint8_t> b0 = unhex(h0);
-      Strong::fixed<8> a0(b0.data());
-      std::string w1; in >> w1;
-      std::istringstream t1(w1);
-      Strong::Term a1 = prooc_term(t1);
-      std::string h2; in >> h2;
-      std::vector<uint8_t> b2 = unhex(h2);
-      Strong::subarray<unsigned char *> a2(b2.data(), b2.size());
-      std::string r = prooc_word(me.take(a0, a1, a2));
+      unsigned long long n0; in >> n0;
+      uint64_t a0 = (uint64_t)n0;
+      std::string h1; in >> h1;
+      std::vector<uint8_t> b1 = unhex(h1);
+      Strong::fixed<8> a1(b1.data());
+      std::string w2; in >> w2;
+      std::istringstream t2(w2);
+      Strong::Term a2 = prooc_term(t2);
+      std::string h3; in >> h3;
+      std::vector<uint8_t> b3 = unhex(h3);
+      Strong::subarray<unsigned char *> a3(b3.data(), b3.size());
+      std::string r = prooc_word(me.take(a0, a1, a2, a3));
       std::printf("take %s", r.c_str());
       std::printf(" out=x");
-      for (uint8_t x : b2) std::printf("%02x", (unsigned)x);
+      for (uint8_t x : b3) std::printf("%02x", (unsigned)x);
       std::printf(" inv=%d\n", (int)me.invariant());
       } catch (int) { std::printf("take pre\n"); }
     }
@@ -120,6 +124,12 @@ int main() {
       unsigned long long r = me.expects();
       std::printf("expects %llu inv=%d\n", r, (int)me.invariant());
       } catch (int) { std::printf("expects pre\n"); }
+    }
+    if (which == 7) {
+      try {
+      unsigned long long r = me.replies_to();
+      std::printf("replies_to %llu inv=%d\n", r, (int)me.invariant());
+      } catch (int) { std::printf("replies_to pre\n"); }
     }
   }
   return 0;

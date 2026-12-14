@@ -15,9 +15,10 @@ public:
     key = Strong::key();
     next = 0;
     kept = Strong::pub( 0 );
+    peer = 0;
   }
 
-  Strong::Term receive( [[maybe_unused]] const Strong::Term& got ) noexcept
+  Strong::Term receive( [[maybe_unused]] uint64_t from, [[maybe_unused]] const Strong::Term& got ) noexcept
   {
     return Strong::pub( 0 );
   }
@@ -37,6 +38,11 @@ public:
     return next;
   }
 
+  uint64_t replies_to() const noexcept
+  {
+    return peer;
+  }
+
   bool invariant() const
   {
     return true;
@@ -46,4 +52,5 @@ private:
   Strong::Term key;
   uint64_t next;
   Strong::Term kept;
+  uint64_t peer;
 };

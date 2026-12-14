@@ -10,7 +10,7 @@ def K : Term := .secret 0
 
 def sender : End Nat where
   start := some 0
-  receive _ _ := none
+  receive _ _ _ := none
   act c i := some (c + 1, [.pair (.pub c) (.seal K (.pub c) (.secret (i + 1)))])
 
 structure Rx where
@@ -19,7 +19,7 @@ structure Rx where
 
 def receiver : End Rx where
   start := some ⟨0, []⟩
-  receive r t := match t with
+  receive r _ t := match t with
     | .pair (.pub n) (.seal (.secret 0) (.pub m) p) =>
         if n = m ∧ r.next ≤ n then some (⟨n + 1, (n, p) :: r.got⟩, []) else none
     | _ => none
@@ -114,7 +114,7 @@ theorem good (h : Reach sender receiver w) : good_world w := by
       · exact hu c p q mp mq
     · intro n p m
       exact List.mem_cons_of_mem _ (hg n p m)
-  | @to_b w t b' out _ hk hr ih =>
+  | @to_b w t x b' out _ hk hr ih =>
     obtain ⟨hi, hg, hn, hp⟩ := ih
     have hm := (known hi hk).2
     simp only [receiver] at hr
@@ -175,4 +175,4 @@ theorem runs : ∃ w, Honest sender receiver w ∧ w.b.got ≠ [] := by
     have := Honest.a_acts (ea := sender) (eb := receiver) (i := 0) (a' := 1)
       (out := [sent 0 (.secret 1)]) (.start rfl rfl) rfl
     simpa [receiver, «given»] using this
-  refine ⟨_, .to_b (t := sent 0 (.secret 1)) h1 (by simp) rfl, by simp⟩
+  refine ⟨_, .to_b (t := sent 0 (.secret 1)) (x := 0) h1 (by simp) rfl, by simp⟩

@@ -5,3 +5,4 @@ import Attacks
 #print axioms misread_fails
 #print axioms miswrite_fails
 #print axioms credulous_fails
+#print axioms roaming_fails

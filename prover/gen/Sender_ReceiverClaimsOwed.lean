@@ -33,17 +33,18 @@ structure Sender_ReceiverClaims.Owed : Prop where
   «only_what_was_given_is_kept» :
     ∀ «w» : Network.World Sender Receiver, Network.Reach Sender_Receiver.sender Sender_Receiver.receiver «w» →
       Network.Holds ((((Receiver.«last» «w».b).map (·.2)) >>= fun «·1» => some ((«·1» = (Network.Ops.pub (0#64))))) >>= fun «·3» => ((((Receiver.«last» «w».b).map (·.2)) >>= fun «·2» => some ((«·2» ∈ «w».given_a))) >>= fun «·4» => some ((«·3» ∨ «·4»))))
-  /-- CLAIM( a_term_again_changes_nothing ), line 42. -/
+  /-- CLAIM( a_term_again_changes_nothing ), line 43. -/
   «a_term_again_changes_nothing» :
     ∀ «w» : Network.World Sender Receiver, Network.Reach Sender_Receiver.sender Sender_Receiver.receiver «w» →
       ∀ «t» ∈ «w».handed_b,
+      ∀ «from» : BitVec 64,
       let «r» := «w».b;
-      Network.After (Receiver.«receive» «r» «t») fun («r», _) =>
-      Network.Holds ((((Receiver.«last» «r»).map (·.2)) >>= fun «·1» => (((Receiver.«last» «w».b).map (·.2)) >>= fun «·2» => some ((«·1» = «·2»)))) >>= fun «·5» => ((((Receiver.«expects» «r»).map (·.2)) >>= fun «·3» => (((Receiver.«expects» «w».b).map (·.2)) >>= fun «·4» => some ((«·3» = «·4»)))) >>= fun «·6» => some ((«·5» ∧ «·6»))))
-  /-- CLAIM( what_is_sent_is_kept ), line 54. -/
+      Network.After (Receiver.«receive» «r» «from» «t») fun («r», _) =>
+      Network.Holds (((((Receiver.«last» «r»).map (·.2)) >>= fun «·1» => (((Receiver.«last» «w».b).map (·.2)) >>= fun «·2» => some ((«·1» = «·2»)))) >>= fun «·5» => ((((Receiver.«expects» «r»).map (·.2)) >>= fun «·3» => (((Receiver.«expects» «w».b).map (·.2)) >>= fun «·4» => some ((«·3» = «·4»)))) >>= fun «·6» => some ((«·5» ∧ «·6»)))) >>= fun «·9» => ((((Receiver.«replies_to» «r»).map (·.2)) >>= fun «·7» => (((Receiver.«replies_to» «w».b).map (·.2)) >>= fun «·8» => some ((«·7» = «·8»)))) >>= fun «·10» => some ((«·9» ∧ «·10»))))
+  /-- CLAIM( what_is_sent_is_kept ), line 57. -/
   «what_is_sent_is_kept» :
     Network.After Sender.new fun «s» =>
       Network.After Receiver.new fun «r» =>
       Network.After (Sender.«act» «s» (Network.Ops.pub (7#64))) fun («s», «m») =>
-      Network.After (Receiver.«receive» «r» «m») fun («r», _) =>
-      Network.Holds (((Receiver.«last» «r»).map (·.2)) >>= fun «·1» => some ((«·1» = (Network.Ops.pub (7#64)))))
+      Network.After (Receiver.«receive» «r» (5#64) «m») fun («r», _) =>
+      Network.Holds ((((Receiver.«last» «r»).map (·.2)) >>= fun «·1» => some ((«·1» = (Network.Ops.pub (7#64))))) >>= fun «·3» => ((((Receiver.«replies_to» «r»).map (·.2)) >>= fun «·2» => some ((«·2» = (5#64)))) >>= fun «·4» => some ((«·3» ∧ «·4»))))

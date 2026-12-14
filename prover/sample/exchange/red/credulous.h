@@ -17,6 +17,7 @@ public:
     cipher = Strong::Cipher();
     next = 0;
     kept = Strong::pub( 0 );
+    peer = 0;
   }
 
   /* The head of the count n, written into out: eight bytes, most significant first (the codec of
@@ -36,7 +37,7 @@ public:
     out.set( 7, static_cast<unsigned char>( n ) );
   }
 
-  Strong::Term receive( const Strong::Term& got ) noexcept
+  Strong::Term receive( uint64_t from, const Strong::Term& got ) noexcept
   {
     Strong::Term nonce = Strong::first( got );
     Strong::Term body = Strong::second( got );
@@ -46,6 +47,7 @@ public:
         cipher.open( n, body );   /* (the fault: whether it opened is not looked at) */
         kept = body;
         next = n + 1;
+        peer = from;
       }
     }
     return Strong::pair( Strong::pub( 0 ), Strong::pub( 0 ) );
@@ -54,13 +56,13 @@ public:
   /* A datagram as it comes: its head, eight bytes in the clear, read as the count beside the body,
      most significant byte first (the codec of head.h); then as receive, and what that sends written
      as a datagram: its head into out, its body given back. */
-  Strong::Term take( Strong::fixed<8> head, const Strong::Term& body, Strong::subarray<unsigned char*> out ) noexcept
+  Strong::Term take( uint64_t from, Strong::fixed<8> head, const Strong::Term& body, Strong::subarray<unsigned char*> out ) noexcept
   {
     uint64_t n = ( static_cast<uint64_t>( head.at( 0 ) ) << 56 ) | ( static_cast<uint64_t>( head.at( 1 ) ) << 48 )
                  | ( static_cast<uint64_t>( head.at( 2 ) ) << 40 ) | ( static_cast<uint64_t>( head.at( 3 ) ) << 32 )
                  | ( static_cast<uint64_t>( head.at( 4 ) ) << 24 ) | ( static_cast<uint64_t>( head.at( 5 ) ) << 16 )
                  | ( static_cast<uint64_t>( head.at( 6 ) ) << 8 ) | static_cast<uint64_t>( head.at( 7 ) );
-    Strong::Term t = receive( Strong::pair( Strong::pub( n ), body ) );
+    Strong::Term t = receive( from, Strong::pair( Strong::pub( n ), body ) );
     write_head( Strong::number( Strong::first( t ) ), out );
     return Strong::second( t );
   }
@@ -89,6 +91,11 @@ public:
     return next;
   }
 
+  uint64_t replies_to() const noexcept
+  {
+    return peer;
+  }
+
   bool invariant() const
   {
     return true;
@@ -98,4 +105,5 @@ private:
   Strong::Cipher cipher;
   uint64_t next;
   Strong::Term kept;
+  uint64_t peer;
 };

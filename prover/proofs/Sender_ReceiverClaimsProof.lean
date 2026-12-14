@@ -95,7 +95,7 @@ def Inert (b : Receiver) (t : Term) : Prop :=
   ¬ (b.next ≤ Ops.number (Ops.first t) ∧ Ops.number (Ops.first t) < 18446744073709551615#64) ∨
   ¬ (Ops.opens b.cipher (Ops.pub (Ops.number (Ops.first t))) (Ops.second t) = true)
 
-theorem inert_receive (h : Inert b t) : Receiver.receive b t = some (b, Ops.pair (Ops.pub 0#64) (Ops.pub 0#64)) := by
+theorem inert_receive (h : Inert b t) : Receiver.receive b x t = some (b, Ops.pair (Ops.pub 0#64) (Ops.pub 0#64)) := by
   unfold Inert at h
   rcases h with h | h | h
   · simp [Receiver.receive, Receiver.receive.block1, Receiver.receive.block2, Receiver.receive.block3, Ops.opened_in, h]
@@ -115,7 +115,7 @@ theorem inert_mono (hk : b'.cipher = b.cipher) (hn : b.next ≤ b'.next) (h : In
 
 /-- One step of the receiver: it sends nothing, keeps its key, never moves its count back, would
 not take the same term again, and either changes nothing or took a count it had not passed. -/
-theorem receive_step (h : Receiver.receive b t = some (b', o)) :
+theorem receive_step (h : Receiver.receive b x t = some (b', o)) :
     o = Ops.pair (Ops.pub 0#64) (Ops.pub 0#64) ∧ b'.cipher = b.cipher ∧ b.next ≤ b'.next ∧ Inert b' t ∧
     (b' = b ∨ (Ops.is_pub (Ops.first t) = true ∧
       Ops.opens b.cipher (Ops.pub (Ops.number (Ops.first t))) (Ops.second t) = true ∧
@@ -224,7 +224,7 @@ theorem reached (h : Reach sender receiver w) : good w := by
     subst ha hb
     refine ⟨rfl, rfl, ⟨by simp, by simp⟩, .inl ?_, by simp, by simp⟩
     simp
-  | @to_a w t a' out _ _ hr ih =>
+  | @to_a w t x a' out _ _ hr ih =>
     simp [sender, Sender.receive, Ops.pub, Ops.pair] at hr
     obtain ⟨rfl, rfl⟩ := hr
     obtain ⟨hka, hkb, hi, hk, hg, hin⟩ := ih
@@ -275,7 +275,7 @@ theorem reached (h : Reach sender receiver w) : good w := by
         rcases m with e | m
         · rw [(fresh _ _ e).2]; exact List.mem_cons_self
         · exact List.mem_cons_of_mem _ (hg c p m)
-  | @to_b w t b' out _ hkn hr ih =>
+  | @to_b w t x b' out _ hkn hr ih =>
     obtain ⟨hka, hkb, hi, hk, hg, hin⟩ := ih
     have hm := (known hi hkn).2
     simp only [receiver, Option.map_eq_some_iff] at hr
@@ -415,7 +415,7 @@ theorem sender_is : Codec.Is codec sender wireSender := by
     intro bs h
     simp [codec, decode, h, Head.new, Head.load, Head.number]
   refine ⟨rfl, ?_, ?_, ?_⟩
-  · intro s d s' out hr hm
+  · intro s x d s' out hr hm
     have h8 := hlen _ hm
     obtain ⟨b, hbs, hb⟩ := sA_take s ⟨d.1.toArray, by simp [h8]⟩ d.2
     simp only [wireSender] at hr
@@ -425,7 +425,7 @@ theorem sender_is : Codec.Is codec sender wireSender := by
     have hrv : Sender.receive s (codec.term d) = some (s, Ops.pair (Ops.pub 0#64) (Ops.pub 0#64)) := by
       first | rfl | simp [Sender.receive]
     simp [sender, hrv, hbs, term_bytesOf, Ops.pub] <;> rfl
-  · intro s d s' out hr hm
+  · intro s x d s' out hr hm
     by_cases h8 : d.1.length = 8
     · exact absurd hm (hsome _ h8)
     · simp [wireSender, h8] at hr
@@ -466,23 +466,23 @@ theorem receiver_is : Codec.Is codec receiver wireReceiver := by
       Sender_Receiver.decode [b0, b1, b2, b3, b4, b5, b6, b7] = some (hdNum b0 b1 b2 b3 b4 b5 b6 b7).toNat := by
     intro b0 b1 b2 b3 b4 b5 b6 b7
     simp [Sender_Receiver.decode, Head.new, Head.load, Head.number, Prooc.Bytes.byte, hdNum]
-  have take_eq : ∀ (me : Receiver) (b0 b1 b2 b3 b4 b5 b6 b7 : BitVec 8) (body : Term) (out : Prooc.Bytes),
-      Receiver.take me ⟨[b0, b1, b2, b3, b4, b5, b6, b7].toArray, by simp⟩ body out =
-        (Receiver.receive me (.pair (.pub (hdNum b0 b1 b2 b3 b4 b5 b6 b7).toNat) body)) >>= fun c =>
+  have take_eq : ∀ (me : Receiver) (f : BitVec 64) (b0 b1 b2 b3 b4 b5 b6 b7 : BitVec 8) (body : Term) (out : Prooc.Bytes),
+      Receiver.take me f ⟨[b0, b1, b2, b3, b4, b5, b6, b7].toArray, by simp⟩ body out =
+        (Receiver.receive me f (.pair (.pub (hdNum b0 b1 b2 b3 b4 b5 b6 b7).toNat) body)) >>= fun c =>
           (Receiver.write_head c.1 (Ops.number (Ops.first c.2)) out) >>= fun w =>
             some (w.1, (Ops.second c.2, w.2.2)) := by
-    intro me b0 b1 b2 b3 b4 b5 b6 b7 body out
+    intro me f b0 b1 b2 b3 b4 b5 b6 b7 body out
     simp [Receiver.take, Prooc.Bytes.byte, hdNum, Ops.pub] <;> rfl
   have z : Ops.number (Ops.first (Ops.pair (Ops.pub 0#64) (Ops.pub 0#64))) = 0#64 := by decide
   refine ⟨rfl, ?_, ?_, ?_⟩
-  · intro s d s' out hE hne
+  · intro s x d s' out hE hne
     obtain ⟨bs, body⟩ := d
     obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, rfl⟩ := shape bs (hlen _ hne)
     have hd := dec_eq b0 b1 b2 b3 b4 b5 b6 b7
     simp only [wireReceiver, dif_pos (show [b0, b1, b2, b3, b4, b5, b6, b7].length = 8 from rfl),
       take_eq] at hE
     simp only [Codec.term, codec, hd, receiver]
-    cases hR : Receiver.receive s (.pair (.pub (hdNum b0 b1 b2 b3 b4 b5 b6 b7).toNat) body) with
+    cases hR : Receiver.receive s (BitVec.ofNat 64 x) (.pair (.pub (hdNum b0 b1 b2 b3 b4 b5 b6 b7).toNat) body) with
     | none => simp [hR] at hE
     | some r =>
       obtain ⟨s1, t⟩ := r
@@ -495,7 +495,7 @@ theorem receiver_is : Codec.Is codec receiver wireReceiver := by
       rw [hb0]
       simp only [List.map_cons, List.map_nil]
       rfl
-  · intro s d s' out hE hne
+  · intro s x d s' out hE hne
     obtain ⟨bs, body⟩ := d
     by_cases hl : bs.length = 8
     · obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7, rfl⟩ := shape bs hl
@@ -521,19 +521,19 @@ theorem receiver_is : Codec.Is codec receiver wireReceiver := by
 
 theorem wire_accepts : Codec.Accepts codec wireSender wireReceiver := by
   have h0 : Codec.Honest codec wireSender wireReceiver
-      { a := ⟨.secret 0, 0#64⟩, b := ⟨.secret 0, 0#64, .pub 0⟩, seen := [] } :=
+      { a := ⟨.secret 0, 0#64⟩, b := ⟨.secret 0, 0#64, .pub 0, 0#64⟩, seen := [] } :=
     Codec.Honest.start (by first | rfl | decide | simp [wireSender, Sender.new, Ops.key, pure])
       (by first | rfl | decide | simp [wireReceiver, Receiver.new, Ops.key, Ops.pub, pure])
   have hs : wireSender.act ⟨.secret 0, 0#64⟩ 0 =
       some (⟨.secret 0, 1#64⟩, [(bytesOf 0#64, .seal (.secret 0) (.pub 0) (Network.given 0))]) := by
     first | rfl | decide | simp [wireSender, Sender.send, Sender.act, Ops.pub, Ops.pair, Ops.«seal», Ops.key, Ops.first, Ops.second, Ops.number, Network.given]
-  have hr : wireReceiver.receive ⟨.secret 0, 0#64, .pub 0⟩
+  have hr : wireReceiver.receive ⟨.secret 0, 0#64, .pub 0, 0#64⟩ 0
       (bytesOf 0#64, .seal (.secret 0) (.pub 0) (Network.given 0)) =
-      some (⟨.secret 0, 1#64, .secret 1⟩, [(bytesOf 0#64, .pub 0)]) := by
+      some (⟨.secret 0, 1#64, .secret 1, 0#64⟩, [(bytesOf 0#64, .pub 0)]) := by
     first | rfl | decide | simp [wireReceiver, Receiver.take, Receiver.receive, Receiver.receive.block1, Receiver.receive.block2, Ops.first, Ops.second, Ops.is_pub, Ops.opens, Ops.number, Ops.opened, Ops.pub, Ops.pair, Network.given, bytesOf, blank, Prooc.Bytes.byte, Prooc.Bytes.write]
   have h1 := Codec.Honest.a_acts h0 hs
-  refine ⟨_, (bytesOf 0#64, .seal (.secret 0) (.pub 0) (Network.given 0)), h1, ?_,
-    Or.inr ⟨⟨.secret 0, 1#64, .secret 1⟩, [(bytesOf 0#64, .pub 0)], hr, ?_⟩⟩
+  refine ⟨_, (bytesOf 0#64, .seal (.secret 0) (.pub 0) (Network.given 0)), 0, h1, ?_,
+    Or.inr ⟨⟨.secret 0, 1#64, .secret 1, 0#64⟩, [(bytesOf 0#64, .pub 0)], hr, ?_⟩⟩
   · simp [term_bytesOf]
   · intro h
     have := congrArg Receiver.next h
@@ -546,11 +546,11 @@ theorem owed : Sender_ReceiverClaims.Owed where
   «an honest run accepts» := by
     let m : Term := .pair (.pub 0) (.seal (.secret 0) (.pub 0) («given» 0))
     have h0 := Honest.start (ea := sender) (eb := receiver) (a := ⟨.secret 0, 0#64⟩)
-      (b := ⟨.secret 0, 0#64, .pub 0⟩) (by simp [sender, Sender.new, Ops.key, pure])
+      (b := ⟨.secret 0, 0#64, .pub 0, 0#64⟩) (by simp [sender, Sender.new, Ops.key, pure])
       (by simp [receiver, Receiver.new, Ops.key, Ops.pub, pure])
     have h1 := Honest.a_acts (i := 0) (a' := ⟨.secret 0, 1#64⟩) (out := [m]) h0
       (by simp [sender, Sender.act, Ops.pub, Ops.pair, Ops.«seal», m])
-    refine ⟨_, m, h1, by simp, .inr ⟨⟨.secret 0, 1#64, «given» 0⟩, [Q], ?_, ?_⟩⟩
+    refine ⟨_, m, 0, h1, by simp, .inr ⟨⟨.secret 0, 1#64, «given» 0, 0#64⟩, [Q], ?_, ?_⟩⟩
     · simp [receiver, Receiver.receive, Receiver.receive.block1, Receiver.receive.block2, Receiver.receive.block3, Ops.opened_in, m, Ops.first,
         Ops.second, Ops.is_pub, Ops.opens, Ops.number, Ops.opened, Ops.pub, Ops.pair, Q]
     · simp [«given»]
@@ -587,13 +587,13 @@ theorem owed : Sender_ReceiverClaims.Owed where
     rcases hk with hk | ⟨c, -, m⟩
     · simp [hk]
     · exact .inr (hg c _ m)
-  «a_term_again_changes_nothing» w h t ht := by
-    have e := inert_receive ((reached h).2.2.2.2.2 t ht)
-    simp only [e, Holds, After, Receiver.last, Receiver.expects, Option.map, Option.bind, pure, id]
-    exact ⟨rfl, rfl⟩
+  «a_term_again_changes_nothing» w h t ht x := by
+    have e := inert_receive (x := x) ((reached h).2.2.2.2.2 t ht)
+    simp only [e, Holds, After, Receiver.last, Receiver.expects, Receiver.replies_to, Option.map, Option.bind, pure, id]
+    exact ⟨⟨rfl, rfl⟩, rfl⟩
   «what_is_sent_is_kept» := by
     simp [Holds, After, Sender.new, Receiver.new, Sender.act, Receiver.receive, Receiver.receive.block1,
-      Receiver.receive.block2, Receiver.receive.block3, Ops.opened_in, Receiver.last, Ops.key, Ops.pub, Ops.pair, Ops.«seal», Ops.first,
+      Receiver.receive.block2, Receiver.receive.block3, Ops.opened_in, Receiver.last, Receiver.replies_to, Ops.key, Ops.pub, Ops.pair, Ops.«seal», Ops.first,
       Ops.second, Ops.is_pub, Ops.opens, Ops.number, Ops.opened, pure, Option.map, Option.bind]
 
 end Sender_ReceiverClaims.Proof
