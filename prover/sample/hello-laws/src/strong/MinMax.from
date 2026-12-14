@@ -1,0 +1,3 @@
+src/strong/minmax.h
+needs src/strong/minmax.h NoDataException
+laws

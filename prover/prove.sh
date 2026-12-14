@@ -104,6 +104,7 @@ for c in "$@"; do
         continue
     fi
     kind=""; cname=""; used=""     # used: the compiled files of each class it uses, which its proof may import
+    lawsused=""                     # of those, each that has laws (a line "laws" in its from/ file): seen through them alone
     if [ -f "from/$c" ]; then
         : "${SUBJECT:?prove.sh: from/$c names a file of another program: set SUBJECT to its directory}"
         read -r rel kind cname < "from/$c"  # the file; "function" if C is one, not a class; or "class NAME"; or "function NAME", its C++ name (Stats::imp::max)
@@ -121,7 +122,11 @@ for c in "$@"; do
             udef=$(sed -n 's/^defined //p' "from/$u")
             [ -z "$udef" ] || uses="$uses --uses-option $u:defined:$SUBJECT/$udef"
             uses="$uses $(sed -n 's|^needs \([^ ]*\) \([^ ]*\)$|--uses-option '"$u"':needs:'"$SUBJECT"'/\1:\2|p' "from/$u")"     # and the names it is written with
-            used="$used build/${u}Model.olean build/${u}Owed.olean build/${u}Proof.olean"
+            if [ -f "gen/${u}Laws.lean" ] && grep -q '^laws$' "from/$u"; then
+                lawsused="$lawsused $u"; used="$used build/${u}Laws.olean"      # its laws, never its model (laws.py)
+            else
+                used="$used build/${u}Model.olean build/${u}Owed.olean build/${u}Proof.olean"
+            fi
         done
         rm -f "gen/$c.read.hpp"
         # and "needs REL NAME": a name for a type or a number that it is written with, from the file REL
@@ -142,6 +147,7 @@ for c in "$@"; do
         decl=$(declares "from/$c")
         stands=$(sed -n 's/^stands //p' "from/$c")
         with_stands "$PYTHON" "$home/prooc.py" "$source" "--${kind:-class}" "$cname" --as "$c" $uses $needs $decl --invariant-may-be-absent -o gen >/dev/null
+        [ -z "$lawsused" ] || "$PYTHON" "$home/laws.py" --user "$c" $lawsused -o gen || { echo "FAIL: $c: not written over the laws of$lawsused"; exit 1; }
     else
         source="model/$c.hpp"
         decl=$(declares "declares/$c")
@@ -168,12 +174,16 @@ for c in "$@"; do
     deps=$( [ -f "from/$c" ] && sed -n 's/^uses //p' "from/$c" || true)
     [ ! -f "claims/$c.claims.cpp" ] || deps="$deps $(for b in $before; do echo "${b%%:*}"; done)"
     key=$( { "$LEAN" --version
-             (cd "$home" && cat prove.sh prooc.py cxx.py reader.py model.py cxxtypes.py owed.py compare.py subject.py clang_edge.py claims.py claims_reader.py Prooc.lean Network.lean Audit.lean model/Bytes.hpp model/forall.h)
+             (cd "$home" && cat prove.sh prooc.py cxx.py reader.py model.py cxxtypes.py owed.py compare.py subject.py clang_edge.py claims.py claims_reader.py laws.py Prooc.lean Network.lean Audit.lean model/Bytes.hpp model/forall.h)
              for f in "gen/${c}Model.lean" "gen/${c}Owed.lean" "gen/${c}Diff.lean" "gen/${c}_diff.cpp" "gen/$c.script" "gen/$c.subject.hpp" "gen/$c.read.hpp" \
                       "proofs/${c}Proof.lean" "proofs/${c}ClaimsProof.lean" "claims/$c.claims.cpp" "scripts/$c.py" "from/$c" "declares/$c"; do
                  [ ! -f "$f" ] || { echo "== $f"; cat "$f"; }
              done
-             for u in $deps; do echo "== uses $u"; cat "build/$u.key" 2>/dev/null || echo "(no key)"; done
+             for u in $deps; do
+                 if [ -f "from/$u" ] && grep -q '^laws$' "from/$u" && [ -f "gen/${u}Laws.lean" ]; then
+                     echo "== uses $u, by its laws"; cat "gen/$u.abi" "gen/${u}Laws.lean"      # queue item 49: never its code
+                 else echo "== uses $u"; cat "build/$u.key" 2>/dev/null || echo "(no key)"; fi
+             done
            } | sha256sum | cut -d' ' -f1 )
     if [ "${PROOF_CACHE:-on}" != off ] && [ -f "build/$c.key" ] && [ "$(cat "build/$c.key")" = "$key" ] \
        && [ -f "build/${c}Proof.olean" ] && [ -f "build/$c.bundle" ]; then
@@ -234,8 +244,9 @@ for c in "$@"; do
         withs=""; for w in $before; do withs="$withs --with $w"; done
         [ "$kind" != function ] || withs="$withs --with $c:${cname:-$c}:function"    # a function's own file calls it
         "$PYTHON" "$home/claims.py" "claims/$c.claims.cpp" --class "$c" --named "${cname:-$c}" $withs -Imodel -I"$home/model" ${SUBJECT:+-I"$SUBJECT"} -o gen >/dev/null || { echo "FAIL: $c: claims/$c.claims.cpp is not read"; exit 1; }
+        [ -z "$lawsused" ] || "$PYTHON" "$home/laws.py" --user "$c" $lawsused -o gen || { echo "FAIL: $c: its claims not written over the laws of$lawsused"; exit 1; }
         # the models of the domains beside it that the file uses, which the proof may not change either
-        beside=$(sed -n 's/^import \(.*\)Model$/build\/\1Model.olean/p' "gen/${c}ClaimsOwed.lean" | grep -v "^build/${c}Model.olean$" || true)
+        beside=$(sed -n 's/^import \(.*\)\(Model\|Laws\)$/build\/\1\2.olean/p' "gen/${c}ClaimsOwed.lean" | grep -v "^build/${c}Model.olean$" || true)
         # Run small (model/forall.h, PROOC_RUN), once claims.py has read it (what it does not know is
         # refused first, not run): the same file as a test that runs, at its loops' edges and a seeded
         # sample, with the byte view checked and under the sanitizers. A claim that is false fails here
@@ -254,6 +265,16 @@ for c in "$@"; do
             cat "build/${c}Claims.audit"
         } >> "build/$c.bundle"
         echo "PROVED $c, as claims/$c.claims.cpp says it: $(grep -c -E '(HOLDS|PROVE)\(' "claims/$c.claims.cpp") HOLDS in $(grep -c -E '^(CLAIM|PROOF)\(' "claims/$c.claims.cpp") claims, every round of every loop"
+    fi
+    if [ -f "from/$c" ] && grep -q '^laws$' "from/$c"; then
+        # its laws (laws.py): what a user sees of it. The model is shown to keep them, from its own proofs
+        "$PYTHON" "$home/laws.py" --domain "$c" -o gen || { echo "FAIL: $c: its laws are not written"; exit 1; }
+        for f in Laws Instance LawsOwed; do "$LEAN" -o "build/${c}$f.olean" "gen/${c}$f.lean" || { echo "FAIL: $c: gen/${c}$f.lean does not compile"; exit 1; }; done
+        "$LEAN" -o "build/${c}LawsProof.olean" "gen/${c}LawsProof.lean" || { echo "FAIL: $c: its model does not keep its laws (gen/${c}LawsProof.lean)"; exit 1; }
+        "$audit" "${c}Laws" > "build/${c}Laws.audit" || { cat "build/${c}Laws.audit"; echo "FAIL: $c: the audit refused its laws' proof"; exit 1; }
+        "$bin/leanchecker" "${c}LawsProof" || { echo "FAIL: $c: Lean's kernel, asked again, does not accept its laws' proof"; exit 1; }
+        { echo "and its laws, which a user sees and nothing else of it"; sha256sum "gen/$c.abi" "gen/${c}Laws.lean" "gen/${c}LawsProof.lean"; cat "build/${c}Laws.audit"; } >> "build/$c.bundle"
+        echo "LAWS $c: $(grep -c '^  [A-Za-z_0-9]* : ' "gen/${c}Laws.lean") laws and operations over its ABI (gen/$c.abi), kept by its model"
     fi
     echo "$key" > "build/$c.key"
     before="$before $c:${cname:-$c}:${kind:-class}"

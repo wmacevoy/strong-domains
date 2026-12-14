@@ -743,6 +743,16 @@ class AllValues(Node):
 
 
 @dataclass
+class AllOf(Node):
+    """`for ( D x : all<D>() ) { body }`, with D a domain of the set: every value of D that its
+    invariant keeps (a law). `klass`: the name D is proved under. Read only before any object is made."""
+    x: str
+    klass: str
+    body: list
+    line: int
+
+
+@dataclass
 class AllBytes(Node):
     """`for ( const std::vector<unsigned char>& x : every_bytes() ) { body }`: every sequence of
     bytes, of every length; or of `length` alone, `every_bytes( n )`. `carried` and `line` as AllValues's."""

@@ -75,8 +75,17 @@ LEFT = "  sorry  -- LEFT: the automatic proof did not close it (draft.py); a per
 def statements(c):
     """(name, statement) of each field of C.Owed, as gen/COwed.lean says them."""
     text = open("gen/%sOwed.lean" % c).read()
-    body = text[text.index("structure %s.Owed : Prop where" % c):]
+    head = re.search(r"^structure %s\.Owed(\.Given [^\n]*)? : Prop where$" % re.escape(c), text, re.M)
+    body = text[head.start():]
     return re.findall(r"^  (\w+) : (.+)$", body, re.M)
+
+
+def laws_used(c):
+    """The domains C sees through their laws alone (laws.py): what is owed is of every state of each
+    that keeps its laws, so each statement is proved of any such, with its laws known."""
+    text = open("gen/%sOwed.lean" % c).read()
+    head = re.search(r"^structure %s\.Owed\.Given ([^\n]*) : Prop where$" % re.escape(c), text, re.M)
+    return re.findall(r"\((\w+)_S : Type\)", head.group(1)) if head else []
 
 
 def definitions(c, seen=None):
@@ -191,6 +200,10 @@ def write(c, owed, unfold, left, path, second=frozenset(), loops=True):
          "automatic proofs; a statement they did not close is `sorry`, marked LEFT, which the audit refuses. -/", "",
          "set_option maxHeartbeats 400000", "",
          "namespace %s" % c, "namespace Proof", ""]
+    us = laws_used(c)
+    if us:      # of every state of each domain it uses that keeps that domain's laws, and those known
+        L += ["section"] + ["variable {%s_S : Type} [%s.ABI %s_S] [laws_%s : %s.Laws %s_S]" % (u, u, u, u, u, u) for u in us] + \
+             ["include %s" % " ".join("laws_%s" % u for u in us), ""]
     lemmas = {}
     for lp in counting_loops(c) if loops else []:
         name, text = loop_lemma(c, lp, unfold)
@@ -216,8 +229,14 @@ def write(c, owed, unfold, left, path, second=frozenset(), loops=True):
         else:
             L.append("  " + tactic(unfolding(name, unfold)))
         L.append("")
-    L += ["/-- Everything owed. -/", "theorem owed : %s.Owed :=" % c,
-          "  { %s }" % ", ".join(n for n, _ in owed), "", "end Proof", "end %s" % c, ""]
+    if us:
+        L += ["end", "", "/-- Everything owed, of every implementation of what it uses that keeps its laws. -/",
+              "theorem owed : %s.Owed :=" % c, "  fun %s _ _ => { %s }" % (" _ _ ".join("%s_S" % u for u in us),
+                                       ", ".join("%s := %s %s" % (n, n, " ".join("(%s_S := %s_S)" % (u, u) for u in us)) for n, _ in owed)),
+              "", "end Proof", "end %s" % c, ""]
+    else:
+        L += ["/-- Everything owed. -/", "theorem owed : %s.Owed :=" % c,
+              "  { %s }" % ", ".join(n for n, _ in owed), "", "end Proof", "end %s" % c, ""]
     open(path, "w").write("\n".join(L))
 
 
@@ -301,8 +320,11 @@ runs of the check what took it 21 without):
    keeps, and a method that calls itself is proved by induction on `fuel`, its step unfolded.
 8. After the cases, `simp_all` then `bv_omega` (or `omega`), chained with `<;>`, closes most.
 
-Run the check one at a time, never two at once and never in the background: each is one run of
-Lean, and the machine allows one. Give up after {tries} runs of the check. Report the proof you wrote and the check's last line, or
+Read {file} before you edit it: what is around the proof (the section's variables, the lemmas
+above) is part of what you may use. There is no Mathlib: `norm_num`, `linarith` and `positivity`
+are not available; use omega, bv_omega, simp and grind.
+
+Run the check in the foreground, never in the background: each is one run of Lean. Give up after {tries} runs of the check. Report the proof you wrote and the check's last line, or
 the last error.
 """
 
@@ -314,7 +336,8 @@ printf '\n#print axioms {klass}.Proof.{name}\n' >> "$here/.check.lean"
 # Only each error, with its lines, then what it rests on, on one line (Lean wraps a long list of
 # axioms): Lean's warnings on the rest of the file can be long enough that what reads this sees them
 # and not the errors.
-cd "{build}" && LEAN_PATH=. "{lean}" "$here/.check.lean" > "$here/.check.out" 2>&1
+# under a memory cap of its own (the owner, 2026-12-14: 2G a run), so that several checks may run at once
+cd "{build}" && LEAN_PATH=. systemd-run --user --scope --quiet -p MemoryMax=2G -p MemorySwapMax=0 "{lean}" "$here/.check.lean" > "$here/.check.out" 2>&1
 grep -A8 "error" "$here/.check.out" | head -80
 tail -n 4 "$here/.check.out" | tr '\\n' ' ' | sed 's/.*\\('"'"'{klass}.Proof.{name}'"'"' d\\)/\\1/'; echo
 """
@@ -325,19 +348,24 @@ def theorem_text(text, name):
     theorem or to `owed`."""
     lines = text.split("\n")
     i = next(k for k, x in enumerate(lines) if x.startswith("theorem %s :" % name))
-    j = next(k for k in range(i + 1, len(lines)) if lines[k].startswith(("theorem ", "/-- Everything owed")))
+    j = next(k for k in range(i + 1, len(lines)) if lines[k].startswith(("theorem ", "/-- Everything owed", "end")))
     return i, j, lines
 
 
 def model_of(c):
     """The model a brief names; of what is claimed (CClaims), the models it is of, and what is proved
     of them, which its proof imports and may use."""
+    us = laws_used(c)
+    laws = ("; and what it may know of each domain it uses, its laws alone: %s (each field of `U.Laws` is a "
+            "fact, used as `U.Laws.FIELD`, with its arguments; nothing of U's model is there to unfold)"
+            % ", ".join(os.path.abspath("gen/%sLaws.lean" % u) for u in us)) if us else ""
     if os.path.exists("gen/%sModel.lean" % c):
-        return os.path.abspath("gen/%sModel.lean" % c)
+        return os.path.abspath("gen/%sModel.lean" % c) + laws
     us = re.findall(r"^import (\S+)Model$", open("gen/%sOwed.lean" % c).read(), re.M)
     said = ", ".join(os.path.abspath("gen/%sModel.lean" % u) for u in us)
     proved = [os.path.abspath("proofs/%sProof.lean" % u) for u in us if os.path.exists("build/%sProof.olean" % u)]
-    return said + ("; and what is proved of them, imported, whose theorems you may use as lemmas: " + ", ".join(proved) if proved else "")
+    said = ", ".join(x for x in [said] + [os.path.abspath("gen/%sModel.lean" % c[:-len("Claims")])] if x and os.path.exists(x.split(", ")[-1])) if not said else said
+    return said + laws + ("; and what is proved of them, imported, whose theorems you may use as lemmas: " + ", ".join(proved) if proved else "")
 
 
 def briefs(c, owed, left, lean, tries=12):

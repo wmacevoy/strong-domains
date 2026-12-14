@@ -257,6 +257,23 @@ statements and its claim went through from its three parts' laws alone, at about
 Its earlier proof, which reached inside its parts, is refused by the seal 21 times. Not enough on
 its own: `attribute [irreducible]`, which an explicit `simp [f]` still unfolds.
 
+**Superseded, 2026-12-14, by the domain's laws** (issue #7, step 2; the owner, 2026-12-14: "yes,
+kotlin is committed", and a Haiku test of the shape, 7 of 7 statements proved). The seal above hides
+a used model inside one language's Lean; it cannot let one user's proof stand for a domain written in
+another language, which Kotlin being committed asks for. So a user does not import a used domain's
+model at all. The prover writes, from the domain's code and its claims and nothing else:
+- `gen/D.abi`, D's ABI in neutral words (`MinMax.add(u32) -> void`), and `gen/DLaws.lean`: `D.ABI S`,
+  D's operations over a state `S` no user sees, and `D.Laws S`, everything D owes and claims, said of
+  that ABI alone;
+- `gen/DLawsProof.lean`, that D's model keeps its laws, from D's own proofs (generated and audited);
+- each user's model, what it owes and what it claims, over a variable `D_S` with `D.ABI D_S` and
+  `D.Laws D_S`: proved once, for every implementation that keeps D's laws, in any language.
+
+The audit's line to check is now: no proof imports both `DLaws` and `DModel`, unless it is D's own.
+A claim over every value D's invariant keeps is written `for ( D x : all<D>() )` (the same `all` as
+of numbers), so a law is generated from the C++, never written in Lean by hand (SHAPE-C).
+*Spike, unmerged:* `prover/laws.py`, on `prover/sample/hello-laws/` (MinMax and spread).
+
 **Versions follow the claims.** With the ABI unchanged, a claim added or made stronger is a patch:
 no user's proof can break. A claim weakened or removed, or the ABI changed, is breaking.
 

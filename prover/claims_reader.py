@@ -18,7 +18,7 @@ from clang.cindex import CursorKind as K, TypeKind as TK
 
 from clang_edge import operator_of
 from cxx import (Cmp, Lit, LNot, Logic, Name,
-                 AllBytes, AllValues, Ask, AskInv, CallDo, CallFn, Choose, Do, Make, Proof, Prove, SeqByte, SeqSize, Window)
+                 AllBytes, AllOf, AllValues, Ask, AskInv, CallDo, CallFn, Choose, Do, Make, Proof, Prove, SeqByte, SeqSize, Window)
 
 UNSIGNED = (TK.UCHAR, TK.USHORT, TK.UINT, TK.ULONG, TK.ULONGLONG)
 
@@ -243,7 +243,10 @@ class ProofReader:
             if obj not in made:
                 refuse(e, "the object is asked something before it is made")
             return AskInv(*self.objs[obj][:1], self.objs[obj][1])
-        refuse(e, "a condition this does not read (comparisons, `&&`, `||`, `!`, `invariant()`)")
+        if e.kind == K.CALL_EXPR and e.type.get_canonical().kind == TK.BOOL:
+            # a const method that gives a bool: true where it gives other than 0 (a bool is a byte in the model)
+            return Cmp("!=", self.number(e, 8, made), Lit(0, 8), False)
+        refuse(e, "a condition this does not read (comparisons, `&&`, `||`, `!`, `invariant()`, a method giving a bool)")
 
     # statements ---------------------------------------------------------------------------------
     @staticmethod
@@ -334,6 +337,17 @@ class ProofReader:
         var, body = var[0], list(body[0].get_children())
         over = [c for c in parts if c.kind not in (K.VAR_DECL, K.COMPOUND_STMT)]
         seq = "vector<unsigned char" in var.type.get_canonical().spelling
+        named = var.type.get_canonical().get_declaration().spelling
+        if named in self.classes:
+            # all<D>(), D a domain of the set: every value its invariant keeps. The loop's variable is
+            # an object, as one made is, but any of them, not a new one.
+            if made:
+                refuse(s, "a loop over all<%s>() after an object is made (not yet: read it first)" % named)
+            if not any(c.kind == K.CALL_EXPR and c.type.get_canonical().spelling.startswith("all<") for o in over for c in o.walk_preorder()):
+                refuse(s, "a loop of a class's values over something other than all<%s>()" % named)
+            self.objs[var.get_usr()] = (var.spelling, self.classes[named])
+            inside, _ = self.stmts(body, made | {var.get_usr()})
+            return AllOf(var.spelling, self.classes[named], inside, s.location.line), made
         w = None if seq else width(var.type, var)
         ctor = None
         def find(c):

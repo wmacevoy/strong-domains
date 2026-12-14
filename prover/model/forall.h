@@ -54,7 +54,7 @@
 static const unsigned long long PROOC_EDGE = 8;
 #endif
 
-template <typename T>
+template <typename T, typename = void>
 class all
 {
 public:
@@ -120,6 +120,21 @@ public:
 
 private:
   T first, last;
+};
+
+/* all<D>(), D a class: every value of D that its invariant keeps, read by claims.py as a law of D.
+   Run small, it is one value alone, D as its constructor of nothing makes it: what the run shows
+   of a law is that one value; the proof is of every value. */
+template <typename T>
+class all<T, typename std::enable_if<std::is_class<T>::value>::type>
+{
+public:
+  all() : values( 1 ) {}
+  typename std::vector<T>::const_iterator begin() const { return values.begin(); }
+  typename std::vector<T>::const_iterator end() const { return values.end(); }
+
+private:
+  std::vector<T> values;
 };
 
 /*

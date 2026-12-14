@@ -52,7 +52,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from clang_edge import configure_libclang, probe   # noqa: E402
 import claims_reader   # noqa: E402
 from cxx import (Cmp, Lit, LNot, Logic, Name,   # noqa: E402
-                 AllBytes, Ask, AskInv, CallDo, CallFn, Choose, Do, Make, Prove, SeqByte, SeqSize, Window, walk)
+                 AllBytes, AllOf, Ask, AskInv, CallDo, CallFn, Choose, Do, Make, Prove, SeqByte, SeqSize, Window, walk)
 
 WORDS = set("at end from to in do then else if fun let have show match with where by def theorem open".split())
 
@@ -148,7 +148,8 @@ class Owed:
 
     # conditions ---------------------------------------------------------------------------------
     def cond(self, e, state, gets):
-        if isinstance(e, Logic) and any(isinstance(x, SeqByte) for x in walk(e.b)):
+        if isinstance(e, Logic) and any(isinstance(x, SeqByte) or e.op == "||" and isinstance(x, Ask) and x.method in self.thrown.get(x.klass, ())
+                                        for x in walk(e.b)):
             # the right side is read only where the left does not decide (C++): what it reads, owed there alone
             inner = []
             right = self.asked(inner, self.cond(e.b, state, inner))
@@ -221,6 +222,12 @@ class Owed:
                 return self.asked(gets, "(∃ %s%s, %s.%s %s%s%s = some (%s, %s) ∧ %s)" % (fuel, g, s.klass, s.method, some, state[s.obj], args, g, self.gave(s.klass, s.method, "()"), self.chain(rest, now, binders, end)))
             r = self.fresh("r")
             return self.asked(gets, "(∃ %s%s %s, %s.%s %s%s%s = some (%s, %s) ∧ %s)" % (fuel, g, r, s.klass, s.method, some, state[s.obj], args, g, self.gave(s.klass, s.method, r), self.chain(rest, now, binders, end)))
+        if isinstance(s, AllOf):
+            # every value of a domain its invariant keeps: one statement, a law of that domain
+            self.of[s.x] = s.klass
+            g = self.fresh(lean(s.x))
+            said = self.chain(s.body, {s.x: g}, binders, lambda st: "True")
+            return "((∀ (%s : %s), %s.Inv %s → %s) ∧ %s)" % (g, s.klass, s.klass, g, said, self.chain(rest, state, binders, end))
         # a loop: AllValues or AllBytes
         seq = isinstance(s, AllBytes)
         x = lean(s.x)
