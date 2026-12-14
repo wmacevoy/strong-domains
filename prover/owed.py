@@ -20,8 +20,8 @@ def emit_owed(k, src):
 def owed_fields(k):
     """Each statement owed of the class, as a field. Its own operations and those of what it uses are
     named by the namer (cxxtypes.dom_op): its model's, or, of a domain seen by its laws, its ABI's."""
-    n, G, ga = k.name, k.gb, k.ga
-    lt = k.lt if k.generic else dom_type(n)
+    n, G, ga = k.name, k.tb, k.ga     # (a statement is of every value of a template's parameters; the states given are the Given's)
+    lt = "%s %s" % (dom_type(n), k.generic[0]) if k.generic else dom_type(n)
     inv = "%s%s" % (dom_op(n, "Inv"), ga)
     L = []
     # (a class read for some methods only: its constructors are not read unless `only` names it, and
@@ -99,8 +99,8 @@ def declares(k, name, kind):
 def owed_ctor(k, c, inv):
     """What is owed of a constructor (None: a function's `new`, of nothing): no memory error, and
     the invariant of what it makes. Of a class of several, each is named by its own name."""
-    n, G, ga = k.name, k.gb, k.ga
-    lt = k.lt if k.generic else dom_type(n)
+    n, G, ga = k.name, k.tb, k.ga     # (a statement is of every value of a template's parameters; the states given are the Given's)
+    lt = "%s %s" % (dom_type(n), k.generic[0]) if k.generic else dom_type(n)
     name = c.name if c else "new"
     params = c.params if c else []
     cb = "".join(" (%s : %s)" % (lean_name(p), t.lean()) for p, t in params)
@@ -113,7 +113,7 @@ def owed_ctor(k, c, inv):
         "  /-- %s commits no memory error%s. -/" % (which, ", where what it tests is so (the process ends otherwise)" if tested else
                                                     ", given what it expects of its caller" if pre else
                                                     ", whatever it is given" if params else ""),
-        "  %s_safe : %s.isSome" % (name, new) if not (params or G) else
+        "  %s_safe : %s.isSome" % (name, "(%s)" % new if " " in new else new) if not (params or G) else
         "  %s_safe : ∀%s%s, %s(%s).isSome" % (name, G, cb, "%s%s%s → " % (dom_op(n, name + "_pre"), ga, ca) if pre else "", new),
     ] + ([
         "  /-- %s never throws: nothing declares that it may. -/" % which,

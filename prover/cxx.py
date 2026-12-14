@@ -11,7 +11,7 @@ and the model's comments say it. Where spike-tree/Cxx.lean names a node, the nam
 
 from dataclasses import dataclass, field, fields
 
-from cxxtypes import lean_name
+from cxxtypes import given_args, given_binders, lean_name
 
 
 @dataclass
@@ -620,17 +620,22 @@ class Klass:
         return "%s %s" % (self.name, self.generic[0]) if self.generic else self.name
 
     @property
+    def tb(self):
+        """A class template's own binders: the type and its values, without the states given."""
+        return self.gb[:len(self.gb) - len(given_binders(self.name))]
+
+    @property
     def gb(self):
         """What a class template's model is given before anything else: the type, that two values of
         it compare, and the values of its other parameters."""
         if not self.generic:
-            return ""
+            return given_binders(self.name)
         t = self.generic[0]
-        return " {%s : Type} [LE %s] [DecidableLE %s] [Inhabited %s]" % (t, t, t, t) + "".join(" (%s : %s)" % (lean_name(v), t) for v in self.generic[1])
+        return " {%s : Type} [LE %s] [DecidableLE %s] [Inhabited %s]" % (t, t, t, t) + "".join(" (%s : %s)" % (lean_name(v), t) for v in self.generic[1]) + given_binders(self.name)
 
     @property
     def ga(self):
-        return "".join(" " + lean_name(v) for v in self.generic[1]) if self.generic else ""
+        return ("".join(" " + lean_name(v) for v in self.generic[1]) if self.generic else "") + given_args(self.name)
 
 
 # ---- a proof file (model/forall.h): read by claims_reader.py, written by claims.py as what is owed.

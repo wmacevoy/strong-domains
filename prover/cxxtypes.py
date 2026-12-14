@@ -97,6 +97,25 @@ def dom_op(name, op):
     return "(%s.ABI.%s (S := %s))" % (name, op, v) if v else "%s.%s" % (name, op)
 
 
+def state_kind(u):
+    """What U_S is: a type; of a class template, a type of each type (`bounded_of_S T`).
+    OPTIONS["templates"]: the names of the class templates among what the class uses."""
+    return "Type → Type" if u in OPTIONS.get("templates", ()) else "Type"
+
+
+def given_binders(name):
+    """What each of a class's definitions is given, where the class sees a domain U through its laws:
+    the state `U_S` and its operations. Written into every definition, as a class template's type is,
+    so that none depends on whether Lean finds U_S in its body. OPTIONS["seen"]: {class: [U, ...]}."""
+    return "".join(" {%s_S : %s} [%s.ABI %s_S]" % (u, state_kind(u), u, u) for u in OPTIONS.get("seen", {}).get(name, []))
+
+
+def given_args(name):
+    """The state each such U is, handed to a definition of the class by name: `U_S` where it is seen
+    by its laws (the model, what is owed), U's model where the real thing runs (the comparison)."""
+    return "".join(" (%s_S := %s)" % (u, dom_type(u)) for u in OPTIONS.get("seen", {}).get(name, []))
+
+
 def seen_by_laws(uses):
     """Of the domains a class uses, those it sees through their laws alone, in order."""
     return [u for u in uses if OPTIONS.get("laws", {}).get(u) == "%s_S" % u]
@@ -104,7 +123,7 @@ def seen_by_laws(uses):
 
 def laws_binders(us):
     """`(U_S : Type) [U.ABI U_S] [U.Laws U_S]` for each domain seen through its laws."""
-    return " ".join("(%s_S : Type) [%s.ABI %s_S] [%s.Laws %s_S]" % (u, u, u, u, u) for u in us)
+    return " ".join("(%s_S : %s) [%s.ABI %s_S] [%s.Laws %s_S]" % (u, state_kind(u), u, u, u, u) for u in us)
 
 
 def owed_over_laws(structure, us, fields):
@@ -131,7 +150,7 @@ class ClassT:
         self.ga = "".join(" %d#%d" % (v % (1 << at[0].width), at[0].width) for v in at[1]) if at else ""
 
     def lean(self):
-        return "(%s (%s))" % (self.k.name, self.at[0].lean()) if self.at else dom_type(self.k.name)
+        return "(%s (%s))" % (dom_type(self.k.name), self.at[0].lean()) if self.at else dom_type(self.k.name)
 
     def inv(self, name):
         return "%s%s %s" % (dom_op(self.k.name, "Inv"), self.ga, name)

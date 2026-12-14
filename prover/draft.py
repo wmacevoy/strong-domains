@@ -85,7 +85,13 @@ def laws_used(c):
     that keeps its laws, so each statement is proved of any such, with its laws known."""
     text = open("gen/%sOwed.lean" % c).read()
     head = re.search(r"^structure %s\.Owed\.Given ([^\n]*) : Prop where$" % re.escape(c), text, re.M)
-    return re.findall(r"\((\w+)_S : Type\)", head.group(1)) if head else []
+    return re.findall(r"\((\w+)_S : [^)]+\)", head.group(1)) if head else []
+
+
+def laws_kind(c, u):
+    """What U_S is, as what C owes says: `Type`, or of a class template `Type → Type`."""
+    text = open("gen/%sOwed.lean" % c).read()
+    return re.search(r"\(%s_S : ([^)]+)\)" % re.escape(u), text).group(1)
 
 
 def definitions(c, seen=None):
@@ -202,7 +208,7 @@ def write(c, owed, unfold, left, path, second=frozenset(), loops=True):
          "namespace %s" % c, "namespace Proof", ""]
     us = laws_used(c)
     if us:      # of every state of each domain it uses that keeps that domain's laws, and those known
-        L += ["section"] + ["variable {%s_S : Type} [%s.ABI %s_S] [laws_%s : %s.Laws %s_S]" % (u, u, u, u, u, u) for u in us] + \
+        L += ["section"] + ["variable {%s_S : %s} [%s.ABI %s_S] [laws_%s : %s.Laws %s_S]" % (u, laws_kind(c, u), u, u, u, u, u) for u in us] + \
              ["include %s" % " ".join("laws_%s" % u for u in us), ""]
     lemmas = {}
     for lp in counting_loops(c) if loops else []:

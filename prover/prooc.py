@@ -162,6 +162,8 @@ def main():
             k.qual = qual or k.name
             if wanted and args.as_name:
                 k.name = args.as_name       # the Lean names and the files; the C++ is written with k.qual
+            OPTIONS["templates"] = {u for u, uk in k.uses.items() if uk.generic}
+            OPTIONS["seen"] = {k.name: args.laws}    # each of its definitions is given their states (cxxtypes.given_binders)
             OPTIONS["laws"] = {u: "%s_S" % u for u in args.laws}     # seen by their laws: the model and what is owed
             written += [(k.name + "Model.lean", emit_model(k, said)),
                         (k.name + "Owed.lean", emit_owed(k, said))]

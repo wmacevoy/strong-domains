@@ -50,7 +50,14 @@ import clang.cindex as ci
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from clang_edge import configure_libclang, probe   # noqa: E402
-from cxxtypes import OPTIONS, dom_op, dom_type, owed_over_laws, seen_by_laws   # noqa: E402
+from cxxtypes import OPTIONS, dom_op, dom_type, given_args, owed_over_laws, seen_by_laws   # noqa: E402
+
+
+def op(name, what):
+    """One of a domain's operations as a claim names it (cxxtypes.dom_op); of the class itself, where
+    it sees a domain through its laws, given that domain's state."""
+    given = given_args(name)
+    return "(%s%s)" % (dom_op(name, what), given) if given else dom_op(name, what)
 import claims_reader   # noqa: E402
 from cxx import (Cmp, Lit, LNot, Logic, Name,   # noqa: E402
                  AllBytes, AllOf, Ask, AskInv, CallDo, CallFn, Choose, Do, Make, Prove, SeqByte, SeqSize, Window, walk)
@@ -115,14 +122,14 @@ class Owed:
             fuel = self.fresh("fuel") + " " if self.fuel(e.klass, e.method) else ""
             me = state[e.obj]
             args = "".join(" (%s)" % self.argument(a, state, gets) for a in (e.args or []))
-            gets.append("%s %s%s%s = some (%s, %s)" % (dom_op(e.klass, e.method), fuel, me, args, me, self.gave(e.klass, e.method, r)))
+            gets.append("%s %s%s%s = some (%s, %s)" % (op(e.klass, e.method), fuel, me, args, me, self.gave(e.klass, e.method, r)))
             return r
         if isinstance(e, CallFn):
             # a function of the set: a class with no state and one method, `call`
             args = "".join(" (%s)" % self.number(a, state, gets) for a in e.args)
             r = self.fresh("r")
             fuel = self.fresh("fuel") + " " if self.fuel(e.fn, "call") else ""
-            gets.append("%s %s%s%s = some (%s, %s)" % (dom_op(e.fn, "call"), fuel, dom_op(e.fn, "raw"), args, dom_op(e.fn, "raw"), self.gave(e.fn, "call", r)))
+            gets.append("%s %s%s%s = some (%s, %s)" % (op(e.fn, "call"), fuel, op(e.fn, "raw"), args, op(e.fn, "raw"), self.gave(e.fn, "call", r)))
             return r
         assert isinstance(e, Choose), e
         return "(if %s then %s else %s)" % (self.cond(e.c, state, gets), self.number(e.a, state, gets), self.number(e.b, state, gets))
@@ -163,7 +170,7 @@ class Owed:
         if isinstance(e, LNot):
             return "(¬ %s)" % self.cond(e.c, state, gets)
         assert isinstance(e, AskInv), e
-        return "%s %s" % (dom_op(e.klass, "Inv"), state[e.obj])
+        return "%s %s" % (op(e.klass, "Inv"), state[e.obj])
 
     def holds(self, e, state):
         """A condition, with what its const methods give named: they run, leave the object, and give these."""
@@ -173,7 +180,7 @@ class Owed:
 
     def invs(self, state):
         """Each object's class's invariant, of it as it is."""
-        return ["%s %s" % (dom_op(self.of[o], "Inv"), g) for o, g in state.items()]
+        return ["%s %s" % (op(self.of[o], "Inv"), g) for o, g in state.items()]
 
     def binders(self, state):
         """`(g : C)` for each object of the state."""
@@ -192,7 +199,7 @@ class Owed:
             g = self.fresh(lean(s.x))
             now = dict(state or {})
             now[s.x] = g
-            return self.asked(gets, "(∃ %s, %s%s = some %s ∧ %s)" % (g, dom_op(s.klass, "new"), args, g, self.chain(rest, now, binders, end)))
+            return self.asked(gets, "(∃ %s, %s%s = some %s ∧ %s)" % (g, op(s.klass, "new"), args, g, self.chain(rest, now, binders, end)))
         if isinstance(s, Prove):
             return "(%s ∧ %s)" % (self.holds(s.c, state), self.chain(rest, state, binders, end))
         if isinstance(s, CallDo):
@@ -202,7 +209,7 @@ class Owed:
             args = "".join(" (%s)" % self.argument(a, state, gets) for a in s.args)
             fuel = self.fresh("fuel") if self.fuel(s.fn, "call") else None
             back = [self.fresh(lean(x)) for x in s.written]
-            said = "%s %s%s%s = some (%s, ((), %s))" % (dom_op(s.fn, "call"), fuel + " " if fuel else "", dom_op(s.fn, "raw"), args, dom_op(s.fn, "raw"), ", ".join(back))
+            said = "%s %s%s%s = some (%s, ((), %s))" % (op(s.fn, "call"), fuel + " " if fuel else "", op(s.fn, "raw"), args, op(s.fn, "raw"), ", ".join(back))
             known = [(fuel, "Nat")] if fuel else []
             known += [(b, "Prooc.Bytes") for b in back]
             before, self.now = dict(self.now), dict(self.now, **dict(zip(s.written, back)))
@@ -220,15 +227,15 @@ class Owed:
             now = dict(state)
             now[s.obj] = g
             if s.void:
-                return self.asked(gets, "(∃ %s%s, %s %s%s%s = some (%s, %s) ∧ %s)" % (fuel, g, dom_op(s.klass, s.method), some, state[s.obj], args, g, self.gave(s.klass, s.method, "()"), self.chain(rest, now, binders, end)))
+                return self.asked(gets, "(∃ %s%s, %s %s%s%s = some (%s, %s) ∧ %s)" % (fuel, g, op(s.klass, s.method), some, state[s.obj], args, g, self.gave(s.klass, s.method, "()"), self.chain(rest, now, binders, end)))
             r = self.fresh("r")
-            return self.asked(gets, "(∃ %s%s %s, %s %s%s%s = some (%s, %s) ∧ %s)" % (fuel, g, r, dom_op(s.klass, s.method), some, state[s.obj], args, g, self.gave(s.klass, s.method, r), self.chain(rest, now, binders, end)))
+            return self.asked(gets, "(∃ %s%s %s, %s %s%s%s = some (%s, %s) ∧ %s)" % (fuel, g, r, op(s.klass, s.method), some, state[s.obj], args, g, self.gave(s.klass, s.method, r), self.chain(rest, now, binders, end)))
         if isinstance(s, AllOf):
             # every value of a domain its invariant keeps: one statement, a law of that domain
             self.of[s.x] = s.klass
             g = self.fresh(lean(s.x))
             said = self.chain(s.body, {s.x: g}, binders, lambda st: "True")
-            return "((∀ (%s : %s), %s %s → %s) ∧ %s)" % (g, dom_type(s.klass), dom_op(s.klass, "Inv"), g, said, self.chain(rest, state, binders, end))
+            return "((∀ (%s : %s), %s %s → %s) ∧ %s)" % (g, dom_type(s.klass), op(s.klass, "Inv"), g, said, self.chain(rest, state, binders, end))
         # a loop: AllValues or AllBytes
         seq = isinstance(s, AllBytes)
         x = lean(s.x)
@@ -330,6 +337,7 @@ def main():
         for p in read:
             lawful += Owed(p, args.klass, fuelled, thrown).write()
         OPTIONS["laws"] = {}
+    OPTIONS["seen"] = {args.klass: args.laws}
     OPTIONS["laws"] = {u: "%s_S" % u for u in args.laws}
     if OPTIONS["laws"]:     # a domain seen through its laws: named by its ABI, of the state U_S
         owed = []
@@ -352,7 +360,7 @@ def main():
     if not owed:
         sys.exit("claims: %s has no CLAIM( name ) { ... }" % args.source)
     C = args.klass
-    us = seen_by_laws(beside)
+    us = seen_by_laws(list(dict.fromkeys(args.laws + beside)))     # (what the class sees by laws, and what is beside it)
     L = ["import %sModel" % C] + ["import %s%s" % (u, "Laws" if u in us else "Model") for u in beside] + ["",
          "/-! GENERATED by prover/claims.py from %s. Do not edit." % os.path.basename(args.source),
          "WHAT MUST BE PROVEN for every HOLDS of that file to hold in every round of its loops, were it",

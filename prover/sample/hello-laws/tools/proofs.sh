@@ -30,7 +30,7 @@ export LEAN PYTHON CC CXX
 PROVER=${PROVER:-$STRONG_DOMAINS/prover}
 
 # Each domain, in the order it is proved.
-ALL="max MinMax spread"
+ALL="max max3 MinMax spread"
 DOMAINS=${*:-$ALL}
 
 # The trusted copy is the prover's own.

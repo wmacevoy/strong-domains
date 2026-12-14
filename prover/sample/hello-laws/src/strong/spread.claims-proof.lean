@@ -15,7 +15,7 @@ section
 variable {MinMax_S : Type} [MinMax.ABI MinMax_S] [laws_MinMax : MinMax.Laws MinMax_S]
 include laws_MinMax
 
-theorem a_number_has_no_spread_loop1 : ∀ (a : BitVec 32), (∃ none1, (MinMax.ABI.new (S := MinMax_S)) = some none1 ∧ (∃ seen2, (MinMax.ABI.new (S := MinMax_S)) = some seen2 ∧ (∃ seen3, (MinMax.ABI.add (S := MinMax_S)) seen2 (a) = some (seen3, ()) ∧ ((∃ r4, spread.call spread.raw (none1) = some (spread.raw, Prooc.Outcome.gave r4) ∧ (r4 = 0#32)) ∧ ((∃ r5, spread.call spread.raw (seen3) = some (spread.raw, Prooc.Outcome.gave r5) ∧ (r5 = 0#32)) ∧ True))))) := by
+theorem a_number_has_no_spread_loop1 : ∀ (a : BitVec 32), (∃ none1, (MinMax.ABI.new (S := MinMax_S)) = some none1 ∧ (∃ seen2, (MinMax.ABI.new (S := MinMax_S)) = some seen2 ∧ (∃ seen3, (MinMax.ABI.add (S := MinMax_S)) seen2 (a) = some (seen3, ()) ∧ ((∃ r4, (spread.call (MinMax_S := MinMax_S)) (spread.raw (MinMax_S := MinMax_S)) (none1) = some ((spread.raw (MinMax_S := MinMax_S)), Prooc.Outcome.gave r4) ∧ (r4 = 0#32)) ∧ ((∃ r5, (spread.call (MinMax_S := MinMax_S)) (spread.raw (MinMax_S := MinMax_S)) (seen3) = some ((spread.raw (MinMax_S := MinMax_S)), Prooc.Outcome.gave r5) ∧ (r5 = 0#32)) ∧ True))))) := by
   intro a
   obtain ⟨none1, hnew⟩ := Option.isSome_iff_exists.mp laws_MinMax.new_safe
   have hinv := laws_MinMax.new_inv none1 hnew
@@ -41,7 +41,7 @@ theorem a_number_has_no_spread_loop1 : ∀ (a : BitVec 32), (∃ none1, (MinMax.
     rw [hs3] at hany6
     exact ⟨0#32, by simp [spread.call, hany6, hr6, hl, hg, hr3, hr4], rfl⟩
 
-theorem spread_is_at_most_the_larger_loop2 : ∀ (a : BitVec 32) (b : BitVec 32), (∃ ab1, (MinMax.ABI.new (S := MinMax_S)) = some ab1 ∧ (∃ ab2, (MinMax.ABI.add (S := MinMax_S)) ab1 (a) = some (ab2, ()) ∧ (∃ ab3, (MinMax.ABI.add (S := MinMax_S)) ab2 (b) = some (ab3, ()) ∧ (∃ ba4, (MinMax.ABI.new (S := MinMax_S)) = some ba4 ∧ (∃ ba5, (MinMax.ABI.add (S := MinMax_S)) ba4 (b) = some (ba5, ()) ∧ (∃ ba6, (MinMax.ABI.add (S := MinMax_S)) ba5 (a) = some (ba6, ()) ∧ ((∃ r7 r8, spread.call spread.raw (ab3) = some (spread.raw, Prooc.Outcome.gave r7) ∧ max.call max.raw (a) (b) = some (max.raw, r8) ∧ (r7 ≤ r8)) ∧ ((∃ r9 r10, spread.call spread.raw (ab3) = some (spread.raw, Prooc.Outcome.gave r9) ∧ spread.call spread.raw (ba6) = some (spread.raw, Prooc.Outcome.gave r10) ∧ (r9 = r10)) ∧ True)))))))) := by
+theorem spread_is_at_most_the_larger_loop2 : ∀ (a : BitVec 32) (b : BitVec 32), (∃ ab1, (MinMax.ABI.new (S := MinMax_S)) = some ab1 ∧ (∃ ab2, (MinMax.ABI.add (S := MinMax_S)) ab1 (a) = some (ab2, ()) ∧ (∃ ab3, (MinMax.ABI.add (S := MinMax_S)) ab2 (b) = some (ab3, ()) ∧ (∃ ba4, (MinMax.ABI.new (S := MinMax_S)) = some ba4 ∧ (∃ ba5, (MinMax.ABI.add (S := MinMax_S)) ba4 (b) = some (ba5, ()) ∧ (∃ ba6, (MinMax.ABI.add (S := MinMax_S)) ba5 (a) = some (ba6, ()) ∧ ((∃ r7 r8, (spread.call (MinMax_S := MinMax_S)) (spread.raw (MinMax_S := MinMax_S)) (ab3) = some ((spread.raw (MinMax_S := MinMax_S)), Prooc.Outcome.gave r7) ∧ max.call max.raw (a) (b) = some (max.raw, r8) ∧ (r7 ≤ r8)) ∧ ((∃ r9 r10, (spread.call (MinMax_S := MinMax_S)) (spread.raw (MinMax_S := MinMax_S)) (ab3) = some ((spread.raw (MinMax_S := MinMax_S)), Prooc.Outcome.gave r9) ∧ (spread.call (MinMax_S := MinMax_S)) (spread.raw (MinMax_S := MinMax_S)) (ba6) = some ((spread.raw (MinMax_S := MinMax_S)), Prooc.Outcome.gave r10) ∧ (r9 = r10)) ∧ True)))))))) := by
   intro a b
   -- What two adds of a and b give, and what the laws say of its least and greatest.
   have hpair : ∀ (x y : BitVec 32) (s1 s2 s3 : MinMax_S),
@@ -81,7 +81,7 @@ theorem spread_is_at_most_the_larger_loop2 : ∀ (a : BitVec 32) (b : BitVec 32)
       (MinMax.ABI.any (S := MinMax_S)) m = some (m, x) → x ≠ 0#8 →
       (MinMax.ABI.greatest (S := MinMax_S)) m = some (m, Prooc.Outcome.gave g) →
       (MinMax.ABI.least (S := MinMax_S)) m = some (m, Prooc.Outcome.gave l) →
-      spread.call spread.raw m = some (spread.raw, Prooc.Outcome.gave (g - l)) := by
+      spread.call (spread.raw (MinMax_S := MinMax_S)) m = some (spread.raw (MinMax_S := MinMax_S), Prooc.Outcome.gave (g - l)) := by
     intro m x g l hx hne hg hl
     simp [spread.call, hx, hne, hg, hl]
   obtain ⟨ab1, h1⟩ := Option.isSome_iff_exists.mp laws_MinMax.new_safe

@@ -260,7 +260,7 @@ class Writer:
         binders = " (me : %s)" % self.k.name + "".join(" (%s : %s)" % (lean_name(n), t) for n, t in self.scope)
         args = " ".join(["me"] + [lean_name(n) for n, _ in self.scope])
         B = ["/-- A branch of `%s` (%s): what it changes. -/" % (self.m.name, b.place),
-             "def %s (fuel : Nat)%s : Option (%s) := do" % (name, binders, " × ".join(types) or "Unit"),
+             "def %s%s (fuel : Nat)%s : Option (%s) := do" % (name, self.k.gb, binders, " × ".join(types) or "Unit"),
              "  let mut me := me"]
         B += ["  let mut %s := %s" % (lean_name(n), lean_name(n)) for n, _ in state]
         loops, self.loops = self.loops, []
@@ -275,7 +275,7 @@ class Writer:
         fresh = ["«%s'»" % n for n in raw]
         # called by its whole name: a parameter or local of the method's own name (`ack( uint32_t ack )`)
         # would otherwise be read as the start of it
-        out.append("%slet %s ← %s.%s ‹FUEL› %s" % (pad, "(%s)" % ", ".join(fresh) if fresh else "_", self.k.name, name, args))
+        out.append("%slet %s ← %s.%s%s ‹FUEL› %s" % (pad, "(%s)" % ", ".join(fresh) if fresh else "_", self.k.name, name, self.k.ga, args))
         for n, f in zip(state_names, fresh):
             out.append("%s%s := %s" % (pad, n, f))
 
@@ -303,7 +303,7 @@ class Writer:
         kind = "Option (Prooc.Step (%s) (%s × %s))" % (" × ".join(types) or "Unit", self.k.name, result_type(self.m))
         here = "(%s)" % ", ".join(state_names)
         B = ["/-- One round of a loop of `%s` (%s). -/" % (self.m.name, s.place),
-             "def %s (fuel : Nat)%s : %s := do" % (base % "round", binders, kind),
+             "def %s%s (fuel : Nat)%s : %s := do" % (base % "round", self.k.gb, binders, kind),
              "  let mut me := me"]
         B += ["  let mut %s := %s" % (lean_name(n), lean_name(n)) for n, _ in state]
         B += ["  " + self.if_line(cond, negate=True), "    return .done %s" % here]
@@ -317,16 +317,16 @@ class Writer:
         args = " ".join(["me"] + [lean_name(n) for n in carried])
         B += ["/-- The loop: rounds until it is done; `none` if `left` rounds are not enough. (`fuel` is",
               "what a loop inside a round begins with.) -/",
-              "def %s (fuel : Nat) (left : Nat)%s : %s :=" % (base % "loop", binders, kind),
+              "def %s%s (fuel : Nat) (left : Nat)%s : %s :=" % (base % "loop", self.k.gb, binders, kind),
               "  match left with", "  | 0 => none", "  | left + 1 => do",
-              "    match (← %s fuel %s) with" % (base % "round", args),
-              "    | .next %s => %s fuel left %s" % (here, base % "loop", args),
+              "    match (← %s%s fuel %s) with" % (base % "round", self.k.ga, args),
+              "    | .next %s => %s%s fuel left %s" % (here, base % "loop", self.k.ga, args),
               "    | .done s => pure (.done s)", "    | .ret r => pure (.ret r)", ""]
         self.defs += B
         raw = (["me"] if me_changed else []) + [n for n, _ in state]
         fresh = ["«%s'»" % n for n in raw]
         back = "(%s)" % ", ".join(fresh)
-        out.append("%smatch (← %s fuel fuel %s) with" % (pad, base % "loop", args))
+        out.append("%smatch (← %s%s fuel fuel %s) with" % (pad, base % "loop", self.k.ga, args))
         out.append("%s| .ret r => %s" % (pad, "none  -- (no return is inside this branch)" if self.in_block and not self.loops
                                          else "return .ret r" if self.loops else "return r"))
         out.append("%s| .done %s | .next %s =>" % (pad, back, back))
@@ -641,7 +641,7 @@ def emit_ctor(k, c):
     if throws:      # it may throw: then no object is made (Prooc.Outcome.thrown)
         L += ["/-- The constructor may throw: what it gives back is the object made, or that it threw. -/"]
     L += ["def %s%s%s : Option %s := do" % (name, k.gb, cb, "(Prooc.Outcome %s)" % made if throws else made),
-          "  let mut me := %s" % ("%s.raw%s" % (k.name, k.ga) if params or k.generic else "raw")] + must + lines + [
+          "  let mut me := %s" % ("%s.raw%s" % (k.name, k.ga) if params or k.ga else "raw")] + must + lines + [
           "  return .gave me" if throws else "  return me", ""]
     return L
 
@@ -707,9 +707,7 @@ def emit_model(k, src):
          "result out, or `none` where the C++ would read or write outside an array or a view.",
          "A method with a loop takes `fuel`, the most rounds any of its loops may run: `none` also",
          "if that is not enough. So a result at all means the C++ ends, with no memory error. -/", "",
-         "set_option linter.unusedVariables false", ""] + [
-         "-- %s, seen through its laws alone: any state that has its operations\nvariable {%s_S : Type} [%s.ABI %s_S]\n" % (u, u, u, u)
-         for u in us] + [
+         "set_option linter.unusedVariables false", "",
 
          "structure %s%s where" % (k.name, " (%s : Type)" % k.generic[0] if k.generic else "")]
     for f in k.fields:
