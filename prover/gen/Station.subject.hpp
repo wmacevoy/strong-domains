@@ -31,7 +31,7 @@ public:
   uint32_t level() const noexcept { return ml; }
 
   /* n ml taken out: they must be there. */
-  void take( uint32_t n ) pre( n <= ml ) { ml = ml - n; }
+  void take( uint32_t n ) pre( n <= level() ) { ml = ml - n; }
 
   void fill() noexcept { ml = FULL; }
 
@@ -53,7 +53,7 @@ public:
   uint32_t room() const noexcept { return FULL - ml; }
 
   /* n ml of drips: there must be room for them. */
-  void add( uint32_t n ) pre( n <= FULL - ml ) { ml = ml + n; }
+  void add( uint32_t n ) pre( n <= room() ) { ml = ml + n; }
 
   void empty() noexcept { ml = 0; }
 

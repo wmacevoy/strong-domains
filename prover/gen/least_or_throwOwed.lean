@@ -5,10 +5,13 @@ WHAT MUST BE PROVEN of least_or_throw, derived from the class and from nothing e
 the model, and nothing written by hand. A proof of `least_or_throw.Owed` is the product. With the
 first two statements, the rest are induction over every history of calls, with no bound. -/
 
-structure least_or_throw.Owed : Prop where
+structure least_or_throw.Owed.Given (Pile_S : Type) [Pile.ABI Pile_S] [Pile.Laws Pile_S] : Prop where
   /-- The constructor commits no memory error. -/
-  new_safe : least_or_throw.new.isSome
+  new_safe : (least_or_throw.new (Pile_S := Pile_S)).isSome
   /-- A new object satisfies the invariant. -/
-  new_inv : ∀ (me : least_or_throw), least_or_throw.new = some me → least_or_throw.Inv me
+  new_inv : ∀ (me : least_or_throw), least_or_throw.new (Pile_S := Pile_S) = some me → least_or_throw.Inv (Pile_S := Pile_S) me
   /-- `call` commits no memory error, from any state that satisfies the invariant. -/
-  call_safe : ∀ (me : least_or_throw) (a : BitVec 32), least_or_throw.Inv me → (least_or_throw.call me a).isSome
+  call_safe : ∀ (me : least_or_throw) (a : BitVec 32), least_or_throw.Inv (Pile_S := Pile_S) me → (least_or_throw.call (Pile_S := Pile_S) me a).isSome
+
+/-- Owed of every implementation of Pile that keeps its laws: what a user may know of it. -/
+def least_or_throw.Owed : Prop := ∀ (Pile_S : Type) [Pile.ABI Pile_S] [Pile.Laws Pile_S], least_or_throw.Owed.Given Pile_S

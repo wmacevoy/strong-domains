@@ -5,16 +5,19 @@ WHAT MUST BE PROVEN of Dial, derived from the class and from nothing else: this 
 the model, and nothing written by hand. A proof of `Dial.Owed` is the product. With the
 first two statements, the rest are induction over every history of calls, with no bound. -/
 
-structure Dial.Owed : Prop where
+structure Dial.Owed.Given (Percent_S : Type) [Percent.ABI Percent_S] [Percent.Laws Percent_S] : Prop where
   /-- The constructor commits no memory error. -/
-  new_safe : Dial.new.isSome
+  new_safe : (Dial.new (Percent_S := Percent_S)).isSome
   /-- A new object satisfies the invariant. -/
-  new_inv : ∀ (me : Dial), Dial.new = some me → Dial.Inv me
+  new_inv : ∀ (me : Dial), Dial.new (Percent_S := Percent_S) = some me → Dial.Inv (Percent_S := Percent_S) me
   /-- `mark` commits no memory error, from any state that satisfies the invariant. -/
-  mark_safe : ∀ (me : Dial) (p : Percent), Dial.Inv me → Percent.Inv p → (Dial.mark me p).isSome
+  mark_safe : ∀ (me : Dial) (p : Percent_S), Dial.Inv (Percent_S := Percent_S) me → (Percent.ABI.Inv (S := Percent_S)) p → (Dial.mark (Percent_S := Percent_S) me p).isSome
   /-- `mark` leaves the invariant true. -/
-  mark_inv : ∀ (me : Dial) (p : Percent) (me' : Dial) (r : Unit), Dial.Inv me → Percent.Inv p → Dial.mark me p = some (me', r) → Dial.Inv me'
+  mark_inv : ∀ (me : Dial) (p : Percent_S) (me' : Dial) (r : Unit), Dial.Inv (Percent_S := Percent_S) me → (Percent.ABI.Inv (S := Percent_S)) p → Dial.mark (Percent_S := Percent_S) me p = some (me', r) → Dial.Inv (Percent_S := Percent_S) me'
   /-- `times` commits no memory error, from any state that satisfies the invariant. -/
-  times_safe : ∀ (me : Dial) (p : Percent), Dial.Inv me → Percent.Inv p → (Dial.times me p).isSome
+  times_safe : ∀ (me : Dial) (p : Percent_S), Dial.Inv (Percent_S := Percent_S) me → (Percent.ABI.Inv (S := Percent_S)) p → (Dial.times (Percent_S := Percent_S) me p).isSome
   /-- `times` is const: it leaves the state as it was. -/
-  times_same : ∀ (me : Dial) (p : Percent) (me' : Dial) (r : BitVec 32), Dial.times me p = some (me', r) → me' = me
+  times_same : ∀ (me : Dial) (p : Percent_S) (me' : Dial) (r : BitVec 32), Dial.times (Percent_S := Percent_S) me p = some (me', r) → me' = me
+
+/-- Owed of every implementation of Percent that keeps its laws: what a user may know of it. -/
+def Dial.Owed : Prop := ∀ (Percent_S : Type) [Percent.ABI Percent_S] [Percent.Laws Percent_S], Dial.Owed.Given Percent_S

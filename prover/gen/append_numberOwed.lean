@@ -5,10 +5,13 @@ WHAT MUST BE PROVEN of append_number, derived from the class and from nothing el
 the model, and nothing written by hand. A proof of `append_number.Owed` is the product. With the
 first two statements, the rest are induction over every history of calls, with no bound. -/
 
-structure append_number.Owed : Prop where
+structure append_number.Owed.Given (decimal_digits_S : Type) [decimal_digits.ABI decimal_digits_S] [decimal_digits.Laws decimal_digits_S] : Prop where
   /-- The constructor commits no memory error. -/
-  new_safe : append_number.new.isSome
+  new_safe : (append_number.new (decimal_digits_S := decimal_digits_S)).isSome
   /-- A new object satisfies the invariant. -/
-  new_inv : ∀ (me : append_number), append_number.new = some me → append_number.Inv me
+  new_inv : ∀ (me : append_number), append_number.new (decimal_digits_S := decimal_digits_S) = some me → append_number.Inv (decimal_digits_S := decimal_digits_S) me
   /-- `call` ends, and commits no memory error, from any state that satisfies the invariant. -/
-  call_ends : ∀ (me : append_number) (n : BitVec 32) (to : Prooc.Bytes) («at» : BitVec 64), append_number.Inv me → ∃ (fuel : Nat), (append_number.call fuel me n to «at»).isSome
+  call_ends : ∀ (me : append_number) (n : BitVec 32) (to : Prooc.Bytes) («at» : BitVec 64), append_number.Inv (decimal_digits_S := decimal_digits_S) me → ∃ (fuel : Nat), (append_number.call (decimal_digits_S := decimal_digits_S) fuel me n to «at»).isSome
+
+/-- Owed of every implementation of decimal_digits that keeps its laws: what a user may know of it. -/
+def append_number.Owed : Prop := ∀ (decimal_digits_S : Type) [decimal_digits.ABI decimal_digits_S] [decimal_digits.Laws decimal_digits_S], append_number.Owed.Given decimal_digits_S

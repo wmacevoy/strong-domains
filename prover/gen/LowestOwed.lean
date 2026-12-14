@@ -5,16 +5,19 @@ WHAT MUST BE PROVEN of Lowest, derived from the class and from nothing else: thi
 the model, and nothing written by hand. A proof of `Lowest.Owed` is the product. With the
 first two statements, the rest are induction over every history of calls, with no bound. -/
 
-structure Lowest.Owed : Prop where
+structure Lowest.Owed.Given (Pile_S : Type) [Pile.ABI Pile_S] [Pile.Laws Pile_S] : Prop where
   /-- The constructor commits no memory error. -/
-  new_safe : Lowest.new.isSome
+  new_safe : (Lowest.new (Pile_S := Pile_S)).isSome
   /-- A new object satisfies the invariant. -/
-  new_inv : ∀ (me : Lowest), Lowest.new = some me → Lowest.Inv me
+  new_inv : ∀ (me : (Lowest Pile_S)), Lowest.new (Pile_S := Pile_S) = some me → Lowest.Inv (Pile_S := Pile_S) me
   /-- `add` commits no memory error, from any state that satisfies the invariant. -/
-  add_safe : ∀ (me : Lowest) (x : BitVec 32), Lowest.Inv me → (Lowest.add me x).isSome
+  add_safe : ∀ (me : (Lowest Pile_S)) (x : BitVec 32), Lowest.Inv (Pile_S := Pile_S) me → (Lowest.add (Pile_S := Pile_S) me x).isSome
   /-- `add` leaves the invariant true. -/
-  add_inv : ∀ (me : Lowest) (x : BitVec 32) (me' : Lowest) (r : Unit), Lowest.Inv me → Lowest.add me x = some (me', r) → Lowest.Inv me'
+  add_inv : ∀ (me : (Lowest Pile_S)) (x : BitVec 32) (me' : (Lowest Pile_S)) (r : Unit), Lowest.Inv (Pile_S := Pile_S) me → Lowest.add (Pile_S := Pile_S) me x = some (me', r) → Lowest.Inv (Pile_S := Pile_S) me'
   /-- `least` commits no memory error, from any state that satisfies the invariant. -/
-  least_safe : ∀ (me : Lowest), Lowest.Inv me → (Lowest.least me).isSome
+  least_safe : ∀ (me : (Lowest Pile_S)), Lowest.Inv (Pile_S := Pile_S) me → (Lowest.least (Pile_S := Pile_S) me).isSome
   /-- `least` is const: it leaves the state as it was. -/
-  least_same : ∀ (me : Lowest) (me' : Lowest) (r : Prooc.Outcome (BitVec 32)), Lowest.least me = some (me', r) → me' = me
+  least_same : ∀ (me : (Lowest Pile_S)) (me' : (Lowest Pile_S)) (r : Prooc.Outcome (BitVec 32)), Lowest.least (Pile_S := Pile_S) me = some (me', r) → me' = me
+
+/-- Owed of every implementation of Pile that keeps its laws: what a user may know of it. -/
+def Lowest.Owed : Prop := ∀ (Pile_S : Type) [Pile.ABI Pile_S] [Pile.Laws Pile_S], Lowest.Owed.Given Pile_S

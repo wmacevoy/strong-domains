@@ -25,9 +25,12 @@ public:
     given = true;
   }
 
-  uint32_t least() const pre( given ) { return lo; }
+  /* Whether a number has been given: what least() and greatest() expect, said by the ABI. */
+  bool any() const noexcept { return given; }
 
-  uint32_t greatest() const pre( given ) { return hi; }
+  uint32_t least() const pre( any() ) { return lo; }
+
+  uint32_t greatest() const pre( any() ) { return hi; }
 
   bool invariant() const { return ( given && lo <= hi ) || ( !given && lo == 0 && hi == 0 ); }
 

@@ -11,7 +11,7 @@ and the model's comments say it. Where spike-tree/Cxx.lean names a node, the nam
 
 from dataclasses import dataclass, field, fields
 
-from cxxtypes import lean_name
+from cxxtypes import dom_type, given_args, given_binders, lean_name, part_states
 
 
 @dataclass
@@ -84,7 +84,8 @@ class Paren(Node):
 
 @dataclass
 class Bin(Node):
-    """`a op b`, op one of + - * & | ^, on one unsigned type. (spike: bin)"""
+    """`a op b`, op one of + - * & | ^, on one unsigned type. (spike: bin) In a claim: + - % &, on
+    one unsigned type of 32 bits or more (claims_reader.number), % by a literal that is not 0."""
     op: str
     a: Node
     b: Node
@@ -215,6 +216,15 @@ class Call(Node):
     by its Name ("object"), and each lent for writing by its Name, written back after the call."""
     method: object
     args: list
+
+
+@dataclass
+class Getter(Node):
+    """In a precondition, a call of a const method of this class that takes nothing and is
+    `return value;` alone (a getter): it is that value (`value`, read as the method's body has it),
+    and the laws say it by the method's name (`method`), as a user of the ABI can."""
+    method: str
+    value: object
 
 
 @dataclass
@@ -442,7 +452,8 @@ class Fill(Node):
 class Memcpy(Node):
     """`memcpy( dst + k, src + j, n )`: n bytes into one of the object's byte arrays at k, from
     another (src_field), from a view (src_view), or from an array of a value of another class
-    (src_obj: the value's name, its field), at j; k and j None where nothing is added."""
+    (src_obj: the value's name, its field, its class, the method that lends them), at j; k and j None
+    where nothing is added."""
     field: str
     k: object
     src_field: object
@@ -616,21 +627,36 @@ class Klass:
 
     @property
     def lt(self):
-        """Its type, in Lean."""
-        return "%s %s" % (self.name, self.generic[0]) if self.generic else self.name
+        """Its type, in Lean. Of a class whose parts are seen through their laws, of each part's state:
+        `(Station Water_S Tray_S)` (the owner, 2026-12-14, DOM-4: a part shows its container its ABI)."""
+        if self.generic:
+            return "%s %s" % (self.name, self.generic[0])
+        states = part_states(self.name)
+        return "(%s %s)" % (self.name, " ".join(dom_type(u) for u in states)) if states else self.name
+
+    @property
+    def me_t(self):
+        """Its type where the generator's own helpers (a branch, a loop) are given it: its name, as
+        always, unless its parts are seen through their laws."""
+        return self.lt if part_states(self.name) else self.name
+
+    @property
+    def tb(self):
+        """A class template's own binders: the type and its values, without the states given."""
+        return self.gb[:len(self.gb) - len(given_binders(self.name))]
 
     @property
     def gb(self):
         """What a class template's model is given before anything else: the type, that two values of
         it compare, and the values of its other parameters."""
         if not self.generic:
-            return ""
+            return given_binders(self.name)
         t = self.generic[0]
-        return " {%s : Type} [LE %s] [DecidableLE %s] [Inhabited %s]" % (t, t, t, t) + "".join(" (%s : %s)" % (lean_name(v), t) for v in self.generic[1])
+        return " {%s : Type} [LE %s] [DecidableLE %s] [Inhabited %s]" % (t, t, t, t) + "".join(" (%s : %s)" % (lean_name(v), t) for v in self.generic[1]) + given_binders(self.name)
 
     @property
     def ga(self):
-        return "".join(" " + lean_name(v) for v in self.generic[1]) if self.generic else ""
+        return ("".join(" " + lean_name(v) for v in self.generic[1]) if self.generic else "") + given_args(self.name)
 
 
 # ---- a proof file (model/forall.h): read by claims_reader.py, written by claims.py as what is owed.
@@ -706,10 +732,12 @@ class Window(Node):
 
 @dataclass
 class Make(Node):
-    """`C x;` or `C x( args );`: an object of a class of the set, made. `args`: numbers."""
+    """`C x;` or `C x( args );`: an object of a class of the set, made. `args`: numbers; `ctor`: the
+    model's name of the constructor called."""
     x: str
     args: list
     klass: str = None
+    ctor: str = "new"
 
 
 @dataclass
@@ -743,6 +771,16 @@ class AllValues(Node):
 
 
 @dataclass
+class AllOf(Node):
+    """`for ( D x : all<D>() ) { body }`, with D a domain of the set: every value of D that its
+    invariant keeps (a law). `klass`: the name D is proved under. Read only before any object is made."""
+    x: str
+    klass: str
+    body: list
+    line: int
+
+
+@dataclass
 class AllBytes(Node):
     """`for ( const std::vector<unsigned char>& x : every_bytes() ) { body }`: every sequence of
     bytes, of every length; or of `length` alone, `every_bytes( n )`. `carried` and `line` as AllValues's."""
@@ -755,6 +793,8 @@ class AllBytes(Node):
 
 @dataclass
 class Proof(Node):
-    """`CLAIM( name ) { body }`."""
+    """`CLAIM( name ) { body }`. `instances`: of each object of a class template, by its name, the
+    instance it is of: (its type T, in Lean; the values of its parameters, each `v#w`)."""
     name: str
     body: list
+    instances: dict = None

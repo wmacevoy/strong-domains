@@ -5,20 +5,23 @@ WHAT MUST BE PROVEN of Opener, derived from the class and from nothing else: thi
 the model, and nothing written by hand. A proof of `Opener.Owed` is the product. With the
 first two statements, the rest are induction over every history of calls, with no bound. -/
 
-structure Opener.Owed : Prop where
+structure Opener.Owed.Given (Mark_S : Type) [Mark.ABI Mark_S] [Mark.Laws Mark_S] : Prop where
   /-- The constructor commits no memory error. -/
-  new_safe : Opener.new.isSome
+  new_safe : (Opener.new (Mark_S := Mark_S)).isSome
   /-- A new object satisfies the invariant. -/
-  new_inv : ∀ (me : Opener), Opener.new = some me → Opener.Inv me
+  new_inv : ∀ (me : Opener), Opener.new (Mark_S := Mark_S) = some me → Opener.Inv (Mark_S := Mark_S) me
   /-- `open` commits no memory error, from any state that satisfies the invariant. -/
-  open_safe : ∀ (me : Opener) (p : Prooc.Bytes), Opener.Inv me → (Opener.«open» me p).isSome
+  open_safe : ∀ (me : Opener) (p : Prooc.Bytes), Opener.Inv (Mark_S := Mark_S) me → (Opener.«open» (Mark_S := Mark_S) me p).isSome
   /-- `open` leaves the invariant true, whether it gives back or throws. -/
-  open_inv : ∀ (me : Opener) (p : Prooc.Bytes) (me' : Opener) (r : Prooc.Outcome (Unit)), Opener.Inv me → Opener.«open» me p = some (me', r) → Opener.Inv me'
+  open_inv : ∀ (me : Opener) (p : Prooc.Bytes) (me' : Opener) (r : Prooc.Outcome (Unit)), Opener.Inv (Mark_S := Mark_S) me → Opener.«open» (Mark_S := Mark_S) me p = some (me', r) → Opener.Inv (Mark_S := Mark_S) me'
   /-- `again` commits no memory error, from any state that satisfies the invariant. -/
-  again_safe : ∀ (me : Opener) (n : BitVec 64), Opener.Inv me → (Opener.again me n).isSome
+  again_safe : ∀ (me : Opener) (n : BitVec 64), Opener.Inv (Mark_S := Mark_S) me → (Opener.again (Mark_S := Mark_S) me n).isSome
   /-- `again` leaves the invariant true, whether it gives back or throws. -/
-  again_inv : ∀ (me : Opener) (n : BitVec 64) (me' : Opener) (r : Prooc.Outcome (Unit)), Opener.Inv me → Opener.again me n = some (me', r) → Opener.Inv me'
+  again_inv : ∀ (me : Opener) (n : BitVec 64) (me' : Opener) (r : Prooc.Outcome (Unit)), Opener.Inv (Mark_S := Mark_S) me → Opener.again (Mark_S := Mark_S) me n = some (me', r) → Opener.Inv (Mark_S := Mark_S) me'
   /-- `count` commits no memory error, from any state that satisfies the invariant. -/
-  count_safe : ∀ (me : Opener), Opener.Inv me → (Opener.count me).isSome
+  count_safe : ∀ (me : Opener), Opener.Inv (Mark_S := Mark_S) me → (Opener.count (Mark_S := Mark_S) me).isSome
   /-- `count` is const: it leaves the state as it was. -/
-  count_same : ∀ (me : Opener) (me' : Opener) (r : BitVec 64), Opener.count me = some (me', r) → me' = me
+  count_same : ∀ (me : Opener) (me' : Opener) (r : BitVec 64), Opener.count (Mark_S := Mark_S) me = some (me', r) → me' = me
+
+/-- Owed of every implementation of Mark that keeps its laws: what a user may know of it. -/
+def Opener.Owed : Prop := ∀ (Mark_S : Type) [Mark.ABI Mark_S] [Mark.Laws Mark_S], Opener.Owed.Given Mark_S

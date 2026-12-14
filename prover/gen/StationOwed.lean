@@ -5,24 +5,27 @@ WHAT MUST BE PROVEN of Station, derived from the class and from nothing else: th
 the model, and nothing written by hand. A proof of `Station.Owed` is the product. With the
 first two statements, the rest are induction over every history of calls, with no bound. -/
 
-structure Station.Owed : Prop where
+structure Station.Owed.Given (Water_S : Type) [Water.ABI Water_S] [Water.Laws Water_S] (Tray_S : Type) [Tray.ABI Tray_S] [Tray.Laws Tray_S] : Prop where
   /-- The constructor commits no memory error. -/
-  new_safe : Station.new.isSome
+  new_safe : (Station.new (Water_S := Water_S) (Tray_S := Tray_S)).isSome
   /-- A new object satisfies the invariant. -/
-  new_inv : ∀ (me : Station), Station.new = some me → Station.Inv me
+  new_inv : ∀ (me : (Station Water_S Tray_S)), Station.new (Water_S := Water_S) (Tray_S := Tray_S) = some me → Station.Inv (Water_S := Water_S) (Tray_S := Tray_S) me
   /-- `pull` commits no memory error, from any state that satisfies the invariant. -/
-  pull_safe : ∀ (me : Station), Station.Inv me → (Station.pull me).isSome
+  pull_safe : ∀ (me : (Station Water_S Tray_S)), Station.Inv (Water_S := Water_S) (Tray_S := Tray_S) me → (Station.pull (Water_S := Water_S) (Tray_S := Tray_S) me).isSome
   /-- `pull` leaves the invariant true. -/
-  pull_inv : ∀ (me : Station) (me' : Station) (r : BitVec 32), Station.Inv me → Station.pull me = some (me', r) → Station.Inv me'
+  pull_inv : ∀ (me : (Station Water_S Tray_S)) (me' : (Station Water_S Tray_S)) (r : BitVec 32), Station.Inv (Water_S := Water_S) (Tray_S := Tray_S) me → Station.pull (Water_S := Water_S) (Tray_S := Tray_S) me = some (me', r) → Station.Inv (Water_S := Water_S) (Tray_S := Tray_S) me'
   /-- `emptyTray` commits no memory error, from any state that satisfies the invariant. -/
-  emptyTray_safe : ∀ (me : Station), Station.Inv me → (Station.emptyTray me).isSome
+  emptyTray_safe : ∀ (me : (Station Water_S Tray_S)), Station.Inv (Water_S := Water_S) (Tray_S := Tray_S) me → (Station.emptyTray (Water_S := Water_S) (Tray_S := Tray_S) me).isSome
   /-- `emptyTray` leaves the invariant true. -/
-  emptyTray_inv : ∀ (me : Station) (me' : Station) (r : Unit), Station.Inv me → Station.emptyTray me = some (me', r) → Station.Inv me'
+  emptyTray_inv : ∀ (me : (Station Water_S Tray_S)) (me' : (Station Water_S Tray_S)) (r : Unit), Station.Inv (Water_S := Water_S) (Tray_S := Tray_S) me → Station.emptyTray (Water_S := Water_S) (Tray_S := Tray_S) me = some (me', r) → Station.Inv (Water_S := Water_S) (Tray_S := Tray_S) me'
   /-- `refill` commits no memory error, from any state that satisfies the invariant. -/
-  refill_safe : ∀ (me : Station), Station.Inv me → (Station.refill me).isSome
+  refill_safe : ∀ (me : (Station Water_S Tray_S)), Station.Inv (Water_S := Water_S) (Tray_S := Tray_S) me → (Station.refill (Water_S := Water_S) (Tray_S := Tray_S) me).isSome
   /-- `refill` leaves the invariant true. -/
-  refill_inv : ∀ (me : Station) (me' : Station) (r : Unit), Station.Inv me → Station.refill me = some (me', r) → Station.Inv me'
+  refill_inv : ∀ (me : (Station Water_S Tray_S)) (me' : (Station Water_S Tray_S)) (r : Unit), Station.Inv (Water_S := Water_S) (Tray_S := Tray_S) me → Station.refill (Water_S := Water_S) (Tray_S := Tray_S) me = some (me', r) → Station.Inv (Water_S := Water_S) (Tray_S := Tray_S) me'
   /-- `pulled` commits no memory error, from any state that satisfies the invariant. -/
-  pulled_safe : ∀ (me : Station), Station.Inv me → (Station.pulled me).isSome
+  pulled_safe : ∀ (me : (Station Water_S Tray_S)), Station.Inv (Water_S := Water_S) (Tray_S := Tray_S) me → (Station.pulled (Water_S := Water_S) (Tray_S := Tray_S) me).isSome
   /-- `pulled` is const: it leaves the state as it was. -/
-  pulled_same : ∀ (me : Station) (me' : Station) (r : BitVec 32), Station.pulled me = some (me', r) → me' = me
+  pulled_same : ∀ (me : (Station Water_S Tray_S)) (me' : (Station Water_S Tray_S)) (r : BitVec 32), Station.pulled (Water_S := Water_S) (Tray_S := Tray_S) me = some (me', r) → me' = me
+
+/-- Owed of every implementation of Water, Tray that keeps its laws: what a user may know of it. -/
+def Station.Owed : Prop := ∀ (Water_S : Type) [Water.ABI Water_S] [Water.Laws Water_S] (Tray_S : Type) [Tray.ABI Tray_S] [Tray.Laws Tray_S], Station.Owed.Given Water_S Tray_S

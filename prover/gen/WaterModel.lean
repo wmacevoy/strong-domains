@@ -32,7 +32,7 @@ def level (me : Water) : Option (Water × BitVec 32) := do
   return (me, me.ml)
 
 /-- WHAT IS EXPECTED OF THE CALLER of `take`: `pre(...)`. Not checked when the program runs: owed by whoever calls. -/
-def take_pre (me : Water) (n : BitVec 32) : Prop := (n ≤ me.ml)
+def take_pre (me : Water) (n : BitVec 32) : Prop := (n ≤ (me.ml))
 
 instance (me : Water) (n : BitVec 32) : Decidable (take_pre me n) := by unfold take_pre; infer_instance
 

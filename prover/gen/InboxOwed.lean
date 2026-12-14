@@ -5,16 +5,19 @@ WHAT MUST BE PROVEN of Inbox, derived from the class and from nothing else: this
 the model, and nothing written by hand. A proof of `Inbox.Owed` is the product. With the
 first two statements, the rest are induction over every history of calls, with no bound. -/
 
-structure Inbox.Owed : Prop where
+structure Inbox.Owed.Given (bounded_of_S : Type → Type) [bounded_of.ABI bounded_of_S] [bounded_of.Laws bounded_of_S] : Prop where
   /-- The constructor commits no memory error. -/
-  new_safe : Inbox.new.isSome
+  new_safe : (Inbox.new (bounded_of_S := bounded_of_S)).isSome
   /-- A new object satisfies the invariant. -/
-  new_inv : ∀ (me : Inbox), Inbox.new = some me → Inbox.Inv me
+  new_inv : ∀ (me : Inbox), Inbox.new (bounded_of_S := bounded_of_S) = some me → Inbox.Inv (bounded_of_S := bounded_of_S) me
   /-- `keep` commits no memory error, from any state that satisfies the invariant. -/
-  keep_safe : ∀ (me : Inbox) (p : Prooc.Bytes), Inbox.Inv me → 0#64 ≤ Prooc.Bytes.size p ∧ Prooc.Bytes.size p ≤ 64#64 → (Inbox.keep me p).isSome
+  keep_safe : ∀ (me : Inbox) (p : Prooc.Bytes), Inbox.Inv (bounded_of_S := bounded_of_S) me → 0#64 ≤ Prooc.Bytes.size p ∧ Prooc.Bytes.size p ≤ 64#64 → (Inbox.keep (bounded_of_S := bounded_of_S) me p).isSome
   /-- `keep` leaves the invariant true. -/
-  keep_inv : ∀ (me : Inbox) (p : Prooc.Bytes) (me' : Inbox) (r : Unit), Inbox.Inv me → 0#64 ≤ Prooc.Bytes.size p ∧ Prooc.Bytes.size p ≤ 64#64 → Inbox.keep me p = some (me', r) → Inbox.Inv me'
+  keep_inv : ∀ (me : Inbox) (p : Prooc.Bytes) (me' : Inbox) (r : Unit), Inbox.Inv (bounded_of_S := bounded_of_S) me → 0#64 ≤ Prooc.Bytes.size p ∧ Prooc.Bytes.size p ≤ 64#64 → Inbox.keep (bounded_of_S := bounded_of_S) me p = some (me', r) → Inbox.Inv (bounded_of_S := bounded_of_S) me'
   /-- `at` commits no memory error, from any state that satisfies the invariant. -/
-  at_safe : ∀ (me : Inbox) (i : BitVec 64), Inbox.Inv me → (Inbox.«at» me i).isSome
+  at_safe : ∀ (me : Inbox) (i : BitVec 64), Inbox.Inv (bounded_of_S := bounded_of_S) me → (Inbox.«at» (bounded_of_S := bounded_of_S) me i).isSome
   /-- `at` is const: it leaves the state as it was. -/
-  at_same : ∀ (me : Inbox) (i : BitVec 64) (me' : Inbox) (r : BitVec 32), Inbox.«at» me i = some (me', r) → me' = me
+  at_same : ∀ (me : Inbox) (i : BitVec 64) (me' : Inbox) (r : BitVec 32), Inbox.«at» (bounded_of_S := bounded_of_S) me i = some (me', r) → me' = me
+
+/-- Owed of every implementation of bounded_of that keeps its laws: what a user may know of it. -/
+def Inbox.Owed : Prop := ∀ (bounded_of_S : Type → Type) [bounded_of.ABI bounded_of_S] [bounded_of.Laws bounded_of_S], Inbox.Owed.Given bounded_of_S

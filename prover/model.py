@@ -4,11 +4,11 @@ of Clang and refuses nothing: what it is given was read, and checked, by reader.
 
 import re
 
-from cxx import (Byte, Call, Cmp, Compl, Conv, Count, Div, Elem, Lit, LNot, Logic, Name, NonZero,  # noqa: F401
+from cxx import (Byte, Call, Getter, Cmp, Compl, Conv, Count, Div, Elem, Lit, LNot, Logic, Name, NonZero,  # noqa: F401
                  OtherCall, Made, FieldDo, LocalDo, Paren, Bin, SignedBin, Shift, Size, TermOp, Truth, Value,
                  Block, Break, CallStmt, Compound, Continue, Decl, ForLoop, Ite, Fill, Memcpy, Memset, ObjDecl, OutCall, OutDo, Ret, walk,
                  Seq, Set, Skip, Sorted, Step, Sub, Bswap, Gives, Throw, End, ViewDecl, WhileLoop, WinSet, WinPut, WinSwap, walk)
-from cxxtypes import OPTIONS, ClassT, GenT, TermT, binders, convert, lean_name, result_type
+from cxxtypes import OPTIONS, ClassT, GenT, TermT, binders, convert, dom_op, lean_name, part_states, result_type, seen_by_laws, laws_var
 
 
 class Writer:
@@ -52,6 +52,10 @@ class Writer:
             return "1#8" if e.value else "0#8"
         if isinstance(e, Name):
             return "me.%s" % lean_name(e.x) if e.what == "field" else lean_name(e.x)
+        if isinstance(e, Getter):       # its value; or, writing the laws (`said_by`), what the getter gives
+            if getattr(self, "said_by", None) is not None:
+                return self.said_by(e.method)
+            return "(%s)" % self.expr(e.value)
         if isinstance(e, Paren):
             return "(%s)" % self.expr(e.e)
         if isinstance(e, Conv):
@@ -80,8 +84,8 @@ class Writer:
             return "(← Prooc.count me.%s %s %s %s)" % (lean_name(e.field), self.nat(e.lo), self.nat(e.hi), self.expr(e.value))
         if isinstance(e, OtherCall):
             m = e.method
-            return "((← %s.%s%s%s %s%s)).2" % (e.klass.k.name, lean_name(m.name), e.klass.ga, " ‹FUEL›" if m.fuel else "",
-                                              "%s.raw" % e.klass.k.name if e.fn else ("me." if e.field else "") + lean_name(e.obj),
+            return "((← %s%s%s %s%s)).2" % (dom_op(e.klass.k.name, lean_name(m.name)), e.klass.ga, " ‹FUEL›" if m.fuel else "",
+                                              dom_op(e.klass.k.name, "raw") if e.fn else ("me." if e.field else "") + lean_name(e.obj),
                                               "".join(" " + self.expr(a) for a in e.args))
         if isinstance(e, Bswap):
             return "(Prooc.bswap %s)" % self.expr(e.e)
@@ -91,7 +95,7 @@ class Writer:
                 return "(← Prooc.Bytes.ofArray me.%s %s (%s).toNat)" % (lean_name(e.field), at, self.expr(e.n))
             return "(← Prooc.Bytes.sub %s %s (%s).toNat)" % (lean_name(e.view), at, self.expr(e.n))
         if isinstance(e, Made):
-            return "(← %s.%s%s%s)" % (e.klass.k.name, e.ctor.name, e.klass.ga, "".join(" " + self.expr(a) for a in e.args))
+            return "(← %s%s%s)" % (dom_op(e.klass.k.name, e.ctor.name), e.klass.ga, "".join(" " + self.expr(a) for a in e.args))
         if isinstance(e, Call):
             return "((← %s)).2" % self.call(e)
         if isinstance(e, Value):
@@ -254,13 +258,13 @@ class Writer:
         me_changed, names = self.changed_in([b])
         state = [(n, t) for n, t in self.scope if n in names]
         state_names = (["me"] if me_changed else []) + [lean_name(n) for n, _ in state]
-        types = ([self.k.name] if me_changed else []) + [t for _, t in state]
+        types = ([self.k.me_t] if me_changed else []) + [t for _, t in state]
         self.blocks += 1
         name = "%s.block%d" % (lean_name(self.m.name), self.blocks)
-        binders = " (me : %s)" % self.k.name + "".join(" (%s : %s)" % (lean_name(n), t) for n, t in self.scope)
+        binders = " (me : %s)" % self.k.me_t + "".join(" (%s : %s)" % (lean_name(n), t) for n, t in self.scope)
         args = " ".join(["me"] + [lean_name(n) for n, _ in self.scope])
         B = ["/-- A branch of `%s` (%s): what it changes. -/" % (self.m.name, b.place),
-             "def %s (fuel : Nat)%s : Option (%s) := do" % (name, binders, " × ".join(types) or "Unit"),
+             "def %s%s (fuel : Nat)%s : Option (%s) := do" % (name, self.k.gb, binders, " × ".join(types) or "Unit"),
              "  let mut me := me"]
         B += ["  let mut %s := %s" % (lean_name(n), lean_name(n)) for n, _ in state]
         loops, self.loops = self.loops, []
@@ -275,7 +279,7 @@ class Writer:
         fresh = ["«%s'»" % n for n in raw]
         # called by its whole name: a parameter or local of the method's own name (`ack( uint32_t ack )`)
         # would otherwise be read as the start of it
-        out.append("%slet %s ← %s.%s ‹FUEL› %s" % (pad, "(%s)" % ", ".join(fresh) if fresh else "_", self.k.name, name, args))
+        out.append("%slet %s ← %s.%s%s ‹FUEL› %s" % (pad, "(%s)" % ", ".join(fresh) if fresh else "_", self.k.name, name, self.k.ga, args))
         for n, f in zip(state_names, fresh):
             out.append("%s%s := %s" % (pad, n, f))
 
@@ -296,14 +300,14 @@ class Writer:
         me_changed, names = self.changed_in([cond, body, inc])
         state = [(n, t) for n, t in self.scope if n in names]      # what the loop hands back: only what it changes
         state_names = (["me"] if me_changed else []) + [lean_name(n) for n, _ in state]
-        types = ([self.k.name] if me_changed else []) + [t for _, t in state]
+        types = ([self.k.me_t] if me_changed else []) + [t for _, t in state]
         self.count += 1
         base = "%s.%%s%d" % (lean_name(self.m.name), self.count)
-        binders = " (me : %s)" % self.k.name + "".join(" (%s : %s)" % (lean_name(n), t) for n, t in self.scope)
-        kind = "Option (Prooc.Step (%s) (%s × %s))" % (" × ".join(types) or "Unit", self.k.name, result_type(self.m))
+        binders = " (me : %s)" % self.k.me_t + "".join(" (%s : %s)" % (lean_name(n), t) for n, t in self.scope)
+        kind = "Option (Prooc.Step (%s) (%s × %s))" % (" × ".join(types) or "Unit", self.k.me_t, result_type(self.m))
         here = "(%s)" % ", ".join(state_names)
         B = ["/-- One round of a loop of `%s` (%s). -/" % (self.m.name, s.place),
-             "def %s (fuel : Nat)%s : %s := do" % (base % "round", binders, kind),
+             "def %s%s (fuel : Nat)%s : %s := do" % (base % "round", self.k.gb, binders, kind),
              "  let mut me := me"]
         B += ["  let mut %s := %s" % (lean_name(n), lean_name(n)) for n, _ in state]
         B += ["  " + self.if_line(cond, negate=True), "    return .done %s" % here]
@@ -317,16 +321,16 @@ class Writer:
         args = " ".join(["me"] + [lean_name(n) for n in carried])
         B += ["/-- The loop: rounds until it is done; `none` if `left` rounds are not enough. (`fuel` is",
               "what a loop inside a round begins with.) -/",
-              "def %s (fuel : Nat) (left : Nat)%s : %s :=" % (base % "loop", binders, kind),
+              "def %s%s (fuel : Nat) (left : Nat)%s : %s :=" % (base % "loop", self.k.gb, binders, kind),
               "  match left with", "  | 0 => none", "  | left + 1 => do",
-              "    match (← %s fuel %s) with" % (base % "round", args),
-              "    | .next %s => %s fuel left %s" % (here, base % "loop", args),
+              "    match (← %s%s fuel %s) with" % (base % "round", self.k.ga, args),
+              "    | .next %s => %s%s fuel left %s" % (here, base % "loop", self.k.ga, args),
               "    | .done s => pure (.done s)", "    | .ret r => pure (.ret r)", ""]
         self.defs += B
         raw = (["me"] if me_changed else []) + [n for n, _ in state]
         fresh = ["«%s'»" % n for n in raw]
         back = "(%s)" % ", ".join(fresh)
-        out.append("%smatch (← %s fuel fuel %s) with" % (pad, base % "loop", args))
+        out.append("%smatch (← %s%s fuel fuel %s) with" % (pad, base % "loop", self.k.ga, args))
         out.append("%s| .ret r => %s" % (pad, "none  -- (no return is inside this branch)" if self.in_block and not self.loops
                                          else "return .ret r" if self.loops else "return r"))
         out.append("%s| .done %s | .next %s =>" % (pad, back, back))
@@ -424,7 +428,8 @@ class Writer:
             k = "(%s).toNat" % self.expr(s.k) if s.k is not None else "0"
             j = "(%s).toNat" % self.expr(s.j) if s.j is not None else "0"
             how = "copyOwn" if s.src_field or s.src_obj or s.src_num else "copyIn"
-            what = ("%s.%s" % (lean_name(s.src_obj[0]), lean_name(s.src_obj[1])) if s.src_obj else
+            what = (("(%s %s)" % (dom_op(s.src_obj[2], lean_name(s.src_obj[3])), lean_name(s.src_obj[0]))
+                     if laws_var(s.src_obj[2]) else "%s.%s" % (lean_name(s.src_obj[0]), lean_name(s.src_obj[1]))) if s.src_obj else
                     "(Prooc.bytesOf %s)" % lean_name(s.src_num[0]) if s.src_num else
                     "me.%s" % lean_name(s.src_field) if s.src_field else lean_name(s.src_view))
             if s.dst_num:       # into a number's bytes: it becomes the number they are
@@ -481,25 +486,25 @@ class Writer:
             call = self.call(s.call)
             out.append("%sme := (← %s).1" % (pad, call) if not s.call.method.const else "%slet _ ← %s" % (pad, call))
         elif isinstance(s, FieldDo) and s.method.throws:
-            out.append("%slet «called» ← %s.%s%s%s me.%s%s" % (pad, s.klass.k.name, lean_name(s.method.name), s.klass.ga,
+            out.append("%slet «called» ← %s%s%s me.%s%s" % (pad, dom_op(s.klass.k.name, lean_name(s.method.name)), s.klass.ga,
                        " ‹FUEL›" if s.method.fuel else "", lean_name(s.field), "".join(" " + self.expr(a) for a in s.args)))
             out.append("%sme := { me with %s := «called».1 }" % (pad, lean_name(s.field)))
             out.append(self.pass_on(pad, "«called».2"))
         elif isinstance(s, FieldDo):        # the part becomes what its method leaves it
-            out.append("%sme := { me with %s := (← %s.%s%s%s me.%s%s).1 }"
-                       % (pad, lean_name(s.field), s.klass.k.name, lean_name(s.method.name), s.klass.ga,
+            out.append("%sme := { me with %s := (← %s%s%s me.%s%s).1 }"
+                       % (pad, lean_name(s.field), dom_op(s.klass.k.name, lean_name(s.method.name)), s.klass.ga,
                           " ‹FUEL›" if s.method.fuel else "", lean_name(s.field), "".join(" " + self.expr(a) for a in s.args)))
         elif isinstance(s, LocalDo) and s.method.throws:
-            out.append("%slet «called» ← %s.%s%s%s %s%s" % (pad, s.klass.k.name, lean_name(s.method.name), s.klass.ga,
+            out.append("%slet «called» ← %s%s%s %s%s" % (pad, dom_op(s.klass.k.name, lean_name(s.method.name)), s.klass.ga,
                        " ‹FUEL›" if s.method.fuel else "", lean_name(s.x), "".join(" " + self.expr(a) for a in s.args)))
             out.append("%s%s := «called».1" % (pad, lean_name(s.x)))
             out.append(self.pass_on(pad, "«called».2"))
         elif isinstance(s, LocalDo):        # the local becomes what its method leaves it
-            out.append("%s%s := (← %s.%s%s%s %s%s).1"
-                       % (pad, lean_name(s.x), s.klass.k.name, lean_name(s.method.name), s.klass.ga,
+            out.append("%s%s := (← %s%s%s %s%s).1"
+                       % (pad, lean_name(s.x), dom_op(s.klass.k.name, lean_name(s.method.name)), s.klass.ga,
                           " ‹FUEL›" if s.method.fuel else "", lean_name(s.x), "".join(" " + self.expr(a) for a in s.args)))
         elif isinstance(s, ObjDecl):
-            made = "%s.%s%s%s" % (s.klass.k.name, s.ctor.name, s.klass.ga, "".join(" " + self.expr(a) for a in s.args))
+            made = "%s%s%s" % (dom_op(s.klass.k.name, s.ctor.name), s.klass.ga, "".join(" " + self.expr(a) for a in s.args))
             if s.ctor.throws:       # what it throws, this throws: it is not caught
                 out.append("%slet .gave %s ← %s | %s" % (pad, lean_name(s.x), made, self.say_return(None, "thrown")))
             else:
@@ -590,7 +595,7 @@ def field_type(f):
 def field_zero(f):
     """A field's value before the constructor has run."""
     if isinstance(f.type, ClassT):
-        return "%s.raw" % f.type.k.name      # a part's storage before its constructor has run
+        return dom_op(f.type.k.name, "raw")      # a part's storage before its constructor has run
     if isinstance(f.type, GenT):
         return "default"        # storage of a type of which nothing is known: any value of it
     if isinstance(f.type, TermT):
@@ -620,7 +625,7 @@ def emit_ctor(k, c):
     for i in (c.inits if c else []):
         f = k.field[i.field]
         if isinstance(i.value, Made) and i.value.ctor.throws:     # what the part's constructor throws, this throws
-            made = "%s.%s%s%s" % (i.value.klass.k.name, i.value.ctor.name, i.value.klass.ga, "".join(" " + body.expr(a) for a in i.value.args))
+            made = "%s%s%s" % (dom_op(i.value.klass.k.name, i.value.ctor.name), i.value.klass.ga, "".join(" " + body.expr(a) for a in i.value.args))
             lines += ["  let .gave «%s» ← %s | return .thrown" % (f.name, made),
                       "  me := { me with %s := «%s» }" % (lean_name(f.name), f.name)]
             continue
@@ -637,11 +642,11 @@ def emit_ctor(k, c):
         L += pre_def(k, name, k.gb + cb, [Writer(k, in_ctor=True).cond(x) for x in c.pre],
                      "the constructor%s: `pre(...)`" % ("" if len(k.ctors) == 1 else " `%s`" % name), c.tested)
         must = ["  let _ ← (if %s.%s_pre%s%s then some () else none)" % (k.name, name, k.ga, ca)]
-    made = "(%s)" % k.lt if k.generic else k.name
+    made = "(%s)" % k.lt if k.generic else k.me_t
     if throws:      # it may throw: then no object is made (Prooc.Outcome.thrown)
         L += ["/-- The constructor may throw: what it gives back is the object made, or that it threw. -/"]
     L += ["def %s%s%s : Option %s := do" % (name, k.gb, cb, "(Prooc.Outcome %s)" % made if throws else made),
-          "  let mut me := %s" % ("%s.raw%s" % (k.name, k.ga) if params or k.generic else "raw")] + must + lines + [
+          "  let mut me := %s" % ("%s.raw%s" % (k.name, k.ga) if params or k.ga else "raw")] + must + lines + [
           "  return .gave me" if throws else "  return me", ""]
     return L
 
@@ -657,7 +662,7 @@ def emit_factory(k, c):
         lines.pop()
     cb = "".join(" (%s : %s)" % (lean_name(n), t.lean()) for n, t in c.params)
     ca = "".join(" " + lean_name(n) for n, _ in c.makes.params)
-    made = "(%s)" % k.lt if k.generic else k.name
+    made = "(%s)" % k.lt if k.generic else k.me_t
     return ["/-- `checked`, the way in for code that is not proved: it tests, and may throw; else it makes one by",
             "the constructor, from what it was given. -/",
             "def checked%s%s : Option (Prooc.Outcome %s) := do" % (k.gb, cb, made)] + lines + [
@@ -699,14 +704,19 @@ def has_terms(k):
 
 
 def emit_model(k, src):
-    L = ["import Prooc"] + (["import Network"] if has_terms(k) else []) + ["import %sModel" % u for u in k.uses] + ["",
+    us = seen_by_laws(k.uses, k.name)
+    L = ["import Prooc"] + (["import Network"] if has_terms(k) else []) + [
+         "import %s%s" % (u, "Laws" if u in us else "Model") for u in k.uses] + [
+         "import %sLaws" % u for u in us if u not in k.uses] + ["",
          "/-! GENERATED by prover/prooc.py from %s. Do not edit." % src,
          "Each method of %s as a function: the state and the arguments in, the new state and the" % k.name,
          "result out, or `none` where the C++ would read or write outside an array or a view.",
          "A method with a loop takes `fuel`, the most rounds any of its loops may run: `none` also",
          "if that is not enough. So a result at all means the C++ ends, with no memory error. -/", "",
          "set_option linter.unusedVariables false", "",
-         "structure %s%s where" % (k.name, " (%s : Type)" % k.generic[0] if k.generic else "")]
+
+         "structure %s%s%s where" % (k.name, " (%s : Type)" % k.generic[0] if k.generic else "",
+                                     "".join(" (%s_S : Type)" % u for u in part_states(k.name)))]
     for f in k.fields:
         L.append("  %s : %s" % (lean_name(f.name), field_type(f)))
     inv, pure = Writer(k, plain=True).inv_cond(k.inv) if k.inv is not None else ("True", True)

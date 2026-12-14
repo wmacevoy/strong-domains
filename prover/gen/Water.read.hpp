@@ -32,7 +32,7 @@ public:
   uint32_t level() const noexcept { return ml; }
 
   /* n ml taken out: they must be there. */
-  void take( uint32_t n ) pre( n <= ml ) { prooc_pre( n <= ml ); ml = ml - n; }
+  void take( uint32_t n ) pre( n <= level() ) { prooc_pre( n <= level() ); ml = ml - n; }
 
   void fill() noexcept { ml = FULL; }
 

@@ -257,6 +257,61 @@ statements and its claim went through from its three parts' laws alone, at about
 Its earlier proof, which reached inside its parts, is refused by the seal 21 times. Not enough on
 its own: `attribute [irreducible]`, which an explicit `simp [f]` still unfolds.
 
+**Superseded, 2026-12-14, by the domain's laws** (issue #7, step 2; the owner, 2026-12-14: "yes,
+kotlin is committed", and a Haiku test of the shape, 7 of 7 statements proved). The seal above hides
+a used model inside one language's Lean; it cannot let one user's proof stand for a domain written in
+another language, which Kotlin being committed asks for. So a user does not import a used domain's
+model at all. The prover writes, from the domain's code and its claims and nothing else:
+- `gen/D.abi`, D's ABI in neutral words (`MinMax.add(u32) -> void`), and `gen/DLaws.lean`: `D.ABI S`,
+  D's operations over a state `S` no user sees, and `D.Laws S`, everything D owes and claims, said of
+  that ABI alone;
+- `gen/DLawsProof.lean`, that D's model keeps its laws, from D's own proofs (generated and audited);
+- each user's model, what it owes and what it claims, over a variable `D_S` with `D.ABI D_S` and
+  `D.Laws D_S`: proved once, for every implementation that keeps D's laws, in any language.
+
+The audit's line to check is now: no proof imports both `DLaws` and `DModel`, unless it is D's own.
+A claim over every value D's invariant keeps is written `for ( D x : all<D>() )` (the same `all` as
+of numbers), so a law is generated from the C++, never written in Lean by hand (SHAPE-C).
+
+**What the claims language reads** (the owner, 2026-12-14: "yes, add arithmetic and template claims
+before the batch"): objects of the set's classes, made or over `all<D>()`; loops over `all<T>()` and
+`all<T>( a, b )` of unsigned numbers and over `every_bytes()`; calls of their methods and of the set's
+functions; and `HOLDS` of comparisons, `&&`, `||`, `!`, `?:`, `invariant()` and a const method giving
+a bool. Of numbers it reads `+ - % &` on one unsigned type of 32 bits or more, as C++ computes them
+(modulo 2^w; `%` by a number written out that is not 0, since by 0 C++ is undefined), and refuses a
+narrower one (C++ makes it an int first). A claim of a class template is said of one instance, its
+parameters written out (`bounded<0, 100, uint32_t>`): C++ cannot quantify over them; the template's
+own laws, from what it owes, are of every instance. `prover/claims.py`'s docstring says it in full.
+**A part is seen as a user sees it** (DOM-4; the owner, 2026-12-14: "a domain should only expose the
+abi to it's container, even if it's contents are another domain. i think this is what you are asking
+and what allows domains to scale inward as well."). A domain held as a part, a field of another, is
+seen by its container through its ABI and laws, never its model, exactly as a used domain is seen by
+its user: the container's state is of each part's state (`Station Water_S Tray_S`), and its invariant
+may ask a part only what the part's ABI answers. So a domain is reasoned about the same way whether it
+is used or contained, and a domain of domains is proved one boundary at a time, inward as well as
+outward.
+
+**What is in a domain's laws** (the batch, 2026-12-14). A domain that uses another inside, as a local
+or a part, has laws all the same: its ABI is over its own state alone, and in `DInstance` its model is
+plugged in over the models of what it uses, which keep their laws (`DLawsProof` takes each one's).
+Its laws hold only what is said of D alone: a claim that names another domain of the set (Jar's, of
+`{Jar, fits}`) is a claim of the set, proved of the models (`DClaimsProof`), and not one of D's laws.
+A domain whose ABI takes or gives another domain's value has no laws yet (`laws.py` refuses it).
+A view of its own bytes lent for one call (Mark's `data()`) is an operation of the ABI
+(`data : S → Vector (BitVec 8) N`), and an invariant that reads only lent arrays is a law (`Inv_is`),
+so Keeper and Opener copy from Mark through its laws, not its model.
+
+**A precondition is a law** (the batch, 2026-12-14). Each `NAME_pre` is stated as
+`NAME_pre_is : NAME_pre ↔ condition`, the condition over the call's arguments and the ABI's own
+operations. A precondition may call a getter (a const method of the class that takes nothing and is
+`return value;` alone), read as that value, and in the law as what the ABI's getter gives; a
+precondition that reads the state any other way is refused, so it is written with getters first
+(Water's `take` reads `level()`, Tray's `add` reads `room()`, Bounds' `least` and `greatest` read a
+new public `any()`, which changes Bounds' ABI).
+
+*Not yet merged* (branch `laws-spike`, issue #7): `prover/laws.py` and the writers; samples in
+`prover/sample/hello-laws/` (MinMax and spread, max and max3).
+
 **Versions follow the claims.** With the ABI unchanged, a claim added or made stronger is a patch:
 no user's proof can break. A claim weakened or removed, or the ABI changed, is breaking.
 

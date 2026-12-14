@@ -19,3 +19,17 @@ CLAIM( one_number_is_the_least )
     HOLDS( p.least() == x );
   }
 }
+
+/* Given two numbers, the least is the smaller of them (the owner, 2026-12-14: one new claim, for
+   smaller's never-throws, which its laws could not say before). */
+CLAIM( two_numbers_the_least_is_the_smaller )
+{
+  for ( uint32_t a : all<uint32_t>() ) {
+    for ( uint32_t b : all<uint32_t>() ) {
+      Pile p;
+      p.add( a );
+      p.add( b );
+      HOLDS( p.least() == ( a < b ? a : b ) );
+    }
+  }
+}

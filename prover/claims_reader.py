@@ -17,8 +17,8 @@ import re
 from clang.cindex import CursorKind as K, TypeKind as TK
 
 from clang_edge import operator_of
-from cxx import (Cmp, Lit, LNot, Logic, Name,
-                 AllBytes, AllValues, Ask, AskInv, CallDo, CallFn, Choose, Do, Make, Proof, Prove, SeqByte, SeqSize, Window)
+from cxx import (Bin, Cmp, Lit, LNot, Logic, Name,
+                 AllBytes, AllOf, AllValues, Ask, AskInv, CallDo, CallFn, Choose, Do, Make, Proof, Prove, SeqByte, SeqSize, Window)
 
 UNSIGNED = (TK.UCHAR, TK.USHORT, TK.UINT, TK.ULONG, TK.ULONGLONG)
 
@@ -77,12 +77,29 @@ class ProofReader:
         self.bytes = set()              # the loop variables that are sequences of bytes
         self.length = {}                # of those, each that has a length, every_bytes( n ): n
         self.objs = {}                  # each object's declaration's USR: (its name, its class, proved under)
+        self.instances = {}             # of each object of a class template, by its name: (its type, its parameters' values)
         self.obj = None                 # (kept for what reads one object: the first made)
 
     def set_names(self):
         return ", ".join(sorted(set(self.classes.values()) | set(self.functions.values())))
 
     # numbers ------------------------------------------------------------------------------------
+    def instance(self, var):
+        """Of an object of a class template (`bounded<0, 100, uint32_t>`), the instance it is of:
+        its type, unsigned, and the values of its other parameters, in the template's order."""
+        t = var.type.get_canonical()
+        n = t.get_num_template_arguments()
+        if n <= 0:
+            return
+        T = t.get_template_argument_type(0)
+        w = width(T, var)
+        # (this libclang gives a type's template arguments' values only as text: `bounded_of<unsigned int, 0, 100>`)
+        inner = t.spelling[t.spelling.index("<") + 1:t.spelling.rindex(">")]
+        args = [a.strip().lower().rstrip("ul") for a in inner.split(",")][1:]
+        if len(args) != n - 1 or not all(re.fullmatch(r"-?\d+", a) for a in args):
+            refuse(var, "a class template's instance whose parameters are not numbers written out (`%s`)" % t.spelling)
+        self.instances[var.spelling] = ("BitVec %d" % w, "".join(" %d#%d" % (int(a) % (1 << w), w) for a in args))
+
     def wide(self, e):
         """The width a literal beside `e` is read at: `e`'s, if it says one."""
         e = strip(e)
@@ -93,6 +110,8 @@ class ProofReader:
         if e.kind == K.CONDITIONAL_OPERATOR:
             _, a, b = list(e.get_children())
             return self.wide(a) or self.wide(b)
+        if e.kind == K.BINARY_OPERATOR and operator_of(e) in ("+", "-", "%", "&"):
+            return self.wide(list(e.get_children())[0]) or self.wide(list(e.get_children())[1])
         return None
 
     def number(self, e, w, made):
@@ -132,7 +151,23 @@ class ProofReader:
         if e.kind == K.CONDITIONAL_OPERATOR:
             c, a, b = list(e.get_children())
             return Choose(self.cond(c, made), self.number(a, w, made), self.number(b, w, made))
-        refuse(e, "a number this does not read (a loop's variable, a literal, a const method of an object, a function of the set, `?:`)")
+        if e.kind == K.BINARY_OPERATOR and operator_of(e) in ("+", "-", "%", "&"):
+            # arithmetic on one unsigned type, as C++ does it: modulo 2^w, which BitVec is. Of 32 bits
+            # or more only: a narrower one is promoted to int first, which is signed. And `%` by a
+            # literal that is not 0: by 0, C++ is undefined, and BitVec's says x.
+            op = operator_of(e)
+            bw = width(e.type, e)
+            if bw < 32:
+                refuse(e, "arithmetic on a number narrower than 32 bits (C++ makes it an int first)")
+            if w is not None and w != bw:
+                refuse(e, "arithmetic of %d bits where the number beside it is of %d" % (bw, w))
+            a, b = list(e.get_children())
+            if op == "%":
+                lit = strip(b)
+                if lit.kind != K.INTEGER_LITERAL or int("".join(t.spelling for t in lit.get_tokens()).lower().rstrip("ul"), 0) == 0:
+                    refuse(e, "`%` by other than a number written out that is not 0")
+            return Bin(op, self.number(a, bw, made), self.number(b, bw, made))
+        refuse(e, "a number this does not read (a loop's variable, a literal, a const method of an object, a function of the set, `?:`, + - % & of them)")
 
     def lent(self, a, p, made):
         """What a function of the set is handed: a number; or, for a parameter that is a value of a
@@ -243,7 +278,10 @@ class ProofReader:
             if obj not in made:
                 refuse(e, "the object is asked something before it is made")
             return AskInv(*self.objs[obj][:1], self.objs[obj][1])
-        refuse(e, "a condition this does not read (comparisons, `&&`, `||`, `!`, `invariant()`)")
+        if e.kind == K.CALL_EXPR and e.type.get_canonical().kind == TK.BOOL:
+            # a const method that gives a bool: true where it gives other than 0 (a bool is a byte in the model)
+            return Cmp("!=", self.number(e, 8, made), Lit(0, 8), False)
+        refuse(e, "a condition this does not read (comparisons, `&&`, `||`, `!`, `invariant()`, a method giving a bool)")
 
     # statements ---------------------------------------------------------------------------------
     @staticmethod
@@ -306,13 +344,19 @@ class ProofReader:
             if v[0].get_usr() in made:
                 refuse(s, "what is made here is made again: each object once")
             self.objs[v[0].get_usr()] = (v[0].spelling, self.classes[named])
+            self.instance(v[0])
             self.obj = self.obj or v[0]
             by = [c for c in v[0].get_children() if c.kind == K.CALL_EXPR]
             args = []
             if by and list(by[0].get_arguments()):
                 params = list(by[0].referenced.get_arguments())
                 args = [self.number(a, width(p.type, a), made) for a, p in zip(by[0].get_arguments(), params)]
-            return Make(v[0].spelling, args, self.classes[named]), made | {v[0].get_usr()}
+            # Of a class of more than one constructor, each is named by what it takes, as the model has it.
+            ctor = by[0].referenced if by else None
+            ctors = [x for x in ctor.semantic_parent.get_children() if x.kind == K.CONSTRUCTOR
+                     and not (x.is_copy_constructor() or x.is_move_constructor())] if ctor is not None else []
+            name = "new_" + "_".join(p.spelling for p in ctor.get_arguments()) if len(ctors) > 1 and args else "new"
+            return Make(v[0].spelling, args, self.classes[named], name), made | {v[0].get_usr()}
         if k == "prove":
             return Prove(self.cond(list(s.get_arguments())[0], made)), made
         if k == "call":
@@ -334,6 +378,18 @@ class ProofReader:
         var, body = var[0], list(body[0].get_children())
         over = [c for c in parts if c.kind not in (K.VAR_DECL, K.COMPOUND_STMT)]
         seq = "vector<unsigned char" in var.type.get_canonical().spelling
+        named = var.type.get_canonical().get_declaration().spelling
+        if named in self.classes:
+            # all<D>(), D a domain of the set: every value its invariant keeps. The loop's variable is
+            # an object, as one made is, but any of them, not a new one.
+            if made:
+                refuse(s, "a loop over all<%s>() after an object is made (not yet: read it first)" % named)
+            if not any(c.kind == K.CALL_EXPR and c.type.get_canonical().spelling.startswith("all<") for o in over for c in o.walk_preorder()):
+                refuse(s, "a loop of a class's values over something other than all<%s>()" % named)
+            self.objs[var.get_usr()] = (var.spelling, self.classes[named])
+            self.instance(var)
+            inside, _ = self.stmts(body, made | {var.get_usr()})
+            return AllOf(var.spelling, self.classes[named], inside, s.location.line), made
         w = None if seq else width(var.type, var)
         ctor = None
         def find(c):
@@ -372,4 +428,4 @@ class ProofReader:
         if len(body) != 1:
             refuse(self.fn, "a CLAIM with no body")
         stmts, _ = self.stmts(list(body[0].get_children()), frozenset())
-        return Proof(self.fn.spelling[len("claim_"):], stmts)
+        return Proof(self.fn.spelling[len("claim_"):], stmts, dict(self.instances))

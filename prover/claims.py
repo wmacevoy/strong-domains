@@ -36,7 +36,11 @@ of the set gives; or a window on such bytes (`W( b.data(), b.size() )`, for a pa
 is a Strong::subarray or a Bytes). A call says that the method ends and commits no memory error:
 where its model takes `fuel`, that some number of rounds is enough; of a method or a function that
 may throw, that it gives and does not throw, as a claim that is run fails where a call throws; `HOLDS( condition )`, a condition of comparisons, `&&`, `||`, `!`, `?:`, the
-objects' const methods (handed numbers, as a function is), a function of the set, and `invariant()`.
+objects' const methods (handed numbers, as a function is), a function of the set, and `invariant()`;
+and of numbers, `+ - % &` on one unsigned type of 32 bits or more (modulo 2^w, as C++ does it; `%` by
+a literal that is not 0). An object may be of a class template's instance (`bounded<0, 100,
+uint32_t>`): what is claimed is of that instance. `for ( D x : all<D>() )`, D a domain of the set:
+every value its invariant keeps.
 
 claims_reader.py reads the file into a tree (cxx.py's last section), and alone refuses; this is the
 command, and writes what is owed from the tree.
@@ -50,9 +54,17 @@ import clang.cindex as ci
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from clang_edge import configure_libclang, probe   # noqa: E402
+from cxxtypes import OPTIONS, dom_op, dom_type, given_args, owed_over_laws, seen_by_laws   # noqa: E402
+
+
+def op(name, what):
+    """One of a domain's operations as a claim names it (cxxtypes.dom_op); of the class itself, where
+    it sees a domain through its laws, given that domain's state."""
+    given = given_args(name)
+    return "(%s%s)" % (dom_op(name, what), given) if given else dom_op(name, what)
 import claims_reader   # noqa: E402
-from cxx import (Cmp, Lit, LNot, Logic, Name,   # noqa: E402
-                 AllBytes, Ask, AskInv, CallDo, CallFn, Choose, Do, Make, Prove, SeqByte, SeqSize, Window, walk)
+from cxx import (Bin, Cmp, Lit, LNot, Logic, Name,   # noqa: E402
+                 AllBytes, AllOf, Ask, AskInv, CallDo, CallFn, Choose, Do, Make, Prove, SeqByte, SeqSize, Window, walk)
 
 WORDS = set("at end from to in do then else if fun let have show match with where by def theorem open".split())
 
@@ -79,6 +91,16 @@ class Owed:
         self.of = {}                    # each object: its class (the name it is proved under)
         self.around = []                # what the loops around say of their variables (`a ≤ x`, `x ≤ b`), and what a call lent a sequence gave back
         self.now = {}                   # each sequence a call was lent for writing: its name in Lean after the call
+        self.inst = proof.instances or {}   # of each object of a class template: (its type T, its parameters' values)
+
+    def oop(self, o, klass, what):
+        """One of a class's operations, of object o: of a class template's, at o's instance."""
+        ga = self.inst.get(o, ("", ""))[1]
+        return "(%s%s)" % (op(klass, what), ga) if ga else op(klass, what)
+
+    def otype(self, o, klass):
+        """Object o's type: of a class template's, its instance (`(bounded_of (BitVec 32))`)."""
+        return "(%s (%s))" % (dom_type(klass), self.inst[o][0]) if o in self.inst else dom_type(klass)
 
     def fresh(self, stem):
         self.n += 1
@@ -114,14 +136,16 @@ class Owed:
             fuel = self.fresh("fuel") + " " if self.fuel(e.klass, e.method) else ""
             me = state[e.obj]
             args = "".join(" (%s)" % self.argument(a, state, gets) for a in (e.args or []))
-            gets.append("%s.%s %s%s%s = some (%s, %s)" % (e.klass, e.method, fuel, me, args, me, self.gave(e.klass, e.method, r)))
+            gets.append("%s %s%s%s = some (%s, %s)" % (self.oop(e.obj, e.klass, e.method), fuel, me, args, me, self.gave(e.klass, e.method, r)))
             return r
+        if isinstance(e, Bin):        # + - % & on one unsigned type: modulo 2^w, as C++ (claims_reader.number)
+            return "(%s %s %s)" % (self.number(e.a, state, gets), {"&": "&&&"}.get(e.op, e.op), self.number(e.b, state, gets))
         if isinstance(e, CallFn):
             # a function of the set: a class with no state and one method, `call`
             args = "".join(" (%s)" % self.number(a, state, gets) for a in e.args)
             r = self.fresh("r")
             fuel = self.fresh("fuel") + " " if self.fuel(e.fn, "call") else ""
-            gets.append("%s.call %s%s.raw%s = some (%s.raw, %s)" % (e.fn, fuel, e.fn, args, e.fn, self.gave(e.fn, "call", r)))
+            gets.append("%s %s%s%s = some (%s, %s)" % (op(e.fn, "call"), fuel, op(e.fn, "raw"), args, op(e.fn, "raw"), self.gave(e.fn, "call", r)))
             return r
         assert isinstance(e, Choose), e
         return "(if %s then %s else %s)" % (self.cond(e.c, state, gets), self.number(e.a, state, gets), self.number(e.b, state, gets))
@@ -148,7 +172,8 @@ class Owed:
 
     # conditions ---------------------------------------------------------------------------------
     def cond(self, e, state, gets):
-        if isinstance(e, Logic) and any(isinstance(x, SeqByte) for x in walk(e.b)):
+        if isinstance(e, Logic) and any(isinstance(x, SeqByte) or e.op == "||" and isinstance(x, Ask) and x.method in self.thrown.get(x.klass, ())
+                                        for x in walk(e.b)):
             # the right side is read only where the left does not decide (C++): what it reads, owed there alone
             inner = []
             right = self.asked(inner, self.cond(e.b, state, inner))
@@ -161,7 +186,7 @@ class Owed:
         if isinstance(e, LNot):
             return "(¬ %s)" % self.cond(e.c, state, gets)
         assert isinstance(e, AskInv), e
-        return "%s.Inv %s" % (e.klass, state[e.obj])
+        return "%s %s" % (self.oop(e.obj, e.klass, "Inv"), state[e.obj])
 
     def holds(self, e, state):
         """A condition, with what its const methods give named: they run, leave the object, and give these."""
@@ -171,11 +196,11 @@ class Owed:
 
     def invs(self, state):
         """Each object's class's invariant, of it as it is."""
-        return ["%s.Inv %s" % (self.of[o], g) for o, g in state.items()]
+        return ["%s %s" % (self.oop(o, self.of[o], "Inv"), g) for o, g in state.items()]
 
     def binders(self, state):
         """`(g : C)` for each object of the state."""
-        return " ".join("(%s : %s)" % (g, self.of[o]) for o, g in state.items())
+        return " ".join("(%s : %s)" % (g, self.otype(o, self.of[o])) for o, g in state.items())
 
     # statements ---------------------------------------------------------------------------------
     def chain(self, stmts, state, binders, end):
@@ -190,7 +215,7 @@ class Owed:
             g = self.fresh(lean(s.x))
             now = dict(state or {})
             now[s.x] = g
-            return self.asked(gets, "(∃ %s, %s.new%s = some %s ∧ %s)" % (g, s.klass, args, g, self.chain(rest, now, binders, end)))
+            return self.asked(gets, "(∃ %s, %s%s = some %s ∧ %s)" % (g, self.oop(s.x, s.klass, s.ctor), args, g, self.chain(rest, now, binders, end)))
         if isinstance(s, Prove):
             return "(%s ∧ %s)" % (self.holds(s.c, state), self.chain(rest, state, binders, end))
         if isinstance(s, CallDo):
@@ -200,7 +225,7 @@ class Owed:
             args = "".join(" (%s)" % self.argument(a, state, gets) for a in s.args)
             fuel = self.fresh("fuel") if self.fuel(s.fn, "call") else None
             back = [self.fresh(lean(x)) for x in s.written]
-            said = "%s.call %s%s.raw%s = some (%s.raw, ((), %s))" % (s.fn, fuel + " " if fuel else "", s.fn, args, s.fn, ", ".join(back))
+            said = "%s %s%s%s = some (%s, ((), %s))" % (op(s.fn, "call"), fuel + " " if fuel else "", op(s.fn, "raw"), args, op(s.fn, "raw"), ", ".join(back))
             known = [(fuel, "Nat")] if fuel else []
             known += [(b, "Prooc.Bytes") for b in back]
             before, self.now = dict(self.now), dict(self.now, **dict(zip(s.written, back)))
@@ -218,9 +243,15 @@ class Owed:
             now = dict(state)
             now[s.obj] = g
             if s.void:
-                return self.asked(gets, "(∃ %s%s, %s.%s %s%s%s = some (%s, %s) ∧ %s)" % (fuel, g, s.klass, s.method, some, state[s.obj], args, g, self.gave(s.klass, s.method, "()"), self.chain(rest, now, binders, end)))
+                return self.asked(gets, "(∃ %s%s, %s %s%s%s = some (%s, %s) ∧ %s)" % (fuel, g, self.oop(s.obj, s.klass, s.method), some, state[s.obj], args, g, self.gave(s.klass, s.method, "()"), self.chain(rest, now, binders, end)))
             r = self.fresh("r")
-            return self.asked(gets, "(∃ %s%s %s, %s.%s %s%s%s = some (%s, %s) ∧ %s)" % (fuel, g, r, s.klass, s.method, some, state[s.obj], args, g, self.gave(s.klass, s.method, r), self.chain(rest, now, binders, end)))
+            return self.asked(gets, "(∃ %s%s %s, %s %s%s%s = some (%s, %s) ∧ %s)" % (fuel, g, r, self.oop(s.obj, s.klass, s.method), some, state[s.obj], args, g, self.gave(s.klass, s.method, r), self.chain(rest, now, binders, end)))
+        if isinstance(s, AllOf):
+            # every value of a domain its invariant keeps: one statement, a law of that domain
+            self.of[s.x] = s.klass
+            g = self.fresh(lean(s.x))
+            said = self.chain(s.body, {s.x: g}, binders, lambda st: "True")
+            return "((∀ (%s : %s), %s %s → %s) ∧ %s)" % (g, self.otype(s.x, s.klass), self.oop(s.x, s.klass, "Inv"), g, said, self.chain(rest, state, binders, end))
         # a loop: AllValues or AllBytes
         seq = isinstance(s, AllBytes)
         x = lean(s.x)
@@ -259,7 +290,7 @@ class Owed:
         after = {o: self.fresh(lean(o)) for o in state}
         if len(after) == 1:
             (o, g), = after.items()
-            every = "∀ %s : %s, " % (g, self.of[o])
+            every = "∀ %s : %s, " % (g, self.otype(o, self.of[o]))
         else:
             every = "∀ %s, " % self.binders(after)
         return "(%s ∧ (%s%s%s))" % (again(state), every,
@@ -278,7 +309,12 @@ def main():
     ap.add_argument("--named", help="the class's own name in the C++, if not the name it is proved under")
     ap.add_argument("-o", "--out", default="gen")
     ap.add_argument("-I", dest="include", action="append", default=[])
+    ap.add_argument("-D", dest="define", action="append", default=[], help="a macro, as the compiler is given it (prove.sh: pre and post as nothing)")
     ap.add_argument("--std", default="c++17")
+    ap.add_argument("--laws", action="append", default=[], metavar="NAME",
+                    help="a domain proved before this one that is seen through its laws alone (gen/NAMELaws.lean), never its model")
+    ap.add_argument("--laws-self", action="store_true",
+                    help="the class has laws: write its claims said of its ABI too (gen/CLaws.claims.part, for laws.py)")
     ap.add_argument("--model", help="the class's model, to know which methods take fuel (default: OUT/CModel.lean)")
     ap.add_argument("--with", dest="also", action="append", default=[], metavar="NAME[:CXXNAME[:function]]",
                     help="a domain proved before this one, which the proof may use: a class it may make objects of, "
@@ -287,7 +323,7 @@ def main():
     configure_libclang()
     builtin = probe([os.environ.get("CC", "cc"), "-print-resource-dir"], "-resource-dir") \
         or probe([os.environ.get("CC", "cc"), "-print-file-name=include"], "-isystem")
-    tu = ci.Index.create().parse(args.source, args=["-x", "c++", "-std=" + args.std] + ["-I" + d for d in args.include] + builtin)
+    tu = ci.Index.create().parse(args.source, args=["-x", "c++", "-std=" + args.std] + ["-D" + d for d in args.define] + ["-I" + d for d in args.include] + builtin)
     errors = [d for d in tu.diagnostics if d.severity >= ci.Diagnostic.Error]
     if errors:
         sys.exit("proofs: %s does not compile: %s" % (args.source, errors[0].spelling))
@@ -312,6 +348,18 @@ def main():
     owed, proofs = [], len(read)
     for p in read:
         owed += Owed(p, args.klass, fuelled, thrown).write()
+    if args.laws_self:      # the same claims, of every state that has its operations (`S`): its laws
+        OPTIONS["laws"] = {args.klass: "S"}
+        lawful = []
+        for p in read:
+            lawful += Owed(p, args.klass, fuelled, thrown).write()
+        OPTIONS["laws"] = {}
+    OPTIONS["seen"] = {args.klass: args.laws}
+    OPTIONS["laws"] = {u: "%s_S" % u for u in args.laws}
+    if OPTIONS["laws"]:     # a domain seen through its laws: named by its ABI, of the state U_S
+        owed = []
+        for p in read:
+            owed += Owed(p, args.klass, fuelled, thrown).write()
     # the domains the file uses beside its own, whose models it imports, in the order given
     used = set()
     def walk(n):
@@ -329,16 +377,30 @@ def main():
     if not owed:
         sys.exit("claims: %s has no CLAIM( name ) { ... }" % args.source)
     C = args.klass
-    L = ["import %sModel" % C] + ["import %sModel" % u for u in beside] + ["",
+    us = seen_by_laws(list(dict.fromkeys(args.laws + beside)))     # (what the class sees by laws, and what is beside it)
+    L = ["import %sModel" % C] + ["import %s%s" % (u, "Laws" if u in us else "Model") for u in beside] + ["",
          "/-! GENERATED by prover/claims.py from %s. Do not edit." % os.path.basename(args.source),
          "WHAT MUST BE PROVEN for every HOLDS of that file to hold in every round of its loops, were it",
          "run: this file imports the model of %s%s, and nothing written by hand. A loop is one statement:" % (C, "".join(", and of %s" % u for u in beside)),
          "from any state the rounds before could leave (the class's invariant, and what the loop's last",
          "HOLDS say without naming its variable), every round's HOLDS hold, and it leaves such a state. -/", "",
-         "structure %sClaims.Owed : Prop where" % C]
-    owed = [o for o in owed if re.split(", | → ", o[2])[-1] != "True" or "∃" in o[2]]      # (a loop that only holds other loops says nothing of its own)
+         ]
+    def says(o):        # (a loop that only holds other loops says nothing of its own)
+        return re.split(", | → ", o[2])[-1] != "True" or "∃" in o[2]
+    owed = [o for o in owed if says(o)]
+    fields = []
     for name, what, text in owed:
-        L += ["  /-- %s. -/" % what, "  %s : %s" % (name, text)]
+        fields += ["  /-- %s. -/" % what, "  %s : %s" % (name, text)]
+    L += owed_over_laws("%sClaims.Owed" % C, us, fields)
+    if args.laws_self:
+        # A claim that names another domain of the set (Jar's of {Jar, fits}) is a claim of the set,
+        # not of D alone: it is proved (DClaimsProof) but is not one of D's laws, which say D's ABI alone.
+        others = [w.split(":")[0] for w in args.also if w.split(":")[0] != args.klass]
+        alone = lambda text: not any(re.search(r"(?<![\w.])%s\." % re.escape(u), text) for u in others)
+        part = []
+        for name, what, text in [o for o in lawful if says(o) and alone(o[2])]:
+            part += ["  /-- claimed: %s. -/" % what, "  %s : %s" % (name, text)]
+        open(os.path.join(args.out, "%sLaws.claims.part" % C), "w").write("\n".join(part) + "\n")
     os.makedirs(args.out, exist_ok=True)
     open(os.path.join(args.out, "%sClaimsOwed.lean" % C), "w").write("\n".join(L) + "\n")
     print("%sClaimsOwed.lean: %d statements from %d CLAIMs" % (C, len(owed), proofs))

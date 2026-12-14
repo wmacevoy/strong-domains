@@ -5,10 +5,13 @@ WHAT MUST BE PROVEN of imp_greater, derived from the class and from nothing else
 the model, and nothing written by hand. A proof of `imp_greater.Owed` is the product. With the
 first two statements, the rest are induction over every history of calls, with no bound. -/
 
-structure imp_greater.Owed : Prop where
+structure imp_greater.Owed.Given (Bounds_S : Type) [Bounds.ABI Bounds_S] [Bounds.Laws Bounds_S] : Prop where
   /-- The constructor commits no memory error. -/
-  new_safe : imp_greater.new.isSome
+  new_safe : (imp_greater.new (Bounds_S := Bounds_S)).isSome
   /-- A new object satisfies the invariant. -/
-  new_inv : ∀ (me : imp_greater), imp_greater.new = some me → imp_greater.Inv me
+  new_inv : ∀ (me : imp_greater), imp_greater.new (Bounds_S := Bounds_S) = some me → imp_greater.Inv (Bounds_S := Bounds_S) me
   /-- `call` commits no memory error, from any state that satisfies the invariant. -/
-  call_safe : ∀ (me : imp_greater) (a : BitVec 32) (b : BitVec 32), imp_greater.Inv me → (imp_greater.call me a b).isSome
+  call_safe : ∀ (me : imp_greater) (a : BitVec 32) (b : BitVec 32), imp_greater.Inv (Bounds_S := Bounds_S) me → (imp_greater.call (Bounds_S := Bounds_S) me a b).isSome
+
+/-- Owed of every implementation of Bounds that keeps its laws: what a user may know of it. -/
+def imp_greater.Owed : Prop := ∀ (Bounds_S : Type) [Bounds.ABI Bounds_S] [Bounds.Laws Bounds_S], imp_greater.Owed.Given Bounds_S

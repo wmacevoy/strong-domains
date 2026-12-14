@@ -215,8 +215,15 @@ def prove(edit, klass):
         edit(work)
         v4 = {"STRONG_ABI": "v4"} if set(klass.split()) & V4_CLASSES else {}
         r = subprocess.run(["sh", os.path.join(work, "prove.sh")] + klass.split(), capture_output=True, text=True,
-                           env=dict(os.environ, LEAN=LEAN, PYTHON=sys.executable, SUBJECT=os.path.join(work, "sample"), **v4))
+                           env=dict(os.environ, LEAN=LEAN, PYTHON=sys.executable, SUBJECT=os.path.join(work, "sample"), **v4,
+                                    **getattr(edit, "env", {})))
         return r.returncode, r.stdout + r.stderr
+
+
+def with_env(edit, **env):
+    """`edit`, with prove.sh run under env as well (READ_ONLY=claims: the narrow check's read step)."""
+    edit.env = env
+    return edit
 
 
 def ingress(edit):
@@ -471,8 +478,10 @@ RED = [
     ("as it is, a class and the type its methods take: both proved", "Percent Dial", lambda work: None, 0, "PROVED Dial"),
     ("the type's constructor lets 101 through: the type's own proof fails", "Percent Dial",
      replace("sample/stats/dial.h", "value( raw % 101 )", "value( raw % 102 )"), 1, "PercentProof.lean"),
-    ("the type says less than its user needs (at most 101): the type is proved, and its user's proof fails", "Percent Dial",
-     replace("sample/stats/dial.h", "return value <= MOST;", "return value <= MOST + 1;"), 1, "DialProof.lean"),
+    # Since Percent's laws claim "at most 100" (2026-12-14), the type's own claim is what catches it: earlier, and better.
+    ("the type says less than its user needs (at most 101): caught by the type's own claim, at most 100, before its user", "Percent Dial",
+     replace("sample/stats/dial.h", "return value <= MOST;", "return value <= MOST + 1;"), 1,
+     "FAIL: Percent: a HOLDS of claims/Percent.claims.cpp is not proved (proofs/PercentClaimsProof.lean)"),
     ("the user's array is one short of what the type allows: its proof fails", "Percent Dial",
      replace("sample/stats/dial.h", "uint32_t seen[101];", "uint32_t seen[100];"), 1, "DialProof.lean"),
     ("as it is, preconditions: a constructor's, kept by the class that makes one; a method's, kept by a method of its own class", "Score Shelf Board", lambda work: None, 0, "PROVED Board"),
@@ -522,20 +531,24 @@ RED = [
      lambda work: (replace("claims/Jar.claims.cpp", '#include "forall.h"\n', '#include "forall.h"\n\nclass Other { public: void add( uint32_t ) {} uint32_t count() const { return 0; } };\n')(work),
                    replace("claims/Jar.claims.cpp", "    Jar b;\n", "    Other b;\n")(work)),
      1, "not one object of a class of the set"),
-    ("as it is, a class that has-a two proved classes and keeps a rule that spans them: proved", "Water Tray Station",
-     lambda work: None, 0, "PROVED Station"),
+    # pull_inv is open: Tray's laws do not say what add does to held (FINDINGS.md, 2026-12-14). Until
+    # a law says it, Station stops at that one LEFT, and the two-shots edit, which only pull_inv
+    # catches, is not caught. Both cases name it and change back when pull_inv is proved.
+    ("as it is, a class that has-a two proved classes and keeps a rule that spans them: proved but for pull_inv, open", "Water Tray Station",
+     lambda work: None, 1, "FAIL: Station: 1 statements LEFT"),
     ("the station tests the tank's water and not the tray's room: what the tray expects of its caller is not kept: the station is not proved", "Water Tray Station",
      replace("sample/has/station.h", "if ( water.level() < SHOT || tray.room() < DRIP ) return 0;", "if ( water.level() < SHOT ) return 0;"),
      1, "a proof does not hold (proofs/StationProof.lean)"),
-    ("the tray says it has 10 ml more room than it has: the tray is still proved (it keeps its own invariant), and the station is not", "Water Tray Station",
+    ("the tray says it has 10 ml more room than it has: add, whose precondition reads room(), breaks the tray's own invariant: caught by the tray's own proof", "Water Tray Station",
      replace("sample/has/tray.h", "uint32_t room() const noexcept { return FULL - ml; }", "uint32_t room() const noexcept { return FULL - ml + 10; }"),
-     1, "PROVED Tray"),
-    ("the station counts two shots for one: the rule that spans it and the tray is broken: the station is not proved", "Water Tray Station",
-     replace("sample/has/station.h", "    shots = shots + 1;", "    shots = shots + 2;"), 1, "a proof does not hold (proofs/StationProof.lean)"),
+     1, "a proof does not hold (proofs/TrayProof.lean)"),
+    ("the station counts two shots for one: the rule that spans it and the tray is broken: NOT CAUGHT while pull_inv is open", "Water Tray Station",
+     replace("sample/has/station.h", "    shots = shots + 1;", "    shots = shots + 2;"), 1, "FAIL: Station: 1 statements LEFT"),
     ("as it is, a function that makes a local value of a class and changes it by its methods: proved", "Bounds larger",
      lambda work: None, 0, "PROVED larger"),
     ("the function asks the local for its greatest before giving it a number: what greatest expects is not kept: not proved", "Bounds larger",
-     replace("sample/local/bounds.h", "  bounds.add( a );\n  bounds.add( b );\n  return bounds.greatest();", "  return bounds.greatest();"),
+     replace("sample/local/bounds.h", "  bounds.add( a );\n  bounds.add( b );\n  return bounds.greatest();",
+             "  if ( a == b ) {\n    return a;\n  }\n  return bounds.greatest();"),
      1, "a proof does not hold (proofs/largerProof.lean)"),
     ("the function changes the local in a loop: refused (a local is changed only in the body's own statements)", "Bounds larger",
      replace("sample/local/bounds.h", "  bounds.add( a );\n  bounds.add( b );", "  for ( uint32_t i = 0; i < 2; i++ ) bounds.add( a );\n  bounds.add( b );"),
@@ -673,15 +686,111 @@ RED = [
     ("the generator drops what a call of itself writes back: the model is not the C++, and the proof that carries the window through each call fails",
      "quick", recur_wrong, 1, "quickProof.lean"),
     ("as it is: proved, two jars lent for reading, and pour's claim of them", "fits Jar pour", lambda work: None, 0, "PROVED pour, as"),
-    ("pour fills the second jar for all that is wanted, not what the first left: its claim is false, and fails when run small", "fits Jar pour",
+    # Since pour is proved over Jar's laws (2026-12-14), its own proof is what catches it, before the claims run small.
+    ("pour fills the second jar for all that is wanted, not what the first left: caught by its own proof, before its claim is run", "fits Jar pour",
      replace("sample/borrow/pour.h", "second.roomFor( want - a )", "second.roomFor( want )"), 1,
-     "FAIL: pour: a HOLDS of claims/pour.claims.cpp is not proved: run at small bounds, it is false"),
+     "FAIL: pour: a proof does not hold (proofs/pourProof.lean)"),
     # A write through a window (queue item 45's (j)): part of one window put into another, at a proved offset and length.
     ("as it is: proved, part of one window put into another at the offset and length a Piece keeps", "Piece", lambda work: None, 0, "PROVED Piece"),
     ("Piece takes a window one byte short of a whole: a piece may end past its end, and the safety proof fails", "Piece",
      replace("sample/borrow/piece.h", "    if ( to.size() < WHOLE ) return false;", "    if ( to.size() < WHOLE - 1 ) return false;"), 1, "PieceProof.lean"),
     ("Piece puts length bytes without testing that from has them: the read may pass from's end, and the safety proof fails", "Piece",
      replace("sample/borrow/piece.h", "    if ( from.size() < length ) return false;\n", ""), 1, "PieceProof.lean"),
+]
+
+
+# A domain's laws (REQUIREMENTS_v11, *laws*; issue #7): hello-laws' domains, set beside the prover's own.
+# max and MinMax have laws; max3 and spread are proved from them alone.
+HELLO_LAWS = os.path.join(HERE, "sample", "hello-laws", "src", "strong")
+
+
+def hello_laws(*edits):
+    def edit(work):
+        shutil.copytree(HELLO_LAWS, os.path.join(work, "sample", "src", "strong"))
+        for d in ("max", "max3", "MinMax", "spread"):
+            shutil.copy(os.path.join(HELLO_LAWS, d + ".from"), os.path.join(work, "from", d))
+            for kind, name in (("proof.lean", "proofs/%sProof.lean"), ("claims.cpp", "claims/%s.claims.cpp"),
+                               ("claims-proof.lean", "proofs/%sClaimsProof.lean")):
+                if os.path.exists(os.path.join(HELLO_LAWS, "%s.%s" % (d, kind))):
+                    shutil.copy(os.path.join(HELLO_LAWS, "%s.%s" % (d, kind)), os.path.join(work, name % d))
+        for e in edits:
+            e(work)
+    return edit
+
+
+def drafted(d, *edits):
+    """D's claims (claims/D.claims.cpp) and their proof, as they are, with edits."""
+    def edit(work):
+        for e in edits:
+            e(work)
+    return edit
+
+
+RED += [
+    ("as it is: proved, max3 from max's laws alone (a function seen through its laws)", "max max3", hello_laws(), 0,
+     "PROVED max3, as claims/max3.claims.cpp says it"),
+    ("max3's proof imports max's model as well as its laws: the audit refuses it", "max max3",
+     hello_laws(replace("proofs/max3Proof.lean", "import max3Owed\n", "import max3Owed\nimport maxModel\n")), 1,
+     "it imports the model of max, which has laws"),
+    ("as it is: proved, spread from MinMax's laws alone, a claim over all<MinMax>() among them", "max MinMax spread", hello_laws(), 0,
+     "PROVED spread, as claims/spread.claims.cpp says it"),
+    ("a claim that a new MinMax has one: a bool method read as a condition, and its proof fails", "MinMax",
+     hello_laws(replace("claims/MinMax.claims.cpp", "HOLDS( !( m.any() ) );", "HOLDS( m.any() );")), 1,
+     "a HOLDS of claims/MinMax.claims.cpp is not proved"),
+    ("least asked before any, on the left of ||: owed where nothing was given, where it throws, and the proof fails", "MinMax",
+     hello_laws(replace("claims/MinMax.claims.cpp", "HOLDS( !m.any() || m.least() <= m.greatest() );",
+                        "HOLDS( m.least() <= m.greatest() || !m.any() );")), 1,
+     "a HOLDS of claims/MinMax.claims.cpp is not proved"),
+    ("a loop over all<MinMax>() after an object is made: refused", "MinMax",
+     hello_laws(replace("claims/MinMax.claims.cpp", "CLAIM( least_at_most_greatest )\n{\n",
+                        "CLAIM( least_at_most_greatest )\n{\n  Strong::MinMax first;\n")), 1,
+     "a loop over all<MinMax>() after an object is made"),
+    # Claims of a class whose header says pre( condition ) bare (Water) or includes a file that is not
+    # there (Score: stats/not-here.h): the claims step reads the header as the generator does, so they
+    # compile and run small.
+    ("Water's claims, its header saying pre(...) bare: compiled and run small", "Water", lambda work: None, 0,
+     "RAN Water, claims/Water.claims.cpp at small bounds"),
+    ("Score's claims, its header including a file that is not there: compiled and run small", "Score", lambda work: None, 0,
+     "RAN Score, claims/Score.claims.cpp at small bounds"),
+    # A part seen through its laws (DOM-4; the owner, 2026-12-14): Station's state is of Water's and
+    # Tray's states, and what it owes is written over their ABIs and compiles (the draft is reached).
+    # Its proof drafted afresh leaves statements to prove, so the case ends at the draft.
+    ("Station over the laws of its parts, Water and Tray: what it owes compiles, over their ABIs", "Water Tray Station",
+     lambda work: os.remove(os.path.join(work, "proofs", "StationProof.lean")), 1,
+     "draft: Station:"),
+    # The claims language reads + - % & on one unsigned type of 32 bits or more, and claims of a class
+    # template said of an instance (the owner, 2026-12-14: "yes, add arithmetic and template claims").
+    # The claims as they are in claims/, with their proofs.
+    ("bounded_of's claims, of its instance bounded<0, 100, uint32_t>: proved", "bounded_of",
+     drafted("bounded_of"), 0, "PROVED bounded_of, as claims/bounded_of.claims.cpp says it"),
+    ("Water's claims, 1000 - n among them: proved", "Water", drafted("Water"), 0, "PROVED Water, as claims/Water.claims.cpp says it"),
+    ("Percent's claims, n % 101 among them: proved", "Percent", drafted("Percent"), 0, "PROVED Percent, as claims/Percent.claims.cpp says it"),
+    ("Water's claim made wrong where the run small does not look (the level is never 523): its proof fails", "Water",
+     drafted("Water", replace("claims/Water.claims.cpp", "HOLDS( w.level() == 1000 - n );",
+                              "HOLDS( w.level() == 1000 - n && w.level() + 477 != 1000 );")), 1,
+     "a HOLDS of claims/Water.claims.cpp is not proved (proofs/WaterClaimsProof.lean)"),
+    ("Percent's claim made wrong, n % 100 for n % 101: false, and it fails when run small", "Percent",
+     drafted("Percent", replace("claims/Percent.claims.cpp", "HOLDS( p.number() == n % 101 );", "HOLDS( p.number() == n % 100 );")), 1,
+     "run at small bounds, it is false"),
+    # What each operation expects of its caller is one of the laws (the owner, 2026-12-14), said by the
+    # ABI: Water's `take` by its getter level(). One that reads the state any other way cannot be said.
+    ("a precondition of a domain with laws that reads its state, not by a getter: its laws refused", "Water",
+     replace("sample/has/water.h", "pre( n <= level() )", "pre( n <= ml )"), 1, "laws: REFUSED: Water: what `take` expects"),
+    ("a precondition that calls a method that is not `return value;` alone: refused", "Water",
+     replace("sample/has/water.h", "uint32_t level() const noexcept { return ml; }",
+             "uint32_t level() const noexcept { uint32_t l = ml; return l; }"), 2, "in a precondition, a call of a const"),
+    # A lent view in the laws (Mark's data(), the owner, 2026-12-14): Keeper copies Mark's bytes by
+    # Mark's ABI, and its proof may not reach for Mark's model instead.
+    ("Keeper's proof imports Mark's model as well as its laws: the audit refuses it", "Mark Keeper",
+     replace("proofs/KeeperProof.lean", "import KeeperOwed\n", "import KeeperOwed\nimport MarkModel\n"), 1,
+     "it imports the model of Mark, which has laws"),
+    # The narrow check's read step reads claims as where they are proved: Score's header includes a
+    # file that is not there (stats/not-here.h), stubbed as empty in both.
+    ("Score's claims read by the narrow check's read step, its header including a file that is not there", "Score",
+     with_env(lambda work: None, READ_ONLY="claims"), 0, "READ Score"),
+    ("as it is: proved, Inbox from the laws of bounded_of, a class template", "bounded_of Inbox",
+     lambda work: os.remove(os.path.join(work, "proofs", "InboxProof.lean")), 0,
+     "PROVED Inbox"),
 ]
 
 

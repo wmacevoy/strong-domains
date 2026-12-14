@@ -5,10 +5,13 @@ WHAT MUST BE PROVEN of pour, derived from the class and from nothing else: this 
 the model, and nothing written by hand. A proof of `pour.Owed` is the product. With the
 first two statements, the rest are induction over every history of calls, with no bound. -/
 
-structure pour.Owed : Prop where
+structure pour.Owed.Given (Jar_S : Type) [Jar.ABI Jar_S] [Jar.Laws Jar_S] : Prop where
   /-- The constructor commits no memory error. -/
-  new_safe : pour.new.isSome
+  new_safe : (pour.new (Jar_S := Jar_S)).isSome
   /-- A new object satisfies the invariant. -/
-  new_inv : ∀ (me : pour), pour.new = some me → pour.Inv me
+  new_inv : ∀ (me : pour), pour.new (Jar_S := Jar_S) = some me → pour.Inv (Jar_S := Jar_S) me
   /-- `call` commits no memory error, from any state that satisfies the invariant. -/
-  call_safe : ∀ (me : pour) (first : Jar) (second : Jar) (want : BitVec 32), pour.Inv me → Jar.Inv first → Jar.Inv second → (pour.call me first second want).isSome
+  call_safe : ∀ (me : pour) (first : Jar_S) (second : Jar_S) (want : BitVec 32), pour.Inv (Jar_S := Jar_S) me → (Jar.ABI.Inv (S := Jar_S)) first → (Jar.ABI.Inv (S := Jar_S)) second → (pour.call (Jar_S := Jar_S) me first second want).isSome
+
+/-- Owed of every implementation of Jar that keeps its laws: what a user may know of it. -/
+def pour.Owed : Prop := ∀ (Jar_S : Type) [Jar.ABI Jar_S] [Jar.Laws Jar_S], pour.Owed.Given Jar_S

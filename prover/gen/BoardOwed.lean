@@ -5,20 +5,23 @@ WHAT MUST BE PROVEN of Board, derived from the class and from nothing else: this
 the model, and nothing written by hand. A proof of `Board.Owed` is the product. With the
 first two statements, the rest are induction over every history of calls, with no bound. -/
 
-structure Board.Owed : Prop where
+structure Board.Owed.Given (Score_S : Type) [Score.ABI Score_S] [Score.Laws Score_S] : Prop where
   /-- The constructor commits no memory error. -/
-  new_safe : Board.new.isSome
+  new_safe : (Board.new (Score_S := Score_S)).isSome
   /-- A new object satisfies the invariant. -/
-  new_inv : ∀ (me : Board), Board.new = some me → Board.Inv me
+  new_inv : ∀ (me : Board), Board.new (Score_S := Score_S) = some me → Board.Inv (Score_S := Score_S) me
   /-- `mark` commits no memory error, from any state that satisfies the invariant. -/
-  mark_safe : ∀ (me : Board) (s : Score), Board.Inv me → Score.Inv s → (Board.mark me s).isSome
+  mark_safe : ∀ (me : Board) (s : Score_S), Board.Inv (Score_S := Score_S) me → (Score.ABI.Inv (S := Score_S)) s → (Board.mark (Score_S := Score_S) me s).isSome
   /-- `mark` leaves the invariant true. -/
-  mark_inv : ∀ (me : Board) (s : Score) (me' : Board) (r : Unit), Board.Inv me → Score.Inv s → Board.mark me s = some (me', r) → Board.Inv me'
+  mark_inv : ∀ (me : Board) (s : Score_S) (me' : Board) (r : Unit), Board.Inv (Score_S := Score_S) me → (Score.ABI.Inv (S := Score_S)) s → Board.mark (Score_S := Score_S) me s = some (me', r) → Board.Inv (Score_S := Score_S) me'
   /-- `mark_number` commits no memory error, from any state that satisfies the invariant. -/
-  mark_number_safe : ∀ (me : Board) (n : BitVec 32), Board.Inv me → (Board.mark_number me n).isSome
+  mark_number_safe : ∀ (me : Board) (n : BitVec 32), Board.Inv (Score_S := Score_S) me → (Board.mark_number (Score_S := Score_S) me n).isSome
   /-- `mark_number` leaves the invariant true. -/
-  mark_number_inv : ∀ (me : Board) (n : BitVec 32) (me' : Board) (r : Unit), Board.Inv me → Board.mark_number me n = some (me', r) → Board.Inv me'
+  mark_number_inv : ∀ (me : Board) (n : BitVec 32) (me' : Board) (r : Unit), Board.Inv (Score_S := Score_S) me → Board.mark_number (Score_S := Score_S) me n = some (me', r) → Board.Inv (Score_S := Score_S) me'
   /-- `times` commits no memory error, from any state that satisfies the invariant. -/
-  times_safe : ∀ (me : Board) (s : Score), Board.Inv me → Score.Inv s → (Board.times me s).isSome
+  times_safe : ∀ (me : Board) (s : Score_S), Board.Inv (Score_S := Score_S) me → (Score.ABI.Inv (S := Score_S)) s → (Board.times (Score_S := Score_S) me s).isSome
   /-- `times` is const: it leaves the state as it was. -/
-  times_same : ∀ (me : Board) (s : Score) (me' : Board) (r : BitVec 32), Board.times me s = some (me', r) → me' = me
+  times_same : ∀ (me : Board) (s : Score_S) (me' : Board) (r : BitVec 32), Board.times (Score_S := Score_S) me s = some (me', r) → me' = me
+
+/-- Owed of every implementation of Score that keeps its laws: what a user may know of it. -/
+def Board.Owed : Prop := ∀ (Score_S : Type) [Score.ABI Score_S] [Score.Laws Score_S], Board.Owed.Given Score_S

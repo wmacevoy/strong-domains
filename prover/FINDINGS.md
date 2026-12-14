@@ -1,3 +1,42 @@
+## 2026-12-14 — users proved over laws: what the sample statements still open teach
+
+**What happened.** The batch of issue #7, step 2, was made in the prover in general:
+- a precondition is a law (`NAME_pre_is`), read through the class's getters;
+- a view of bytes lent for one call is an ABI operation, and an invariant over lent arrays is a law (`Inv_is`), so Mark has laws;
+- a claim of the set stays out of a domain's laws;
+- Jar and Pile each gained the claim the owner approved.
+
+Then every domain of the sample set was proved again, and each statement the automatic proof left
+went to its own Haiku agent. 15 were open, and Haiku closed 14 of them, Keeper and Opener over Mark's laws
+among them. Station's `new`, `emptyTray` and `refill` closed from Water's
+and Tray's laws, `pull_safe` from Tray's `add_pre_is`, `smaller` from Pile's new claim, and `pour`'s
+claim from Jar's. Nothing was proved by hand. The samples are a toy to learn from (the owner,
+2026-12-14), so a statement still open is a lesson about the laws, not work to finish.
+
+**What each statement still open teaches:**
+- *Station `pull_inv`:* the laws say what a method keeps safe and true, and what a getter gives
+  within bounds, but never what a method that changes the state does to what the getters give
+  (that Tray's `add( n )` raises `held()` by n). A user whose invariant spans a part's value needs
+  that kind of law: a postcondition stated through the getters.
+
+**Also found:**
+- The edit the owner approved for Bounds' red case, `(void)a; (void)b;`, is a C-style cast, which
+  the reader refuses. The case still failed, but at the reader, not at the proof. It now keeps a and b
+  used with `if ( a == b ) { return a; }`, which still asks the empty local for its greatest.
+- With `add`'s precondition reading `room()`, a tray that says it has 10 ml more room than it has
+  now breaks its own proof, before Station's. That case says so now.
+- While `pull_inv` is open, Station's case "as it is" expects that one LEFT. The edit that counts
+  two shots for one is caught only by `pull_inv`, so it is **not caught for now**. Its case says
+  NOT CAUGHT in its name, and both cases change back when `pull_inv` is proved.
+- A brief's check holds the absolute path of the Lean it was made with. Briefs made on make and run
+  on burst pointed at a toolchain burst does not have, and two agents' first checks failed before
+  Lean ran.
+
+**Kind:** K2 for the missing postcondition law, found only by a user that needed it.
+
+**What changed:** the laws writer (`laws.py`), the reader's getters, the red cases. The kind of law
+above is not built. It is the next general piece, if the owner wants it.
+
 ## 2026-12-13 — the ABI is a borrow, agreed three weeks before it was held
 
 **What happened.** The borrow (`docs/STRONG_DOMAINS.md`, *Calls, handles and threads*) was agreed with

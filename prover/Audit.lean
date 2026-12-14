@@ -10,7 +10,9 @@ compiled form, without reading its text or running anything it says:
      generated from the C++ and compiled before the proof was looked at;
   2. everything it rests on, followed to the end, uses no axiom but the three below. So no `sorry`,
      no axiom of the proof's own, and no trust in compiled code (`native_decide`, `bv_decide`),
-     which a proof file could have swapped for code of its own.
+     which a proof file could have swapped for code of its own;
+  3. of each domain U that has laws (a module ULaws), the proof sees the laws alone: ULaws and
+     UModel are not both among what it imports, unless U is the domain it is of (issue #7, step 2).
 
 It does not check the proof: prove.sh has Lean's kernel do that again, with `leanchecker`. -/
 
@@ -49,6 +51,16 @@ unsafe def main (args : List String) : IO UInt32 := do
       return ← refuse s!"`{owed}` is not the one in {owedModule}"
     unless info matches .thmInfo _ do
       return ← refuse s!"`{proof}` is not a theorem"
+    let own := ((c.dropSuffix "Claims").toString.dropSuffix "Laws").toString
+    let mods := env.header.moduleNames
+    -- (a domain's laws' own proof, `DLaws`, generated, is where D's model is plugged in over the models of
+    -- what D uses: it imports them by design; a user's proof never does)
+    for m in (if c.endsWith "Laws" then #[] else mods) do
+      let s := m.toString
+      if s.endsWith "Laws" then
+        let u := (s.dropSuffix "Laws").toString
+        if u != own && mods.contains (u ++ "Model").toName then
+          return ← refuse s!"it imports the model of {u}, which has laws: a user sees {u}'s laws alone ({u}Laws), never {u}Model"
     let (_, (seen, found)) := (rests env proof).run ({}, {})
     let found := found.toList
     IO.println s!"{proof} : {owed}"

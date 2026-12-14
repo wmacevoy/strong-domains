@@ -13,6 +13,12 @@ partial def run (me : Bounds) (stdin : IO.FS.Stream) : IO Unit := do
       run me stdin
     | none => IO.println "add MEMORY ERROR"
   | ["1"] =>
+    match Bounds.any me with
+    | some (me, r) =>
+      IO.println s!"any {r.toNat} inv={if Bounds.Inv me then 1 else 0}"
+      run me stdin
+    | none => IO.println "any MEMORY ERROR"
+  | ["2"] =>
     if ¬ (Bounds.least_pre me) then
       IO.println "least pre"
       run me stdin
@@ -22,7 +28,7 @@ partial def run (me : Bounds) (stdin : IO.FS.Stream) : IO Unit := do
         IO.println s!"least {r.toNat} inv={if Bounds.Inv me then 1 else 0}"
         run me stdin
       | none => IO.println "least MEMORY ERROR"
-  | ["2"] =>
+  | ["3"] =>
     if ¬ (Bounds.greatest_pre me) then
       IO.println "greatest pre"
       run me stdin
