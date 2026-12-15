@@ -14,7 +14,9 @@
  *     Strong::Term receive( uint64_t from, const Strong::Term& got )   (or receive( got ))
  *     Strong::Term act( const Strong::Term& given )
  * and the program hands every datagram to `take( end, from, in, out )` and every value its user
- * gives to `act( end, given, out )`, and sends the `out` bytes they write. The end is handed `got`:
+ * gives to `act( end, given, out )`, and sends the `out` bytes they write. What a user gives is a
+ * value of its own, `Term::make( Term::SECRET, k )` with k at least 1 (Network.given): anything else
+ * ends the process. The end is handed `got`:
  * `pair( pub( n ), p )` when `in` is a frame that opens, its nonce n and payload p; `pub( 0 )` when
  * not. It gives back `pair( pub( n ), p )` to have p sealed under n and sent, or `pub( m )` to send
  * nothing. It holds no key and no handle: the key is in the binding, beneath. The generator reads
@@ -35,16 +37,19 @@
  *         under n; else false
  * Of it are asked the laws (`Frames.Laws`), which every deterministic AEAD keeps by its definition
  * and its test vectors check: open( n, seal( n, p ) ) gives p; and what opens under n to p is
- * seal( n, p ), byte for byte. And THE ONE K4 (Frames.lean, `Frames.Reach`): the network can hand an
- * end bytes that open under the key only if it knows the sealed term they are read as; it cannot
- * forge a frame, nor learn a payload from one, without the key. Shown wrong by a frame that opens
- * which no end sealed, a payload read from its frame without the key, or the key found. The length of
- * a payload is not hidden; timing is not modelled.
+ * seal( n, p ), byte for byte. And THE ONE K4 (Frames.lean's head, `Frames.Reach`), in two halves:
+ * the network can hand an end bytes that open under the key only if it knows the sealed term they are
+ * read as (delivery: no forgery); and nothing anyone computes from the frames sent tells more than
+ * the network knows of their terms (confidentiality: no payload and no key learned from frames). Of one
+ * key, held by one binding, used by one wrapper for one pair of ends in one session, never again.
+ * Shown wrong by a frame that opens which no end sealed, a payload or the key learned from frames, or
+ * the key used by a second binding, wrapper or session. Lengths are not hidden; timing is not modelled.
  *
  * HOW IT FAILS. Handed bytes that are not a frame that opens, `open` gives false and `got` pub( 0 ):
  * nothing of them reaches the end. Otherwise it ends the process (std::abort) before any byte of the
  * step is sent: an out window shorter than the frame, the library failing to seal, an end giving back
- * what is neither `pair( pub( n ), p )` nor `pub( m )`, a failed allocation. An ended process sends
+ * what is neither `pair( pub( n ), p )` nor `pub( m )`, a user's value that is not a secret atom, a
+ * failed allocation. An ended process sends
  * nothing more, so every run of the program is still a run the model has.
  *
  * Not a domain: it keeps a binding that holds a key, and allocates.
@@ -65,6 +70,8 @@ class Frames {
 public:
   static constexpr uint64_t HEAD = 8;
   static constexpr uint64_t TAG = A::TAG;
+  /* (so that HEAD + TAG + a payload's length cannot wrap: docs/reviews/2026-12-15-codex-frames.md, 5) */
+  static_assert( TAG <= 4096, "a binding's TAG is at most 4096 bytes" );
 
   explicit Frames( const A& a ) noexcept : a_( a ) {}
 
@@ -80,6 +87,11 @@ public:
   template <class E>
   uint64_t act( E& end, const Term& given, subarray<unsigned char*> out ) const noexcept
   {
+    /* What a user gives is a value of its own the network does not know, as the model has it
+       (Network.given i, secret( i + 1 )); anything else ends the process: a public or made-up term
+       handed here would be sealed as if it were secret (docs/reviews/2026-12-15-codex-frames.md, 1). */
+    if ( given.kind() != Term::SECRET || given.n() == 0 )
+      std::abort();
     return send( end.act( given ), out );
   }
 

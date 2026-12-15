@@ -2,7 +2,8 @@
    payload, and it hides nothing), through `take` and `act` alone, as a program uses it, to see its
    contract hold in bytes: a frame an end gave back opens to what it gave; a byte changed anywhere, a
    frame too short, or one sealed under another nonce than its head's, is handed to the end as pub( 0 );
-   an end that sends nothing writes nothing. Exit 0 when all hold. */
+   an end that sends nothing writes nothing. Exit 0 when all hold. With an argument: hands `act` a
+   public term, which must end the process (frames/check.sh). */
 #include <cstdio>
 #include <cstring>
 
@@ -66,14 +67,22 @@ static void expect( bool ok, const char* what )
   }
 }
 
-int main()
+int main( int argc, char** )
 {
   F f{ Stand() };
   Echo e;
+  if ( argc > 1 ) {
+    /* (frames/check.sh) A user's value that is not a secret atom: the process must end here. */
+    unsigned char o[256];
+    e.next = Strong::pair( Strong::pub( 0 ), Strong::pub( 0 ) );
+    f.act( e, Strong::pub( 1 ), subarray<unsigned char*>( o, sizeof o ) );
+    std::printf( "FAIL: a public term handed to act was sealed\n" );
+    return 0;
+  }
   const Strong::Term payload = Strong::pair( Strong::Term::make( Strong::Term::SECRET, 3 ), Strong::pub( 9 ) );
   e.next = Strong::pair( Strong::pub( 0x0102030405060708u ), payload );
   unsigned char frame[256];
-  uint64_t len = f.act( e, Strong::pub( 0 ), subarray<unsigned char*>( frame, sizeof frame ) );
+  uint64_t len = f.act( e, Strong::Term::make( Strong::Term::SECRET, 1 ), subarray<unsigned char*>( frame, sizeof frame ) );
   /* the payload's bytes: a pair (1), then a secret (1 + 8), then a pub (1 + 8) */
   expect( len == F::HEAD + 19 + F::TAG, "act gives the frame's length" );
   expect( frame[0] == 1 && frame[7] == 8, "the head is the nonce, most significant first" );
@@ -101,7 +110,7 @@ int main()
   expect( e.got == Strong::pub( 0 ), "a misframed frame: pub( 0 )" );
   e.next = Strong::pub( 3 );
   std::memset( out, 0xAA, sizeof out );
-  expect( f.act( e, Strong::pub( 0 ), subarray<unsigned char*>( out, sizeof out ) ) == 0 && out[0] == 0xAA, "nothing to send: 0, nothing written" );
+  expect( f.act( e, Strong::Term::make( Strong::Term::SECRET, 1 ), subarray<unsigned char*>( out, sizeof out ) ) == 0 && out[0] == 0xAA, "nothing to send: 0, nothing written" );
   if ( !bad ) std::printf( "frames run: every case held\n" );
   return bad;
 }

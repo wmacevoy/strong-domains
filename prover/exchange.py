@@ -81,9 +81,19 @@ def framed(gen, cls):
     Strong::Frames)."""
     path = os.path.join(gen, cls + "Model.lean")
     model = open(path, encoding="utf-8").read()
-    if "Network.Ops.key" in model:
-        sys.exit("exchange: refused: %s, an end over Strong::Frames, holds the key or a handle of the cipher "
-                 "(the rule: an end's bytes only through Strong::Frames; the key is the binding's)" % cls)
+    # The key, in the end's model or in any model it imports, a part's (docs/reviews/2026-12-15-codex-frames.md, 7).
+    seen, todo = set(), [cls]
+    while todo:
+        m = todo.pop()
+        if m in seen:
+            continue
+        seen.add(m)
+        text = open(os.path.join(gen, m + "Model.lean"), encoding="utf-8").read()
+        if "Network.Ops.key" in text:
+            sys.exit("exchange: refused: %s, an end over Strong::Frames, holds the key or a handle of the cipher%s "
+                     "(the rule: an end's bytes only through Strong::Frames; the key is the binding's)"
+                     % (cls, "" if m == cls else ", in its part " + m))
+        todo += [u for u in re.findall(r"^import (\w+)Model$", text, re.M) if os.path.exists(os.path.join(gen, u + "Model.lean"))]
     if "Prooc.Bytes" in model:
         sys.exit("exchange: refused: %s, an end over Strong::Frames, takes or gives a byte window "
                  "(the rule: an end's bytes only through Strong::Frames)" % cls)

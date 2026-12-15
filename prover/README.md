@@ -196,13 +196,19 @@ Chosen on purpose (SE1/U4), and all of it outside the proof:
   same declarations bodies of its own, read by a person; or, for the bytes around a cipher, ends
   over `Strong::Frames` (below), which need no bodies of its own.
 - **The bytes around a cipher are what `trusted/frames.h` says, as `Frames.lean` says it**, read by
-  a person once, here (since 2026-12-15). And **THE ONE K4** of the bytes, in `Frames.Reach`: *the
-  network can hand an end bytes that open under the shared key only if it knows the sealed term they
-  are read as; it cannot forge a frame, nor learn a payload from one, without the key.* Shown wrong
-  by a frame that opens which no end sealed (a forgery: OCB2's break of 2018; GCM under a repeated
-  nonce), a payload read from its frame without the key, or the key found. Of the program's binding
-  of its library (`A`), read by a person once per library: it calls the library with the key, nonce
-  and windows it is handed, and keeps the laws (`Frames.Laws`), which its test vectors check.
+  a person once, here (since 2026-12-15). And **THE ONE K4** of the bytes, the perfect cipher at the
+  bytes, in two halves: *delivery* (formal, `Frames.Reach`): the network can hand an end bytes that
+  open under the shared key only if it knows the sealed term they are read as, so it cannot forge a
+  frame; and *confidentiality* (not in `Reach`; every secrecy claim reads through it): nothing anyone
+  computes from the frames sent tells more than `Network.Knows` of their terms, so no payload and no
+  key is learned from frames. Of one key, held by one binding, used by one wrapper for one pair of
+  ends, each one state from its constructor on, in one session and never again. Shown wrong by a
+  frame that opens which no end sealed (a forgery: OCB2's break of 2018; GCM under a repeated nonce),
+  a payload or the key learned from frames, or the key used by a second binding, wrapper or session.
+  Lengths are not hidden; timing is not modelled. Of the program's binding of its library (`A`),
+  read by a person once per library: it calls the library with the key, nonce and windows it is
+  handed, and keeps the laws (`Frames.Laws`), which its test vectors check (as examples: they cannot
+  show a law of every input).
 - **Lean runs a proof file's commands while it checks it.** `prove.sh` finds a proof file that
   writes over what it is checked against, and no more than that: a proof from a stranger is checked
   in a sandbox.
@@ -727,16 +733,22 @@ line of its own that a person must read:
    payload p, or `pub( 0 )` when not; it gives back `pair( pub( n ), p )` to have p sealed under n
    and sent, or `pub( m )` to send nothing. It holds no key and no handle, and no byte window: a
    class that does is refused (`exchange.py --frames`, naming the rule: an end's bytes only through
-   Strong::Frames). That no nonce comes twice is the end's to keep, and its claims to show
-   (`w.sealed_once( Strong::key() )`).
+   Strong::Frames). That no nonce seals two different terms is the end's to keep, and its claims to
+   show (`w.sealed_once( Strong::key() )`). What its user gives it is a secret atom
+   (`Term::make( Term::SECRET, k )`, k at least 1, as the model's `Network.given`); the wrapper's
+   `act` ends the process on anything else.
 3. **Let the wrapper drive it.** The program holds a `Strong::Frames<A>` and hands each datagram
    to `take( end, from, in, out )`, each value its user gives to `act( end, given, out )`, and sends
    the `out` bytes they write (their length given back; 0, nothing). Nothing else of the wrapper is
-   public. Lint with `FRAMED_ENDS=A:B` (the ends' classes): a call of an end's `receive` or `act`
-   other than by the wrapper is refused, naming the rule.
+   public. Lint with `FRAMED_ENDS=A:B` (the ends' classes; unset, the rule checks nothing): outside
+   frames.h, naming a method of an end that is not const (a call, a member pointer, `operator=`),
+   copying or moving an end, an unresolved `receive` or `act` in a template, and the wrapper driving
+   an end not named are refused, naming the rule. Hold one wrapper and one pair of ends per key and
+   session (the K4 says so; the lint does not see keys).
 4. **Claim and prove as of any exchange.** `from/A_B` says `frames`; `claims/A_B.claims.cpp` is
    written as for any exchange (below), and is of the ends' terms over the wrapper
-   (`Network.Frames.terms`; run small so, `-DPROOC_FRAMED`). What is owed adds that every run of
+   (`Network.Frames.terms`; run small so, `-DPROOC_FRAMED`; a claim that calls an end's `receive`
+   itself hands it the term as it is, not unframed). What is owed adds that every run of
    their bytes, over every binding that keeps the laws, is a run of their terms
    (`Network.Frames.framed_reach`, proved once, for every such pair: drafted in one line). So each
    claim proved holds of the bytes, under the one K4 (What is trusted).

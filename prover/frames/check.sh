@@ -30,6 +30,28 @@ cp Network.olean red/ && if (cd red && LEAN_PATH=. "$LEAN" -M 2048 Frames.lean >
 fi
 grep -q "error" red/out || { cat red/out; echo "frames: FAIL: the red case failed other than by an error"; exit 1; }
 "$CXX" -std=c++20 -Wall -Wextra -O1 "$here/run.cpp" -o run && ./run
+# Run small as the model (docs/reviews/2026-12-15-codex-frames.md, 8): an end over the wrapper that
+# sends nothing adds nothing to what the network has seen (before: pub( 0 ), and this claim was false).
+cat > "$D/silent.claims.cpp" <<'CPP'
+#include "frames/receiver.h"
+#include "frames/sender.h"
+#include "forall.h"
+#include "runs.h"
+CLAIM( nothing_unsent_is_seen )
+{
+  for ( const Run<FramedSender, FramedReceiver>& w : runs<FramedSender, FramedReceiver>() ) {
+    HOLDS( !has( w.seen(), Strong::pub( 0 ) ) );
+  }
+}
+CPP
+"$CXX" -std=c++20 -O1 -DPROOC_RUN -DPROOC_FRAMED -I"$home/model" -I"$home/sample" "$D/silent.claims.cpp" -o "$D/silent_run"
+"$D/silent_run" > "$D/silent.ran" 2>&1 || { cat "$D/silent.ran"; echo "frames: FAIL: run small, an end over the wrapper that sends nothing is seen to send pub( 0 )"; exit 1; }
+# Red (docs/reviews/2026-12-15-codex-frames.md, 5): a binding whose TAG would let a frame's length wrap does not compile.
+printf '#include "frames.h"\nstruct Huge { static constexpr uint64_t TAG = UINT64_MAX - 16; };\nStrong::Frames<Huge>* p;\nint main() { return sizeof( Strong::Frames<Huge> ) == 0; }\n' > huge.cpp
+if "$CXX" -std=c++20 -I"$home/trusted" huge.cpp -o huge > huge.out 2>&1; then echo "frames: FAIL: a binding with a TAG near 2^64 compiles"; exit 1; fi
+grep -q "TAG is at most" huge.out || { cat huge.out; echo "frames: FAIL: the huge TAG refused other than by its static_assert"; exit 1; }
+# Red (docs/reviews/2026-12-15-codex-frames.md, 1): a user's value that is not a secret atom ends the process.
+if ./run public > public.out 2>&1; then cat public.out; echo "frames: FAIL: a public term handed to act was sealed"; exit 1; fi
 # Red cases of the generator and the lint's rule (an end's bytes only through Strong::Frames).
 cd "$home"
 # A sender over the wrapper whose count is never moved on (sample/frames/red/forgetful.h): read by the

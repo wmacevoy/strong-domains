@@ -10,12 +10,18 @@ What is trusted, read by a person once: `Spec`, `Laws`, `frame`, `opn`, `read`, 
 `toSend`, `sends`, `End`, `Is`, `Reach`, `terms` and `bytes`; and that frames.h's C++ is `frame`,
 `opn`, `got`, `toSend` and `bytes`. Everything after "Proved once" is a theorem the kernel checks.
 
-THE ONE K4 is in `Reach`: the network hands an end bytes only if it knows the term they are read
-as (`Network.Knows`). It cannot forge a frame that opens under the key, nor learn a payload from a
-frame, without the key. Shown wrong by a frame that opens which no end sealed (a forgery: OCB2's
-2018 break; GCM under a repeated nonce), a payload read from its frame without the key, or the key
-found. The laws (`Laws`) do not imply it: a cipher whose tag ignores part of the nonce keeps both
-laws and is forged (seen in the spike), so it is assumed, and named, here.
+THE ONE K4, the perfect cipher at the bytes, in two halves. (a) Delivery, formal, in `Reach`: the
+network hands an end bytes only if it knows the term they are read as (`Network.Knows` of what it has
+seen, each byte string read by `read`): it cannot forge a frame that opens under the key. (b)
+Confidentiality, which `Reach` does not state and every secrecy claim reads through: what anyone can
+compute from the bytes sent is no more than `Network.Knows` of their terms, so a payload is not learned
+from its frame, nor the key from frames, without the key; lengths are not hidden, and timing is not
+modelled. Both are of one key, held by one binding, used by one wrapper for one pair of ends, each one
+state from its constructor on, in one session, and never again after it (terms of other sessions, G6,
+are assumed absent). Shown wrong by: a frame that opens which no end sealed (a forgery: OCB2's 2018
+break; GCM under a repeated nonce); a payload, or the key, learned from frames; the key used by a
+second binding, wrapper or session. The laws (`Laws`) do not imply it: a cipher whose tag ignores part
+of the nonce keeps both laws and is forged (seen in the spike), so it is assumed, and named, here.
 
 An end over the wrapper (`terms`, `bytes`) never touches a frame's bytes: frames.h opens what the
 network hands it and hands the end `got`, and seals what the end gives back (`toSend`). So the end
@@ -123,8 +129,8 @@ structure Is (F : Spec) (e : Network.End S) (E : End S) : Prop where
       e.act s i = some (s', fs.map (fun q => sealed q.1 q.2))
 
 /-- Every world a run of two byte ends can reach. The network may hand either end any bytes, from
-any address, whose term it knows: THE K4, the perfect cipher at the bytes. What it has seen is every
-byte string sent, read as its term. -/
+any address, whose term it knows: THE K4's delivery half (the head of this file says both halves).
+What it has seen is every byte string sent, read as its term. -/
 inductive Reach (F : Spec) (ea : End A) (eb : End B) : World A B → Prop where
   | start : ea.start = some a → eb.start = some b → Reach F ea eb { a := a, b := b, seen := [] }
   | to_a : Reach F ea eb w → Knows w.seen (F.read f) → ea.receive w.a x f = some (a', out) →

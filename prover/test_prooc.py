@@ -1781,6 +1781,11 @@ struct Bind {
   bool seal( uint64_t, Strong::subarray<const unsigned char*>, Strong::subarray<unsigned char*> ) const noexcept { return true; }
   bool open( uint64_t, Strong::subarray<const unsigned char*>, Strong::subarray<unsigned char*> ) const noexcept { return true; }
 };
+struct Other {
+  Strong::Term act( const Strong::Term& g ) noexcept { return g; }
+  Strong::Term receive( const Strong::Term& g ) noexcept { return g; }
+};
+TEMPLATE
 uint64_t step( FramedSender& s, const Strong::Frames<Bind>& f, Strong::subarray<unsigned char*> out ) noexcept
 {
   BYPASS
@@ -1814,6 +1819,15 @@ def frames_cases():
                                capture_output=True, text=True)
             check("frames: exchange.py --frames of %s: %s" % (a, "accepted" if code == 0 else "refused"),
                   r.returncode == code and expect in r.stdout + r.stderr, (r.stdout + r.stderr)[-300:])
+        # A part that holds the key, in an end's model it imports (docs/reviews/2026-12-15-codex-frames.md, 7):
+        # the end's own model is as FramedSender's, and it imports the part's.
+        open(os.path.join(gen, "HidingModel.lean"), "w").write(open(os.path.join(gen, "FramedSenderModel.lean")).read()
+                                                               .replace("FramedSender", "Hiding").replace("import Network\n", "import Network\nimport KeyedModel\n", 1))
+        open(os.path.join(gen, "KeyedModel.lean"), "w").write("import Network\ndef Keyed.new := (Network.Ops.key)\n")
+        r = subprocess.run([sys.executable, os.path.join(HERE, "exchange.py"), "Hiding", "FramedReceiver", "--frames", "-o", gen],
+                           capture_output=True, text=True)
+        check("frames: exchange.py --frames of an end whose part holds the key: refused",
+              r.returncode == 1 and "holds the key or a handle of the cipher, in its part Keyed" in r.stdout + r.stderr, (r.stdout + r.stderr)[-300:])
         p = os.path.join(d, "p")
         os.makedirs(os.path.join(p, "strong"))
         os.makedirs(os.path.join(p, "weak"))
@@ -1824,10 +1838,22 @@ def frames_cases():
                                                                .replace('#include "../strong/term.h"', '#include "term.h"'))
         for name, bypass, code, expect in (("through the wrapper alone: accepted", "", 0, "lint: ok"),
                                            ("the end's act called beside the wrapper: refused", "(void)s.act( Strong::pub( 2 ) );", 1,
-                                            "FramedSender::act is called other than by Strong::Frames (the rule: an end's bytes only through Strong::Frames"),
+                                            "FramedSender::act, a method of an end over Strong::Frames that changes it, named other than by the wrapper"),
                                            ("the end's receive called beside the wrapper: refused", "(void)s.receive( Strong::pub( 2 ) );", 1,
-                                            "FramedSender::receive is called other than by Strong::Frames")):
-            open(os.path.join(p, "weak", "use.cc"), "w").write(FRAMES_USE.replace("BYPASS", bypass))
+                                            "FramedSender::receive, a method of an end over Strong::Frames that changes it"),
+                                           # (docs/reviews/2026-12-15-codex-frames.md, findings 2, 6 and 7)
+                                           ("the end's act by a member pointer: refused", "auto p = &FramedSender::act; (void)( s.*p )( Strong::pub( 2 ) );", 1,
+                                            "FramedSender::act, a method of an end over Strong::Frames that changes it"),
+                                           ("the end copied, and the copy driven: refused", "FramedSender c = s; (void)f.act( c, Strong::pub( 2 ), out );", 1,
+                                            "FramedSender, an end over Strong::Frames, copied or moved"),
+                                           ("the end assigned a fresh one: refused", "s = FramedSender();", 1,
+                                            "FramedSender::operator=, a method of an end over Strong::Frames that changes it"),
+                                           ("a template calling act, handed the end: refused", "(void)poke( s );", 1,
+                                            "a call of `act` in a template that may be an end's over Strong::Frames"),
+                                           ("the wrapper driving an end not named: refused", "Other o; (void)f.act( o, Strong::pub( 2 ), out );", 1,
+                                            "Strong::Frames::act drives `Other`, which is not an end named (FRAMED_ENDS)")):
+            poke = "template <class X>\nStrong::Term poke( X& e ) noexcept { return e.act( Strong::pub( 3 ) ); }" if "poke" in bypass else ""
+            open(os.path.join(p, "weak", "use.cc"), "w").write(FRAMES_USE.replace("BYPASS", bypass).replace("TEMPLATE", poke))
             r = subprocess.run([sys.executable, os.path.join(HERE, "lint.py")], capture_output=True, text=True,
                                env=dict(os.environ, SUBJECT=p, STRONG="strong", INCLUDE=os.path.join(d, "inc"), LINT_CACHE="off", FRAMED_ENDS="FramedSender"))
             check("frames: lint: " + name, r.returncode == code and expect in r.stdout + r.stderr, "(exit %d) %s" % (r.returncode, (r.stdout + r.stderr)[-400:]))

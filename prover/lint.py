@@ -50,9 +50,10 @@ INCLUDE where else its `#include`s are found.
   an aligned An aligned window (aligned, said aligned by its type) is made only in the files the
   window     program names (ALIGNED_MAKERS), where its memory is allocated so, each place said;
              refused anywhere else, proved or not.
-  through    An end over Strong::Frames (FRAMED_ENDS, its classes by ':') has its `receive` and
-  frames     `act` called by trusted/frames.h alone: an end's bytes only through Strong::Frames.
-             Refused anywhere else, proved or not (rules/through_frames.py).
+  through    An end over Strong::Frames (FRAMED_ENDS, its classes by ':') is changed by
+  frames     trusted/frames.h alone: no method of it that is not const named elsewhere, no copy,
+             no unresolved `receive` or `act` in a template, and the wrapper drives no other end:
+             an end's bytes only through Strong::Frames (rules/through_frames.py).
   nothing    No method gives back a pointer or a reference to its own object's state, or a view
   leaves     or an iterator into it: what a class keeps is reached through its methods, while
              they run, and not after. Refused of a class under STRONG; said, each one, of any
@@ -292,13 +293,13 @@ def main():
     a_pointer, an_aligned = APointer(program), AnAligned(program)
     through_frames = ThroughFrames(program)
     rules = [one_name, one_owner, a_window, a_pointer, an_aligned, nothing_leaves, own_bytes, a_context, through_frames]
-    seeing = [one_owner, a_window, a_pointer, an_aligned, nothing_leaves, own_bytes, a_context]
+    seeing = [one_owner, a_window, a_pointer, an_aligned, nothing_leaves, own_bytes, a_context, through_frames]
     a_domain = None
     if os.environ.get("DOMAINS"):
         a_domain = ADomain(program, os.path.join(program.subject, os.environ["DOMAINS"]))
         rules.append(a_domain)
         seeing.append(a_domain)
-    calling, scoped = [one_name, a_window, a_pointer, an_aligned, a_context, through_frames], [a_context]
+    calling, scoped = [one_name, a_window, a_pointer, an_aligned, a_context], [a_context]
     # RULES="a domain", with "a pointer out" and "an aligned window" if wanted (by ','): those rules alone, for code
     # that is held to its domains and to nothing else of this lint's (code that is not proved, and not written to the
     # lint's other rules)
