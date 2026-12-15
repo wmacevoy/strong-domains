@@ -2,7 +2,8 @@ import Red
 import Fields
 import FieldsPayloadProof
 import Renamed
-#print axioms Network.Frames.opn_frame
+import EqNow
+#print axioms Network.Frames.Layers.laws
 #print axioms Network.Frames.read_frame
 #print axioms Network.Frames.reach
 #print axioms Network.Frames.unframe_read
@@ -27,7 +28,9 @@ import Renamed
 #print axioms Network.Frames.framed_rename
 #print axioms Network.Frames.frames_lengths
 #print axioms swap_renaming
-#print axioms toy_grows
+#print axioms opens_unrestricted_unmerged
+#print axioms Network.Renaming.merge
+#print axioms eq_now
 #print axioms fields_not_hides
 #print axioms sender_respects
 #print axioms receiver_respects

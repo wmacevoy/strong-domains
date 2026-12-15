@@ -16,7 +16,7 @@
   std::string t; std::getline(w, t, '.');
   if (t == "P") { Strong::Term a = prooc_term(w); Strong::Term b = prooc_term(w); return Strong::pair(a, b); }
   if (t == "S") { Strong::Term k = prooc_term(w); Strong::Term n = prooc_term(w); Strong::Term p = prooc_term(w);
-                    return Strong::seal(k, n, p); }
+                    return Strong::Term::make(Strong::Term::SEAL, k, n, p); }
   uint64_t n = std::stoull(t.substr(1));
   if (t[0] == 'p') return Strong::pub(n);
   return n == 0 ? Strong::key() : Strong::Term::make(Strong::Term::SECRET, n);

@@ -1776,17 +1776,9 @@ CLAIM( a_loaded_window_is_first )
 FRAMES_USE = """#include <cstdint>
 #include "frames.h"
 #include "../strong/sender.h"
-struct Bind {
-  static constexpr uint64_t TAG = 0;
-  bool seal( uint64_t, Strong::subarray<const unsigned char*>, Strong::subarray<unsigned char*> ) const noexcept { return true; }
-  Strong::Opened open( uint64_t, Strong::subarray<const unsigned char*>, Strong::subarray<unsigned char*> ) const noexcept { return Strong::Opened::YES; }
-};
 struct Codec {
-  bool has( const Strong::Term& ) const noexcept { return false; }
-  uint64_t size( const Strong::Term& ) const noexcept { return 0; }
-  void write( const Strong::Term&, Strong::subarray<unsigned char*> ) const noexcept {}
-  bool reads( Strong::subarray<const unsigned char*> ) const noexcept { return false; }
-  Strong::Term read( Strong::subarray<const unsigned char*> ) const noexcept { return Strong::pub( 0 ); }
+  bool seal( uint64_t, const Strong::Term&, Strong::subarray<unsigned char*>, uint64_t& ) const noexcept { return false; }
+  Strong::Opened open( Strong::subarray<const unsigned char*>, Strong::subarray<unsigned char*>, uint64_t&, Strong::Term& ) const noexcept { return Strong::Opened::NO; }
 };
 struct Other {
   Strong::Term act_gives( const Strong::Term& g ) const noexcept { return g; }
@@ -1795,7 +1787,7 @@ struct Other {
   void receive( const Strong::Term& ) noexcept {}
 };
 TEMPLATE
-uint64_t step( FramedSender& s, const Strong::Frames<Bind, Codec>& f, Strong::subarray<unsigned char*> out ) noexcept
+uint64_t step( FramedSender& s, const Strong::Frames<Codec>& f, Strong::subarray<unsigned char*> out ) noexcept
 {
   uint64_t len = 0;
   BYPASS
@@ -1827,8 +1819,8 @@ def frames_cases():
                                 ("Sender", "holds the key or a handle of the cipher (the rule: an end's bytes only through Strong::Frames", 1),
                                 ("Peeking", "takes or gives a byte window (the rule: an end's bytes only through Strong::Frames)", 1),
                                 # (docs/reviews/2026-12-15-fresh-review-frames.md, 1: its user's value's number as the nonce, in the clear)
-                                ("FramedLeak", "FramedLeak calls secret or secret_number (a payload codec's alone", 1)):
-            r = subprocess.run([sys.executable, os.path.join(HERE, "exchange.py"), a, "FramedReceiver", "--frames", "Fields", "-o", gen],
+                                ("FramedLeak", "FramedLeak calls secret or secret_number (a codec's alone", 1)):
+            r = subprocess.run([sys.executable, os.path.join(HERE, "exchange.py"), a, "FramedReceiver", "--frames", "-o", gen],
                                capture_output=True, text=True)
             check("frames: exchange.py --frames of %s: %s" % (a, "accepted" if code == 0 else "refused"),
                   r.returncode == code and expect in r.stdout + r.stderr, (r.stdout + r.stderr)[-300:])
@@ -1837,20 +1829,16 @@ def frames_cases():
         open(os.path.join(gen, "HidingModel.lean"), "w").write(open(os.path.join(gen, "FramedSenderModel.lean")).read()
                                                                .replace("FramedSender", "Hiding").replace("import Network\n", "import Network\nimport KeyedModel\n", 1))
         open(os.path.join(gen, "KeyedModel.lean"), "w").write("import Network\ndef Keyed.new := (Network.Ops.key)\n")
-        r = subprocess.run([sys.executable, os.path.join(HERE, "exchange.py"), "Hiding", "FramedReceiver", "--frames", "Fields", "-o", gen],
+        r = subprocess.run([sys.executable, os.path.join(HERE, "exchange.py"), "Hiding", "FramedReceiver", "--frames", "-o", gen],
                            capture_output=True, text=True)
         check("frames: exchange.py --frames of an end whose part holds the key: refused",
               r.returncode == 1 and "holds the key or a handle of the cipher, in its part Keyed" in r.stdout + r.stderr, (r.stdout + r.stderr)[-300:])
-        # An exchange over the wrapper that names no payload codec (fresh review, 2): nothing would owe its laws.
-        r = subprocess.run([sys.executable, os.path.join(HERE, "exchange.py"), "FramedSender", "FramedReceiver", "--frames", "-o", gen],
-                           capture_output=True, text=True)
-        check("frames: exchange.py --frames naming no payload codec: refused",
-              r.returncode == 1 and "names no payload codec" in r.stdout + r.stderr, (r.stdout + r.stderr)[-300:])
+        # Round 7: the frame codec is the adopter's, owed nothing here: an exchange over the wrapper names
+        # none, and one naming a codec is refused by the usage (`frames` alone in from/A_B).
         r = subprocess.run([sys.executable, os.path.join(HERE, "exchange.py"), "FramedSender", "FramedReceiver", "--frames", "Fields", "-o", gen],
                            capture_output=True, text=True)
-        check("frames: exchange.py --frames Fields: what is owed of the codec written",
-              r.returncode == 0 and "Network.Frames.Codes pe pd me Fields.has" in open(os.path.join(gen, "FieldsPayloadOwed.lean")).read(),
-              (r.stdout + r.stderr)[-300:])
+        check("frames: exchange.py --frames naming a payload codec: refused (it is the adopter's)",
+              r.returncode == 1 and "usage" in r.stdout + r.stderr, (r.stdout + r.stderr)[-300:])
         # A part that makes a secret of a number (fresh review, 1), in a plain end's model it imports: refused
         # without --frames too, as Knows relates no pub to a secret in any exchange.
         open(os.path.join(gen, "MintingModel.lean"), "w").write(open(os.path.join(gen, "FramedSenderModel.lean")).read()

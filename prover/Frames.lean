@@ -1,5 +1,4 @@
 import Network
-import Prooc
 
 /-! The bytes of an exchange, around a real cipher: what `Strong::Frames` (trusted/frames.h) means,
 and the theorem that carries every claim proved of two ends' terms to every run of the bytes they
@@ -7,31 +6,37 @@ hand the network. Written by hand, once, read by a person, as Network.lean is; i
 Adopted from the spike of 2026-12-15 (docs/spikes/2026-12-15-cipher-bytes.md) by the owner's
 decision of that day (docs/QUEUE.md item 56, G4, superseded in part).
 
-What is trusted, read by a person once: `Spec`, `Laws`, `frame`, `frames`, `opn`, `read`, `got`,
-`unframe`, `toSend`, `sends`, `End`, `Is`, `Reach`, `terms`, `bytes`, `Small` and `Codes`; and that
-frames.h's C++ is `frame`, `frames`, `opn`, `got`, `toSend` and `bytes`. The payload's codec (`pe`,
-`pd`) is not frames.h's: it is the adopter's, written in Lean and proved to keep the codec's laws
-(`Laws.writes`, `Laws.reads`), so that a protocol's own layout of its plaintext is kept, and still
-proved; and its C++, a domain the generator reads, is proved to be `pe` and `pd` (`Codes`), so that
-of the codec a person reads `pe` and `pd` alone (second review, 4). Everything after "Proved once" is a theorem the kernel checks.
+THE BYTES ARE OPAQUE (the owner, 2026-12-15, round 7: most earlier findings were in the C++ that
+turned bytes into terms). A frame is a sealed blob the trusted part never parses: the adopter's FRAME
+CODEC (`Spec`: `frame` and `opn`) turns a nonce and a payload term into the bytes of a frame and back,
+head, layout and cipher together, and is the adopter's to prove or assume, as any part of its program
+is; it is not here and not in frames.h. Of it this file asks one law (`Laws`): a frame it wrote opens
+to what it sealed.
 
-THE ONE K4, the perfect cipher at the bytes, in two halves. (a) Delivery, formal, in `Reach`: the
-network hands an end bytes only if it knows the term they are read as (`Network.Knows` of what it has
-seen, each byte string read by `read`): it cannot forge a frame that opens under the key. (b)
-Confidentiality, which `Reach` does not state and every secrecy claim reads through: what anyone can
-compute from the bytes sent is no more than `Network.Knows` of their terms, so a payload is not learned
-from its frame, nor the key from frames, without the key; lengths are not hidden, and timing is not
-modelled. Both are of one key, held by one binding, used by one wrapper for one pair of ends, each one
-state from its constructor on, in one session, and never again after it (terms of other sessions, G6,
-are assumed absent). Shown wrong by: a frame that opens which no end sealed (a forgery: OCB2's 2018
-break; GCM under a repeated nonce); a payload, or the key, learned from frames; the key used by a
-second binding, wrapper or session. The laws (`Laws`) do not imply it: a cipher whose tag ignores part
-of the nonce keeps both laws and is forged (seen in the spike), so it is assumed, and named, here.
+What is trusted, read by a person once: `Spec`, `Laws`, `frames`, `read`, `got`, `unframe`, `toSend`,
+`sends`, `End`, `Is`, `Reach`, `terms`, `bytes` and `Small`; and that frames.h's C++ is `frames`, `got`,
+`toSend` and `bytes`, over the codec it is handed. Everything after "Proved once" is a theorem the
+kernel checks.
 
-An end over the wrapper (`terms`, `bytes`) never touches a frame's bytes: frames.h opens what the
-network hands it and hands the end `got`, and seals what the end gives back (`toSend`). So the end
-is read from its C++ as an end of terms, as any end is (exchange.py, `--frames`), and `is` proves,
-once for every such end, that its bytes are its terms over the wrapper. -/
+THE ONE K4, the perfect cipher at the bytes, in two halves, of the adopter's frame codec. (a)
+Delivery, formal, in `Reach`: the network hands an end bytes only if it knows the term they are read as
+(`Network.Knows` of what it has seen, each byte string read by `read`): it cannot forge a frame that
+opens. (b) Confidentiality, which `Reach` does not state and every secrecy claim reads through: what
+anyone can compute from the bytes sent is no more than `Network.Knows` of their terms, so a payload is
+not learned from its frame, nor the key from frames, without the key; timing is not modelled. Lengths
+are the codec's: that they tell nothing of a user's value is a second K4 the adopter states of its
+codec (`Frames.Hides`, Sound.lean), not owed here. Both are of one key, held by one codec, used by one
+wrapper for one pair of ends, each one state from its constructor on, in one session, and never again
+after it (terms of other sessions, G6, are assumed absent). Shown wrong by: a frame that opens which no
+end sealed (a forgery: OCB2's 2018 break; GCM under a repeated nonce); a payload, or the key, learned
+from frames; the key used by a second codec, wrapper or session. `Laws` does not imply it: a codec
+whose tag ignores part of the nonce keeps the law and is forged (seen in the spike), so it is assumed,
+and named, here.
+
+An end over the wrapper (`terms`, `bytes`) never touches a frame's bytes: frames.h has the codec open
+what the network hands it and hands the end `got`, and has the codec seal what the end gives back
+(`toSend`). So the end is read from its C++ as an end of terms, as any end is (exchange.py,
+`--frames`), and `is` proves, once for every such end, that its bytes are its terms over the wrapper. -/
 namespace Network
 namespace Frames
 
@@ -44,18 +49,12 @@ def K : Term := .secret 0
 payload sealed under the key with it. -/
 def sealed (n : Nat) (p : Term) : Term := .pair (.pub n) (.seal K (.pub n) p)
 
-/-- The wrapper, as one program builds it: the head's codec (sample/exchange/head.h, proved as a
-domain), the real cipher under the shared key (`enc`, `dec`: the program's binding of a library),
-and the payload's codec (`pe`, `pd`: the adopter's, its plaintext's own layout): `pe p` the bytes a
-payload is written as, none if the codec writes no bytes of it; `pd x` the payload bytes are read
-as, none if they are no payload's. -/
+/-- The adopter's frame codec, as opaque to the trusted part as the bytes it writes: `frame n p`, the
+bytes of the frame of the nonce `n` and the payload `p` (none if it writes none); `opn f`, the nonce
+and payload the bytes `f` open to (none if they are not a frame that opens). -/
 structure Spec where
-  head : Nat → Bytes
-  unhead : Bytes → Option Nat
-  enc : Nat → Bytes → Bytes
-  dec : Nat → Bytes → Option Bytes
-  pe : Term → Option Bytes
-  pd : Bytes → Option Term
+  frame : Nat → Term → Option Bytes
+  opn : Bytes → Option (Nat × Term)
 
 /-- A term a C++ Strong::Term can be: each number in it fits 64 bits. -/
 def Small : Term → Prop
@@ -64,59 +63,18 @@ def Small : Term → Prop
   | .pair a b => Small a ∧ Small b
   | .seal k n p => Small k ∧ Small n ∧ Small p
 
-/-- A payload codec's C++ (trusted/frames.h, THE CODEC), as the generator reads it from any state
-`me`, IS `pe` and `pd` (the second review, 4: lawful is not enough, a codec swapping two fields both
-ways keeps the laws). Of every term a C++ term can be: `has` is 1 exactly when `pe` gives bytes, 0
-otherwise; `size` is their length (under 2^63, so a window can hold them); `write`, handed any window
-of that length, whatever it held, leaves in it exactly those bytes. Of every byte string: `reads` is 1
-exactly when `pd` gives a payload, 0 otherwise; and then `read` gives that payload. Each with no
-memory error (a result at all). frames.h calls `write` only after `has` and `size`, with a window of
-that size, and `read` only after `reads`. -/
-structure Codes {C : Type} (pe : Term → Option Bytes) (pd : Bytes → Option Term) (me : C)
-    (has : C → Term → Option (C × BitVec 8)) (size : C → Term → Option (C × BitVec 64))
-    (write : C → Term → Prooc.Bytes → Option (C × Unit × Prooc.Bytes))
-    (reads : C → Prooc.Bytes → Option (C × BitVec 8)) (read : C → Prooc.Bytes → Option (C × Term)) : Prop where
-  has : ∀ p, Small p → (has me p).map (·.2) = some (if (pe p).isSome then 1 else 0)
-  size : ∀ p x, Small p → pe p = some x → x.length < 2 ^ 63 ∧ (size me p).map (·.2) = some (BitVec.ofNat 64 x.length)
-  write : ∀ p x w, Small p → pe p = some x → w.bytes.size = x.length → (write me p w).map (·.2.2.bytes.toList) = some x
-  reads : ∀ w, (reads me w).map (·.2) = some (if (pd w.bytes.toList).isSome then 1 else 0)
-  read : ∀ w p, pd w.bytes.toList = some p → (read me w).map (·.2) = some p
-
-/-- What is asked of them. Of the head: eight bytes, read back (proved of its domain). Of the
-cipher, what every deterministic AEAD keeps by its definition, and its test vectors check: what is
-sealed opens to itself, and what opens was sealed so, byte for byte. Of the payload's codec, the
-codec's two laws: what is written is read back, and what is read is what was written of it, byte for
-byte (so it refuses what is not an encoding, and two payloads are two byte strings). None of these
-is the K4; they are satisfiable (`Toy.laws`, `Fields.laws`). -/
+/-- What is asked of the codec: a frame it wrote, of a nonce below 2^64, opens to what it sealed. Not
+the K4; satisfiable (frames/Instance.lean). -/
 structure Laws (F : Spec) : Prop where
-  len : ∀ n, n < 2 ^ 64 → (F.head n).length = 8
-  back : ∀ n, n < 2 ^ 64 → F.unhead (F.head n) = some n
-  opens : ∀ n p, F.dec n (F.enc n p) = some p
-  only : ∀ n x p, F.dec n x = some p → x = F.enc n p
-  writes : ∀ p x, F.pe p = some x → F.pd x = some p
-  reads : ∀ x p, F.pd x = some p → F.pe p = some x
+  opens : ∀ n p f, n < 2 ^ 64 → F.frame n p = some f → F.opn f = some (n, p)
 
-/-- `seal( n, p, out )`: the frame written of the nonce `n` and the payload's bytes `x`. -/
-def Spec.frame (F : Spec) (n : Nat) (x : Bytes) : Bytes := F.head n ++ F.enc n x
-
-/-- What an end gives back to be sealed, as frames.h writes it: each payload's bytes by the codec,
-framed under its nonce, in order; none if the codec writes no bytes of one (frames.h refuses the
-step). -/
+/-- What an end gives back to be sealed, as frames.h has the codec seal it: each payload's frame
+under its nonce, in order; none if the codec writes none of one (frames.h refuses the step). -/
 def Spec.frames (F : Spec) : List (Nat × Term) → Option (List Bytes)
   | [] => some []
-  | q :: qs => match F.pe q.2, F.frames qs with
-    | some x, some b => some (F.frame q.1 x :: b)
+  | q :: qs => match F.frame q.1 q.2, F.frames qs with
+    | some x, some b => some (x :: b)
     | _, _ => none
-
-/-- `open( in, n, p )`: the nonce and the payload, if `f` is a frame that opens under the key and
-what it opens to is a payload's bytes; else none (and nothing of `f` reaches the end). -/
-def Spec.opn (F : Spec) (f : Bytes) : Option (Nat × Term) :=
-  match F.unhead (f.take 8) with
-  | none => none
-  | some n =>
-    match F.dec n (f.drop 8) with
-    | none => none
-    | some x => (F.pd x).map fun p => (n, p)
 
 /-- What bytes are, as a term: a frame that opens, the term it was sealed as; anything else,
 nothing the network does not know. Sound only because an end's bytes are frames (`Is`): bytes that
@@ -126,8 +84,8 @@ def Spec.read (F : Spec) (f : Bytes) : Term :=
   | some (n, p) => sealed n p
   | none => .pub 0
 
-/-- What frames.h hands an end over it when bytes come (`Frames::take`): `pair (pub n) p` if they
-are a frame that opens, its nonce and payload; `pub 0` if not. -/
+/-- What frames.h hands an end over it when bytes come (`Frames::take`): `pair (pub n) p` if the
+codec opens them, to the nonce n and the payload p; `pub 0` if not. -/
 def Spec.got (F : Spec) (f : Bytes) : Term :=
   match F.opn f with
   | some (n, p) => .pair (.pub n) p
@@ -139,8 +97,8 @@ def unframe : Term → Term
   | .pair (.pub n) (.seal (.secret 0) (.pub m) p) => if n = m then .pair (.pub n) p else .pub 0
   | _ => .pub 0
 
-/-- What an end over the wrapper gives back, as what frames.h seals of it: `pair (pub n) p`, the
-payload p sealed under the nonce n (below 2^64, as every uint64_t is); `pub _`, nothing sent;
+/-- What an end over the wrapper gives back, as what frames.h has the codec seal of it: `pair (pub n) p`,
+the payload p sealed under the nonce n (below 2^64, as every uint64_t is); `pub _`, nothing sent;
 anything else, none: frames.h refuses the step. -/
 def toSend : Term → Option (List (Nat × Term))
   | .pair (.pub n) p => if n < 2 ^ 64 then some [(n, p)] else none
@@ -162,7 +120,7 @@ structure End (S : Type) where
 
 /-- A byte end is the end of terms `e` over the wrapper: it starts as `e` does; handed bytes, it does
 what `e` does handed their term; asked to act, what `e` does; and every byte string it sends is a
-frame the wrapper wrote, of a nonce below 2^64, whose term is what `e` sends. -/
+frame the codec wrote, of a nonce below 2^64, whose term is what `e` sends. -/
 structure Is (F : Spec) (e : Network.End S) (E : End S) : Prop where
   start : E.start = e.start
   receive : ∀ s x f s' out, E.receive s x f = some (s', out) →
@@ -196,13 +154,12 @@ def terms (e : Network.End S) : Network.End S where
   act s i := (e.act s i).bind fun r => (sends r.2).map fun fs => (r.1, fs.map fun q => sealed q.1 q.2)
 
 /-- The same end, as its bytes run (frames.h's `take` and `act`): handed bytes, it is handed what
-they open to (`got`); what it sends is each frame the wrapper writes of what it gives back. A step
-whose frames are none is not taken: frames.h asks before it commits, so it gives back false and
-leaves the end as it was. (frames.h also refuses a step for what is not here, an out window too
-short, the library failing to open, a nonce not above every one it sealed (or 2^64 - 1), or a
-reentered call: a step not taken, which every run may have. The library failing to seal comes after
-the end's step, so a nonce handed to it is never handed again: that step is here, its frame sent,
-and the network never has it; what the network knows of a run is then less than this says.) -/
+the codec opens them to (`got`); what it sends is each frame the codec writes of what it gives back. A
+step whose frames are none is not taken: frames.h has the codec seal before it commits the end's step,
+so it gives back false and leaves the end as it was. (frames.h also refuses a step for what is not
+here: the codec failing, to open or to seal (an out window too short, the library failing); a nonce not
+above every one handed to the codec before, or 2^64 - 1; a reentered call. Each is a step not taken,
+which every run may have, the end as it was; a nonce the codec was handed is never handed it again.) -/
 def bytes (F : Spec) (e : Network.End S) : End S where
   start := e.start
   receive s x f := (e.receive s x (F.got f)).bind fun r => (sends r.2).bind fun fs => (F.frames fs).map fun out => (r.1, out)
@@ -210,20 +167,10 @@ def bytes (F : Spec) (e : Network.End S) : End S where
 
 /-! Proved once, of every program's wrapper. -/
 
-/-- A frame the wrapper wrote opens to what it sealed. -/
-theorem opn_frame {F : Spec} (hl : Laws F) {n : Nat} (hn : n < 2 ^ 64) {p : Term} {x : Bytes}
-    (hp : F.pe p = some x) : F.opn (F.frame n x) = some (n, p) := by
-  have hlen := hl.len n hn
-  unfold Spec.opn Spec.frame
-  rw [List.take_left' hlen, hl.back n hn, List.drop_left' hlen]
-  dsimp only
-  rw [hl.opens n x]
-  simp [hl.writes p x hp]
-
-/-- A frame the wrapper wrote is read as the term it sealed. -/
+/-- A frame the codec wrote is read as the term it sealed. -/
 theorem read_frame {F : Spec} (hl : Laws F) {n : Nat} (hn : n < 2 ^ 64) {p : Term} {x : Bytes}
-    (hp : F.pe p = some x) : F.read (F.frame n x) = sealed n p := by
-  simp [Spec.read, opn_frame hl hn hp]
+    (hp : F.frame n p = some x) : F.read x = sealed n p := by
+  simp [Spec.read, hl.opens n p x hn hp]
 
 /-- Frames sent, read, are the terms sent. -/
 theorem read_frames {F : Spec} (hl : Laws F) {fs : List (Nat × Term)} {out : List Bytes}
@@ -237,13 +184,13 @@ theorem read_frames {F : Spec} (hl : Laws F) {fs : List (Nat × Term)} {out : Li
   | cons q qs ih =>
     have hq : q.1 < 2 ^ 64 := h q (by simp)
     have hqs : ∀ r ∈ qs, r.1 < 2 ^ 64 := fun r hr => h r (by simp [hr])
-    cases hp : F.pe q.2 with
+    cases hp : F.frame q.1 q.2 with
     | none => simp [Spec.frames, hp] at hf
     | some x =>
       cases hb : F.frames qs with
       | none => simp [Spec.frames, hp, hb] at hf
       | some b =>
-        have e : F.frame q.1 x :: b = out := by
+        have e : x :: b = out := by
           simpa [Spec.frames, hp, hb] using hf
         subst e
         rw [List.map_cons, List.map_cons, ih hqs hb, read_frame hl hq hp]

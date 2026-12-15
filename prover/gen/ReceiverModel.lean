@@ -50,7 +50,7 @@ def write_head (me : Receiver) (n : BitVec 64) (out : Prooc.Bytes) : Option (Rec
   out := (← Prooc.Bytes.write out (7#64).toNat ((n).setWidth 8))
   return (me, ((), out))
 
-/-- A branch of `receive` (Receiver.subject.hpp:179:19): what it changes. -/
+/-- A branch of `receive` (Receiver.subject.hpp:186:19): what it changes. -/
 def receive.block3 (fuel : Nat) (me : Receiver) («from» : BitVec 64) (got : Network.Term) (nonce : Network.Term) (body : Network.Term) (n : BitVec 64) (ok : BitVec 8) : Option (Receiver) := do
   let mut me := me
   me := { me with kept := body }
@@ -58,7 +58,7 @@ def receive.block3 (fuel : Nat) (me : Receiver) («from» : BitVec 64) (got : Ne
   me := { me with peer := «from» }
   return (me)
 
-/-- A branch of `receive` (Receiver.subject.hpp:177:42): what it changes. -/
+/-- A branch of `receive` (Receiver.subject.hpp:184:42): what it changes. -/
 def receive.block2 (fuel : Nat) (me : Receiver) («from» : BitVec 64) (got : Network.Term) (nonce : Network.Term) (body : Network.Term) (n : BitVec 64) : Option (Receiver × Network.Term) := do
   let mut me := me
   let mut body := body
@@ -69,7 +69,7 @@ def receive.block2 (fuel : Nat) (me : Receiver) («from» : BitVec 64) (got : Ne
     me := «me'»
   return (me, body)
 
-/-- A branch of `receive` (Receiver.subject.hpp:175:36): what it changes. -/
+/-- A branch of `receive` (Receiver.subject.hpp:182:36): what it changes. -/
 def receive.block1 (fuel : Nat) (me : Receiver) («from» : BitVec 64) (got : Network.Term) (nonce : Network.Term) (body : Network.Term) : Option (Receiver × Network.Term) := do
   let mut me := me
   let mut body := body

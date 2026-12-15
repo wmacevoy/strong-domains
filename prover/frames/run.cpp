@@ -1,4 +1,4 @@
-/* trusted/frames.h run over a stand-in cipher (NOT a cipher: its "tag" is a checksum of nonce and
+/* trusted/frames.h run over the sample's frame codec (sample/frames/framing.h) over a stand-in cipher (NOT a cipher: its "tag" is a checksum of nonce and
    payload, and it hides nothing) and the sample's codec (sample/frames/fields.h: two numbers, then a
    fragment), through `take` and `act` alone, as a program uses it, to see its contract hold in bytes:
    a frame an end gave back opens to what it gave, in the codec's layout; a byte changed anywhere, a
@@ -17,6 +17,7 @@
 
 #include "../trusted/frames.h"
 #include "../sample/frames/fields.h"
+#include "../sample/frames/framing.h"
 #include "../sample/frames/receiver.h"
 #include "../sample/frames/sender.h"
 
@@ -144,14 +145,14 @@ int Counter::steps = 0;
 
 /* (second review, 6) A codec that, while it writes, calls the wrapper again with the same end. */
 struct Reenter;
-static const Strong::Frames<Rec, Reenter>* re_f = nullptr;
+static const Strong::Frames<Framing<Rec, Reenter>>* re_f = nullptr;
 static Counter* re_e = nullptr;
 static unsigned char re_out[128];
 struct Reenter : Fields {
   void write( const Strong::Term& p, subarray<unsigned char*> out ) const noexcept
   {
     if ( re_f != nullptr ) {
-      const Strong::Frames<Rec, Reenter>* f = re_f;
+      const Strong::Frames<Framing<Rec, Reenter>>* f = re_f;
       uint64_t l = 0;
       re_f = nullptr;
       f->act( *re_e, Strong::Term::make( Strong::Term::SECRET, 9 ), subarray<unsigned char*>( re_out, sizeof re_out ), l );
@@ -160,7 +161,8 @@ struct Reenter : Fields {
   }
 };
 
-typedef Strong::Frames<Stand, Fields> F;
+typedef Framing<Stand, Fields> FC;
+typedef Strong::Frames<FC> F;
 static int bad = 0;
 static void expect( bool ok, const char* what )
 {
@@ -202,7 +204,7 @@ int main( int argc, char** )
   const Strong::Term payload = fields( 1, 2, 0x010203 );
   e.next = Strong::pair( Strong::pub( 0x0102030405060708u ), payload );
   expect( f.act( e, secret( 1 ), subarray<unsigned char*>( frame, sizeof frame ), len ), "act seals a payload the codec writes" );
-  expect( len == F::HEAD + 19 + F::TAG, "act gives the frame's length: head, 8 + 8 + 3 bytes of payload, tag" );
+  expect( len == FC::HEAD + 19 + FC::TAG, "act gives the frame's length: head, 8 + 8 + 3 bytes of payload, tag" );
   expect( frame[0] == 1 && frame[7] == 8, "the head is the nonce, most significant first" );
   expect( frame[15] == 1 && frame[23] == 2 && frame[24] == 1 && frame[26] == 3, "the payload in the codec's layout" );
   expect( only_lent, "sealed in the caller's window: no copy of the plaintext of its own" );
@@ -211,7 +213,7 @@ int main( int argc, char** )
   std::memset( out, 0xAA, sizeof out );
   expect( f.take( e, 5, subarray<const unsigned char*>( frame, len ), subarray<unsigned char*>( out, sizeof out ), len ) && len == 0,
           "an end that sends nothing: true, 0" );
-  len = F::HEAD + 19 + F::TAG;
+  len = FC::HEAD + 19 + FC::TAG;
   expect( e.from == 5 && e.got == Strong::pair( Strong::pub( 0x0102030405060708u ), payload ), "a frame opens to what was sealed, with its nonce" );
   expect( only_lent, "opened into the caller's window: no copy of the plaintext of its own" );
   expect( zero( out, 19 ), "the plaintext opened into the caller's window is wiped" );
@@ -227,7 +229,7 @@ int main( int argc, char** )
   }
   uint64_t n = 0;
   e.got = Strong::pub( 7 );
-  f.take( e, 1, subarray<const unsigned char*>( frame, F::HEAD + 1 ), subarray<unsigned char*>( out, sizeof out ), n );
+  f.take( e, 1, subarray<const unsigned char*>( frame, FC::HEAD + 1 ), subarray<unsigned char*>( out, sizeof out ), n );
   expect( e.got == Strong::pub( 0 ), "a frame too short: pub( 0 )" );
   /* Misframing: the head says one nonce, the bytes are sealed under the next. */
   unsigned char g[256];
@@ -256,46 +258,48 @@ int main( int argc, char** )
   e.got = Strong::pub( 7 );
   e.next = Strong::pair( Strong::pub( 4 ), payload );
   e.acts = 0;
-  expect( !f4.act( e, secret( 1 ), subarray<unsigned char*>( out, F::HEAD + 10 ), n ) && n == 0 && e.acts == 0,
+  expect( !f4.act( e, secret( 1 ), subarray<unsigned char*>( out, FC::HEAD + 10 ), n ) && n == 0 && e.acts == 0,
           "an out window shorter than the frame: refused, the end as it was" );
   expect( !f4.take( e, 1, subarray<const unsigned char*>( frame, len ), subarray<unsigned char*>( out, 10 ), n ) && e.got == Strong::pub( 7 ),
           "a datagram longer than out can open into: refused, the end not handed it" );
-  e.next = Strong::pair( Strong::pub( 4 ), secret( 2 ) );
+  e.next = Strong::pair( Strong::pub( 5 ), secret( 2 ) );      /* (round 7: a nonce handed to the codec is spent, whatever it did) */
   expect( !f4.act( e, secret( 1 ), subarray<unsigned char*>( out, sizeof out ), n ) && e.acts == 0, "a payload the codec writes no bytes of: refused" );
   e.next = secret( 2 );
   expect( !f4.act( e, secret( 1 ), subarray<unsigned char*>( out, sizeof out ), n ) && e.acts == 0, "an end giving back neither form: refused" );
-  e.next = Strong::pair( Strong::pub( 4 ), payload );
+  e.next = Strong::pair( Strong::pub( 6 ), payload );
   fail_seal = true;
   std::memset( out, 0xAA, sizeof out );
   n = 7;
-  expect( !f4.act( e, secret( 1 ), subarray<unsigned char*>( out, sizeof out ), n ) && n == 7 && e.acts == 1 && zero( out, F::HEAD + 19 + F::TAG ),
-          "the library failing to seal: false, nothing to send, the step taken (its frame lost), the plaintext wiped" );
+  expect( !f4.act( e, secret( 1 ), subarray<unsigned char*>( out, sizeof out ), n ) && n == 7 && e.acts == 0 && zero( out, FC::HEAD + 19 + FC::TAG ),
+          "the library failing to seal: refused, nothing to send, the end as it was (round 7: sealed before the commit), the plaintext wiped" );
   fail_seal = false;
-  e.next = Strong::pair( Strong::pub( 5 ), payload );      /* (4 was spent by the failed seal) */
-  expect( f4.act( e, secret( 1 ), subarray<unsigned char*>( out, sizeof out ), n ) && e.acts == 2, "after refusals, a step taken is kept" );
+  expect( !f4.act( e, secret( 1 ), subarray<unsigned char*>( out, sizeof out ), n ) && e.acts == 0,
+          "the nonce the codec failed to seal under, given back again: refused (spent)" );
+  e.next = Strong::pair( Strong::pub( 7 ), payload );
+  expect( f4.act( e, secret( 1 ), subarray<unsigned char*>( out, sizeof out ), n ) && e.acts == 1, "after refusals, a step taken is kept" );
   /* (second review, 1) A codec is handed exactly its bytes' room: none past them to leave plaintext in. */
   {
-    Strong::Frames<Stand, Scribble> s{ Stand() };
+    Strong::Frames<Framing<Stand, Scribble>> s{ Stand() };
     expect( s.act( e, secret( 1 ), subarray<unsigned char*>( out, 64 ), n ) && scribble_room == 19, "a codec is handed exactly size( p ) bytes of out" );
   }
   /* (second review, 5) A refusal writes nothing of the caller's but out: not len. */
   n = 7;
-  e.next = Strong::pair( Strong::pub( 6 ), payload );
-  expect( !f4.act( e, secret( 1 ), subarray<unsigned char*>( out, F::HEAD + 10 ), n ) && n == 7, "a refusal leaves len as it was" );
+  e.next = Strong::pair( Strong::pub( 8 ), payload );
+  expect( !f4.act( e, secret( 1 ), subarray<unsigned char*>( out, FC::HEAD + 10 ), n ) && n == 7, "a refusal leaves len as it was" );
   /* Ask, then commit (second review, 2, 3, 6 and 9): each seen failing against frames.h as it was, a
      copy of the end per step, rolled back on refusal. */
   {
-    Strong::Frames<Rec, Fields> r{ Rec() };
+    Strong::Frames<Framing<Rec, Fields>> r{ Rec() };
     Counter c;
     tried.clear();
     fail_late = true;
     r.act( c, secret( 1 ), subarray<unsigned char*>( out, sizeof out ), n );
     fail_late = false;
     r.act( c, secret( 2 ), subarray<unsigned char*>( out, sizeof out ), n );
-    expect( tried.size() == 2 && tried[0] != tried[1], "3: a nonce the library had is never handed it again" );
+    expect( tried.size() == 1 && c.count == 0, "3: a nonce the library had is never handed it again (the end, giving it back, refused)" );
   }
   {
-    Strong::Frames<Rec, Fields> r{ Rec() };
+    Strong::Frames<Framing<Rec, Fields>> r{ Rec() };
     Counter c;
     Counter::steps = 0;
     r.act( c, secret( 1 ), subarray<unsigned char*>( out, 20 ), n );
@@ -303,7 +307,7 @@ int main( int argc, char** )
   }
   {
     Counter c;
-    Strong::Frames<Rec, Reenter> re{ Rec() };
+    Strong::Frames<Framing<Rec, Reenter>> re{ Rec() };
     tried.clear();
     re_f = &re;
     re_e = &c;
@@ -311,7 +315,7 @@ int main( int argc, char** )
     expect( tried.size() == 1 && c.count == 1, "6: a call reentered while another is under way is refused" );
   }
   {
-    Strong::Frames<Rec, Fields> r{ Rec() };
+    Strong::Frames<Framing<Rec, Fields>> r{ Rec() };
     Counter c;
     uint64_t l = 0;
     r.act( c, secret( 1 ), subarray<unsigned char*>( frame, sizeof frame ), l );
@@ -335,7 +339,7 @@ int main( int argc, char** )
             "9: the sample's sender and receiver, through the sample's codec: what was given is kept" );
   }
   {
-    Strong::Frames<Rec, Fields> r{ Rec() };
+    Strong::Frames<Framing<Rec, Fields>> r{ Rec() };
     Counter c;
     tried.clear();
     Counter::steps = 0;

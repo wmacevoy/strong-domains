@@ -1,3 +1,51 @@
+## 2026-12-15 — Strong::Frames round 7: the bytes opaque, only a pub a nonce, lengths a named K4
+
+**What happened.** The fresh review of the operation list proved sound (docs/reviews/2026-12-15-fresh-
+review-frames-sound.md) held: an end could put in the clear whether two of its users' values are equal
+(`opens` compares terms, and a one-to-one renaming keeps every equality); `Hides` was owed by nothing.
+Most earlier findings were in frames.h's C++ turning bytes into terms. The owner (2026-12-15): keep the
+theorem; make the bytes opaque, the codec outside the trusted part; let only a pub be a nonce; name
+each codec's lengths as an assumption.
+
+**What it changed.**
+- *Opaque bytes.* `Frames.Spec` is now the adopter's frame codec, `frame` and `opn`, with one law
+  (`Frames.Laws.opens`); head, cipher, payload codec and `Codes` left Frames.lean. frames.h is
+  `Strong::Frames<C>`: it hands the codec windows and wipes them, and parses no byte. It seals before it
+  commits (was: commit, then seal), and spends a nonce before the codec has it, so a codec failure is a
+  refused step (a run the model has) and no nonce is handed twice. The sample's codec moved to the
+  sample (`sample/frames/framing.h`, `frames/Instance.lean` `Layers`, `frames/FieldsPayloadOwed.lean`
+  and `frames/FieldsPayloadProof.lean`, moved from proofs/); exchange.py and prove.sh owe nothing of a
+  codec (`from/A_B` says `frames`).
+- *Only a pub a nonce.* `Ops.sealable` (Network.lean, term.h): a nonce a `pub`, a key the key or a
+  `pub` (the review's red case compares users' values as keys, so the nonce alone would not have closed
+  it: said here as the owner's rule's reach, raised in the report); `seal` gives `pub 0`, `opens` false,
+  otherwise. Sound.lean proves the list of every `Merge` (two values may become one), not only of
+  one-to-one renamings: no operation tells whether two users' values are equal. Red, seen failing: the
+  reviewer's `EqRed.lean` (`same_value` false); `opens_unrestricted_unmerged` (the comparison as it was);
+  green: `EqNow.lean`. `Reach.rename` stays one-to-one: the network's own `Knows.twice` tells two sealed
+  terms apart. The exchange red case `nonced.h` (a user's value as nonce) now seals `pub 0`
+  (`nonced_seals_nothing`; was `nonced_fails`). compare.py builds any seal with `Term::make`.
+- *Hides a named K4.* `Frames.Hides F`, of the codec's frames and of merges, stated beside the theorem
+  (Sound.lean), not owed; `Grows` folded into it; `fields_not_hides` the red case.
+
+**Each earlier finding.** Codex 1: 1 (any term as given) still frames.h's, closed (refused); 2, 6, 7
+(copies, lint, other methods) unchanged, closed as before; 3 (K4 wording) rewritten of the codec; 4
+(Laws vs the concrete decoder) closed: the decoder left the trusted part; 5 (TAG wrap) left it
+(framing.h's static_assert, sample), recursion and terminate still term.h's, plausible; 8 closed; 9 by
+design. Codex 2: 1 (plaintext past the codec's bytes) left it (the codec's; the sample hands its payload
+codec exactly its room); 2 (open errors) closed, `Opened::FAILED` refuses; 3 (nonce after rollback)
+closed more strongly (spent before the codec); 4 (codec proof) left it (adopter's; the sample proves
+its own); 5 (aliasing) open as a stated precondition; 6, 8 kept in frames.h, closed; 7 (in place) left
+it (the binding's, sample). Fresh: 1 closed (CODEC_ONLY); 2 closed by leaving: the codec is the
+adopter's, named, owed by no tool; 3 (failed seal) closed (seal before commit); 4 closed; 5 (cipher
+length) left it. Fresh-sound: the equality leak closed; Hides a named K4; Hides of repeated values
+closed (merges); listed.py reads field names only, open (the statements are read by a person); this
+FINDINGS' earlier "fresh 4 a stated K4" was wrong: it was fixed in code (250e75b).
+
+**New.** A nonce is spent on any codec failure, even one before the library (an out window too short):
+an end over a counter is then refused from that nonce on, so the program must end the link. Kept: the
+wrapper cannot tell, through an opaque codec, whether the library had the nonce.
+
 ## 2026-12-15 — Strong::Frames: the operation list proved sound, not read again
 
 **What happened.** Five rounds of review of Strong::Frames (docs/reviews/2026-12-15-codex-frames.md,

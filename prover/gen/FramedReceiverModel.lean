@@ -38,7 +38,7 @@ def receive_gives (me : FramedReceiver) («from» : BitVec 64) (got : Network.Te
   let mut got := got
   return (me, (Network.Ops.pub 0#64))
 
-/-- A branch of `receive` (FramedReceiver.subject.hpp:162:42): what it changes. -/
+/-- A branch of `receive` (FramedReceiver.subject.hpp:169:42): what it changes. -/
 def receive.block2 (fuel : Nat) (me : FramedReceiver) («from» : BitVec 64) (got : Network.Term) (n : BitVec 64) : Option (FramedReceiver) := do
   let mut me := me
   me := { me with kept := (Network.Ops.second (Network.Ops.second (Network.Ops.second got))) }
@@ -46,7 +46,7 @@ def receive.block2 (fuel : Nat) (me : FramedReceiver) («from» : BitVec 64) (go
   me := { me with peer := «from» }
   return (me)
 
-/-- A branch of `receive` (FramedReceiver.subject.hpp:160:35): what it changes. -/
+/-- A branch of `receive` (FramedReceiver.subject.hpp:167:35): what it changes. -/
 def receive.block1 (fuel : Nat) (me : FramedReceiver) («from» : BitVec 64) (got : Network.Term) : Option (FramedReceiver) := do
   let mut me := me
   let mut n : BitVec 64 := (Network.Ops.number (Network.Ops.first got))

@@ -7,9 +7,11 @@ open Network
 /-! Sound.lean's theorems met and refused by the samples. The sample pair treats users' values as
 names (`sender_respects`, `receiver_respects`), so `Frames.framed_rename` holds of it. Red: the
 fresh review's leaking sender (sample/frames/red/leak.h, its user's value's number as the nonce, as
-the generator reads it) does not (`leak_not`); and the sample codec's lengths tell a user's value
-(`fields_not_hides`: a fragment without its leading zeros is one byte for 1 and two for 256). The
-stand-in cipher grows by length alone (`toy_grows`), so `Frames.Grows` is no contradiction. -/
+the generator reads it) does not (`leak_not`); the comparison `opens` made before round 7, of any key
+and nonce, tells two users' values apart (`opens_unrestricted_unmerged`: what the sealable rule
+closes); and the sample frame codec fails the named K4 `Frames.Hides` (`fields_not_hides`: a fragment
+without its leading zeros is one byte for 1 and two for 256), so a protocol over it tells something of
+its users' values by length. -/
 
 /-- Two users' values swapped. -/
 def swap (a b n : Nat) : Nat := if n = a then b else if n = b then a else n
@@ -22,31 +24,40 @@ theorem swap_renaming {a b : Nat} (ha : a ≠ 0) (hb : b ≠ 0) : Renaming (swap
     repeat' split at h
     all_goals omega
 
-theorem toy_grows : Frames.Grows Frames.Toy.spec := by
-  intro n x y h; simp [Frames.Toy.spec, Frames.Toy.enc, h]
-
-/-- Red: the sample codec's lengths tell a user's value. -/
-theorem fields_not_hides : ¬ Frames.Hides Frames.Fields.pe := by
+/-- Red: the sample frame codec's lengths tell a user's value (the frame of a payload holding 1 is
+one byte shorter than of the same payload holding 256): it does not keep the named K4. -/
+theorem fields_not_hides : ¬ Frames.Hides Frames.Fields.spec := by
   intro h
-  unfold Frames.Hides at h
-  have hρ := swap_renaming (a := 1) (b := 256) (by decide) (by decide)
-  have hb : ∀ n, n < 2 ^ 64 → swap 1 256 n < 2 ^ 64 := by
-    intro n hn
-    by_cases h1 : n = 1 <;> by_cases h2 : n = 256 <;> simp [swap, h1, h2] <;> omega
-  have hs : Frames.Small (.pair (.pub 0) (.pair (.pub 0) (.secret 1))) := by
-    simp only [Frames.Small]
-    decide
-  have key := h (swap 1 256) hρ hb _ hs
-  have e1 : (Frames.Fields.pe (.pair (.pub 0) (.pair (.pub 0) (.secret 1)))).map List.length = some 17 := by
-    decide
-  have e2 : (Frames.Fields.pe (Term.rename (swap 1 256) (.pair (.pub 0) (.pair (.pub 0) (.secret 1))))).map List.length = some 18 := by
-    decide
-  rw [e1, e2] at key
-  simp at key
+  have hm : Merge (swap 1 256) := ⟨by grind [swap], fun a ha => by grind [swap]⟩
+  have hb : ∀ n, n < 2 ^ 64 → swap 1 256 n < 2 ^ 64 := fun n _ => by grind [swap]
+  have hn : (0 : Nat) < 2 ^ 64 := by decide
+  have hs : Frames.Small (Term.pair (Term.pub 0) (Term.pair (Term.pub 0) (Term.secret 1))) := by simp [Frames.Small]
+  have key := h (swap 1 256) hm hb 0 _ hn hs
+  revert key
+  decide
+
+/-- The comparison of `Network.Ops.opens` before round 7: of any key and nonce. -/
+def opensAsWas (k n : Term) : Term → Bool
+  | .seal k' n' _ => k' == k && n' == n
+  | _ => false
+
+
+/-- Red: it does not keep a merge (it tells whether two users' values are equal): a user's value 2
+sealed as a key, compared with 1, is not 1; merged, it is. -/
+theorem opens_unrestricted_unmerged :
+    ¬ ∀ ρ, Merge ρ → ∀ k n t, opensAsWas (k.rename ρ) (n.rename ρ) (t.rename ρ) = opensAsWas k n t := by
+  intro h
+  have hM : Merge (fun n => if n = 2 then 1 else n) := by
+    refine ⟨by decide, ?_⟩
+    intro a ha
+    split at ha <;> omega
+  have key := h _ hM (.secret 2) (.pub 0) (.seal (.secret 1) (.pub 0) (.pub 0))
+  revert key
+  decide
 
 theorem sender_respects_act_gives {ρ : Nat → Nat} (hρ : Renaming ρ) (s : FramedSender) (t : Term) :
     FramedSender.act_gives s (t.rename ρ) = (FramedSender.act_gives s t).map fun o => (o.1, o.2.rename ρ) := by
-  have hS := Ops.sound hρ
+  have hS := Ops.sound hρ.merge
   unfold FramedSender.act_gives
   by_cases h : s.count = (-1#64)
   · rw [if_pos h, if_pos h]
@@ -59,7 +70,7 @@ theorem sender_respects_act {ρ : Nat → Nat} (s : FramedSender) (t : Term) :
 
 theorem sender_respects {ρ : Nat → Nat} (hρ : Renaming ρ) :
     FramedSender_FramedReceiver.framedSenderInner.Respects ρ id := by
-  have hS := Ops.sound hρ
+  have hS := Ops.sound hρ.merge
   refine ⟨?_, ?_, ?_⟩
   · first
     | rfl
@@ -104,7 +115,7 @@ theorem receiver_respects_receive {ρ : Nat → Nat} (hs : Network.Sound ρ) (s 
 
 theorem receiver_respects {ρ : Nat → Nat} (hρ : Renaming ρ) :
     FramedSender_FramedReceiver.framedReceiverInner.Respects ρ (keptRenamed ρ) := by
-  have hs := Network.Ops.sound hρ
+  have hs := Network.Ops.sound hρ.merge
   refine { start := ?_, receive := ?_, act := ?_ }
   · rfl
   · intro s x t

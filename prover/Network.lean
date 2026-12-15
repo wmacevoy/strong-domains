@@ -293,14 +293,23 @@ def is_secret : Term → Bool
 def secret_number : Term → BitVec 64
   | .secret k => if k = 0 then 0 else BitVec.ofNat 64 k
   | _ => 0
-def «seal» (k n p : Term) : Term := .seal k n p
+/-- What may be a seal's key and nonce: the nonce a `pub`, the key the key or a `pub`; never a user's
+value (the owner, 2026-12-15). So no comparison `opens` makes is of two users' values: with one, an
+end could put in the clear whether two of them are equal (docs/reviews/2026-12-15-fresh-review-
+frames-sound.md). Of anything else, `seal` gives `pub 0` and `opens` false. Not an operation of an
+end's own (term.h's `seal` and `opens` ask it). -/
+@[simp] def sealable : Term → Term → Bool
+  | .secret 0, .pub _ => true
+  | .pub _, .pub _ => true
+  | _, _ => false
+def «seal» (k n p : Term) : Term := if sealable k n then .seal k n p else .pub 0
 def opens (k n : Term) : Term → Bool
-  | .seal k' n' _ => k' == k && n' == n
+  | .seal k' n' _ => sealable k n && k' == k && n' == n
   | _ => false
 /-- As the cipher: nothing is opened without its key. -/
 def opened (k n t : Term) : Term :=
   match t with
-  | .seal k' n' p => if k' == k && n' == n then p else .pub 0
+  | .seal k' n' p => if sealable k n && k' == k && n' == n then p else .pub 0
   | _ => .pub 0
 
 /-- What a term lent to a cipher's `open` is after it (trusted/term.h, `Strong::Cipher::open`; a

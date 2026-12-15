@@ -10,23 +10,39 @@ if it is sent, or opened from a seal whose key it knows. Its number k says nothi
 nothing of what it names. So the model is sound only if nothing an end does tells one name from
 another: if an end could turn `secret k` into a number it sends in the clear (`secret_number`), or
 make `secret k` of a number the network chose (`secret`), the network would know a value the model
-says it does not (docs/reviews/2026-12-15-fresh-review-frames.md, 1). The statement of that is
-renaming: rename every user's value (one to one, the key kept: `Renaming`) and every operation an end
-may do to a term gives the renamed result, and every number or truth it gives is unchanged
-(`Sound`, one field for each operation; `Ops.sound` proves it). Then (`Reach.rename`) every world two
-such ends reach, renamed, they reach too, the numbers the network saw unchanged: what the network sees
-in the clear is the same whichever values the users gave. Over the wrapper the same holds of every
-world of bytes (`Frames.framed_rename`), and a frame's length tells nothing of a user's value if the
-payload codec's lengths do not (`Frames.Hides`) and the cipher's do not (`Frames.Grows`)
-(`Frames.frames_lengths`).
+says it does not (docs/reviews/2026-12-15-fresh-review-frames.md, 1); and if it could compare two
+users' values, it could send in the clear whether they are equal (docs/reviews/2026-12-15-fresh-
+review-frames-sound.md), so only a `pub` may be a nonce, and only the key or a `pub` a key
+(`Ops.sealable`, Network.lean). The statement of that is merging: map users' values to users' values,
+any way at all, even two to one, the key kept (`Merge`), and every operation an end may do to a term
+gives the merged result, and every number or truth it gives is unchanged (`Sound`, one field for each
+operation; `Ops.sound` proves it). So no operation tells whether two users' values are equal (red:
+the comparison as it was, `Renamed.lean`, `opens_unrestricted_unmerged`). Then, for a one to one
+merge (`Renaming`: the network's own `Knows.twice` tells two sealed terms apart, which honest ends
+never let it use), every world two such ends reach, renamed, they reach too, the numbers the network
+saw unchanged (`Reach.rename`): what the network sees in the clear is the same whichever values the
+users gave. Over the wrapper the same holds of every world of bytes (`Frames.framed_rename`).
+
+A frame's length is the adopter's frame codec's (Frames.lean: the bytes are opaque). That it tells
+nothing of a user's value is A NAMED K4 an adopter states of its codec (`Frames.Hides`), not owed by
+the prover; with it, the frames of payloads and of their merges are as long (`Frames.frames_lengths`).
+Shown wrong by a codec whose frame of one value is longer than of another: the sample's fails it (17
+bytes for 1, 18 for 256: `fields_not_hides`, Renamed.lean), so a protocol over it tells the network
+something of its users' values by length.
 
 The list is reader.py's `TERM_OPS` (trusted/term.h's functions) less exchange.py's `CODEC_ONLY`,
 with `opened_in` (a handle's open); frames/check.sh checks the names are this structure's fields.
 `secret` and `secret_number` are not sound (`Ops.secret_unsound`, `Ops.secret_number_unsound`): they
-are a payload codec's alone, whose bytes are sealed. Not here: that an end's model is made of the list
+are a codec's alone, whose bytes are sealed. Not here: that an end's model is made of the list
 (the generator's reading, which refuses anything else done to a term), and that frames.h is
 `Frames.bytes` (read by a person, and run). -/
 namespace Network
+
+/-- A merge of users' values: the key (`secret 0`) kept, and no user's value made the key; two
+values may be made one. -/
+structure Merge (ρ : Nat → Nat) : Prop where
+  key : ρ 0 = 0
+  user : ∀ a, ρ a = 0 → a = 0
 
 /-- A renaming of users' values: one to one, and the key (`secret 0`) kept. -/
 structure Renaming (ρ : Nat → Nat) : Prop where
@@ -40,8 +56,8 @@ def Term.rename (ρ : Nat → Nat) : Term → Term
   | .pair a b => .pair (a.rename ρ) (b.rename ρ)
   | .seal k n p => .seal (k.rename ρ) (n.rename ρ) (p.rename ρ)
 
-/-- What every operation an end may do to a term (`Network.Ops`, trusted/term.h) keeps of a renaming:
-one that gives a term gives the renamed term of renamed arguments; one that gives a number or a truth
+/-- What every operation an end may do to a term (`Network.Ops`, trusted/term.h) keeps of a merge:
+one that gives a term gives the merged term of merged arguments; one that gives a number or a truth
 gives the same of them. -/
 structure Sound (ρ : Nat → Nat) : Prop where
   pub : ∀ n, (Ops.pub n).rename ρ = Ops.pub n
@@ -107,42 +123,124 @@ theorem Term.rename_one {ρ : Nat → Nat} (hρ : Renaming ρ) {s t : Term} (h :
       rw [ihk h.1, ihn h.2.1, ihp h.2.2]
     | _ => simp [Term.rename] at h
 
-theorem ops_sound_beq {ρ : Nat → Nat} (hρ : Renaming ρ) (a b : Term) :
-    (a.rename ρ == b.rename ρ) = (a == b) := by
-  by_cases h : a = b
-  · subst h; simp
-  · have h' : ¬ a.rename ρ = b.rename ρ := fun e => h (Term.rename_one hρ e)
-    have e1 : (a == b) = false := by simpa using h
-    have e2 : (a.rename ρ == b.rename ρ) = false := by simpa using h'
-    rw [e1, e2]
+theorem Renaming.merge {ρ : Nat → Nat} (hρ : Renaming ρ) : Merge ρ :=
+  by grind [Term.rename, Ops.sealable, Ops.seal, Ops.opens, Ops.opened, Merge, Renaming]
 
-theorem ops_sound_zero {ρ : Nat → Nat} (hρ : Renaming ρ) (k : Nat) : ρ k = 0 ↔ k = 0 := by
+theorem ops_sound_zero {ρ : Nat → Nat} (hρ : Merge ρ) (k : Nat) : ρ k = 0 ↔ k = 0 :=
+  ⟨hρ.user k, fun h => h ▸ hρ.key⟩
+
+theorem ops_sound_sealable {ρ : Nat → Nat} (hρ : Merge ρ) (k n : Term) :
+    Ops.sealable (k.rename ρ) (n.rename ρ) = Ops.sealable k n := by
+  cases k with
+  | pub a => cases n <;> simp [Term.rename, Ops.sealable]
+  | secret m =>
+    by_cases hm : m = 0
+    · subst hm
+      cases n <;> simp [Term.rename, Ops.sealable, hρ.key]
+    · have hne : ρ m ≠ 0 := fun h => hm (hρ.user m h)
+      cases n <;> simp [Term.rename, Ops.sealable, hm, hne]
+  | pair a b => cases n <;> simp [Term.rename, Ops.sealable]
+  | «seal» a b c => cases n <;> simp [Term.rename, Ops.sealable]
+
+theorem ops_sound_fixed {ρ : Nat → Nat} (hρ : Merge ρ) {k n : Term} (h : Ops.sealable k n = true) :
+    k.rename ρ = k ∧ n.rename ρ = n := by
+  cases k with
+  | pub m => cases n with
+    | pub p => simp [Term.rename]
+    | _ => simp at h
+  | secret m =>
+    cases n with
+    | pub p =>
+      simp only [Ops.sealable] at h
+      split at h <;> simp_all [Term.rename, hρ.key]
+    | _ => simp at h
+  | pair a b => simp at h
+  | «seal» a b c => simp at h
+
+theorem ops_sound_beq_fixed {ρ : Nat → Nat} (hρ : Merge ρ) {k n : Term} (h : Ops.sealable k n = true) (t u : Term) :
+    (t.rename ρ == k) = (t == k) ∧ (u.rename ρ == n) = (u == n) := by
+  have hn : ∃ p, n = .pub p := by
+    cases n with
+    | pub p => exact ⟨p, rfl⟩
+    | _ => cases k <;> simp [Ops.sealable] at h
+  obtain ⟨p, rfl⟩ := hn
   constructor
-  · intro h; apply hρ.one; rw [hρ.key]; exact h
-  · intro h; subst h; exact hρ.key
+  · rw [Bool.eq_iff_iff]
+    simp only [beq_iff_eq]
+    cases k with
+    | pub m => cases t <;> simp [Term.rename]
+    | secret m =>
+      have hm : m = 0 := by
+        cases m with
+        | zero => rfl
+        | succ m => simp [Ops.sealable] at h
+      subst hm
+      cases t with
+      | pub j => simp [Term.rename]
+      | secret j =>
+        simp only [Term.rename, Term.secret.injEq]
+        exact ⟨hρ.user j, fun e => by subst e; exact hρ.key⟩
+      | pair a b => simp [Term.rename]
+      | «seal» a b c => simp [Term.rename]
+    | pair a b => simp [Ops.sealable] at h
+    | «seal» a b c => simp [Ops.sealable] at h
+  · rw [Bool.eq_iff_iff]
+    simp only [beq_iff_eq]
+    cases u <;> simp [Term.rename]
 
-theorem ops_sound_opens {ρ : Nat → Nat} (hρ : Renaming ρ) (k n t : Term) :
+theorem ops_sound_seal {ρ : Nat → Nat} (hρ : Merge ρ) (k n p : Term) :
+    (Ops.seal k n p).rename ρ = Ops.seal (k.rename ρ) (n.rename ρ) (p.rename ρ) := by
+  have e := ops_sound_sealable hρ k n
+  simp only [Ops.seal, e]
+  split <;> simp [Term.rename]
+
+theorem ops_sound_opens {ρ : Nat → Nat} (hρ : Merge ρ) (k n t : Term) :
     Ops.opens (k.rename ρ) (n.rename ρ) (t.rename ρ) = Ops.opens k n t := by
-  cases t <;> simp [Term.rename, Ops.opens, ops_sound_beq hρ]
+  cases t with
+  | pub m => simp [Ops.opens, Term.rename]
+  | secret m => simp [Ops.opens, Term.rename]
+  | pair a b => simp [Ops.opens, Term.rename]
+  | «seal» k' n' p =>
+    simp only [Ops.opens, Term.rename]
+    by_cases h : Ops.sealable k n = true
+    · obtain ⟨hk, hn⟩ := ops_sound_fixed hρ h
+      have hb := ops_sound_beq_fixed hρ h k' n'
+      rw [hk, hn, hb.1, hb.2]
+    · have h' : Ops.sealable k n = false := Bool.eq_false_iff.mpr h
+      have hs := ops_sound_sealable hρ k n
+      simp only [hs, h', Bool.false_and]
 
-theorem ops_sound_opened {ρ : Nat → Nat} (hρ : Renaming ρ) (k n t : Term) :
+theorem ops_sound_opened {ρ : Nat → Nat} (hρ : Merge ρ) (k n t : Term) :
     (Ops.opened k n t).rename ρ = Ops.opened (k.rename ρ) (n.rename ρ) (t.rename ρ) := by
   cases t with
-  | pub m => simp [Term.rename, Ops.opened]
-  | secret m => simp [Term.rename, Ops.opened]
-  | pair a b => simp [Term.rename, Ops.opened]
+  | pub m => rfl
+  | secret m => rfl
+  | pair a b => rfl
   | «seal» k' n' p =>
-    simp only [Term.rename, Ops.opened, ops_sound_beq hρ]
-    split <;> simp [Term.rename]
+    by_cases hs : Ops.sealable k n = true
+    · obtain ⟨hk, hn⟩ := ops_sound_fixed hρ hs
+      obtain ⟨hb1, hb2⟩ := ops_sound_beq_fixed hρ hs k' n'
+      unfold Ops.opened
+      simp only [Term.rename]
+      rw [hk, hn, hs, hb1, hb2]
+      by_cases hc : (k' == k && n' == n) = true
+      · simp [hc]
+      · simp [hc, Term.rename]
+    · have hs0 : Ops.sealable k n = false := Bool.eq_false_iff.2 hs
+      have hs' : Ops.sealable (k.rename ρ) (n.rename ρ) = false := by
+        rw [ops_sound_sealable hρ k n]; exact hs0
+      unfold Ops.opened
+      simp only [hs0, hs', Bool.false_and, Bool.false_eq_true, ite_false, Term.rename]
 
-theorem ops_sound_opened_in {ρ : Nat → Nat} (hρ : Renaming ρ) (k n t : Term) :
+theorem ops_sound_opened_in {ρ : Nat → Nat} (hρ : Merge ρ) (k n t : Term) :
     (Ops.opened_in k n t).rename ρ = Ops.opened_in (k.rename ρ) (n.rename ρ) (t.rename ρ) := by
   unfold Ops.opened_in
   rw [ops_sound_opens hρ k n t]
   by_cases h : Ops.opens k n t <;> simp [h, ops_sound_opened hρ]
 
-/-- THE THEOREM of the list: every operation an end may do to a term keeps every renaming. -/
-theorem Ops.sound {ρ : Nat → Nat} (hρ : Renaming ρ) : Sound ρ := by
+/-- THE THEOREM of the list: every operation an end may do to a term keeps every merge, so none tells
+whether two users' values are equal. -/
+theorem Ops.sound {ρ : Nat → Nat} (hρ : Merge ρ) : Sound ρ := by
   constructor
   · intro n; rfl
   · simp [Ops.key, Term.rename, hρ.key]
@@ -163,7 +261,7 @@ theorem Ops.sound {ρ : Nat → Nat} (hρ : Renaming ρ) : Sound ρ := by
         simp [Term.rename, Ops.is_secret, e1, e2]
     · simp [Term.rename, Ops.is_secret]
     · simp [Term.rename, Ops.is_secret]
-  · intro k n p; rfl
+  · intro k n p; exact ops_sound_seal hρ k n p
   · intro k n t; exact ops_sound_opens hρ k n t
   · intro k n t; exact ops_sound_opened hρ k n t
   · intro k n t; exact ops_sound_opened_in hρ k n t
@@ -258,16 +356,14 @@ theorem Reach.rename {ρ : Nat → Nat} (hρ : Renaming ρ) {ea : End A} {eb : E
 
 namespace Frames
 
-/-- A payload codec whose lengths tell nothing of a user's value: of a term a C++ term can be and any
-renaming that keeps numbers under 2^64, the payload and its renaming are written in as many bytes, or
-neither is written. -/
-def Hides (pe : Term → Option Bytes) : Prop :=
-  ∀ ρ, Renaming ρ → (∀ n, n < 2 ^ 64 → ρ n < 2 ^ 64) → ∀ p, Small p →
-    (pe (p.rename ρ)).map List.length = (pe p).map List.length
-
-/-- A cipher whose sealed bytes' length is told by the plaintext's length alone (an AEAD adds `TAG`). -/
-def Grows (F : Spec) : Prop :=
-  ∀ n x y, x.length = y.length → (F.enc n x).length = (F.enc n y).length
+/-- A NAMED K4, of an adopter's frame codec, stated by the adopter, not owed by the prover: a frame's
+length tells nothing of a user's value. Of a nonce below 2^64, a term a C++ term can be, and any merge
+of users' values that keeps numbers under 2^64, the frame of the payload and of its merge are as long,
+or neither is written. Shown wrong by a codec whose frame of one value is longer than of another (the
+sample's: `fields_not_hides`, Renamed.lean). -/
+def Hides (F : Spec) : Prop :=
+  ∀ ρ, Merge ρ → (∀ n, n < 2 ^ 64 → ρ n < 2 ^ 64) → ∀ n p, n < 2 ^ 64 → Small p →
+    (F.frame n (p.rename ρ)).map List.length = (F.frame n p).map List.length
 
 theorem unframe_rename_key {ρ : Nat → Nat} (hρ : Renaming ρ) (j : Nat) : ρ j = 0 ↔ j = 0 :=
   ⟨fun h => hρ.one j 0 (h.trans hρ.key.symm), fun h => h ▸ hρ.key⟩
@@ -366,48 +462,24 @@ theorem framed_rename {F : Spec} (hl : Laws F) {ρ : Nat → Nat} (hρ : Renamin
     (h : Reach F (bytes F ea) (bytes F eb) w) : Network.Reach (terms ea) (terms eb) (w.rename ρ ra rb) :=
   Network.Reach.rename hρ (terms_respects hρ ha) (terms_respects hρ hb) (framed_reach hl h)
 
-/-- Two frames of one nonce, of payloads whose bytes are as long, are as long (the head is the same). -/
-theorem frames_lengths_frame {F : Spec} (hg : Grows F) (n : Nat) {x y : Bytes} (h : y.length = x.length) :
-    (F.frame n y).length = (F.frame n x).length := by
-  unfold Spec.frame
-  simp [List.length_append, hg n y x h]
-
 /-- A frame's length tells nothing of a user's value: the frames written of payloads and of their
-renamings are as long, one by one (or neither is written), when the codec hides and the cipher grows
-by length alone. -/
-theorem frames_lengths {F : Spec} (hh : Hides F.pe) (hg : Grows F) {ρ : Nat → Nat} (hρ : Renaming ρ)
-    (hs : ∀ n, n < 2 ^ 64 → ρ n < 2 ^ 64) {fs : List (Nat × Term)} (hp : ∀ q ∈ fs, Small q.2) :
+merges are as long, one by one (or neither is written), of a codec that hides (the K4 `Hides`). -/
+theorem frames_lengths {F : Spec} (hh : Hides F) {ρ : Nat → Nat} (hρ : Merge ρ)
+    (hs : ∀ n, n < 2 ^ 64 → ρ n < 2 ^ 64) {fs : List (Nat × Term)} (hp : ∀ q ∈ fs, q.1 < 2 ^ 64 ∧ Small q.2) :
     (F.frames (fs.map fun q => (q.1, q.2.rename ρ))).map (List.map List.length) = (F.frames fs).map (List.map List.length) := by
   induction fs with
-  | nil => simp [Spec.frames]
+  | nil => rfl
   | cons q qs ih =>
-    have hq : Small q.2 := hp q (by simp)
-    have ih' := ih (fun r hr => hp r (by simp [hr]))
-    have hl := hh ρ hρ hs q.2 hq
+    have hq := hp q (List.mem_cons_self ..)
+    have hqs : ∀ r ∈ qs, r.1 < 2 ^ 64 ∧ Small r.2 := fun r hr => hp r (List.mem_cons_of_mem _ hr)
+    have hl := hh ρ hρ hs q.1 q.2 hq.1 hq.2
+    have ih' := ih hqs
     simp only [List.map_cons, Spec.frames]
-    cases ha : F.pe q.2 with
-    | none =>
-      cases hb : F.pe (q.2.rename ρ) with
-      | none => simp
-      | some y => simp [ha, hb] at hl
-    | some x =>
-      cases hb : F.pe (q.2.rename ρ) with
-      | none => simp [ha, hb] at hl
-      | some y =>
-        have hxy : y.length = x.length := by simpa [ha, hb] using hl
-        have hF := frames_lengths_frame hg q.1 hxy
-        cases hfa : F.frames qs with
-        | none =>
-          cases hfb : F.frames (qs.map fun r => (r.1, r.2.rename ρ)) with
-          | none => simp [ha, hb, hfa, hfb]
-          | some bs => simp [hfa, hfb] at ih'
-        | some as =>
-          cases hfb : F.frames (qs.map fun r => (r.1, r.2.rename ρ)) with
-          | none => simp [hfa, hfb] at ih'
-          | some bs =>
-            have ihs : bs.map List.length = as.map List.length := by
-              simpa [hfa, hfb] using ih'
-            simp [ha, hb, hfa, hfb, hF, ihs]
+    generalize F.frame q.1 (q.2.rename ρ) = A at hl ⊢
+    generalize F.frame q.1 q.2 = B at hl ⊢
+    generalize F.frames (qs.map fun q => (q.1, q.2.rename ρ)) = C at ih' ⊢
+    generalize F.frames qs = D at ih' ⊢
+    cases A <;> cases B <;> cases C <;> cases D <;> simp_all
 
 end Frames
 end Network
