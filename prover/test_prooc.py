@@ -1912,7 +1912,7 @@ PROOF( steps_are_at_most_nine )
                 break
         said = open(os.path.join(gen, "CClaimsOwed.lean")).read() if os.path.exists(os.path.join(gen, "CClaimsOwed.lean")) else ""
         check("a const method that loops, in a PROVE: some fuel is enough, each call its own, and Lean takes the statement",
-              r.returncode == 0 and "C.steps fuel" in said and re.search(r"∃ (fuel\d+) r\d+ (?!\1)(fuel\d+) r\d+,", said) is not None,
+              r.returncode == 0 and "C.steps fuel" in said and re.search(r"∃ (fuel'\d+) r'\d+ (?!\1)(fuel'\d+) r'\d+,", said) is not None,
               "(exit %d) %s" % (r.returncode, out.strip()[-300:]))
 
 
@@ -1968,7 +1968,7 @@ CLAIM( a_loaded_window_is_first )
                 break
         said = open(os.path.join(gen, "WClaimsOwed.lean")).read() if os.path.exists(os.path.join(gen, "WClaimsOwed.lean")) else ""
         check("a window handed to a const method, in a HOLDS: the loop's bytes, and Lean takes the statement",
-              r.returncode == 0 and re.search(r"W\.first \w+ \(b\) = some", said) is not None,
+              r.returncode == 0 and re.search(r"W\.first [\w']+ \(b\) = some", said) is not None,
               "(exit %d) %s" % (r.returncode, out.strip()[-300:]))
 
 
