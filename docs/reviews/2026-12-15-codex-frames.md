@@ -100,3 +100,69 @@ Reading of e3ee99aa, paths relative to `strong-domains/prover/`. **The Lean impl
 I found no discrepancy in well-formed bounded tree encoding, trailing-byte rejection, maximum nonce handling, unframe/read agreement or ordered list mapping (`Frames.lean:88–105,175–179,211–213`). Generated outputs are singletons. The reverse direction, including actual successful acceptance with available buffers, is unproved. A program that always supplies an empty output still passes the term-level acceptance obligation (`exchange_claims.py:456–473`).
 
 I syntax-checked the sample calls, copies, member pointer and template with C++20 on stdin. No scratch files, execution, Lean, build, lint run, real binding or independent proof audit.
+
+## Second review: the codec parameter, the lending, the refusal (2026-12-15)
+
+Three defects an adopter's spec side found were fixed in `7f0d103`, each with a red case seen
+failing against frames.h as it was (`ccf61ff`): a plaintext of fields then a fragment handed to the
+end as pub( 0 ); the binding handed a plaintext buffer of frames.h's own, sealing and opening; and a
+short out window ending the process (exit 134). Then Codex reviewed the change.
+
+### How it ran
+
+As the first review ran: the packet `git archive` of branch `frames-codec` at `7f0d103` with
+`CHANGE.diff` (`ccf61ff..7f0d103`), strong-domains alone, in a fresh git repository under /tmp;
+`codex exec --sandbox workspace-write`, network off, `/tmp` and `$TMPDIR` excluded from writes,
+inside a private mount namespace (`unshare -Urm`) with tmpfs over `~/projects`, Claude's records,
+`~/.ssh`, `~/.gnupg`, the gh, burst, git-crypt and Anthropic config, and `/tmp/claude-1000`. A probe
+through the real binary's sandbox (`codex sandbox`) first showed each hidden, writes in home and
+/tmp blocked, writes inside allowed, network off. Brief: holes in the codec parameter and the
+lending (and the refusal), file:line, a failing case, the smallest fix, what was not checked, at most
+1,500 words. Exit 0 inside the 45-minute limit, about 62,000 tokens; one new file, `REVIEW.md`
+(1,011 words), nothing else changed. It compiled and ran C++ probes; no Lean, lint or real AEAD.
+
+### Marks
+
+Fixes in the commit after `7f0d103`, red first (`frames/run.cpp`).
+
+| # | Finding (Codex) | Mark | Why, and what was done |
+|---|---|---|---|
+| 1 | A codec keeping the laws may leave plaintext in `out` past its bytes; it survives success and refusal | confirmed | **Fixed:** what the codec leaves past its bytes is wiped before sealing; a failed seal wipes all of `out`. Red: `Scribble` (the sample's codec, one byte left at the window's end), kept on success and refusal before. |
+| 2 | A library error in `open` returned as false is handed on as pub( 0 ): the end commits a step the model does not have for those bytes | confirmed (contract) | The binding's `open` contract already says false only when `in` is not what seal wrote; **said** plainly now: false is a rejection only, an error that is not one is the binding's to end on. A three-way result is the alternative, left for a real binding. |
+| 3 | A seal that fails after the library used nonce n, then the end restored, lets the library seal under n again | plausible | What a failed seal wrote is wiped and never sent, so at most one sealing under n leaves the process (the K4's confidentiality is of frames sent): **said** in the binding's contract. A library that itself limits nonce use is the binding's to read. |
+| 4 | The codec's C++ is read by a person against `pe`/`pd`, not proved: a C++ codec swapping a and b in both directions passes `Fields.laws` | confirmed, not fixed | True: the laws are proved of the Lean codec; that `fields.h` is it is read and run, as the binding and the head are. **Said** in frames.h. Proving the C++ codec as a prooc domain (its two claims as Head's are) is the next step, not done here. |
+| 5 | `len`, `in` and `out` may alias: a refusal zeroed a `len` that was the caller's state; a `len` inside `out` overwrites the head | confirmed | **Fixed:** the length is kept local and written only on success (a refusal leaves `len` as it was); **said:** `in`, `out` and `len` are apart, none the end's. Red: a `len` of 7 was 0 after a refusal. |
+| 6 | Copyable is not isolated: an end sharing a mutable counter, or a reentrant call, defeats the copy | plausible | The generator reads an end as numbers and terms (exchange.py refuses a handle or a window); not checked here whether it refuses every shared mutable field. **Said:** the end a value whose copy shares nothing that changes, not handed to the wrapper during a call. |
+| 7 | Exact in-place needs a mode that allows it (OpenSSL's EVP_EncryptUpdate conditions it) | confirmed (contract) | **Said** in the binding's contract: a mode and calls allowing exact overlap (GCM, ChaCha20-Poly1305), read once per library. |
+| 8 | Plain stores of a wipe may be dropped as dead | plausible | **Fixed:** the wipe writes through a volatile pointer. Not red-testable by a run. |
+| 9 | The sample pair cannot send through `Fields` (FramedSender's payload is an atom); a lawful codec may tell a secret by its length | confirmed | The pair's claims hold of every codec that keeps the laws, but none of its sends passes `Fields`: run.cpp's Echo is the round trip. An end-to-end pair over `Fields` is not done here. Lengths: **said** (public; the K4 hides none). |
+
+### Codex's review, as written
+
+#### Strong::Frames review, 2026-12-15 (second)
+
+**Hold adoption.** I found no counterexample to the Lean implication. With one fixed, faithfully implemented Spec, the same input bytes, isolated value state and successful library operations, the new mapping looks right. The C++ interface leaves several of those premises unchecked. Paths below are relative to `prover/`. At risk are REQ8/PRO-1 (every run), PRO-2 (a run reaches the claimed behavior), PRO-3 (one trusted network and perfect cipher), and queue 56/G4 (lent plaintext).
+
+##### Findings
+
+1. **High — plaintext survives both success and refusal.** `trusted/frames.h:34–42,184–197`. A codec can implement exactly Fields.pe and Fields.pd and use spare output as scratch. I extended Fields.write to also put the last fragment byte at the end of room when outside the frame. With a 64-byte window, TAG 2 and secret 42, I observed a successful 27-byte frame with 42 at offset 61. With seal forced to fail I got false, length zero and still 42 there. Neither law observes that byte. Only a failed write wipes all of room. Wipe room[k..size) after successful write before sealing, or require and verify that success leaves the suffix untouched. Add both regressions. A binding's partial writes *inside* its declared windows are otherwise covered on failure, including unauthenticated open.
+
+2. **High — open errors commit a different input.** `trusted/frames.h:52–54,65–73,110–115,164–169`, `Frames.lean:85–106,152–155`. I gave a valid frame to a binding simulating a library error after writing one byte. The prefix was wiped, but take returned true, and Echo committed address 5 and public zero. Spec.got gives the nonce and payload. Substituting a garbage datagram could explain that state but changes the recorded handoff. The stated open contract actually excludes such failures, while HOW IT FAILS promises refusal. Distinguish authenticated success, definite rejection and operational error. Wipe on all three and return false on error. Likewise reserve read=false for definite invalidity, or add an error result there too.
+
+3. **High — rollback can reuse a nonce already used by the library.** `trusted/frames.h:128–140,192–195`, `Network.lean:52–55`, `frames/run.cpp:46–47,188–193`. Take a counting sender with an encodable payload. Encryption at nonce zero completes but tag retrieval fails. The count rolls back. A different gift invokes encryption again at zero. SealedOnce sees only sent terms. This needn't expose two ciphertexts if the first stayed private, but the proof cannot justify a library's invocation limit or nonce discipline. The test fails before encryption. Permit retry only on guaranteed pre-use failure, otherwise retire the key/session. Test a late failure with a binding recording attempted nonces.
+
+4. **High — the codec proof stops before C++.** `README.md:722–736`, `sample/frames/fields.h:7–9`, `frames/Fields.lean:22–37,242–248`, `trusted/frames.h:166,186`. The sample explicitly relies on human correspondence review. Swapping a and b in both C++ directions preserves round trips and leaves Fields.laws green, yet sends the wrong bytes for (1,2,3) and reads the specified bytes as (2,1,3). This violates correspondence, not the theorem. Require a checked bridge or explicitly list each codec as trusted. For every initial buffer and capacity, success must mean exactly some x fitting, with k = x.length and that exact initialized prefix independent of prior contents. Distinguish some [] from none. Allow bounded partial writes on false. Require exact whole-input pd including rejection, well-formed representable Terms, and no retained aliases. Compare against Lean vectors at exact fit, one short, zero and fragment boundaries. I found no such mismatch in Fields itself.
+
+5. **High — the loan can corrupt both the step and the frame.** `trusted/frames.h:108–114,120–129,164–166,196`, `trusted/subarray.h:29–33`. I passed Echo.acts as len, initially 7. A short-output refusal left it zero. A length reference into the output header can overwrite the nonce on success. The general two-window rule already excludes overlapping input/output, but take doesn't spell this out. With out starting at in, the binding reads at in+8 and writes at in, partial overlap for k > 8. Stand even re-reads overwritten input for its checksum (`frames/run.cpp:55–62`). Require private, disjoint input, output, length and live state throughout the call, enforce at the caller boundary, and preferably return length by value.
+
+6. **High — copyability alone does not isolate a step.** `trusted/frames.h:28–29,114–115,128–139`, `Frames.lean:21–23`. A shared mutable counter advances through a rejected copy. Even with value fields, a reentrant call during seal can snapshot the same original count, commit a second send, then lose its increment to the outer commit. These are generic API cases. I didn't establish generator acceptance of shared mutable fields. Require independent value copies, faithful assignment, side-effect-free discard and serialized, non-reentrant calls through commit. Immutable shared Term nodes (`trusted/term.h:42–48`) alone don't fork a run.
+
+7. **Medium — exact aliasing needs a mode-specific guarantee.** `trusted/frames.h:45–51,192`. The pointers do coincide. [OpenSSL EVP_EncryptUpdate](https://docs.openssl.org/3.5/man3/EVP_EncryptInit/) conditions in-place operation on no buffered partial block. Generic output bounds can exceed input length. Require a reviewed mode and call sequence supporting exact overlap, checked size conversions, sufficient space at each update/final, exact total and tag lengths, including empty input. Never pass these views to a disjoint-only API.
+
+8. **Medium — logical zeroing may disappear.** `trusted/frames.h:143–146,168`, `trusted/subarray.h:110`. Ordinary stores can be eliminated when the caller discards the buffer or a reply overwrites it. Tests reading zeros make those stores observable. Use non-elidable erasure for a physical wipe guarantee. No extra serialized buffer was apparent. Term storage remains explicitly unwiped, and allocation termination before line 168 bypasses cleanup.
+
+9. **Coverage — the sample pair cannot send through Fields.** `sample/frames/sender.h:23–30`, `sample/frames/fields.h:23–27`, `frames/run.cpp:67–82,124–126`. I observed false and zero length for FramedSender with secret 1. Every gift is an atom and Fields requires a nested pair. Echo supplies that pair independently. Add one compatible end-to-end acceptance run. PRO-2 at term level alone doesn't ensure byte progress. Also, even lawful codecs can reveal a whole gift by length, for example encoding each secret k from 1 through 255 as k zero bytes. Require public lengths or padding where secrecy depends on them (`Frames.lean:18–21`).
+
+##### Checks and limits
+
+G++ C++20 syntax check passed. In-memory execution reported “frames run: every case held” and “refused” (expected exit 1), plus the probes above. No Lean executable was available. I didn't run the full check, lint, a real AEAD, or inspect optimized erasure. The session check flagged unrelated unfinished items 41–43 and low disk space.

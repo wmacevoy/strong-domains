@@ -63,6 +63,19 @@ struct Stand {
   }
 };
 
+/* The sample's codec, but leaving a byte of the plaintext past what it wrote (docs/reviews/
+   2026-12-15-codex-frames.md, second review, 1): the laws cannot see it; the wrapper must wipe it. */
+struct Scribble {
+  static bool write( const Strong::Term& p, subarray<unsigned char*> out, uint64_t& len ) noexcept
+  {
+    if ( !Fields::write( p, out, len ) )
+      return false;
+    out.set( out.size() - 1, 0x42 );
+    return true;
+  }
+  static bool read( subarray<const unsigned char*> in, Strong::Term& p ) noexcept { return Fields::read( in, p ); }
+};
+
 /* An end that gives back what it is told to, and keeps what it is handed. */
 struct Echo {
   Strong::Term next = Strong::pub( 0 );
@@ -191,6 +204,18 @@ int main( int argc, char** )
           "the library failing: refused, the plaintext the codec wrote wiped" );
   fail_seal = false;
   expect( f.act( e, secret( 1 ), subarray<unsigned char*>( out, sizeof out ), n ) && e.acts == 1, "after refusals, a step taken is kept" );
+  /* (second review, 1) What a codec leaves past its bytes is wiped, on success and on refusal. */
+  {
+    Strong::Frames<Stand, Scribble> s{ Stand() };
+    std::memset( out, 0xAA, sizeof out );
+    expect( s.act( e, secret( 1 ), subarray<unsigned char*>( out, 64 ), n ) && out[61] != 0x42, "a codec's scratch past its bytes: wiped before the frame is sent" );
+    fail_seal = true;
+    expect( !s.act( e, secret( 1 ), subarray<unsigned char*>( out, 64 ), n ) && out[61] != 0x42, "a codec's scratch past its bytes: wiped on refusal" );
+    fail_seal = false;
+  }
+  /* (second review, 5) A refusal writes nothing of the caller's but out: not len. */
+  n = 7;
+  expect( !f.act( e, secret( 1 ), subarray<unsigned char*>( out, F::HEAD + 10 ), n ) && n == 7, "a refusal leaves len as it was" );
   if ( !bad ) std::printf( "frames run: every case held\n" );
   return bad;
 }

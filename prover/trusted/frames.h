@@ -25,8 +25,10 @@
  * window; the lint refuses a call of its `receive` or `act` anywhere but here (the rule: an end's
  * bytes only through Strong::Frames).
  *
- * The end must be copyable: each step is taken on a copy of it, kept only if what it gives back is
- * sent (below, HOW IT FAILS).
+ * The end must be copyable, a value whose copy shares nothing that changes (as the generator reads
+ * an end: numbers and terms), and is not handed to the wrapper again during a call: each step is
+ * taken on a copy of it, kept only if what it gives back is sent (below, HOW IT FAILS). `in`, `out`
+ * and `len` are the caller's, apart: no two overlap, and none is the end's.
  *
  * A FRAME is the nonce, eight bytes most significant first (the head), then what the cipher seals,
  * under the key and that nonce, of the payload's bytes as THE CODEC writes them.
@@ -40,6 +42,8 @@
  *         or they do not fit (what it wrote of out is then not relied on: the wrapper wipes it)
  *     static bool read( subarray<const unsigned char*> in, Strong::Term& p ) noexcept;
  *         true and p the payload whose bytes are all of in; false if in is no payload's bytes
+ * That the codec's C++ is its pe and pd is read by a person, as the binding is (second review, 4).
+ * Its lengths are public (the K4 hides none): a codec whose length tells a secret tells it.
  * Sample: sample/frames/fields.h, two numbers then a fragment (frames/Fields.lean, its laws proved).
  *
  * THE BINDING, `A`, is the program's own binding of a library's AEAD, read by a person once per
@@ -48,10 +52,14 @@
  *     bool seal( uint64_t n, subarray<const unsigned char*> plain, subarray<unsigned char*> out ) const noexcept;
  *         out.size() == plain.size() + TAG, and plain is out's first plain.size() bytes (sealed in
  *         place, as AEAD libraries allow: OpenSSL's EVP with in == out): writes the sealed bytes over
- *         them, true; false only if the library fails
+ *         them, true; false only if the library fails (what it wrote is then wiped and never sent,
+ *         so one sealing under n at most leaves the process). In place needs a mode and calls that
+ *         allow exact overlap (an AEAD of a stream cipher, as GCM or ChaCha20-Poly1305, whose
+ *         update writes as many bytes as it reads), read for the library once.
  *     bool open( uint64_t n, subarray<const unsigned char*> in, subarray<unsigned char*> plain ) const noexcept;
  *         plain.size() + TAG == in.size(): true and the payload written if in is what seal wrote of it
- *         under n; else false
+ *         under n; else false. False is a rejection only: a library error that is not one is the
+ *         binding's to end on, as an error it cannot report (second review, 2).
  * Of it are asked the laws (`Frames.Laws`), which every deterministic AEAD keeps by its definition
  * and its test vectors check: open( n, seal( n, p ) ) gives p; and what opens under n to p is
  * seal( n, p ), byte for byte. And THE ONE K4 (Frames.lean's head, `Frames.Reach`), in two halves:
@@ -64,8 +72,8 @@
  *
  * HOW IT FAILS. Handed bytes that are not a frame that opens to a payload's bytes, the end is handed
  * `got` pub( 0 ): nothing of them reaches it. A step it cannot finish is REFUSED: `take` and `act`
- * give back false, `len` 0, the end as it was before the call (the step was taken on a copy), and
- * nothing of `out` to send (what of it the step wrote is wiped). Refused: a user's value that is not
+ * give back false, `len` as it was, the end as it was before the call (the step was taken on a
+ * copy), and nothing of `out` to send (what of it the step wrote is wiped). Refused: a user's value that is not
  * a secret atom; a datagram whose sealed bytes are longer than `out` (it opens into `out`); an end
  * giving back what is neither `pair( pub( n ), p )` nor `pub( m )`; a payload the codec writes no
  * bytes of, or whose frame does not fit in `out`; the library failing. A refused step is no step: the
@@ -107,7 +115,6 @@ public:
   template <class E>
   bool take( E& end, uint64_t from, subarray<const unsigned char*> in, subarray<unsigned char*> out, uint64_t& len ) const noexcept
   {
-    len = 0;
     Term g;
     if ( !got( in, out, g ) )
       return false;
@@ -119,7 +126,6 @@ public:
   template <class E>
   bool act( E& end, const Term& given, subarray<unsigned char*> out, uint64_t& len ) const noexcept
   {
-    len = 0;
     /* What a user gives is a value of its own the network does not know, as the model has it
        (Network.given i, secret( i + 1 )); anything else is refused: a public or made-up term
        handed here would be sealed as if it were secret (docs/reviews/2026-12-15-codex-frames.md, 1). */
@@ -134,16 +140,20 @@ private:
   template <class E>
   bool finish( E& end, E& next, const Term& t, subarray<unsigned char*> out, uint64_t& len ) const noexcept
   {
-    if ( !send( t, out, len ) )
+    uint64_t n = 0;
+    if ( !send( t, out, n ) )
       return false;
     end = std::move( next );
+    len = n;
     return true;
   }
 
+  /* Through a volatile pointer, so that no store is dropped as dead (second review, 8). */
   static void wipe( subarray<unsigned char*> w ) noexcept
   {
+    volatile unsigned char* p = w.data();
     for ( uint64_t i = 0; i < w.size(); i++ )
-      w.set( i, 0 );
+      p[i] = 0;
   }
 
   /* What an end is handed of the bytes `in` (Spec.got): pair( pub( n ), p ) if they are a frame that
@@ -187,10 +197,12 @@ private:
       wipe( room );
       return false;
     }
+    /* what the codec left past its bytes, wiped: the laws do not see it (second review, 1) */
+    wipe( room.sub( k, room.size() - k ) );
     for ( uint64_t i = 0; i < HEAD; i++ )
       out.set( i, static_cast<unsigned char>( n >> ( 8 * ( HEAD - 1 - i ) ) ) );
     if ( !a_.seal( n, subarray<const unsigned char*>( room.data(), k ), out.sub( HEAD, k + TAG ) ) ) {
-      wipe( out.sub( 0, HEAD + k + TAG ) );
+      wipe( out );
       return false;
     }
     len = HEAD + k + TAG;
