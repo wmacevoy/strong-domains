@@ -292,7 +292,7 @@ CounterWindow, at `bounded<0, 2^62 - 1, uint64_t>`, unable to prove `take_ends` 
 `sample/strong/latest.h` is now that user, proved in the narrow check. Of a T it reads only `<=` and
 what follows from it (`>=`, `==`, `!=`), as the template's own proof knows nothing more of T.
 `prover/claims.py`'s docstring says it in full.
-**A part is seen as a user sees it** (DOM-4; the owner, 2026-12-14: "a domain should only expose the
+**A part is seen as a user sees it** (REQ12/DOM-4; the owner, 2026-12-14: "a domain should only expose the
 abi to it's container, even if it's contents are another domain. i think this is what you are asking
 and what allows domains to scale inward as well."). A domain held as a part, a field of another, is
 seen by its container through its ABI and laws, never its model, exactly as a used domain is seen by

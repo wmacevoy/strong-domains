@@ -139,6 +139,8 @@ Fixes in the commit after `7f0d103`, red first (`frames/run.cpp`).
 
 ### Codex's review, as written
 
+As written, but for one citation given its version in brackets (`[REQ8/PRO-2]`, SE1/R10).
+
 #### Strong::Frames review, 2026-12-15 (second)
 
 **Hold adoption.** I found no counterexample to the Lean implication. With one fixed, faithfully implemented Spec, the same input bytes, isolated value state and successful library operations, the new mapping looks right. The C++ interface leaves several of those premises unchecked. Paths below are relative to `prover/`. At risk are REQ8/PRO-1 (every run), PRO-2 (a run reaches the claimed behavior), PRO-3 (one trusted network and perfect cipher), and queue 56/G4 (lent plaintext).
@@ -161,7 +163,7 @@ Fixes in the commit after `7f0d103`, red first (`frames/run.cpp`).
 
 8. **Medium — logical zeroing may disappear.** `trusted/frames.h:143–146,168`, `trusted/subarray.h:110`. Ordinary stores can be eliminated when the caller discards the buffer or a reply overwrites it. Tests reading zeros make those stores observable. Use non-elidable erasure for a physical wipe guarantee. No extra serialized buffer was apparent. Term storage remains explicitly unwiped, and allocation termination before line 168 bypasses cleanup.
 
-9. **Coverage — the sample pair cannot send through Fields.** `sample/frames/sender.h:23–30`, `sample/frames/fields.h:23–27`, `frames/run.cpp:67–82,124–126`. I observed false and zero length for FramedSender with secret 1. Every gift is an atom and Fields requires a nested pair. Echo supplies that pair independently. Add one compatible end-to-end acceptance run. PRO-2 at term level alone doesn't ensure byte progress. Also, even lawful codecs can reveal a whole gift by length, for example encoding each secret k from 1 through 255 as k zero bytes. Require public lengths or padding where secrecy depends on them (`Frames.lean:18–21`).
+9. **Coverage — the sample pair cannot send through Fields.** `sample/frames/sender.h:23–30`, `sample/frames/fields.h:23–27`, `frames/run.cpp:67–82,124–126`. I observed false and zero length for FramedSender with secret 1. Every gift is an atom and Fields requires a nested pair. Echo supplies that pair independently. Add one compatible end-to-end acceptance run. [REQ8/PRO-2] at term level alone doesn't ensure byte progress. Also, even lawful codecs can reveal a whole gift by length, for example encoding each secret k from 1 through 255 as k zero bytes. Require public lengths or padding where secrecy depends on them (`Frames.lean:18–21`).
 
 ##### Checks and limits
 

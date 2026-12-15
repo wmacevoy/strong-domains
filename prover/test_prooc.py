@@ -804,7 +804,7 @@ RED += [
      "RAN Water, claims/Water.claims.cpp at small bounds"),
     ("Score's claims, its header including a file that is not there: compiled and run small", "Score", lambda work: None, 0,
      "RAN Score, claims/Score.claims.cpp at small bounds"),
-    # A part seen through its laws (DOM-4; the owner, 2026-12-14): Station's state is of Water's and
+    # A part seen through its laws (REQ12/DOM-4; the owner, 2026-12-14): Station's state is of Water's and
     # Tray's states, and what it owes is written over their ABIs and compiles (the draft is reached).
     # Its proof drafted afresh leaves statements to prove, so the case ends at the draft.
     ("Station over the laws of its parts, Water and Tray: what it owes compiles, over their ABIs", "Water Tray Station",

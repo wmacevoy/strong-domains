@@ -710,7 +710,7 @@ class Klass:
     @property
     def lt(self):
         """Its type, in Lean. Of a class whose parts are seen through their laws, of each part's state:
-        `(Station Water_S Tray_S)` (the owner, 2026-12-14, DOM-4: a part shows its container its ABI)."""
+        `(Station Water_S Tray_S)` (the owner, 2026-12-14, REQ12/DOM-4: a part shows its container its ABI)."""
         if self.generic:
             return "%s %s" % (self.name, self.generic[0])
         states = part_states(self.name)
