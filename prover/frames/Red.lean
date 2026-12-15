@@ -1,4 +1,4 @@
-import Sample
+import Toy
 import Instance
 open Network
 

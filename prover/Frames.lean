@@ -1,13 +1,26 @@
 import Network
 
-/-! DRAFT (spike, 2026-12-15; docs/spikes/2026-12-15-cipher-bytes.md): what `Strong::Frames`
-(prover/trusted/frames.h) means, and the theorem that carries every claim proved of two ends' terms
-to every run of the bytes they hand the network, when each end's bytes go through it.
+/-! The bytes of an exchange, around a real cipher: what `Strong::Frames` (trusted/frames.h) means,
+and the theorem that carries every claim proved of two ends' terms to every run of the bytes they
+hand the network. Written by hand, once, read by a person, as Network.lean is; it names no program.
+Adopted from the spike of 2026-12-15 (docs/spikes/2026-12-15-cipher-bytes.md) by the owner's
+decision of that day (docs/QUEUE.md item 56, G4, superseded in part).
 
-What would be trusted, read by a person once (as Network.lean is): `Spec`, `Laws`, `frame`, `opn`,
-`read`, `End`, `Is` and `Reach`, and that frames.h's C++ is `frame` and `opn`. Everything else here
-is a theorem the kernel checks. The one K4 is in `Reach`: the network hands an end bytes only if it
-knows the term they are read as. -/
+What is trusted, read by a person once: `Spec`, `Laws`, `frame`, `opn`, `read`, `got`, `unframe`,
+`toSend`, `sends`, `End`, `Is`, `Reach`, `terms` and `bytes`; and that frames.h's C++ is `frame`,
+`opn`, `got`, `toSend` and `bytes`. Everything after "Proved once" is a theorem the kernel checks.
+
+THE ONE K4 is in `Reach`: the network hands an end bytes only if it knows the term they are read
+as (`Network.Knows`). It cannot forge a frame that opens under the key, nor learn a payload from a
+frame, without the key. Shown wrong by a frame that opens which no end sealed (a forgery: OCB2's
+2018 break; GCM under a repeated nonce), a payload read from its frame without the key, or the key
+found. The laws (`Laws`) do not imply it: a cipher whose tag ignores part of the nonce keeps both
+laws and is forged (seen in the spike), so it is assumed, and named, here.
+
+An end over the wrapper (`terms`, `bytes`) never touches a frame's bytes: frames.h opens what the
+network hands it and hands the end `got`, and seals what the end gives back (`toSend`). So the end
+is read from its C++ as an end of terms, as any end is (exchange.py, `--frames`), and `is` proves,
+once for every such end, that its bytes are its terms over the wrapper. -/
 namespace Network
 namespace Frames
 
@@ -63,6 +76,34 @@ noncomputable def Spec.read (F : Spec) (f : Bytes) : Term :=
   | some (n, p) => sealed n p
   | none => .pub 0
 
+/-- What frames.h hands an end over it when bytes come (`Frames::take`): `pair (pub n) p` if they
+are a frame that opens, its nonce and payload; `pub 0` if not. -/
+noncomputable def Spec.got (F : Spec) (f : Bytes) : Term :=
+  match F.opn f with
+  | some (n, p) => .pair (.pub n) p
+  | none => .pub 0
+
+/-- The same, of a term: a frame of the key whose nonce in the clear is the one it was sealed
+with, opened to `pair (pub n) p`; anything else, `pub 0`. -/
+def unframe : Term → Term
+  | .pair (.pub n) (.seal (.secret 0) (.pub m) p) => if n = m then .pair (.pub n) p else .pub 0
+  | _ => .pub 0
+
+/-- What an end over the wrapper gives back, as what frames.h seals of it: `pair (pub n) p`, the
+payload p sealed under the nonce n (below 2^64, as every uint64_t is); `pub _`, nothing sent;
+anything else, none: frames.h ends the process. -/
+def toSend : Term → Option (List (Nat × Term))
+  | .pair (.pub n) p => if n < 2 ^ 64 then some [(n, p)] else none
+  | .pub _ => some []
+  | _ => none
+
+/-- What a list of what an end gives back seals, in order; none if any is none. -/
+def sends : List Term → Option (List (Nat × Term))
+  | [] => some []
+  | t :: ts => match toSend t, sends ts with
+    | some a, some b => some (a ++ b)
+    | _, _ => none
+
 /-- One end of an exchange of bytes: as `Network.End`, its datagrams byte strings. -/
 structure End (S : Type) where
   start : Option S
@@ -94,6 +135,22 @@ inductive Reach (F : Spec) (ea : End A) (eb : End B) : World A B → Prop where
       Reach F ea eb { w with a := a', seen := out.map F.read ++ w.seen, given_a := «given» i :: w.given_a }
   | b_acts : Reach F ea eb w → eb.act w.b i = some (b', out) →
       Reach F ea eb { w with b := b', seen := out.map F.read ++ w.seen, given_b := «given» i :: w.given_b }
+
+/-- An end over the wrapper, read as an end of terms: `e` is the end as the generator read its
+class (handed what frames.h hands it, giving back what frames.h seals); handed a term, it is handed
+the term unsealed, and what it sends is each frame it gives back as a term. The claims of an
+exchange of ends over the wrapper are proved of these. -/
+def terms (e : Network.End S) : Network.End S where
+  start := e.start
+  receive s x t := (e.receive s x (unframe t)).bind fun r => (sends r.2).map fun fs => (r.1, fs.map fun q => sealed q.1 q.2)
+  act s i := (e.act s i).bind fun r => (sends r.2).map fun fs => (r.1, fs.map fun q => sealed q.1 q.2)
+
+/-- The same end, as its bytes run (frames.h's `take` and `act`): handed bytes, it is handed what
+they open to (`got`); what it sends is each frame the wrapper writes of what it gives back. -/
+noncomputable def bytes (F : Spec) (e : Network.End S) : End S where
+  start := e.start
+  receive s x f := (e.receive s x (F.got f)).bind fun r => (sends r.2).map fun fs => (r.1, fs.map fun q => F.frame q.1 q.2)
+  act s i := (e.act s i).bind fun r => (sends r.2).map fun fs => (r.1, fs.map fun q => F.frame q.1 q.2)
 
 /-! Proved once, of every program's wrapper. -/
 
@@ -150,6 +207,85 @@ theorem reach {F : Spec} (hl : Laws F) {ea : Network.End A} {eb : Network.End B}
     have e := Network.Reach.b_acts ih he
     rw [read_frames hl hq]
     exact e
+
+/-- What the network's bytes are read as, unsealed, is what frames.h hands the end. -/
+theorem unframe_read (F : Spec) (f : Bytes) : unframe (F.read f) = F.got f := by
+  grind [Spec.read, Spec.got, unframe, sealed, K]
+
+/-- A nonce one returned value gives back to be sealed is below 2^64. -/
+theorem toSend_lt {t : Term} {a : List (Nat × Term)} (h : toSend t = some a) :
+    ∀ q ∈ a, q.1 < 2 ^ 64 := by
+  intro q hq
+  cases t with
+  | pub n =>
+    simp [toSend] at h
+    subst h
+    simp at hq
+  | pair x y =>
+    cases x with
+    | pub n =>
+      simp only [toSend] at h
+      split at h
+      · rename_i hn
+        cases h
+        simp at hq
+        subst hq
+        exact hn
+      · simp at h
+    | _ => simp [toSend] at h
+  | _ => simp [toSend] at h
+
+/-- Every nonce an end gives back to be sealed is below 2^64. -/
+theorem sends_lt {ts : List Term} {fs : List (Nat × Term)} (h : sends ts = some fs) :
+    ∀ q ∈ fs, q.1 < 2 ^ 64 := by
+  induction ts generalizing fs with
+  | nil =>
+    intro q hq
+    simp [sends] at h
+    subst h
+    simp at hq
+  | cons t ts ih =>
+    intro q hq
+    cases ht : toSend t with
+    | none => simp [sends, ht] at h
+    | some a =>
+      cases hs : sends ts with
+      | none => simp [sends, ht, hs] at h
+      | some b =>
+        simp [sends, ht, hs] at h
+        subst h
+        rcases List.mem_append.mp hq with hq | hq
+        · exact toSend_lt ht q hq
+        · exact ih hs q hq
+
+/-- THE THEOREM for an end over the wrapper, proved once for every such end: its bytes are its
+terms over the wrapper. With `reach`, every claim proved of an exchange of two such ends' terms
+holds of every run of their bytes. -/
+theorem is {F : Spec} (_hl : Laws F) (e : Network.End S) : Is F (terms e) (bytes F e) := by
+  refine ⟨rfl, ?_, ?_⟩
+  · intro s x f s' out h
+    obtain ⟨r, hr, h1⟩ := Option.bind_eq_some_iff.mp h
+    obtain ⟨fs, hfs, h2⟩ := Option.map_eq_some_iff.mp h1
+    simp only [Prod.mk.injEq] at h2
+    obtain ⟨rfl, rfl⟩ := h2
+    refine ⟨fs, sends_lt hfs, rfl, ?_⟩
+    show (e.receive s x (unframe (F.read f))).bind _ = _
+    rw [unframe_read, hr]
+    simp [hfs]
+  · intro s i s' out h
+    obtain ⟨r, hr, h1⟩ := Option.bind_eq_some_iff.mp h
+    obtain ⟨fs, hfs, h2⟩ := Option.map_eq_some_iff.mp h1
+    simp only [Prod.mk.injEq] at h2
+    obtain ⟨rfl, rfl⟩ := h2
+    refine ⟨fs, sends_lt hfs, rfl, ?_⟩
+    show (e.act s i).bind _ = _
+    rw [hr]
+    simp [hfs]
+
+/-- And so, of two ends over the wrapper: every world their bytes reach, their terms reach. -/
+theorem framed_reach {F : Spec} (hl : Laws F) {ea : Network.End A} {eb : Network.End B}
+    (h : Reach F (bytes F ea) (bytes F eb) w) : Network.Reach (terms ea) (terms eb) w :=
+  reach hl (is hl ea) (is hl eb) h
 
 end Frames
 end Network

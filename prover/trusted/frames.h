@@ -1,112 +1,201 @@
-/* Copyright 2026 Warren D. MacEvoy. MIT (strong-domains, LICENSE): a DRAFT for prover/trusted/. */
+/* Copyright 2026 Warren D. MacEvoy. MIT (strong-domains, LICENSE): one of what the prover trusts, prover/trusted/. */
 /*
- * DRAFT (spike, branch spike-cipher-bytes, 2026-12-15; docs/spikes/2026-12-15-cipher-bytes.md). Not
- * read by the generator, not copied by any program. What it would be:
+ * Strong::Frames: the one place an end's terms become the bytes it hands the network, and the bytes
+ * it is handed become a term again, around a real AEAD cipher. Its meaning is prover/Frames.lean
+ * (`Network.Frames`), read by a person once, as Network.lean is: `seal` is `Spec.frame`, `open` is
+ * `Spec.opn`, `got` is `Spec.got`, `bytes_of` is `Spec.pb`, and `take` and `act` are `Frames.bytes`.
+ * `Frames.is` and `Frames.reach` carry every claim proved of two ends' terms to every run of their
+ * bytes. Adopted by the owner, 2026-12-15 (docs/QUEUE.md item 56, G4, superseded in part): no
+ * adopter writes or reads these lines for itself.
  *
- * Strong::Frames: the one place an end's sealed term becomes the bytes it hands the network, and the
- * bytes it is handed become a term again, around a real AEAD cipher. Today each adopter writes these
- * lines itself, beneath Strong::Cipher, and a person reads them (G4, decided 2026-12-14). Here they
- * are written once, and their meaning is prover/cipher-spike/Frames.lean (`Network.Frames`): `seal`
- * is `Frames.frame`, `open` is `Frames.opn`, and `Frames.reach` carries every claim proved of the
- * ends' terms to every run of their bytes.
+ * Its C++ has `take` and `act` alone: nothing else of it is called (the rest is private).
  *
- * A frame is the nonce, eight bytes most significant first (the head: the codec of
- * sample/exchange/head.h, proved as a domain), then what the cipher seals of the payload under the
- * key the two ends share and that nonce: HEAD + size + TAG bytes in all.
+ * AN END OVER IT never touches a frame's bytes. It is a class with
+ *     Strong::Term receive( uint64_t from, const Strong::Term& got )   (or receive( got ))
+ *     Strong::Term act( const Strong::Term& given )
+ * and the program hands every datagram to `take( end, from, in, out )` and every value its user
+ * gives to `act( end, given, out )`, and sends the `out` bytes they write. The end is handed `got`:
+ * `pair( pub( n ), p )` when `in` is a frame that opens, its nonce n and payload p; `pub( 0 )` when
+ * not. It gives back `pair( pub( n ), p )` to have p sealed under n and sent, or `pub( m )` to send
+ * nothing. It holds no key and no handle: the key is in the binding, beneath. The generator reads
+ * the end as any end of terms (exchange.py --frames), refusing one that holds a handle or a byte
+ * window; the lint refuses a call of its `receive` or `act` anywhere but here (the rule: an end's
+ * bytes only through Strong::Frames).
  *
- * The cipher beneath, `A`, is the program's own binding of a library's AEAD (OpenSSL's AES-OCB,
- * say), bound once and read by a person: it holds the key, and has
+ * A FRAME is the nonce, eight bytes most significant first (the head), then what the cipher seals,
+ * under the key and that nonce, of the payload's bytes (`bytes_of`).
+ *
+ * THE BINDING, `A`, is the program's own binding of a library's AEAD, read by a person once per
+ * library: it holds the key, and has
  *     static constexpr uint64_t TAG;   bytes the seal adds
  *     bool seal( uint64_t n, subarray<const unsigned char*> plain, subarray<unsigned char*> out ) const noexcept;
  *         out.size() == plain.size() + TAG: writes the sealed bytes, true; false only if the library fails
  *     bool open( uint64_t n, subarray<const unsigned char*> in, subarray<unsigned char*> plain ) const noexcept;
  *         plain.size() + TAG == in.size(): true and the payload written if in is what seal wrote of it
  *         under n; else false
- * Of it two things are asked. The laws (`Frames.Laws` opens and only), which every deterministic AEAD
- * keeps by its definition (decryption is recomputing the tag) and its test vectors check:
- *     open( n, seal( n, p ) ) gives p; and what opens under n to p is seal( n, p ), byte for byte.
- * And the one K4 (Frames.lean, `Frames.Reach`): the network can hand an end bytes that open under the
- * key only if it knows the sealed term they are read as (`Network.Knows`): it cannot forge a frame,
- * nor learn a payload from one, without the key. Shown wrong by: a frame that opens which no end
- * sealed (a forgery: OCB2's 2018 break, GCM under a repeated nonce), a payload read from its frame
- * without the key, or the key found. The length of a payload is not hidden.
+ * Of it are asked the laws (`Frames.Laws`), which every deterministic AEAD keeps by its definition
+ * and its test vectors check: open( n, seal( n, p ) ) gives p; and what opens under n to p is
+ * seal( n, p ), byte for byte. And THE ONE K4 (Frames.lean, `Frames.Reach`): the network can hand an
+ * end bytes that open under the key only if it knows the sealed term they are read as; it cannot
+ * forge a frame, nor learn a payload from one, without the key. Shown wrong by a frame that opens
+ * which no end sealed, a payload read from its frame without the key, or the key found. The length of
+ * a payload is not hidden; timing is not modelled.
  *
- * The payload is the end's to lend and the user's to read; the end does not look inside it (a term in
- * the model, `Frames.Spec.pb` its bytes). A generator rule, not written: a payload window is lent only
- * to `seal` or filled only by `open`, and the frame window only filled by `seal` and lent to the network.
+ * HOW IT FAILS. Handed bytes that are not a frame that opens, `open` gives false and `got` pub( 0 ):
+ * nothing of them reaches the end. Otherwise it ends the process (std::abort) before any byte of the
+ * step is sent: an out window shorter than the frame, the library failing to seal, an end giving back
+ * what is neither `pair( pub( n ), p )` nor `pub( m )`, a failed allocation. An ended process sends
+ * nothing more, so every run of the program is still a run the model has.
  *
- * Not a domain: it keeps a binding that holds a key. Every method is noexcept and total.
+ * Not a domain: it keeps a binding that holds a key, and allocates.
  */
 #ifndef STRONG_FRAMES_H
 #define STRONG_FRAMES_H
 #include <cstdint>
+#include <cstdlib>
+#include <vector>
 
 #include "subarray.h"
+#include "term.h"
 
 namespace Strong {
 
-template <class A, uint64_t MAX>
+template <class A>
 class Frames {
 public:
   static constexpr uint64_t HEAD = 8;
   static constexpr uint64_t TAG = A::TAG;
-  /* The most payload a frame carries, and so the most bytes a frame is. */
-  static constexpr uint64_t MAX_PLAIN = MAX;
-  static constexpr uint64_t MAX_FRAME = HEAD + MAX + TAG;
 
   explicit Frames( const A& a ) noexcept : a_( a ) {}
 
-  /* `plain` sealed under the nonce `n`, written as a frame into the start of `out`. Accepts any n
-     below UINT64_MAX (the caller's count: that it gives no n twice is proved of the caller, as
-     today), any payload of at most MAX bytes, any out window. Returns the frame's length,
-     HEAD + plain.size() + TAG; or 0, and `out` all zeros, if n is UINT64_MAX, the payload is longer
-     than MAX, out is shorter than the frame, or the cipher fails. Nothing else is written. */
-  uint64_t seal( uint64_t n, subarray<const unsigned char*> plain, subarray<unsigned char*> out ) const noexcept
+  /* The datagram `in`, from the address `from`, handed to the end; what it gives back sent: written
+     into `out` as a frame, its length given back (0: nothing to send). */
+  template <class E>
+  uint64_t take( E& end, uint64_t from, subarray<const unsigned char*> in, subarray<unsigned char*> out ) const noexcept
   {
-    uint64_t len = HEAD + plain.size() + TAG;
-    if ( n == UINT64_MAX || plain.size() > MAX || out.size() < len ) {
-      zero( out );
-      return 0;
+    return send( hand( end, from, got( in ), 0 ), out );
+  }
+
+  /* What the end's user gives it, handed to the end; what it gives back sent, as `take`. */
+  template <class E>
+  uint64_t act( E& end, const Term& given, subarray<unsigned char*> out ) const noexcept
+  {
+    return send( end.act( given ), out );
+  }
+
+private:
+  /* The bytes of a term (Spec.pb): its kind, then its number in eight bytes most significant first,
+     or its parts in order. Two terms, two strings, and no string the start of another's. */
+  static void bytes_of( const Term& t, std::vector<unsigned char>& out ) noexcept
+  {
+    out.push_back( static_cast<unsigned char>( t.kind() ) );
+    if ( t.kind() == Term::PUB || t.kind() == Term::SECRET ) {
+      for ( uint64_t i = 0; i < 8; i++ )
+        out.push_back( static_cast<unsigned char>( t.n() >> ( 8 * ( 7 - i ) ) ) );
+      return;
     }
+    int parts = t.kind() == Term::PAIR ? 2 : 3;
+    for ( int i = 0; i < parts; i++ )
+      bytes_of( t.part( i ), out );
+  }
+
+  /* The term whose bytes begin at `at` in b, and `at` moved past them; false if none does. */
+  static bool term_of( const std::vector<unsigned char>& b, uint64_t& at, Term& t ) noexcept
+  {
+    if ( at >= b.size() )
+      return false;
+    unsigned char kind = b[at];
+    at++;
+    if ( kind == Term::PUB || kind == Term::SECRET ) {
+      if ( b.size() - at < 8 )
+        return false;
+      uint64_t n = 0;
+      for ( uint64_t i = 0; i < 8; i++ )
+        n = ( n << 8 ) | b[at + i];
+      at += 8;
+      t = Term::make( static_cast<Term::Kind>( kind ), n );
+      return true;
+    }
+    if ( kind != Term::PAIR && kind != Term::SEAL )
+      return false;
+    Term x[3];
+    int parts = kind == Term::PAIR ? 2 : 3;
+    for ( int i = 0; i < parts; i++ )
+      if ( !term_of( b, at, x[i] ) )
+        return false;
+    t = Term::make( static_cast<Term::Kind>( kind ), x[0], x[1], x[2] );
+    return true;
+  }
+
+  /* The payload p sealed under the nonce n, written as a frame into the start of `out`; gives its
+     length, HEAD + bytes_of( p ).size() + TAG. Ends the process if out is shorter, or the library fails. */
+  uint64_t seal( uint64_t n, const Term& p, subarray<unsigned char*> out ) const noexcept
+  {
+    std::vector<unsigned char> plain;
+    bytes_of( p, plain );
+    uint64_t len = HEAD + plain.size() + TAG;
+    if ( out.size() < len )
+      std::abort();
     for ( uint64_t i = 0; i < HEAD; i++ )
       out.set( i, static_cast<unsigned char>( n >> ( 8 * ( HEAD - 1 - i ) ) ) );
-    if ( !a_.seal( n, plain, out.sub( HEAD, plain.size() + TAG ) ) ) {
-      zero( out );
-      return 0;
-    }
+    if ( !a_.seal( n, subarray<const unsigned char*>( plain.data(), plain.size() ), out.sub( HEAD, plain.size() + TAG ) ) )
+      std::abort();
     return len;
   }
 
-  /* The frame `in`, opened: if it is HEAD + k + TAG bytes, k at most MAX and at most plain.size(),
-     and its bytes after the head open under the nonce its head reads as, then the payload is written
-     into the start of `plain`, `n` is that nonce, `len` is k, and true. Otherwise false, `plain` all
-     zeros, n and len 0: nothing of a frame that does not open reaches the end. */
-  bool open( subarray<const unsigned char*> in, uint64_t& n, subarray<unsigned char*> plain, uint64_t& len ) const noexcept
+  /* The frame `in`, opened: true, with its nonce n and payload p, if it is at least HEAD + TAG bytes,
+     its bytes after the head open under the nonce its head reads as, and what they open to is, whole,
+     the bytes of a term (term_of). Otherwise false, n 0 and p pub( 0 ). */
+  bool open( subarray<const unsigned char*> in, uint64_t& n, Term& p ) const noexcept
   {
     n = 0;
-    len = 0;
-    if ( in.size() < HEAD + TAG || in.size() - HEAD - TAG > MAX || in.size() - HEAD - TAG > plain.size() ) {
-      zero( plain );
+    p = pub( 0 );
+    if ( in.size() < HEAD + TAG )
       return false;
-    }
     uint64_t k = in.size() - HEAD - TAG;
     uint64_t m = 0;
     for ( uint64_t i = 0; i < HEAD; i++ )
       m = ( m << 8 ) | in.at( i );
-    if ( !a_.open( m, in.sub( HEAD, k + TAG ), plain.sub( 0, k ) ) ) {
-      zero( plain );
+    std::vector<unsigned char> plain( k );
+    if ( !a_.open( m, in.sub( HEAD, k + TAG ), subarray<unsigned char*>( plain.data(), k ) ) )
       return false;
-    }
+    uint64_t at = 0;
+    Term q;
+    if ( !term_of( plain, at, q ) || at != k )
+      return false;
     n = m;
-    len = k;
+    p = q;
     return true;
   }
 
-private:
-  static void zero( subarray<unsigned char*> w ) noexcept
+  /* What an end is handed of the bytes `in` (Spec.got): pair( pub( n ), p ) if they open, else pub( 0 ). */
+  Term got( subarray<const unsigned char*> in ) const noexcept
   {
-    for ( uint64_t i = 0; i < w.size(); i++ )
-      w.set( i, 0 );
+    uint64_t n = 0;
+    Term p;
+    return open( in, n, p ) ? pair( pub( n ), p ) : pub( 0 );
+  }
+
+  /* What an end gave back, sent (Frames.toSend): pair( pub( n ), p ) sealed as a frame; pub( m )
+     nothing (0); anything else ends the process. */
+  uint64_t send( const Term& t, subarray<unsigned char*> out ) const noexcept
+  {
+    if ( t.kind() == Term::PUB )
+      return 0;
+    if ( t.kind() != Term::PAIR || t.part( 0 ).kind() != Term::PUB )
+      std::abort();
+    return seal( t.part( 0 ).n(), t.part( 1 ), out );
+  }
+  /* An end handed got from an address: by its receive of two arguments, or else of one. */
+  template <class E>
+  static auto hand( E& e, uint64_t from, const Term& got, int ) noexcept -> decltype( e.receive( from, got ) )
+  {
+    return e.receive( from, got );
+  }
+  template <class E>
+  static Term hand( E& e, uint64_t, const Term& got, long ) noexcept
+  {
+    return e.receive( got );
   }
   A a_;
 };

@@ -1,6 +1,6 @@
 # Spike: the cipher's bytes, proved once (2026-12-15)
 
-*A spike on branch `spike-cipher-bytes`, not merged; the owner decides. Asked by the owner,
+*Adopted by the owner, 2026-12-15: "yes, adopt it with the Codex review" (docs/QUEUE.md item 56, G4, superseded in part; where it went: `prover/Frames.lean`, `prover/trusted/frames.h`, `prover/frames/`). Kept as the spike's record; paths below are the spike's (`cipher-spike/`, since moved). Originally: a spike on branch `spike-cipher-bytes`, not merged; the owner decides. Asked by the owner,
 2026-12-15: can the lines that turn an end's sealed terms into the bytes it hands the network, and
 back, around a real AEAD cipher, move into the prover's trusted part once, so that no adopter has its
 own to read? Run: `LEAN=... sh prover/cipher-spike/check.sh` (a few seconds, under 2 GB).*

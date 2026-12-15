@@ -1,0 +1,10 @@
+import Red
+#print axioms Network.Frames.opn_frame
+#print axioms Network.Frames.read_frame
+#print axioms Network.Frames.reach
+#print axioms Network.Frames.unframe_read
+#print axioms Network.Frames.sends_lt
+#print axioms Network.Frames.is
+#print axioms Network.Frames.framed_reach
+#print axioms Network.Frames.Toy.laws
+#print axioms misframing_is_not

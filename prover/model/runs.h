@@ -66,15 +66,49 @@ static const int PROOC_STEPS = 4;
 
 /* An end handed t from an address: by its receive of two arguments, or else of one. */
 template <class E>
-auto hand( E& e, uint64_t from, const Strong::Term& t, int ) -> decltype( e.receive( from, t ) )
+auto hand_( E& e, uint64_t from, const Strong::Term& t, int ) -> decltype( e.receive( from, t ) )
 {
   return e.receive( from, t );
 }
 template <class E>
-Strong::Term hand( E& e, uint64_t, const Strong::Term& t, long )
+Strong::Term hand_( E& e, uint64_t, const Strong::Term& t, long )
 {
   return e.receive( t );
 }
+#ifndef PROOC_FRAMED
+template <class E>
+Strong::Term hand( E& e, uint64_t from, const Strong::Term& t, int ) { return hand_( e, from, t, 0 ); }
+template <class E>
+Strong::Term act( E& e, const Strong::Term& given ) { return e.act( given ); }
+#else
+/* Ends over Strong::Frames (prove.sh: from/A_B says `frames`), as Network.Frames.terms: handed a
+   term unframed (`unframe`), what each gives back sealed under the key (`toSend`). Nothing sent is
+   pub( 0 ) here (a term the network knows), where the model sends nothing; what it gives back that is
+   neither is not run (the C++ ends the process, the model's step does not happen): it stops the run. */
+inline Strong::Term unframe( const Strong::Term& t )
+{
+  const Strong::Term n = Strong::first( t ), s = Strong::second( t );
+  if ( t.kind() == Strong::Term::PAIR && Strong::is_pub( n ) && s.kind() == Strong::Term::SEAL && s.part( 0 ) == Strong::key()
+       && s.part( 1 ) == n ) {
+    return Strong::pair( n, s.part( 2 ) );
+  }
+  return Strong::pub( 0 );
+}
+inline Strong::Term sealed( const Strong::Term& t )
+{
+  if ( Strong::is_pub( t ) ) {
+    return Strong::pub( 0 );
+  }
+  if ( t.kind() != Strong::Term::PAIR || !Strong::is_pub( Strong::first( t ) ) ) {
+    throw "an end over Strong::Frames gave back what is neither pair( pub( n ), p ) nor pub( m )";
+  }
+  return Strong::pair( Strong::first( t ), Strong::seal( Strong::key(), Strong::first( t ), Strong::second( t ) ) );
+}
+template <class E>
+Strong::Term hand( E& e, uint64_t from, const Strong::Term& t, int ) { return sealed( hand_( e, from, unframe( t ), 0 ) ); }
+template <class E>
+Strong::Term act( E& e, const Strong::Term& given ) { return sealed( e.act( given ) ); }
+#endif
 #endif
 
 template <class A, class B>
@@ -219,11 +253,11 @@ public:
         for ( uint64_t i = 0; i < 2; i++ ) {
           const Strong::Term given = Strong::Term::make( Strong::Term::SECRET, i + 1 ); /* Network.given i */
           Run<A, B> x = w;
-          add( x.seen_, x.a_.act( given ) );
+          add( x.seen_, act( x.a_, given ) );
           x.given_a_.push_back( given );
           next.push_back( x );
           Run<A, B> y = w;
-          add( y.seen_, y.b_.act( given ) );
+          add( y.seen_, act( y.b_, given ) );
           y.given_b_.push_back( given );
           next.push_back( y );
         }

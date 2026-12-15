@@ -419,6 +419,7 @@ def main():
     ap.add_argument("-I", dest="include", action="append", default=[])
     ap.add_argument("--std", default="c++20")       # (an end compared whole, `operator==` `= default`, is C++20)
     ap.add_argument("--codec", help="the ends are also wire ends, reading datagrams through this class (exchange.py)")
+    ap.add_argument("--frames", action="store_true", help="the ends are ends over Strong::Frames (exchange.py --frames)")
     args = ap.parse_args()
     a, b = args.ends
     if a == b:
@@ -464,6 +465,12 @@ def main():
               "  «%s reads datagrams through the codec» : Network.Codec.Is %s.codec %s.%s %s" % (b, X, X, ends[b], wb),
               "  /-- and an honest run of the datagrams reaches a step where an end accepts one (REQ8/PRO-2). -/",
               "  «an honest run of datagrams accepts» : Network.Codec.Accepts %s.codec %s %s" % (X, wa, wb)]
+    if args.frames:
+        L += ["  /-- And of the bytes (Network.Frames.framed_reach, proved once): every world a run of the two ends'",
+              "  frames reaches, over any wrapper that keeps the laws, a run of their terms reaches; so every claim",
+              "  below holds of every run of their bytes, under the one K4 (Network.Frames.Reach). -/",
+              "  «every run of the frames is a run of the terms» : ∀ (F : Network.Frames.Spec), Network.Frames.Laws F →",
+              "    ∀ w, Network.Frames.Reach F (%s.bytes%s F) (%s.bytes%s F) w → Network.Reach %s.%s %s.%s w" % (X, a, X, b, X, ends[a], X, ends[b])]
     for name, line, text in claims:
         L += ["  /-- CLAIM( %s ), line %d. -/" % (name, line), "  %s :" % lean(name)]
         L += ["    " + x for x in text.split("\n")]
