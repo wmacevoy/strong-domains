@@ -53,6 +53,22 @@ CLAIM( a_term_again_changes_nothing )
   }
 }
 
+/* Whatever term the network can make of what it has seen, handed to the receiver from any address,
+   leaves it keeping nothing yet, or a value the sender's user handed the sender (docs/QUEUE.md item
+   56, G12: a loop over every term the network knows). */
+CLAIM( nothing_the_network_makes_is_kept_but_what_was_given )
+{
+  for ( const Run<Sender, Receiver>& w : runs<Sender, Receiver>() ) {
+    for ( const Strong::Term& t : w.known() ) {
+      for ( uint64_t from : all<uint64_t>() ) {
+        Receiver taken = w.b();
+        taken.receive( from, t );
+        HOLDS( taken.last() == Strong::pub( 0 ) || has( w.given_a(), taken.last() ) );
+      }
+    }
+  }
+}
+
 /* And it works: what the sender seals, the receiver keeps, and replies where it came from. */
 CLAIM( what_is_sent_is_kept )
 {

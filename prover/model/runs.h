@@ -19,6 +19,9 @@
 
     w.a(), w.b()            each end, as the run left it (a copy: what is done to it is done to the copy)
     w.knows( t )            the network can make t, of all it has seen (Network.Knows)
+    w.known()               every term the network can make, of all it has seen: read only in a
+                            loop over it, `for ( const Strong::Term& t : w.known() )`, ∀ t,
+                            Network.Knows w.seen t → ... (docs/QUEUE.md item 56, G12)
     w.sealed_once( k )      no two different terms were sealed under k with one nonce, anywhere in
                             what it has seen (Network.SealedOnce)
     w.seen()                every term either end has sent
@@ -35,7 +38,9 @@
   which the network hands an end only what has been sent, or pub( 0 ), from the address that is the
   step's number from 1, and each user gives one of two values: a test, at small bounds, of what is
   claimed. It does not make the network's own
-  forgeries, which the proof does; a run that passes shows only the runs it made.
+  forgeries, which the proof does; a run that passes shows only the runs it made. And w.known() is
+  what the network has taken apart and opened of what it has seen, pub( 0 ), and each pair of two of
+  those: not the seals it could make, nor deeper terms, which the proof does.
 */
 #pragma once
 #include <cstddef>
@@ -84,10 +89,29 @@ public:
   const std::vector<Strong::Term>& given_a() const { return given_a_; }
   const std::vector<Strong::Term>& given_b() const { return given_b_; }
 
-  /* Run small: what the network has taken apart and opened (analysed), then whether t is made of
-     that by pairing and sealing: as Network.Knows, whose `nonce` gives every seal's nonce, and `twice`
-     the key of two different terms sealed under it with one nonce. */
-  bool knows( const Strong::Term& t ) const
+  /* Run small: whether t is made by pairing and sealing of what the network has taken apart and
+     opened (analysed). */
+  bool knows( const Strong::Term& t ) const { return made( analysed(), t ); }
+
+  /* Run small: what the network has taken apart and opened, pub( 0 ), and each pair of two of those
+     (a bound: every term the network can make has no end). */
+  std::vector<Strong::Term> known() const
+  {
+    std::vector<Strong::Term> k = analysed();
+    add( k, Strong::pub( 0 ) );
+    const size_t n = k.size();
+    for ( size_t i = 0; i < n; i++ ) {
+      for ( size_t j = 0; j < n; j++ ) {
+        add( k, Strong::pair( k[i], k[j] ) );
+      }
+    }
+    return k;
+  }
+
+  /* Run small: what the network has taken apart and opened of what it has seen: as Network.Knows,
+     whose `nonce` gives every seal's nonce, and `twice` the key of two different terms sealed under
+     it with one nonce. */
+  std::vector<Strong::Term> analysed() const
   {
     std::vector<Strong::Term> k = seen_;
     for ( bool more = true; more; ) {
@@ -113,7 +137,7 @@ public:
         }
       }
     }
-    return made( k, t );
+    return k;
   }
 
   bool sealed_once( const Strong::Term& key ) const

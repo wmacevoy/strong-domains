@@ -706,6 +706,37 @@ theorem a_term_again_changes_nothing :
 
 #print axioms Sender_ReceiverClaims.Proof.a_term_again_changes_nothing
 
+theorem nothing_the_network_makes_is_kept_but_what_was_given : 
+    ∀ «w» : Network.World Sender Receiver, Network.Reach Sender_Receiver.sender Sender_Receiver.receiver «w» →
+      ∀ «t» : Network.Term, Network.Knows «w».seen «t» →
+      ∀ «from» : BitVec 64,
+      let «taken» := «w».b;
+      Network.After (Receiver.«receive» «taken» «from» «t») fun («taken», _) =>
+      Network.Holds ((((Receiver.«last» «taken»).map (·.2)) >>= fun «·1» => some ((«·1» = (Network.Ops.pub (0#64))))) >>= fun «·3» => ((((Receiver.«last» «taken»).map (·.2)) >>= fun «·2» => some ((«·2» ∈ «w».given_a))) >>= fun «·4» => some ((«·3» ∨ «·4»)))) := by
+  intro w h t ht «from»
+  dsimp only
+  have L : ∀ (r : Receiver) («from» : BitVec 64) (x : Network.Term),
+      ∃ r' o, Receiver.receive r «from» x = some (r', o) ∧
+      ((r' = r ∧ ¬ (Network.Ops.is_pub (Network.Ops.first x) = true ∧ r.next ≤ Network.Ops.number (Network.Ops.first x) ∧ Network.Ops.number (Network.Ops.first x) < 18446744073709551615#64 ∧ Network.Ops.opens r.cipher (Network.Ops.pub (Network.Ops.number (Network.Ops.first x))) (Network.Ops.second x) = true)) ∨
+      (Network.Ops.is_pub (Network.Ops.first x) = true ∧ r.next ≤ Network.Ops.number (Network.Ops.first x) ∧ Network.Ops.number (Network.Ops.first x) < 18446744073709551615#64 ∧ Network.Ops.opens r.cipher (Network.Ops.pub (Network.Ops.number (Network.Ops.first x))) (Network.Ops.second x) = true ∧ r'.cipher = r.cipher ∧ r'.next = Network.Ops.number (Network.Ops.first x) + 1#64)) := by
+    intro r «from» x
+    by_cases hp : Network.Ops.is_pub (Network.Ops.first x) = true
+    · by_cases hb : r.next ≤ Network.Ops.number (Network.Ops.first x) ∧ Network.Ops.number (Network.Ops.first x) < 18446744073709551615#64
+      · by_cases ho : Network.Ops.opens r.cipher (Network.Ops.pub (Network.Ops.number (Network.Ops.first x))) (Network.Ops.second x) = true
+        · simp [Receiver.receive, Receiver.receive.block1, Receiver.receive.block2, Receiver.receive.block3, hp, hb.1, hb.2, ho]
+        · simp [Receiver.receive, Receiver.receive.block1, Receiver.receive.block2, Receiver.receive.block3, hp, hb.1, hb.2, ho]
+      · simp [Receiver.receive, Receiver.receive.block1, Receiver.receive.block2, Receiver.receive.block3, hp, hb]
+        exact Or.inl (fun h1 h2 => absurd ⟨h1, h2⟩ hb)
+    · simp [Receiver.receive, hp]
+  obtain ⟨r', o', hq, _⟩ := L w.b «from» t
+  have hr : Sender_Receiver.receiver.receive w.b «from».toNat t = some (r', [o']) := by
+    show Option.map (fun r => (r.1, [r.2])) (Receiver.receive w.b (BitVec.ofNat 64 «from».toNat) t) = some (r', [o'])
+    have hf : BitVec.ofNat 64 «from».toNat = «from» := by simp
+    rw [hf, hq] <;> rfl
+  have h2 := only_what_was_given_is_kept _ (Network.Reach.to_b h ht hr)
+  rw [hq]
+  exact h2
+
 theorem what_is_sent_is_kept : 
     Network.After Sender.new fun «s» =>
       Network.After Receiver.new fun «r» =>
@@ -724,6 +755,7 @@ theorem owed : Sender_ReceiverClaims.Owed where
   «no_nonce_twice» := no_nonce_twice
   «only_what_was_given_is_kept» := only_what_was_given_is_kept
   «a_term_again_changes_nothing» := a_term_again_changes_nothing
+  «nothing_the_network_makes_is_kept_but_what_was_given» := nothing_the_network_makes_is_kept_but_what_was_given
   «what_is_sent_is_kept» := what_is_sent_is_kept
 
 end Proof

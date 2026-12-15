@@ -736,6 +736,18 @@ called in among them, since a loop here carries nothing from one round to the ne
 are the same file said of the faulty ends of `sample/exchange/red/`, false run small and proved false
 (`exchange/check.sh`).
 
+**Every term the network knows** (since 2026-12-15, docs/QUEUE.md item 56, G12). A claim may loop over
+every term the network can make of all it has seen, `for ( const Strong::Term& t : w.known() )`, read
+as `∀ t : Network.Term, Network.Knows w.seen t → ...` (`exchange_claims.py`); `w.known()` is read only
+so, never as a list (`has( w.known(), t )` is refused). Run small it is bounded: what the network has
+taken apart and opened of what it has seen, `pub( 0 )`, and each pair of two of those (`model/runs.h`),
+not the seals it could make nor deeper terms, which the proof covers. The sample's claim
+`nothing_the_network_makes_is_kept_but_what_was_given`: whatever term the network can make, handed to
+the receiver from any address, leaves it keeping nothing or a value the sender's user gave (its proof,
+by a Haiku agent, is one step of `Network.Reach.to_b` and `only_what_was_given_is_kept`). Seen red: a
+claim that every term known was sent, and one that none handed is kept, each false run small. A bool in
+an exchange's claims is refused (not yet).
+
 **Datagrams, and their codec** (since 2026-12-12; `docs/PROPOSAL_protocol-claims.md`, steps 3 and
 4). What crosses the network is a datagram: a head of bytes in the clear, and a body, a term
 (`Network.Datagram`). The network may write any head; a body it may send only if it knows it. A

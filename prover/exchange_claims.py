@@ -14,6 +14,7 @@ How each thing is read (and nothing else is: it is refused, saying where):
 
     for ( const Run<A, B>& w : runs<A, B>() ) { S }      ∀ w, Network.Reach a b w → S
     for ( const Strong::Term& t : w.LIST() ) { S }       ∀ t ∈ w.LIST, S   (seen, handed_a, ...)
+    for ( const Strong::Term& t : w.known() ) { S }      ∀ t, Network.Knows w.seen t → S   (G12)
     for ( uintN_t i : all<uintN_t>() ) { S }             ∀ i : BitVec N, S
     A x;   A x = w.a();                                  x is A.new (which must be some), or w.a
     x.m( e... );   T v = x.m( e... );                    A.m x e... is some (x', v): x is x' after
@@ -373,6 +374,13 @@ class Claim:
             ns = "%s_%s" % (a[0], b[0])
             return "∀ %s : Network.World %s %s, Network.Reach %s.%s %s.%s %s →\n  %s" % (
                 name, a[0], b[0], ns, a[1], ns, b[1], name, self.stmts(body, inside))
+        if over.kind == K.CALL_EXPR and over.referenced is not None and over.referenced.spelling == "known" and in_file(over, "runs.h"):
+            # every term the network can make of what it has seen (docs/QUEUE.md item 56, G12)
+            if self.type_of(var.type, var) != "term":
+                refuse(s, "a loop over w.known() whose variable is not a Strong::Term")
+            w = self.run_of(over)
+            self.vars[var.get_usr()] = (name, "term")
+            return "∀ %s : Network.Term, Network.Knows %s.seen %s →\n  %s" % (name, w, name, self.stmts(body, inside))
         if over.kind == K.CALL_EXPR and over.referenced is not None and over.referenced.spelling in LISTS and in_file(over, "runs.h"):
             if self.type_of(var.type, var) != "term":
                 refuse(s, "a loop over a run's list whose variable is not a Strong::Term")
@@ -390,6 +398,8 @@ class Claim:
         find(over)
         if ctor is not None and ctor.type.get_canonical().spelling.startswith("all<") and not list(ctor.get_arguments()):
             ty = self.type_of(var.type, var)
+            if not ty.startswith("bv"):
+                refuse(s, "a loop over all<T>() of other than an unsigned number, in an exchange's claims (not yet: a bool)")
             self.vars[var.get_usr()] = (name, ty)
             return "∀ %s : BitVec %s,\n  %s" % (name, ty[2:], self.stmts(body, inside))
         refuse(s, "a loop over something other than runs<A, B>(), a run's list, or all<T>()")

@@ -865,9 +865,19 @@ RED += [
 # writes one, closing what an honest run accepts, the codecs' start and garbage, and the secrecy
 # claims from `sent`; the rest is LEFT, and not proved.
 RED += [
-    ("no proof of the exchange's claims: draft.py writes one, 9 of its 16 statements closed, the rest LEFT", "Head Sender Receiver Sender_Receiver",
+    ("no proof of the exchange's claims: draft.py writes one, 9 of its 17 statements closed, the rest LEFT", "Head Sender Receiver Sender_Receiver",
      lambda work: os.remove(os.path.join(work, "proofs", "Sender_ReceiverClaimsProof.lean")), 1,
-     "draft: Sender_ReceiverClaims: 9 of 16 statements proved by the automatic proof"),
+     "draft: Sender_ReceiverClaims: 9 of 17 statements proved by the automatic proof"),
+    # A claim loops over every term the network can make (docs/QUEUE.md item 56, G12): run small, the
+    # terms it has taken apart and opened, pub( 0 ) and their pairs, so more than what was sent.
+    ("a claim says every term the network knows was sent: false run small (pub( 0 ) is known, never sent)", "Head Sender Receiver Sender_Receiver",
+     replace("claims/Sender_Receiver.claims.cpp", "        HOLDS( taken.last() == Strong::pub( 0 ) || has( w.given_a(), taken.last() ) );\n      }\n    }\n  }\n}\n\n/* And it works",
+             "        HOLDS( taken.last() == Strong::pub( 0 ) || has( w.given_a(), taken.last() ) );\n      }\n      HOLDS( has( w.seen(), t ) );\n    }\n  }\n}\n\n/* And it works"), 1,
+     "false when run at small bounds: HOLDS( has( w.seen(), t ) )"),
+    ("a claim says no term the network knows, handed to the receiver, is kept: false run small (what the sender sealed is known)", "Head Sender Receiver Sender_Receiver",
+     replace("claims/Sender_Receiver.claims.cpp", "        HOLDS( taken.last() == Strong::pub( 0 ) || has( w.given_a(), taken.last() ) );\n      }\n    }\n  }\n}\n\n/* And it works",
+             "        HOLDS( taken.last() == Strong::pub( 0 ) );\n      }\n    }\n  }\n}\n\n/* And it works"), 1,
+     "false when run at small bounds: HOLDS( taken.last() == Strong::pub( 0 ) )"),
 ]
 
 
@@ -1590,7 +1600,11 @@ def exchange_claims_cases():
             ("has( list, t ) of a list not a run's", "HOLDS( w.sealed_once( Strong::key() ) );",
              "HOLDS( has( std::vector<Strong::Term>(), Strong::key() ) );", "of a list that is not a run's"),
             ("a run's list outside a loop or has()", "HOLDS( w.sealed_once( Strong::key() ) );",
-             "HOLDS( w.seen().empty() );", "a call this does not read")]:
+             "HOLDS( w.seen().empty() );", "a call this does not read"),
+            ("every term the network knows, outside a loop over it", "HOLDS( w.sealed_once( Strong::key() ) );",
+             "HOLDS( has( w.known(), Strong::key() ) );", "of a list that is not a run's"),
+            ("a loop over all<bool>() in an exchange's claims (not yet)", "      for ( uint64_t from : all<uint64_t>() ) {\n        Receiver r = w.b();\n        r.receive( from, t );\n        HOLDS( r == w.b() );",
+             "      for ( bool from : all<bool>() ) {\n        Receiver r = w.b();\n        r.receive( 1, t );\n        HOLDS( from || r == w.b() );", "not yet: a bool")]:
         assert real.count(old) == 1, name
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "Sender_Receiver.claims.cpp")
@@ -1612,7 +1626,8 @@ def exchange_claims_cases():
                            capture_output=True, text=True)
         said = open(os.path.join(d, "Sender_ReceiverClaimsOwed.lean")).read() if r.returncode == 0 else ""
         check("exchange claims: the sample's file read, each claim of every run Network.Reach makes",
-              said.count("Network.Reach Sender_Receiver.sender Sender_Receiver.receiver") == 4 and "«what_is_sent_is_kept»" in said,
+              said.count("Network.Reach Sender_Receiver.sender Sender_Receiver.receiver") == 5 and "«what_is_sent_is_kept»" in said
+              and "∀ «t» : Network.Term, Network.Knows «w».seen «t» →" in said,
               "(exit %d) %s" % (r.returncode, r.stderr.strip()[-200:]))
 
 

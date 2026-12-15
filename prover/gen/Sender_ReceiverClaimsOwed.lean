@@ -41,7 +41,15 @@ structure Sender_ReceiverClaims.Owed : Prop where
       let «r» := «w».b;
       Network.After (Receiver.«receive» «r» «from» «t») fun («r», _) =>
       («r» = «w».b)
-  /-- CLAIM( what_is_sent_is_kept ), line 57. -/
+  /-- CLAIM( nothing_the_network_makes_is_kept_but_what_was_given ), line 59. -/
+  «nothing_the_network_makes_is_kept_but_what_was_given» :
+    ∀ «w» : Network.World Sender Receiver, Network.Reach Sender_Receiver.sender Sender_Receiver.receiver «w» →
+      ∀ «t» : Network.Term, Network.Knows «w».seen «t» →
+      ∀ «from» : BitVec 64,
+      let «taken» := «w».b;
+      Network.After (Receiver.«receive» «taken» «from» «t») fun («taken», _) =>
+      Network.Holds ((((Receiver.«last» «taken»).map (·.2)) >>= fun «·1» => some ((«·1» = (Network.Ops.pub (0#64))))) >>= fun «·3» => ((((Receiver.«last» «taken»).map (·.2)) >>= fun «·2» => some ((«·2» ∈ «w».given_a))) >>= fun «·4» => some ((«·3» ∨ «·4»))))
+  /-- CLAIM( what_is_sent_is_kept ), line 73. -/
   «what_is_sent_is_kept» :
     Network.After Sender.new fun «s» =>
       Network.After Receiver.new fun «r» =>
