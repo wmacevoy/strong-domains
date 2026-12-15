@@ -1,4 +1,5 @@
 import Red
+import Fields
 #print axioms Network.Frames.opn_frame
 #print axioms Network.Frames.read_frame
 #print axioms Network.Frames.reach
@@ -8,3 +9,5 @@ import Red
 #print axioms Network.Frames.framed_reach
 #print axioms Network.Frames.Toy.laws
 #print axioms misframing_is_not
+#print axioms Network.Frames.read_frames
+#print axioms Network.Frames.Fields.laws

@@ -2,8 +2,9 @@
 # Strong::Frames (trusted/frames.h) and its meaning (Frames.lean; docs/QUEUE.md item 56, G4 as
 # superseded 2026-12-15), seen green and red: Frames.lean whole, and its theorems (`reach`, `is`,
 # `framed_reach`) on Lean's three axioms only; the laws met by a stand-in (Instance.lean), so they are
-# no contradiction; a hand-written byte end that misframes is not its end of terms (Red.lean); Frames.lean
-# with its `bytes` sealing under the next nonce, refused (its theorem `is` does not go through); and the
+# no contradiction, and by a codec of a protocol's own layout (Fields.lean: two numbers, then a
+# fragment; sample/frames/fields.h); a hand-written byte end that misframes is not its end of terms (Red.lean); Frames.lean
+# with its `frames` sealing under the next nonce, refused (its theorem `is` does not go through); and the
 # C++ run through `take` and `act` over a stand-in cipher (run.cpp). The sample exchange over it is
 # proved by prove.sh (claims/FramedSender_FramedReceiver.claims.cpp), and its red cases are here too.
 #     LEAN=/path/to/lean PYTHON=python-with-libclang sh prover/frames/check.sh        (under a minute)
@@ -13,7 +14,7 @@ here=$(cd "$(dirname "$0")" && pwd); home=$(dirname "$here")
 D=$(mktemp -d); trap 'rm -rf "$D"' EXIT
 cp "$home/Network.lean" "$home/Frames.lean" "$home/network-spike/Toy.lean" "$here"/*.lean "$D/"
 cd "$D"
-for m in Network Frames Toy Instance Red; do
+for m in Network Frames Toy Instance Fields Red; do
     LEAN_PATH=. "$LEAN" -M 2048 -o "$m.olean" "$m.lean" > "$m.out" 2>&1 || { cat "$m.out"; echo "frames: FAIL: $m.lean"; exit 1; }
     ! grep -q "sorry\|warning" "$m.out" || { cat "$m.out"; echo "frames: FAIL: $m.lean is not whole"; exit 1; }
 done
@@ -23,7 +24,7 @@ if sed 's/.*axioms: \[\(.*\)\]/\1/' axioms.out | tr ', ' '\n\n' | grep -v '^$' |
     echo "frames: FAIL: a theorem rests on an axiom not Lean's own"; exit 1
 fi
 # Red: the wrapper's bytes sealed under the next nonce than the head's; `is` must not go through.
-mkdir red && sed 's/fs.map fun q => F.frame q.1 q.2)/fs.map fun q => F.frame (q.1 + 1) q.2)/' Frames.lean > red/Frames.lean
+mkdir red && sed 's/| some x, some b => some (F.frame q.1 x :: b)/| some x, some b => some (F.frame (q.1 + 1) x :: b)/' Frames.lean > red/Frames.lean
 cmp -s Frames.lean red/Frames.lean && { echo "frames: FAIL: the red case's change was not made"; exit 1; }
 cp Network.olean red/ && if (cd red && LEAN_PATH=. "$LEAN" -M 2048 Frames.lean > out 2>&1); then
     echo "frames: FAIL: a wrapper that misframes is proved its end of terms"; exit 1
@@ -47,11 +48,11 @@ CPP
 "$CXX" -std=c++20 -O1 -DPROOC_RUN -DPROOC_FRAMED -I"$home/model" -I"$home/sample" "$D/silent.claims.cpp" -o "$D/silent_run"
 "$D/silent_run" > "$D/silent.ran" 2>&1 || { cat "$D/silent.ran"; echo "frames: FAIL: run small, an end over the wrapper that sends nothing is seen to send pub( 0 )"; exit 1; }
 # Red (docs/reviews/2026-12-15-codex-frames.md, 5): a binding whose TAG would let a frame's length wrap does not compile.
-printf '#include "frames.h"\nstruct Huge { static constexpr uint64_t TAG = UINT64_MAX - 16; };\nStrong::Frames<Huge>* p;\nint main() { return sizeof( Strong::Frames<Huge> ) == 0; }\n' > huge.cpp
+printf '#include "frames.h"\nstruct Huge { static constexpr uint64_t TAG = UINT64_MAX - 16; };\nstruct Codec {};\nStrong::Frames<Huge, Codec>* p;\nint main() { return sizeof( Strong::Frames<Huge, Codec> ) == 0; }\n' > huge.cpp
 if "$CXX" -std=c++20 -I"$home/trusted" huge.cpp -o huge > huge.out 2>&1; then echo "frames: FAIL: a binding with a TAG near 2^64 compiles"; exit 1; fi
 grep -q "TAG is at most" huge.out || { cat huge.out; echo "frames: FAIL: the huge TAG refused other than by its static_assert"; exit 1; }
-# Red (docs/reviews/2026-12-15-codex-frames.md, 1): a user's value that is not a secret atom ends the process.
-if ./run public > public.out 2>&1; then cat public.out; echo "frames: FAIL: a public term handed to act was sealed"; exit 1; fi
+# Red (docs/reviews/2026-12-15-codex-frames.md, 1): a user's value that is not a secret atom is refused.
+if ./run public > public.out 2>&1 || ! grep -q "^refused$" public.out; then cat public.out; echo "frames: FAIL: a public term handed to act was not refused"; exit 1; fi
 # Red cases of the generator and the lint's rule (an end's bytes only through Strong::Frames).
 cd "$home"
 # A sender over the wrapper whose count is never moved on (sample/frames/red/forgetful.h): read by the

@@ -1781,15 +1781,20 @@ struct Bind {
   bool seal( uint64_t, Strong::subarray<const unsigned char*>, Strong::subarray<unsigned char*> ) const noexcept { return true; }
   bool open( uint64_t, Strong::subarray<const unsigned char*>, Strong::subarray<unsigned char*> ) const noexcept { return true; }
 };
+struct Codec {
+  static bool write( const Strong::Term&, Strong::subarray<unsigned char*>, uint64_t& ) noexcept { return false; }
+  static bool read( Strong::subarray<const unsigned char*>, Strong::Term& ) noexcept { return false; }
+};
 struct Other {
   Strong::Term act( const Strong::Term& g ) noexcept { return g; }
   Strong::Term receive( const Strong::Term& g ) noexcept { return g; }
 };
 TEMPLATE
-uint64_t step( FramedSender& s, const Strong::Frames<Bind>& f, Strong::subarray<unsigned char*> out ) noexcept
+uint64_t step( FramedSender& s, const Strong::Frames<Bind, Codec>& f, Strong::subarray<unsigned char*> out ) noexcept
 {
+  uint64_t len = 0;
   BYPASS
-  return f.act( s, Strong::pub( 1 ), out );
+  return f.act( s, Strong::pub( 1 ), out, len ) ? len : 0;
 }
 """
 
@@ -1844,13 +1849,13 @@ def frames_cases():
                                            # (docs/reviews/2026-12-15-codex-frames.md, findings 2, 6 and 7)
                                            ("the end's act by a member pointer: refused", "auto p = &FramedSender::act; (void)( s.*p )( Strong::pub( 2 ) );", 1,
                                             "FramedSender::act, a method of an end over Strong::Frames that changes it"),
-                                           ("the end copied, and the copy driven: refused", "FramedSender c = s; (void)f.act( c, Strong::pub( 2 ), out );", 1,
+                                           ("the end copied, and the copy driven: refused", "FramedSender c = s; (void)f.act( c, Strong::pub( 2 ), out, len );", 1,
                                             "FramedSender, an end over Strong::Frames, copied or moved"),
                                            ("the end assigned a fresh one: refused", "s = FramedSender();", 1,
                                             "FramedSender::operator=, a method of an end over Strong::Frames that changes it"),
                                            ("a template calling act, handed the end: refused", "(void)poke( s );", 1,
                                             "a call of `act` in a template that may be an end's over Strong::Frames"),
-                                           ("the wrapper driving an end not named: refused", "Other o; (void)f.act( o, Strong::pub( 2 ), out );", 1,
+                                           ("the wrapper driving an end not named: refused", "Other o; (void)f.act( o, Strong::pub( 2 ), out, len );", 1,
                                             "Strong::Frames::act drives `Other`, which is not an end named (FRAMED_ENDS)")):
             poke = "template <class X>\nStrong::Term poke( X& e ) noexcept { return e.act( Strong::pub( 3 ) ); }" if "poke" in bypass else ""
             open(os.path.join(p, "weak", "use.cc"), "w").write(FRAMES_USE.replace("BYPASS", bypass).replace("TEMPLATE", poke))
