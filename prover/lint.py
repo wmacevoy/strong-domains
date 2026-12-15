@@ -50,6 +50,10 @@ INCLUDE where else its `#include`s are found.
   an aligned An aligned window (aligned, said aligned by its type) is made only in the files the
   window     program names (ALIGNED_MAKERS), where its memory is allocated so, each place said;
              refused anywhere else, proved or not.
+  through    An end over Strong::Frames (FRAMED_ENDS, its classes by ':') is changed by
+  frames     trusted/frames.h alone: no method of it that is not const named elsewhere, no copy,
+             no unresolved `receive` or `act` in a template, and the wrapper drives no other end:
+             an end's bytes only through Strong::Frames (rules/through_frames.py).
   nothing    No method gives back a pointer or a reference to its own object's state, or a view
   leaves     or an iterator into it: what a class keeps is reached through its methods, while
              they run, and not after. Refused of a class under STRONG; said, each one, of any
@@ -112,6 +116,7 @@ from rules.nothing_leaves import NothingLeaves
 from rules.one_name import OneName
 from rules.one_owner import OneOwner
 from rules.own_bytes import OwnBytes
+from rules.through_frames import ThroughFrames
 
 SOURCES = (".cc", ".cpp")
 HEADERS = (".h", ".hpp")
@@ -286,8 +291,9 @@ def main():
     one_name, one_owner, own_bytes = OneName(program), OneOwner(program), OwnBytes(program)
     a_window, nothing_leaves, a_context = AWindow(program), NothingLeaves(program), AContext(program)
     a_pointer, an_aligned = APointer(program), AnAligned(program)
-    rules = [one_name, one_owner, a_window, a_pointer, an_aligned, nothing_leaves, own_bytes, a_context]
-    seeing = [one_owner, a_window, a_pointer, an_aligned, nothing_leaves, own_bytes, a_context]
+    through_frames = ThroughFrames(program)
+    rules = [one_name, one_owner, a_window, a_pointer, an_aligned, nothing_leaves, own_bytes, a_context, through_frames]
+    seeing = [one_owner, a_window, a_pointer, an_aligned, nothing_leaves, own_bytes, a_context, through_frames]
     a_domain = None
     if os.environ.get("DOMAINS"):
         a_domain = ADomain(program, os.path.join(program.subject, os.environ["DOMAINS"]))
@@ -322,7 +328,7 @@ def main():
     def under(word):        # a word for Clang, or a path, as it is wherever the root is
         return word.replace(root + os.sep, "<root>/").replace(root, "<root>")
     fixed.update(repr(([under(w) for w in flags], under(program.subject), program.strong_name, only, ci.conf.get_filename(),
-                       os.environ.get("WINDOW_POINTERS", ""), os.environ.get("ALIGNED_MAKERS", ""))).encode())
+                       os.environ.get("WINDOW_POINTERS", ""), os.environ.get("ALIGNED_MAKERS", ""), os.environ.get("FRAMED_ENDS", ""))).encode())
     if a_domain is not None:
         fixed.update(open(os.path.join(program.subject, os.environ["DOMAINS"]), "rb").read())
     cache = Cache(os.environ.get("LINT_CACHE") or os.path.join(here, "build", "lint"), fixed.hexdigest(), program.subject, root)

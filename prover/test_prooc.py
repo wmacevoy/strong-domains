@@ -1773,8 +1773,97 @@ CLAIM( a_loaded_window_is_first )
               "(exit %d) %s" % (r.returncode, out.strip()[-300:]))
 
 
+FRAMES_USE = """#include <cstdint>
+#include "frames.h"
+#include "../strong/sender.h"
+struct Bind {
+  static constexpr uint64_t TAG = 0;
+  bool seal( uint64_t, Strong::subarray<const unsigned char*>, Strong::subarray<unsigned char*> ) const noexcept { return true; }
+  bool open( uint64_t, Strong::subarray<const unsigned char*>, Strong::subarray<unsigned char*> ) const noexcept { return true; }
+};
+struct Other {
+  Strong::Term act( const Strong::Term& g ) noexcept { return g; }
+  Strong::Term receive( const Strong::Term& g ) noexcept { return g; }
+};
+TEMPLATE
+uint64_t step( FramedSender& s, const Strong::Frames<Bind>& f, Strong::subarray<unsigned char*> out ) noexcept
+{
+  BYPASS
+  return f.act( s, Strong::pub( 1 ), out );
+}
+"""
+
+
+def frames_cases():
+    """The rule, an end's bytes only through Strong::Frames (trusted/frames.h; docs/QUEUE.md item 56, G4
+    as superseded 2026-12-15), seen refusing: exchange.py --frames, an end that holds a handle of the
+    cipher, or that takes a byte window; lint.py (FRAMED_ENDS), an end's act or receive called other
+    than by the wrapper. And accepting the sample. (Seen red, 2026-12-15: with each refusal taken out,
+    the first two were accepted, and the third linted ok.)"""
+    sample = os.path.join(HERE, "sample")
+    with tempfile.TemporaryDirectory() as d:
+        gen = os.path.join(d, "gen")
+        peek = os.path.join(d, "peeking.h")
+        open(peek, "w").write(open(os.path.join(sample, "frames", "sender.h")).read()
+                              .replace('#include "../strong/term.h"', '#include "%s/strong/term.h"\n#include "%s/strong/subarray.h"' % (sample, sample))
+                              .replace("class FramedSender", "class Peeking").replace("FramedSender()", "Peeking()")
+                              .replace("  bool invariant() const", "  void peek( [[maybe_unused]] Strong::subarray<const unsigned char*> in ) noexcept {}\n\n  bool invariant() const"))
+        for f, c in (("frames/sender.h", "FramedSender"), ("frames/receiver.h", "FramedReceiver"), ("exchange/sender.h", "Sender"), (peek, "Peeking")):
+            r = subprocess.run([sys.executable, os.path.join(HERE, "prooc.py"), os.path.join(sample, f), "--class", c, "--as", c,
+                                "--invariant-may-be-absent", "-o", gen], capture_output=True, text=True, cwd=HERE)
+            check("frames: the generator reads %s" % c, r.returncode == 0, (r.stdout + r.stderr)[-300:])
+        for a, expect, code in (("FramedSender", "exchange: wrote", 0),
+                                ("Sender", "holds the key or a handle of the cipher (the rule: an end's bytes only through Strong::Frames", 1),
+                                ("Peeking", "takes or gives a byte window (the rule: an end's bytes only through Strong::Frames)", 1)):
+            r = subprocess.run([sys.executable, os.path.join(HERE, "exchange.py"), a, "FramedReceiver", "--frames", "-o", gen],
+                               capture_output=True, text=True)
+            check("frames: exchange.py --frames of %s: %s" % (a, "accepted" if code == 0 else "refused"),
+                  r.returncode == code and expect in r.stdout + r.stderr, (r.stdout + r.stderr)[-300:])
+        # A part that holds the key, in an end's model it imports (docs/reviews/2026-12-15-codex-frames.md, 7):
+        # the end's own model is as FramedSender's, and it imports the part's.
+        open(os.path.join(gen, "HidingModel.lean"), "w").write(open(os.path.join(gen, "FramedSenderModel.lean")).read()
+                                                               .replace("FramedSender", "Hiding").replace("import Network\n", "import Network\nimport KeyedModel\n", 1))
+        open(os.path.join(gen, "KeyedModel.lean"), "w").write("import Network\ndef Keyed.new := (Network.Ops.key)\n")
+        r = subprocess.run([sys.executable, os.path.join(HERE, "exchange.py"), "Hiding", "FramedReceiver", "--frames", "-o", gen],
+                           capture_output=True, text=True)
+        check("frames: exchange.py --frames of an end whose part holds the key: refused",
+              r.returncode == 1 and "holds the key or a handle of the cipher, in its part Keyed" in r.stdout + r.stderr, (r.stdout + r.stderr)[-300:])
+        p = os.path.join(d, "p")
+        os.makedirs(os.path.join(p, "strong"))
+        os.makedirs(os.path.join(p, "weak"))
+        os.makedirs(os.path.join(d, "inc"))
+        for f in ("frames.h", "term.h", "subarray.h"):     # (the trusted files, as the system's: INCLUDE)
+            shutil.copy(os.path.join(HERE, "trusted", f), os.path.join(d, "inc", f))
+        open(os.path.join(p, "strong", "sender.h"), "w").write(open(os.path.join(sample, "frames", "sender.h")).read()
+                                                               .replace('#include "../strong/term.h"', '#include "term.h"'))
+        for name, bypass, code, expect in (("through the wrapper alone: accepted", "", 0, "lint: ok"),
+                                           ("the end's act called beside the wrapper: refused", "(void)s.act( Strong::pub( 2 ) );", 1,
+                                            "FramedSender::act, a method of an end over Strong::Frames that changes it, named other than by the wrapper"),
+                                           ("the end's receive called beside the wrapper: refused", "(void)s.receive( Strong::pub( 2 ) );", 1,
+                                            "FramedSender::receive, a method of an end over Strong::Frames that changes it"),
+                                           # (docs/reviews/2026-12-15-codex-frames.md, findings 2, 6 and 7)
+                                           ("the end's act by a member pointer: refused", "auto p = &FramedSender::act; (void)( s.*p )( Strong::pub( 2 ) );", 1,
+                                            "FramedSender::act, a method of an end over Strong::Frames that changes it"),
+                                           ("the end copied, and the copy driven: refused", "FramedSender c = s; (void)f.act( c, Strong::pub( 2 ), out );", 1,
+                                            "FramedSender, an end over Strong::Frames, copied or moved"),
+                                           ("the end assigned a fresh one: refused", "s = FramedSender();", 1,
+                                            "FramedSender::operator=, a method of an end over Strong::Frames that changes it"),
+                                           ("a template calling act, handed the end: refused", "(void)poke( s );", 1,
+                                            "a call of `act` in a template that may be an end's over Strong::Frames"),
+                                           ("the wrapper driving an end not named: refused", "Other o; (void)f.act( o, Strong::pub( 2 ), out );", 1,
+                                            "Strong::Frames::act drives `Other`, which is not an end named (FRAMED_ENDS)")):
+            poke = "template <class X>\nStrong::Term poke( X& e ) noexcept { return e.act( Strong::pub( 3 ) ); }" if "poke" in bypass else ""
+            open(os.path.join(p, "weak", "use.cc"), "w").write(FRAMES_USE.replace("BYPASS", bypass).replace("TEMPLATE", poke))
+            r = subprocess.run([sys.executable, os.path.join(HERE, "lint.py")], capture_output=True, text=True,
+                               env=dict(os.environ, SUBJECT=p, STRONG="strong", INCLUDE=os.path.join(d, "inc"), LINT_CACHE="off", FRAMED_ENDS="FramedSender"))
+            check("frames: lint: " + name, r.returncode == code and expect in r.stdout + r.stderr, "(exit %d) %s" % (r.returncode, (r.stdout + r.stderr)[-400:]))
+
+
 if os.environ.get("ONLY") == "ingress":     # (while working: the ingress rule's cases alone)
     ingress_cases()
+    RED = []
+elif sys.argv[1:2] == ["--frames"]:     # frames/check.sh: the rule's cases alone
+    frames_cases()
     RED = []
 elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every case that needs no Lean, and the red cases of NAME...
     names = set(sys.argv[2:])
@@ -1782,6 +1871,7 @@ elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every c
     fixed_windows()
     terms()
     ciphers()
+    frames_cases()
     exchange_claims_cases()
     looping_asks()
     window_asks()
@@ -1799,6 +1889,7 @@ else:
     fixed_windows()
     terms()
     ciphers()
+    frames_cases()
     exchange_claims_cases()
     looping_asks()
     window_asks()

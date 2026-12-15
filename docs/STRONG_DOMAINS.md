@@ -443,6 +443,30 @@ So the two kinds of work meet: **shrinking who may change or view the process is
 proof's K4s.** Running a part as its own user, refusing to be traced or dumped, and holding a key
 in a process apart are security measures and they are proof measures, for the same reason.
 
+**A cipher's bytes (queue item 56, G4).** The cipher is taken as perfect in the trusted part
+(`Strong::Cipher` in `prover/trusted/term.h`, an opaque handle that seals and opens a term). Its
+limit, a cipher that seals bytes in place in a lent window, was decided by the owner, 2026-12-14
+("yes to G4 as recommended", on 91973cf), in two halves:
+
+1. the body stays a term at the model's line: the trusted part does not become bytes all the way
+   down (`PROPOSAL_protocol-claims.md`, refused);
+2. a program whose cipher seals bytes in place gives `Strong::Term` and `Strong::Cipher` bodies of
+   its own over its windows, read by a person.
+
+**Half 2 superseded, 2026-12-15, by the owner** ("yes, adopt it with the Codex review", of the
+spike `docs/spikes/2026-12-15-cipher-bytes.md`). The reason, new since G4: the lines that turn a
+term into bytes in a window are not particular to one protocol, so they can be written and read
+once, as one generic trusted piece, `Strong::Frames` (`prover/trusted/frames.h`), with its meaning
+and theorem in `prover/Frames.lean` (`Frames.reach`, `Frames.is`, `Frames.framed_reach`); and a
+fault of framing that no claim of terms sees (a misframing sender) becomes a proof that fails. An
+end over the wrapper never touches a frame's bytes, so it is read as any end of terms; the rule, an
+end's bytes only through `Strong::Frames`, is held by `exchange.py` and the lint
+(`rules/through_frames.py`). Per adopter, a person reads only the binding of a cipher library, once
+per library. The K4 it adds, the cipher's delivery and confidentiality for one key and session, is
+stated at the head of `Frames.lean`. Reviewed before merge: `docs/reviews/2026-12-15-codex-frames.md`.
+Half 1 stands; half 2 still holds of a program that does not use `Strong::Frames` (term.h's comment
+says so).
+
 ## Calls, handles and threads: the design, not yet held (queue item 53)
 
 Today a strong method calls only its own class's methods and the public const methods of another

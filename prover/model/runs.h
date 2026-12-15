@@ -66,15 +66,52 @@ static const int PROOC_STEPS = 4;
 
 /* An end handed t from an address: by its receive of two arguments, or else of one. */
 template <class E>
-auto hand( E& e, uint64_t from, const Strong::Term& t, int ) -> decltype( e.receive( from, t ) )
+auto hand_( E& e, uint64_t from, const Strong::Term& t, int ) -> decltype( e.receive( from, t ) )
 {
   return e.receive( from, t );
 }
 template <class E>
-Strong::Term hand( E& e, uint64_t, const Strong::Term& t, long )
+Strong::Term hand_( E& e, uint64_t, const Strong::Term& t, long )
 {
   return e.receive( t );
 }
+#ifndef PROOC_FRAMED
+template <class E>
+Strong::Term hand( E& e, uint64_t from, const Strong::Term& t, int ) { return hand_( e, from, t, 0 ); }
+template <class E>
+Strong::Term act( E& e, const Strong::Term& given ) { return e.act( given ); }
+#else
+/* Ends over Strong::Frames (prove.sh: from/A_B says `frames`), as Network.Frames.terms: handed a
+   term unframed (`unframe`), what each gives back sealed under the key (`toSend`). Nothing sent
+   (`pub( m )` given back) adds nothing to what the network has seen, as in the model; a step whose end
+   gives back what is neither form does not happen (the C++ ends the process, the model's step is
+   none): that branch is not made (docs/reviews/2026-12-15-codex-frames.md, 8). A claim that calls an
+   end's `receive` itself hands it a term as it is, not unframed. */
+struct Unsent {};
+inline Strong::Term unframe( const Strong::Term& t )
+{
+  const Strong::Term n = Strong::first( t ), s = Strong::second( t );
+  if ( t.kind() == Strong::Term::PAIR && Strong::is_pub( n ) && s.kind() == Strong::Term::SEAL && s.part( 0 ) == Strong::key()
+       && s.part( 1 ) == n ) {
+    return Strong::pair( n, s.part( 2 ) );
+  }
+  return Strong::pub( 0 );
+}
+inline Strong::Term sealed( const Strong::Term& t )
+{
+  if ( Strong::is_pub( t ) ) {
+    return Strong::pub( 0 );
+  }
+  if ( t.kind() != Strong::Term::PAIR || !Strong::is_pub( Strong::first( t ) ) ) {
+    throw Unsent();
+  }
+  return Strong::pair( Strong::first( t ), Strong::seal( Strong::key(), Strong::first( t ), Strong::second( t ) ) );
+}
+template <class E>
+Strong::Term hand( E& e, uint64_t from, const Strong::Term& t, int ) { return sealed( hand_( e, from, unframe( t ), 0 ) ); }
+template <class E>
+Strong::Term act( E& e, const Strong::Term& given ) { return sealed( e.act( given ) ); }
+#endif
 #endif
 
 template <class A, class B>
@@ -213,19 +250,13 @@ public:
     std::vector<Run<A, B> > now;
     now.push_back( Run<A, B>( A(), B() ) );
     made.insert( made.end(), now.begin(), now.end() );
-    for ( int step = 0; step < PROOC_STEPS; step++ ) {
+    for ( int round = 0; round < PROOC_STEPS; round++ ) {
       std::vector<Run<A, B> > next;
       for ( const Run<A, B>& w : now ) {
         for ( uint64_t i = 0; i < 2; i++ ) {
           const Strong::Term given = Strong::Term::make( Strong::Term::SECRET, i + 1 ); /* Network.given i */
-          Run<A, B> x = w;
-          add( x.seen_, x.a_.act( given ) );
-          x.given_a_.push_back( given );
-          next.push_back( x );
-          Run<A, B> y = w;
-          add( y.seen_, y.b_.act( given ) );
-          y.given_b_.push_back( given );
-          next.push_back( y );
+          step( next, w, [&]( Run<A, B>& x ) { add( x.seen_, act( x.a_, given ) ); x.given_a_.push_back( given ); } );
+          step( next, w, [&]( Run<A, B>& y ) { add( y.seen_, act( y.b_, given ) ); y.given_b_.push_back( given ); } );
         }
         std::vector<Strong::Term> handed = w.seen_;
         handed.push_back( Strong::pub( 0 ) );
@@ -233,14 +264,9 @@ public:
           if ( has( std::vector<Strong::Term>( handed.begin(), handed.begin() + k ), handed[k] ) ) {
             continue; /* each term once */
           }
-          Run<A, B> x = w;
-          add( x.seen_, hand( x.a_, step + 1, handed[k], 0 ) );
-          x.handed_a_.push_back( handed[k] );
-          next.push_back( x );
-          Run<A, B> y = w;
-          add( y.seen_, hand( y.b_, step + 1, handed[k], 0 ) );
-          y.handed_b_.push_back( handed[k] );
-          next.push_back( y );
+          const uint64_t from = round + 1;
+          step( next, w, [&]( Run<A, B>& x ) { add( x.seen_, hand( x.a_, from, handed[k], 0 ) ); x.handed_a_.push_back( handed[k] ); } );
+          step( next, w, [&]( Run<A, B>& y ) { add( y.seen_, hand( y.b_, from, handed[k], 0 ) ); y.handed_b_.push_back( handed[k] ); } );
         }
       }
       made.insert( made.end(), next.begin(), next.end() );
@@ -251,7 +277,30 @@ public:
   typename std::vector<Run<A, B> >::const_iterator end() const { return made.end(); }
 
 private:
-  static void add( std::vector<Strong::Term>& seen, const Strong::Term& t ) { seen.push_back( t ); }
+  static void add( std::vector<Strong::Term>& seen, const Strong::Term& t )
+  {
+#ifdef PROOC_FRAMED
+    if ( Strong::is_pub( t ) ) {
+      return; /* an end over the wrapper sent nothing: a frame is never pub( m ) */
+    }
+#endif
+    seen.push_back( t );
+  }
+  /* One step of x, made if it happens (an end over the wrapper may give back what is not sent). */
+  template <class F>
+  static void step( std::vector<Run<A, B> >& next, Run<A, B> x, F f )
+  {
+#ifdef PROOC_FRAMED
+    try {
+      f( x );
+    } catch ( const Unsent& ) {
+      return;
+    }
+#else
+    f( x );
+#endif
+    next.push_back( x );
+  }
   std::vector<Run<A, B> > made;
 };
 #endif

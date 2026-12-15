@@ -514,6 +514,10 @@ def exchange_plan(x):
         elif re.match(r"^Network\.Codec\.Accepts \S+ \S+ \S+$", st):
             thms.append(("datagrams_accept", st, ACCEPT % ("Codec.", short, "Codec.", short)))
             build.append((f, "datagrams_accept"))
+        elif "Network.Frames.Reach" in st:
+            # of ends over Strong::Frames: proved once, of every such pair (Frames.lean)
+            thms.append(("frames_reach", st, "exact fun _ hl _ h => Network.Frames.framed_reach hl h"))
+            build.append((f, "frames_reach"))
         elif is_:
             C, e, E = is_.groups()
             parts = []
