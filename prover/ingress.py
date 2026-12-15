@@ -35,7 +35,8 @@ the proved classes: so "under STRONG" and "proved" say the same thing. But for t
 caller.h: who called a way in, and the end of the process when what it tests is not so; that is
 the only failure there is when the program runs: not an answer, not an exception. And subarray.h:
 a window on an array, which keeps a pointer as no proved class may. Both are trusted, and short;
-as are throws.h, and term.h (a term, read as Network.Term: prover/trusted/README.md).
+as are throws.h, term.h (a term, read as Network.Term: prover/trusted/README.md), and frames.h
+(Strong::Frames, an end's bytes around a cipher, read as Frames.lean says).
 
 And it cannot see a value made through a name it was not told of (a `typedef` not named by a
 `needs` line), or through `auto` from a function that is not proved. Exit 1 if anything is refused.
@@ -149,7 +150,7 @@ if STRONG:
             rel = os.path.relpath(os.path.join(root, f), SUBJECT)
             if ("/" + STRONG.strip("/") + "/") not in "/" + rel or not f.endswith((".h", ".hpp", ".cc", ".cpp")):
                 continue
-            if f in ("caller.h", "subarray.h", "throws.h", "term.h"):     # who called and the end of the process; the window on an array; THROWS; a term (Network.Term): trusted, read by a person
+            if f in ("caller.h", "subarray.h", "throws.h", "term.h", "frames.h"):     # who called and the end of the process; the window on an array; THROWS; a term (Network.Term); a term's bytes (Frames.lean): trusted, read by a person
                 continue
             lines = plain(open(os.path.join(root, f), encoding="utf-8", errors="replace").read()).split("\n")
             for first, last, _ in proved.get(rel, []):

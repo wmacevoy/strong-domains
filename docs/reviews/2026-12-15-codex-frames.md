@@ -50,6 +50,21 @@ judged the Lean implication sound.
 
 **Not checked by either:** a real binding (OpenSSL); the lint run on a real program; Lean run by Codex.
 
+## Follow-up
+
+**Finding 4, whether it blocks (Claude Opus 5.5, 2026-12-15): no.** The theorem is proved for every
+`F` that keeps `Laws`, so the only question is whether frames.h is such an `F` on every byte string the
+network can hand it. Where Lean and C++ could differ, on a payload holding a number of 2^64 or more
+(an alias C++ cannot write, or a reserved encoding C++ refuses), a disagreement needs a frame that opens
+under the key, and under the K4's delivery half only an end can seal one, and no end can seal such a
+number (C++ numbers are `uint64_t`); a frame that fails to open is the same failure in both. So no run
+inside the K4 reaches it, and no red case could be made: tried in reading only, not by a run. A
+short `unhead` is likewise not frames.h's: it refuses a head of fewer than eight bytes
+(`trusted/frames.h:122`). It stays recorded as a refinement: a `Spec` over representable
+terms with exact eight-byte heads would make the person-read obligation exact rather than existential,
+at the cost of changing the trusted definitions and the theorems; worth doing when a second binding
+or a second codec makes the obligation harder to read, not before merge.
+
 ## Codex's review, as written
 
 ### Review of Strong::Frames
