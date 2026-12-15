@@ -169,9 +169,12 @@ def terms (e : Network.End S) : Network.End S where
 
 /-- The same end, as its bytes run (frames.h's `take` and `act`): handed bytes, it is handed what
 they open to (`got`); what it sends is each frame the wrapper writes of what it gives back. A step
-whose frames are none is not taken: frames.h gives back false and leaves the end as it was. (frames.h
-also refuses a step for what is not here, an out window too short or the library failing; a step not
-taken is no step, which every run may have.) -/
+whose frames are none is not taken: frames.h asks before it commits, so it gives back false and
+leaves the end as it was. (frames.h also refuses a step for what is not here, an out window too
+short, the library failing to open, or a call while another is under way; a step not taken is no
+step, which every run may have. The library failing to seal comes after the end's step, so that a
+nonce handed to it is never handed again: that step is here, its frame sent, and the network never
+has it; what the network knows of a run is then less than this says, never more.) -/
 def bytes (F : Spec) (e : Network.End S) : End S where
   start := e.start
   receive s x f := (e.receive s x (F.got f)).bind fun r => (sends r.2).bind fun fs => (F.frames fs).map fun out => (r.1, out)

@@ -28,8 +28,16 @@ and `uint64_t number() const`. Each end then has
 with N the same for both.
 
 With `--frames`, the two ends are ends over Strong::Frames (trusted/frames.h; prover/Frames.lean):
-each is handed what a frame opened to and gives back what the wrapper seals, so what the generator
-read of its class is the end's inner end, and its end of terms is `Network.Frames.terms` of that,
+each is handed what a frame opened to and gives back what the wrapper seals. The wrapper asks, then
+commits, so each step is two methods, a const one saying what it gives back and one taking the step:
+
+    Strong::Term receive_gives( [uint64_t from,] const Strong::Term& got ) const
+    void receive( [uint64_t from,] const Strong::Term& got )
+    Strong::Term act_gives( const Strong::Term& given ) const
+    void act( const Strong::Term& given )
+
+and the step is the pair: what the first gives back of the state before, the state the second
+leaves. What the generator read so is the end's inner end, and its end of terms is `Network.Frames.terms` of that,
 its bytes `Network.Frames.bytes F` (proved one the other's over the wrapper once, `Frames.is`). THE
 RULE, an end's bytes only through Strong::Frames: it refuses such an end that holds a key or a
 handle of the cipher, or whose methods take or give a byte window (it would read or write bytes
@@ -47,10 +55,11 @@ import re
 import sys
 
 
-def method(model, cls, name, addressed=False):
-    """Whether the generator wrote `name` as taking a term (after an address, if `addressed`)."""
-    m = re.search(r"^def %s \(me : %s\) %s\((?:«)?(\w+)(?:»)? : Network\.Term\) : Option \(%s × Network\.Term\) := do$"
-                  % (name, cls, r"\((?:«)?\w+(?:»)? : BitVec 64\) " if addressed else "", cls), model, re.M)
+def method(model, cls, name, addressed=False, gives="Network\\.Term"):
+    """Whether the generator wrote `name` as taking a term (after an address, if `addressed`), and
+    giving back `gives` (a term; `Unit`, nothing)."""
+    m = re.search(r"^def %s \(me : %s\) %s\((?:«)?(\w+)(?:»)? : Network\.Term\) : Option \(%s × %s\) := do$"
+                  % (re.escape(name), cls, r"\((?:«)?\w+(?:»)? : BitVec 64\) " if addressed else "", cls, gives), model, re.M)
     return m is not None
 
 
@@ -98,7 +107,24 @@ def framed(gen, cls):
         sys.exit("exchange: refused: %s, an end over Strong::Frames, takes or gives a byte window "
                  "(the rule: an end's bytes only through Strong::Frames)" % cls)
     lc = cls[0].lower() + cls[1:]
-    inner = end(gen, cls).replace("def %s : Network.End" % lc, "def %sInner : Network.End" % lc, 1)
+    # Ask, then commit (trusted/frames.h): each step a const method saying what it gives back and one
+    # taking it, giving back nothing; the step is the pair, what is sent asked of the state before.
+    for x in (False, True):
+        if method(model, cls, "receive_gives", x) and method(model, cls, "receive", x, "Unit"):
+            break
+    else:
+        sys.exit("exchange: refused: %s, an end over Strong::Frames, has no `Strong::Term receive_gives( [uint64_t,] const Strong::Term& ) const`"
+                 " and `void receive( [uint64_t,] const Strong::Term& )` of the same arguments (as %s reads it)" % (cls, path))
+    if not (method(model, cls, "act_gives") and method(model, cls, "act", gives="Unit")):
+        sys.exit("exchange: refused: %s, an end over Strong::Frames, has no `Strong::Term act_gives( const Strong::Term& ) const`"
+                 " and `void act( const Strong::Term& )` (as %s reads it)" % (cls, path))
+    if not re.search(r"^def new : Option %s := do$" % cls, model, re.M):
+        sys.exit("exchange: refused: %s has no constructor of no arguments" % cls)
+    inner = """def %(lc)sInner : Network.End %(c)s where
+  start := %(c)s.new
+  receive s %(xn)s t := (%(c)s.receive_gives s %(x)st).bind fun r => (%(c)s.receive s %(x)st).map fun q => (q.1, [r.2])
+  act s i := (%(c)s.act_gives s (Network.given i)).bind fun r => (%(c)s.act s (Network.given i)).map fun q => (q.1, [r.2])
+""" % {"c": cls, "lc": lc, "x": "(BitVec.ofNat 64 x) " if x else "", "xn": "x" if x else "_"}
     return inner + """
 /-- %(c)s over the wrapper, as an end of terms: what its claims are proved of. -/
 def %(lc)s : Network.End %(c)s := Network.Frames.terms %(lc)sInner

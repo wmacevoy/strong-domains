@@ -719,13 +719,12 @@ no claim rests on it, as the model reads `key()` as the key wherever it is calle
 opened, proved false (`credulous_fails`). **Not yet:** the handle sealing or opening bytes in a lent
 window (`Strong::subarray`): what it seals here is a term, lent in place by reference.
 
-**Held: Strong::Frames is not for adopters** (since 2026-12-15) until these findings of Codex's second
-review (docs/reviews/2026-12-15-codex-frames.md, "Second review") are closed: (2) a library error in
-`open` committed as `pub( 0 )`; (3) a seal failing after the library used a nonce, the end rolled back,
-so the library may seal under that nonce again; (4) the adopter's C++ codec read against `pe`/`pd`, not
-proved; (6) a shared or reentrant end defeating the step's copy; (9) no sample pair sending through a
-structured codec (`Fields`). Root of 3 and 6, and of a copy of the plaintext held in the end's copy:
-each step runs on a copy of the end and rolls back on refusal.
+**Held: Strong::Frames is not for adopters** (since 2026-12-15) until Codex's second review's
+findings (docs/reviews/2026-12-15-codex-frames.md, "Second review") are closed and a review says so.
+Fixed, each red first (frames/run.cpp), by ASK, THEN COMMIT (frames.h): (2) a library error in `open`
+refuses the step; (3) a nonce handed to the library is never handed again; (6) no copy of the end,
+and a reentered call refused; (9) the sample pair sends through `Fields`. **Open: (4)** the adopter's
+C++ codec is read against `pe`/`pd`, not proved.
 
 **An end over Strong::Frames: the bytes around a cipher, proved once** (since 2026-12-15, the owner:
 "yes, adopt it with the Codex review"; docs/QUEUE.md item 56, G4 as superseded). How a program puts
@@ -733,8 +732,9 @@ the terms of an exchange on the network as bytes, with its claims holding of the
 line of its own that a person must read:
 
 1. **Bind the library once.** A class `A` holding the key, with `TAG`, `seal( n, plain, out )` (in
-   place: plain is out's first bytes) and `open( n, in, plain )` over windows (`trusted/frames.h` says
-   each's contract). It is read by a person once per library, and checked by the library's test
+   place: plain is out's first bytes) and `open( n, in, plain )` over windows, which says
+   `Strong::Opened::YES`, `NO` (not what seal wrote) or `FAILED` (the library failed: the step is
+   refused) (`trusted/frames.h` says each's contract). It is read by a person once per library, and checked by the library's test
    vectors (the laws).
    **And give the plaintext's layout:** a codec `C`, with `write( p, out, len )` and `read( in, p )`
    over windows, the payload term p to the bytes of the protocol's own layout and back (frames.h says
@@ -743,8 +743,12 @@ line of its own that a person must read:
    no payload's are refused). Sample: `sample/frames/fields.h`, two numbers then a fragment of
    variable length, proved in `frames/Fields.lean` (`Fields.laws`) and run (`frames/run.cpp`).
 2. **Write each end as an end of terms that never touches a frame.** A class with a constructor of
-   no arguments, `Strong::Term receive( uint64_t from, const Strong::Term& got )` (or
-   `receive( got )`) and `Strong::Term act( const Strong::Term& given )`. It is handed `got`,
+   no arguments and, for each of its two steps, a const method saying what the step gives back and
+   one taking it (the wrapper asks, then commits: below): `Strong::Term receive_gives( uint64_t from,
+   const Strong::Term& got ) const` and `void receive( uint64_t from, const Strong::Term& got )` (or
+   both without `from`), `Strong::Term act_gives( const Strong::Term& given ) const` and
+   `void act( const Strong::Term& given )`. The generator reads a step as the pair: what the const
+   one gives back of the state before, and the state the other leaves. It is handed `got`,
    `pair( pub( n ), p )` when the bytes were a frame that opened under the key, its nonce n and
    payload p, or `pub( 0 )` when not; it gives back `pair( pub( n ), p )` to have p sealed under n
    and sent, or `pub( m )` to send nothing. It holds no key and no handle, and no byte window: a
@@ -752,13 +756,19 @@ line of its own that a person must read:
    Strong::Frames). That no nonce seals two different terms is the end's to keep, and its claims to
    show (`w.sealed_once( Strong::key() )`). What its user gives it is a secret atom
    (`Term::make( Term::SECRET, k )`, k at least 1, as the model's `Network.given`); the wrapper's
-   `act` refuses anything else. The end must be copyable: the wrapper takes each step on a copy.
+   `act` refuses anything else. Sample: `sample/frames/sender.h` and `receiver.h`, the sender's
+   payload in `Fields`' layout, run end to end through it (`frames/run.cpp`).
 3. **Let the wrapper drive it.** The program holds a `Strong::Frames<A, C>` and hands each
    datagram to `take( end, from, in, out, len )`, each value its user gives to
    `act( end, given, out, len )`, and, when they give back true, sends the first `len` bytes of `out`
-   (0: nothing). False is a refusal: the step was not taken, the end is as it was, nothing of `out`
-   is to be sent; the program may go on or end the link. The wrapper keeps no copy of the plaintext:
-   it seals in `out` and opens into `out`, wiping what it opened. Nothing else of the wrapper is
+   (0: nothing). False is nothing to send, and nearly always a refusal: the step was not taken, the end
+   is as it was. **Ask, then commit:** the wrapper opens the frame, asks the end what it gives back
+   (const), has the codec write that into `out`, and only when each has said yes takes the end's step;
+   then the binding seals. So nothing is undone, no copy of the end is made, and a nonce handed to the
+   library is never handed it again: when the library fails to seal, after the step, the step stands
+   and its frame is lost (as the network may lose any). A call while another of the wrapper is under
+   way (reentered) is refused. The program may go on or end the link. The wrapper keeps no copy of the
+   plaintext: it seals in `out` and opens into `out`, wiping what it opened. Nothing else of the wrapper is
    public. Lint with `FRAMED_ENDS=A:B` (the ends' classes; unset, the rule checks nothing): outside
    frames.h, naming a method of an end that is not const (a call, a member pointer, `operator=`),
    copying or moving an end, an unresolved `receive` or `act` in a template, and the wrapper driving

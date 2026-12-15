@@ -1779,15 +1779,17 @@ FRAMES_USE = """#include <cstdint>
 struct Bind {
   static constexpr uint64_t TAG = 0;
   bool seal( uint64_t, Strong::subarray<const unsigned char*>, Strong::subarray<unsigned char*> ) const noexcept { return true; }
-  bool open( uint64_t, Strong::subarray<const unsigned char*>, Strong::subarray<unsigned char*> ) const noexcept { return true; }
+  Strong::Opened open( uint64_t, Strong::subarray<const unsigned char*>, Strong::subarray<unsigned char*> ) const noexcept { return Strong::Opened::YES; }
 };
 struct Codec {
   static bool write( const Strong::Term&, Strong::subarray<unsigned char*>, uint64_t& ) noexcept { return false; }
   static bool read( Strong::subarray<const unsigned char*>, Strong::Term& ) noexcept { return false; }
 };
 struct Other {
-  Strong::Term act( const Strong::Term& g ) noexcept { return g; }
-  Strong::Term receive( const Strong::Term& g ) noexcept { return g; }
+  Strong::Term act_gives( const Strong::Term& g ) const noexcept { return g; }
+  void act( const Strong::Term& ) noexcept {}
+  Strong::Term receive_gives( const Strong::Term& g ) const noexcept { return g; }
+  void receive( const Strong::Term& ) noexcept {}
 };
 TEMPLATE
 uint64_t step( FramedSender& s, const Strong::Frames<Bind, Codec>& f, Strong::subarray<unsigned char*> out ) noexcept
@@ -1857,7 +1859,7 @@ def frames_cases():
                                             "a call of `act` in a template that may be an end's over Strong::Frames"),
                                            ("the wrapper driving an end not named: refused", "Other o; (void)f.act( o, Strong::pub( 2 ), out, len );", 1,
                                             "Strong::Frames::act drives `Other`, which is not an end named (FRAMED_ENDS)")):
-            poke = "template <class X>\nStrong::Term poke( X& e ) noexcept { return e.act( Strong::pub( 3 ) ); }" if "poke" in bypass else ""
+            poke = "template <class X>\nStrong::Term poke( X& e ) noexcept { e.act( Strong::pub( 3 ) ); return Strong::pub( 0 ); }" if "poke" in bypass else ""
             open(os.path.join(p, "weak", "use.cc"), "w").write(FRAMES_USE.replace("BYPASS", bypass).replace("TEMPLATE", poke))
             r = subprocess.run([sys.executable, os.path.join(HERE, "lint.py")], capture_output=True, text=True,
                                env=dict(os.environ, SUBJECT=p, STRONG="strong", INCLUDE=os.path.join(d, "inc"), LINT_CACHE="off", FRAMED_ENDS="FramedSender"))

@@ -71,7 +71,7 @@ auto hand_( E& e, uint64_t from, const Strong::Term& t, int ) -> decltype( e.rec
   return e.receive( from, t );
 }
 template <class E>
-Strong::Term hand_( E& e, uint64_t, const Strong::Term& t, long )
+auto hand_( E& e, uint64_t, const Strong::Term& t, long ) -> decltype( e.receive( t ) )
 {
   return e.receive( t );
 }
@@ -82,7 +82,8 @@ template <class E>
 Strong::Term act( E& e, const Strong::Term& given ) { return e.act( given ); }
 #else
 /* Ends over Strong::Frames (prove.sh: from/A_B says `frames`), as Network.Frames.terms: handed a
-   term unframed (`unframe`), what each gives back sealed under the key (`toSend`). Nothing sent
+   term unframed (`unframe`), what each gives back (its `receive_gives` or `act_gives`, asked before
+   its step) sealed under the key (`toSend`). Nothing sent
    (`pub( m )` given back) adds nothing to what the network has seen, as in the model; a step whose end
    gives back what is neither form does not happen (the C++ ends the process, the model's step is
    none): that branch is not made (docs/reviews/2026-12-15-codex-frames.md, 8). A claim that calls an
@@ -107,10 +108,33 @@ inline Strong::Term sealed( const Strong::Term& t )
   }
   return Strong::pair( Strong::first( t ), Strong::seal( Strong::key(), Strong::first( t ), Strong::second( t ) ) );
 }
+/* Ask, then commit (trusted/frames.h): what the end gives back asked of it first (const), then its
+   step taken. */
 template <class E>
-Strong::Term hand( E& e, uint64_t from, const Strong::Term& t, int ) { return sealed( hand_( e, from, unframe( t ), 0 ) ); }
+auto gives_( const E& e, uint64_t from, const Strong::Term& t, int ) -> decltype( e.receive_gives( from, t ) )
+{
+  return e.receive_gives( from, t );
+}
 template <class E>
-Strong::Term act( E& e, const Strong::Term& given ) { return sealed( e.act( given ) ); }
+Strong::Term gives_( const E& e, uint64_t, const Strong::Term& t, long )
+{
+  return e.receive_gives( t );
+}
+template <class E>
+Strong::Term hand( E& e, uint64_t from, const Strong::Term& t, int )
+{
+  const Strong::Term u = unframe( t );
+  const Strong::Term s = sealed( gives_( e, from, u, 0 ) );
+  hand_( e, from, u, 0 );
+  return s;
+}
+template <class E>
+Strong::Term act( E& e, const Strong::Term& given )
+{
+  const Strong::Term s = sealed( static_cast<const E&>( e ).act_gives( given ) );
+  e.act( given );
+  return s;
+}
 #endif
 #endif
 

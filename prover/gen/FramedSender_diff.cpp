@@ -49,17 +49,35 @@ int main() {
       std::string w0; in >> w0;
       std::istringstream t0(w0);
       Strong::Term a0 = prooc_term(t0);
-      std::string r = prooc_word(me.act(a0));
-      std::printf("act %s inv=%d\n", r.c_str(), (int)me.invariant());
-      } catch (int) { std::printf("act pre\n"); }
+      std::string r = prooc_word(me.act_gives(a0));
+      std::printf("act_gives %s inv=%d\n", r.c_str(), (int)me.invariant());
+      } catch (int) { std::printf("act_gives pre\n"); }
     }
     if (which == 1) {
       try {
       std::string w0; in >> w0;
       std::istringstream t0(w0);
       Strong::Term a0 = prooc_term(t0);
-      std::string r = prooc_word(me.receive(a0));
-      std::printf("receive %s inv=%d\n", r.c_str(), (int)me.invariant());
+      me.act(a0);
+      std::printf("act - inv=%d\n", (int)me.invariant());
+      } catch (int) { std::printf("act pre\n"); }
+    }
+    if (which == 2) {
+      try {
+      std::string w0; in >> w0;
+      std::istringstream t0(w0);
+      Strong::Term a0 = prooc_term(t0);
+      std::string r = prooc_word(me.receive_gives(a0));
+      std::printf("receive_gives %s inv=%d\n", r.c_str(), (int)me.invariant());
+      } catch (int) { std::printf("receive_gives pre\n"); }
+    }
+    if (which == 3) {
+      try {
+      std::string w0; in >> w0;
+      std::istringstream t0(w0);
+      Strong::Term a0 = prooc_term(t0);
+      me.receive(a0);
+      std::printf("receive - inv=%d\n", (int)me.invariant());
       } catch (int) { std::printf("receive pre\n"); }
     }
   }
