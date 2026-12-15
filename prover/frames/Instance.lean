@@ -1,12 +1,56 @@
 import Std.Tactic.BVDecide
 import Frames
 
-/-! A wrapper that keeps `Frames.Laws`, so the laws are not a contradiction from which anything
-follows (each claim of Sample.lean would hold of nothing). NOT a cipher: its "sealing" puts the
-nonce's low byte before the payload, and hides nothing. It is here only to show the laws can be
-met, and to run the red case (Red.lean) on. -/
+/-! The sample's frame codec, in layers (the sample's, not the prover's: Frames.lean holds the bytes
+opaque, round 7): an eight-byte head of the nonce, then a cipher (`enc`, `dec`) of the bytes a payload
+codec (`pe`, `pd`) writes. `Layers.laws`: layers that keep their own laws make a frame codec that keeps
+`Frames.Laws`. And a wrapper that keeps them, so the laws are not a contradiction from which anything
+follows: NOT a cipher: its "sealing" puts the nonce's low byte before the payload, and hides nothing.
+It is here only to show the laws can be met, and to run the red case (Red.lean) on. -/
 namespace Network
 namespace Frames
+
+/-- A frame codec in layers: the head's codec, a cipher under the shared key, and a payload codec. -/
+structure Layers where
+  head : Nat → Bytes
+  unhead : Bytes → Option Nat
+  enc : Nat → Bytes → Bytes
+  dec : Nat → Bytes → Option Bytes
+  pe : Term → Option Bytes
+  pd : Bytes → Option Term
+
+/-- What each layer keeps: the head eight bytes, read back; what is sealed opens to itself; what a
+payload is written as is read back. -/
+structure Layers.Laws (L : Layers) : Prop where
+  len : ∀ n, n < 2 ^ 64 → (L.head n).length = 8
+  back : ∀ n, n < 2 ^ 64 → L.unhead (L.head n) = some n
+  opens : ∀ n p, L.dec n (L.enc n p) = some p
+  writes : ∀ p x, L.pe p = some x → L.pd x = some p
+
+/-- The frame codec of the layers: the head, then the payload's bytes sealed. -/
+def Layers.spec (L : Layers) : Spec where
+  frame n p := (L.pe p).map fun x => L.head n ++ L.enc n x
+  opn f :=
+    match L.unhead (f.take 8) with
+    | none => none
+    | some n =>
+      match L.dec n (f.drop 8) with
+      | none => none
+      | some x => (L.pd x).map fun p => (n, p)
+
+/-- Layers that keep their laws make a frame codec that keeps `Frames.Laws`. -/
+theorem Layers.laws {L : Layers} (hl : L.Laws) : Frames.Laws L.spec := by
+  refine ⟨?_⟩
+  intro n p f hn hf
+  simp only [Layers.spec, Option.map_eq_some_iff] at hf
+  obtain ⟨x, hx, rfl⟩ := hf
+  have hlen := hl.len n hn
+  simp only [Layers.spec]
+  rw [List.take_left' hlen, hl.back n hn, List.drop_left' hlen]
+  dsimp only
+  rw [hl.opens n x]
+  simp [hl.writes p x hx]
+
 namespace Toy
 
 /-- Eight bytes, most significant first, as sample/exchange/head.h writes a count. -/
@@ -46,7 +90,7 @@ open Classical in
 if any. -/
 noncomputable def pd (x : Bytes) : Option Term := if e : ∃ p, pb p = x then some (Classical.choose e) else none
 
-noncomputable def spec : Spec where
+noncomputable def layers : Layers where
   head := head
   unhead := unhead
   enc := enc
@@ -128,19 +172,10 @@ theorem pb_prefix (a b : Term) (r s : Bytes) (h : pb a ++ r = pb b ++ s) : a = b
       subst hp
       exact ⟨rfl, hrs⟩
 
-theorem laws : Laws spec where
+theorem layer_laws : layers.Laws where
   len := by intro n _; rfl
   back := back
-  opens := by intro n p; simp [spec, enc, dec]
-  only := by
-    intro n x p h
-    cases x with
-    | nil => simp [spec, dec] at h
-    | cons b r =>
-      simp only [spec, dec] at h
-      split at h
-      · simp_all [spec, enc]
-      · simp at h
+  opens := by intro n p; simp [layers, enc, dec]
   writes := by
     intro p x h
     have h' : some (pb p) = some x := h
@@ -152,15 +187,10 @@ theorem laws : Laws spec where
       (pb_prefix _ _ [] [] (by simpa using Classical.choose_spec e)).1
     unfold pd
     rw [dite_eq_left e, hq]
-  reads := by
-    intro x p h
-    simp only [spec, pd] at h ⊢
-    split at h
-    · rename_i e
-      injection h with hc
-      subst hc
-      rw [Classical.choose_spec e]
-    · simp at h
+
+noncomputable def spec : Spec := layers.spec
+
+theorem laws : Laws spec := Layers.laws layer_laws
 
 end Toy
 end Frames

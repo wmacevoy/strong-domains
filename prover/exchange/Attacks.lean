@@ -71,16 +71,10 @@ theorem deaf_fails : ¬ Sender_DeafClaims.Owed := by
     exact ne hb.1.symm
 
 /-- A sender that seals with what its user gave it as the nonce (docs/reviews/2026-12-15-codex-
-trusted-part.md, finding 4): a seal's nonce is not hidden, and the network has what was given. -/
-theorem nonced_fails : ¬ Nonced_ReceiverClaims.Owed := by
-  intro o
-  have h0 := Reach.start (ea := Nonced_Receiver.nonced) (eb := Nonced_Receiver.receiver)
-    (a := ⟨.secret 0⟩) (b := ⟨.secret 0, 0#64, .pub 0, 0#64⟩)
-    (by simp [Nonced_Receiver.nonced, Nonced.new, Ops.key, pure])
-    (by simp [Nonced_Receiver.receiver, Receiver.new, Ops.key, Ops.pub, pure])
-  have h1 := Reach.a_acts (i := 0) (a' := ⟨.secret 0⟩) (out := [.seal (.secret 0) («given» 0) (.pub 0)]) h0
-    (by simp [Nonced_Receiver.nonced, Nonced.act, Ops.pub, Ops.«seal»])
-  exact (o.secrets_are_kept _ h1).2 («given» 0) (by simp) (.nonce (k := .secret 0) (p := .pub 0) (.sent (by simp)))
+trusted-part.md, finding 4): before round 7 a seal's nonce was not hidden, and the network had what was
+given. Since (only a `pub` may be a nonce, `Ops.sealable`) what it sends is `pub 0`: nothing of it. -/
+theorem nonced_seals_nothing : Nonced_Receiver.nonced.act ⟨.secret 0⟩ 0 = some (⟨.secret 0⟩, [.pub 0]) := by
+  simp [Nonced_Receiver.nonced, Nonced.act, Ops.pub, Ops.«seal», «given»]
 
 /-- An end changed only by a sealed term it sent itself, beside a peer that takes nothing (finding
 6a): no end accepts what the other sent. (Before the fix, `Accepts` held of these two: the end

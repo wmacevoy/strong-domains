@@ -16,7 +16,7 @@
   std::string t; std::getline(w, t, '.');
   if (t == "P") { Strong::Term a = prooc_term(w); Strong::Term b = prooc_term(w); return Strong::pair(a, b); }
   if (t == "S") { Strong::Term k = prooc_term(w); Strong::Term n = prooc_term(w); Strong::Term p = prooc_term(w);
-                    return Strong::seal(k, n, p); }
+                    return Strong::Term::make(Strong::Term::SEAL, k, n, p); }
   uint64_t n = std::stoull(t.substr(1));
   if (t[0] == 'p') return Strong::pub(n);
   return n == 0 ? Strong::key() : Strong::Term::make(Strong::Term::SECRET, n);
@@ -49,17 +49,35 @@ int main() {
       std::string w0; in >> w0;
       std::istringstream t0(w0);
       Strong::Term a0 = prooc_term(t0);
-      std::string r = prooc_word(me.act(a0));
-      std::printf("act %s inv=%d\n", r.c_str(), (int)me.invariant());
-      } catch (int) { std::printf("act pre\n"); }
+      std::string r = prooc_word(me.act_gives(a0));
+      std::printf("act_gives %s inv=%d\n", r.c_str(), (int)me.invariant());
+      } catch (int) { std::printf("act_gives pre\n"); }
     }
     if (which == 1) {
       try {
       std::string w0; in >> w0;
       std::istringstream t0(w0);
       Strong::Term a0 = prooc_term(t0);
-      std::string r = prooc_word(me.receive(a0));
-      std::printf("receive %s inv=%d\n", r.c_str(), (int)me.invariant());
+      me.act(a0);
+      std::printf("act - inv=%d\n", (int)me.invariant());
+      } catch (int) { std::printf("act pre\n"); }
+    }
+    if (which == 2) {
+      try {
+      std::string w0; in >> w0;
+      std::istringstream t0(w0);
+      Strong::Term a0 = prooc_term(t0);
+      std::string r = prooc_word(me.receive_gives(a0));
+      std::printf("receive_gives %s inv=%d\n", r.c_str(), (int)me.invariant());
+      } catch (int) { std::printf("receive_gives pre\n"); }
+    }
+    if (which == 3) {
+      try {
+      std::string w0; in >> w0;
+      std::istringstream t0(w0);
+      Strong::Term a0 = prooc_term(t0);
+      me.receive(a0);
+      std::printf("receive - inv=%d\n", (int)me.invariant());
       } catch (int) { std::printf("receive pre\n"); }
     }
   }

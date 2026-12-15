@@ -11,8 +11,8 @@ namespace FramedSender_FramedReceiver
 
 def framedSenderInner : Network.End FramedSender where
   start := FramedSender.new
-  receive s _ t := (FramedSender.receive s t).map fun r => (r.1, [r.2])
-  act s i := (FramedSender.act s (Network.given i)).map fun r => (r.1, [r.2])
+  receive s _ t := (FramedSender.receive_gives s t).bind fun r => (FramedSender.receive s t).map fun q => (q.1, [r.2])
+  act s i := (FramedSender.act_gives s (Network.given i)).bind fun r => (FramedSender.act s (Network.given i)).map fun q => (q.1, [r.2])
 
 /-- FramedSender over the wrapper, as an end of terms: what its claims are proved of. -/
 def framedSender : Network.End FramedSender := Network.Frames.terms framedSenderInner
@@ -22,8 +22,8 @@ noncomputable def bytesFramedSender (F : Network.Frames.Spec) : Network.Frames.E
 
 def framedReceiverInner : Network.End FramedReceiver where
   start := FramedReceiver.new
-  receive s x t := (FramedReceiver.receive s (BitVec.ofNat 64 x) t).map fun r => (r.1, [r.2])
-  act s i := (FramedReceiver.act s (Network.given i)).map fun r => (r.1, [r.2])
+  receive s x t := (FramedReceiver.receive_gives s (BitVec.ofNat 64 x) t).bind fun r => (FramedReceiver.receive s (BitVec.ofNat 64 x) t).map fun q => (q.1, [r.2])
+  act s i := (FramedReceiver.act_gives s (Network.given i)).bind fun r => (FramedReceiver.act s (Network.given i)).map fun q => (q.1, [r.2])
 
 /-- FramedReceiver over the wrapper, as an end of terms: what its claims are proved of. -/
 def framedReceiver : Network.End FramedReceiver := Network.Frames.terms framedReceiverInner

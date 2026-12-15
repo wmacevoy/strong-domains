@@ -1,152 +1,146 @@
 /* Copyright 2026 Warren D. MacEvoy. MIT (strong-domains, LICENSE): one of what the prover trusts, prover/trusted/. */
 /*
- * Strong::Frames: the one place an end's terms become the bytes it hands the network, and the bytes
- * it is handed become a term again, around a real AEAD cipher. Its meaning is prover/Frames.lean
- * (`Network.Frames`), read by a person once, as Network.lean is: `seal` is `Spec.frame` of what the
- * codec writes (`Spec.frames`), `open` is `Spec.opn`, `got` is `Spec.got`, and `take` and `act` are
- * `Frames.bytes`.
+ * Strong::Frames: the one place an end's terms are handed to the bytes the program sends, and the
+ * bytes it is handed are handed back as a term, through the adopter's FRAME CODEC. Its meaning is
+ * prover/Frames.lean (`Network.Frames`), read by a person once, as Network.lean is: `take` and `act`
+ * are `Frames.bytes`, `got` is `Spec.got`, and what the codec seals is `Spec.frames`.
  * `Frames.is` and `Frames.reach` carry every claim proved of two ends' terms to every run of their
- * bytes. Adopted by the owner, 2026-12-15 (docs/QUEUE.md item 56, G4, superseded in part): no
- * adopter writes or reads these lines for itself.
+ * bytes. Adopted by the owner, 2026-12-15 (docs/QUEUE.md item 56, G4, superseded in part).
  *
- * Its C++ has `take` and `act` alone: nothing else of it is called (the rest is private).
+ * THE BYTES ARE OPAQUE (round 7, the owner, 2026-12-15). Nothing here reads or writes a byte of a
+ * frame: it hands the codec windows, wipes them, and checks the length the codec gives fits. The codec
+ * is the adopter's (below).
  *
- * AN END OVER IT never touches a frame's bytes. It is a class with
- *     Strong::Term receive( uint64_t from, const Strong::Term& got )   (or receive( got ))
- *     Strong::Term act( const Strong::Term& given )
- * and the program hands every datagram to `take( end, from, in, out, len )` and every value its user
- * gives to `act( end, given, out, len )`, and sends the first `len` bytes of `out` when they give back
- * true (0: nothing to send). What a user gives is a value of its own, `Term::make( Term::SECRET, k )`
- * with k at least 1 (Network.given): anything else is refused. The end is handed `got`:
- * `pair( pub( n ), p )` when `in` is a frame that opens, its nonce n and payload p; `pub( 0 )` when
- * not. It gives back `pair( pub( n ), p )` to have p sealed under n and sent, or `pub( m )` to send
- * nothing. It holds no key and no handle: the key is in the binding, beneath. The generator reads
- * the end as any end of terms (exchange.py --frames), refusing one that holds a handle or a byte
- * window; the lint refuses a call of its `receive` or `act` anywhere but here (the rule: an end's
- * bytes only through Strong::Frames).
+ * AN END OVER IT never touches a frame's bytes. Each of its two steps is two methods: a const one
+ * that says what the step gives back, and one that takes the step, giving back nothing:
+ *     Strong::Term receive_gives( uint64_t from, const Strong::Term& got ) const   (or receive_gives( got ))
+ *     void receive( uint64_t from, const Strong::Term& got )                       (or receive( got ))
+ *     Strong::Term act_gives( const Strong::Term& given ) const
+ *     void act( const Strong::Term& given )
+ * The generator reads the step as the pair (exchange.py --frames). The program hands every datagram to
+ * `take( end, from, in, out, len )` and every value its user gives to `act( end, given, out, len )`,
+ * and sends the first `len` bytes of `out` when they give back true (0: nothing to send). What a user
+ * gives is a value of its own, `Term::make( Term::SECRET, k )` with k at least 1 (Network.given):
+ * anything else is refused. The end is handed `got`: `pair( pub( n ), p )` when the codec opens `in`
+ * to the nonce n and payload p; `pub( 0 )` when it does not. It gives back `pair( pub( n ), p )` to
+ * have p sealed under n and sent, or `pub( m )` to send nothing. It holds no key and no handle. The
+ * lint refuses a call of its `receive` or `act` anywhere but here.
  *
- * The end must be copyable, a value whose copy shares nothing that changes (as the generator reads
- * an end: numbers and terms), and is not handed to the wrapper again during a call: each step is
- * taken on a copy of it, kept only if what it gives back is sent (below, HOW IT FAILS). `in`, `out`
- * and `len` are the caller's, apart: no two overlap, and none is the end's.
+ * ASK, SEAL, THEN COMMIT. Every step changes the end last: the codec opens the frame, the end is asked
+ * what it gives back (const), the codec seals that into `out`, and only when each has said yes is the
+ * end's step taken. So nothing is undone, the wrapper keeps no copy of the end, and a refused step has
+ * changed nothing of the end. The codec is handed nonces only rising (a nonce not above every one
+ * handed to it before, or 2^64 - 1, is refused), so never one twice, even when it fails: an end that
+ * gives back a nonce the codec failed to seal under is refused from then on (the program ends the
+ * link). A call made while another of this wrapper is under way (reentered, from the codec) is
+ * refused; calls from two threads are the program's to keep apart. `in`, `out` and `len` are the
+ * caller's, apart: no two overlap, and none is the end's.
  *
- * A FRAME is the nonce, eight bytes most significant first (the head), then what the cipher seals,
- * under the key and that nonce, of the payload's bytes as THE CODEC writes them.
+ * THE FRAME CODEC, `C`, is the adopter's: its head, its plaintext's layout and its cipher's binding,
+ * holding the key. Its meaning is a `Frames.Spec` (`frame`, `opn`) keeping `Frames.Laws` (a frame it
+ * wrote opens to what it sealed), and that its C++ is that Spec is the adopter's to prove or assume, as
+ * any part of its program (sample: sample/frames/framing.h). It is held by value, and has, const noexcept:
+ *     bool seal( uint64_t n, const Strong::Term& p, subarray<unsigned char*> out, uint64_t& len )
+ *         the frame of the nonce n and the payload p (`Spec.frame`) written at the start of out, its
+ *         length in len, and true; false if it writes none (`frame` none, out too short, the library
+ *         failing). It is handed each nonce once at most, rising.
+ *     Strong::Opened open( subarray<const unsigned char*> in, subarray<unsigned char*> scratch, uint64_t& n, Strong::Term& p )
+ *         YES, with n and p, if `in` is a frame that opens (`Spec.opn`); NO if it is not; FAILED if
+ *         the library failed and cannot say: the step is then refused. It may write plaintext into
+ *         scratch (out), which is wiped before the end is asked anything.
+ * And THE ONE K4 (Frames.lean's head, `Frames.Reach`), of the codec, in two halves: the network can hand
+ * an end bytes that open only if it knows the sealed term they are read as (delivery: no forgery); and
+ * nothing anyone computes from the frames sent tells more than the network knows of their terms
+ * (confidentiality). Of one key, held by one codec, used by one wrapper for one pair of ends in one
+ * session, never again. Lengths are the codec's: that they tell nothing of a user's value is a K4 the
+ * adopter names of it (`Frames.Hides`, Sound.lean). Timing is not modelled.
  *
- * THE CODEC, `C`, is the adopter's: its plaintext's own layout (fields, a fragment, ...), a domain
- * proved to keep the codec's laws (`Frames.Laws.writes` and `.reads`, of its meaning `Spec.pe` and
- * `Spec.pd`: what is written is read back; what is read is what was written of it, byte for byte, so
- * bytes that are no payload's are refused). It has
- *     static bool write( const Strong::Term& p, subarray<unsigned char*> out, uint64_t& len ) noexcept;
- *         p's bytes written at the start of out, their length in len, true; false if p has no bytes
- *         or they do not fit (what it wrote of out is then not relied on: the wrapper wipes it)
- *     static bool read( subarray<const unsigned char*> in, Strong::Term& p ) noexcept;
- *         true and p the payload whose bytes are all of in; false if in is no payload's bytes
- * That the codec's C++ is its pe and pd is read by a person, as the binding is (second review, 4).
- * Its lengths are public (the K4 hides none): a codec whose length tells a secret tells it.
- * Sample: sample/frames/fields.h, two numbers then a fragment (frames/Fields.lean, its laws proved).
+ * HOW IT FAILS. Handed bytes the codec does not open, the end is handed `got` pub( 0 ): nothing of them
+ * reaches it. `take` and `act` give back true and `len` 0 when the step is taken and there is nothing to
+ * send; false when the step is REFUSED, `len` then as it was and nothing of `out` to be sent (it is
+ * wiped). Every refusal comes before the end is changed: a
+ * user's value that is not a secret atom; the codec failing to open or to seal; an end giving back what
+ * is neither `pair( pub( n ), p )` nor `pub( m )`; a nonce not above every one handed to the codec, or
+ * the last; a call while another is under way. A refused step is no step: the world is as before it, a
+ * world the model has. A failed allocation (of a term, by the end or the codec) ends the process
+ * (term.h): it sends nothing more.
  *
- * THE BINDING, `A`, is the program's own binding of a library's AEAD, read by a person once per
- * library: it holds the key, and has
- *     static constexpr uint64_t TAG;   bytes the seal adds
- *     bool seal( uint64_t n, subarray<const unsigned char*> plain, subarray<unsigned char*> out ) const noexcept;
- *         out.size() == plain.size() + TAG, and plain is out's first plain.size() bytes (sealed in
- *         place, as AEAD libraries allow: OpenSSL's EVP with in == out): writes the sealed bytes over
- *         them, true; false only if the library fails (what it wrote is then wiped and never sent,
- *         so one sealing under n at most leaves the process). In place needs a mode and calls that
- *         allow exact overlap (an AEAD of a stream cipher, as GCM or ChaCha20-Poly1305, whose
- *         update writes as many bytes as it reads), read for the library once.
- *     bool open( uint64_t n, subarray<const unsigned char*> in, subarray<unsigned char*> plain ) const noexcept;
- *         plain.size() + TAG == in.size(): true and the payload written if in is what seal wrote of it
- *         under n; else false. False is a rejection only: a library error that is not one is the
- *         binding's to end on, as an error it cannot report (second review, 2).
- * Of it are asked the laws (`Frames.Laws`), which every deterministic AEAD keeps by its definition
- * and its test vectors check: open( n, seal( n, p ) ) gives p; and what opens under n to p is
- * seal( n, p ), byte for byte. And THE ONE K4 (Frames.lean's head, `Frames.Reach`), in two halves:
- * the network can hand an end bytes that open under the key only if it knows the sealed term they are
- * read as (delivery: no forgery); and nothing anyone computes from the frames sent tells more than
- * the network knows of their terms (confidentiality: no payload and no key learned from frames). Of one
- * key, held by one binding, used by one wrapper for one pair of ends in one session, never again.
- * Shown wrong by a frame that opens which no end sealed, a payload or the key learned from frames, or
- * the key used by a second binding, wrapper or session. Lengths are not hidden; timing is not modelled.
+ * NO COPY OF THE PLAINTEXT, and none of the end, here: the codec seals into the caller's `out` and opens
+ * into it, wiped once opened. The payload, as a term, is the end's (term.h does not wipe a term).
  *
- * HOW IT FAILS. Handed bytes that are not a frame that opens to a payload's bytes, the end is handed
- * `got` pub( 0 ): nothing of them reaches it. A step it cannot finish is REFUSED: `take` and `act`
- * give back false, `len` as it was, the end as it was before the call (the step was taken on a
- * copy), and nothing of `out` to send (what of it the step wrote is wiped). Refused: a user's value that is not
- * a secret atom; a datagram whose sealed bytes are longer than `out` (it opens into `out`); an end
- * giving back what is neither `pair( pub( n ), p )` nor `pub( m )`; a payload the codec writes no
- * bytes of, or whose frame does not fit in `out`; the library failing. A refused step is no step: the
- * world is as before it, a world the model has (`Frames.bytes` gives none there, or the step is not
- * in it). The program may hand the end the next datagram, or end the link. A failed allocation (of a
- * term, by the end or the codec) still ends the process (term.h): it sends nothing more.
- *
- * NO COPY OF THE PLAINTEXT of its own: it seals in the caller's `out` (the codec writes the payload's
- * bytes there, the binding seals them in place) and opens into the caller's `out` (wiped once the
- * codec has read them, before the end is handed the term). What remains is the end's: the payload as
- * a term, handed to it and copied with it (Term's nodes are shared, an atom's number is in the term);
- * an end is of terms, so its payload is one, and term.h does not wipe a term it frees.
- *
- * Not a domain: it keeps a binding that holds a key, and copies an end per step.
+ * Not a domain: it keeps a codec that holds a key.
  */
 #ifndef STRONG_FRAMES_H
 #define STRONG_FRAMES_H
 #include <cstdint>
-#include <utility>
 
 #include "subarray.h"
 #include "term.h"
 
 namespace Strong {
 
-template <class A, class C>
+/* What a codec's open says (THE FRAME CODEC): opened, not a frame that opens, or the library failed. */
+enum class Opened { YES, NO, FAILED };
+
+template <class C>
 class Frames {
 public:
-  static constexpr uint64_t HEAD = 8;
-  static constexpr uint64_t TAG = A::TAG;
-  /* (so that HEAD + TAG + a payload's length cannot wrap: docs/reviews/2026-12-15-codex-frames.md, 5) */
-  static_assert( TAG <= 4096, "a binding's TAG is at most 4096 bytes" );
+  explicit Frames( const C& c ) noexcept : c_( c ) {}
+  /* Not copied: "never one nonce twice" is of one wrapper (round 7 review, N2). */
+  Frames( const Frames& ) = delete;
+  Frames& operator=( const Frames& ) = delete;
 
-  explicit Frames( const A& a ) noexcept : a_( a ) {}
-
-  /* The datagram `in`, from the address `from`, opened into `out` and handed to the end; what it
-     gives back written into `out` as a frame, its length in `len` (0: nothing to send). False if
-     refused (HOW IT FAILS). */
+  /* The datagram `in`, from the address `from`, opened and handed to the end; what it gives back sealed
+     into `out`, its length in `len` (0: nothing to send). False if the step is refused (HOW IT FAILS). */
   template <class E>
   bool take( E& end, uint64_t from, subarray<const unsigned char*> in, subarray<unsigned char*> out, uint64_t& len ) const noexcept
   {
-    Term g;
-    if ( !got( in, out, g ) )
+    Call call( busy_ );
+    if ( !call.mine )
       return false;
-    E next( end );
-    return finish( end, next, hand( next, from, g, 0 ), out, len );
+    uint64_t n = 0;
+    Term p;
+    Opened o = c_.open( in, out, n, p );
+    wipe( out );
+    if ( o == Opened::FAILED )
+      return false;
+    Term g = o == Opened::YES ? pair( pub( n ), p ) : pub( 0 );
+    uint64_t k = 0;
+    if ( !sealed( gives( end, from, g, 0 ), out, k ) )
+      return false;
+    step( end, from, g, 0 );
+    len = k;
+    return true;
   }
 
   /* What the end's user gives it, handed to the end; what it gives back sent, as `take`. */
   template <class E>
   bool act( E& end, const Term& given, subarray<unsigned char*> out, uint64_t& len ) const noexcept
   {
+    Call call( busy_ );
+    if ( !call.mine )
+      return false;
     /* What a user gives is a value of its own the network does not know, as the model has it
-       (Network.given i, secret( i + 1 )); anything else is refused: a public or made-up term
-       handed here would be sealed as if it were secret (docs/reviews/2026-12-15-codex-frames.md, 1). */
+       (Network.given i, secret( i + 1 )); anything else is refused (docs/reviews/2026-12-15-codex-frames.md, 1). */
     if ( given.kind() != Term::SECRET || given.n() == 0 )
       return false;
-    E next( end );
-    return finish( end, next, next.act( given ), out, len );
+    uint64_t k = 0;
+    if ( !sealed( static_cast<const E&>( end ).act_gives( given ), out, k ) )
+      return false;
+    end.act( given );
+    len = k;
+    return true;
   }
 
 private:
-  /* The step kept only if what the end gave back is sent: a refused step leaves `end` as it was. */
-  template <class E>
-  bool finish( E& end, E& next, const Term& t, subarray<unsigned char*> out, uint64_t& len ) const noexcept
-  {
-    uint64_t n = 0;
-    if ( !send( t, out, n ) )
-      return false;
-    end = std::move( next );
-    len = n;
-    return true;
-  }
+  /* One call of this wrapper at a time: one made while another is under way is refused (a reentered
+     call would take a step between another's ask and its commit). */
+  struct Call {
+    bool& busy;
+    bool mine;
+    explicit Call( bool& b ) noexcept : busy( b ), mine( !b ) { busy = true; }
+    ~Call() { if ( mine ) busy = false; }
+  };
 
   /* Through a volatile pointer, so that no store is dropped as dead (second review, 8). */
   static void wipe( subarray<unsigned char*> w ) noexcept
@@ -156,71 +150,51 @@ private:
       p[i] = 0;
   }
 
-  /* What an end is handed of the bytes `in` (Spec.got): pair( pub( n ), p ) if they are a frame that
-     opens under the nonce its head reads as to the bytes of a payload p (the codec's read), else
-     pub( 0 ). They open into `out`, wiped before this returns. False (refused) if `in`'s sealed bytes
-     are longer than `out`. */
-  bool got( subarray<const unsigned char*> in, subarray<unsigned char*> out, Term& g ) const noexcept
+  /* What the end gave back, sealed (Frames.toSend, Spec.frames): pair( pub( n ), p ) by the codec into
+     `out`, its length in k; pub( m ) nothing (k 0, out not written). False (refused, out wiped) for
+     anything else, a nonce not above every one handed to the codec or the last, or the codec failing. */
+  bool sealed( const Term& t, subarray<unsigned char*> out, uint64_t& k ) const noexcept
   {
-    g = pub( 0 );
-    if ( in.size() < HEAD + TAG )
-      return true;
-    uint64_t k = in.size() - HEAD - TAG;
-    if ( k > out.size() )
-      return false;
-    uint64_t n = 0;
-    for ( uint64_t i = 0; i < HEAD; i++ )
-      n = ( n << 8 ) | in.at( i );
-    subarray<unsigned char*> plain = out.sub( 0, k );
-    Term p;
-    if ( a_.open( n, in.sub( HEAD, k + TAG ), plain ) && C::read( subarray<const unsigned char*>( plain.data(), k ), p ) )
-      g = pair( pub( n ), p );
-    wipe( plain );
-    return true;
-  }
-
-  /* What the end gave back, sent (Frames.toSend, Spec.frames): pair( pub( n ), p ) sealed as a frame
-     at the start of `out`, of length HEAD + the payload's bytes + TAG; pub( m ) nothing (len 0). False
-     (refused, nothing of out to send) for anything else, a payload the codec writes no bytes of, a
-     frame longer than out, or the library failing. */
-  bool send( const Term& t, subarray<unsigned char*> out, uint64_t& len ) const noexcept
-  {
-    len = 0;
     if ( t.kind() == Term::PUB )
       return true;
-    if ( t.kind() != Term::PAIR || t.part( 0 ).kind() != Term::PUB || out.size() < HEAD + TAG )
+    if ( t.kind() != Term::PAIR || t.part( 0 ).kind() != Term::PUB )
       return false;
     uint64_t n = t.part( 0 ).n();
-    subarray<unsigned char*> room = out.sub( HEAD, out.size() - HEAD - TAG );
-    uint64_t k = 0;
-    if ( !C::write( t.part( 1 ), room, k ) || k > room.size() ) {
-      wipe( room );
+    if ( n == UINT64_MAX || n < next_ )
       return false;
-    }
-    /* what the codec left past its bytes, wiped: the laws do not see it (second review, 1) */
-    wipe( room.sub( k, room.size() - k ) );
-    for ( uint64_t i = 0; i < HEAD; i++ )
-      out.set( i, static_cast<unsigned char>( n >> ( 8 * ( HEAD - 1 - i ) ) ) );
-    if ( !a_.seal( n, subarray<const unsigned char*>( room.data(), k ), out.sub( HEAD, k + TAG ) ) ) {
+    next_ = n + 1;      /* before the codec has it: never handed it again, whatever it does */
+    /* an empty frame is refused: `len` 0 means nothing sent, and the model would have it sent (round 7 review, N1) */
+    if ( !c_.seal( n, t.part( 1 ), out, k ) || k == 0 || k > out.size() ) {
       wipe( out );
       return false;
     }
-    len = HEAD + k + TAG;
     return true;
   }
 
-  /* An end handed got from an address: by its receive of two arguments, or else of one. */
+  /* An end asked, and its step taken, of got from an address: by its methods of two arguments, or else of one. */
   template <class E>
-  static auto hand( E& e, uint64_t from, const Term& got, int ) noexcept -> decltype( e.receive( from, got ) )
+  static auto gives( const E& e, uint64_t from, const Term& got, int ) noexcept -> decltype( e.receive_gives( from, got ) )
   {
-    return e.receive( from, got );
+    return e.receive_gives( from, got );
   }
   template <class E>
-  static Term hand( E& e, uint64_t, const Term& got, long ) noexcept
+  static Term gives( const E& e, uint64_t, const Term& got, long ) noexcept
   {
-    return e.receive( got );
+    return e.receive_gives( got );
   }
-  A a_;
+  template <class E>
+  static auto step( E& e, uint64_t from, const Term& got, int ) noexcept -> decltype( e.receive( from, got ) )
+  {
+    e.receive( from, got );
+  }
+  template <class E>
+  static void step( E& e, uint64_t, const Term& got, long ) noexcept
+  {
+    e.receive( got );
+  }
+  C c_;
+  mutable bool busy_ = false;
+  mutable uint64_t next_ = 0;     /* every nonce below it handed to the codec (once at most) */
 };
 
 }

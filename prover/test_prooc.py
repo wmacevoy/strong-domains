@@ -1776,21 +1776,18 @@ CLAIM( a_loaded_window_is_first )
 FRAMES_USE = """#include <cstdint>
 #include "frames.h"
 #include "../strong/sender.h"
-struct Bind {
-  static constexpr uint64_t TAG = 0;
-  bool seal( uint64_t, Strong::subarray<const unsigned char*>, Strong::subarray<unsigned char*> ) const noexcept { return true; }
-  bool open( uint64_t, Strong::subarray<const unsigned char*>, Strong::subarray<unsigned char*> ) const noexcept { return true; }
-};
 struct Codec {
-  static bool write( const Strong::Term&, Strong::subarray<unsigned char*>, uint64_t& ) noexcept { return false; }
-  static bool read( Strong::subarray<const unsigned char*>, Strong::Term& ) noexcept { return false; }
+  bool seal( uint64_t, const Strong::Term&, Strong::subarray<unsigned char*>, uint64_t& ) const noexcept { return false; }
+  Strong::Opened open( Strong::subarray<const unsigned char*>, Strong::subarray<unsigned char*>, uint64_t&, Strong::Term& ) const noexcept { return Strong::Opened::NO; }
 };
 struct Other {
-  Strong::Term act( const Strong::Term& g ) noexcept { return g; }
-  Strong::Term receive( const Strong::Term& g ) noexcept { return g; }
+  Strong::Term act_gives( const Strong::Term& g ) const noexcept { return g; }
+  void act( const Strong::Term& ) noexcept {}
+  Strong::Term receive_gives( const Strong::Term& g ) const noexcept { return g; }
+  void receive( const Strong::Term& ) noexcept {}
 };
 TEMPLATE
-uint64_t step( FramedSender& s, const Strong::Frames<Bind, Codec>& f, Strong::subarray<unsigned char*> out ) noexcept
+uint64_t step( FramedSender& s, const Strong::Frames<Codec>& f, Strong::subarray<unsigned char*> out ) noexcept
 {
   uint64_t len = 0;
   BYPASS
@@ -1813,13 +1810,16 @@ def frames_cases():
                               .replace('#include "../strong/term.h"', '#include "%s/strong/term.h"\n#include "%s/strong/subarray.h"' % (sample, sample))
                               .replace("class FramedSender", "class Peeking").replace("FramedSender()", "Peeking()")
                               .replace("  bool invariant() const", "  void peek( [[maybe_unused]] Strong::subarray<const unsigned char*> in ) noexcept {}\n\n  bool invariant() const"))
-        for f, c in (("frames/sender.h", "FramedSender"), ("frames/receiver.h", "FramedReceiver"), ("exchange/sender.h", "Sender"), (peek, "Peeking")):
+        for f, c in (("frames/sender.h", "FramedSender"), ("frames/receiver.h", "FramedReceiver"), ("exchange/sender.h", "Sender"), (peek, "Peeking"),
+                     ("frames/red/leak.h", "FramedLeak"), ("frames/fields.h", "Fields")):
             r = subprocess.run([sys.executable, os.path.join(HERE, "prooc.py"), os.path.join(sample, f), "--class", c, "--as", c,
                                 "--invariant-may-be-absent", "-o", gen], capture_output=True, text=True, cwd=HERE)
             check("frames: the generator reads %s" % c, r.returncode == 0, (r.stdout + r.stderr)[-300:])
         for a, expect, code in (("FramedSender", "exchange: wrote", 0),
                                 ("Sender", "holds the key or a handle of the cipher (the rule: an end's bytes only through Strong::Frames", 1),
-                                ("Peeking", "takes or gives a byte window (the rule: an end's bytes only through Strong::Frames)", 1)):
+                                ("Peeking", "takes or gives a byte window (the rule: an end's bytes only through Strong::Frames)", 1),
+                                # (docs/reviews/2026-12-15-fresh-review-frames.md, 1: its user's value's number as the nonce, in the clear)
+                                ("FramedLeak", "FramedLeak calls secret or secret_number (a codec's alone", 1)):
             r = subprocess.run([sys.executable, os.path.join(HERE, "exchange.py"), a, "FramedReceiver", "--frames", "-o", gen],
                                capture_output=True, text=True)
             check("frames: exchange.py --frames of %s: %s" % (a, "accepted" if code == 0 else "refused"),
@@ -1833,6 +1833,21 @@ def frames_cases():
                            capture_output=True, text=True)
         check("frames: exchange.py --frames of an end whose part holds the key: refused",
               r.returncode == 1 and "holds the key or a handle of the cipher, in its part Keyed" in r.stdout + r.stderr, (r.stdout + r.stderr)[-300:])
+        # Round 7: the frame codec is the adopter's, owed nothing here: an exchange over the wrapper names
+        # none, and one naming a codec is refused by the usage (`frames` alone in from/A_B).
+        r = subprocess.run([sys.executable, os.path.join(HERE, "exchange.py"), "FramedSender", "FramedReceiver", "--frames", "Fields", "-o", gen],
+                           capture_output=True, text=True)
+        check("frames: exchange.py --frames naming a payload codec: refused (it is the adopter's)",
+              r.returncode == 1 and "usage" in r.stdout + r.stderr, (r.stdout + r.stderr)[-300:])
+        # A part that makes a secret of a number (fresh review, 1), in a plain end's model it imports: refused
+        # without --frames too, as Knows relates no pub to a secret in any exchange.
+        open(os.path.join(gen, "MintingModel.lean"), "w").write(open(os.path.join(gen, "FramedSenderModel.lean")).read()
+                                                                .replace("FramedSender", "Minting").replace("import Network\n", "import Network\nimport MintModel\n", 1))
+        open(os.path.join(gen, "MintModel.lean"), "w").write("import Network\ndef Mint.new := (Network.Ops.secret 5)\n")
+        r = subprocess.run([sys.executable, os.path.join(HERE, "exchange.py"), "Minting", "FramedReceiver", "-o", gen],
+                           capture_output=True, text=True)
+        check("exchange.py of an end whose part makes a secret of a number: refused",
+              r.returncode == 1 and "Minting calls secret or secret_number, in its part Mint" in r.stdout + r.stderr, (r.stdout + r.stderr)[-300:])
         p = os.path.join(d, "p")
         os.makedirs(os.path.join(p, "strong"))
         os.makedirs(os.path.join(p, "weak"))
@@ -1857,7 +1872,7 @@ def frames_cases():
                                             "a call of `act` in a template that may be an end's over Strong::Frames"),
                                            ("the wrapper driving an end not named: refused", "Other o; (void)f.act( o, Strong::pub( 2 ), out, len );", 1,
                                             "Strong::Frames::act drives `Other`, which is not an end named (FRAMED_ENDS)")):
-            poke = "template <class X>\nStrong::Term poke( X& e ) noexcept { return e.act( Strong::pub( 3 ) ); }" if "poke" in bypass else ""
+            poke = "template <class X>\nStrong::Term poke( X& e ) noexcept { e.act( Strong::pub( 3 ) ); return Strong::pub( 0 ); }" if "poke" in bypass else ""
             open(os.path.join(p, "weak", "use.cc"), "w").write(FRAMES_USE.replace("BYPASS", bypass).replace("TEMPLATE", poke))
             r = subprocess.run([sys.executable, os.path.join(HERE, "lint.py")], capture_output=True, text=True,
                                env=dict(os.environ, SUBJECT=p, STRONG="strong", INCLUDE=os.path.join(d, "inc"), LINT_CACHE="off", FRAMED_ENDS="FramedSender"))

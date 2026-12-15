@@ -362,11 +362,11 @@ theorem only_what_was_given_is_kept :
     · have e' := pp_pub _ _ e
       simp [Network.Ops.pub] at e'
   have actS : ∀ (me : Sender) (x : Network.Term) (r : Sender × Network.Term),
-      Sender.act me x = some r →
+      me.cipher = .secret 0 → Sender.act me x = some r →
       (me.count = -1#64 ∧ r = (me, .pair (Network.Ops.pub 0#64) (Network.Ops.pub 0#64))) ∨
       (me.count ≠ -1#64 ∧ r = ({ me with count := me.count + 1#64 },
           .pair (Network.Ops.pub me.count) (.seal me.cipher (Network.Ops.pub me.count) x))) := by
-    intro me x r h
+    intro me x r hc h
     by_cases hk : me.count = -1#64
     · left
       refine ⟨hk, ?_⟩
@@ -377,9 +377,9 @@ theorem only_what_was_given_is_kept :
       refine ⟨hk, ?_⟩
       unfold Sender.act at h
       rw [if_neg hk] at h
-      simp [Network.Ops.pub, Network.Ops.seal] at h
+      simp [Network.Ops.pub, Network.Ops.seal, hc] at h
       subst h
-      rfl
+      simp [Network.Ops.pub, Network.Ops.seal, Network.Ops.pair, hc]
   have recvS : ∀ (me : Sender) (t : Network.Term) (r : Sender × Network.Term),
       Sender.receive me t = some r → r.1 = me ∧ r.2 = .pair (Network.Ops.pub 0#64) (Network.Ops.pub 0#64) := by
     intro me t r h
@@ -401,8 +401,8 @@ theorem only_what_was_given_is_kept :
     | pair a b => simp [Network.Ops.opens] at h
     | «seal» k' n' p =>
       simp [Network.Ops.opens] at h
-      obtain ⟨h1, h2⟩ := h
-      exact ⟨k', n', p, rfl, h1, h2, by simp [Network.Ops.opened_in, Network.Ops.opens, Network.Ops.opened, h1, h2]⟩
+      obtain ⟨⟨hs, h1⟩, h2⟩ := h
+      exact ⟨k', n', p, rfl, h1, h2, by simp [Network.Ops.opened_in, Network.Ops.opens, Network.Ops.opened, hs, h1, h2]⟩
   have recvR : ∀ (me : Receiver) (x : BitVec 64) (got : Network.Term) (r : Receiver × Network.Term),
       me.cipher = .secret 0 → Receiver.receive me x got = some r →
       r.2 = .pair (Network.Ops.pub 0#64) (Network.Ops.pub 0#64) ∧ r.1.cipher = me.cipher ∧
@@ -553,7 +553,7 @@ theorem only_what_was_given_is_kept :
       obtain ⟨hA, hB, hC, hca, hcb, hF⟩ := ih
       have hr' : (Sender.act w.a (Network.given i)).map (fun r => (r.1, [r.2])) = some (a', out) := hr
       obtain ⟨r, hr1, hr2⟩ := mapinv _ _ _ hr'
-      rcases actS _ _ _ hr1 with ⟨hk, rfl⟩ | ⟨hk, rfl⟩
+      rcases actS _ _ _ hca hr1 with ⟨hk, rfl⟩ | ⟨hk, rfl⟩
       · obtain ⟨rfl, rfl⟩ := Prod.mk.inj hr2
         dsimp only
         refine ⟨?_, ?_, ?_, hca, hcb, ?_⟩

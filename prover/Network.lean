@@ -264,8 +264,8 @@ def After (x : Option α) (k : α → Prop) : Prop :=
 /-- `x` gives something, and it is true: a HOLDS. -/
 def Holds (x : Option Prop) : Prop := After x id
 
-/-! What a C++ end may do to a term (prover/trusted/term.h), each the function of the same name
-there. The generator reads a call to one as a call to these, and nothing else is done to a term. -/
+/-! What C++ may do to a term (prover/trusted/term.h), each the function of the same name there, as
+the generator reads it; `secret` and `secret_number` in a payload codec alone, never an end (exchange.py). -/
 namespace Ops
 
 def pub (n : BitVec 64) : Term := .pub n.toNat
@@ -283,14 +283,33 @@ def is_pub : Term → Bool
 def number : Term → BitVec 64
   | .pub n => BitVec.ofNat 64 n
   | _ => 0
-def «seal» (k n p : Term) : Term := .seal k n p
+def secret (k : BitVec 64) : Term := if k = 0 then .pub 0 else .secret k.toNat
+def is_pair : Term → Bool
+  | .pair _ _ => true
+  | _ => false
+def is_secret : Term → Bool
+  | .secret k => k != 0
+  | _ => false
+def secret_number : Term → BitVec 64
+  | .secret k => if k = 0 then 0 else BitVec.ofNat 64 k
+  | _ => 0
+/-- What may be a seal's key and nonce: the nonce a `pub`, the key the key or a `pub`; never a user's
+value (the owner, 2026-12-15). So no comparison `opens` makes is of two users' values: with one, an
+end could put in the clear whether two of them are equal (docs/reviews/2026-12-15-fresh-review-
+frames-sound.md). Of anything else, `seal` gives `pub 0` and `opens` false. Not an operation of an
+end's own (term.h's `seal` and `opens` ask it). -/
+@[simp] def sealable : Term → Term → Bool
+  | .secret 0, .pub _ => true
+  | .pub _, .pub _ => true
+  | _, _ => false
+def «seal» (k n p : Term) : Term := if sealable k n then .seal k n p else .pub 0
 def opens (k n : Term) : Term → Bool
-  | .seal k' n' _ => k' == k && n' == n
+  | .seal k' n' _ => sealable k n && k' == k && n' == n
   | _ => false
 /-- As the cipher: nothing is opened without its key. -/
 def opened (k n t : Term) : Term :=
   match t with
-  | .seal k' n' p => if k' == k && n' == n then p else .pub 0
+  | .seal k' n' p => if sealable k n && k' == k && n' == n then p else .pub 0
   | _ => .pub 0
 
 /-- What a term lent to a cipher's `open` is after it (trusted/term.h, `Strong::Cipher::open`; a

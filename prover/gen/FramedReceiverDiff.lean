@@ -36,30 +36,42 @@ partial def run (me : FramedReceiver) (stdin : IO.FS.Stream) : IO Unit := do
   if line.isEmpty then return
   match (line.splitOn "\n").head!.splitOn " " with
   | ["0", a0, a1] =>
-    match FramedReceiver.receive me (BitVec.ofNat 64 a0.toNat!) (term a1) with
+    match FramedReceiver.receive_gives me (BitVec.ofNat 64 a0.toNat!) (term a1) with
     | some (me, r) =>
-      IO.println s!"receive {termWord r} inv={if FramedReceiver.Inv me then 1 else 0}"
+      IO.println s!"receive_gives {termWord r} inv={if FramedReceiver.Inv me then 1 else 0}"
+      run me stdin
+    | none => IO.println "receive_gives MEMORY ERROR"
+  | ["1", a0, a1] =>
+    match FramedReceiver.receive me (BitVec.ofNat 64 a0.toNat!) (term a1) with
+    | some (me, _) =>
+      IO.println s!"receive - inv={if FramedReceiver.Inv me then 1 else 0}"
       run me stdin
     | none => IO.println "receive MEMORY ERROR"
-  | ["1", a0] =>
-    match FramedReceiver.act me (term a0) with
+  | ["2", a0] =>
+    match FramedReceiver.act_gives me (term a0) with
     | some (me, r) =>
-      IO.println s!"act {termWord r} inv={if FramedReceiver.Inv me then 1 else 0}"
+      IO.println s!"act_gives {termWord r} inv={if FramedReceiver.Inv me then 1 else 0}"
+      run me stdin
+    | none => IO.println "act_gives MEMORY ERROR"
+  | ["3", a0] =>
+    match FramedReceiver.act me (term a0) with
+    | some (me, _) =>
+      IO.println s!"act - inv={if FramedReceiver.Inv me then 1 else 0}"
       run me stdin
     | none => IO.println "act MEMORY ERROR"
-  | ["2"] =>
+  | ["4"] =>
     match FramedReceiver.last me with
     | some (me, r) =>
       IO.println s!"last {termWord r} inv={if FramedReceiver.Inv me then 1 else 0}"
       run me stdin
     | none => IO.println "last MEMORY ERROR"
-  | ["3"] =>
+  | ["5"] =>
     match FramedReceiver.expects me with
     | some (me, r) =>
       IO.println s!"expects {r.toNat} inv={if FramedReceiver.Inv me then 1 else 0}"
       run me stdin
     | none => IO.println "expects MEMORY ERROR"
-  | ["4"] =>
+  | ["6"] =>
     match FramedReceiver.replies_to me with
     | some (me, r) =>
       IO.println s!"replies_to {r.toNat} inv={if FramedReceiver.Inv me then 1 else 0}"

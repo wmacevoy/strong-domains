@@ -35,9 +35,10 @@ for p in "Forgetful Receiver" "Sender Forgetting" "Sender Deaf" "Sender Roaming"
     if "$D/${x}_run" > "$D/$x.ran" 2>&1; then cat "$D/$x.ran"; echo "exchange: FAIL: the claims, of $x, run small, all hold"; exit 1; fi
     grep -q "false when run" "$D/$x.ran" || { cat "$D/$x.ran"; echo "exchange: FAIL: the claims, of $x, run small, end other than by a false HOLDS"; exit 1; }
 done
-# A sender that seals with what its user gave as the nonce (red/nonced.h): run small, the secrecy claim
-# itself is what fails, as the network reads a seal's nonce (Network.Knows.nonce).
-grep -q 'HOLDS( !w.knows( t ) )' "$D/Nonced_Receiver.ran" || { cat "$D/Nonced_Receiver.ran"; echo "exchange: FAIL: the claims, of Nonced_Receiver, run small, do not fail at the secret kept"; exit 1; }
+# A sender that seals with what its user gave as the nonce (red/nonced.h): before round 7 the secrecy
+# claim failed, as the network reads a seal's nonce (Network.Knows.nonce); since (only a pub a nonce,
+# Network.Ops.sealable) its seal is pub( 0 ): the secret is kept, and a claim it sends nothing fails.
+! grep -q 'HOLDS( !w.knows( t ) )' "$D/Nonced_Receiver.ran" || { cat "$D/Nonced_Receiver.ran"; echo "exchange: FAIL: the claims, of Nonced_Receiver, run small, fail at the secret kept: a user's value sealed as a nonce"; exit 1; }
 # An end changed only by what it sent itself, beside a peer that takes nothing (red/echoing.h): no end
 # accepts what the other sent (Attacks.lean, echoing_deaf_accepts_nothing).
 "$PYTHON" exchange.py Echoing Deaf -o "$D" > /dev/null || { echo "exchange: FAIL: Echoing and Deaf are not ends"; exit 1; }
@@ -72,4 +73,4 @@ LEAN_PATH=. "$LEAN" Axioms.lean > axioms.out 2>&1 || { cat axioms.out; echo "exc
 if sed 's/.*axioms: \[\(.*\)\]/\1/' axioms.out | tr ', ' '\n\n' | grep -v '^$' | grep -v -x 'propext\|Quot.sound\|Classical.choice'; then
     echo "exchange: FAIL: a theorem rests on an axiom not Lean's own"; exit 1
 fi
-echo "exchange: the sample's claims, of each of six faulty ends (a receiver that moves where it replies on a term sent again, one changed by it in a field no method shows, and a sender whose nonce is a secret, among them): false run small, and proved false; of an end changed only by what it sent itself, beside a deaf one: no accepting proved; of a receiver that keeps what its cipher did not open, of a receiver that misreads a datagram's head, and of a sender that miswrites one: proved false (Lean's axioms only)"
+echo "exchange: the sample's claims, of each of six faulty ends (a receiver that moves where it replies on a term sent again, one changed by it in a field no method shows, and a sender whose nonce is a secret, among them): false run small, and proved false (the last: its seal proved pub 0, as only a pub may be a nonce); of an end changed only by what it sent itself, beside a deaf one: no accepting proved; of a receiver that keeps what its cipher did not open, of a receiver that misreads a datagram's head, and of a sender that miswrites one: proved false (Lean's axioms only)"

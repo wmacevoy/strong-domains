@@ -28,8 +28,16 @@ and `uint64_t number() const`. Each end then has
 with N the same for both.
 
 With `--frames`, the two ends are ends over Strong::Frames (trusted/frames.h; prover/Frames.lean):
-each is handed what a frame opened to and gives back what the wrapper seals, so what the generator
-read of its class is the end's inner end, and its end of terms is `Network.Frames.terms` of that,
+each is handed what a frame opened to and gives back what the wrapper seals. The wrapper asks, then
+commits, so each step is two methods, a const one saying what it gives back and one taking the step:
+
+    Strong::Term receive_gives( [uint64_t from,] const Strong::Term& got ) const
+    void receive( [uint64_t from,] const Strong::Term& got )
+    Strong::Term act_gives( const Strong::Term& given ) const
+    void act( const Strong::Term& given )
+
+and the step is the pair: what the first gives back of the state before, the state the second
+leaves. What the generator read so is the end's inner end, and its end of terms is `Network.Frames.terms` of that,
 its bytes `Network.Frames.bytes F` (proved one the other's over the wrapper once, `Frames.is`). THE
 RULE, an end's bytes only through Strong::Frames: it refuses such an end that holds a key or a
 handle of the cipher, or whose methods take or give a byte window (it would read or write bytes
@@ -40,6 +48,9 @@ item 56, G1): the head it writes into `out`, a window of N bytes lent for the ca
 and the body it gives back. That this is, read through the codec, what its end of terms sends is
 owed of the exchange (Network.Codec.Is), not taken.
 
+The frame codec the wrapper is built with is the adopter's, proved or assumed by it as any part
+(Frames.lean): nothing is owed of it here.
+
     python exchange.py A B [--codec C | --frames] -o gen
 """
 import os
@@ -47,16 +58,48 @@ import re
 import sys
 
 
-def method(model, cls, name, addressed=False):
-    """Whether the generator wrote `name` as taking a term (after an address, if `addressed`)."""
-    m = re.search(r"^def %s \(me : %s\) %s\((?:«)?(\w+)(?:»)? : Network\.Term\) : Option \(%s × Network\.Term\) := do$"
-                  % (name, cls, r"\((?:«)?\w+(?:»)? : BitVec 64\) " if addressed else "", cls), model, re.M)
+def method(model, cls, name, addressed=False, gives="Network\\.Term"):
+    """Whether the generator wrote `name` as taking a term (after an address, if `addressed`), and
+    giving back `gives` (a term; `Unit`, nothing)."""
+    m = re.search(r"^def %s \(me : %s\) %s\((?:«)?(\w+)(?:»)? : Network\.Term\) : Option \(%s × %s\) := do$"
+                  % (re.escape(name), cls, r"\((?:«)?\w+(?:»)? : BitVec 64\) " if addressed else "", cls, gives), model, re.M)
     return m is not None
 
 
 def addressed(gen, cls):
     """Whether the end's receive takes the address first (G3), as the generator read it."""
     return method(open(os.path.join(gen, cls + "Model.lean"), encoding="utf-8").read(), cls, "receive", True)
+
+
+def parts(gen, cls):
+    """The end's model and every model it imports, a part's: (class, text) of each."""
+    seen, todo = set(), [cls]
+    while todo:
+        m = todo.pop()
+        if m in seen:
+            continue
+        seen.add(m)
+        text = open(os.path.join(gen, m + "Model.lean"), encoding="utf-8").read()
+        yield m, text
+        todo += [u for u in re.findall(r"^import (\w+)Model$", text, re.M) if os.path.exists(os.path.join(gen, u + "Model.lean"))]
+
+
+# trusted/term.h's functions a codec may call and an end may not: each is proved not sound
+# (Sound.lean, `Ops.<name>_unsound`); every other the generator reads (reader.py's TERM_OPS) is a field
+# of Sound.lean's `Network.Sound`, proved of every merge (frames/listed.py checks both).
+CODEC_ONLY = ("secret", "secret_number")
+
+
+def keeps_secrets(gen, cls):
+    """Refuse an end that, or a part of which, calls `secret` or `secret_number` (trusted/term.h): a
+    codec's alone. Network.Knows relates no `pub n` to a `secret n`, so an end could send a
+    user's value's number in the clear, or make a secret of a number the network chose, and the model
+    would hold the network knows nothing of it (docs/reviews/2026-12-15-fresh-review-frames.md, 1)."""
+    for m, text in parts(gen, cls):
+        if re.search(r"Network\.Ops\.(%s)\b" % "|".join(CODEC_ONLY), text):
+            sys.exit("exchange: refused: %s calls secret or secret_number%s (a codec's alone: an end "
+                     "that did could send a secret's number, which the network model does not follow)"
+                     % (cls, "" if m == cls else ", in its part " + m))
 
 
 def end(gen, cls):
@@ -82,23 +125,33 @@ def framed(gen, cls):
     path = os.path.join(gen, cls + "Model.lean")
     model = open(path, encoding="utf-8").read()
     # The key, in the end's model or in any model it imports, a part's (docs/reviews/2026-12-15-codex-frames.md, 7).
-    seen, todo = set(), [cls]
-    while todo:
-        m = todo.pop()
-        if m in seen:
-            continue
-        seen.add(m)
-        text = open(os.path.join(gen, m + "Model.lean"), encoding="utf-8").read()
+    for m, text in parts(gen, cls):
         if "Network.Ops.key" in text:
             sys.exit("exchange: refused: %s, an end over Strong::Frames, holds the key or a handle of the cipher%s "
                      "(the rule: an end's bytes only through Strong::Frames; the key is the binding's)"
                      % (cls, "" if m == cls else ", in its part " + m))
-        todo += [u for u in re.findall(r"^import (\w+)Model$", text, re.M) if os.path.exists(os.path.join(gen, u + "Model.lean"))]
     if "Prooc.Bytes" in model:
         sys.exit("exchange: refused: %s, an end over Strong::Frames, takes or gives a byte window "
                  "(the rule: an end's bytes only through Strong::Frames)" % cls)
     lc = cls[0].lower() + cls[1:]
-    inner = end(gen, cls).replace("def %s : Network.End" % lc, "def %sInner : Network.End" % lc, 1)
+    # Ask, then commit (trusted/frames.h): each step a const method saying what it gives back and one
+    # taking it, giving back nothing; the step is the pair, what is sent asked of the state before.
+    for x in (False, True):
+        if method(model, cls, "receive_gives", x) and method(model, cls, "receive", x, "Unit"):
+            break
+    else:
+        sys.exit("exchange: refused: %s, an end over Strong::Frames, has no `Strong::Term receive_gives( [uint64_t,] const Strong::Term& ) const`"
+                 " and `void receive( [uint64_t,] const Strong::Term& )` of the same arguments (as %s reads it)" % (cls, path))
+    if not (method(model, cls, "act_gives") and method(model, cls, "act", gives="Unit")):
+        sys.exit("exchange: refused: %s, an end over Strong::Frames, has no `Strong::Term act_gives( const Strong::Term& ) const`"
+                 " and `void act( const Strong::Term& )` (as %s reads it)" % (cls, path))
+    if not re.search(r"^def new : Option %s := do$" % cls, model, re.M):
+        sys.exit("exchange: refused: %s has no constructor of no arguments" % cls)
+    inner = """def %(lc)sInner : Network.End %(c)s where
+  start := %(c)s.new
+  receive s %(xn)s t := (%(c)s.receive_gives s %(x)st).bind fun r => (%(c)s.receive s %(x)st).map fun q => (q.1, [r.2])
+  act s i := (%(c)s.act_gives s (Network.given i)).bind fun r => (%(c)s.act s (Network.given i)).map fun q => (q.1, [r.2])
+""" % {"c": cls, "lc": lc, "x": "(BitVec.ofNat 64 x) " if x else "", "xn": "x" if x else "_"}
     return inner + """
 /-- %(c)s over the wrapper, as an end of terms: what its claims are proved of. -/
 def %(lc)s : Network.End %(c)s := Network.Frames.terms %(lc)sInner
@@ -163,13 +216,16 @@ def main():
     args = sys.argv[1:]
     c = None
     frames = "--frames" in args
-    args = [x for x in args if x != "--frames"]
+    if frames:
+        args.remove("--frames")
     if len(args) == 6 and args[2] == "--codec":
         c = args[3]
         args = args[:2] + args[4:]
     if len(args) != 4 or args[2] != "-o":
         sys.exit("usage: python exchange.py A B [--codec C | --frames] -o GEN")
     a, b, gen = args[0], args[1], args[3]
+    keeps_secrets(gen, a)
+    keeps_secrets(gen, b)
     if frames and c is not None:
         sys.exit("exchange: refused: an end over Strong::Frames and a codec: the wrapper writes the head")
     wires = ""

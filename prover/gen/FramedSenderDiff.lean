@@ -36,15 +36,27 @@ partial def run (me : FramedSender) (stdin : IO.FS.Stream) : IO Unit := do
   if line.isEmpty then return
   match (line.splitOn "\n").head!.splitOn " " with
   | ["0", a0] =>
-    match FramedSender.act me (term a0) with
+    match FramedSender.act_gives me (term a0) with
     | some (me, r) =>
-      IO.println s!"act {termWord r} inv={if FramedSender.Inv me then 1 else 0}"
+      IO.println s!"act_gives {termWord r} inv={if FramedSender.Inv me then 1 else 0}"
+      run me stdin
+    | none => IO.println "act_gives MEMORY ERROR"
+  | ["1", a0] =>
+    match FramedSender.act me (term a0) with
+    | some (me, _) =>
+      IO.println s!"act - inv={if FramedSender.Inv me then 1 else 0}"
       run me stdin
     | none => IO.println "act MEMORY ERROR"
-  | ["1", a0] =>
-    match FramedSender.receive me (term a0) with
+  | ["2", a0] =>
+    match FramedSender.receive_gives me (term a0) with
     | some (me, r) =>
-      IO.println s!"receive {termWord r} inv={if FramedSender.Inv me then 1 else 0}"
+      IO.println s!"receive_gives {termWord r} inv={if FramedSender.Inv me then 1 else 0}"
+      run me stdin
+    | none => IO.println "receive_gives MEMORY ERROR"
+  | ["3", a0] =>
+    match FramedSender.receive me (term a0) with
+    | some (me, _) =>
+      IO.println s!"receive - inv={if FramedSender.Inv me then 1 else 0}"
       run me stdin
     | none => IO.println "receive MEMORY ERROR"
   | _ => IO.println "a line the script should not have"

@@ -74,12 +74,14 @@ with_stands() { if [ -n "$stands" ]; then "$@" --stands "$stands"; else "$@"; fi
 # the two ends are wire ends too, reading datagrams through C (exchange.py), and what is owed says so.
 # With from/A_B saying `frames`, the two are ends over Strong::Frames (trusted/frames.h, Frames.lean):
 # their claims are of their terms over the wrapper, run small so (-DPROOC_FRAMED), and owe that every
-# run of their bytes is a run of their terms.
+# run of their bytes is a run of their terms. The frame codec the wrapper is built with is the
+# adopter's, proved or assumed by it as any part (Frames.lean, round 7): nothing is owed of it here.
 prove_exchange() {
     x=$1; ea=$2; eb=$3
     inc="-Imodel -I$home/model ${SUBJECT:+-I$SUBJECT}"
     codec=""; withcodec=""; codecolean=""
-    if [ -f "from/$x" ] && [ "$(cat "from/$x")" = frames ]; then
+    if [ -f "from/$x" ] && grep -q '^frames' "from/$x"; then
+        [ "$(cat "from/$x")" = frames ] || { echo "FAIL: $x: from/$x says other than \`frames\`"; exit 1; }
         withcodec="--frames"; codecolean="build/Frames.olean"
     elif [ -f "from/$x" ]; then
         codec=$(sed -n 's/^codec \([A-Za-z_][A-Za-z0-9_]*\)$/\1/p' "from/$x")
@@ -92,7 +94,7 @@ prove_exchange() {
     "$PYTHON" "$home/exchange_claims.py" "claims/$x.claims.cpp" --ends "$ea" "$eb" $withcodec $inc -o gen >/dev/null || { echo "FAIL: $x: claims/$x.claims.cpp is not read"; exit 1; }
     key=$( { "$LEAN" --version
              (cd "$home" && cat prove.sh exchange.py exchange_claims.py ProocCore.lean Prooc.lean Network.lean NetworkFacts.lean Audit.lean model/forall.h model/runs.h trusted/term.h Frames.lean trusted/frames.h)
-             for f in "gen/${x}Exchange.lean" "gen/${x}ClaimsOwed.lean" "proofs/${x}ClaimsProof.lean" "claims/$x.claims.cpp"; do echo "== $f"; cat "$f"; done
+             for f in "gen/${x}Exchange.lean" "gen/${x}ClaimsOwed.lean" "proofs/${x}ClaimsProof.lean" "claims/$x.claims.cpp"; do echo "== $f"; cat "$f" 2>/dev/null; done
              for u in "$ea" "$eb" $codec; do echo "== uses $u"; cat "build/$u.key" 2>/dev/null || echo "(no key)"; done
            } | sha256sum | cut -d' ' -f1 )
     if [ "${PROOF_CACHE:-on}" != off ] && [ -f "build/$x.key" ] && [ "$(cat "build/$x.key")" = "$key" ] \
