@@ -719,6 +719,14 @@ no claim rests on it, as the model reads `key()` as the key wherever it is calle
 opened, proved false (`credulous_fails`). **Not yet:** the handle sealing or opening bytes in a lent
 window (`Strong::subarray`): what it seals here is a term, lent in place by reference.
 
+**Held: Strong::Frames is not for adopters** (since 2026-12-15) until these findings of Codex's second
+review (docs/reviews/2026-12-15-codex-frames.md, "Second review") are closed: (2) a library error in
+`open` committed as `pub( 0 )`; (3) a seal failing after the library used a nonce, the end rolled back,
+so the library may seal under that nonce again; (4) the adopter's C++ codec read against `pe`/`pd`, not
+proved; (6) a shared or reentrant end defeating the step's copy; (9) no sample pair sending through a
+structured codec (`Fields`). Root of 3 and 6, and of a copy of the plaintext held in the end's copy:
+each step runs on a copy of the end and rolls back on refusal.
+
 **An end over Strong::Frames: the bytes around a cipher, proved once** (since 2026-12-15, the owner:
 "yes, adopt it with the Codex review"; docs/QUEUE.md item 56, G4 as superseded). How a program puts
 the terms of an exchange on the network as bytes, with its claims holding of the bytes, without a
