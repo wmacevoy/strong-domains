@@ -725,29 +725,14 @@ no claim rests on it, as the model reads `key()` as the key wherever it is calle
 opened, proved false (`credulous_fails`). **Not yet:** the handle sealing or opening bytes in a lent
 window (`Strong::subarray`): what it seals here is a term, lent in place by reference.
 
-**Held: Strong::Frames is not for adopters** (since 2026-12-15) until Codex's second review's
-findings (docs/reviews/2026-12-15-codex-frames.md, "Second review") are closed and a review says so.
-Fixed, each red first (frames/run.cpp), by ASK, THEN COMMIT (frames.h): (2) a library error in `open`
-refuses the step; (3) a nonce handed to the library is never handed again; (6) no copy of the end,
-and a reentered call refused; (9) the sample pair sends through `Fields`; (4) the adopter's C++ codec
-is a domain proved to BE its `pe` and `pd` (`Frames.Codes`), not read against them (red: the sample
-codec with its two numbers swapped both ways, which keeps the laws, refused). The fresh review
-(docs/reviews/2026-12-15-fresh-review-frames.md): (1) `secret` and `secret_number` are a payload
-codec's alone: `exchange.py` refuses an end, or a part of one, that calls either (red:
-`sample/frames/red/leak.h`, its user's value's number as the nonce, in the clear); (2) prove.sh owes,
-of the payload codec a pair names (`frames P`), that it is some lawful `pe` and `pd`; (4) the binding
-is handed nonces only rising, each once at most. Its 3 (a failed seal) stays recorded.
-Since then the operation list is proved, not read (the owner's choice, 2026-12-15): `Sound.lean` states
-that every operation an end may do to a term keeps every renaming of users' values (`Network.Sound`,
-`Ops.sound`), so two such ends reach every renamed world of each they reach (`Reach.rename`), over the
-wrapper too (`Frames.framed_rename`); `secret` and `secret_number` are proved not to (a codec's alone);
-a frame's length tells nothing of a user's value when the codec's lengths do not (`Frames.Hides`, which
-the sample codec fails, proved). frames/check.sh checks the list proved is reader.py's. Each earlier
-finding against it: FINDINGS.md, 2026-12-15. Round 7 (the owner, 2026-12-15): the bytes are opaque, the codec
-the adopter's (frames.h `Strong::Frames<C>`, C the frame codec; sample/frames/framing.h the sample's,
-frames/Instance.lean its layers); only a `pub` may be a nonce and only the key or a `pub` a key, proved
-of every merge (the fresh review's equality leak, frames/EqRed.lean, refused); `Frames.Hides` a named
-K4 of each codec. Each earlier finding against it: FINDINGS.md, round 7.
+**Strong::Frames, held from 2026-12-15 until a review released it** (docs/reviews/2026-12-15-*-frames*.md,
+six rounds; FINDINGS.md has each finding). Released by the fresh review of round 7
+(docs/reviews/2026-12-15-fresh-review-frames-opaque.md): the bytes opaque to the trusted part, the frame
+codec the adopter's to prove or assume (frames.h `Strong::Frames<C>`; the sample's
+`sample/frames/framing.h`, `frames/Instance.lean`); the operation list proved sound of every merge of
+users' values, so no end tells a value or whether two are equal (only a `pub` a nonce, only the key or a
+`pub` a key); `Frames.Hides` a named K4 of each codec. Not checked by any tool: that an adopter's C++
+codec is its Spec (prove.sh says PROVED of the ends' terms over any codec keeping the law).
 
 **An end over Strong::Frames: the bytes around a cipher, proved once** (since 2026-12-15, the owner:
 "yes, adopt it with the Codex review"; docs/QUEUE.md item 56, G4 as superseded). How a program puts

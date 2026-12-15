@@ -21,7 +21,8 @@ each codec's lengths as an assumption.
   it: said here as the owner's rule's reach, raised in the report); `seal` gives `pub 0`, `opens` false,
   otherwise. Sound.lean proves the list of every `Merge` (two values may become one), not only of
   one-to-one renamings: no operation tells whether two users' values are equal. Red, seen failing: the
-  reviewer's `EqRed.lean` (`same_value` false); `opens_unrestricted_unmerged` (the comparison as it was);
+  reviewer's `EqRed.lean` (`same_value` false); `opens_unrestricted_unmerged` (the comparison as it was;
+  proved per operation, not as a theorem of a whole run);
   green: `EqNow.lean`. `Reach.rename` stays one-to-one: the network's own `Knows.twice` tells two sealed
   terms apart. The exchange red case `nonced.h` (a user's value as nonce) now seals `pub 0`
   (`nonced_seals_nothing`; was `nonced_fails`). compare.py builds any seal with `Term::make`.
@@ -41,6 +42,11 @@ adopter's, named, owed by no tool; 3 (failed seal) closed (seal before commit); 
 length) left it. Fresh-sound: the equality leak closed; Hides a named K4; Hides of repeated values
 closed (merges); listed.py reads field names only, open (the statements are read by a person); this
 FINDINGS' earlier "fresh 4 a stated K4" was wrong: it was fixed in code (250e75b).
+
+**The review of this round** (docs/reviews/2026-12-15-fresh-review-frames-opaque.md): RELEASE. Its N1
+(a codec's empty frame: true, len 0, the step taken, the model has a frame sent) and N2 (the wrapper
+copyable, so one nonce twice across copies) fixed, red first (frames/empty.cpp, frames/copied.cpp). Left
+for the owner: the codec, holding the key, is kept by value (a copy of secret data).
 
 **New.** A nonce is spent on any codec failure, even one before the library (an out window too short):
 an end over a counter is then refused from that nonce on, so the program must end the link. Kept: the

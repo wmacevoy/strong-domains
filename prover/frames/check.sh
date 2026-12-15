@@ -92,6 +92,12 @@ CPP
 printf '#include "frames/framing.h"\nstruct Huge { static constexpr uint64_t TAG = UINT64_MAX - 16; };\nstruct Codec {};\nFraming<Huge, Codec>* p;\nint main() { return sizeof( Framing<Huge, Codec> ) == 0; }\n' > huge.cpp
 if "$CXX" -std=c++20 -I"$home/sample" huge.cpp -o huge > huge.out 2>&1; then echo "frames: FAIL: a binding with a TAG near 2^64 compiles"; exit 1; fi
 grep -q "TAG is at most" huge.out || { cat huge.out; echo "frames: FAIL: the huge TAG refused other than by its static_assert"; exit 1; }
+# Red (round 7 review, N1, N2): a codec writing an empty frame is refused (its exit 0 was the hole: a step
+# taken, nothing sent, a frame the model has sent); and the wrapper is not copied (a copy would hand its
+# codec a nonce twice).
+"$CXX" -std=c++20 "$here/empty.cpp" -o empty && if ./empty > empty.out 2>&1; then cat empty.out; echo "frames: FAIL: an empty frame is taken as sent"; exit 1; fi
+if "$CXX" -std=c++20 "$here/copied.cpp" -o copied > copied.out 2>&1; then echo "frames: FAIL: the wrapper is copied"; exit 1; fi
+grep -q "deleted function" copied.out || { cat copied.out; echo "frames: FAIL: the copy refused other than as deleted"; exit 1; }
 # Red (docs/reviews/2026-12-15-codex-frames.md, 1): a user's value that is not a secret atom is refused.
 if ./run public > public.out 2>&1 || ! grep -q "^refused$" public.out; then cat public.out; echo "frames: FAIL: a public term handed to act was not refused"; exit 1; fi
 # Red cases of the generator and the lint's rule (an end's bytes only through Strong::Frames).
@@ -108,4 +114,4 @@ sed 's|#include "frames/sender.h"|#include "frames/red/forgetful.h"|; s/\bFramed
 if "$D/forgetful_run" > "$D/forgetful.ran" 2>&1; then cat "$D/forgetful.ran"; echo "frames: FAIL: the claims, of a sender that never moves its count on, all hold run small"; exit 1; fi
 grep -q "false when run" "$D/forgetful.ran" || { cat "$D/forgetful.ran"; echo "frames: FAIL: the faulty sender's claims end other than by a false HOLDS"; exit 1; }
 "$PYTHON" "$home/test_prooc.py" --frames > "$D/tests.out" 2>&1 || { cat "$D/tests.out"; echo "frames: FAIL: the red cases of the rule"; exit 1; }
-echo "frames: $(sed "s/^listed: //" "$D/listed.out"); Frames.lean and Sound.lean whole ($(grep -c "depends on axioms" "$D/axioms.out") theorems, Lean's axioms only), the sample codec's C++ proved to be its pe and pd, a codec swapping two fields refused, the equality leak refused, a misframing wrapper refused, a misframing end refused, a forgetful sender over the wrapper false run small, frames.h run, and the rule's red cases ($(grep -c " ok$" "$D/tests.out") cases)"
+echo "frames: $(sed "s/^listed: //" "$D/listed.out"); Frames.lean and Sound.lean whole ($(grep -c "depends on axioms" "$D/axioms.out") theorems, Lean's axioms only), the sample codec's C++ proved to be its pe and pd, a codec swapping two fields refused, the equality leak refused, a misframing wrapper refused, a misframing end refused, a forgetful sender over the wrapper false run small, an empty frame and a copied wrapper refused, frames.h run, and the rule's red cases ($(grep -c " ok$" "$D/tests.out") cases)"

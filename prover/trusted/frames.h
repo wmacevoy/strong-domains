@@ -56,8 +56,9 @@
  * adopter names of it (`Frames.Hides`, Sound.lean). Timing is not modelled.
  *
  * HOW IT FAILS. Handed bytes the codec does not open, the end is handed `got` pub( 0 ): nothing of them
- * reaches it. `take` and `act` give back false when there is nothing to send, `len` then as it was and
- * nothing of `out` to be sent (it is wiped). Every such call is REFUSED before the end is changed: a
+ * reaches it. `take` and `act` give back true and `len` 0 when the step is taken and there is nothing to
+ * send; false when the step is REFUSED, `len` then as it was and nothing of `out` to be sent (it is
+ * wiped). Every refusal comes before the end is changed: a
  * user's value that is not a secret atom; the codec failing to open or to seal; an end giving back what
  * is neither `pair( pub( n ), p )` nor `pub( m )`; a nonce not above every one handed to the codec, or
  * the last; a call while another is under way. A refused step is no step: the world is as before it, a
@@ -85,9 +86,12 @@ template <class C>
 class Frames {
 public:
   explicit Frames( const C& c ) noexcept : c_( c ) {}
+  /* Not copied: "never one nonce twice" is of one wrapper (round 7 review, N2). */
+  Frames( const Frames& ) = delete;
+  Frames& operator=( const Frames& ) = delete;
 
   /* The datagram `in`, from the address `from`, opened and handed to the end; what it gives back sealed
-     into `out`, its length in `len` (0: nothing to send). False if nothing is to be sent (HOW IT FAILS). */
+     into `out`, its length in `len` (0: nothing to send). False if the step is refused (HOW IT FAILS). */
   template <class E>
   bool take( E& end, uint64_t from, subarray<const unsigned char*> in, subarray<unsigned char*> out, uint64_t& len ) const noexcept
   {
@@ -159,7 +163,8 @@ private:
     if ( n == UINT64_MAX || n < next_ )
       return false;
     next_ = n + 1;      /* before the codec has it: never handed it again, whatever it does */
-    if ( !c_.seal( n, t.part( 1 ), out, k ) || k > out.size() ) {
+    /* an empty frame is refused: `len` 0 means nothing sent, and the model would have it sent (round 7 review, N1) */
+    if ( !c_.seal( n, t.part( 1 ), out, k ) || k == 0 || k > out.size() ) {
       wipe( out );
       return false;
     }
