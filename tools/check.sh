@@ -142,9 +142,17 @@ if [ "$MODE" = narrow ]; then
         || { grep FAIL build/narrow-tests.log | tail -n 10; echo "check: FAIL: the prover's own tests (log: build/narrow-tests.log)"; exit 1; }
     echo "narrow: the suite's cases with no Lean${NARROW_INGRESS:+ (ingress.py or a sample changed: its cases too)}, and the red cases of:${NAMES:- none} ($(( $(date +%s) - start )) s)"
     for n in $NAMES; do
-        [ -n "$(find course -name "$n.hpp" | head -n 1)" ] || continue
+        # (a lesson's class NAME.hpp, or its exchange NAME.claims.cpp of two ends, lesson 12)
+        at=$(find course -name "$n.hpp" -o -name "$n.claims.cpp" | head -n 1)
+        [ -n "$at" ] || continue
         sh course/prove.sh "$n" > build/narrow-course.log 2>&1 || { tail -n 5 build/narrow-course.log; echo "check: FAIL: course/prove.sh $n"; exit 1; }
         echo "narrow: course/prove.sh $n: $(grep '^PROVED' build/narrow-course.log | tail -n 1)"
+        # and the lesson's red cases, where its folder has them (course/network/check.sh)
+        if [ -f "$(dirname "$at")/check.sh" ]; then
+            LEAN=$LEAN PYTHON=$PYTHON sh "$(dirname "$at")/check.sh" > build/narrow-course-red.log 2>&1 \
+                || { tail -n 5 build/narrow-course-red.log; echo "check: FAIL: $(dirname "$at")/check.sh"; exit 1; }
+            echo "narrow: $(dirname "$at")/check.sh: $(tail -n 1 build/narrow-course-red.log)"
+        fi
     done
     echo "check: PASS (narrow, $(( $(date +%s) - start )) s; NOT run: the judge's proofs, the red cases of other names, gosh's lint and proofs: the full check, when gosh moves its prover pin)"
     exit 0

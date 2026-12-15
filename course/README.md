@@ -39,6 +39,10 @@ install`), from the root of this repository. Every command below is run from the
     its side alone: the borrow says "nothing outside my side changed", so no proof has to; and
     "nothing lost" is a `post` proved of every swap, with no copy kept. Merge sort's `original`,
     beside it. *(lesson 11)*
+12. **The network is a player.** A claim against an adversary: two ends exchange a message under
+    a key, and the network may see, drop, replay and forge. "The network never learns the secret",
+    for every run the network can make; the perfect cipher as a K4, said; four plausible designs
+    refused; and why the network's power in the model is itself a claim to check. *(lesson 12)*
 
 ## The lessons
 
@@ -56,6 +60,7 @@ install`), from the root of this repository. Every command below is run from the
 | 9 | [Proving merge sort](09-proving-merge-sort.md) | the capstone |
 | 10 | [What "proved" means here](10-what-proved-means.md) | |
 | 11 | [Quicksort on a lent window](11-quicksort-on-a-loan.md) | `quicksort/` |
+| 12 | [The network is a player](12-the-network-is-a-player.md) | `network/` |
 
 ## Where things stand (2026-11-21)
 
@@ -68,6 +73,10 @@ install`), from the root of this repository. Every command below is run from the
 - **Quicksort is proved** (2026-12-13): `course/prove.sh quick` prints `PROVED quick, as
   claims/quick.claims.cpp says it`: sorted, and a permutation of what it was lent, for every
   sequence of bytes. Broken, each statement fails (lesson 11's table).
+- **Alice and Bob are proved against the network** (2026-12-15): `course/prove.sh Alice_Bob` prints
+  `PROVED Alice_Bob, as claims/Alice_Bob.claims.cpp says it`: the network never learns the key or
+  what Alice's user gave her, in every run it can make. Each of the four red cases is refused
+  (`sh course/network/check.sh`).
 
 ## How to run what is here
 
@@ -83,4 +92,6 @@ c++ -std=c++17 -fsyntax-only -Iprover/model -Icourse/bottle course/bottle/Bottle
 course/prove.sh Bottle
 course/prove.sh MergeSort      # fails today, at the first proof not yet written
 course/prove.sh quick          # lesson 11: proved, quick and its claim
+course/prove.sh Alice_Bob      # lesson 12: proved, Alice, Bob and what is claimed against the network
+sh course/network/check.sh     # lesson 12's four red cases, each refused
 ```
