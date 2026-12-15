@@ -1116,6 +1116,11 @@ class BodyReader:
         ref = c.referenced if c.kind == CK.CALL_EXPR else None
         if ref is None or ref.kind != CK.FUNCTION_DECL or not in_term_h(ref) or ref.spelling not in TERM_OPS:
             return None
+        if ref.spelling == "key" and any(isinstance(f.type, CipherT) for f in self.k.field.values()):
+            # The model reads key() as the key, wherever it is called; refused here so that a handle's
+            # promise holds of the C++ too (trusted/term.h, Strong::Cipher)
+            refuse(c, "Strong::key() in a class that holds a Strong::Cipher: an end that holds a handle reaches the "
+                      "key only through it, by sealing and opening")
         takes, gives = TERM_OPS[ref.spelling]
         args = list(c.get_arguments())
         if len(args) != len(takes):

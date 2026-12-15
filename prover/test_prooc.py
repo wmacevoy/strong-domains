@@ -1524,7 +1524,10 @@ def ciphers():
             ("an operator== written out", "  bool operator==( const A& o ) const noexcept { return count == o.count; }", CIPHER_CTOR,
              "an operator"),
             ("a handle compared in the end's own code", "  bool same() const noexcept { return cipher == cipher; }", CIPHER_CTOR,
-             "a Strong::Cipher's `operator==`")]:
+             "a Strong::Cipher's `operator==`"),
+            # the key beside a handle (docs/reviews/2026-12-15-codex-trusted-part.md, N2): seen read before the refusal
+            ("the key beside a handle", "  Strong::Term k() const noexcept { return Strong::key(); }", CIPHER_CTOR,
+             "Strong::key() in a class that holds a Strong::Cipher")]:
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "A.hpp")
             open(path, "w").write(CIPHERS % (ctor, extra))

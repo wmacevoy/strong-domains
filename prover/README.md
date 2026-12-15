@@ -696,7 +696,9 @@ constructor is `Network.Ops.key`), `h.seal( n, b );` as `b := seal key (pub n) b
 opens and the term as it was when not; `bool ok = h.open( n, b );` also gives `opens key (pub n) b`.
 Anything else is refused, saying so: a handle other than a field of the class (a local, a
 parameter), one assigned other than by the constructor, any of its methods but `seal` and `open`,
-and a term lent to it that is not a local or parameter of the method's own. Red case:
+a term lent to it that is not a local or parameter of the method's own, and `Strong::key()` in a
+class that holds one (since 2026-12-15: C++ does not stop it, as `key()` is public for the claims;
+no claim rests on it, as the model reads `key()` as the key wherever it is called). Red case:
 `sample/exchange/red/credulous.h`, a receiver that keeps what it lent its handle whether or not it
 opened, proved false (`credulous_fails`). **Not yet:** the handle sealing or opening bytes in a lent
 window (`Strong::subarray`): what it seals here is a term, lent in place by reference.

@@ -98,8 +98,12 @@ inline Term opened( const Term& key, const Term& nonce, const Term& t ) noexcept
 {
   return opens( key, nonce, t ) ? t.part( 2 ) : pub( 0 );
 }
-/* A handle of the cipher (docs/QUEUE.md item 56, G4): the key the two ends share, held where the end
-   cannot read it. An end keeps one as a field, made by `Cipher()` in its constructor, and does nothing
+/* A handle of the cipher (docs/QUEUE.md item 56, G4): the key the two ends share, which an end that
+   holds a handle reaches only by sealing and opening with it. The generator holds it to that, not C++:
+   `key()` and Term's own (`part`, `kind`, `n`, `make`) stay public, for the claims and model/runs.h,
+   and the generator refuses Term's own in every end, and `key()` in one that holds a handle. No claim
+   rests on this (the model reads `key()` as the key wherever it is called); it keeps an end to what a
+   library's cipher would let it do. An end keeps one as a field, made by `Cipher()` in its constructor, and does nothing
    to it but seal and open with it, in place, a term it lends for the call (a local or a parameter
    of its own): `cipher.seal( nonce, body );` and `bool ok = cipher.open( nonce, body );`. It is never
    sent, paired, compared (but as a field of its end compared whole), copied or given back: the
