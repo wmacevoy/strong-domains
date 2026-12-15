@@ -137,14 +137,14 @@ def write (me : Fields) (p : Network.Term) (out : Prooc.Bytes) : Option (Fields 
   let mut out := out
   if (← (do if (← (do pure (!(← (do pure (decide (((← Fields.has me p)).2 ≠ 0#8))))))) then pure true else (do pure (decide ((Prooc.Bytes.size out) ≠ ((← Fields.size me p)).2))))) then
     return (me, ((), out))
-  let «called» ← Fields.put me out 0#64 (Network.Ops.number (Network.Ops.first p))
-  let (_, «lent0'») := «called».2
+  let «'called» ← Fields.put me out 0#64 (Network.Ops.number (Network.Ops.first p))
+  let (_, «lent0'») := «'called».2
   out := «lent0'»
-  let «called» ← Fields.put me out 8#64 (Network.Ops.number (Network.Ops.first (Network.Ops.second p)))
-  let (_, «lent0'») := «called».2
+  let «'called» ← Fields.put me out 8#64 (Network.Ops.number (Network.Ops.first (Network.Ops.second p)))
+  let (_, «lent0'») := «'called».2
   out := «lent0'»
-  let «called» ← Fields.put_fragment me out (Network.Ops.secret_number (Network.Ops.second (Network.Ops.second p)))
-  let (_, «lent0'») := «called».2
+  let «'called» ← Fields.put_fragment me out (Network.Ops.secret_number (Network.Ops.second (Network.Ops.second p)))
+  let (_, «lent0'») := «'called».2
   out := «lent0'»
   return (me, ((), out))
 

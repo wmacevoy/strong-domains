@@ -99,12 +99,12 @@ def take (me : Receiver) («from» : BitVec 64) (head : Prooc.Bytes) (body : Net
   let mut body := body
   let mut out := out
   let mut n : BitVec 64 := ((((((((((((Prooc.Bytes.byte head 0)).setWidth 64) <<< 56)) ||| (((((Prooc.Bytes.byte head 1)).setWidth 64) <<< 48))) ||| (((((Prooc.Bytes.byte head 2)).setWidth 64) <<< 40))) ||| (((((Prooc.Bytes.byte head 3)).setWidth 64) <<< 32))) ||| (((((Prooc.Bytes.byte head 4)).setWidth 64) <<< 24))) ||| (((((Prooc.Bytes.byte head 5)).setWidth 64) <<< 16))) ||| (((((Prooc.Bytes.byte head 6)).setWidth 64) <<< 8))) ||| (((Prooc.Bytes.byte head 7)).setWidth 64))
-  let «called» ← Receiver.receive me «from» (Network.Ops.pair (Network.Ops.pub n) body)
-  me := «called».1
-  let mut t : Network.Term := «called».2
-  let «called» ← Receiver.write_head me (Network.Ops.number (Network.Ops.first t)) out
-  me := «called».1
-  let (_, «lent0'») := «called».2
+  let «'called» ← Receiver.receive me «from» (Network.Ops.pair (Network.Ops.pub n) body)
+  me := «'called».1
+  let mut t : Network.Term := «'called».2
+  let «'called» ← Receiver.write_head me (Network.Ops.number (Network.Ops.first t)) out
+  me := «'called».1
+  let (_, «lent0'») := «'called».2
   out := «lent0'»
   return (me, ((Network.Ops.second t), out))
 
@@ -117,12 +117,12 @@ def send (me : Receiver) («given» : Network.Term) (out : Prooc.Bytes) : Option
   let mut me := me
   let mut «given» := «given»
   let mut out := out
-  let «called» ← Receiver.act me «given»
-  me := «called».1
-  let mut t : Network.Term := «called».2
-  let «called» ← Receiver.write_head me (Network.Ops.number (Network.Ops.first t)) out
-  me := «called».1
-  let (_, «lent0'») := «called».2
+  let «'called» ← Receiver.act me «given»
+  me := «'called».1
+  let mut t : Network.Term := «'called».2
+  let «'called» ← Receiver.write_head me (Network.Ops.number (Network.Ops.first t)) out
+  me := «'called».1
+  let (_, «lent0'») := «'called».2
   out := «lent0'»
   return (me, ((Network.Ops.second t), out))
 

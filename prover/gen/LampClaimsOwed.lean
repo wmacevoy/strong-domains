@@ -8,8 +8,8 @@ HOLDS say without naming its variable), every round's HOLDS hold, and it leaves 
 
 structure LampClaims.Owed : Prop where
   /-- the loop over `on` at line 14: in every round. -/
-  a_flip_turns_it_loop1 : ∀ (on : BitVec 8), 0#8 ≤ on → on ≤ 1#8 → (∃ lamp1, Lamp.new (on) = some lamp1 ∧ ((∃ r2, Lamp.on lamp1 = some (lamp1, r2) ∧ (r2 = on)) ∧ (∃ lamp3, Lamp.flip lamp1 = some (lamp3, ()) ∧ ((∃ r4, Lamp.on lamp3 = some (lamp3, r4) ∧ (r4 ≠ on)) ∧ True))))
+  a_flip_turns_it_loop1 : ∀ (on : BitVec 8), 0#8 ≤ on → on ≤ 1#8 → (∃ lamp'1, Lamp.new (on) = some lamp'1 ∧ ((∃ r'2, Lamp.on lamp'1 = some (lamp'1, r'2) ∧ (r'2 = on)) ∧ (∃ lamp'3, Lamp.flip lamp'1 = some (lamp'3, ()) ∧ ((∃ r'4, Lamp.on lamp'3 = some (lamp'3, r'4) ∧ (r'4 ≠ on)) ∧ True))))
   /-- CLAIM( made_on_it_is_on ), up to and between its loops. -/
-  made_on_it_is_on : (∃ lit1, Lamp.new (1#8) = some lit1 ∧ ((∃ r2, Lamp.on lit1 = some (lit1, r2) ∧ (r2 ≠ 0#8)) ∧ (∃ dark3, Lamp.new (0#8) = some dark3 ∧ ((∃ r4, Lamp.on dark3 = some (dark3, r4) ∧ (¬ (r4 ≠ 0#8))) ∧ True))))
+  made_on_it_is_on : (∃ lit'1, Lamp.new (1#8) = some lit'1 ∧ ((∃ r'2, Lamp.on lit'1 = some (lit'1, r'2) ∧ (r'2 ≠ 0#8)) ∧ (∃ dark'3, Lamp.new (0#8) = some dark'3 ∧ ((∃ r'4, Lamp.on dark'3 = some (dark'3, r'4) ∧ (¬ (r'4 ≠ 0#8))) ∧ True))))
   /-- the loop over `on` at line 35: in every round. -/
-  a_toggle_says_what_it_left_loop1 : ∀ (on : BitVec 8), 0#8 ≤ on → on ≤ 1#8 → (∃ lamp1, Lamp.new (on) = some lamp1 ∧ (∃ lamp2 now'3, Lamp.toggle lamp1 = some (lamp2, now'3) ∧ ((now'3 ≠ on) ∧ ((∃ r4, Lamp.on lamp2 = some (lamp2, r4) ∧ (r4 = now'3)) ∧ True))))
+  a_toggle_says_what_it_left_loop1 : ∀ (on : BitVec 8), 0#8 ≤ on → on ≤ 1#8 → (∃ lamp'1, Lamp.new (on) = some lamp'1 ∧ (∃ lamp'2 now'3, Lamp.toggle lamp'1 = some (lamp'2, now'3) ∧ ((now'3 ≠ on) ∧ ((∃ r'4, Lamp.on lamp'2 = some (lamp'2, r'4) ∧ (r'4 = now'3)) ∧ True))))

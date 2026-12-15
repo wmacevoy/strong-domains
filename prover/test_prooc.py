@@ -909,6 +909,93 @@ RED += [
 ]
 
 
+# Names and loops (fresh reviews of 2026-12-15, docs/reviews/2026-12-15-fresh-review-batch-g14-g16*.md): each
+# claim is false in C++ at a value run small does not take (x or r2 = 5000), and each proof below closed
+# the statement the prover wrote of it before names were made apart: (kept) a kept result's name read in
+# a later loop, on 0ee8235; (bounds) a loop's bounds said of what follows it, on main before f0c8d42;
+# (captured) a loop variable r2 bound by a call's result r2; (twins) objects k1 and k both k11; (nested)
+# an inner x read under the outer x's bounds; the last three at b725c45. Now each is not proved, or refused.
+NAME_CAPTURES = [
+ ("kept", """CLAIM( shadowed )
+{
+  for ( uint64_t a : all<uint64_t>( 0, 0 ) ) {
+    Key k( a, 0 );
+    uint64_t x = k.mix( 0 );
+    HOLDS( x == 1 );
+  }
+  for ( uint64_t x : all<uint64_t>() ) {
+    for ( uint64_t x3 : all<uint64_t>( 0, 0 ) ) {
+      HOLDS( x3 == 0 );
+      HOLDS( x < 1000 || x > 18446744073709550000ull );
+    }
+  }
+}
+""", [("shadowed_loop1", "intro a h1 h2; have : a = 0#64 := by bv_omega\n    subst this; simp [Key.new, Key.mix]"),
+      ("shadowed_loop3", "intros; simp only [and_true]; constructor <;> bv_omega")]),
+ ("bounds", """CLAIM( leaked )
+{
+  for ( uint64_t a : all<uint64_t>( 1, 0 ) ) {
+    Key k( a, 0 );
+    HOLDS( k.mix( 0 ) == 1 );
+  }
+  for ( uint64_t x : all<uint64_t>() ) {
+    Key j( x, 0 );
+    HOLDS( x < 1000 || x > 18446744073709550000ull );
+  }
+}
+""", [("leaked_loop1", "intros; bv_omega"), ("leaked_loop2", "intros; bv_omega")]),
+ ("captured", """CLAIM( captured )
+{
+  for ( uint64_t r2 : all<uint64_t>() ) {
+    Key k( 1, 0 );
+    HOLDS( k.mix( 0 ) == r2 || r2 < 1000 || r2 > 18446744073709550000ull );
+  }
+}
+""", [("captured_loop1", "intro _; simp [Key.new, Key.mix]")]),
+ ("twins", """CLAIM( twins )
+{
+  for ( uint64_t x : all<uint64_t>() ) {
+    Key k1( 3, 0 );
+""" + "    HOLDS( k1.mix( 0 ) == 3 );\n" * 9 + """    Key k( 5, 0 );
+    HOLDS( k1.mix( x ) == k.mix( x ) || x < 1000 || x > 18446744073709550000ull );
+  }
+}
+""", [("twins_loop1", "intro x; simp [Key.new, Key.mix, Key.raw]")]),
+ ("nested", """CLAIM( nested_shadow )
+{
+  for ( uint64_t x : all<uint64_t>( 0, 0 ) ) {
+    HOLDS( x == 0 );
+    for ( uint64_t x : all<uint64_t>() ) {
+      Key k( x, 0 );
+      HOLDS( k.mix( 0 ) == 1 || x < 1000 || x > 18446744073709550000ull );
+    }
+  }
+}
+""", [("nested_shadow_loop2", "intro _ x h1 h2\n    have : x = 0#64 := by bv_omega\n    subst this; simp [Key.new, Key.mix]"),
+      ("nested_shadow_loop1", "intro x h1 h2; constructor; bv_omega; trivial")]),
+]
+KEY_END = ("its_end_leaves_nothing_of_it_loop2", "intros; simp_all [Key.Inv, Key.raw, Key.new, Key.mix, Key.turn, Key.wipe, Key.destructor, Prooc.get, "
+           "Prooc.set, Prooc.shl, Prooc.shr, Prooc.div, Prooc.mod, Prooc.sadd, Prooc.ssub, Prooc.copyIn, Prooc.copyOwn, Prooc.bytesOf, Prooc.fill, "
+           "Prooc.Bytes.read, Prooc.Bytes.sub, Prooc.Bytes.write, Prooc.Bytes.put, Prooc.Bytes.swap, Prooc.Bytes.ofArray, Prooc.span, Prooc.outside, "
+           "Prooc.pick, Prooc.dropFrom, Prooc.Bytes.size_toNat, Prooc.Bytes.size_eq, BitVec.lt_def, BitVec.le_def, Prooc.copied, Prooc.filled, "
+           "Prooc.copiedOwn] <;> (try split) <;> (try split at *) <;> grind")
+
+
+def key_claim(claim, fields):
+    """Key's claims with `claim` before its own, and a proof of the two of the fields' tactics."""
+    def edit(work):
+        replace("claims/Key.claims.cpp", "/* Whatever key it was", claim + "\n/* Whatever key it was")(work)
+        open(os.path.join(work, "proofs", "KeyClaimsProof.lean"), "w").write("\n".join(
+            ["import KeyClaimsOwed", "import KeyProof", "", "set_option maxHeartbeats 400000", "", "namespace KeyClaims", "namespace Proof", "",
+             "theorem owed : KeyClaims.Owed where"] + ["  %s := by\n    %s" % f for f in fields + [KEY_END]] + ["", "end Proof", "end KeyClaims", ""]))
+    return edit
+
+
+RED += [("names: %s: was PROVED, false at 5000; now %s" % (n, "refused" if n == "nested" else "not proved"), "Key", key_claim(c, f), 1,
+         "a name that shadows another is not read" if n == "nested" else "a HOLDS of claims/Key.claims.cpp is not proved")
+        for n, c, f in NAME_CAPTURES]
+
+
 def red():
     for name, klass, edit, code, expect in RED:
         got, out = prove(edit, klass)
@@ -1934,6 +2021,15 @@ def claims_scope_cases():
               r.returncode == 0 and "≤ a" not in line["leaked_loop2"] and "(x < 1000#64)" in line["leaked_loop2"], line["leaked_loop2"] or r.stdout[-300:])
 
 
+def name_hunt():
+    """hunt_names.py: claims made to confuse the translation of names and loops, each false, none of
+    which may be read and proved (each refused, or what it owes shown false by Lean)."""
+    r = subprocess.run([sys.executable, os.path.join(HERE, "hunt_names.py")], capture_output=True, text=True,
+                       env=dict(os.environ, LEAN=LEAN, PYTHON=sys.executable))
+    check("names: hunt_names.py: %s" % ((r.stdout.strip().splitlines() or ["(no output)"])[-1][len("hunt: "):]),
+          r.returncode == 0, (r.stdout + r.stderr)[-600:])
+
+
 if os.environ.get("ONLY") == "scope":
     claims_scope_cases()
     RED = []
@@ -1971,6 +2067,7 @@ else:
     frames_cases()
     exchange_claims_cases()
     claims_scope_cases()
+    name_hunt()
     looping_asks()
     window_asks()
     ingress_cases()

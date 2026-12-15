@@ -33,12 +33,12 @@ def new : Option Twice := do
 
 def gather (me : Twice) (world : Nat → BitVec 64) : Option (Twice × BitVec 8) := do
   let mut me := me
-  let «outside» ← Prooc.outside ((0 ≤ ((16#64).toNat : Int) ∧ (0 : Int) + ((16#64).toNat : Int) ≤ (16 : Int))) (Prooc.pick 32 (-1 : Int) ((16#64).toNat : Int) (world 0))
+  let «'outside» ← Prooc.outside ((0 ≤ ((16#64).toNat : Int) ∧ (0 : Int) + ((16#64).toNat : Int) ≤ (16 : Int))) (Prooc.pick 32 (-1 : Int) ((16#64).toNat : Int) (world 0))
   me := { me with first := Prooc.scribble me.first ((0 : Int)).toNat (((16#64).toNat : Int)).toNat world }
-  let mut a : BitVec 32 := «outside»
-  let «outside» ← Prooc.outside ((0 ≤ ((16#64).toNat : Int) ∧ (0 : Int) + ((16#64).toNat : Int) ≤ (16 : Int))) (Prooc.pick 32 (-1 : Int) ((16#64).toNat : Int) ((Prooc.nth world 1) 0))
+  let mut a : BitVec 32 := «'outside»
+  let «'outside» ← Prooc.outside ((0 ≤ ((16#64).toNat : Int) ∧ (0 : Int) + ((16#64).toNat : Int) ≤ (16 : Int))) (Prooc.pick 32 (-1 : Int) ((16#64).toNat : Int) ((Prooc.nth world 1) 0))
   me := { me with second := Prooc.scribble me.second ((0 : Int)).toNat (((16#64).toNat : Int)).toNat (Prooc.nth world 1) }
-  let mut b : BitVec 32 := «outside»
+  let mut b : BitVec 32 := «'outside»
   if ((BitVec.slt a 0#32 = true) ∨ (BitVec.slt b 0#32 = true)) then
     return (me, 0#8)
   me := { me with got := (((a).signExtend 64) + ((b).signExtend 64)) }
@@ -46,7 +46,7 @@ def gather (me : Twice) (world : Nat → BitVec 64) : Option (Twice × BitVec 8)
 
 def forget (me : Twice) (world : Nat → BitVec 64) : Option (Twice × Unit) := do
   let mut me := me
-  let «outside» ← Prooc.outside ((0 ≤ ((16#64).toNat : Int) ∧ (0 : Int) + ((16#64).toNat : Int) ≤ (16 : Int))) ()
+  let «'outside» ← Prooc.outside ((0 ≤ ((16#64).toNat : Int) ∧ (0 : Int) + ((16#64).toNat : Int) ≤ (16 : Int))) ()
   me := { me with first := Prooc.scribble me.first ((0 : Int)).toNat (((16#64).toNat : Int)).toNat world }
   return (me, ())
 

@@ -40,7 +40,8 @@ objects' const methods (handed numbers, as a function is), a function of the set
 and of numbers, `+ - % &` on one unsigned type of 32 bits or more (modulo 2^w, as C++ does it; `%` by
 a literal that is not 0). An object may be of a class template's instance (`bounded<0, 100,
 uint32_t>`): what is claimed is of that instance. `for ( D x : all<D>() )`, D a domain of the set:
-every value its invariant keeps.
+every value its invariant keeps. A name declared where one of the same name is seen already (an
+inner loop's `x` inside an outer `x`'s loop) is refused: what is owed reads a name by its spelling.
 
 A claim of every instance of a class template, `CLAIM_OF_EVERY( name, ( typename T, T A, T B ), ( uint32_t,
 0, 100 ) )`, is read for every type T whose values compare and every A and B (the last is the instance
@@ -61,7 +62,7 @@ import clang.cindex as ci
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from clang_edge import configure_libclang, probe   # noqa: E402
-from cxxtypes import OPTIONS, dom_op, dom_type, given_args, owed_over_laws, seen_by_laws   # noqa: E402
+from cxxtypes import LEAN_WORDS, OPTIONS, dom_op, dom_type, given_args, owed_over_laws, seen_by_laws   # noqa: E402
 
 
 def op(name, what):
@@ -73,7 +74,12 @@ import claims_reader   # noqa: E402
 from cxx import (Bin, Cmp, Lit, LNot, Logic, Name,   # noqa: E402
                  AllBytes, AllOf, Ask, AskInv, CallDo, CallFn, Choose, Do, LeavesNothing, Make, Prove, SeqByte, SeqSize, Window, walk)
 
-WORDS = set("at end from to in do then else if fun let have show match with where by def theorem open".split())
+# A C++ name is written as itself, or, where Lean would read it as one of its own words or as a name a
+# statement names unqualified (and main() adds the set's domains), with a ' after it: no C++ name has a
+# ', so no two C++ names are written alike. Every name this writer makes (fresh) has a ' and a number
+# after its stem, so none is written as a C++ name either (fresh reviews of 2026-12-15).
+WORDS = set("at end from to in do then else if fun let have show match with where by def theorem open".split()) | LEAN_WORDS \
+    | set("True False some none Nat BitVec Type Prop LE DecidableLE Inhabited Prooc".split())
 
 
 def lean(name):
@@ -111,8 +117,9 @@ class Owed:
         return "(%s (%s))" % (dom_type(klass), self.inst[o][0]) if o in self.inst else dom_type(klass)
 
     def fresh(self, stem):
+        """A name for one thing of this claim: unlike any other it makes (the number) and any C++ name (the ')."""
         self.n += 1
-        return "%s%d" % (stem, self.n)
+        return "%s'%d" % (stem, self.n)
 
     def fuel(self, klass, method):
         return method in self.fuelled.get(klass, ())
@@ -135,7 +142,7 @@ class Owed:
             # a byte of it, read where the C++ reads it: owed there, that it is in it (claims_reader.cond
             # keeps the side of an `&&` or `||` that may not be read apart, with what it reads)
             v = self.fresh("v")
-            gets.append("Prooc.Bytes.read %s (%s).toNat = some %s" % (self.seq(e.x), self.number(e.index, state, gets), v))
+            gets.append(([v], "Prooc.Bytes.read %s (%s).toNat = some %s" % (self.seq(e.x), self.number(e.index, state, gets), v)))
             return v
         if isinstance(e, Ask):
             r = self.fresh("r")
@@ -144,7 +151,7 @@ class Owed:
             fuel = self.fresh("fuel") + " " if self.fuel(e.klass, e.method) else ""
             me = state[e.obj]
             args = "".join(" (%s)" % self.argument(a, state, gets) for a in (e.args or []))
-            gets.append("%s %s%s%s = some (%s, %s)" % (self.oop(e.obj, e.klass, e.method), fuel, me, args, me, self.gave(e.klass, e.method, r)))
+            gets.append((fuel.split() + [r], "%s %s%s%s = some (%s, %s)" % (self.oop(e.obj, e.klass, e.method), fuel, me, args, me, self.gave(e.klass, e.method, r))))
             return r
         if isinstance(e, Bin):        # + - % & on one unsigned type: modulo 2^w, as C++ (claims_reader.number)
             return "(%s %s %s)" % (self.number(e.a, state, gets), {"&": "&&&"}.get(e.op, e.op), self.number(e.b, state, gets))
@@ -153,7 +160,7 @@ class Owed:
             args = "".join(" (%s)" % self.number(a, state, gets) for a in e.args)
             r = self.fresh("r")
             fuel = self.fresh("fuel") + " " if self.fuel(e.fn, "call") else ""
-            gets.append("%s %s%s%s = some (%s, %s)" % (op(e.fn, "call"), fuel, op(e.fn, "raw"), args, op(e.fn, "raw"), self.gave(e.fn, "call", r)))
+            gets.append((fuel.split() + [r], "%s %s%s%s = some (%s, %s)" % (op(e.fn, "call"), fuel, op(e.fn, "raw"), args, op(e.fn, "raw"), self.gave(e.fn, "call", r))))
             return r
         assert isinstance(e, Choose), e
         return "(if %s then %s else %s)" % (self.cond(e.c, state, gets), self.number(e.a, state, gets), self.number(e.b, state, gets))
@@ -171,12 +178,11 @@ class Owed:
 
     @staticmethod
     def asked(gets, text):
-        """`text`, with what the const methods it names give: they run, leave the object, and give these."""
+        """`text`, with what the const methods it names give: they run, leave the object, and give these.
+        `gets`: (the names each binds, what it says), kept apart rather than read back out of the text."""
         if not gets:
             return text
-        names = " ".join(g.split(" ")[-1] if g.startswith("Prooc.Bytes.read ") else      # (a byte read: its value)
-                         " ".join(re.findall(r"\b(fuel\d+)\b", g) + [g.rsplit(", ", 1)[1].rstrip(")").split(" ")[-1]]) for g in gets)
-        return "(∃ %s, %s ∧ %s)" % (names, " ∧ ".join(gets), text)
+        return "(∃ %s, %s ∧ %s)" % (" ".join(n for names, _ in gets for n in names), " ∧ ".join(g for _, g in gets), text)
 
     # conditions ---------------------------------------------------------------------------------
     def cond(self, e, state, gets):
@@ -253,14 +259,14 @@ class Owed:
             gets = []
             args = "".join(" (%s)" % self.argument(a, state, gets) for a in s.args)
             g = self.fresh(lean(s.obj))
-            fuel, some = ("fuel ", "fuel ") if self.fuel(s.klass, s.method) else ("", "")
+            fuel = some = self.fresh("fuel") + " " if self.fuel(s.klass, s.method) else ""
             now = dict(state)
             now[s.obj] = g
             if s.void:
                 return self.asked(gets, "(∃ %s%s, %s %s%s%s = some (%s, %s) ∧ %s)" % (fuel, g, self.oop(s.obj, s.klass, s.method), some, state[s.obj], args, g, self.gave(s.klass, s.method, "()"), self.chain(rest, now, binders, end)))
-            r = self.fresh(lean(s.keep) + "'") if s.keep else self.fresh("r")
-            # kept: the rest of this chain reads it by this name, with a ' no C++ name has, so it shadows
-            # nothing; and only the rest of this chain (fresh review, 2026-12-15, 1)
+            r = self.fresh(lean(s.keep)) if s.keep else self.fresh("r")
+            # kept: the rest of this chain reads it by this name (fresh, so it shadows nothing), and only
+            # the rest of this chain (fresh review, 2026-12-15, 1)
             before_kept = dict(self.kept)
             if s.keep:
                 self.kept[s.keep] = r
@@ -361,6 +367,8 @@ def main():
                          "or (`:function`) a function it may call; CXXNAME, its name in the C++ if not NAME; its model is OUT/NAMEModel.lean")
     args = ap.parse_args()
     configure_libclang()
+    # a C++ name spelled as a domain of the set would be read, unqualified, as that domain's namespace
+    WORDS.update([args.klass] + [w.split(":")[0] for w in args.also])
     builtin = probe([os.environ.get("CC", "cc"), "-print-resource-dir"], "-resource-dir") \
         or probe([os.environ.get("CC", "cc"), "-print-file-name=include"], "-isystem")
     tu = ci.Index.create().parse(args.source, args=["-x", "c++", "-std=" + args.std] + ["-D" + d for d in args.define] + ["-I" + d for d in args.include] + builtin)

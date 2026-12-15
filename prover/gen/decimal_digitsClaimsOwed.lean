@@ -8,6 +8,6 @@ HOLDS say without naming its variable), every round's HOLDS hold, and it leaves 
 
 structure decimal_digitsClaims.Owed : Prop where
   /-- the loop over `n` at line 14: in every round. -/
-  one_to_ten_digits_loop1 : ∀ (n : BitVec 32), ((∃ r1 r2, decimal_digits.call decimal_digits.raw (n) = some (decimal_digits.raw, r1) ∧ decimal_digits.call decimal_digits.raw (n) = some (decimal_digits.raw, r2) ∧ ((r1 ≥ 1#64) ∧ (r2 ≤ 10#64))) ∧ True)
+  one_to_ten_digits_loop1 : ∀ (n : BitVec 32), ((∃ r'1 r'2, decimal_digits.call decimal_digits.raw (n) = some (decimal_digits.raw, r'1) ∧ decimal_digits.call decimal_digits.raw (n) = some (decimal_digits.raw, r'2) ∧ ((r'1 ≥ 1#64) ∧ (r'2 ≤ 10#64))) ∧ True)
   /-- the loop over `n` at line 22: in every round. -/
-  below_ten_is_one_digit_loop1 : ∀ (n : BitVec 32), 0#32 ≤ n → n ≤ 9#32 → ((∃ r1, decimal_digits.call decimal_digits.raw (n) = some (decimal_digits.raw, r1) ∧ (r1 = 1#64)) ∧ True)
+  below_ten_is_one_digit_loop1 : ∀ (n : BitVec 32), 0#32 ≤ n → n ≤ 9#32 → ((∃ r'1, decimal_digits.call decimal_digits.raw (n) = some (decimal_digits.raw, r'1) ∧ (r'1 = 1#64)) ∧ True)

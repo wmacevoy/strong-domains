@@ -29,9 +29,9 @@ what is owed of each method read holds from any state. -/
 
 def stamp (me : Clerk) (world : Nat → BitVec 64) : Option (Clerk × BitVec 8) := do
   let mut me := me
-  let «outside» ← Prooc.outside ((0 ≤ ((8#64).toNat : Int) ∧ (0 : Int) + ((8#64).toNat : Int) ≤ (8 : Int))) (Prooc.pick 32 (-1 : Int) ((8#64).toNat : Int) (world 0))
+  let «'outside» ← Prooc.outside ((0 ≤ ((8#64).toNat : Int) ∧ (0 : Int) + ((8#64).toNat : Int) ≤ (8 : Int))) (Prooc.pick 32 (-1 : Int) ((8#64).toNat : Int) (world 0))
   me := { me with mark := Prooc.scribble me.mark ((0 : Int)).toNat (((8#64).toNat : Int)).toNat world }
-  return (me, (if (BitVec.sle 0#32 «outside» = true) then 1#8 else 0#8))
+  return (me, (if (BitVec.sle 0#32 «'outside» = true) then 1#8 else 0#8))
 
 def note (me : Clerk) : Option (Clerk × BitVec 64) := do
   let mut me := me

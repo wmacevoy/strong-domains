@@ -33,7 +33,7 @@ def deliver (me : Courier) (world : Nat → BitVec 64) (n : BitVec 64) : Option 
   let mut n := n
   if ((n < 16#64) ∨ (n > 32#64)) then
     return (me, .thrown)
-  let «outside» ← Prooc.outside ((0 ≤ ((4#64).toNat : Int) ∧ (0 : Int) + ((4#64).toNat : Int) ≤ (4 : Int)) ∧ (0 ≤ ((n).toNat : Int) ∧ (0 : Int) + ((n).toNat : Int) ≤ (32 : Int)) ∧ (0 ≤ (((n - 16#64)).toNat : Int) ∧ (0 : Int) + (((n - 16#64)).toNat : Int) ≤ (16 : Int))) ()
+  let «'outside» ← Prooc.outside ((0 ≤ ((4#64).toNat : Int) ∧ (0 : Int) + ((4#64).toNat : Int) ≤ (4 : Int)) ∧ (0 ≤ ((n).toNat : Int) ∧ (0 : Int) + ((n).toNat : Int) ≤ (32 : Int)) ∧ (0 ≤ (((n - 16#64)).toNat : Int) ∧ (0 : Int) + (((n - 16#64)).toNat : Int) ≤ (16 : Int))) ()
   me := { me with got := Prooc.scribble me.got ((0 : Int)).toNat ((((n - 16#64)).toNat : Int)).toNat world }
   if (world 0) ≠ 0#64 then
     return (me, .thrown)

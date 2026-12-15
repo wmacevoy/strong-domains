@@ -8,6 +8,6 @@ HOLDS say without naming its variable), every round's HOLDS hold, and it leaves 
 
 structure ScoreClaims.Owed : Prop where
   /-- CLAIM( a_score_is_at_most_100 ), up to and between its loops. -/
-  a_score_is_at_most_100 : ((∀ (s1 : Score), Score.Inv s1 → ((∃ r2, Score.number s1 = some (s1, r2) ∧ (r2 ≤ 100#32)) ∧ True)) ∧ True)
+  a_score_is_at_most_100 : ((∀ (s'1 : Score), Score.Inv s'1 → ((∃ r'2, Score.number s'1 = some (s'1, r'2) ∧ (r'2 ≤ 100#32)) ∧ True)) ∧ True)
   /-- the loop over `n` at line 21: in every round. -/
-  a_score_is_what_it_was_made_of_loop1 : ∀ (n : BitVec 32), 0#32 ≤ n → n ≤ 100#32 → (∃ s1, Score.new (n) = some s1 ∧ ((∃ r2, Score.number s1 = some (s1, r2) ∧ (r2 = n)) ∧ True))
+  a_score_is_what_it_was_made_of_loop1 : ∀ (n : BitVec 32), 0#32 ≤ n → n ≤ 100#32 → (∃ s'1, Score.new (n) = some s'1 ∧ ((∃ r'2, Score.number s'1 = some (s'1, r'2) ∧ (r'2 = n)) ∧ True))

@@ -8,4 +8,4 @@ HOLDS say without naming its variable), every round's HOLDS hold, and it leaves 
 
 structure KeyClaims.Owed : Prop where
   /-- the loop over `b` at line 15: in every round. -/
-  its_end_leaves_nothing_of_it_loop2 : ∀ (a : BitVec 64) (b : BitVec 64), (∃ k1, Key.new (a) (b) = some k1 ∧ ((∀ other2 : Key, Key.Inv other2 → Key.destructor k1 = Key.destructor other2) ∧ (∃ k3, Key.turn k1 = some (k3, ()) ∧ ((∀ other4 : Key, Key.Inv other4 → Key.destructor k3 = Key.destructor other4) ∧ True))))
+  its_end_leaves_nothing_of_it_loop2 : ∀ (a : BitVec 64) (b : BitVec 64), (∃ k'1, Key.new (a) (b) = some k'1 ∧ ((∀ other'2 : Key, Key.Inv other'2 → Key.destructor k'1 = Key.destructor other'2) ∧ (∃ k'3, Key.turn k'1 = some (k'3, ()) ∧ ((∀ other'4 : Key, Key.Inv other'4 → Key.destructor k'3 = Key.destructor other'4) ∧ True))))

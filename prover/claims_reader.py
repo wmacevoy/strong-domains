@@ -86,6 +86,15 @@ class ProofReader:
         self.generic = None             # of a claim of every instance (CLAIM_OF_EVERY): (its type's name, its values' names)
         if fn.kind == K.FUNCTION_TEMPLATE:
             self.generic = self.parameters(fn)
+        # the names declared in each block open where a thing is read, outermost first: a name declared
+        # again inside is refused, as what is owed reads a name by its spelling (fresh review, 2026-12-15, 2)
+        self.scopes = [set([self.generic[0]] + self.generic[1]) if self.generic else set()]
+
+    def declare(self, c, name):
+        if any(name in s for s in self.scopes):
+            refuse(c, "`%s` is declared where a `%s` around it already is: a name that shadows another is not read "
+                      "(choose another name)" % (name, name))
+        self.scopes[-1].add(name)
 
     def parameters(self, fn):
         """Of a claim of every instance, its parameters: `typename T` and then values of T, as a class
@@ -124,7 +133,11 @@ class ProofReader:
         args = [a.strip().lower().rstrip("ul") for a in inner.split(",")][1:]
         if len(args) != n - 1 or not all(re.fullmatch(r"-?\d+", a) for a in args):
             refuse(var, "a class template's instance whose parameters are not numbers written out (`%s`)" % t.spelling)
-        self.instances[var.spelling] = ("BitVec %d" % w, "".join(" %d#%d" % (int(a) % (1 << w), w) for a in args))
+        got = ("BitVec %d" % w, "".join(" %d#%d" % (int(a) % (1 << w), w) for a in args))
+        if self.instances.get(var.spelling, got) != got:
+            # (what is owed reads an object's instance by its name, one for the whole claim)
+            refuse(var, "`%s` names objects of two instances in one claim: give each its own name" % var.spelling)
+        self.instances[var.spelling] = got
 
     def wide(self, e):
         """The width a literal beside `e` is read at: `e`'s, if it says one."""
@@ -422,12 +435,19 @@ class ProofReader:
                     out.append(c)
         return out
 
-    def stmts(self, cursors, made):
-        """The statements, read in order: (the nodes, whether the object is made after them)."""
+    def stmts(self, cursors, made, names=()):
+        """The statements of one block, read in order: (the nodes, whether the object is made after them).
+        `names`: what the block declares before its first statement (a loop's variable)."""
         out = []
-        for c in cursors:
-            node, made = self.stmt(c, made)
-            out.append(node)
+        self.scopes.append(set())
+        try:
+            for n, c in names:
+                self.declare(c, n)
+            for c in cursors:
+                node, made = self.stmt(c, made)
+                out.append(node)
+        finally:
+            self.scopes.pop()
         return out, made
 
     def stmt(self, c, made):
@@ -437,12 +457,14 @@ class ProofReader:
         if k == "make":
             v = [c for c in s.get_children() if c.kind == K.VAR_DECL]
             if len(v) == 1 and v[0].type.get_canonical().kind in UNSIGNED + (TK.BOOL,):
+                self.declare(v[0], v[0].spelling)
                 return self.kept(v[0], made), made
             named = v[0].type.get_canonical().get_declaration().spelling if len(v) == 1 else None
             if len(v) != 1 or named not in self.classes:
                 refuse(s, "what is made here is not one object of a class of the set (%s)" % self.set_names())
             if v[0].get_usr() in made:
                 refuse(s, "what is made here is made again: each object once")
+            self.declare(v[0], v[0].spelling)
             self.objs[v[0].get_usr()] = (v[0].spelling, self.classes[named])
             self.instance(v[0])
             self.obj = self.obj or v[0]
@@ -488,7 +510,7 @@ class ProofReader:
                 refuse(s, "a loop of a class's values over something other than all<%s>()" % named)
             self.objs[var.get_usr()] = (var.spelling, self.classes[named])
             self.instance(var)
-            inside, _ = self.stmts(body, made | {var.get_usr()})
+            inside, _ = self.stmts(body, made | {var.get_usr()}, [(var.spelling, var)])
             return AllOf(var.spelling, self.classes[named], inside, s.location.line), made
         if self.generic:
             refuse(s, "in a claim of every instance, a loop over other than all<D>() (not yet)")
@@ -520,7 +542,7 @@ class ProofReader:
         elif not seq and var.type.get_canonical().kind == TK.BOOL:
             bounds = [Lit(0, 8), Lit(1, 8)]     # every bool: a byte that is 0 or 1, not every byte
         keep = [self.cond(c, made) for c in self.carried(body, var)] if made else []
-        inside, _ = self.stmts(body, made)
+        inside, _ = self.stmts(body, made, [(var.spelling, var)])
         if seq:
             node = AllBytes(var.spelling, inside, keep, s.location.line, self.length.get(var.get_usr()))
         else:
