@@ -1,0 +1,23 @@
+# The check a merge is held to (CONTRIBUTING.md: `tools/check.sh --narrow`), run as the guide names
+# it, in the image of the prover's tools (image.yml), named by its digest. The whole check needs a
+# checkout of gosh beside this one and runs when gosh moves its prover pin, not here.
+name: check
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: read
+jobs:
+  narrow:
+    runs-on: ubuntu-24.04
+    container:
+      image: ghcr.io/wmacevoy/strong-domains-prover@sha256:04da100ccc87c3ba4e0e649e8c2950ad221e77bb77b2ea2f1fb0ba6dace4f496
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: tools/check.sh --narrow

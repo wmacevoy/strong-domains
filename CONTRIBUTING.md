@@ -46,7 +46,8 @@ change that makes a line here untrue updates it in the same change.
   (gosh's `tools/proofs.sh` in its copy at `tools/gosh.commit`, with `PROVER` set to `prover/`
   here and what it writes in `build/gosh`): every domain of gosh proved, the lint of all of gosh, each domain and rule broken.
   Its two lanes run side by side, and together passed a 4 GB cap (2026-12-13); `--gosh` runs the
-  second alone. No CI yet.
+  second alone. CI runs `tools/check.sh --narrow` (no NAME) on each push to main and each pull
+  request, in the image (`.github/workflows/check.yml`); the full check has no CI.
 - **Success prints:** `check: PASS`
 - **Instruments, and how to see each fire:**
   - the audit of the proof: `prover/test_prooc.py`, which runs proof files made to cheat;
