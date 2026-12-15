@@ -259,7 +259,7 @@ def hunt(args, d, made, shadowing, plain, start):
     for g, t in shadowing:
         r = read(t)
         if r.returncode == 0 or not ("a name that shadows another is not read" in r.stdout + r.stderr
-                                     or "a number not declared in the claim" in r.stdout + r.stderr):
+                                     or "a number not declared in the claim where it is read" in r.stdout + r.stderr):
             failures.append((g.name, "shadows a name, or reads one from outside, and was read: %s" % (r.stdout + r.stderr).strip()[-200:], t))
     lenv = dict(env, LEAN_PATH="build")      # (lean reads only what is under the directory it runs in)
 

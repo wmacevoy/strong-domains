@@ -55,16 +55,16 @@ class Laws (S : Type) [ABI S] : Prop where
   /-- What `room` gives after `empty`, said by Tray's ABI. -/
   after_empty_room : ∀ (me : S) (me' : S) (r : Unit), (Tray.ABI.Inv (S := S)) me → (Tray.ABI.empty (S := S)) me = some (me', r) → (Tray.ABI.room (S := S)) me' = some (me', (40#32 - (0#32)))
   /-- claimed: CLAIM( never_more_than_full ), up to and between its loops. -/
-  never_more_than_full : ((∀ (t1 : S), (Tray.ABI.Inv (S := S)) t1 → ((∃ r2, (Tray.ABI.held (S := S)) t1 = some (t1, r2) ∧ (r2 ≤ 40#32)) ∧ ((∃ r3, (Tray.ABI.room (S := S)) t1 = some (t1, r3) ∧ (r3 ≤ 40#32)) ∧ True))) ∧ True)
+  never_more_than_full : ((∀ (t'1 : S), (Tray.ABI.Inv (S := S)) t'1 → ((∃ r'2, (Tray.ABI.held (S := S)) t'1 = some (t'1, r'2) ∧ (r'2 ≤ 40#32)) ∧ ((∃ r'3, (Tray.ABI.room (S := S)) t'1 = some (t'1, r'3) ∧ (r'3 ≤ 40#32)) ∧ True))) ∧ True)
   /-- claimed: CLAIM( empty_has_all_its_room ), up to and between its loops. -/
-  empty_has_all_its_room : (∃ t1, (Tray.ABI.new (S := S)) = some t1 ∧ ((∃ r2, (Tray.ABI.room (S := S)) t1 = some (t1, r2) ∧ (r2 = 40#32)) ∧ True))
+  empty_has_all_its_room : (∃ t'1, (Tray.ABI.new (S := S)) = some t'1 ∧ ((∃ r'2, (Tray.ABI.room (S := S)) t'1 = some (t'1, r'2) ∧ (r'2 = 40#32)) ∧ True))
   /-- claimed: CLAIM( new_is_empty ), up to and between its loops. -/
-  new_is_empty : (∃ t1, (Tray.ABI.new (S := S)) = some t1 ∧ ((∃ r2, (Tray.ABI.held (S := S)) t1 = some (t1, r2) ∧ (r2 = 0#32)) ∧ True))
+  new_is_empty : (∃ t'1, (Tray.ABI.new (S := S)) = some t'1 ∧ ((∃ r'2, (Tray.ABI.held (S := S)) t'1 = some (t'1, r'2) ∧ (r'2 = 0#32)) ∧ True))
   /-- claimed: CLAIM( emptied_is_empty ), up to and between its loops. -/
-  emptied_is_empty : ((∀ (t1 : S), (Tray.ABI.Inv (S := S)) t1 → (∃ t2, (Tray.ABI.empty (S := S)) t1 = some (t2, ()) ∧ ((∃ r3, (Tray.ABI.held (S := S)) t2 = some (t2, r3) ∧ (r3 = 0#32)) ∧ True))) ∧ True)
+  emptied_is_empty : ((∀ (t'1 : S), (Tray.ABI.Inv (S := S)) t'1 → (∃ t'2, (Tray.ABI.empty (S := S)) t'1 = some (t'2, ()) ∧ ((∃ r'3, (Tray.ABI.held (S := S)) t'2 = some (t'2, r'3) ∧ (r'3 = 0#32)) ∧ True))) ∧ True)
   /-- claimed: the loop over `n` at line 46: in every round. -/
-  added_is_held_loop1 : ∀ (n : BitVec 32), 0#32 ≤ n → n ≤ 40#32 → (∃ t1, (Tray.ABI.new (S := S)) = some t1 ∧ (∃ t2, (Tray.ABI.add (S := S)) t1 (n) = some (t2, ()) ∧ ((∃ r3, (Tray.ABI.held (S := S)) t2 = some (t2, r3) ∧ (r3 = n)) ∧ True)))
+  added_is_held_loop1 : ∀ (n : BitVec 32), 0#32 ≤ n → n ≤ 40#32 → (∃ t'1, (Tray.ABI.new (S := S)) = some t'1 ∧ (∃ t'2, (Tray.ABI.add (S := S)) t'1 (n) = some (t'2, ()) ∧ ((∃ r'3, (Tray.ABI.held (S := S)) t'2 = some (t'2, r'3) ∧ (r'3 = n)) ∧ True)))
   /-- claimed: CLAIM( room_is_what_is_left ), up to and between its loops. -/
-  room_is_what_is_left : ((∀ (t1 : S), (Tray.ABI.Inv (S := S)) t1 → ((∃ r2 r3, (Tray.ABI.room (S := S)) t1 = some (t1, r2) ∧ (Tray.ABI.held (S := S)) t1 = some (t1, r3) ∧ (r2 = (40#32 - r3))) ∧ True)) ∧ True)
+  room_is_what_is_left : ((∀ (t'1 : S), (Tray.ABI.Inv (S := S)) t'1 → ((∃ r'2 r'3, (Tray.ABI.room (S := S)) t'1 = some (t'1, r'2) ∧ (Tray.ABI.held (S := S)) t'1 = some (t'1, r'3) ∧ (r'2 = (40#32 - r'3))) ∧ True)) ∧ True)
 
 end Tray

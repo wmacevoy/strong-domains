@@ -104,8 +104,8 @@ def take (me : Receiver) («from» : BitVec 64) (head : Prooc.Bytes) (body : Net
   let mut t : Network.Term := «'called».2
   let «'called» ← Receiver.write_head me (Network.Ops.number (Network.Ops.first t)) out
   me := «'called».1
-  let (_, «lent0'») := «'called».2
-  out := «lent0'»
+  let (_, «'lent0») := «'called».2
+  out := «'lent0»
   return (me, ((Network.Ops.second t), out))
 
 def act (me : Receiver) («given» : Network.Term) : Option (Receiver × Network.Term) := do
@@ -122,8 +122,8 @@ def send (me : Receiver) («given» : Network.Term) (out : Prooc.Bytes) : Option
   let mut t : Network.Term := «'called».2
   let «'called» ← Receiver.write_head me (Network.Ops.number (Network.Ops.first t)) out
   me := «'called».1
-  let (_, «lent0'») := «'called».2
-  out := «lent0'»
+  let (_, «'lent0») := «'called».2
+  out := «'lent0»
   return (me, ((Network.Ops.second t), out))
 
 def last (me : Receiver) : Option (Receiver × Network.Term) := do

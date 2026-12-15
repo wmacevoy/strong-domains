@@ -16,6 +16,7 @@ all<bool>() is over 0 and 1 alone, as run small it is.
 import os
 import re
 
+import clang.cindex as ci
 from clang.cindex import CursorKind as K, TypeKind as TK
 
 from clang_edge import operator_of
@@ -170,7 +171,8 @@ class ProofReader:
             # a name is written by its spelling, so it must be one the claim declares: `q::x` or a global
             # `x` would be read as the claim's own `x` (fresh review of the name hygiene, 2026-12-15, 1)
             if e.referenced.get_usr() not in self.own:
-                refuse(e, "`%s`, a number not declared in the claim (a loop's variable or a kept result): write its value" % e.spelling)
+                refuse(e, "`%s`, a number not declared in the claim where it is read (a loop's variable or a kept result, declared "
+                          "before; what a loop's body ends by saying is read at the loop, before the body): write its value" % e.spelling)
             return Name(e.spelling, "var")
         if e.kind == K.CALL_EXPR and e.referenced is not None and e.referenced.spelling == "size":
             ch = list(e.get_children())
@@ -462,6 +464,8 @@ class ProofReader:
             refuse(s, "in a claim of every instance, an object made or a method called (not yet: a loop over all<D>() and HOLDS)")
         if k == "make":
             v = [c for c in s.get_children() if c.kind == K.VAR_DECL]
+            if any(x.storage_class in (ci.StorageClass.STATIC, ci.StorageClass.EXTERN) or x.tls_kind != ci.TLSKind.NONE for x in v):
+                refuse(s, "a static, extern or thread_local declaration: it is made once, not in each round")
             if len(v) == 1 and v[0].type.get_canonical().kind in UNSIGNED + (TK.BOOL,):
                 self.declare(v[0], v[0].spelling)
                 return self.kept(v[0], made), made

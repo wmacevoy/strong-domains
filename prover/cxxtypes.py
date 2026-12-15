@@ -19,7 +19,8 @@ seal unseal abbrev axiom inductive opaque macro syntax notation infix infixl inf
 attribute deriving mutual partial unsafe noncomputable protected export omit include calc suffices
 nomatch nofun termination_by decreasing_by repeat unless finally try catch""".split())
 OWN = ("me", "me'", "fuel", "left", "r", "world", "recur")       # the model's own names: no name read may be one (reader.named)
-# (the other names model.py makes, «'called», «'gave», «'outside», «'atN», «'FIELD», begin with a ', which no C++ name has)
+# (the other names model.py makes, «'called», «'gave», «'outside», «'atN», «'lentN», «'FIELD», begin with a ', which no C++
+# name has; what a call hands back of a name, «NAME'», ends with one)
 
 
 def lean_name(name):

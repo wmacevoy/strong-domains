@@ -72,8 +72,8 @@ def take (me : Sender) (head : Prooc.Bytes) (body : Network.Term) (out : Prooc.B
   let mut t : Network.Term := «'called».2
   let «'called» ← Sender.write_head me (Network.Ops.number (Network.Ops.first t)) out
   me := «'called».1
-  let (_, «lent0'») := «'called».2
-  out := «lent0'»
+  let (_, «'lent0») := «'called».2
+  out := «'lent0»
   return (me, ((Network.Ops.second t), out))
 
 def send (me : Sender) («given» : Network.Term) (out : Prooc.Bytes) : Option (Sender × Network.Term × Prooc.Bytes) := do
@@ -85,8 +85,8 @@ def send (me : Sender) («given» : Network.Term) (out : Prooc.Bytes) : Option (
   let mut t : Network.Term := «'called».2
   let «'called» ← Sender.write_head me (Network.Ops.number (Network.Ops.first t)) out
   me := «'called».1
-  let (_, «lent0'») := «'called».2
-  out := «lent0'»
+  let (_, «'lent0») := «'called».2
+  out := «'lent0»
   return (me, ((Network.Ops.second t), out))
 
 end Sender

@@ -485,7 +485,7 @@ class Writer:
         elif isinstance(s, CallStmt) and s.call.method.lent:     # what it was lent for writing, written back
             m = s.call.method
             lent = [a for (n, _), a in zip(m.params, s.call.args) if n in m.lent]
-            fresh = ["«lent%d'»" % i for i in range(len(lent))]
+            fresh = ["«'lent%d»" % i for i in range(len(lent))]
             # where each part lent, `w.sub( j, n )`, begins: taken before the call, which may write what j is of
             at = {}
             for i, a in enumerate(lent):

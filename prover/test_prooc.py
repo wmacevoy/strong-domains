@@ -1000,7 +1000,28 @@ CLAIM( glob )
   }
 }
 """, [("glob_loop1", "intro x; simp")])]
-REFUSED_AS = {"nested": "a name that shadows another is not read", "global": "`x`, a number not declared in the claim"}
+# A static local in a method (the second fresh review of the name hygiene, 2026-12-15, 1): the model made
+# `s` new in each call, the C++ keeps it between calls. PROVED at f232163, false at 5000; now refused.
+STATIC_MIX = ("uint64_t mix( uint64_t x ) const noexcept { static uint64_t s = 0; uint64_t y = x ^ hi ^ lo ^ s; s = 0; "
+              "if ( x == 5000 ) { s = 1; } return y; }")
+
+
+def static_local(work):
+    replace("sample/made/key.h", "uint64_t mix( uint64_t x ) const noexcept { return x ^ hi ^ lo; }", STATIC_MIX)(work)
+    key_claim("""CLAIM( static_local )
+{
+  for ( uint64_t x : all<uint64_t>() ) {
+    Key k( 0, 0 );
+    uint64_t a = k.mix( x );
+    HOLDS( k.mix( 0 ) == 1 || x < 1000 || x > 18446744073709550000ull || a == 0 );
+  }
+}
+""", [("static_local_loop1", "intro x; simp [Key.new, Key.mix]; exact ⟨_, _, ⟨rfl, rfl⟩, Or.inl (Or.inl (Or.inl (by decide)))⟩")])(work)
+
+
+RED += [("names: a static local in a method: was PROVED, false at 5000; now refused", "Key", static_local, 2,
+         "a local that is static, extern or thread_local")]
+REFUSED_AS = {"nested": "a name that shadows another is not read", "global": "`x`, a number not declared in the claim where it is read"}
 RED += [("names: %s: was PROVED, false at 5000; now %s" % (n, "refused" if n in REFUSED_AS else "not proved"), "Key", key_claim(c, f), 1,
          REFUSED_AS.get(n, "a HOLDS of claims/Key.claims.cpp is not proved"))
         for n, c, f in NAME_CAPTURES]

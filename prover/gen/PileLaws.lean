@@ -34,8 +34,8 @@ class Laws (S : Type) [ABI S] : Prop where
   /-- `least` is const: it leaves the state as it was. -/
   least_same : ∀ (me : S) (me' : S) (r : Prooc.Outcome (BitVec 32)), (Pile.ABI.least (S := S)) me = some (me', r) → me' = me
   /-- claimed: the loop over `x` at line 16: in every round. -/
-  one_number_is_the_least_loop1 : ∀ (x : BitVec 32), (∃ p1, (Pile.ABI.new (S := S)) = some p1 ∧ (∃ p2, (Pile.ABI.add (S := S)) p1 (x) = some (p2, ()) ∧ ((∃ r3, (Pile.ABI.least (S := S)) p2 = some (p2, Prooc.Outcome.gave r3) ∧ (r3 = x)) ∧ True)))
+  one_number_is_the_least_loop1 : ∀ (x : BitVec 32), (∃ p'1, (Pile.ABI.new (S := S)) = some p'1 ∧ (∃ p'2, (Pile.ABI.add (S := S)) p'1 (x) = some (p'2, ()) ∧ ((∃ r'3, (Pile.ABI.least (S := S)) p'2 = some (p'2, Prooc.Outcome.gave r'3) ∧ (r'3 = x)) ∧ True)))
   /-- claimed: the loop over `b` at line 28: in every round. -/
-  two_numbers_the_least_is_the_smaller_loop2 : ∀ (a : BitVec 32) (b : BitVec 32), (∃ p1, (Pile.ABI.new (S := S)) = some p1 ∧ (∃ p2, (Pile.ABI.add (S := S)) p1 (a) = some (p2, ()) ∧ (∃ p3, (Pile.ABI.add (S := S)) p2 (b) = some (p3, ()) ∧ ((∃ r4, (Pile.ABI.least (S := S)) p3 = some (p3, Prooc.Outcome.gave r4) ∧ (r4 = (if (a < b) then a else b))) ∧ True))))
+  two_numbers_the_least_is_the_smaller_loop2 : ∀ (a : BitVec 32) (b : BitVec 32), (∃ p'1, (Pile.ABI.new (S := S)) = some p'1 ∧ (∃ p'2, (Pile.ABI.add (S := S)) p'1 (a) = some (p'2, ()) ∧ (∃ p'3, (Pile.ABI.add (S := S)) p'2 (b) = some (p'3, ()) ∧ ((∃ r'4, (Pile.ABI.least (S := S)) p'3 = some (p'3, Prooc.Outcome.gave r'4) ∧ (r'4 = (if (a < b) then a else b))) ∧ True))))
 
 end Pile

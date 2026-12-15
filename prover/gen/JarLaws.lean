@@ -39,6 +39,6 @@ class Laws (S : Type) [ABI S] : Prop where
   /-- `roomFor` is const: it leaves the state as it was. -/
   roomFor_same : ∀ (me : S) (n : BitVec 32) (me' : S) (r : BitVec 32), (Jar.ABI.roomFor (S := S)) me n = some (me', r) → me' = me
   /-- claimed: the loop over `n` at line 32: in every round. -/
-  room_for_is_at_most_what_is_asked_and_what_is_left_loop1 : ∀ (n : BitVec 32), ((∀ (j1 : S), (Jar.ABI.Inv (S := S)) j1 → ((∃ r2 r3 r4, (Jar.ABI.roomFor (S := S)) j1 (n) = some (j1, r2) ∧ (Jar.ABI.roomFor (S := S)) j1 (n) = some (j1, r3) ∧ (Jar.ABI.count (S := S)) j1 = some (j1, r4) ∧ ((r2 ≤ n) ∧ (r3 ≤ (100#32 - r4)))) ∧ True)) ∧ True)
+  room_for_is_at_most_what_is_asked_and_what_is_left_loop1 : ∀ (n : BitVec 32), ((∀ (j'1 : S), (Jar.ABI.Inv (S := S)) j'1 → ((∃ r'2 r'3 r'4, (Jar.ABI.roomFor (S := S)) j'1 (n) = some (j'1, r'2) ∧ (Jar.ABI.roomFor (S := S)) j'1 (n) = some (j'1, r'3) ∧ (Jar.ABI.count (S := S)) j'1 = some (j'1, r'4) ∧ ((r'2 ≤ n) ∧ (r'3 ≤ (100#32 - r'4)))) ∧ True)) ∧ True)
 
 end Jar

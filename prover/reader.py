@@ -1650,6 +1650,9 @@ class BodyReader:
             for v in c.get_children():
                 if v.kind != CK.VAR_DECL:
                     refuse(v, "a declaration that is not a variable")
+                if v.storage_class in (ci.StorageClass.STATIC, ci.StorageClass.EXTERN) or v.tls_kind != ci.TLSKind.NONE:
+                    # the model makes each local new in each call; such a one outlives the call (fresh review, 2026-12-15)
+                    refuse(v, "a local that is static, extern or thread_local: it is state outside the object")
                 init = [x for x in v.get_children() if x.kind not in (CK.TYPE_REF,)]
                 vt = v.type.get_canonical()
                 if vt.kind == TK.POINTER:
