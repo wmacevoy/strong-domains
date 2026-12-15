@@ -57,7 +57,7 @@ class OneOwner:
                 self.seen.add((c.get_usr(), "shared"))
                 rel, line = self.program.at(c)
                 text = "%s:%d: `%s` can be written and is one for every object and every thread:\n    %s" % (rel, line, c.spelling, line_at(path, line)[:150])
-                (self.refused if path.startswith(self.program.strong_dir) else self.shared).append(text)
+                (self.refused if self.program.strong_path(path) else self.shared).append(text)
 
     def found(self):
         refused = list(self.refused)

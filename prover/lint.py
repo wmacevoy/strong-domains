@@ -10,8 +10,10 @@ the class. This looks for each, in every file, before anything is proved:
 
     SUBJECT=dir STRONG=rel [INCLUDE=dir:dir...] [STD=gnu++20] python3 lint.py
 
-SUBJECT is the program's directory, STRONG the directory under it where what is proved stands
-(ingress.py holds that to be so), INCLUDE where else its `#include`s are found.
+SUBJECT is the program's directory, STRONG where under it what is proved stands (ingress.py holds
+that to be so): every directory whose path under SUBJECT ends in STRONG, so that STRONG=strong is
+each part's own strong/ (a/strong/, b/c/strong/) and STRONG=src/strong one directory;
+INCLUDE where else its `#include`s are found.
 
   one name   At a call of anything declared under SUBJECT, what may be written by reference or
              by pointer has one name: no argument the call may write through (or the object of

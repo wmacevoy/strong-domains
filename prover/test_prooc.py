@@ -1021,19 +1021,21 @@ bool use( const unsigned char* data, const unsigned char* other, size_t n )
 """
 
 
-def lint(old=None, new=None, env=None):
-    """lint.py on a small program: a proved class and function under strong/, and one file that uses them."""
+def lint(old=None, new=None, env=None, at="strong"):
+    """lint.py on a small program: a proved class and function under strong/ (or the directory `at`,
+    still STRONG=strong), and one file that uses them."""
     weak, strong = LINT_WEAK, LINT_STRONG
     if old is not None and LINT_STRONG.count(old) == 1 and LINT_WEAK.count(old) == 0:
         strong = strong.replace(old, new)
     elif old is not None:
         assert weak.count(old) == 1, old
         weak = weak.replace(old, new)
+    weak, strong = (t.replace('#include "strong/', '#include "%s/' % at) for t in (weak, strong))
     with tempfile.TemporaryDirectory() as d:
-        os.makedirs(os.path.join(d, "p", "strong"))
+        os.makedirs(os.path.join(d, "p", at))
         os.makedirs(os.path.join(d, "p", "weak"))
-        open(os.path.join(d, "p", "strong", "reader.h"), "w").write(strong)
-        open(os.path.join(d, "p", "strong", "subarray.h"), "w").write(LINT_WINDOW)
+        open(os.path.join(d, "p", at, "reader.h"), "w").write(strong)
+        open(os.path.join(d, "p", at, "subarray.h"), "w").write(LINT_WINDOW)
         os.makedirs(os.path.join(d, "inc"))
         open(os.path.join(d, "inc", "retain.hpp"), "w").write(LINT_RETAIN)
         open(os.path.join(d, "p", "weak", "use.cc"), "w").write(weak)
@@ -1274,8 +1276,8 @@ def lint_cache_cases():
 
 
 def lint_cases():
-    def case(name, old, new, code, expect, env=None):
-        got, out = lint(old, new, env)
+    def case(name, old, new, code, expect, env=None, at="strong"):
+        got, out = lint(old, new, env, at)
         check("lint: " + name, got == code and all((e[1:] not in out) if e.startswith("!") else (e in out) for e in expect), "(exit %d) %s" % (got, out.strip()[-400:]))
     case("as it is, what is proved is called with arguments that are apart: accepted", None, None, 0,
          ["lint: ok: 3 files", "4 of them of what is under strong/"])
@@ -1327,6 +1329,11 @@ def lint_cases():
          "void both(", "#include <atomic>\nconst int fixed = 3;\nstatic const char* const name = \"n\";\nconst char words[] = \"w\";\nstatic const int table[2] = { 1, 2 };\nthread_local int mine = 0;\nstd::atomic<int> all( 0 );\nvoid both(", 0, ["lint: ok", "!can be written"])
     case("a static that can be written under strong/: refused", "inline bool same_checked(", "static int seen_before = 0;\ninline bool same_checked(", 1,
          ["reader.h:", "`seen_before` can be written"])
+    # STRONG=strong is every directory named strong: a part's own, deeper (a/strong/), as ingress.py reads it.
+    case("what is proved stands in a part's own strong/: it is what is proved", None, None, 0,
+         ["lint: ok: 3 files", "4 of them of what is under strong/"], at="part/strong")
+    case("a static that can be written under a part's strong/: refused", "inline bool same_checked(", "static int seen_before = 0;\ninline bool same_checked(", 1,
+         ["part/strong/reader.h:", "`seen_before` can be written"], at="part/strong")
     case("a thread named in a comment is not one", "int x = 0, y = 0;", "int x = 0, y = 0; /* no std::thread here */", 0, ["lint: ok"])
     case("a signal handler that is a function is said", "signal( SIGPIPE, SIG_IGN );", "signal( SIGPIPE, SIG_IGN ); signal( SIGINT, (void (*)(int))0 ); sigaction( SIGINT, 0, 0 );", 0,
          ["1 signal handler", "weak/use.cc:"])

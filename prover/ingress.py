@@ -28,8 +28,8 @@ It reads words, not meanings (SE1/U4, chosen): in code that is not proved it ref
   - `.NAME(` or `->NAME(` for a method NAME that says `pre` in any proved class, whatever it is
     called on. So it can refuse a call that is of another class's method of the same name
     (DOMAIN/ingress-ok lists such lines, one `FILE:LINE-TEXT-FRAGMENT` each, read by a person);
-With STRONG=dir (a directory under SUBJECT, and a namespace of that name with its first letter
-large): what is proved is there, and only there. It refuses a proved class that stands anywhere
+With STRONG=dir (every directory whose path under SUBJECT ends in dir, as lint.py reads it, and a
+namespace of its last name with its first letter large): what is proved is there, and only there. It refuses a proved class that stands anywhere
 else or in another namespace, and anything under that directory with a body that is not one of
 the proved classes: so "under STRONG" and "proved" say the same thing. But for the trusted files there.
 caller.h: who called a way in, and the end of the process when what it tests is not so; that is
