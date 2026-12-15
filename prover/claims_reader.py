@@ -8,7 +8,9 @@ over an object already made, every statement of the body is first asked what it 
 a round hands to the next is read, before the body is.
 
 Its own helpers, not reader.py's, where the two do not behave the same: `strip` sees through casts
-and `width` takes no bool and no int; a refusal says the file and line, not the column.
+and `width` takes no int; a refusal says the file and line, not the column. A bool is a byte that is
+0 or 1, as in the model (docs/QUEUE.md item 56, G13): `width` gives it 8, `true` is 1, and a loop over
+all<bool>() is over 0 and 1 alone, as run small it is.
 """
 
 import os
@@ -43,6 +45,8 @@ def strip(e):
 
 def width(t, c):
     t = t.get_canonical()
+    if t.kind == TK.BOOL:
+        return 8
     if t.kind not in UNSIGNED:
         refuse(c, "a number that is not an unsigned integer (`%s`)" % t.spelling)
     return t.get_size() * 8
@@ -145,6 +149,8 @@ class ProofReader:
                 refuse(e, "a literal whose width nothing beside it says")
             text = "".join(t.spelling for t in e.get_tokens()).lower().rstrip("ul")
             return Lit(int(text, 0), w)
+        if e.kind == K.CXX_BOOL_LITERAL_EXPR:
+            return Lit(1 if next(iter(e.get_tokens())).spelling == "true" else 0, 8)
         if e.kind == K.DECL_REF_EXPR and e.referenced.kind == K.VAR_DECL and e.referenced.get_usr() not in self.objs:
             return Name(e.spelling, "var")
         if e.kind == K.CALL_EXPR and e.referenced is not None and e.referenced.spelling == "size":
@@ -349,6 +355,9 @@ class ProofReader:
             if obj not in made:
                 refuse(e, "the object is asked something before it is made")
             return AskInv(*self.objs[obj][:1], self.objs[obj][1])
+        if e.kind == K.DECL_REF_EXPR and e.type.get_canonical().kind == TK.BOOL:
+            # a loop's bool: true where it is not 0
+            return Cmp("!=", self.number(e, 8, made), Lit(0, 8), False)
         if e.kind == K.CALL_EXPR and e.type.get_canonical().kind == TK.BOOL:
             # a const method that gives a bool: true where it gives other than 0 (a bool is a byte in the model)
             return Cmp("!=", self.number(e, 8, made), Lit(0, 8), False)
@@ -492,6 +501,8 @@ class ProofReader:
         bounds = [] if seq else list(ctor.get_arguments())
         if bounds:
             bounds = [self.number(bounds[0], w, frozenset()), self.number(bounds[1], w, frozenset())]
+        elif not seq and var.type.get_canonical().kind == TK.BOOL:
+            bounds = [Lit(0, 8), Lit(1, 8)]     # every bool: a byte that is 0 or 1, not every byte
         keep = [self.cond(c, made) for c in self.carried(body, var)] if made else []
         inside, _ = self.stmts(body, made)
         if seq:

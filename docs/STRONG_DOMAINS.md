@@ -277,7 +277,8 @@ of numbers), so a law is generated from the C++, never written in Lean by hand (
 
 **What the claims language reads** (the owner, 2026-12-14: "yes, add arithmetic and template claims
 before the batch"): objects of the set's classes, made or over `all<D>()`; loops over `all<T>()` and
-`all<T>( a, b )` of unsigned numbers and over `every_bytes()`; calls of their methods and of the set's
+`all<T>( a, b )` of unsigned numbers and of `bool` (0 and 1, since 2026-12-15, docs/QUEUE.md item 56,
+G13) and over `every_bytes()`; calls of their methods and of the set's
 functions; and `HOLDS` of comparisons, `&&`, `||`, `!`, `?:`, `invariant()` and a const method giving
 a bool. Of numbers it reads `+ - % &` on one unsigned type of 32 bits or more, as C++ computes them
 (modulo 2^w; `%` by a number written out that is not 0, since by 0 C++ is undefined), and refuses a

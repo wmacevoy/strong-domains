@@ -123,8 +123,11 @@ private:
 };
 
 /* all<D>(), D a class: every value of D that its invariant keeps, read by claims.py as a law of D.
-   Run small, it is one value alone, D as its constructor of nothing makes it, or none where D has
-   no such constructor: what the run shows of a law is that one value; the proof is of every value. */
+   Run small, it is D as its constructor of nothing makes it; or, where D has none, D as it is made
+   of each bool, D( false ) and D( true ) (a constructor of one number: of 0 and 1); or none, where
+   D can be made of neither, and then a claim that holds nothing else fails, saying so (main, below;
+   docs/QUEUE.md item 56, G13). What the run shows of a law is those values; the proof is of every
+   value. */
 template <typename T>
 class all<T, typename std::enable_if<std::is_class<T>::value>::type>
 {
@@ -133,6 +136,9 @@ public:
   {
     if constexpr ( std::is_default_constructible<T>::value ) {
       values.resize( 1 );
+    } else if constexpr ( std::is_constructible<T, bool>::value ) {
+      values.push_back( T( false ) );
+      values.push_back( T( true ) );
     }
   }
   typename std::vector<T>::const_iterator begin() const { return values.begin(); }
@@ -269,7 +275,10 @@ inline void HOLDS( bool holds )
 }
 #else
 /* Run small: each claim is called, in the order written; a HOLDS that is false says which, and
-   where, and the run ends (exit 1). Otherwise main says how many held. */
+   where, and the run ends (exit 1). So does a claim that held no HOLDS at all: run small it set
+   nothing against the C++, and a pass would say nothing (docs/QUEUE.md item 56, G13: a loop over
+   all<D>() of a class made neither of nothing nor of a bool is over no value here; so is an empty
+   all<T>( a, b )). Otherwise main says how many held. */
 struct prooc_proof
 {
   const char* name;
@@ -310,7 +319,15 @@ inline void prooc_prove( bool holds, const char* what, int line )
 int main()
 {
   for ( const prooc_proof& p : prooc_proofs() ) {
+    const unsigned long long before = prooc_held();
     p.run();
+    if ( prooc_held() == before ) {
+      std::printf( "CLAIM( %s ) held no HOLDS when run at small bounds: it ran over nothing, so the run says nothing of it "
+                   "(a loop over all<D>() of a class made neither of nothing nor of one bool is empty run small: make "
+                   "D's values in the claim, of what its constructor takes, `for ( uint32_t n : all<uint32_t>() ) { D d( n ); ... }`)\n",
+                   p.name );
+      std::exit( 1 );
+    }
   }
   std::printf( "%zu claims run, %llu HOLDS held\n", prooc_proofs().size(), prooc_held() );
   return 0;

@@ -919,6 +919,22 @@ throw, as a claim that is run fails where a call throws. So `p.least()` is claim
 was given first; claimed of a new `Pile`, it is not proved. What is thrown, and when, is not yet
 said in a claim (no `try` is read).
 
+**A bool in a claim** (since 2026-12-15, `claims/Lamp.claims.cpp`; docs/QUEUE.md item 56, G13). A
+claim may make a value of a class whose constructor takes a `bool`, hand a method one, and loop over
+every bool, `for ( bool on : all<bool>() ) { Lamp lamp( on ); ... }`: a byte that is 0 or 1, as in
+the model, so the loop is over 0 and 1 alone (`∀ on : BitVec 8, 0#8 ≤ on → on ≤ 1#8 → ...`), and run
+small it is both. `true` is 1, and a loop's bool stands alone in a condition (`HOLDS( on || ... )`).
+Run small, `all<D>()` of a class with no constructor of nothing is D as it is made of each bool,
+`D( false )` and `D( true )` (of 0 and 1, where it takes a number), as with one it is `D()`.
+**A claim that held nothing fails** (since 2026-12-15): run small, a claim none of whose HOLDS was
+reached (a loop over no value: `all<D>()` of a class made neither of nothing nor of a bool, an empty
+`all<T>( a, b )`) ends the run with a failure that names it, as a false HOLDS does: such a run set
+nothing against the C++, and a pass would have said so silently. It found three of `Mark`'s claims
+(`claims/Mark.claims.cpp`, over `all<Mark>()`) that had run over nothing since they were written;
+they now run over `Mark( 0 )` and `Mark( 1 )`. Seen red (`test_prooc.py`): a claim false at one
+bool, a claim of every Lamp false at `Lamp( true )`, and a claim over `all<uint32_t>( 1, 0 )`. Not
+yet: a bool in an exchange's claims (refused, saying so).
+
 **Not yet:** arithmetic in a condition; a method's result kept
 in a variable; a class with floats
 (`sample/bottle/bottle.claims.cpp` is such a file, compiled and not proved: queue item 20).
