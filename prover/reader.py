@@ -1606,6 +1606,8 @@ class BodyReader:
             return self.term_set(c)
         if k == CK.CALL_EXPR and c.spelling == "memset":
             return self.memset(c)
+        if k == CK.CALL_EXPR and is_wipe(c):
+            return self.wipe(c)
         if k == CK.CALL_EXPR and c.spelling == "memcpy":
             return self.memcpy(c)
         if k == CK.CALL_EXPR and c.spelling == "copy" and self.window_of(c) is not None:
@@ -2282,6 +2284,24 @@ class BodyReader:
             refuse(c, "a memset of something that is not an array of this class")
         self.assigned.update((f.name, i) for i in range(f.count))
         return Memset(named(f.name), byte, place=where(c))
+
+    def wipe(self, c):
+        """Strong::wipe( FIELD ) (trusted/wipe.h), of one of the class's own fields: every byte of it 0,
+        by stores a compiler may not drop. An array: as memset( FIELD, 0, sizeof( FIELD ) ); a number:
+        as FIELD = 0 (docs/QUEUE.md item 60)."""
+        args = list(c.get_arguments())
+        target = unparen(args[0]) if len(args) == 1 else None
+        if target is None or target.kind != CK.MEMBER_REF_EXPR:
+            refuse(c, "Strong::wipe of other than one of this class's own fields")
+        f = self.own_field(target)
+        if f.count is not None:
+            if not isinstance(f.type, Int) or f.type.signed:
+                refuse(c, "Strong::wipe of an array of other than unsigned numbers")
+            self.assigned.update((f.name, i) for i in range(f.count))
+            return Memset(named(f.name), 0, place=where(c))
+        if not isinstance(f.type, Int) or f.type.signed:
+            refuse(c, "Strong::wipe of a field that is not an unsigned number or an array of them")
+        return Set(self.assign(target), Lit(0, f.type.width, place=where(c)), place=where(c))
 
     def cover(self, field, at, n):
         """In the constructor: the elements of `field` a copy or a fill of n bytes at `at` assigns,
@@ -2961,6 +2981,37 @@ def post_of(cursor):
     return said
 
 
+def is_wipe(c):
+    """Whether a call is of Strong::wipe (trusted/wipe.h; subject.PRELUDE)."""
+    r = c.referenced
+    return c.kind == CK.CALL_EXPR and r is not None and r.kind == CK.FUNCTION_DECL and r.spelling == "wipe" \
+        and r.semantic_parent is not None and r.semantic_parent.spelling == "Strong"
+
+
+def wipes_only(dtor, cursor):
+    """A destructor that does something (docs/QUEUE.md item 60): each of its statements is
+    `Strong::wipe( FIELD );`, or a call of a method of this class of no arguments each of whose
+    statements is. Anything else is refused: a plain store or a memset nothing reads after is dead to a
+    compiler, and in a destructor, or what it calls, may be removed (the object ends)."""
+    why = ("a destructor that does other than wipe the class's fields by Strong::wipe (trusted/wipe.h), itself "
+           "or by a method of no arguments that does only that: a store or a memset nothing reads after is dead "
+           "to a compiler, and in a destructor may be removed")
+    def stmts(of):
+        body = [x for x in of.get_children() if x.kind == CK.COMPOUND_STMT]
+        return list(body[0].get_children()) if body else None
+    for st in stmts(dtor):
+        st = unparen(st)
+        if is_wipe(st):
+            continue
+        m = st.referenced if st.kind == CK.CALL_EXPR else None
+        if m is None or m.kind != CK.CXX_METHOD or m.semantic_parent.get_usr() != cursor.get_usr() or list(m.get_arguments()):
+            refuse(st, why)
+        d = m.get_definition() or m
+        inner = stmts(d)
+        if inner is None or not all(is_wipe(unparen(x)) for x in inner):
+            refuse(st, why)
+
+
 def read_method(cursor, klass):
     """A method's declaration: (cxx.Method, MethodText). Its body is read after every method's
     declaration is (read_bodies)."""
@@ -3238,7 +3289,7 @@ def read_whole(cursor, closed=None):
                            "`template <typename T, T A, T B>`")
         k.generic = (types[0].spelling, [v.spelling for v in values])
     texts = []
-    ctor = inv = None
+    ctor = inv = dtor = None
     ctors = []          # each constructor's cursor (where it is defined) and its pre( conditions ), as k.ctors
     factories = []      # `static C checked( ... )`: each (Method, the cursor of its body's tests), as k.factories
     only = OPTIONS["only"]
@@ -3320,8 +3371,15 @@ def read_whole(cursor, closed=None):
             ctor = ctor or d
         elif kind == CK.DESTRUCTOR:
             body = [x for x in c.get_children() if x.kind == CK.COMPOUND_STMT]
-            if not body or list(body[0].get_children()):
+            if not body:
                 refuse(c, "a destructor that does something")
+            if list(body[0].get_children()):
+                # It wipes (docs/QUEUE.md item 60): read as a method, `destructor`, owed only that it commits
+                # no memory error (the object ends: no invariant after), and that a claim may ask of.
+                wipes_only(c, cursor)
+                if any(x.name == "destructor" for x in k.methods):
+                    refuse(c, "a method named `destructor`, and a destructor that does something")
+                dtor = c          # read after every method, as the last: it may call any of them
         elif kind == CK.CXX_METHOD and c.is_static_method() and c.spelling == "checked":
             factories.append(read_factory(c, k, cursor))
         elif kind == CK.CXX_METHOD and closed:
@@ -3405,6 +3463,11 @@ def read_whole(cursor, closed=None):
         refuse(cursor, "no `bool invariant() const`: what is owed is derived from it, so the class "
                        "must say it (one that claims nothing is `return true;`)")
     k.field = {f.name: f for f in k.fields}
+    if dtor is not None:
+        m, text = read_method(dtor, k)
+        m.name, m.public, m.dtor = "destructor", False, True
+        k.methods.append(m)
+        texts.append(text)
     k.public = [m for m in k.methods if m.public]
     read_bodies(k, cursor, ctors, inv, texts, buffer_ctor=ctor)
     for m, tests in factories:

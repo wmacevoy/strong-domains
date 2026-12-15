@@ -61,7 +61,13 @@ PRELUDE = ["#include <cstddef>", "#include <cstdint>", "#include <cstring>", "",
            # THROWS( E, ... ): what a function may throw, in its declaration (REQUIREMENTS_v5). Read by its
            # words (prooc.throws_in); to the compiler here it is noexcept( false ).
            "#ifndef THROWS", "#define THROWS( ... ) noexcept( false )", "#endif",
-           "#ifndef STRONG_CHECK", "#define STRONG_CHECK( condition, from ) prooc_pre( condition )", "#endif", ""]
+           "#ifndef STRONG_CHECK", "#define STRONG_CHECK( condition, from ) prooc_pre( condition )", "#endif",
+           # Strong::wipe( field ): every byte of a field 0, by stores a compiler may not drop (trusted/wipe.h, the
+           # same body); read as memset( field, 0, sizeof( field ) ), or field = 0 (reader.wipe). On the line that
+           # was empty, so that no line of what follows moves.
+           "namespace Strong { template <class T> inline void wipe( T& field ) noexcept { "
+           "volatile unsigned char* p = reinterpret_cast<volatile unsigned char*>( &field ); "
+           "for ( std::size_t i = 0; i < sizeof( field ); i++ ) p[i] = 0; } }"]
 
 
 TERM_H = os.path.join(os.path.dirname(os.path.abspath(__file__)), "trusted", "term.h")
@@ -351,6 +357,8 @@ def file_scope(cursor, here, spaces_allowed):
             continue        # (a using-directive: what a name means, as the file defining the methods has it; no state)
         elif c.kind == CK.STRUCT_DECL and c.spelling == "caller" and c.semantic_parent.spelling == "Strong":
             continue        # who called (PRELUDE): not modelled
+        elif c.kind == CK.FUNCTION_TEMPLATE and c.spelling == "wipe" and c.semantic_parent.spelling == "Strong":
+            continue        # a field wiped (PRELUDE, trusted/wipe.h): read where it is called (reader.wipe)
         elif c.kind in NAMES and (c.kind != CK.VAR_DECL or (c.type.is_const_qualified() and outer_constant(c) is not None)):
             continue        # a name for a type, or for a number a literal gives: no state
         elif c.kind == CK.NAMESPACE and spaces_allowed:

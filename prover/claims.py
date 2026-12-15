@@ -71,7 +71,7 @@ def op(name, what):
     return "(%s%s)" % (dom_op(name, what), given) if given else dom_op(name, what)
 import claims_reader   # noqa: E402
 from cxx import (Bin, Cmp, Lit, LNot, Logic, Name,   # noqa: E402
-                 AllBytes, AllOf, Ask, AskInv, CallDo, CallFn, Choose, Do, Make, Prove, SeqByte, SeqSize, Window, walk)
+                 AllBytes, AllOf, Ask, AskInv, CallDo, CallFn, Choose, Do, LeavesNothing, Make, Prove, SeqByte, SeqSize, Window, walk)
 
 WORDS = set("at end from to in do then else if fun let have show match with where by def theorem open".split())
 
@@ -99,6 +99,7 @@ class Owed:
         self.around = []                # what the loops around say of their variables (`a ≤ x`, `x ≤ b`), and what a call lent a sequence gave back
         self.now = {}                   # each sequence a call was lent for writing: its name in Lean after the call
         self.inst = proof.instances or {}   # of each object of a class template: (its type T, its parameters' values)
+        self.kept = {}                  # each number a changing call's result is kept as: its name in Lean (a fresh one)
 
     def oop(self, o, klass, what):
         """One of a class's operations, of object o: of a class template's, at o's instance."""
@@ -127,7 +128,7 @@ class Owed:
         if isinstance(e, Name) and e.what == "object":
             return state[e.x]       # an object lent to a function of the set, read: as it is now
         if isinstance(e, Name):
-            return lean(e.x)
+            return self.kept.get(e.x, lean(e.x))
         if isinstance(e, SeqSize):
             return "(Prooc.Bytes.size %s)" % self.seq(e.x)     # how many bytes a loop's sequence has
         if isinstance(e, SeqByte):
@@ -192,6 +193,12 @@ class Owed:
             return "(%s %s %s)" % (self.number(e.a, state, gets), sign, self.number(e.b, state, gets))
         if isinstance(e, LNot):
             return "(¬ %s)" % self.cond(e.c, state, gets)
+        if isinstance(e, LeavesNothing):
+            # what the destructor leaves of it is what it leaves of every value the invariant keeps
+            o = self.fresh("other")
+            d = self.oop(e.obj, e.klass, "destructor")
+            return "(∀ %s : %s, %s %s → %s %s = %s %s)" % (o, self.otype(e.obj, e.klass), self.oop(e.obj, e.klass, "Inv"), o,
+                                                       d, state[e.obj], d, o)
         assert isinstance(e, AskInv), e
         return "%s %s" % (self.oop(e.obj, e.klass, "Inv"), state[e.obj])
 
@@ -251,8 +258,17 @@ class Owed:
             now[s.obj] = g
             if s.void:
                 return self.asked(gets, "(∃ %s%s, %s %s%s%s = some (%s, %s) ∧ %s)" % (fuel, g, self.oop(s.obj, s.klass, s.method), some, state[s.obj], args, g, self.gave(s.klass, s.method, "()"), self.chain(rest, now, binders, end)))
-            r = lean(s.keep) if s.keep else self.fresh("r")      # kept: the rest reads it by its name
-            return self.asked(gets, "(∃ %s%s %s, %s %s%s%s = some (%s, %s) ∧ %s)" % (fuel, g, r, self.oop(s.obj, s.klass, s.method), some, state[s.obj], args, g, self.gave(s.klass, s.method, r), self.chain(rest, now, binders, end)))
+            r = self.fresh(lean(s.keep) + "'") if s.keep else self.fresh("r")
+            # kept: the rest of this chain reads it by this name, with a ' no C++ name has, so it shadows
+            # nothing; and only the rest of this chain (fresh review, 2026-12-15, 1)
+            before_kept = dict(self.kept)
+            if s.keep:
+                self.kept[s.keep] = r
+            try:
+                rest_text = self.chain(rest, now, binders, end)
+            finally:
+                self.kept = before_kept
+            return self.asked(gets, "(∃ %s%s %s, %s %s%s%s = some (%s, %s) ∧ %s)" % (fuel, g, r, self.oop(s.obj, s.klass, s.method), some, state[s.obj], args, g, self.gave(s.klass, s.method, r), rest_text))
         if isinstance(s, AllOf):
             # every value of a domain its invariant keeps: one statement, a law of that domain
             self.of[s.x] = s.klass
@@ -275,16 +291,25 @@ class Owed:
         within = self.around + within
         outer, self.around = self.around, within
         try:
-            return self.loop(s, rest, state, binders, end, inner, keep, within, name)
+            return self.loop(s, rest, state, binders, end, inner, keep, within, name, outer)
         finally:
             self.around = outer
 
-    def loop(self, s, rest, state, binders, end, inner, keep, within, name):
+    def after(self, rest, state, binders, end, outer):
+        """What follows a loop, said as of the loops around it alone: what this loop says of its own
+        variable is not of what follows it (fresh review, 2026-12-15, 2: it was, on an unbound name)."""
+        inside, self.around = self.around, outer
+        try:
+            return self.chain(rest, state, binders, end)
+        finally:
+            self.around = inside
+
+    def loop(self, s, rest, state, binders, end, inner, keep, within, name, outer):
         if not state:
             said = self.chain(s.body, None, inner, lambda st: "True")
             self.owed.append((name, "the loop over `%s` at line %d: in every round" % (s.x, s.line),
                               "∀ %s, %s%s" % (" ".join("(%s : %s)" % b for b in inner), "".join(h + " → " for h in within), said)))
-            return self.chain(rest, None, binders, end)
+            return self.after(rest, None, binders, end, outer)
         # each object made before the loop is, at a round, any of which its invariant holds
         at = {o: self.fresh(lean(o)) for o in state}
         def again(st):
@@ -302,7 +327,7 @@ class Owed:
             every = "∀ %s, " % self.binders(after)
         return "(%s ∧ (%s%s%s))" % (again(state), every,
                                   "".join(h + " → " for h in self.invs(after) + [self.holds(c, after) for c in keep]),
-                                  self.chain(rest, after, binders, end))
+                                  self.after(rest, after, binders, end, outer))
 
     def write(self):
         whole = self.chain(self.proof.body, None, [], lambda st: "True")
@@ -378,7 +403,7 @@ def main():
     # the domains the file uses beside its own, whose models it imports, in the order given
     used = set()
     def walk(n):
-        if isinstance(n, (Make, Do, Ask, AskInv)) and n.klass:
+        if isinstance(n, (Make, Do, Ask, AskInv, LeavesNothing)) and n.klass:
             used.add(n.klass)
         if isinstance(n, (CallFn, CallDo)):
             used.add(n.fn)

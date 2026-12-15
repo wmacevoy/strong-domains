@@ -20,7 +20,7 @@ namespace Strong { template <uint64_t N, typename Of = void> class fixed { const
 #ifndef STRONG_CHECK
 #define STRONG_CHECK( condition, from ) prooc_pre( condition )
 #endif
-
+namespace Strong { template <class T> inline void wipe( T& field ) noexcept { volatile unsigned char* p = reinterpret_cast<volatile unsigned char*>( &field ); for ( std::size_t i = 0; i < sizeof( field ); i++ ) p[i] = 0; } }
 /* Copyright 2026 Warren D. MacEvoy. MIT (strong-domains, LICENSE): one of what the prover trusts, prover/trusted/. */
 /*
  * Strong::Term: what an end of an exchange sends, receives and seals, as the prover reads it

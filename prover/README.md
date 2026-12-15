@@ -183,6 +183,9 @@ Chosen on purpose (SE1/U4), and all of it outside the proof:
   proof here says it.
 - **The invariant says enough.** `return true;` is proved as readily as a real one. But it is in
   the C++, a few lines, read with the class: there is no second text to read.
+- **A wipe is made.** `Strong::wipe` (`trusted/wipe.h`) sets every byte of a field to 0 by volatile
+  stores, which a compiler may not drop as dead: read by a person, and read by the generator as a
+  memset of 0 or an assignment of 0 (since 2026-12-15, docs/QUEUE.md item 60).
 - **A window is what it says.** `Strong::subarray<const unsigned char*>` (the program's own
   `subarray.h`, read by a person) is read as the byte view. That its elements are there and stay
   is whoever makes one to keep: `lint.py` holds that it is a local or a parameter and that what a
@@ -416,6 +419,26 @@ where either is passed). Not within one array, whose two places may overlap. And
 k], BYTE, n )` of part of an array of bytes, owed within it (`Prooc.fill`). An array of `char` is
 bytes that are only copied: an element of one read or written as a number is refused
 (`model/Stamp.hpp`).
+
+**A destructor that wipes** (since 2026-12-15; docs/QUEUE.md item 60, G15). A destructor that does
+something is read when each of its statements is `Strong::wipe( FIELD );` (`trusted/wipe.h`: every
+byte of one of the class's own fields 0, by volatile stores), or a call of a method of the class of no
+arguments each of whose statements is: anything else, a plain store or a `memset` among them, is
+refused, since a store nothing reads after is dead to a compiler and in a destructor may be removed.
+`Strong::wipe( F )` is read, wherever it stands, as `memset( F, 0, sizeof( F ) )` of an array of
+unsigned numbers or `F = 0` of one. The destructor is the model's `C.destructor`, read after every
+method (it may call any), and is owed only that it commits no memory error from any state the
+invariant keeps (`destructor_safe`): the object ends, so nothing is owed of it after, and a wipe may
+break the invariant (`sample/made/key.h`, whose invariant is that a number is odd). **What it leaves is
+claimed** by `leaves_nothing( x )` (`model/forall.h`): read, what x's destructor leaves of it is what it
+leaves of every value of x's class its invariant keeps (`∀ o, C.Inv o → C.destructor x = C.destructor o`),
+so nothing of what x was is left, said without naming a field; run small, the stronger thing a
+destructor of `Strong::wipe` alone keeps, that every byte it leaves of x is 0 (only run small checks
+zero bytes: a field the invariant fixes and the destructor leaves passes the proof and fails the run). A class whose destructor
+does nothing cannot be asked it. That the stores are made, and not elided, is `wipe.h`'s, read by a
+person; that memory freed is not read by others is the program's. Sample `claims/Key.claims.cpp`,
+proved by the draft; seen red (`test_prooc.py`): a wipe leaving one field out, false run small; a wipe
+by plain stores, and a destructor wiping by `memset`, refused; before it, any such destructor refused.
 
 **Counted** (since 2026-11-29): `std::count( FIELD [+ lo], FIELD + hi, VALUE )`, of one of the
 class's arrays of unsigned numbers (not bytes only copied), from lo up to hi, which are literals
@@ -1058,7 +1081,7 @@ yet: a bool in an exchange's claims (refused, saying so).
 **A changing call's result kept** (since 2026-12-15, `claims/Lamp.claims.cpp`; docs/QUEUE.md item 61).
 `bool now = lamp.toggle();` (or any unsigned type): a method of an object made, which may change it,
 called as a statement of its own, and what it gives kept as `now`, which the rest reads as a number
-(`∃ lamp2 now, Lamp.toggle lamp1 = some (lamp2, now) ∧ ...`). Kept as the type the method gives, and
+(`∃ lamp2 now3, Lamp.toggle lamp1 = some (lamp2, now3) ∧ ...`, a name with a `'` no C++ name has, read only in the rest of the chain it is kept in). Kept as the type the method gives, and
 of nothing but such a call (each refused, saying so). Seen red: a toggle giving what the lamp was,
 its state as before, so only the result kept differs, false run small.
 

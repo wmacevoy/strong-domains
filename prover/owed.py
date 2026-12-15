@@ -87,6 +87,12 @@ def owed_fields(k):
                 L += ["  /-- `%s` never %s: nothing declares that it may. -/" % (m.name, said),
                       "  %s_never_%s : ∀%s%s (me : %s)%s %s, %s%s%s me%s = some (me', r) → r ≠ Prooc.Outcome.%s"
                       % (m.name, kind, G, fuel_all, lt, binders(m), out, hyp, call, fuel, args, what)]
+    # A destructor that wipes (docs/QUEUE.md item 60): it commits no memory error from any state that
+    # satisfies the invariant; nothing is owed after it (the object ends, and the wipe may break it).
+    for m in k.methods:
+        if m.dtor:
+            L += ["  /-- The destructor commits no memory error, from any state that satisfies the invariant (after it, the object is gone). -/",
+                  "  destructor_safe : ∀%s (me : %s), %s me → (%s%s me).isSome" % (G, lt, inv, dom_op(n, "destructor"), ga)]
     return L
 
 

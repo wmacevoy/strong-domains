@@ -1,3 +1,31 @@
+## 2026-12-15 — a claim's loop said its bounds of what followed it: false claims proved
+
+**What happened.** The batch's fresh review (docs/reviews/2026-12-15-fresh-review-batch-g14-g16.md, 2)
+showed `claims.py` writing what follows a loop with that loop's bounds still in force, as hypotheses on
+its variable, which is not bound there: Lean bound it automatically, and `1 ≤ a → a ≤ 0 → ...` made the
+later statement vacuous, so a claim false in C++ was PROVED. On origin/main before this batch. Its
+finding 1, of this batch, was the same kind: a kept result's Lean name read in a later loop.
+
+**What it changed.** `claims.after` says what follows a loop as of the loops around it alone; a kept
+name is `x'N` and read only in its chain; `test_prooc.py` `claims_scope_cases` reads both shapes' statements,
+seen false before. Not yet: `set_option autoImplicit false` in what is generated, which would make any
+unbound name an error rather than a "for every"; it is the guard both findings lacked (queue: next chore).
+
+## 2026-12-15 — a red case failing on main for a day, unseen: its words, not its refusal, had moved
+
+**What happened.** `test_prooc.py`'s "a sub() of a sub()" (Kept) failed on main. Bisected to 7611196
+(G1, 2026-12-14): the reader began to read a call statement C++ wraps in an unexposed expression, so
+`take( data.sub( 1, 8 ).sub( 0, 8 ) )` reached `window_arg`, which refuses it in its own words ("sub()
+of something that is not one of this method's window parameters"), exit 2 as before, where it had
+fallen to "not in the spike's subset". The refusal held; the case looked for the old words. Unseen
+because the check a merge is held to (`--narrow`) runs a class's red cases only when that class is
+named, and G1 changed the reader, not Kept; the whole suite runs at pin moves.
+
+**What it changed.** The case looks for `window_arg`'s words, with a comment naming 7611196. Nothing
+else: a reader change can move any refusal's words, and the narrow check is the owner's choice
+(2026-12-13) of speed per merge over the whole suite; the whole suite before a merge that changes
+`reader.py` would have caught it (about 15 minutes; this batch ran it so).
+
 ## 2026-12-15 — Strong::Frames round 7: the bytes opaque, only a pub a nonce, lengths a named K4
 
 **What happened.** The fresh review of the operation list proved sound (docs/reviews/2026-12-15-fresh-

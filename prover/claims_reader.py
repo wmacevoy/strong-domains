@@ -20,7 +20,7 @@ from clang.cindex import CursorKind as K, TypeKind as TK
 
 from clang_edge import operator_of
 from cxx import (Bin, Cmp, Lit, LNot, Logic, Name,
-                 AllBytes, AllOf, AllValues, Ask, AskInv, CallDo, CallFn, Choose, Do, Make, Proof, Prove, SeqByte, SeqSize, Window)
+                 AllBytes, AllOf, AllValues, Ask, AskInv, CallDo, CallFn, Choose, Do, LeavesNothing, Make, Proof, Prove, SeqByte, SeqSize, Window)
 
 UNSIGNED = (TK.UCHAR, TK.USHORT, TK.UINT, TK.ULONG, TK.ULONGLONG)
 
@@ -350,6 +350,20 @@ class ProofReader:
             if obj not in made:
                 refuse(e, "the object is asked something before it is made")
             return AskInv(*self.objs[obj][:1], self.objs[obj][1])
+        if e.kind == K.CALL_EXPR and e.referenced is not None and e.referenced.spelling == "leaves_nothing" \
+                and e.referenced.kind == K.FUNCTION_DECL:
+            # what the object's destructor would leave of it (model/forall.h; docs/QUEUE.md item 60)
+            args = [strip(a) for a in e.get_arguments()]
+            o = args[0] if len(args) == 1 else None
+            if o is None or o.kind != K.DECL_REF_EXPR or o.referenced is None or o.referenced.get_usr() not in self.objs:
+                refuse(e, "leaves_nothing( x ) of other than an object of the claim, by its name")
+            if o.referenced.get_usr() not in made:
+                refuse(e, "the object is asked something before it is made")
+            d = o.referenced.type.get_canonical().get_declaration()
+            if not any(x.kind == K.DESTRUCTOR and any(b.kind == K.COMPOUND_STMT and list(b.get_children()) for b in x.get_children())
+                       for x in d.get_children()):
+                refuse(e, "leaves_nothing( %s ) of a class whose destructor does nothing (it leaves the object as it is)" % o.spelling)
+            return LeavesNothing(*self.objs[o.referenced.get_usr()][:1], self.objs[o.referenced.get_usr()][1])
         if e.kind == K.CALL_EXPR and e.referenced is not None and e.referenced.spelling == "invariant":
             _, obj = self.method(e)
             if obj not in made:

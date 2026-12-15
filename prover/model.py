@@ -835,7 +835,9 @@ def emit_model(k, src):
         if m.unread:
             L.append("/- `%s` gives back a value of `%s`, a class that is not read: what it gives back here is nothing, and what is\n"
                      "owed of it is that the bytes that value is made of are there. -/" % (m.name, m.unread))
-        if not m.public:
+        if m.dtor:
+            L.append("/-- The destructor, which wipes: what it leaves is what the object's storage holds when it ends. -/")
+        elif not m.public:
             L.append("/-- `%s` is not public: nothing is owed of it alone, only of the public methods that call it. -/" % m.name)
         if m.rec:       # it calls itself: one call of it, a step, handed what to call for that; then the knot
             L.append("/-- One call of `%s`, which calls itself: where it does, it calls `recur`. -/" % m.name)

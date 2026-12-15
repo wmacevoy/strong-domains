@@ -634,6 +634,22 @@ RED = [
      replace("claims/Lamp.claims.cpp", "CLAIM( a_flip_turns_it )\n{\n",
              "CLAIM( over_nothing )\n{\n  for ( uint32_t n : all<uint32_t>( 1, 0 ) ) {\n    Lamp lamp( true );\n    HOLDS( lamp.on() && n == 1 );\n  }\n}\n\nCLAIM( a_flip_turns_it )\n{\n"),
      1, "CLAIM( over_nothing ) held no HOLDS when run at small bounds"),
+    # A destructor that wipes, and a claim that it leaves nothing (docs/QUEUE.md item 60, G15).
+    ("as it is, a destructor that wipes by Strong::wipe, and a claim that its end leaves nothing: proved", "Key",
+     lambda work: None, 0, "PROVED Key, as claims/Key.claims.cpp says it"),
+    ("the wipe leaves one field out: its end leaves the key's low half, so the claim is false run small", "Key",
+     replace("sample/made/key.h", "    Strong::wipe( lo );\n", ""), 1,
+     "false when run at small bounds: HOLDS( leaves_nothing( k ) )"),
+    ("the wipe by plain stores, which a compiler may drop in a destructor: refused", "Key",
+     replace("sample/made/key.h", "    Strong::wipe( hi );\n", "    hi = 0;\n"), 2,
+     "a destructor that does other than wipe the class's fields by Strong::wipe"),
+    ("the destructor wiping by memset, which a compiler may drop: refused", "Key",
+     replace("sample/made/key.h", "  ~Key() { wipe(); }", "  ~Key() { memset( tag, 0, sizeof( tag ) ); }"), 2,
+     "a destructor that does other than wipe the class's fields by Strong::wipe"),
+    ("a claim that a class whose destructor does nothing leaves nothing: refused", "Key",
+     # (its proof drafted again: what was owed of the destructor is no longer)
+     lambda work: (replace("sample/made/key.h", "  ~Key() { wipe(); }", "  ~Key() {}")(work), os.remove(os.path.join(work, "proofs", "KeyProof.lean"))), 1,
+     "leaves_nothing( k ) of a class whose destructor does nothing"),
     # A changing call's result kept in a claim (docs/QUEUE.md item 61): `bool now = lamp.toggle();`.
     ("a toggle gives what the lamp was, not what it left (the state as before, only the result kept differs): false run small", "Lamp",
      replace("sample/made/lamp.h", "    lit = !lit;\n    return lit;", "    bool was = lit;\n    lit = !lit;\n    return was;"), 1,
@@ -1891,7 +1907,37 @@ def frames_cases():
             check("frames: lint: " + name, r.returncode == code and expect in r.stdout + r.stderr, "(exit %d) %s" % (r.returncode, (r.stdout + r.stderr)[-400:]))
 
 
-if os.environ.get("ONLY") == "ingress":     # (while working: the ingress rule's cases alone)
+SCOPE_CLAIMS = ("CLAIM( shadowed )\n{\n  for ( uint64_t a : all<uint64_t>( 0, 0 ) ) {\n    Key k( a, 0 );\n    uint64_t x = k.mix( 0 );\n"
+                "    HOLDS( x == 1 );\n  }\n  for ( uint64_t x : all<uint64_t>() ) {\n    for ( uint64_t x3 : all<uint64_t>( 0, 0 ) ) {\n"
+                "      HOLDS( x3 == 0 );\n      HOLDS( x < 1000 || x > 18446744073709550000ull );\n    }\n  }\n}\n\n"
+                "CLAIM( leaked )\n{\n  for ( uint64_t a : all<uint64_t>( 1, 0 ) ) {\n    Key k( a, 0 );\n    HOLDS( k.mix( 0 ) == 1 );\n  }\n"
+                "  for ( uint64_t x : all<uint64_t>() ) {\n    Key j( x, 0 );\n    HOLDS( x < 1000 || x > 18446744073709550000ull );\n  }\n}\n\n")
+
+
+def claims_scope_cases():
+    """The fresh review of 2026-12-15 (docs/reviews/2026-12-15-fresh-review-batch-g14-g16.md), 1 and 2: what a
+    claim's later loop is owed, written as of its own names. Each claim is false in C++ at x = 5000, which run
+    small does not try, and each was PROVED by the draft when (1) a name kept in an earlier loop was read, in a
+    later one, as the Lean name it had been kept as (x3), and (2) an earlier loop's bounds were said of what
+    followed it, on a name not bound there (a). Read only (READ_ONLY=claims), no Lean."""
+    with tempfile.TemporaryDirectory() as d:
+        work = os.path.join(d, "w")
+        shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("build", "gen", "__pycache__"))
+        replace("claims/Key.claims.cpp", "/* Whatever key it was", SCOPE_CLAIMS + "/* Whatever key it was")(work)
+        r = subprocess.run(["sh", os.path.join(work, "prove.sh"), "Key"], capture_output=True, text=True,
+                           env=dict(os.environ, LEAN=LEAN, PYTHON=sys.executable, SUBJECT=os.path.join(work, "sample"), READ_ONLY="claims"))
+        owed = open(os.path.join(work, "gen", "KeyClaimsOwed.lean")).read() if os.path.exists(os.path.join(work, "gen", "KeyClaimsOwed.lean")) else ""
+        line = {n: next((l for l in owed.split("\n") if l.strip().startswith(n + " :")), "") for n in ("shadowed_loop3", "leaked_loop2")}
+        check("claims: review 1: a later loop's x is x, not the name an earlier loop's kept x had",
+              r.returncode == 0 and "(x < 1000#64)" in line["shadowed_loop3"] and "x3 < 1000" not in line["shadowed_loop3"], line["shadowed_loop3"] or r.stdout[-300:])
+        check("claims: review 2: an earlier loop's bounds are not said of what follows it",
+              r.returncode == 0 and "≤ a" not in line["leaked_loop2"] and "(x < 1000#64)" in line["leaked_loop2"], line["leaked_loop2"] or r.stdout[-300:])
+
+
+if os.environ.get("ONLY") == "scope":
+    claims_scope_cases()
+    RED = []
+elif os.environ.get("ONLY") == "ingress":     # (while working: the ingress rule's cases alone)
     ingress_cases()
     RED = []
 elif sys.argv[1:2] == ["--frames"]:     # frames/check.sh: the rule's cases alone
@@ -1905,6 +1951,7 @@ elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every c
     ciphers()
     frames_cases()
     exchange_claims_cases()
+    claims_scope_cases()
     looping_asks()
     window_asks()
     if os.environ.get("NARROW_INGRESS"):    # (97 s: only when ingress.py or a sample changed)
@@ -1923,6 +1970,7 @@ else:
     ciphers()
     frames_cases()
     exchange_claims_cases()
+    claims_scope_cases()
     looping_asks()
     window_asks()
     ingress_cases()

@@ -631,6 +631,7 @@ class Method:
         self.inits = []             # a constructor's: its initializer list
         self.unread = None          # a method's: the type it gives back, of a class that is not read (its value is not modelled)
         self.usr = None             # Clang's name for it: a maker's call is matched to a constructor by it; a method's own call, by it
+        self.dtor = False           # the class's destructor, which wipes (docs/QUEUE.md item 60): named `destructor`, not public
 
 
 class Closed:
@@ -756,6 +757,14 @@ class Ask(Node):
     obj: str = None
     klass: str = None
     args: list = None
+
+
+@dataclass
+class LeavesNothing(Node):
+    """`leaves_nothing( obj )`, in a condition (model/forall.h; docs/QUEUE.md item 60): the class's
+    destructor, run on the object as it is, leaves what it leaves of every value its invariant keeps."""
+    obj: str = None
+    klass: str = None
 
 
 @dataclass
