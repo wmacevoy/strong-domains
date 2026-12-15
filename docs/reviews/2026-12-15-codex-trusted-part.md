@@ -144,3 +144,5 @@ is a change to a published interface, and what Codex feared from the name ("sugg
 encryption") is answered by what term.h already says (a program with a real cipher gives these
 declarations bodies of its own) and by the comment now saying what is promised. `SymbolicCipher`
 would be more exact of the tree bodies and less of the declarations, which are what adopters use.
+
+**The owner, 2026-12-15, on the three names:** "keep the names". "closed set", "text with a bound" and `Strong::Cipher` stay as they are; Codex's suggestions ("closed class hierarchy", "bounded sequence", "SymbolicCipher") are declined.
