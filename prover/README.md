@@ -732,6 +732,13 @@ codec's alone: `exchange.py` refuses an end, or a part of one, that calls either
 `sample/frames/red/leak.h`, its user's value's number as the nonce, in the clear); (2) prove.sh owes,
 of the payload codec a pair names (`frames P`), that it is some lawful `pe` and `pd`; (4) the binding
 is handed nonces only rising, each once at most. Its 3 (a failed seal) stays recorded.
+Since then the operation list is proved, not read (the owner's choice, 2026-12-15): `Sound.lean` states
+that every operation an end may do to a term keeps every renaming of users' values (`Network.Sound`,
+`Ops.sound`), so two such ends reach every renamed world of each they reach (`Reach.rename`), over the
+wrapper too (`Frames.framed_rename`); `secret` and `secret_number` are proved not to (a codec's alone);
+a frame's length tells nothing of a user's value when the codec's lengths do not (`Frames.Hides`, which
+the sample codec fails, proved). frames/check.sh checks the list proved is reader.py's. Each earlier
+finding against it: FINDINGS.md, 2026-12-15.
 
 **An end over Strong::Frames: the bytes around a cipher, proved once** (since 2026-12-15, the owner:
 "yes, adopt it with the Codex review"; docs/QUEUE.md item 56, G4 as superseded). How a program puts

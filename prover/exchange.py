@@ -85,13 +85,19 @@ def parts(gen, cls):
         todo += [u for u in re.findall(r"^import (\w+)Model$", text, re.M) if os.path.exists(os.path.join(gen, u + "Model.lean"))]
 
 
+# trusted/term.h's functions a payload codec may call and an end may not: each is proved not sound
+# (Sound.lean, `Ops.<name>_unsound`); every other the generator reads (reader.py's TERM_OPS) is a field
+# of Sound.lean's `Network.Sound`, proved of every renaming (frames/listed.py checks both).
+CODEC_ONLY = ("secret", "secret_number")
+
+
 def keeps_secrets(gen, cls):
     """Refuse an end that, or a part of which, calls `secret` or `secret_number` (trusted/term.h): a
     payload codec's alone. Network.Knows relates no `pub n` to a `secret n`, so an end could send a
     user's value's number in the clear, or make a secret of a number the network chose, and the model
     would hold the network knows nothing of it (docs/reviews/2026-12-15-fresh-review-frames.md, 1)."""
     for m, text in parts(gen, cls):
-        if re.search(r"Network\.Ops\.secret(_number)?\b", text):
+        if re.search(r"Network\.Ops\.(%s)\b" % "|".join(CODEC_ONLY), text):
             sys.exit("exchange: refused: %s calls secret or secret_number%s (a payload codec's alone: an end "
                      "that did could send a secret's number, which the network model does not follow)"
                      % (cls, "" if m == cls else ", in its part " + m))

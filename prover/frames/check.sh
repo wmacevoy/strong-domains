@@ -5,28 +5,29 @@
 # no contradiction, and by a codec of a protocol's own layout (Fields.lean: two numbers, then a
 # fragment; sample/frames/fields.h); a hand-written byte end that misframes is not its end of terms (Red.lean); Frames.lean
 # with its `frames` sealing under the next nonce, refused (its theorem `is` does not go through); and the
-# C++ run through `take` and `act` over a stand-in cipher (run.cpp). The sample exchange over it is
+# C++ run through `take` and `act` over a stand-in cipher (run.cpp); and Sound.lean, the operation list proved
+# sound (its red cases in Renamed.lean; listed.py: the list proved is the generator's). The sample exchange over it is
 # proved by prove.sh (claims/FramedSender_FramedReceiver.claims.cpp), and its red cases are here too.
 #     LEAN=/path/to/lean PYTHON=python-with-libclang sh prover/frames/check.sh        (under a minute)
 set -e
 here=$(cd "$(dirname "$0")" && pwd); home=$(dirname "$here")
 : "${LEAN:=lean}" "${CXX:=c++}" "${PYTHON:=python3}"
 D=$(mktemp -d); trap 'rm -rf "$D"' EXIT
-cp "$home/ProocCore.lean" "$home/Prooc.lean" "$home/Network.lean" "$home/Frames.lean" "$home/network-spike/Toy.lean" "$here"/*.lean "$home/proofs/FieldsPayloadProof.lean" "$D/"
+cp "$home/ProocCore.lean" "$home/Prooc.lean" "$home/Network.lean" "$home/Frames.lean" "$home/Sound.lean" "$home/network-spike/Toy.lean" "$here"/*.lean "$home/proofs/FieldsPayloadProof.lean" "$D/"
 cd "$D"
 # The sample codec's C++ (sample/frames/fields.h) as the generator reads it, and what is owed of it, as
 # prove.sh owes it of the sample pair (exchange.py --frames Fields; the fresh review, 2): that it is some
 # lawful pe and pd (`Frames.Codes`), proved by proofs/FieldsPayloadProof.lean.
-(cd "$home" && for c in Fields:frames/fields.h FramedSender:frames/sender.h FramedReceiver:frames/receiver.h; do
+(cd "$home" && for c in Fields:frames/fields.h FramedSender:frames/sender.h FramedReceiver:frames/receiver.h FramedLeak:frames/red/leak.h; do
     "$PYTHON" prooc.py "sample/${c#*:}" --class "${c%%:*}" --as "${c%%:*}" --invariant-may-be-absent -o "$D/fgen" || exit 1; done \
     && "$PYTHON" exchange.py FramedSender FramedReceiver --frames Fields -o "$D/fgen") > "$D/fgen.out" 2>&1 \
     || { cat "$D/fgen.out"; echo "frames: FAIL: fields.h is not read as a domain, or what is owed of it not written"; exit 1; }
-cp "$D/fgen/FieldsModel.lean" "$D/fgen/FieldsPayloadOwed.lean" .
-for m in ProocCore Prooc Network Frames Toy Instance FieldsModel FieldsPayloadOwed FieldsPayloadProof Fields Red; do
+cp "$D/fgen/FieldsModel.lean" "$D/fgen/FieldsPayloadOwed.lean" "$D/fgen/FramedSenderModel.lean" "$D/fgen/FramedReceiverModel.lean" "$D/fgen/FramedLeakModel.lean" "$D/fgen/FramedSender_FramedReceiverExchange.lean" .
+for m in ProocCore Prooc Network Frames Sound Toy Instance FieldsModel FieldsPayloadOwed FieldsPayloadProof Fields Red FramedSenderModel FramedReceiverModel FramedLeakModel FramedSender_FramedReceiverExchange Renamed; do
     LEAN_PATH=. "$LEAN" -M 2048 -o "$m.olean" "$m.lean" > "$m.out" 2>&1 || { cat "$m.out"; echo "frames: FAIL: $m.lean"; exit 1; }
     ! grep -q "sorry" "$m.out" || { cat "$m.out"; echo "frames: FAIL: $m.lean is not whole"; exit 1; }
-    # (the prelude, the generated model and the agents' proof may carry linter warnings; the rest none)
-    case $m in ProocCore|Prooc|FieldsModel|FieldsPayloadProof) ;; *) ! grep -q "warning" "$m.out" || { cat "$m.out"; echo "frames: FAIL: $m.lean has a warning"; exit 1; } ;; esac
+    # (the prelude, the generated models and the agents' proofs, FieldsPayloadProof, Sound and Renamed, may carry linter warnings; sorry none)
+    case $m in ProocCore|Prooc|FieldsModel|FieldsPayloadProof|Framed*|Sound|Renamed) ;; *) ! grep -q "warning" "$m.out" || { cat "$m.out"; echo "frames: FAIL: $m.lean has a warning"; exit 1; } ;; esac
 done
 LEAN_PATH=. "$LEAN" Axioms.lean > axioms.out 2>&1 || { cat axioms.out; echo "frames: FAIL: the axioms"; exit 1; }
 [ "$(grep -c "depends on axioms" axioms.out)" -eq "$(grep -c "^#print axioms" Axioms.lean)" ] || { cat axioms.out; echo "frames: FAIL: a theorem is missing"; exit 1; }
@@ -55,6 +56,12 @@ cp Network.olean red/ && if (cd red && LEAN_PATH=. "$LEAN" -M 2048 Frames.lean >
     echo "frames: FAIL: a wrapper that misframes is proved its end of terms"; exit 1
 fi
 grep -q "error" red/out || { cat red/out; echo "frames: FAIL: the red case failed other than by an error"; exit 1; }
+# The operation list Sound.lean proves sound is the generator's (frames/listed.py); red: an operation
+# added to reader.py's list that is not a field of Network.Sound is refused.
+"$PYTHON" "$here/listed.py" > "$D/listed.out" 2>&1 || { cat "$D/listed.out"; echo "frames: FAIL: the operation list is not the one proved sound"; exit 1; }
+if "$PYTHON" "$here/listed.py" hash > listed_red.out 2>&1 || ! grep -q "not proved sound in Sound.lean: hash" listed_red.out; then
+    cat listed_red.out; echo "frames: FAIL: an operation not proved sound was let through"; exit 1
+fi
 "$CXX" -std=c++20 -Wall -Wextra -O1 "$here/run.cpp" -o run && ./run
 # Run small as the model (docs/reviews/2026-12-15-codex-frames.md, 8): an end over the wrapper that
 # sends nothing adds nothing to what the network has seen (before: pub( 0 ), and this claim was false).
@@ -92,4 +99,4 @@ sed 's|#include "frames/sender.h"|#include "frames/red/forgetful.h"|; s/\bFramed
 if "$D/forgetful_run" > "$D/forgetful.ran" 2>&1; then cat "$D/forgetful.ran"; echo "frames: FAIL: the claims, of a sender that never moves its count on, all hold run small"; exit 1; fi
 grep -q "false when run" "$D/forgetful.ran" || { cat "$D/forgetful.ran"; echo "frames: FAIL: the faulty sender's claims end other than by a false HOLDS"; exit 1; }
 "$PYTHON" "$home/test_prooc.py" --frames > "$D/tests.out" 2>&1 || { cat "$D/tests.out"; echo "frames: FAIL: the red cases of the rule"; exit 1; }
-echo "frames: Frames.lean whole ($(grep -c "depends on axioms" "$D/axioms.out") theorems, Lean's axioms only), the sample codec's C++ proved to be its pe and pd, a codec swapping two fields refused, a misframing wrapper refused, a misframing end refused, a forgetful sender over the wrapper false run small, frames.h run, and the rule's red cases ($(grep -c " ok$" "$D/tests.out") cases)"
+echo "frames: $(sed "s/^listed: //" "$D/listed.out"); Frames.lean and Sound.lean whole ($(grep -c "depends on axioms" "$D/axioms.out") theorems, Lean's axioms only), the sample codec's C++ proved to be its pe and pd, a codec swapping two fields refused, a misframing wrapper refused, a misframing end refused, a forgetful sender over the wrapper false run small, frames.h run, and the rule's red cases ($(grep -c " ok$" "$D/tests.out") cases)"
