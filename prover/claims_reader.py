@@ -422,6 +422,8 @@ class ProofReader:
             refuse(s, "in a claim of every instance, an object made or a method called (not yet: a loop over all<D>() and HOLDS)")
         if k == "make":
             v = [c for c in s.get_children() if c.kind == K.VAR_DECL]
+            if len(v) == 1 and v[0].type.get_canonical().kind in UNSIGNED + (TK.BOOL,):
+                return self.kept(v[0], made), made
             named = v[0].type.get_canonical().get_declaration().spelling if len(v) == 1 else None
             if len(v) != 1 or named not in self.classes:
                 refuse(s, "what is made here is not one object of a class of the set (%s)" % self.set_names())
@@ -510,6 +512,26 @@ class ProofReader:
         else:
             node = AllValues(var.spelling, w, bounds, inside, keep, s.location.line)
         return node, made
+
+    def kept(self, v, made):
+        """`T x = obj.method( args );`, T a number or a bool: the call made as a statement of its own, and
+        what it gives kept as x, a number the rest may read (docs/QUEUE.md item 61). Its method may change
+        the object. Of nothing else: a number of the claim's own is a loop's or such a call's."""
+        init = [strip(c) for c in v.get_children() if c.kind not in (K.TYPE_REF, K.NAMESPACE_REF)]
+        if len(init) != 1 or init[0].kind != K.CALL_EXPR or init[0].referenced is None or init[0].referenced.kind != K.CXX_METHOD:
+            refuse(v, "a number of the claim's own given by other than a call of a method of an object of the set: "
+                      "`T x = obj.method( ... );` (a loop gives the others)")
+        c = init[0]
+        m, obj = self.method(c)
+        if obj not in made:
+            refuse(c, "the object is used before it is made")
+        if m.result_type.get_canonical().get_canonical().spelling != v.type.get_canonical().spelling:
+            refuse(v, "a number kept as `%s` of a method that gives `%s`: keep it as what the method gives"
+                      % (v.type.get_canonical().spelling, m.result_type.get_canonical().spelling))
+        width(v.type, v)
+        args = [self.argument(a, p, made) for a, p in zip(c.get_arguments(), list(m.get_arguments()))]
+        name, klass = self.objs[obj]
+        return Do(m.spelling, False, args, name, klass, keep=v.spelling)
 
     def read(self):
         body = [c for c in self.fn.get_children() if c.kind == K.COMPOUND_STMT]

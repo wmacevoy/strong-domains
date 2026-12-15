@@ -831,12 +831,14 @@ class Prove(Node):
 @dataclass
 class Do(Node):
     """`obj.method( args );`: a call of a method of an object, which says that it ends and
-    commits no memory error. `void`: it gives nothing. `args`: numbers, or a Window."""
+    commits no memory error. `void`: it gives nothing. `args`: numbers, or a Window. `keep`: of
+    `T x = obj.method( args );`, the local x what it gives is kept as (else None: not kept)."""
     method: str
     void: bool
     args: list
     obj: str = None
     klass: str = None
+    keep: str = None
 
 
 @dataclass

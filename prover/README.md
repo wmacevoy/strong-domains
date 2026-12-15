@@ -1055,8 +1055,14 @@ they now run over `Mark( 0 )` and `Mark( 1 )`. Seen red (`test_prooc.py`): a cla
 bool, a claim of every Lamp false at `Lamp( true )`, and a claim over `all<uint32_t>( 1, 0 )`. Not
 yet: a bool in an exchange's claims (refused, saying so).
 
-**Not yet:** arithmetic in a condition; a method's result kept
-in a variable; a class with floats
+**A changing call's result kept** (since 2026-12-15, `claims/Lamp.claims.cpp`; docs/QUEUE.md item 61).
+`bool now = lamp.toggle();` (or any unsigned type): a method of an object made, which may change it,
+called as a statement of its own, and what it gives kept as `now`, which the rest reads as a number
+(`∃ lamp2 now, Lamp.toggle lamp1 = some (lamp2, now) ∧ ...`). Kept as the type the method gives, and
+of nothing but such a call (each refused, saying so). Seen red: a toggle giving what the lamp was,
+its state as before, so only the result kept differs, false run small.
+
+**Not yet:** arithmetic in a condition; a class with floats
 (`sample/bottle/bottle.claims.cpp` is such a file, compiled and not proved: queue item 20).
 
 ## Another program's classes, read where they stand

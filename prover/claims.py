@@ -251,7 +251,7 @@ class Owed:
             now[s.obj] = g
             if s.void:
                 return self.asked(gets, "(∃ %s%s, %s %s%s%s = some (%s, %s) ∧ %s)" % (fuel, g, self.oop(s.obj, s.klass, s.method), some, state[s.obj], args, g, self.gave(s.klass, s.method, "()"), self.chain(rest, now, binders, end)))
-            r = self.fresh("r")
+            r = lean(s.keep) if s.keep else self.fresh("r")      # kept: the rest reads it by its name
             return self.asked(gets, "(∃ %s%s %s, %s %s%s%s = some (%s, %s) ∧ %s)" % (fuel, g, r, self.oop(s.obj, s.klass, s.method), some, state[s.obj], args, g, self.gave(s.klass, s.method, r), self.chain(rest, now, binders, end)))
         if isinstance(s, AllOf):
             # every value of a domain its invariant keeps: one statement, a law of that domain

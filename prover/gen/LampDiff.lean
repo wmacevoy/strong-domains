@@ -18,7 +18,13 @@ partial def run (me : Lamp) (stdin : IO.FS.Stream) : IO Unit := do
       IO.println s!"flip - inv={if Lamp.Inv me then 1 else 0}"
       run me stdin
     | none => IO.println "flip MEMORY ERROR"
-  | ["2", c0] =>
+  | ["2"] =>
+    match Lamp.toggle me with
+    | some (me, r) =>
+      IO.println s!"toggle {r.toNat} inv={if Lamp.Inv me then 1 else 0}"
+      run me stdin
+    | none => IO.println "toggle MEMORY ERROR"
+  | ["3", c0] =>
     match Lamp.new (BitVec.ofNat 8 c0.toNat!) with
     | some me =>
       IO.println s!"new inv={if Lamp.Inv me then 1 else 0}"
