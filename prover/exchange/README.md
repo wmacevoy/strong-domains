@@ -33,3 +33,10 @@ end's own code, no longer by the codec in Lean): `sample/exchange/red/miswrite.h
 writes the head least significant byte first. Of terms it is the sender; at its count 1 the head it
 writes is read as 2^56, and what is owed of its datagrams is proved false (`Attacks.lean`,
 `miswrite_fails`). Before G1 this fault could not be written: the codec wrote every head sent.
+
+Of the model itself (since 2026-12-15, docs/reviews/2026-12-15-codex-trusted-part.md, findings 4 and
+6a): `sample/exchange/red/nonced.h`, a sender that seals with what its user gave it as the nonce.
+A seal's nonce is not hidden (`Network.Knows.nonce`), so the secrecy claim is false, run small and
+proved (`nonced_fails`); before the rule it was proved true. And `red/echoing.h`, a sender that also
+counts each sealed term handed it, beside `deaf.h`: its state changes only on what it sent itself,
+which `Network.Accepts` no longer counts (`echoing_deaf_accepts_nothing`); before, it did.

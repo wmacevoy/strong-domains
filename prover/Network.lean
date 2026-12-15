@@ -27,7 +27,8 @@ together, seal, and open what it has the key for. And one thing more, which is t
 one condition (v8's glossary): if two different terms were ever sealed under one key and nonce,
 the network knows the key. A real cipher used so loses less, or more (OCB loses the means to
 forge), so this is the network at its strongest that any claim here must withstand; a claim that
-rests on the cipher therefore owes, with it, that no key and nonce seal two terms. -/
+rests on the cipher therefore owes, with it, that no key and nonce seal two terms. A seal's nonce is
+not hidden (`nonce`): a real cipher's is sent beside, or within, what it seals. -/
 inductive Knows (seen : List Term) : Term → Prop where
   | sent : t ∈ seen → Knows seen t
   | pub (n : Nat) : Knows seen (.pub n)
@@ -36,6 +37,7 @@ inductive Knows (seen : List Term) : Term → Prop where
   | snd : Knows seen (.pair a b) → Knows seen b
   | make : Knows seen k → Knows seen n → Knows seen p → Knows seen (.seal k n p)
   | opened : Knows seen (.seal k n p) → Knows seen k → Knows seen p
+  | nonce : Knows seen (.seal k n p) → Knows seen n
   | twice : Knows seen (.seal k n p) → Knows seen (.seal k n q) → p ≠ q → Knows seen k
 
 /-- `t` is a part of `s`: `s` itself, or a part of one of what it is made of. -/
@@ -61,7 +63,9 @@ when the network hands it a term from an address (`receive`: the address is the 
 as a datagram's source is), and when its own user or its own clock asks it to
 act (`act`, with a number for which thing it is asked: what to send, or that time has passed).
 Any may give `none` (a generated model does where the C++ would commit a memory error): then
-the step does not happen, and the end does not start. What it sends is every term in the list. -/
+the step does not happen, and the end does not start. So `Reach` says nothing of such a step: that no
+method of an end commits a memory error is proved of its class, in what is owed of it (the glossary's
+"owed", docs/REQUIREMENTS_v12.md; REQ8/SHAPE-3), not here (docs/reviews/2026-12-15-codex-trusted-part.md, 6c). What it sends is every term in the list. -/
 structure End (S : Type) where
   start : Option S
   receive : S → Nat → Term → Option (S × List Term)
@@ -117,14 +121,19 @@ theorem Honest.reach (h : Honest ea eb w) : Reach ea eb w := by
   | a_acts _ hr ih => exact .a_acts ih hr
   | b_acts _ hr ih => exact .b_acts ih hr
 
-/-- Some honest run reaches a step where an end takes what it is handed: a term every end has sent,
-handed on, and the end's state changes. Every protocol claim is proved together with this
-(REQ8/PRO-2): of ends that never accept anything, every claim of what they keep holds, and says
-nothing; their claims are refused, as this cannot be proved of them. -/
+/-- `t` is one of what the end `e`, from the state `s`, sends in one step of an honest run whose
+network has `seen`: asked to act, or handed a term sent. -/
+def Sends (e : End S) (s : S) (seen : List Term) (t : Term) : Prop :=
+  ∃ s' out, t ∈ out ∧ ((∃ i, e.act s i = some (s', out)) ∨ (∃ x u, u ∈ seen ∧ e.receive s x u = some (s', out)))
+
+/-- Some honest run reaches a step where one end sends a term and the other, handed it next, takes
+it: its state changes. Every protocol claim is proved together with this (REQ8/PRO-2): of ends that
+never accept anything, every claim of what they keep holds, and says nothing; their claims are
+refused, as this cannot be proved of them. A change on a term the end sent itself is not this. -/
 def Accepts (ea : End A) (eb : End B) : Prop :=
-  ∃ w t x, Honest ea eb w ∧ t ∈ w.seen ∧
-    ((∃ a' out, ea.receive w.a x t = some (a', out) ∧ a' ≠ w.a) ∨
-     (∃ b' out, eb.receive w.b x t = some (b', out) ∧ b' ≠ w.b))
+  ∃ w t x, Honest ea eb w ∧
+    ((Sends eb w.b w.seen t ∧ ∃ a' out, ea.receive w.a x t = some (a', out) ∧ a' ≠ w.a) ∨
+     (Sends ea w.a w.seen t ∧ ∃ b' out, eb.receive w.b x t = some (b', out) ∧ b' ≠ w.b))
 
 /-! Datagrams: a head of bytes in the clear, and a body, a term (docs/PROPOSAL_protocol-claims.md,
 steps 3 and 4). The network may write any head it likes; a body it may send only if it knows it.
@@ -231,12 +240,17 @@ inductive Codec.Honest (c : Codec) (ea : Wire A) (eb : Wire B) : World A B → P
   | b_acts : Codec.Honest c ea eb w → eb.act w.b i = some (b', out) →
       Codec.Honest c ea eb { w with b := b', seen := out.map c.term ++ w.seen, given_b := «given» i :: w.given_b }
 
-/-- As `Accepts`, of two wire ends: some honest run reaches a step where an end takes a datagram
-whose term was sent, and its state changes (REQ8/PRO-2, of the datagrams). -/
+/-- As `Sends`, of a wire end: `d` is one of what it sends in one step of an honest run. -/
+def Codec.Sends (c : Codec) (e : Wire S) (s : S) (seen : List Term) (d : Datagram) : Prop :=
+  ∃ s' out, d ∈ out ∧ ((∃ i, e.act s i = some (s', out)) ∨
+    (∃ x u, c.term u ∈ seen ∧ e.receive s x u = some (s', out)))
+
+/-- As `Accepts`, of two wire ends: some honest run reaches a step where one end sends a datagram
+and the other, handed it next, takes it: its state changes (REQ8/PRO-2, of the datagrams). -/
 def Codec.Accepts (c : Codec) (ea : Wire A) (eb : Wire B) : Prop :=
-  ∃ w d x, Codec.Honest c ea eb w ∧ c.term d ∈ w.seen ∧
-    ((∃ a' out, ea.receive w.a x d = some (a', out) ∧ a' ≠ w.a) ∨
-     (∃ b' out, eb.receive w.b x d = some (b', out) ∧ b' ≠ w.b))
+  ∃ w d x, Codec.Honest c ea eb w ∧
+    ((c.Sends eb w.b w.seen d ∧ ∃ a' out, ea.receive w.a x d = some (a', out) ∧ a' ≠ w.a) ∨
+     (c.Sends ea w.a w.seen d ∧ ∃ b' out, eb.receive w.b x d = some (b', out) ∧ b' ≠ w.b))
 
 /-! What is owed of a claims file of an exchange (exchange_claims.py) is said with these two: a value
 there is an Option, `none` where the C++ would commit a memory error. -/

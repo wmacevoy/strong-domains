@@ -12,6 +12,7 @@ cd "$home"
 for e in "sample/exchange/sender.h Sender" "sample/exchange/receiver.h Receiver" \
          "sample/exchange/red/forgetful.h Forgetful" "sample/exchange/red/forgetting.h Forgetting" "sample/exchange/red/deaf.h Deaf" \
          "sample/exchange/red/misread.h Misread" "sample/exchange/red/miswrite.h Miswrite" "sample/exchange/red/credulous.h Credulous" "sample/exchange/red/roaming.h Roaming" "sample/exchange/red/noting.h Noting" \
+         "sample/exchange/red/nonced.h Nonced" "sample/exchange/red/echoing.h Echoing" \
          "sample/exchange/head.h Head --needs sample/exchange/head.h:Eight"; do
     set -- $e; f=$1; c=$2; shift 2
     "$PYTHON" prooc.py "$f" --class "$c" --as "$c" "$@" --invariant-may-be-absent -o "$D" > "$D/$c.read" 2>&1 \
@@ -24,7 +25,8 @@ sed 's|#include "exchange/receiver.h"|#include "exchange/red/forgetting.h"|; s/\
 sed 's|#include "exchange/receiver.h"|#include "exchange/red/deaf.h"|; s/\bReceiver\b/Deaf/g' claims/Sender_Receiver.claims.cpp > "$D/claims/Sender_Deaf.claims.cpp"
 sed 's|#include "exchange/receiver.h"|#include "exchange/red/roaming.h"|; s/\bReceiver\b/Roaming/g' claims/Sender_Receiver.claims.cpp > "$D/claims/Sender_Roaming.claims.cpp"
 sed 's|#include "exchange/receiver.h"|#include "exchange/red/noting.h"|; s/\bReceiver\b/Noting/g' claims/Sender_Receiver.claims.cpp > "$D/claims/Sender_Noting.claims.cpp"
-for p in "Forgetful Receiver" "Sender Forgetting" "Sender Deaf" "Sender Roaming" "Sender Noting"; do
+sed 's|#include "exchange/sender.h"|#include "exchange/red/nonced.h"|; s/\bSender\b/Nonced/g' claims/Sender_Receiver.claims.cpp > "$D/claims/Nonced_Receiver.claims.cpp"
+for p in "Forgetful Receiver" "Sender Forgetting" "Sender Deaf" "Sender Roaming" "Sender Noting" "Nonced Receiver"; do
     set -- $p; x="$1_$2"
     "$PYTHON" exchange.py "$1" "$2" -o "$D" > /dev/null || { echo "exchange: FAIL: $1 and $2 are not ends"; exit 1; }
     "$PYTHON" exchange_claims.py "$D/claims/$x.claims.cpp" --ends "$1" "$2" -Imodel -Isample -o "$D" > /dev/null \
@@ -33,6 +35,12 @@ for p in "Forgetful Receiver" "Sender Forgetting" "Sender Deaf" "Sender Roaming"
     if "$D/${x}_run" > "$D/$x.ran" 2>&1; then cat "$D/$x.ran"; echo "exchange: FAIL: the claims, of $x, run small, all hold"; exit 1; fi
     grep -q "false when run" "$D/$x.ran" || { cat "$D/$x.ran"; echo "exchange: FAIL: the claims, of $x, run small, end other than by a false HOLDS"; exit 1; }
 done
+# A sender that seals with what its user gave as the nonce (red/nonced.h): run small, the secrecy claim
+# itself is what fails, as the network reads a seal's nonce (Network.Knows.nonce).
+grep -q 'HOLDS( !w.knows( t ) )' "$D/Nonced_Receiver.ran" || { cat "$D/Nonced_Receiver.ran"; echo "exchange: FAIL: the claims, of Nonced_Receiver, run small, do not fail at the secret kept"; exit 1; }
+# An end changed only by what it sent itself, beside a peer that takes nothing (red/echoing.h): no end
+# accepts what the other sent (Attacks.lean, echoing_deaf_accepts_nothing).
+"$PYTHON" exchange.py Echoing Deaf -o "$D" > /dev/null || { echo "exchange: FAIL: Echoing and Deaf are not ends"; exit 1; }
 # A receiver of datagrams that reads the head wrong (sample/exchange/red/misread.h): handed terms, it
 # does as the receiver does; what is owed of its datagrams is proved false.
 sed 's|#include "exchange/receiver.h"|#include "exchange/red/misread.h"|; s/\bReceiver\b/Misread/g' claims/Sender_Receiver.claims.cpp > "$D/claims/Sender_Misread.claims.cpp"
@@ -53,9 +61,9 @@ sed 's|#include "exchange/receiver.h"|#include "exchange/red/credulous.h"|; s/\b
     || { echo "exchange: FAIL: the claims, of Sender_Credulous, are not read"; exit 1; }
 cp ProocCore.lean Prooc.lean Network.lean exchange/Attacks.lean exchange/Axioms.lean "$D/"
 cd "$D"
-for m in ProocCore Prooc Network SenderModel ReceiverModel ForgetfulModel ForgettingModel DeafModel MisreadModel MiswriteModel CredulousModel RoamingModel NotingModel HeadModel \
-         Forgetful_ReceiverExchange Sender_ForgettingExchange Sender_DeafExchange Sender_CredulousExchange Sender_MisreadExchange Miswrite_ReceiverExchange Sender_RoamingExchange Sender_NotingExchange \
-         Forgetful_ReceiverClaimsOwed Sender_ForgettingClaimsOwed Sender_DeafClaimsOwed Sender_CredulousClaimsOwed Sender_MisreadClaimsOwed Miswrite_ReceiverClaimsOwed Sender_RoamingClaimsOwed Sender_NotingClaimsOwed Attacks; do
+for m in ProocCore Prooc Network SenderModel ReceiverModel ForgetfulModel ForgettingModel DeafModel MisreadModel MiswriteModel CredulousModel RoamingModel NotingModel NoncedModel EchoingModel HeadModel \
+         Forgetful_ReceiverExchange Sender_ForgettingExchange Sender_DeafExchange Sender_CredulousExchange Sender_MisreadExchange Miswrite_ReceiverExchange Sender_RoamingExchange Sender_NotingExchange Nonced_ReceiverExchange Echoing_DeafExchange \
+         Forgetful_ReceiverClaimsOwed Sender_ForgettingClaimsOwed Sender_DeafClaimsOwed Sender_CredulousClaimsOwed Sender_MisreadClaimsOwed Miswrite_ReceiverClaimsOwed Sender_RoamingClaimsOwed Sender_NotingClaimsOwed Nonced_ReceiverClaimsOwed Attacks; do
     LEAN_PATH=. "$LEAN" -o "$m.olean" "$m.lean" > "$m.out" 2>&1 || { cat "$m.out"; echo "exchange: FAIL: $m.lean"; exit 1; }
     ! grep -q "sorry" "$m.out" || { cat "$m.out"; echo "exchange: FAIL: $m.lean is not whole"; exit 1; }
 done
@@ -64,4 +72,4 @@ LEAN_PATH=. "$LEAN" Axioms.lean > axioms.out 2>&1 || { cat axioms.out; echo "exc
 if sed 's/.*axioms: \[\(.*\)\]/\1/' axioms.out | tr ', ' '\n\n' | grep -v '^$' | grep -v -x 'propext\|Quot.sound\|Classical.choice'; then
     echo "exchange: FAIL: a theorem rests on an axiom not Lean's own"; exit 1
 fi
-echo "exchange: the sample's claims, of each of five faulty ends (a receiver that moves where it replies on a term sent again, and one changed by it in a field no method shows, among them): false run small, and proved false; of a receiver that keeps what its cipher did not open, of a receiver that misreads a datagram's head, and of a sender that miswrites one: proved false (Lean's axioms only)"
+echo "exchange: the sample's claims, of each of six faulty ends (a receiver that moves where it replies on a term sent again, one changed by it in a field no method shows, and a sender whose nonce is a secret, among them): false run small, and proved false; of an end changed only by what it sent itself, beside a deaf one: no accepting proved; of a receiver that keeps what its cipher did not open, of a receiver that misreads a datagram's head, and of a sender that miswrites one: proved false (Lean's axioms only)"

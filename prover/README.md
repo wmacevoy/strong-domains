@@ -722,9 +722,10 @@ in the words of `model/runs.h`:
 (`gen/A_BClaimsOwed.lean`: `∀ w, Network.Reach a b w → ...`), runs it small (`PROOC_RUN`: every
 run of up to four steps the ends' own terms make), and proves and audits it as any claims file. To
 what every such file owes is added `Network.Accepts` of the two ends (REQ8/PRO-2): an honest run
-reaches a step where an end accepts what it is handed. Ends that never accept anything have every
-claim of what they keep hold, saying nothing; that one cannot be proved of them, and their claims
-are refused (`sample/exchange/red/deaf.h`). A
+reaches a step where one end sends a term and the other, handed it next, changes. Ends that never
+accept anything have every claim of what they keep hold, saying nothing; that one cannot be proved
+of them, and their claims are refused (`sample/exchange/red/deaf.h`); an end changed only by what it
+sent itself does not accept (`red/echoing.h`, since 2026-12-15). A
 run has its ends (`w.a()`, `w.b()`, copies), what the network can make (`w.knows( t )`), whether a
 key sealed two terms under one nonce (`w.sealed_once( k )`), and, as lists, what was sent, handed
 each end, and given each end by its user. What `exchange_claims.py` does not read it refuses

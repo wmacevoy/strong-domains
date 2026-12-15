@@ -25,12 +25,12 @@ def receiver : End Rx where
     | _ => none
   act _ _ := none
 
-/-- Nothing of ours, plain. A term sealed under the key may hold anything. -/
+/-- Nothing of ours, plain. A term sealed under the key may hold anything; its nonce is plain. -/
 def ok : Term → Prop
   | .pub _ => True
   | .secret _ => False
   | .pair a b => ok a ∧ ok b
-  | .seal k n p => (ok k ∧ ok n ∧ ok p) ∨ k = K
+  | .seal k n p => ok n ∧ ((ok k ∧ ok p) ∨ k = K)
 
 /-- Every term sealed under the key, anywhere in a term, is one the sender sent. -/
 def mine (seen : List Term) : Term → Prop
@@ -60,19 +60,20 @@ theorem known (hi : Held a seen) (h : Knows seen t) : ok t ∧ mine seen t := by
   | snd _ ih => exact ⟨ih.1.2, ih.2.2⟩
   | @make k n p _ _ _ ik inn ip =>
     have hk : k ≠ K := by rintro rfl; simp [ok, K] at ik
-    exact ⟨.inl ⟨ik.1, inn.1, ip.1⟩, ⟨fun e => absurd e hk, ik.2, inn.2, ip.2⟩⟩
+    exact ⟨⟨inn.1, .inl ⟨ik.1, ip.1⟩⟩, ⟨fun e => absurd e hk, ik.2, inn.2, ip.2⟩⟩
   | @opened k n p _ _ is ik =>
     refine ⟨?_, is.2.2.2.2⟩
-    rcases is.1 with h | h
-    · exact h.2.2
+    rcases is.1.2 with h | h
+    · exact h.2
     · subst h; simp [ok, K] at ik
+  | nonce _ is => exact ⟨is.1.1, is.2.2.2.1⟩
   | @twice k n p q _ _ ne ip iq =>
     by_cases e : k = K
     · obtain ⟨c, i, rfl, rfl, mp⟩ := ip.2.1 e
       obtain ⟨c', i', hc, rfl, mq⟩ := iq.2.1 e
       cases hc
       exact absurd (hi.2 c _ _ mp mq) ne
-    · rcases ip.1 with h | h
+    · rcases ip.1.2 with h | h
       · exact ⟨h.1, ip.2.2.1⟩
       · exact absurd h e
 

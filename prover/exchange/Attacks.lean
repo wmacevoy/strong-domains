@@ -6,6 +6,8 @@ import Sender_MisreadClaimsOwed
 import Miswrite_ReceiverClaimsOwed
 import Sender_RoamingClaimsOwed
 import Sender_NotingClaimsOwed
+import Nonced_ReceiverClaimsOwed
+import Echoing_DeafExchange
 open Network
 
 /-! Each fault of prover/sample/exchange/red, and the attack on it proved: what claims/
@@ -61,11 +63,40 @@ theorem forgetting_fails : ¬ Sender_ForgettingClaims.Owed := by
 handed, so what is owed is refused (REQ8/PRO-2), whatever else holds of it. -/
 theorem deaf_fails : ¬ Sender_DeafClaims.Owed := by
   intro o
-  obtain ⟨w, t, x, -, -, h⟩ := o.«an honest run accepts»
-  rcases h with ⟨a', out, ha, ne⟩ | ⟨b', out, hb, ne⟩
+  obtain ⟨w, t, x, -, h⟩ := o.«an honest run accepts»
+  rcases h with ⟨_, a', out, ha, ne⟩ | ⟨_, b', out, hb, ne⟩
   · simp [Sender_Deaf.sender, Sender.receive] at ha
     exact ne ha.1.symm
   · simp [Sender_Deaf.deaf, Deaf.receive] at hb
+    exact ne hb.1.symm
+
+/-- A sender that seals with what its user gave it as the nonce (docs/reviews/2026-12-15-codex-
+trusted-part.md, finding 4): a seal's nonce is not hidden, and the network has what was given. -/
+theorem nonced_fails : ¬ Nonced_ReceiverClaims.Owed := by
+  intro o
+  have h0 := Reach.start (ea := Nonced_Receiver.nonced) (eb := Nonced_Receiver.receiver)
+    (a := ⟨.secret 0⟩) (b := ⟨.secret 0, 0#64, .pub 0, 0#64⟩)
+    (by simp [Nonced_Receiver.nonced, Nonced.new, Ops.key, pure])
+    (by simp [Nonced_Receiver.receiver, Receiver.new, Ops.key, Ops.pub, pure])
+  have h1 := Reach.a_acts (i := 0) (a' := ⟨.secret 0⟩) (out := [.seal (.secret 0) («given» 0) (.pub 0)]) h0
+    (by simp [Nonced_Receiver.nonced, Nonced.act, Ops.pub, Ops.«seal»])
+  exact (o.secrets_are_kept _ h1).2 («given» 0) (by simp) (.nonce (k := .secret 0) (p := .pub 0) (.sent (by simp)))
+
+/-- An end changed only by a sealed term it sent itself, beside a peer that takes nothing (finding
+6a): no end accepts what the other sent. (Before the fix, `Accepts` held of these two: the end
+handed its own term back.) -/
+theorem echoing_deaf_accepts_nothing : ¬ Accepts Echoing_Deaf.echoing Echoing_Deaf.deaf := by
+  rintro ⟨w, t, x, _, h⟩
+  rcases h with ⟨hs, a', o, ha, ne⟩ | ⟨_, b', o, hb, ne⟩
+  · obtain ⟨s', out, ht, hs⟩ := hs
+    have hp : t = .pub 0 := by
+      rcases hs with ⟨i, hs⟩ | ⟨y, u, _, hs⟩ <;>
+      · simp [Echoing_Deaf.deaf, Deaf.act, Deaf.receive, pure] at hs
+        rw [← hs.2] at ht; simpa [Ops.pub] using ht
+    subst hp
+    simp [Echoing_Deaf.echoing, Echoing.receive, Ops.second, Ops.is_pub, pure] at ha
+    exact ne ha.1.symm
+  · simp [Echoing_Deaf.deaf, Deaf.receive, pure] at hb
     exact ne hb.1.symm
 
 section

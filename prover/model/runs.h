@@ -85,8 +85,8 @@ public:
   const std::vector<Strong::Term>& given_b() const { return given_b_; }
 
   /* Run small: what the network has taken apart and opened (analysed), then whether t is made of
-     that by pairing and sealing: as Network.Knows, whose `twice` gives the key of two different
-     terms sealed under it with one nonce. */
+     that by pairing and sealing: as Network.Knows, whose `nonce` gives every seal's nonce, and `twice`
+     the key of two different terms sealed under it with one nonce. */
   bool knows( const Strong::Term& t ) const
   {
     std::vector<Strong::Term> k = seen_;
@@ -97,6 +97,9 @@ public:
         if ( x.kind() == Strong::Term::PAIR ) {
           more = add( k, x.part( 0 ) ) || more;
           more = add( k, x.part( 1 ) ) || more;
+        }
+        if ( x.kind() == Strong::Term::SEAL ) {
+          more = add( k, x.part( 1 ) ) || more; /* Network.Knows.nonce */
         }
         if ( x.kind() == Strong::Term::SEAL && made( k, x.part( 0 ) ) ) {
           more = add( k, x.part( 2 ) ) || more;

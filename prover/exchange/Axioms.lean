@@ -7,3 +7,5 @@ import Attacks
 #print axioms credulous_fails
 #print axioms roaming_fails
 #print axioms noting_fails
+#print axioms nonced_fails
+#print axioms echoing_deaf_accepts_nothing

@@ -14,12 +14,13 @@ send (`Covered`, `SealedOnce`), by induction over the run, and never reasons abo
 namespace Network
 
 /-- `t` shows no secret but under a seal with the key `secret j`: what the network may be sent
-while no secret is known. A seal under another key shows what is in it, to whoever has that key. -/
+while no secret is known. A seal under another key shows what is in it, to whoever has that key; a
+seal's nonce, under any key, is shown (`Knows.nonce`). -/
 def Covered (j : Nat) : Term → Prop
   | .pub _ => True
   | .secret _ => False
   | .pair a b => Covered j a ∧ Covered j b
-  | .seal k n p => k = .secret j ∨ (Covered j k ∧ Covered j n ∧ Covered j p)
+  | .seal k n p => Covered j n ∧ (k = .secret j ∨ (Covered j k ∧ Covered j p))
 
 /-- Every seal under the key `secret j` that is a part of `t` is a part of a term in `seen`. -/
 def Rooted (j : Nat) (seen : List Term) (t : Term) : Prop :=
@@ -42,7 +43,7 @@ theorem known_covered {seen : List Term} {j : Nat} (hc : ∀ s ∈ seen, Covered
   | snd _ ih => exact ⟨ih.1.2, fun n p hp => ih.2 n p (.second hp)⟩
   | @make k _ _ _ _ _ ik inn ip =>
     have hk : k ≠ .secret j := fun e => by subst e; exact ik.1
-    refine ⟨.inr ⟨ik.1, inn.1, ip.1⟩, fun n p hp => ?_⟩
+    refine ⟨⟨inn.1, .inr ⟨ik.1, ip.1⟩⟩, fun n p hp => ?_⟩
     cases hp with
     | self => exact absurd rfl hk
     | key hp => exact ik.2 n p hp
@@ -50,12 +51,13 @@ theorem known_covered {seen : List Term} {j : Nat} (hc : ∀ s ∈ seen, Covered
     | plain hp => exact ip.2 n p hp
   | opened _ _ is ik =>
     refine ⟨?_, fun n p hp => is.2 n p (.plain hp)⟩
-    rcases is.1 with e | e
+    rcases is.1.2 with e | e
     · subst e; exact ik.1.elim
-    · exact e.2.2
+    · exact e.2
+  | nonce _ is => exact ⟨is.1.1, fun n p hp => is.2 n p (.nonce hp)⟩
   | twice _ _ ne ip iq =>
     refine ⟨?_, fun n p hp => ip.2 n p (.key hp)⟩
-    rcases ip.1 with e | e
+    rcases ip.1.2 with e | e
     · subst e
       obtain ⟨s, ms, ps⟩ := ip.2 _ _ .self
       obtain ⟨s', ms', ps'⟩ := iq.2 _ _ .self
@@ -109,27 +111,27 @@ theorem Sent.unknown (hs : Sent ea eb j) (h : Reach ea eb w) {t : Term} (ht : �
   obtain ⟨n, rfl⟩ := ht
   exact unknown_secret (hs w h).1 (hs w h).2 n
 
-/-- An honest run accepts, by its first two steps: one end starts and acts, the other starts and is
-handed a term the first sent, and its state changes. -/
+/-- An honest run accepts, by its first two steps: both ends start, one acts, and the other, handed
+a term the first sent, changes its state. -/
 theorem accepts_a_to_b {ea : End A} {eb : End B} (sa : ea.start = some a) (sb : eb.start = some b)
     (hact : ea.act a i = some (a', out)) (ht : t ∈ out) (hr : eb.receive b x t = some (b', o))
     (hne : b' ≠ b) : Accepts ea eb :=
-  ⟨_, t, x, .a_acts (.start sa sb) hact, List.mem_append_left _ ht, .inr ⟨b', o, hr, hne⟩⟩
+  ⟨_, t, x, .start sa sb, .inr ⟨⟨a', out, ht, .inl ⟨i, hact⟩⟩, b', o, hr, hne⟩⟩
 
 theorem accepts_b_to_a {ea : End A} {eb : End B} (sa : ea.start = some a) (sb : eb.start = some b)
     (hact : eb.act b i = some (b', out)) (ht : t ∈ out) (hr : ea.receive a x t = some (a', o))
     (hne : a' ≠ a) : Accepts ea eb :=
-  ⟨_, t, x, .b_acts (.start sa sb) hact, List.mem_append_left _ ht, .inl ⟨a', o, hr, hne⟩⟩
+  ⟨_, t, x, .start sa sb, .inl ⟨⟨b', out, ht, .inl ⟨i, hact⟩⟩, a', o, hr, hne⟩⟩
 
 /-- As `accepts_a_to_b`, of two wire ends. -/
 theorem Codec.accepts_a_to_b {c : Codec} {ea : Wire A} {eb : Wire B} (sa : ea.start = some a)
     (sb : eb.start = some b) (hact : ea.act a i = some (a', out)) (hd : d ∈ out)
     (hr : eb.receive b x d = some (b', o)) (hne : b' ≠ b) : Codec.Accepts c ea eb :=
-  ⟨_, d, x, .a_acts (.start sa sb) hact, List.mem_append_left _ (List.mem_map_of_mem hd), .inr ⟨b', o, hr, hne⟩⟩
+  ⟨_, d, x, .start sa sb, .inr ⟨⟨a', out, hd, .inl ⟨i, hact⟩⟩, b', o, hr, hne⟩⟩
 
 theorem Codec.accepts_b_to_a {c : Codec} {ea : Wire A} {eb : Wire B} (sa : ea.start = some a)
     (sb : eb.start = some b) (hact : eb.act b i = some (b', out)) (hd : d ∈ out)
     (hr : ea.receive a x d = some (a', o)) (hne : a' ≠ a) : Codec.Accepts c ea eb :=
-  ⟨_, d, x, .b_acts (.start sa sb) hact, List.mem_append_left _ (List.mem_map_of_mem hd), .inl ⟨a', o, hr, hne⟩⟩
+  ⟨_, d, x, .start sa sb, .inl ⟨⟨b', out, hd, .inl ⟨i, hact⟩⟩, a', o, hr, hne⟩⟩
 
 end Network
