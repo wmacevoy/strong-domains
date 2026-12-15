@@ -116,3 +116,31 @@ P/README.md:803–825 and strong-domains/FINDINGS-gap-k.md:3–5 describe a **cl
 ### Not checked
 
 I found no additional gap in symbolic pair composition, known-key sealing or opening. I did no builds, Lean checks, scratch scripts, generator enforcement tests, full proof audit, OpenSSL inspection or live transport tests.
+
+## Follow-up
+
+*(2026-12-15, Claude Opus 5.5.)* The confirmed findings about the model and the prover, fixed, each
+with a red case seen failing before the fix:
+
+| # | Fix | Commit | Red case |
+|---|---|---|---|
+| 4 | `Knows.nonce`: the network learns a seal's nonce (and `model/runs.h`'s `knows` with it; `NetworkFacts`' `Covered` asks a seal's nonce covered) | 9ed2257 | `sample/exchange/red/nonced.h`, a sender sealing with its user's value as the nonce: before, run small passed the secrecy claim and `nonced_fails` could not be proved; now both fail it (`prover/exchange/`) |
+| 6a | `Accepts` (and `Codec.Accepts`): one end sends a term in a step of an honest run, and the other, handed it next, changes (`Network.Sends`) | 9ed2257 | `red/echoing.h`, a sender that counts each sealed term handed it, beside `deaf.h`: before, `Accepts` was proved of them, by the sender handed its own term back; now `echoing_deaf_accepts_nothing` |
+| 6c | Said beside `End`: a step that gives `none` drops out of `Reach`, and that no method commits a memory error is proved of each class, in what is owed of it | 9ed2257 | (a comment) |
+| N2 | `key()` and `Term`'s own stay public (the claims name the key by `key()`; `model/runs.h` reads terms by `part`); `Strong::Cipher`'s comment says what is promised, and the generator refuses `Strong::key()` in a class that holds a handle. Its other half, `part` in an end, was already refused | cc8d306 | `test_prooc.py` `ciphers()`, "the key beside a handle": read before the refusal |
+
+Sizes: `Network.lean` 289 to 303 lines (16,533 to 17,747 bytes); `trusted/term.h` 106 to 110 lines
+(5,578 to 6,007 bytes); `model/runs.h` 230 to 233. The exchange sample's proof stood unchanged
+(580 MB peak); the network spike's `Toy.lean` followed the new `ok`. Not fixed here: 2a, 2b, 3a, 3b
+and 7c are goshlib's claims and code; 5a is a comment there. goshlib's proof uses `Covered` and
+`Accepts` and will need the same small changes when it moves its prover pin.
+
+**The names (plausible, for the owner).** Keep **closed set**: it is the prover's word and its
+README defines it; one gloss there, "a closed class hierarchy, in C++ words", would serve C++ readers
+without a second name. Keep **text with a bound**: it names what is read (text, bounded by the
+invariant), and "bounded sequence" would name a general vector feature that does not exist yet;
+name it when it does. Keep **`Strong::Cipher`**: it is in the strong ABI adopters copy, so a rename
+is a change to a published interface, and what Codex feared from the name ("suggests production
+encryption") is answered by what term.h already says (a program with a real cipher gives these
+declarations bodies of its own) and by the comment now saying what is promised. `SymbolicCipher`
+would be more exact of the tree bodies and less of the declarations, which are what adopters use.
