@@ -36,6 +36,17 @@ def refuse(cursor, why):
     raise Unsupported("%s: %s" % (where(cursor), why))
 
 
+FUNCTIONS = (CK.CXX_METHOD, CK.FUNCTION_DECL, CK.CONSTRUCTOR, CK.DESTRUCTOR, CK.FUNCTION_TEMPLATE, CK.CONVERSION_FUNCTION)
+
+
+def own_local(ref):
+    """Whether a name refers to a parameter or a local of a function: what the model writes by its
+    spelling. A variable of a namespace, a class or a file is not, whatever it is spelled as (fresh
+    review of the name hygiene, 2026-12-15, 3: `q::g` was read as a local `g`)."""
+    return ref is not None and (ref.kind == CK.PARM_DECL
+                                or ref.kind == CK.VAR_DECL and ref.semantic_parent is not None and ref.semantic_parent.kind in FUNCTIONS)
+
+
 def named(name):
     """A name the model will be written with: refused if it is one of the model's own. Asked where
     the generator, when it wrote as it read, first wrote the name, so that the same name is refused
@@ -783,8 +794,10 @@ class BodyReader:
         ref = c.referenced
         if ref is not None and ref.kind == CK.VAR_DECL and (self.kc is not None and ref.semantic_parent == self.kc):
             return self.k.constants.get(ref.spelling)
-        if ref is not None and ref.kind == CK.VAR_DECL and ref.semantic_parent.spelling in self.k.uses:
-            return self.k.uses[ref.semantic_parent.spelling].constants.get(ref.spelling)     # U::NAME, of a class it takes
+        if ref is not None and ref.kind == CK.VAR_DECL:
+            for u in self.k.uses.values():      # U::NAME, of a class it takes: that very declaration, by USR
+                if ref.get_usr() in getattr(u, "constant_usrs", {}):
+                    return u.constants[u.constant_usrs[ref.get_usr()]]
         if (ref is not None and ref.kind == CK.VAR_DECL and ref.semantic_parent.kind in (CK.NAMESPACE, CK.TRANSLATION_UNIT)
                 and ref.type.is_const_qualified()):
             return outer_constant(ref)       # a name for a number, beside the classes
@@ -1152,8 +1165,7 @@ class BodyReader:
             break
         at = where(c)
         ref = c.referenced
-        if c.kind == CK.DECL_REF_EXPR and ref is not None and ref.kind in (CK.VAR_DECL, CK.PARM_DECL) \
-                and ref.semantic_parent.kind not in (CK.TRANSLATION_UNIT, CK.NAMESPACE):
+        if c.kind == CK.DECL_REF_EXPR and own_local(ref):
             return Name(named(c.spelling), "param" if ref.kind == CK.PARM_DECL else "local", place=at)
         if c.kind == CK.MEMBER_REF_EXPR:
             f = self.own_field(c)
@@ -1301,7 +1313,7 @@ class BodyReader:
             return Size(named(self.m.lengths[c.spelling]), place=at)     # a view's length, by its name
         if k == CK.DECL_REF_EXPR:
             ref = c.referenced
-            if ref is None or ref.kind not in (CK.VAR_DECL, CK.PARM_DECL) or ref.semantic_parent.kind == CK.TRANSLATION_UNIT:
+            if not own_local(ref):
                 refuse(c, "a name that is not a local or a parameter (a global is state outside the class)")
             int_of(c.type, c)
             return Name(named(c.spelling), "param" if ref.kind == CK.PARM_DECL else "local", place=at)
@@ -2245,8 +2257,7 @@ class BodyReader:
         if c.kind != CK.UNARY_OPERATOR or first_token(c) != "&":
             return None
         x = unparen(list(c.get_children())[0])
-        if x.kind != CK.DECL_REF_EXPR or x.referenced is None or x.referenced.kind not in (CK.VAR_DECL, CK.PARM_DECL) \
-                or x.referenced.semantic_parent.kind == CK.TRANSLATION_UNIT:
+        if x.kind != CK.DECL_REF_EXPR or not own_local(x.referenced):
             refuse(c, "the address of something that is not a local number or a parameter")
         t = int_of(x.type, x)
         if t.signed or t.is_bool:
@@ -3321,6 +3332,7 @@ def read_whole(cursor, closed=None):
                 lit = plain_literal(value[0]) if len(value) == 1 else None
                 if lit is not None and lit >= 0:
                     k.constants[c.spelling] = lit
+                    k.constant_usrs[c.get_usr()] = c.spelling
                 continue
         if kind in (CK.CXX_ACCESS_SPEC_DECL, CK.TEMPLATE_TYPE_PARAMETER, CK.TEMPLATE_NON_TYPE_PARAMETER,
                     CK.TYPEDEF_DECL, CK.TYPE_ALIAS_DECL):
@@ -3421,6 +3433,7 @@ def read_whole(cursor, closed=None):
             if lit is None or it.signed:
                 refuse(c, "a constant that is not an unsigned number given by a literal")
             k.constants[c.spelling] = lit % (1 << it.width)
+            k.constant_usrs[c.get_usr()] = c.spelling
         else:
             refuse(c, "%s in a model class" % kind.name.lower().replace("_", " "))
     if only is not None:

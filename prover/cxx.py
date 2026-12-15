@@ -661,6 +661,7 @@ class Klass:
         self.fields = []
         self.field = {}                 # the fields by name
         self.constants = {}             # static const members with a literal value: names for numbers
+        self.constant_usrs = {}         # of each of those, its declaration's USR: its name (a use is matched by USR, not spelling)
         self.methods = []
         self.public = []
         self.gives = {}                 # const methods that give where an array of its bytes begins, by name: the array's

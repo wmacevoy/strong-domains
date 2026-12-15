@@ -1008,7 +1008,10 @@ STATIC_MIX = ("uint64_t mix( uint64_t x ) const noexcept { static uint64_t s = 0
 
 def static_local(work):
     replace("sample/made/key.h", "uint64_t mix( uint64_t x ) const noexcept { return x ^ hi ^ lo; }", STATIC_MIX)(work)
-    key_claim("""CLAIM( static_local )
+    key_claim(STATIC_CLAIM, [("static_local_loop1", "intro x; simp [Key.new, Key.mix]; exact ⟨_, _, ⟨rfl, rfl⟩, Or.inl (Or.inl (Or.inl (by decide)))⟩")])(work)
+
+
+STATIC_CLAIM = """CLAIM( static_local )
 {
   for ( uint64_t x : all<uint64_t>() ) {
     Key k( 0, 0 );
@@ -1016,11 +1019,30 @@ def static_local(work):
     HOLDS( k.mix( 0 ) == 1 || x < 1000 || x > 18446744073709550000ull || a == 0 );
   }
 }
-""", [("static_local_loop1", "intro x; simp [Key.new, Key.mix]; exact ⟨_, _, ⟨rfl, rfl⟩, Or.inl (Or.inl (Or.inl (by decide)))⟩")])(work)
+"""
 
 
 RED += [("names: a static local in a method: was PROVED, false at 5000; now refused", "Key", static_local, 2,
          "a local that is static, extern or thread_local")]
+
+
+# A namespace's variable read as a method's local of its spelling (the third fresh review of the name
+# hygiene, 2026-12-15, 1): `q::g` was `g`. PROVED at 05286fe, false at 5000; now refused.
+NS_MIX = ("uint64_t mix( uint64_t x ) const noexcept { uint64_t g = 0; uint64_t y = x ^ hi ^ lo ^ q::g ^ g; q::g = 0; "
+          "if ( x == 5000 ) { q::g = 1; } return y; }")
+
+
+def ns_global(work):
+    open(os.path.join(work, "sample", "made", "glob.h"), "w").write("#pragma once\n#include <cstdint>\nnamespace q { inline uint64_t g = 0; }\n")
+    open(os.path.join(work, "from", "Key"), "a").write("includes made/glob.h\n")
+    replace("sample/made/key.h", "uint64_t mix( uint64_t x ) const noexcept { return x ^ hi ^ lo; }", NS_MIX)(work)
+    replace("sample/made/key.h", '#include "../strong/wipe.h"', '#include "../strong/wipe.h"\n#include "glob.h"')(work)
+    key_claim(STATIC_CLAIM.replace("static_local", "ns_global"),
+              [("ns_global_loop1", "intro x; simp [Key.new, Key.mix]; exact ⟨_, _, ⟨rfl, rfl⟩, Or.inl (Or.inl (Or.inl (by decide)))⟩")])(work)
+
+
+RED += [("names: a namespace's variable read in a method: was PROVED, false at 5000; now refused", "Key", ns_global, 2,
+         "a name that is not a local or a parameter")]
 REFUSED_AS = {"nested": "a name that shadows another is not read", "global": "`x`, a number not declared in the claim where it is read"}
 RED += [("names: %s: was PROVED, false at 5000; now %s" % (n, "refused" if n in REFUSED_AS else "not proved"), "Key", key_claim(c, f), 1,
          REFUSED_AS.get(n, "a HOLDS of claims/Key.claims.cpp is not proved"))
