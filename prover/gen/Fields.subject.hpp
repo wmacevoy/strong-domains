@@ -82,8 +82,8 @@ inline Term second( const Term& t ) noexcept { return t.kind() == Term::PAIR ? t
 inline bool is_pub( const Term& t ) noexcept { return t.kind() == Term::PUB; }
 /* The number of a public term; of anything else, 0. */
 inline uint64_t number( const Term& t ) noexcept { return t.kind() == Term::PUB ? t.n() : 0; }
-/* A user's value k (Network.given): never the key, so secret( 0 ) is pub( 0 ). For a payload's codec
-   (trusted/frames.h, THE CODEC), which reads a value back from its bytes. */
+/* A user's value k (Network.given): never the key, so secret( 0 ) is pub( 0 ). A payload codec's alone
+   (frames.h, THE CODEC): exchange.py refuses an end, or a part of one, calling it or secret_number. */
 inline Term secret( uint64_t k ) noexcept { return k == 0 ? pub( 0 ) : Term::make( Term::SECRET, k ); }
 inline bool is_pair( const Term& t ) noexcept { return t.kind() == Term::PAIR; }
 /* Whether t is a user's value (not the key). */

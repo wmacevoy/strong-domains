@@ -1,9 +1,265 @@
-import FieldsCode
+import Std.Tactic.BVDecide
+import FieldsPayloadOwed
 
-/-! The sample codec's C++ (sample/frames/fields.h, as the generator reads it: gen/FieldsModel.lean)
-is `Fields.pe` and `Fields.pd` (frames/Fields.lean), from any state: `Fields.CodeOwed`, what
-frames/check.sh says is owed (`Network.Frames.Codes`; the second review, 4). Not trusted: checked by
-Lean's kernel. -/
+/-! What is owed of the sample's payload codec (gen/FieldsPayloadOwed.lean, written by exchange.py for
+an exchange over Strong::Frames whose from/ file says `frames Fields`), proved: its pe and pd
+(`Network.Frames.Fields.pe`, `.pd`: two numbers, eight bytes each, most significant first, then a
+fragment of variable length, the user's value `secret k` (k from 1 to 2^64 - 1) as its bytes most
+significant first, with no leading zero byte), their two laws (`writes`, `reads`), and that the C++
+of sample/frames/fields.h, as the generator reads it, is them from any state (`Fields.code`). Not
+trusted: the audit and Lean's kernel check it. (frames/Fields.lean puts this codec in a wrapper over
+the stand-in cipher, for frames/check.sh.) -/
+namespace Network
+namespace Frames
+namespace Fields
+
+/-- Eight bytes, most significant first, as sample/exchange/head.h writes a count. -/
+def head (n : Nat) : Bytes :=
+  let v := BitVec.ofNat 64 n
+  [v.extractLsb' 56 8, v.extractLsb' 48 8, v.extractLsb' 40 8, v.extractLsb' 32 8,
+   v.extractLsb' 24 8, v.extractLsb' 16 8, v.extractLsb' 8 8, v.extractLsb' 0 8]
+
+def unhead : Bytes → Option Nat
+  | [a, b, c, d, e, f, g, h] => some (a ++ b ++ c ++ d ++ e ++ f ++ g ++ h).toNat
+  | _ => none
+
+theorem join (v : BitVec 64) : v.extractLsb' 56 8 ++ v.extractLsb' 48 8 ++ v.extractLsb' 40 8 ++
+    v.extractLsb' 32 8 ++ v.extractLsb' 24 8 ++ v.extractLsb' 16 8 ++ v.extractLsb' 8 8 ++
+    v.extractLsb' 0 8 = v := by
+  bv_decide
+
+theorem back (n : Nat) (h : n < 2 ^ 64) : unhead (head n) = some n := by
+  simp only [head, unhead, join, BitVec.toNat_ofNat]
+  congr 1; omega
+
+/-- The fragment of a value: its eight bytes, the leading zero bytes dropped. -/
+def strip (k : Nat) : Bytes := (head k).dropWhile (· = 0)
+
+/-- The payload's bytes: a, b, then the fragment of k. -/
+def pe : Term → Option Bytes
+  | .pair (.pub a) (.pair (.pub b) (.secret k)) =>
+    if a < 2 ^ 64 ∧ b < 2 ^ 64 ∧ 0 < k ∧ k < 2 ^ 64 then some (head a ++ head b ++ strip k) else none
+  | _ => none
+
+/-- The term bytes are read as: eight bytes a, eight bytes b, then a fragment of one to eight bytes
+whose first is not zero, read as k after zeros put back before it. -/
+def pd (x : Bytes) : Option Term :=
+  let f := x.drop 16
+  if f ≠ [] ∧ f.length ≤ 8 ∧ f.head? ≠ some 0 then
+    match unhead (x.take 8), unhead ((x.drop 8).take 8), unhead (List.replicate (8 - f.length) 0 ++ f) with
+    | some a, some b, some k => some (.pair (.pub a) (.pair (.pub b) (.secret k)))
+    | _, _, _ => none
+  else none
+
+/-- Any eight bytes are the head of the number they are read as. -/
+theorem head_unhead (y : Bytes) (hy : y.length = 8) :
+    ∃ n, unhead y = some n ∧ n < 2 ^ 64 ∧ head n = y := by
+  match y, hy with
+  | [a, b, c, d, e, f, g, h], _ =>
+    have key : (a ++ b ++ c ++ d ++ e ++ f ++ g ++ h).extractLsb' 56 8 = a ∧
+        (a ++ b ++ c ++ d ++ e ++ f ++ g ++ h).extractLsb' 48 8 = b ∧
+        (a ++ b ++ c ++ d ++ e ++ f ++ g ++ h).extractLsb' 40 8 = c ∧
+        (a ++ b ++ c ++ d ++ e ++ f ++ g ++ h).extractLsb' 32 8 = d ∧
+        (a ++ b ++ c ++ d ++ e ++ f ++ g ++ h).extractLsb' 24 8 = e ∧
+        (a ++ b ++ c ++ d ++ e ++ f ++ g ++ h).extractLsb' 16 8 = f ∧
+        (a ++ b ++ c ++ d ++ e ++ f ++ g ++ h).extractLsb' 8 8 = g ∧
+        (a ++ b ++ c ++ d ++ e ++ f ++ g ++ h).extractLsb' 0 8 = h := by
+      bv_decide
+    refine ⟨(a ++ b ++ c ++ d ++ e ++ f ++ g ++ h).toNat, rfl, BitVec.isLt _, ?_⟩
+    simp only [head, BitVec.ofNat_toNat, BitVec.setWidth_eq, key.1, key.2.1, key.2.2.1,
+      key.2.2.2.1, key.2.2.2.2.1, key.2.2.2.2.2.1, key.2.2.2.2.2.2.1, key.2.2.2.2.2.2.2]
+  | [], hy => simp at hy
+  | [_], hy => simp at hy
+  | [_, _], hy => simp at hy
+  | [_, _, _], hy => simp at hy
+  | [_, _, _, _], hy => simp at hy
+  | [_, _, _, _, _], hy => simp at hy
+  | [_, _, _, _, _, _], hy => simp at hy
+  | [_, _, _, _, _, _, _], hy => simp at hy
+  | _ :: _ :: _ :: _ :: _ :: _ :: _ :: _ :: _ :: _, hy => simp at hy <;> omega
+
+/-- Zeros put before a fragment whose first byte is not zero are what strip drops. -/
+theorem strip_pad (f : Bytes) (hf : f.head? ≠ some 0) (m : Nat) :
+    (List.replicate m 0 ++ f).dropWhile (· = 0) = f := by
+  induction m with
+  | zero =>
+    cases f with
+    | nil => rfl
+    | cons c r =>
+      have hc : c ≠ 0 := by
+        intro h
+        subst h
+        exact hf rfl
+      rw [List.replicate_zero, List.nil_append, List.dropWhile_cons, ite_eq_right (by simpa using hc)]
+  | succ n ih =>
+    rw [List.replicate_succ, List.cons_append, List.dropWhile_cons, ite_eq_left (by simp), ih]
+
+/-- Bytes are their leading zeros put back before what is left of them. -/
+theorem pad_strip (l : Bytes) :
+    List.replicate (l.length - (l.dropWhile (· = 0)).length) 0 ++ l.dropWhile (· = 0) = l := by
+  induction l with
+  | nil => simp
+  | cons c r ih =>
+    by_cases hc : c = 0
+    · subst hc
+      have hle : (r.dropWhile (· = 0)).length ≤ r.length := (List.dropWhile_suffix _).length_le
+      have hd : (0 :: r).dropWhile (· = 0) = r.dropWhile (· = 0) :=
+        List.dropWhile_cons_of_pos (by simp)
+      have hlen : (0 :: r).length - (r.dropWhile (· = 0)).length
+          = (r.length - (r.dropWhile (· = 0)).length) + 1 := by
+        simp only [List.length_cons]; omega
+      rw [hd, hlen, List.replicate_succ, List.cons_append, ih]
+    · have hd : (c :: r).dropWhile (· = 0) = c :: r :=
+        List.dropWhile_cons_of_neg (by simpa using hc)
+      have hlen : (c :: r).length - ((c :: r).dropWhile (· = 0)).length = 0 := by
+        simp only [hd, Nat.sub_self]
+      rw [hlen, hd]
+      simp
+
+/-- What is left after the leading zeros does not begin with a zero. -/
+theorem strip_head (l : Bytes) : (l.dropWhile (· = 0)).head? ≠ some 0 := by
+  induction l with
+  | nil => simp
+  | cons x xs ih =>
+    by_cases hx : x = 0
+    · rw [List.dropWhile_cons_of_pos (by simp [hx])]
+      exact ih
+    · rw [List.dropWhile_cons_of_neg (by simpa using hx)]
+      simpa using hx
+
+/-- The fragment of a value from 1 to 2^64 - 1 is one to eight bytes. -/
+theorem strip_len (k : Nat) (h0 : 0 < k) (hk : k < 2 ^ 64) : strip k ≠ [] ∧ (strip k).length ≤ 8 := by
+  have hlen : (head k).length = 8 := rfl
+  have hpad := pad_strip (head k)
+  have hback := back k hk
+  rw [hlen] at hpad
+  constructor
+  · intro hnil
+    have hs : (head k).dropWhile (· = 0) = [] := hnil
+    rw [hs] at hpad
+    simp only [List.append_nil, List.length_nil, Nat.sub_zero] at hpad
+    rw [← hpad] at hback
+    have h8 : unhead (List.replicate 8 0) = some 0 := rfl
+    rw [h8] at hback
+    injection hback with h
+    omega
+  · have h2 := congrArg List.length hpad
+    simp only [List.length_append, List.length_replicate] at h2
+    unfold strip
+    omega
+
+/-- What is written is read back. -/
+theorem writes (p : Term) (x : Bytes) (h : pe p = some x) : pd x = some p := by
+  cases p with
+  | pub n => simp [pe] at h
+  | secret n => simp [pe] at h
+  | «seal» _ _ _ => simp [pe] at h
+  | pair l r =>
+    cases l with
+    | pub a =>
+      cases r with
+      | pub n => simp [pe] at h
+      | secret n => simp [pe] at h
+      | «seal» _ _ _ => simp [pe] at h
+      | pair l2 r2 =>
+        cases l2 with
+        | pub b =>
+          cases r2 with
+          | secret k =>
+            obtain ⟨ha, hb, hk0, hk⟩ : a < 2 ^ 64 ∧ b < 2 ^ 64 ∧ 0 < k ∧ k < 2 ^ 64 := by
+              simp only [pe] at h
+              split at h
+              · assumption
+              · cases h
+            have hv : pe (Term.pair (Term.pub a) (Term.pair (Term.pub b) (Term.secret k))) =
+                some (head a ++ head b ++ strip k) := by
+              simp [pe, ha, hb, hk0, hk]
+            rw [hv] at h
+            obtain rfl := Option.some.inj h
+            have hla : (head a).length = 8 := by simp [head]
+            have hlb : (head b).length = 8 := by simp [head]
+            have hlk : (head k).length = 8 := by simp [head]
+            have hf := strip_len k hk0 hk
+            have hab : (head a ++ head b).length = 16 := by simp [hla, hlb]
+            have hx16 : (head a ++ head b ++ strip k).drop 16 = strip k := List.drop_left' hab
+            have ht8 : (head a ++ head b ++ strip k).take 8 = head a := by
+              rw [List.append_assoc, List.take_left' hla]
+            have hb8 : ((head a ++ head b ++ strip k).drop 8).take 8 = head b := by
+              rw [List.append_assoc, List.drop_left' hla, List.take_left' hlb]
+            have hpad : List.replicate (8 - (strip k).length) 0 ++ strip k = head k := by
+              have h1 := pad_strip (head k)
+              rw [hlk] at h1
+              exact h1
+            dsimp only [pd]
+            rw [ht8, hb8, hx16]
+            split
+            · rw [hpad, back a ha, back b hb, back k hk]
+            · rename_i hn
+              exact absurd ⟨hf.1, hf.2, strip_head (head k)⟩ hn
+          | pub n => simp [pe] at h
+          | pair _ _ => simp [pe] at h
+          | «seal» _ _ _ => simp [pe] at h
+        | secret n => simp [pe] at h
+        | pair _ _ => simp [pe] at h
+        | «seal» _ _ _ => simp [pe] at h
+    | secret n => simp [pe] at h
+    | pair _ _ => simp [pe] at h
+    | «seal» _ _ _ => simp [pe] at h
+
+/-- What is read is what was written of it, byte for byte. -/
+theorem reads (x : Bytes) (p : Term) (h : pd x = some p) : pe p = some x := by
+  dsimp only [pd] at h
+  split at h
+  next hf =>
+    obtain ⟨hne, hlen, hhead⟩ := hf
+    have hpos : 0 < (x.drop 16).length :=
+      Nat.pos_of_ne_zero (fun h0 => hne (List.eq_nil_of_length_eq_zero h0))
+    rw [List.length_drop] at hpos
+    have hx8 : (x.take 8).length = 8 := by simp only [List.length_take]; omega
+    have hx8' : ((x.drop 8).take 8).length = 8 := by
+      simp only [List.length_take, List.length_drop]; omega
+    have hy8 : (List.replicate (8 - (x.drop 16).length) 0 ++ x.drop 16).length = 8 := by
+      simp only [List.length_append, List.length_replicate]; omega
+    split at h
+    next a b k ha hb hk =>
+      have hpa : Term.pair (.pub a) (.pair (.pub b) (.secret k)) = p := Option.some.inj h
+      subst hpa
+      obtain ⟨n1, hn1, hn1lt, hn1h⟩ := head_unhead _ hx8
+      obtain ⟨n2, hn2, hn2lt, hn2h⟩ := head_unhead _ hx8'
+      obtain ⟨n3, hn3, hn3lt, hn3h⟩ := head_unhead _ hy8
+      have ea : a = n1 := Option.some.inj (ha.symm.trans hn1)
+      have eb : b = n2 := Option.some.inj (hb.symm.trans hn2)
+      have ek : k = n3 := Option.some.inj (hk.symm.trans hn3)
+      rw [← ea] at hn1lt hn1h
+      rw [← eb] at hn2lt hn2h
+      rw [← ek] at hn3lt hn3h
+      have h0' : (head 0).dropWhile (· = 0) = [] := by
+        have : head 0 = List.replicate 8 0 := by decide
+        rw [this]; rfl
+      have hk0 : 0 < k := by
+        apply Nat.pos_of_ne_zero
+        intro h0
+        have hs := strip_pad (x.drop 16) hhead (8 - (x.drop 16).length)
+        rw [← hn3h, h0, h0'] at hs
+        exact hne hs.symm
+      have hstrip : strip k = x.drop 16 := by
+        unfold strip
+        rw [hn3h]
+        exact strip_pad _ hhead _
+      have hfin : (x.drop 8).take 8 ++ x.drop 16 = x.drop 8 := by
+        rw [show x.drop 16 = (x.drop 8).drop 8 by simp [List.drop_drop]]
+        exact List.take_append_drop 8 _
+      simp only [pe, hn1lt, hn2lt, hk0, hn3lt, and_self, ↓reduceIte]
+      rw [hn1h, hn2h, hstrip, List.append_assoc, hfin, List.take_append_drop]
+    next => simp at h
+  next => simp at h
+
+end Fields
+end Frames
+end Network
+
+open Network Network.Frames
+
 namespace Fields.CodeProof
 
 open Network Network.Frames
@@ -60,7 +316,7 @@ theorem strip_length (k : Nat) (h0 : 0 < k) (hk : k < 2 ^ 64) :
     constructor
     · intro h; rw [h]; rfl
     · intro h; apply BitVec.eq_of_toNat_eq; simpa using h
-  unfold Network.Frames.Fields.strip Network.Frames.Toy.head
+  unfold Network.Frames.Fields.strip Network.Frames.Fields.head
   simp only [] 
   by_cases c0 : k / 2 ^ 56 % 256 = 0
   · simp only [List.dropWhile_cons, decide_eq_true_eq, e, c0, ↓reduceIte]
@@ -107,7 +363,7 @@ theorem pe_shape (p : Network.Term) (x : List (BitVec 8))
     (h : Network.Frames.Fields.pe p = some x) :
     ∃ a b k, p = .pair (.pub a) (.pair (.pub b) (.secret k)) ∧ a < 2 ^ 64 ∧ b < 2 ^ 64 ∧
       0 < k ∧ k < 2 ^ 64 ∧
-      x = Network.Frames.Toy.head a ++ Network.Frames.Toy.head b ++ Network.Frames.Fields.strip k := by
+      x = Network.Frames.Fields.head a ++ Network.Frames.Fields.head b ++ Network.Frames.Fields.strip k := by
   cases p with
   | pub n => simp [Network.Frames.Fields.pe] at h
   | secret n => simp [Network.Frames.Fields.pe] at h
@@ -158,9 +414,9 @@ theorem size_eq (me : Fields) : ∀ p x, Small p → Network.Frames.Fields.pe p 
     x.length < 2 ^ 63 ∧ (Fields.size me p).map (·.2) = some (BitVec.ofNat 64 x.length) := by
   intro p x _ h
   obtain ⟨a, b, k, rfl, ha, hb, hk0, hk, rfl⟩ := pe_shape p x h
-  have hl : (Network.Frames.Toy.head a ++ Network.Frames.Toy.head b ++
+  have hl : (Network.Frames.Fields.head a ++ Network.Frames.Fields.head b ++
       Network.Frames.Fields.strip k).length = 16 + (Network.Frames.Fields.strip k).length := by
-    simp only [List.length_append, Network.Frames.Toy.head, List.length_cons, List.length_nil]
+    simp only [List.length_append, Network.Frames.Fields.head, List.length_cons, List.length_nil]
   have hs : (Network.Frames.Fields.strip k).length ≤ 8 := by
     rw [strip_length k hk0 hk]
     (repeat' split) <;> omega
@@ -273,12 +529,12 @@ theorem ext_shift (v : BitVec 64) (s : Nat) : v.extractLsb' s 8 = (v >>> s).setW
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.extractLsb'_toNat, BitVec.toNat_setWidth, BitVec.toNat_ushiftRight]
 
-theorem head_shift (a : Nat) : Network.Frames.Toy.head a =
+theorem head_shift (a : Nat) : Network.Frames.Fields.head a =
     [(BitVec.setWidth 8 (BitVec.ofNat 64 a >>> 56)), (BitVec.setWidth 8 (BitVec.ofNat 64 a >>> 48)),
      (BitVec.setWidth 8 (BitVec.ofNat 64 a >>> 40)), (BitVec.setWidth 8 (BitVec.ofNat 64 a >>> 32)),
      (BitVec.setWidth 8 (BitVec.ofNat 64 a >>> 24)), (BitVec.setWidth 8 (BitVec.ofNat 64 a >>> 16)),
      (BitVec.setWidth 8 (BitVec.ofNat 64 a >>> 8)), (BitVec.setWidth 8 (BitVec.ofNat 64 a))] := by
-  simp [Network.Frames.Toy.head, ext_shift]
+  simp [Network.Frames.Fields.head, ext_shift]
 
 theorem drop_pad (l : List (BitVec 8)) :
     l.drop (l.length - (l.dropWhile (· = 0)).length) = l.dropWhile (· = 0) := by
@@ -287,10 +543,10 @@ theorem drop_pad (l : List (BitVec 8)) :
   rwa [Network.Frames.Fields.pad_strip l] at h2
 
 theorem strip_drop (k : Nat) :
-    (Network.Frames.Toy.head k).drop (8 - (Network.Frames.Fields.strip k).length) =
+    (Network.Frames.Fields.head k).drop (8 - (Network.Frames.Fields.strip k).length) =
       Network.Frames.Fields.strip k := by
-  have h := drop_pad (Network.Frames.Toy.head k)
-  have hl : (Network.Frames.Toy.head k).length = 8 := rfl
+  have h := drop_pad (Network.Frames.Fields.head k)
+  have hl : (Network.Frames.Fields.head k).length = 8 := rfl
   rw [hl] at h
   exact h
 
@@ -317,7 +573,7 @@ theorem frag1 (me : Fields) (w : Prooc.Bytes) (k : Nat)
     have h := strip_drop k
     rw [hs] at h
     rw [← h]
-    simp [Network.Frames.Toy.head, ext_shift]
+    simp [Network.Frames.Fields.head, ext_shift]
   rw [hs] at hw
   have e : Prooc.Bytes.size w = 17#64 := (Prooc.Bytes.size_eq w _).mpr (by simp [hw])
   have hl : w.bytes.toList.length = 17 := by simp [hw]
@@ -369,7 +625,7 @@ theorem frag2 (me : Fields) (w : Prooc.Bytes) (k : Nat)
     have h := strip_drop k
     rw [hs] at h
     rw [← h]
-    simp [Network.Frames.Toy.head, ext_shift]
+    simp [Network.Frames.Fields.head, ext_shift]
   rw [hs] at hw
   have e : Prooc.Bytes.size w = 18#64 := (Prooc.Bytes.size_eq w _).mpr (by simp [hw])
   have hl : w.bytes.toList.length = 18 := by simp [hw]
@@ -424,7 +680,7 @@ theorem frag3 (me : Fields) (w : Prooc.Bytes) (k : Nat)
     have h := strip_drop k
     rw [hs] at h
     rw [← h]
-    simp [Network.Frames.Toy.head, ext_shift]
+    simp [Network.Frames.Fields.head, ext_shift]
   rw [hs] at hw
   have e : Prooc.Bytes.size w = 19#64 := (Prooc.Bytes.size_eq w _).mpr (by simp [hw])
   have hl : w.bytes.toList.length = 19 := by simp [hw]
@@ -482,7 +738,7 @@ theorem frag4 (me : Fields) (w : Prooc.Bytes) (k : Nat)
     have h := strip_drop k
     rw [hs] at h
     rw [← h]
-    simp [Network.Frames.Toy.head, ext_shift]
+    simp [Network.Frames.Fields.head, ext_shift]
   rw [hs] at hw
   have e : Prooc.Bytes.size w = 20#64 := (Prooc.Bytes.size_eq w _).mpr (by simp [hw])
   have hl : w.bytes.toList.length = 20 := by simp [hw]
@@ -543,7 +799,7 @@ theorem frag5 (me : Fields) (w : Prooc.Bytes) (k : Nat)
     have h := strip_drop k
     rw [hs] at h
     rw [← h]
-    simp [Network.Frames.Toy.head, ext_shift]
+    simp [Network.Frames.Fields.head, ext_shift]
   rw [hs] at hw
   have e : Prooc.Bytes.size w = 21#64 := (Prooc.Bytes.size_eq w _).mpr (by simp [hw])
   have hl : w.bytes.toList.length = 21 := by simp [hw]
@@ -607,7 +863,7 @@ theorem frag6 (me : Fields) (w : Prooc.Bytes) (k : Nat)
     have h := strip_drop k
     rw [hs] at h
     rw [← h]
-    simp [Network.Frames.Toy.head, ext_shift]
+    simp [Network.Frames.Fields.head, ext_shift]
   rw [hs] at hw
   have e : Prooc.Bytes.size w = 22#64 := (Prooc.Bytes.size_eq w _).mpr (by simp [hw])
   have hl : w.bytes.toList.length = 22 := by simp [hw]
@@ -674,7 +930,7 @@ theorem frag7 (me : Fields) (w : Prooc.Bytes) (k : Nat)
     have h := strip_drop k
     rw [hs] at h
     rw [← h]
-    simp [Network.Frames.Toy.head, ext_shift]
+    simp [Network.Frames.Fields.head, ext_shift]
   rw [hs] at hw
   have e : Prooc.Bytes.size w = 23#64 := (Prooc.Bytes.size_eq w _).mpr (by simp [hw])
   have hl : w.bytes.toList.length = 23 := by simp [hw]
@@ -744,7 +1000,7 @@ theorem frag8 (me : Fields) (w : Prooc.Bytes) (k : Nat)
     have h := strip_drop k
     rw [hs] at h
     rw [← h]
-    simp [Network.Frames.Toy.head, ext_shift]
+    simp [Network.Frames.Fields.head, ext_shift]
   rw [hs] at hw
   have e : Prooc.Bytes.size w = 24#64 := (Prooc.Bytes.size_eq w _).mpr (by simp [hw])
   have hl : w.bytes.toList.length = 24 := by simp [hw]
@@ -810,9 +1066,9 @@ theorem write_eq (me : Fields) : ∀ p x w, Small p → Network.Frames.Fields.pe
   have hpos : 0 < (Network.Frames.Fields.strip k).length :=
     Nat.pos_of_ne_zero (fun h0 => hne (List.eq_nil_of_length_eq_zero h0))
   have hle := (Network.Frames.Fields.strip_len k hk0 hk).2
-  have hlen : (Network.Frames.Toy.head a ++ Network.Frames.Toy.head b ++
+  have hlen : (Network.Frames.Fields.head a ++ Network.Frames.Fields.head b ++
       Network.Frames.Fields.strip k).length = 16 + (Network.Frames.Fields.strip k).length := by
-    simp only [List.length_append, Network.Frames.Toy.head, List.length_cons, List.length_nil]
+    simp only [List.length_append, Network.Frames.Fields.head, List.length_cons, List.length_nil]
   have hw' : w.bytes.size = 16 + (Network.Frames.Fields.strip k).length := by rw [hw, hlen]
   have hfrag : ∀ w' : Prooc.Bytes, w'.bytes.size = 16 + (Network.Frames.Fields.strip k).length →
       ∃ c, Fields.put_fragment me w' (BitVec.ofNat 64 k) = some (me, (), c) ∧
@@ -1070,9 +1326,9 @@ theorem secret_eq (X : BitVec 64) (k : Nat) (hk : 0 < k) (h : X.toNat = k) :
 theorem read_pos17 (me : Fields) (w : Prooc.Bytes) (a b k : Nat)
     (hs : w.bytes.size = 17)
     (hhead : (w.bytes.toList.drop 16).head? ≠ some 0)
-    (ha : Toy.unhead (w.bytes.toList.take 8) = some a)
-    (hb : Toy.unhead ((w.bytes.toList.drop 8).take 8) = some b)
-    (hk : Toy.unhead (List.replicate (8 - (w.bytes.toList.drop 16).length) 0 ++ w.bytes.toList.drop 16) = some k)
+    (ha : Network.Frames.Fields.unhead (w.bytes.toList.take 8) = some a)
+    (hb : Network.Frames.Fields.unhead ((w.bytes.toList.drop 8).take 8) = some b)
+    (hk : Network.Frames.Fields.unhead (List.replicate (8 - (w.bytes.toList.drop 16).length) 0 ++ w.bytes.toList.drop 16) = some k)
     (hk0 : 0 < k) :
     (Fields.read me w).map (·.2) = some (.pair (.pub a) (.pair (.pub b) (.secret k))) := by
   have hL : w.bytes.toList.drop 16 = [w.byte 16] := by
@@ -1084,7 +1340,7 @@ theorem read_pos17 (me : Fields) (w : Prooc.Bytes) (a b k : Nat)
   rw [hL] at hk hhead
   rw [take8 w (by omega)] at ha
   rw [drop8_take8 w (by omega)] at hb
-  simp only [Toy.unhead] at ha hb
+  simp only [Network.Frames.Fields.unhead] at ha hb
   have hW0 := word0 me w (by omega)
   have hW8 := word8 me w (by omega)
   have hR := reads_one me w (by omega) (by omega) (by simpa using hhead)
@@ -1104,9 +1360,9 @@ theorem read_pos17 (me : Fields) (w : Prooc.Bytes) (a b k : Nat)
 theorem read_pos18 (me : Fields) (w : Prooc.Bytes) (a b k : Nat)
     (hs : w.bytes.size = 18)
     (hhead : (w.bytes.toList.drop 16).head? ≠ some 0)
-    (ha : Toy.unhead (w.bytes.toList.take 8) = some a)
-    (hb : Toy.unhead ((w.bytes.toList.drop 8).take 8) = some b)
-    (hk : Toy.unhead (List.replicate (8 - (w.bytes.toList.drop 16).length) 0 ++ w.bytes.toList.drop 16) = some k)
+    (ha : Network.Frames.Fields.unhead (w.bytes.toList.take 8) = some a)
+    (hb : Network.Frames.Fields.unhead ((w.bytes.toList.drop 8).take 8) = some b)
+    (hk : Network.Frames.Fields.unhead (List.replicate (8 - (w.bytes.toList.drop 16).length) 0 ++ w.bytes.toList.drop 16) = some k)
     (hk0 : 0 < k) :
     (Fields.read me w).map (·.2) = some (.pair (.pub a) (.pair (.pub b) (.secret k))) := by
   have hL : w.bytes.toList.drop 16 = [w.byte 16, w.byte 17] := by
@@ -1118,7 +1374,7 @@ theorem read_pos18 (me : Fields) (w : Prooc.Bytes) (a b k : Nat)
   rw [hL] at hk hhead
   rw [take8 w (by omega)] at ha
   rw [drop8_take8 w (by omega)] at hb
-  simp only [Toy.unhead] at ha hb
+  simp only [Network.Frames.Fields.unhead] at ha hb
   have hW0 := word0 me w (by omega)
   have hW8 := word8 me w (by omega)
   have hR := reads_one me w (by omega) (by omega) (by simpa using hhead)
@@ -1139,9 +1395,9 @@ theorem read_pos18 (me : Fields) (w : Prooc.Bytes) (a b k : Nat)
 theorem read_pos19 (me : Fields) (w : Prooc.Bytes) (a b k : Nat)
     (hs : w.bytes.size = 19)
     (hhead : (w.bytes.toList.drop 16).head? ≠ some 0)
-    (ha : Toy.unhead (w.bytes.toList.take 8) = some a)
-    (hb : Toy.unhead ((w.bytes.toList.drop 8).take 8) = some b)
-    (hk : Toy.unhead (List.replicate (8 - (w.bytes.toList.drop 16).length) 0 ++ w.bytes.toList.drop 16) = some k)
+    (ha : Network.Frames.Fields.unhead (w.bytes.toList.take 8) = some a)
+    (hb : Network.Frames.Fields.unhead ((w.bytes.toList.drop 8).take 8) = some b)
+    (hk : Network.Frames.Fields.unhead (List.replicate (8 - (w.bytes.toList.drop 16).length) 0 ++ w.bytes.toList.drop 16) = some k)
     (hk0 : 0 < k) :
     (Fields.read me w).map (·.2) = some (.pair (.pub a) (.pair (.pub b) (.secret k))) := by
   have hL : w.bytes.toList.drop 16 = [w.byte 16, w.byte 17, w.byte 18] := by
@@ -1153,7 +1409,7 @@ theorem read_pos19 (me : Fields) (w : Prooc.Bytes) (a b k : Nat)
   rw [hL] at hk hhead
   rw [take8 w (by omega)] at ha
   rw [drop8_take8 w (by omega)] at hb
-  simp only [Toy.unhead] at ha hb
+  simp only [Network.Frames.Fields.unhead] at ha hb
   have hW0 := word0 me w (by omega)
   have hW8 := word8 me w (by omega)
   have hR := reads_one me w (by omega) (by omega) (by simpa using hhead)
@@ -1175,9 +1431,9 @@ theorem read_pos19 (me : Fields) (w : Prooc.Bytes) (a b k : Nat)
 theorem read_pos20 (me : Fields) (w : Prooc.Bytes) (a b k : Nat)
     (hs : w.bytes.size = 20)
     (hhead : (w.bytes.toList.drop 16).head? ≠ some 0)
-    (ha : Toy.unhead (w.bytes.toList.take 8) = some a)
-    (hb : Toy.unhead ((w.bytes.toList.drop 8).take 8) = some b)
-    (hk : Toy.unhead (List.replicate (8 - (w.bytes.toList.drop 16).length) 0 ++ w.bytes.toList.drop 16) = some k)
+    (ha : Network.Frames.Fields.unhead (w.bytes.toList.take 8) = some a)
+    (hb : Network.Frames.Fields.unhead ((w.bytes.toList.drop 8).take 8) = some b)
+    (hk : Network.Frames.Fields.unhead (List.replicate (8 - (w.bytes.toList.drop 16).length) 0 ++ w.bytes.toList.drop 16) = some k)
     (hk0 : 0 < k) :
     (Fields.read me w).map (·.2) = some (.pair (.pub a) (.pair (.pub b) (.secret k))) := by
   have hL : w.bytes.toList.drop 16 = [w.byte 16, w.byte 17, w.byte 18, w.byte 19] := by
@@ -1189,7 +1445,7 @@ theorem read_pos20 (me : Fields) (w : Prooc.Bytes) (a b k : Nat)
   rw [hL] at hk hhead
   rw [take8 w (by omega)] at ha
   rw [drop8_take8 w (by omega)] at hb
-  simp only [Toy.unhead] at ha hb
+  simp only [Network.Frames.Fields.unhead] at ha hb
   have hW0 := word0 me w (by omega)
   have hW8 := word8 me w (by omega)
   have hR := reads_one me w (by omega) (by omega) (by simpa using hhead)
@@ -1212,9 +1468,9 @@ theorem read_pos20 (me : Fields) (w : Prooc.Bytes) (a b k : Nat)
 theorem read_pos21 (me : Fields) (w : Prooc.Bytes) (a b k : Nat)
     (hs : w.bytes.size = 21)
     (hhead : (w.bytes.toList.drop 16).head? ≠ some 0)
-    (ha : Toy.unhead (w.bytes.toList.take 8) = some a)
-    (hb : Toy.unhead ((w.bytes.toList.drop 8).take 8) = some b)
-    (hk : Toy.unhead (List.replicate (8 - (w.bytes.toList.drop 16).length) 0 ++ w.bytes.toList.drop 16) = some k)
+    (ha : Network.Frames.Fields.unhead (w.bytes.toList.take 8) = some a)
+    (hb : Network.Frames.Fields.unhead ((w.bytes.toList.drop 8).take 8) = some b)
+    (hk : Network.Frames.Fields.unhead (List.replicate (8 - (w.bytes.toList.drop 16).length) 0 ++ w.bytes.toList.drop 16) = some k)
     (hk0 : 0 < k) :
     (Fields.read me w).map (·.2) = some (.pair (.pub a) (.pair (.pub b) (.secret k))) := by
   have hL : w.bytes.toList.drop 16 = [w.byte 16, w.byte 17, w.byte 18, w.byte 19, w.byte 20] := by
@@ -1226,7 +1482,7 @@ theorem read_pos21 (me : Fields) (w : Prooc.Bytes) (a b k : Nat)
   rw [hL] at hk hhead
   rw [take8 w (by omega)] at ha
   rw [drop8_take8 w (by omega)] at hb
-  simp only [Toy.unhead] at ha hb
+  simp only [Network.Frames.Fields.unhead] at ha hb
   have hW0 := word0 me w (by omega)
   have hW8 := word8 me w (by omega)
   have hR := reads_one me w (by omega) (by omega) (by simpa using hhead)
@@ -1250,9 +1506,9 @@ theorem read_pos21 (me : Fields) (w : Prooc.Bytes) (a b k : Nat)
 theorem read_pos22 (me : Fields) (w : Prooc.Bytes) (a b k : Nat)
     (hs : w.bytes.size = 22)
     (hhead : (w.bytes.toList.drop 16).head? ≠ some 0)
-    (ha : Toy.unhead (w.bytes.toList.take 8) = some a)
-    (hb : Toy.unhead ((w.bytes.toList.drop 8).take 8) = some b)
-    (hk : Toy.unhead (List.replicate (8 - (w.bytes.toList.drop 16).length) 0 ++ w.bytes.toList.drop 16) = some k)
+    (ha : Network.Frames.Fields.unhead (w.bytes.toList.take 8) = some a)
+    (hb : Network.Frames.Fields.unhead ((w.bytes.toList.drop 8).take 8) = some b)
+    (hk : Network.Frames.Fields.unhead (List.replicate (8 - (w.bytes.toList.drop 16).length) 0 ++ w.bytes.toList.drop 16) = some k)
     (hk0 : 0 < k) :
     (Fields.read me w).map (·.2) = some (.pair (.pub a) (.pair (.pub b) (.secret k))) := by
   have hL : w.bytes.toList.drop 16 = [w.byte 16, w.byte 17, w.byte 18, w.byte 19, w.byte 20, w.byte 21] := by
@@ -1264,7 +1520,7 @@ theorem read_pos22 (me : Fields) (w : Prooc.Bytes) (a b k : Nat)
   rw [hL] at hk hhead
   rw [take8 w (by omega)] at ha
   rw [drop8_take8 w (by omega)] at hb
-  simp only [Toy.unhead] at ha hb
+  simp only [Network.Frames.Fields.unhead] at ha hb
   have hW0 := word0 me w (by omega)
   have hW8 := word8 me w (by omega)
   have hR := reads_one me w (by omega) (by omega) (by simpa using hhead)
@@ -1289,9 +1545,9 @@ theorem read_pos22 (me : Fields) (w : Prooc.Bytes) (a b k : Nat)
 theorem read_pos23 (me : Fields) (w : Prooc.Bytes) (a b k : Nat)
     (hs : w.bytes.size = 23)
     (hhead : (w.bytes.toList.drop 16).head? ≠ some 0)
-    (ha : Toy.unhead (w.bytes.toList.take 8) = some a)
-    (hb : Toy.unhead ((w.bytes.toList.drop 8).take 8) = some b)
-    (hk : Toy.unhead (List.replicate (8 - (w.bytes.toList.drop 16).length) 0 ++ w.bytes.toList.drop 16) = some k)
+    (ha : Network.Frames.Fields.unhead (w.bytes.toList.take 8) = some a)
+    (hb : Network.Frames.Fields.unhead ((w.bytes.toList.drop 8).take 8) = some b)
+    (hk : Network.Frames.Fields.unhead (List.replicate (8 - (w.bytes.toList.drop 16).length) 0 ++ w.bytes.toList.drop 16) = some k)
     (hk0 : 0 < k) :
     (Fields.read me w).map (·.2) = some (.pair (.pub a) (.pair (.pub b) (.secret k))) := by
   have hL : w.bytes.toList.drop 16 = [w.byte 16, w.byte 17, w.byte 18, w.byte 19, w.byte 20, w.byte 21, w.byte 22] := by
@@ -1303,7 +1559,7 @@ theorem read_pos23 (me : Fields) (w : Prooc.Bytes) (a b k : Nat)
   rw [hL] at hk hhead
   rw [take8 w (by omega)] at ha
   rw [drop8_take8 w (by omega)] at hb
-  simp only [Toy.unhead] at ha hb
+  simp only [Network.Frames.Fields.unhead] at ha hb
   have hW0 := word0 me w (by omega)
   have hW8 := word8 me w (by omega)
   have hR := reads_one me w (by omega) (by omega) (by simpa using hhead)
@@ -1329,9 +1585,9 @@ theorem read_pos23 (me : Fields) (w : Prooc.Bytes) (a b k : Nat)
 theorem read_pos24 (me : Fields) (w : Prooc.Bytes) (a b k : Nat)
     (hs : w.bytes.size = 24)
     (hhead : (w.bytes.toList.drop 16).head? ≠ some 0)
-    (ha : Toy.unhead (w.bytes.toList.take 8) = some a)
-    (hb : Toy.unhead ((w.bytes.toList.drop 8).take 8) = some b)
-    (hk : Toy.unhead (List.replicate (8 - (w.bytes.toList.drop 16).length) 0 ++ w.bytes.toList.drop 16) = some k)
+    (ha : Network.Frames.Fields.unhead (w.bytes.toList.take 8) = some a)
+    (hb : Network.Frames.Fields.unhead ((w.bytes.toList.drop 8).take 8) = some b)
+    (hk : Network.Frames.Fields.unhead (List.replicate (8 - (w.bytes.toList.drop 16).length) 0 ++ w.bytes.toList.drop 16) = some k)
     (hk0 : 0 < k) :
     (Fields.read me w).map (·.2) = some (.pair (.pub a) (.pair (.pub b) (.secret k))) := by
   have hL : w.bytes.toList.drop 16 = [w.byte 16, w.byte 17, w.byte 18, w.byte 19, w.byte 20, w.byte 21, w.byte 22, w.byte 23] := by
@@ -1343,7 +1599,7 @@ theorem read_pos24 (me : Fields) (w : Prooc.Bytes) (a b k : Nat)
   rw [hL] at hk hhead
   rw [take8 w (by omega)] at ha
   rw [drop8_take8 w (by omega)] at hb
-  simp only [Toy.unhead] at ha hb
+  simp only [Network.Frames.Fields.unhead] at ha hb
   have hW0 := word0 me w (by omega)
   have hW8 := word8 me w (by omega)
   have hR := reads_one me w (by omega) (by omega) (by simpa using hhead)
@@ -1368,9 +1624,9 @@ theorem read_pos24 (me : Fields) (w : Prooc.Bytes) (a b k : Nat)
 theorem read_pos (me : Fields) (w : Prooc.Bytes) (a b k : Nat)
     (hf : (w.bytes.toList.drop 16) ≠ [] ∧ (w.bytes.toList.drop 16).length ≤ 8 ∧
       (w.bytes.toList.drop 16).head? ≠ some 0)
-    (ha : Toy.unhead (w.bytes.toList.take 8) = some a)
-    (hb : Toy.unhead ((w.bytes.toList.drop 8).take 8) = some b)
-    (hk : Toy.unhead (List.replicate (8 - (w.bytes.toList.drop 16).length) 0 ++ w.bytes.toList.drop 16) = some k)
+    (ha : Network.Frames.Fields.unhead (w.bytes.toList.take 8) = some a)
+    (hb : Network.Frames.Fields.unhead ((w.bytes.toList.drop 8).take 8) = some b)
+    (hk : Network.Frames.Fields.unhead (List.replicate (8 - (w.bytes.toList.drop 16).length) 0 ++ w.bytes.toList.drop 16) = some k)
     (hk0 : 0 < k) :
     (Fields.read me w).map (·.2) = some (.pair (.pub a) (.pair (.pub b) (.secret k))) := by
   obtain ⟨hne, hle, hhead⟩ := hf
@@ -1411,6 +1667,14 @@ theorem read_eq (me : Fields) : ∀ (w : Prooc.Bytes) p, Network.Frames.Fields.p
 
 end Fields.CodeProof
 
-theorem Fields.code : Fields.CodeOwed := fun me =>
+theorem Fields.code : ∀ me : Fields, Codes Network.Frames.Fields.pe Network.Frames.Fields.pd me
+    Fields.has Fields.size Fields.write Fields.reads Fields.read := fun me =>
   ⟨Fields.CodeProof.has_eq me, Fields.CodeProof.size_eq me, Fields.CodeProof.write_eq me,
    Fields.CodeProof.reads_eq me, Fields.CodeProof.read_eq me⟩
+
+namespace FieldsPayload.Proof
+
+theorem owed : FieldsPayload.Owed :=
+  ⟨⟨Network.Frames.Fields.pe, Network.Frames.Fields.pd, Network.Frames.Fields.writes, Network.Frames.Fields.reads, Fields.code⟩⟩
+
+end FieldsPayload.Proof

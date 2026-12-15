@@ -7,9 +7,8 @@
  * `Frames.bytes`.
  * `Frames.is` and `Frames.reach` carry every claim proved of two ends' terms to every run of their
  * bytes. Adopted by the owner, 2026-12-15 (docs/QUEUE.md item 56, G4, superseded in part): no
- * adopter writes or reads these lines for itself.
- *
- * Its C++ has `take` and `act` alone: nothing else of it is called (the rest is private).
+ * adopter writes or reads these lines for itself. Its C++ has `take` and `act` alone (the rest is
+ * private).
  *
  * AN END OVER IT never touches a frame's bytes. Each of its two steps is two methods: a const one
  * that says what the step gives back, and one that takes the step, giving back nothing:
@@ -57,8 +56,8 @@
  *     Strong::Term read( subarray<const unsigned char*> in )   that payload, when reads( in )
  * `Frames.Codes` asks these of every term whose numbers fit 64 bits (all a C++ term holds) and every
  * byte string. Its lengths are public (the K4 hides none): a codec whose length tells a secret tells it.
- * Sample: sample/frames/fields.h, two numbers then a fragment (frames/Fields.lean, its pe, pd and
- * laws; frames/FieldsCodeProof.lean, its C++ proved to be them).
+ * Sample: sample/frames/fields.h, two numbers then a fragment (proofs/FieldsPayloadProof.lean: its pe,
+ * pd and laws, and its C++ proved to be them, as prove.sh owes of a pair saying `frames Fields`).
  *
  * THE BINDING, `A`, is the program's own binding of a library's AEAD, read by a person once per
  * library: it holds the key, and has
@@ -67,9 +66,9 @@
  *         out.size() == plain.size() + TAG, and plain is out's first plain.size() bytes (sealed in
  *         place, as AEAD libraries allow: OpenSSL's EVP with in == out): writes the sealed bytes over
  *         them, true; false if the library fails (what it wrote is then wiped and never sent). It is
- *         handed each nonce once at most. In place needs a mode and calls that allow exact overlap
- *         (an AEAD of a stream cipher, as GCM or ChaCha20-Poly1305, whose update writes as many bytes
- *         as it reads), read for the library once.
+ *         handed each nonce once at most, rising. In place needs a mode and calls that allow exact
+ *         overlap (an AEAD of a stream cipher, as GCM or ChaCha20-Poly1305, whose update writes as
+ *         many bytes as it reads), read for the library once.
  *     Strong::Opened open( uint64_t n, subarray<const unsigned char*> in, subarray<unsigned char*> plain ) const noexcept;
  *         plain.size() + TAG == in.size(): Opened::YES and the payload written if in is what seal
  *         wrote of it under n; Opened::NO if it is not; Opened::FAILED if the library failed and
@@ -85,20 +84,20 @@
  * the key used by a second binding, wrapper or session. Lengths are not hidden; timing is not modelled.
  *
  * HOW IT FAILS. Handed bytes that are not a frame that opens to a payload's bytes, the end is handed
- * `got` pub( 0 ): nothing of them reaches it. `take` and `act` give back false when there is nothing
- * to send, and `len` is then as it was, and nothing of `out` is to be sent (what of it the call wrote
- * is wiped). Most such calls are REFUSED before the end is changed, the end as it was, no step: a
- * user's value that is not a secret atom; a datagram whose sealed bytes are longer than `out` (it
- * opens into `out`); the library failing to open; an end giving back what is neither
- * `pair( pub( n ), p )` nor `pub( m )`; a payload the codec writes no bytes of, or whose frame does
- * not fit in `out`; a call while another is under way. A refused step is no step: the world is as
- * before it, a world the model has (`Frames.bytes` gives none there, or the step is not in it). One
- * is not refused: the library failing to SEAL, after the end took the step (the nonce is spent). The
- * step is taken and its frame lost, as the network may lose any frame; the model has that frame sent
- * (`Frames.bytes`), so it credits the network with a frame it never had: what the network knows here
- * is less than there. The program may hand the end the next datagram, or end the link. A failed
- * allocation (of a term, by the end or the codec) still ends the process (term.h): it sends nothing
- * more.
+ * `got` pub( 0 ): nothing of them reaches it. `take` and `act` give back false when there is nothing to
+ * send, and `len` is then as it was, and nothing of `out` is to be sent (what of it the call wrote is
+ * wiped). Most such calls are REFUSED before the end is changed, the end as it was, no step: a user's
+ * value that is not a secret atom; a datagram whose sealed bytes are longer than `out` (it opens into
+ * `out`); the library failing to open; an end giving back what is neither `pair( pub( n ), p )` nor
+ * `pub( m )`; a nonce not above every one sealed before, or the last (2^64 - 1); a payload the codec
+ * writes no bytes of, or whose frame does not fit in `out`; a call while another is under way. A
+ * refused step is no step: the world is as before it, a world the model has (`Frames.bytes` gives none
+ * there, or the step is not in it). One is not refused: the library failing to SEAL, after the end took
+ * the step (the nonce is spent). The step is taken and its frame lost, as the network may lose any
+ * frame; the model has that frame sent (`Frames.bytes`), so it credits the network with a frame it
+ * never had: what the network knows here is less than there. The program may hand the end the next
+ * datagram, or end the link. A failed allocation (of a term, by the end or the codec) still ends the
+ * process (term.h): it sends nothing more.
  *
  * NO COPY OF THE PLAINTEXT, and none of the end: it seals in the caller's `out` (the codec writes the
  * payload's bytes there, the binding seals them in place) and opens into the caller's `out` (wiped
@@ -125,8 +124,7 @@ class Frames {
 public:
   static constexpr uint64_t HEAD = 8;
   static constexpr uint64_t TAG = A::TAG;
-  /* (so that HEAD + TAG + a payload's length cannot wrap: docs/reviews/2026-12-15-codex-frames.md, 5) */
-  static_assert( TAG <= 4096, "a binding's TAG is at most 4096 bytes" );
+  static_assert( TAG <= 4096, "a binding's TAG is at most 4096 bytes" );     /* so HEAD + TAG + k cannot wrap (codex-frames, 5) */
 
   explicit Frames( const A& a ) noexcept : a_( a ) {}
 
@@ -213,8 +211,8 @@ private:
 
   /* The ask of what the end gave back (Frames.toSend, Spec.frames): pair( pub( n ), p ) written at the
      start of `out` as its head and the payload's bytes, ready to seal (r: its nonce and length); pub( m )
-     nothing (out not written). False (refused, out not written) for anything else, a payload the codec
-     writes no bytes of, or a frame longer than out. */
+     nothing (out not written). False (refused, out not written) for anything else, a nonce not above
+     every one sealed before or the last, a payload the codec writes no bytes of, or a frame longer than out. */
   struct Ready {
     bool sends = false;
     uint64_t n = 0;
@@ -229,7 +227,7 @@ private:
     uint64_t n = t.part( 0 ).n();
     subarray<unsigned char*> room = out.sub( HEAD, out.size() - HEAD - TAG );
     const C c;
-    if ( !c.has( t.part( 1 ) ) || c.size( t.part( 1 ) ) > room.size() )
+    if ( n == UINT64_MAX || n < next_ || !c.has( t.part( 1 ) ) || c.size( t.part( 1 ) ) > room.size() )
       return false;
     uint64_t k = c.size( t.part( 1 ) );
     /* the codec writes exactly its k bytes (`Frames.Codes`): nothing past them (second review, 1) */
@@ -250,6 +248,7 @@ private:
       len = 0;
       return true;
     }
+    next_ = r.n + 1;
     subarray<unsigned char*> sealed = out.sub( HEAD, r.k + TAG );
     if ( !a_.seal( r.n, subarray<const unsigned char*>( sealed.data(), r.k ), sealed ) ) {
       wipe( out );
@@ -282,6 +281,7 @@ private:
   }
   A a_;
   mutable bool busy_ = false;
+  mutable uint64_t next_ = 0;     /* every nonce below it handed to the binding (THE BINDING: once at most) */
 };
 
 }

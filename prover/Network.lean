@@ -264,8 +264,8 @@ def After (x : Option α) (k : α → Prop) : Prop :=
 /-- `x` gives something, and it is true: a HOLDS. -/
 def Holds (x : Option Prop) : Prop := After x id
 
-/-! What a C++ end may do to a term (prover/trusted/term.h), each the function of the same name
-there. The generator reads a call to one as a call to these, and nothing else is done to a term. -/
+/-! What C++ may do to a term (prover/trusted/term.h), each the function of the same name there, as
+the generator reads it; `secret` and `secret_number` in a payload codec alone, never an end (exchange.py). -/
 namespace Ops
 
 def pub (n : BitVec 64) : Term := .pub n.toNat

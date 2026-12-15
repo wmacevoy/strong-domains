@@ -1818,14 +1818,17 @@ def frames_cases():
                               .replace('#include "../strong/term.h"', '#include "%s/strong/term.h"\n#include "%s/strong/subarray.h"' % (sample, sample))
                               .replace("class FramedSender", "class Peeking").replace("FramedSender()", "Peeking()")
                               .replace("  bool invariant() const", "  void peek( [[maybe_unused]] Strong::subarray<const unsigned char*> in ) noexcept {}\n\n  bool invariant() const"))
-        for f, c in (("frames/sender.h", "FramedSender"), ("frames/receiver.h", "FramedReceiver"), ("exchange/sender.h", "Sender"), (peek, "Peeking")):
+        for f, c in (("frames/sender.h", "FramedSender"), ("frames/receiver.h", "FramedReceiver"), ("exchange/sender.h", "Sender"), (peek, "Peeking"),
+                     ("frames/red/leak.h", "FramedLeak"), ("frames/fields.h", "Fields")):
             r = subprocess.run([sys.executable, os.path.join(HERE, "prooc.py"), os.path.join(sample, f), "--class", c, "--as", c,
                                 "--invariant-may-be-absent", "-o", gen], capture_output=True, text=True, cwd=HERE)
             check("frames: the generator reads %s" % c, r.returncode == 0, (r.stdout + r.stderr)[-300:])
         for a, expect, code in (("FramedSender", "exchange: wrote", 0),
                                 ("Sender", "holds the key or a handle of the cipher (the rule: an end's bytes only through Strong::Frames", 1),
-                                ("Peeking", "takes or gives a byte window (the rule: an end's bytes only through Strong::Frames)", 1)):
-            r = subprocess.run([sys.executable, os.path.join(HERE, "exchange.py"), a, "FramedReceiver", "--frames", "-o", gen],
+                                ("Peeking", "takes or gives a byte window (the rule: an end's bytes only through Strong::Frames)", 1),
+                                # (docs/reviews/2026-12-15-fresh-review-frames.md, 1: its user's value's number as the nonce, in the clear)
+                                ("FramedLeak", "FramedLeak calls secret or secret_number (a payload codec's alone", 1)):
+            r = subprocess.run([sys.executable, os.path.join(HERE, "exchange.py"), a, "FramedReceiver", "--frames", "Fields", "-o", gen],
                                capture_output=True, text=True)
             check("frames: exchange.py --frames of %s: %s" % (a, "accepted" if code == 0 else "refused"),
                   r.returncode == code and expect in r.stdout + r.stderr, (r.stdout + r.stderr)[-300:])
@@ -1834,10 +1837,29 @@ def frames_cases():
         open(os.path.join(gen, "HidingModel.lean"), "w").write(open(os.path.join(gen, "FramedSenderModel.lean")).read()
                                                                .replace("FramedSender", "Hiding").replace("import Network\n", "import Network\nimport KeyedModel\n", 1))
         open(os.path.join(gen, "KeyedModel.lean"), "w").write("import Network\ndef Keyed.new := (Network.Ops.key)\n")
-        r = subprocess.run([sys.executable, os.path.join(HERE, "exchange.py"), "Hiding", "FramedReceiver", "--frames", "-o", gen],
+        r = subprocess.run([sys.executable, os.path.join(HERE, "exchange.py"), "Hiding", "FramedReceiver", "--frames", "Fields", "-o", gen],
                            capture_output=True, text=True)
         check("frames: exchange.py --frames of an end whose part holds the key: refused",
               r.returncode == 1 and "holds the key or a handle of the cipher, in its part Keyed" in r.stdout + r.stderr, (r.stdout + r.stderr)[-300:])
+        # An exchange over the wrapper that names no payload codec (fresh review, 2): nothing would owe its laws.
+        r = subprocess.run([sys.executable, os.path.join(HERE, "exchange.py"), "FramedSender", "FramedReceiver", "--frames", "-o", gen],
+                           capture_output=True, text=True)
+        check("frames: exchange.py --frames naming no payload codec: refused",
+              r.returncode == 1 and "names no payload codec" in r.stdout + r.stderr, (r.stdout + r.stderr)[-300:])
+        r = subprocess.run([sys.executable, os.path.join(HERE, "exchange.py"), "FramedSender", "FramedReceiver", "--frames", "Fields", "-o", gen],
+                           capture_output=True, text=True)
+        check("frames: exchange.py --frames Fields: what is owed of the codec written",
+              r.returncode == 0 and "Network.Frames.Codes pe pd me Fields.has" in open(os.path.join(gen, "FieldsPayloadOwed.lean")).read(),
+              (r.stdout + r.stderr)[-300:])
+        # A part that makes a secret of a number (fresh review, 1), in a plain end's model it imports: refused
+        # without --frames too, as Knows relates no pub to a secret in any exchange.
+        open(os.path.join(gen, "MintingModel.lean"), "w").write(open(os.path.join(gen, "FramedSenderModel.lean")).read()
+                                                                .replace("FramedSender", "Minting").replace("import Network\n", "import Network\nimport MintModel\n", 1))
+        open(os.path.join(gen, "MintModel.lean"), "w").write("import Network\ndef Mint.new := (Network.Ops.secret 5)\n")
+        r = subprocess.run([sys.executable, os.path.join(HERE, "exchange.py"), "Minting", "FramedReceiver", "-o", gen],
+                           capture_output=True, text=True)
+        check("exchange.py of an end whose part makes a secret of a number: refused",
+              r.returncode == 1 and "Minting calls secret or secret_number, in its part Mint" in r.stdout + r.stderr, (r.stdout + r.stderr)[-300:])
         p = os.path.join(d, "p")
         os.makedirs(os.path.join(p, "strong"))
         os.makedirs(os.path.join(p, "weak"))

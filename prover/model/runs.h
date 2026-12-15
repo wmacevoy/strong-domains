@@ -81,7 +81,7 @@ Strong::Term hand( E& e, uint64_t from, const Strong::Term& t, int ) { return ha
 template <class E>
 Strong::Term act( E& e, const Strong::Term& given ) { return e.act( given ); }
 #else
-/* Ends over Strong::Frames (prove.sh: from/A_B says `frames`), as Network.Frames.terms: handed a
+/* Ends over Strong::Frames (prove.sh: from/A_B says `frames P`), as Network.Frames.terms: handed a
    term unframed (`unframe`), what each gives back (its `receive_gives` or `act_gives`, asked before
    its step) sealed under the key (`toSend`). Nothing sent
    (`pub( m )` given back) adds nothing to what the network has seen, as in the model; a step whose end

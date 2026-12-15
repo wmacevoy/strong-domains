@@ -726,7 +726,12 @@ Fixed, each red first (frames/run.cpp), by ASK, THEN COMMIT (frames.h): (2) a li
 refuses the step; (3) a nonce handed to the library is never handed again; (6) no copy of the end,
 and a reentered call refused; (9) the sample pair sends through `Fields`; (4) the adopter's C++ codec
 is a domain proved to BE its `pe` and `pd` (`Frames.Codes`), not read against them (red: the sample
-codec with its two numbers swapped both ways, which keeps the laws, refused).
+codec with its two numbers swapped both ways, which keeps the laws, refused). The fresh review
+(docs/reviews/2026-12-15-fresh-review-frames.md): (1) `secret` and `secret_number` are a payload
+codec's alone: `exchange.py` refuses an end, or a part of one, that calls either (red:
+`sample/frames/red/leak.h`, its user's value's number as the nonce, in the clear); (2) prove.sh owes,
+of the payload codec a pair names (`frames P`), that it is some lawful `pe` and `pd`; (4) the binding
+is handed nonces only rising, each once at most. Its 3 (a failed seal) stays recorded.
 
 **An end over Strong::Frames: the bytes around a cipher, proved once** (since 2026-12-15, the owner:
 "yes, adopt it with the Codex review"; docs/QUEUE.md item 56, G4 as superseded). How a program puts
@@ -745,10 +750,13 @@ line of its own that a person must read:
    `has`, `size`, `write` into a window of exactly that size, `reads`, `read`: frames.h says the
    contract), whose model is proved to be `pe` and `pd` (`Frames.Codes`, of every term a C++ term can
    be and every byte string). So of the codec a person reads `pe` and `pd` alone: a C++ codec that
-   keeps the laws but is not them (two fields swapped both ways) is refused. Sample:
-   `sample/frames/fields.h`, two numbers then a fragment of variable length: `frames/Fields.lean`
-   (`Fields.laws`), `frames/FieldsCodeProof.lean` (`Fields.code`), proved as a domain
-   (`proofs/FieldsProof.lean`) and run (`frames/run.cpp`).
+   keeps the laws but is not them (two fields swapped both ways) is refused. prove.sh owes it of the
+   pair (step 4): `gen/CPayloadOwed.lean`, that the codec's C++ is some `pe` and `pd` keeping the two
+   laws, proved in `proofs/CPayloadProof.lean` and audited. The codec alone may call `secret` and
+   `secret_number` (term.h): an end, or a part of one, that does is refused. Sample:
+   `sample/frames/fields.h`, two numbers then a fragment of variable length:
+   `proofs/FieldsPayloadProof.lean` (its `pe`, `pd`, their laws, and `Fields.code`), proved as a domain
+   (`proofs/FieldsProof.lean`), over the stand-in cipher (`frames/Fields.lean`) and run (`frames/run.cpp`).
 2. **Write each end as an end of terms that never touches a frame.** A class with a constructor of
    no arguments and, for each of its two steps, a const method saying what the step gives back and
    one taking it (the wrapper asks, then commits: below): `Strong::Term receive_gives( uint64_t from,
@@ -771,8 +779,8 @@ line of its own that a person must read:
    (0: nothing). False is nothing to send, and nearly always a refusal: the step was not taken, the end
    is as it was. **Ask, then commit:** the wrapper opens the frame, asks the end what it gives back
    (const), has the codec write that into `out`, and only when each has said yes takes the end's step;
-   then the binding seals. So nothing is undone, no copy of the end is made, and a nonce handed to the
-   library is never handed it again: when the library fails to seal, after the step, the step stands
+   then the binding seals. So nothing is undone, no copy of the end is made, and the library is
+   handed nonces only rising (a nonce not above every one sealed before, or 2^64 - 1, is refused), so never one twice: when the library fails to seal, after the step, the step stands
    and its frame is lost (as the network may lose any). A call while another of the wrapper is under
    way (reentered) is refused. The program may go on or end the link. The wrapper keeps no copy of the
    plaintext: it seals in `out` and opens into `out`, wiping what it opened. Nothing else of the wrapper is
@@ -781,7 +789,8 @@ line of its own that a person must read:
    copying or moving an end, an unresolved `receive` or `act` in a template, and the wrapper driving
    an end not named are refused, naming the rule. Hold one wrapper and one pair of ends per key and
    session (the K4 says so; the lint does not see keys).
-4. **Claim and prove as of any exchange.** `from/A_B` says `frames`; `claims/A_B.claims.cpp` is
+4. **Claim and prove as of any exchange.** `from/A_B` says `frames C`, C the payload codec (proved
+   before it in the run, its `CPayloadProof.lean` too); `claims/A_B.claims.cpp` is
    written as for any exchange (below), and is of the ends' terms over the wrapper
    (`Network.Frames.terms`; run small so, `-DPROOC_FRAMED`; a claim that calls an end's `receive`
    itself hands it the term as it is, not unframed). What is owed adds that every run of
