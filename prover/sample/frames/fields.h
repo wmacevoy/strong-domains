@@ -4,9 +4,10 @@
   first, followed by a fragment of variable length: the user's value `secret( k )` (k from 1) as its
   bytes most significant first, with no leading zero byte (one to eight bytes). Its term is
   pair( pub( a ), pair( pub( b ), secret( k ) ) ); any other term has no bytes, and any other bytes
-  are no term's. Its meaning is `Fields.pe` and `Fields.pd` (frames/Fields.lean), where its two laws,
-  what is written is read back and what is read is what was written of it, are proved (`Fields.laws`);
-  that these lines are those functions is read by a person, and run (frames/run.cpp).
+  are no term's. Its meaning is `Fields.pe` and `Fields.pd` (frames/Fields.lean), where its two laws
+  are proved (`Fields.laws`). This class is read by the generator (a domain, as Head is), and its
+  model is proved to BE pe and pd (`Frames.Codes`, frames/FieldsCode.lean; the second review, 4):
+  so the laws are of the code that runs.
 */
 #include <cstdint>
 
@@ -16,53 +17,202 @@
 class Fields
 {
 public:
-  /* p's bytes at the start of out, their length in len; false if p has none or they do not fit. */
-  static bool write( const Strong::Term& p, Strong::subarray<unsigned char*> out, uint64_t& len ) noexcept
+  Fields() noexcept
   {
-    len = 0;
-    if ( p.kind() != Strong::Term::PAIR || p.part( 0 ).kind() != Strong::Term::PUB || p.part( 1 ).kind() != Strong::Term::PAIR )
-      return false;
-    const Strong::Term& rest = p.part( 1 );
-    if ( rest.part( 0 ).kind() != Strong::Term::PUB || rest.part( 1 ).kind() != Strong::Term::SECRET || rest.part( 1 ).n() == 0 )
-      return false;
-    uint64_t k = rest.part( 1 ).n();
-    uint64_t f = 8;
-    while ( ( k >> ( 8 * ( f - 1 ) ) ) == 0 )
-      f--;
-    if ( out.size() < 16 + f )
-      return false;
-    put( out, 0, 8, p.part( 0 ).n() );
-    put( out, 8, 8, rest.part( 0 ).n() );
-    put( out, 16, f, k );
-    len = 16 + f;
-    return true;
+    unused = 0;
   }
 
-  /* The term whose bytes are all of in; false if in is no term's bytes. */
-  static bool read( Strong::subarray<const unsigned char*> in, Strong::Term& p ) noexcept
+  /* Whether p has bytes: pair( pub( a ), pair( pub( b ), secret( k ) ) ). */
+  bool has( const Strong::Term& p ) const noexcept
   {
-    if ( in.size() < 17 || in.size() > 24 || in.at( 16 ) == 0 )
+    if ( !Strong::is_pair( p ) || !Strong::is_pub( Strong::first( p ) ) ) {
       return false;
-    uint64_t a = get( in, 0, 8 );
-    uint64_t b = get( in, 8, 8 );
-    uint64_t k = get( in, 16, in.size() - 16 );
-    p = Strong::pair( Strong::pub( a ), Strong::pair( Strong::pub( b ), Strong::Term::make( Strong::Term::SECRET, k ) ) );
+    }
+    Strong::Term rest = Strong::second( p );
+    return Strong::is_pair( rest ) && Strong::is_pub( Strong::first( rest ) ) && Strong::is_secret( Strong::second( rest ) );
+  }
+
+  /* The length of p's bytes, p having bytes: sixteen, then the fragment's, one to eight. */
+  uint64_t size( const Strong::Term& p ) const noexcept
+  {
+    uint64_t k = Strong::secret_number( Strong::second( Strong::second( p ) ) );
+    if ( ( k >> 56 ) != 0 ) {
+      return 24;
+    }
+    if ( ( k >> 48 ) != 0 ) {
+      return 23;
+    }
+    if ( ( k >> 40 ) != 0 ) {
+      return 22;
+    }
+    if ( ( k >> 32 ) != 0 ) {
+      return 21;
+    }
+    if ( ( k >> 24 ) != 0 ) {
+      return 20;
+    }
+    if ( ( k >> 16 ) != 0 ) {
+      return 19;
+    }
+    if ( ( k >> 8 ) != 0 ) {
+      return 18;
+    }
+    return 17;
+  }
+
+  /* v's eight bytes into out from i, most significant first, if they fit; else nothing written. */
+  void put( Strong::subarray<unsigned char*> out, uint64_t i, uint64_t v ) const noexcept
+  {
+    if ( out.size() < 8 || i > out.size() - 8 ) {
+      return;
+    }
+    out.set( i + 0, static_cast<unsigned char>( v >> 56 ) );
+    out.set( i + 1, static_cast<unsigned char>( v >> 48 ) );
+    out.set( i + 2, static_cast<unsigned char>( v >> 40 ) );
+    out.set( i + 3, static_cast<unsigned char>( v >> 32 ) );
+    out.set( i + 4, static_cast<unsigned char>( v >> 24 ) );
+    out.set( i + 5, static_cast<unsigned char>( v >> 16 ) );
+    out.set( i + 6, static_cast<unsigned char>( v >> 8 ) );
+    out.set( i + 7, static_cast<unsigned char>( v ) );
+  }
+
+  /* The fragment of k, its last byte at out's last, if out is seventeen to twenty-four bytes; else nothing
+     written (one block for each length: each is one path to prove). */
+  void put_fragment( Strong::subarray<unsigned char*> out, uint64_t k ) const noexcept
+  {
+    if ( out.size() == 17 ) {
+      out.set( 16, static_cast<unsigned char>( k ) );
+      return;
+    }
+    if ( out.size() == 18 ) {
+      out.set( 16, static_cast<unsigned char>( k >> 8 ) );
+      out.set( 17, static_cast<unsigned char>( k ) );
+      return;
+    }
+    if ( out.size() == 19 ) {
+      out.set( 16, static_cast<unsigned char>( k >> 16 ) );
+      out.set( 17, static_cast<unsigned char>( k >> 8 ) );
+      out.set( 18, static_cast<unsigned char>( k ) );
+      return;
+    }
+    if ( out.size() == 20 ) {
+      out.set( 16, static_cast<unsigned char>( k >> 24 ) );
+      out.set( 17, static_cast<unsigned char>( k >> 16 ) );
+      out.set( 18, static_cast<unsigned char>( k >> 8 ) );
+      out.set( 19, static_cast<unsigned char>( k ) );
+      return;
+    }
+    if ( out.size() == 21 ) {
+      out.set( 16, static_cast<unsigned char>( k >> 32 ) );
+      out.set( 17, static_cast<unsigned char>( k >> 24 ) );
+      out.set( 18, static_cast<unsigned char>( k >> 16 ) );
+      out.set( 19, static_cast<unsigned char>( k >> 8 ) );
+      out.set( 20, static_cast<unsigned char>( k ) );
+      return;
+    }
+    if ( out.size() == 22 ) {
+      out.set( 16, static_cast<unsigned char>( k >> 40 ) );
+      out.set( 17, static_cast<unsigned char>( k >> 32 ) );
+      out.set( 18, static_cast<unsigned char>( k >> 24 ) );
+      out.set( 19, static_cast<unsigned char>( k >> 16 ) );
+      out.set( 20, static_cast<unsigned char>( k >> 8 ) );
+      out.set( 21, static_cast<unsigned char>( k ) );
+      return;
+    }
+    if ( out.size() == 23 ) {
+      out.set( 16, static_cast<unsigned char>( k >> 48 ) );
+      out.set( 17, static_cast<unsigned char>( k >> 40 ) );
+      out.set( 18, static_cast<unsigned char>( k >> 32 ) );
+      out.set( 19, static_cast<unsigned char>( k >> 24 ) );
+      out.set( 20, static_cast<unsigned char>( k >> 16 ) );
+      out.set( 21, static_cast<unsigned char>( k >> 8 ) );
+      out.set( 22, static_cast<unsigned char>( k ) );
+      return;
+    }
+    if ( out.size() == 24 ) {
+      out.set( 16, static_cast<unsigned char>( k >> 56 ) );
+      out.set( 17, static_cast<unsigned char>( k >> 48 ) );
+      out.set( 18, static_cast<unsigned char>( k >> 40 ) );
+      out.set( 19, static_cast<unsigned char>( k >> 32 ) );
+      out.set( 20, static_cast<unsigned char>( k >> 24 ) );
+      out.set( 21, static_cast<unsigned char>( k >> 16 ) );
+      out.set( 22, static_cast<unsigned char>( k >> 8 ) );
+      out.set( 23, static_cast<unsigned char>( k ) );
+      return;
+    }
+  }
+
+  /* p's bytes into out, when p has bytes and out is size( p ) bytes; else nothing written. */
+  void write( const Strong::Term& p, Strong::subarray<unsigned char*> out ) const noexcept
+  {
+    if ( !has( p ) || out.size() != size( p ) ) {
+      return;
+    }
+    put( out, 0, Strong::number( Strong::first( p ) ) );
+    put( out, 8, Strong::number( Strong::first( Strong::second( p ) ) ) );
+    put_fragment( out, Strong::secret_number( Strong::second( Strong::second( p ) ) ) );
+  }
+
+  /* Whether in is some payload's bytes: seventeen to twenty-four, the fragment's first not zero. */
+  bool reads( Strong::subarray<const unsigned char*> in ) const noexcept
+  {
+    return in.size() >= 17 && in.size() <= 24 && in.at( 16 ) != 0;
+  }
+
+  /* The eight bytes of in from i, most significant first; 0 if in has not eight from i. */
+  uint64_t word( Strong::subarray<const unsigned char*> in, uint64_t i ) const noexcept
+  {
+    if ( in.size() < 8 || i > in.size() - 8 ) {
+      return 0;
+    }
+    return ( static_cast<uint64_t>( in.at( i + 0 ) ) << 56 ) | ( static_cast<uint64_t>( in.at( i + 1 ) ) << 48 ) | ( static_cast<uint64_t>( in.at( i + 2 ) ) << 40 ) | ( static_cast<uint64_t>( in.at( i + 3 ) ) << 32 ) | ( static_cast<uint64_t>( in.at( i + 4 ) ) << 24 ) | ( static_cast<uint64_t>( in.at( i + 5 ) ) << 16 ) | ( static_cast<uint64_t>( in.at( i + 6 ) ) << 8 ) | static_cast<uint64_t>( in.at( i + 7 ) );
+  }
+
+  /* The fragment, in's bytes from 16, most significant first; 0 if in is not seventeen to twenty-four bytes
+     (one return for each length: each is one path to prove). */
+  uint64_t fragment( Strong::subarray<const unsigned char*> in ) const noexcept
+  {
+    if ( in.size() == 17 ) {
+      return static_cast<uint64_t>( in.at( 16 ) );
+    }
+    if ( in.size() == 18 ) {
+      return ( static_cast<uint64_t>( in.at( 16 ) ) << 8 ) | static_cast<uint64_t>( in.at( 17 ) );
+    }
+    if ( in.size() == 19 ) {
+      return ( static_cast<uint64_t>( in.at( 16 ) ) << 16 ) | ( static_cast<uint64_t>( in.at( 17 ) ) << 8 ) | static_cast<uint64_t>( in.at( 18 ) );
+    }
+    if ( in.size() == 20 ) {
+      return ( static_cast<uint64_t>( in.at( 16 ) ) << 24 ) | ( static_cast<uint64_t>( in.at( 17 ) ) << 16 ) | ( static_cast<uint64_t>( in.at( 18 ) ) << 8 ) | static_cast<uint64_t>( in.at( 19 ) );
+    }
+    if ( in.size() == 21 ) {
+      return ( static_cast<uint64_t>( in.at( 16 ) ) << 32 ) | ( static_cast<uint64_t>( in.at( 17 ) ) << 24 ) | ( static_cast<uint64_t>( in.at( 18 ) ) << 16 ) | ( static_cast<uint64_t>( in.at( 19 ) ) << 8 ) | static_cast<uint64_t>( in.at( 20 ) );
+    }
+    if ( in.size() == 22 ) {
+      return ( static_cast<uint64_t>( in.at( 16 ) ) << 40 ) | ( static_cast<uint64_t>( in.at( 17 ) ) << 32 ) | ( static_cast<uint64_t>( in.at( 18 ) ) << 24 ) | ( static_cast<uint64_t>( in.at( 19 ) ) << 16 ) | ( static_cast<uint64_t>( in.at( 20 ) ) << 8 ) | static_cast<uint64_t>( in.at( 21 ) );
+    }
+    if ( in.size() == 23 ) {
+      return ( static_cast<uint64_t>( in.at( 16 ) ) << 48 ) | ( static_cast<uint64_t>( in.at( 17 ) ) << 40 ) | ( static_cast<uint64_t>( in.at( 18 ) ) << 32 ) | ( static_cast<uint64_t>( in.at( 19 ) ) << 24 ) | ( static_cast<uint64_t>( in.at( 20 ) ) << 16 ) | ( static_cast<uint64_t>( in.at( 21 ) ) << 8 ) | static_cast<uint64_t>( in.at( 22 ) );
+    }
+    if ( in.size() == 24 ) {
+      return ( static_cast<uint64_t>( in.at( 16 ) ) << 56 ) | ( static_cast<uint64_t>( in.at( 17 ) ) << 48 ) | ( static_cast<uint64_t>( in.at( 18 ) ) << 40 ) | ( static_cast<uint64_t>( in.at( 19 ) ) << 32 ) | ( static_cast<uint64_t>( in.at( 20 ) ) << 24 ) | ( static_cast<uint64_t>( in.at( 21 ) ) << 16 ) | ( static_cast<uint64_t>( in.at( 22 ) ) << 8 ) | static_cast<uint64_t>( in.at( 23 ) );
+    }
+    return 0;
+  }
+
+  /* The payload whose bytes are in, when reads( in ); else pub( 0 ). */
+  Strong::Term read( Strong::subarray<const unsigned char*> in ) const noexcept
+  {
+    if ( !reads( in ) ) {
+      return Strong::pub( 0 );
+    }
+    return Strong::pair( Strong::pub( word( in, 0 ) ), Strong::pair( Strong::pub( word( in, 8 ) ), Strong::secret( fragment( in ) ) ) );
+  }
+
+  bool invariant() const
+  {
     return true;
   }
 
 private:
-  /* The low n bytes of v, most significant first, from i. */
-  static void put( Strong::subarray<unsigned char*> out, uint64_t i, uint64_t n, uint64_t v ) noexcept
-  {
-    for ( uint64_t j = 0; j < n; j++ )
-      out.set( i + j, static_cast<unsigned char>( v >> ( 8 * ( n - 1 - j ) ) ) );
-  }
-
-  static uint64_t get( Strong::subarray<const unsigned char*> in, uint64_t i, uint64_t n ) noexcept
-  {
-    uint64_t v = 0;
-    for ( uint64_t j = 0; j < n; j++ )
-      v = ( v << 8 ) | in.at( i + j );
-    return v;
-  }
+  uint8_t unused;
 };

@@ -85,7 +85,8 @@ def not_checked(cursor, method_name, used_name):
 TERM_OPS = {"pub": (["u64"], "term"), "key": ([], "term"), "pair": (["term", "term"], "term"),
             "first": (["term"], "term"), "second": (["term"], "term"), "is_pub": (["term"], "bool"),
             "number": (["term"], "u64"), "seal": (["term"] * 3, "term"), "opens": (["term"] * 3, "bool"),
-            "opened": (["term"] * 3, "term")}
+            "opened": (["term"] * 3, "term"), "secret": (["u64"], "term"), "is_pair": (["term"], "bool"),
+            "is_secret": (["term"], "bool"), "secret_number": (["term"], "u64")}
 
 
 def in_term_h(c):

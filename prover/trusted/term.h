@@ -59,6 +59,14 @@ inline Term second( const Term& t ) noexcept { return t.kind() == Term::PAIR ? t
 inline bool is_pub( const Term& t ) noexcept { return t.kind() == Term::PUB; }
 /* The number of a public term; of anything else, 0. */
 inline uint64_t number( const Term& t ) noexcept { return t.kind() == Term::PUB ? t.n() : 0; }
+/* A user's value k (Network.given): never the key, so secret( 0 ) is pub( 0 ). For a payload's codec
+   (trusted/frames.h, THE CODEC), which reads a value back from its bytes. */
+inline Term secret( uint64_t k ) noexcept { return k == 0 ? pub( 0 ) : Term::make( Term::SECRET, k ); }
+inline bool is_pair( const Term& t ) noexcept { return t.kind() == Term::PAIR; }
+/* Whether t is a user's value (not the key). */
+inline bool is_secret( const Term& t ) noexcept { return t.kind() == Term::SECRET && t.n() != 0; }
+/* The number of a user's value; of anything else, 0. */
+inline uint64_t secret_number( const Term& t ) noexcept { return is_secret( t ) ? t.n() : 0; }
 /* `plain` sealed under `key` and `nonce`. */
 inline Term seal( const Term& key, const Term& nonce, const Term& plain ) noexcept
 {

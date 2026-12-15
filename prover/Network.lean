@@ -283,6 +283,16 @@ def is_pub : Term → Bool
 def number : Term → BitVec 64
   | .pub n => BitVec.ofNat 64 n
   | _ => 0
+def secret (k : BitVec 64) : Term := if k = 0 then .pub 0 else .secret k.toNat
+def is_pair : Term → Bool
+  | .pair _ _ => true
+  | _ => false
+def is_secret : Term → Bool
+  | .secret k => k != 0
+  | _ => false
+def secret_number : Term → BitVec 64
+  | .secret k => if k = 0 then 0 else BitVec.ofNat 64 k
+  | _ => 0
 def «seal» (k n p : Term) : Term := .seal k n p
 def opens (k n : Term) : Term → Bool
   | .seal k' n' _ => k' == k && n' == n

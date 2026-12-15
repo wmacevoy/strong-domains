@@ -42,18 +42,23 @@
  * A FRAME is the nonce, eight bytes most significant first (the head), then what the cipher seals,
  * under the key and that nonce, of the payload's bytes as THE CODEC writes them.
  *
- * THE CODEC, `C`, is the adopter's: its plaintext's own layout (fields, a fragment, ...), a domain
- * proved to keep the codec's laws (`Frames.Laws.writes` and `.reads`, of its meaning `Spec.pe` and
- * `Spec.pd`: what is written is read back; what is read is what was written of it, byte for byte, so
- * bytes that are no payload's are refused). It has
- *     static bool write( const Strong::Term& p, subarray<unsigned char*> out, uint64_t& len ) noexcept;
- *         p's bytes written at the start of out, their length in len, true; false if p has no bytes
- *         or they do not fit (what it wrote of out is then not relied on: the wrapper wipes it)
- *     static bool read( subarray<const unsigned char*> in, Strong::Term& p ) noexcept;
- *         true and p the payload whose bytes are all of in; false if in is no payload's bytes
- * That the codec's C++ is its pe and pd is read by a person, as the binding is (second review, 4).
- * Its lengths are public (the K4 hides none): a codec whose length tells a secret tells it.
- * Sample: sample/frames/fields.h, two numbers then a fragment (frames/Fields.lean, its laws proved).
+ * THE CODEC, `C`, is the adopter's: its plaintext's own layout (fields, a fragment, ...). Its meaning
+ * is `Spec.pe` and `Spec.pd`, written in Lean by the adopter, of which the codec's laws are proved
+ * (`Frames.Laws.writes` and `.reads`: what is written is read back; what is read is what was written
+ * of it, byte for byte, so bytes that are no payload's are refused). Its C++ is a domain the
+ * generator reads (prooc.py: no memory error, each method const), and its model is proved to BE pe
+ * and pd (`Frames.Codes`, Frames.lean; second review, 4), so that nothing of it is read by a person
+ * but pe and pd. It is made by `C()` and has, each const noexcept:
+ *     bool has( const Strong::Term& p )           whether p has bytes (pe p is some)
+ *     uint64_t size( const Strong::Term& p )      their length, p having bytes
+ *     void write( const Strong::Term& p, subarray<unsigned char*> out )
+ *                                                 p's bytes, every one of out's, out being size( p ) bytes
+ *     bool reads( subarray<const unsigned char*> in )   whether in is a payload's bytes (pd in is some)
+ *     Strong::Term read( subarray<const unsigned char*> in )   that payload, when reads( in )
+ * `Frames.Codes` asks these of every term whose numbers fit 64 bits (all a C++ term holds) and every
+ * byte string. Its lengths are public (the K4 hides none): a codec whose length tells a secret tells it.
+ * Sample: sample/frames/fields.h, two numbers then a fragment (frames/Fields.lean, its pe, pd and
+ * laws; frames/FieldsCodeProof.lean, its C++ proved to be them).
  *
  * THE BINDING, `A`, is the program's own binding of a library's AEAD, read by a person once per
  * library: it holds the key, and has
@@ -197,17 +202,18 @@ private:
     for ( uint64_t i = 0; i < HEAD; i++ )
       n = ( n << 8 ) | in.at( i );
     subarray<unsigned char*> plain = out.sub( 0, k );
-    Term p;
     Opened o = a_.open( n, in.sub( HEAD, k + TAG ), plain );
-    if ( o == Opened::YES && C::read( subarray<const unsigned char*>( plain.data(), k ), p ) )
-      g = pair( pub( n ), p );
+    const C c;
+    subarray<const unsigned char*> x( plain.data(), k );
+    if ( o == Opened::YES && c.reads( x ) )
+      g = pair( pub( n ), c.read( x ) );
     wipe( plain );
     return o != Opened::FAILED;
   }
 
   /* The ask of what the end gave back (Frames.toSend, Spec.frames): pair( pub( n ), p ) written at the
      start of `out` as its head and the payload's bytes, ready to seal (r: its nonce and length); pub( m )
-     nothing (out not written). False (refused, out wiped) for anything else, a payload the codec
+     nothing (out not written). False (refused, out not written) for anything else, a payload the codec
      writes no bytes of, or a frame longer than out. */
   struct Ready {
     bool sends = false;
@@ -222,13 +228,12 @@ private:
       return false;
     uint64_t n = t.part( 0 ).n();
     subarray<unsigned char*> room = out.sub( HEAD, out.size() - HEAD - TAG );
-    uint64_t k = 0;
-    if ( !C::write( t.part( 1 ), room, k ) || k > room.size() ) {
-      wipe( room );
+    const C c;
+    if ( !c.has( t.part( 1 ) ) || c.size( t.part( 1 ) ) > room.size() )
       return false;
-    }
-    /* what the codec left past its bytes, wiped: the laws do not see it (second review, 1) */
-    wipe( room.sub( k, room.size() - k ) );
+    uint64_t k = c.size( t.part( 1 ) );
+    /* the codec writes exactly its k bytes (`Frames.Codes`): nothing past them (second review, 1) */
+    c.write( t.part( 1 ), room.sub( 0, k ) );
     for ( uint64_t i = 0; i < HEAD; i++ )
       out.set( i, static_cast<unsigned char>( n >> ( 8 * ( HEAD - 1 - i ) ) ) );
     r.sends = true;

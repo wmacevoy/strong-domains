@@ -71,17 +71,15 @@ struct Stand {
   }
 };
 
-/* The sample's codec, but leaving a byte of the plaintext past what it wrote (docs/reviews/
-   2026-12-15-codex-frames.md, second review, 1): the laws cannot see it; the wrapper must wipe it. */
-struct Scribble {
-  static bool write( const Strong::Term& p, subarray<unsigned char*> out, uint64_t& len ) noexcept
+/* The sample's codec, noting how much of out it is handed (docs/reviews/2026-12-15-codex-frames.md,
+   second review, 1): a codec that would leave plaintext past its bytes must have none to leave it in. */
+static uint64_t scribble_room = 0;
+struct Scribble : Fields {
+  void write( const Strong::Term& p, subarray<unsigned char*> out ) const noexcept
   {
-    if ( !Fields::write( p, out, len ) )
-      return false;
-    out.set( out.size() - 1, 0x42 );
-    return true;
+    scribble_room = out.size();
+    Fields::write( p, out );
   }
-  static bool read( subarray<const unsigned char*> in, Strong::Term& p ) noexcept { return Fields::read( in, p ); }
 };
 
 /* An end that gives back what it is told to, and keeps what it is handed. */
@@ -149,8 +147,8 @@ struct Reenter;
 static const Strong::Frames<Rec, Reenter>* re_f = nullptr;
 static Counter* re_e = nullptr;
 static unsigned char re_out[128];
-struct Reenter {
-  static bool write( const Strong::Term& p, subarray<unsigned char*> out, uint64_t& len ) noexcept
+struct Reenter : Fields {
+  void write( const Strong::Term& p, subarray<unsigned char*> out ) const noexcept
   {
     if ( re_f != nullptr ) {
       const Strong::Frames<Rec, Reenter>* f = re_f;
@@ -158,9 +156,8 @@ struct Reenter {
       re_f = nullptr;
       f->act( *re_e, Strong::Term::make( Strong::Term::SECRET, 9 ), subarray<unsigned char*>( re_out, sizeof re_out ), l );
     }
-    return Fields::write( p, out, len );
+    Fields::write( p, out );
   }
-  static bool read( subarray<const unsigned char*> in, Strong::Term& p ) noexcept { return Fields::read( in, p ); }
 };
 
 typedef Strong::Frames<Stand, Fields> F;
@@ -273,14 +270,10 @@ int main( int argc, char** )
           "the library failing to seal: false, nothing to send, the step taken (its frame lost), the plaintext wiped" );
   fail_seal = false;
   expect( f.act( e, secret( 1 ), subarray<unsigned char*>( out, sizeof out ), n ) && e.acts == 2, "after refusals, a step taken is kept" );
-  /* (second review, 1) What a codec leaves past its bytes is wiped, on success and on refusal. */
+  /* (second review, 1) A codec is handed exactly its bytes' room: none past them to leave plaintext in. */
   {
     Strong::Frames<Stand, Scribble> s{ Stand() };
-    std::memset( out, 0xAA, sizeof out );
-    expect( s.act( e, secret( 1 ), subarray<unsigned char*>( out, 64 ), n ) && out[61] != 0x42, "a codec's scratch past its bytes: wiped before the frame is sent" );
-    fail_seal = true;
-    expect( !s.act( e, secret( 1 ), subarray<unsigned char*>( out, 64 ), n ) && out[61] != 0x42, "a codec's scratch past its bytes: wiped on refusal" );
-    fail_seal = false;
+    expect( s.act( e, secret( 1 ), subarray<unsigned char*>( out, 64 ), n ) && scribble_room == 19, "a codec is handed exactly size( p ) bytes of out" );
   }
   /* (second review, 5) A refusal writes nothing of the caller's but out: not len. */
   n = 7;

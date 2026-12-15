@@ -690,8 +690,9 @@ or `const&`) or a method's result, and is `Network.Term` in the model (`Network.
 model then imports). A class whose file includes a `term.h` is read with the prover's own text of
 it, written into the text read (`gen/C.subject.hpp`), whatever copy the file includes; a
 `Strong::Term` of any other text is refused. A term is made, taken apart and told by term.h's
-functions alone: `pub`, `key`, `pair`, `first`, `second`, `is_pub`, `number`, `seal`, `opens` and
-`opened`, each read as `Network.Ops`'s of the same name (all total: nothing is owed of a call); and
+functions alone: `pub`, `key`, `pair`, `first`, `second`, `is_pub`, `number`, `seal`, `opens`,
+`opened`, and (for a payload codec, which reads a user's value back from its bytes) `secret`
+(`secret( 0 )` is `pub( 0 )`, never the key), `is_pair`, `is_secret` and `secret_number`, each read as `Network.Ops`'s of the same name (all total: nothing is owed of a call); and
 it may be kept (`x = term;`, or `T x = term;`), handed to the class's own methods, and given back.
 Anything else done to a term is refused, saying so: a term compared (`==`), its own `kind()`, `n()`,
 `part()`, `make` or constructor, its address, and a function that is not term.h's handed one. A
@@ -723,8 +724,9 @@ window (`Strong::subarray`): what it seals here is a term, lent in place by refe
 findings (docs/reviews/2026-12-15-codex-frames.md, "Second review") are closed and a review says so.
 Fixed, each red first (frames/run.cpp), by ASK, THEN COMMIT (frames.h): (2) a library error in `open`
 refuses the step; (3) a nonce handed to the library is never handed again; (6) no copy of the end,
-and a reentered call refused; (9) the sample pair sends through `Fields`. **Open: (4)** the adopter's
-C++ codec is read against `pe`/`pd`, not proved.
+and a reentered call refused; (9) the sample pair sends through `Fields`; (4) the adopter's C++ codec
+is a domain proved to BE its `pe` and `pd` (`Frames.Codes`), not read against them (red: the sample
+codec with its two numbers swapped both ways, which keeps the laws, refused).
 
 **An end over Strong::Frames: the bytes around a cipher, proved once** (since 2026-12-15, the owner:
 "yes, adopt it with the Codex review"; docs/QUEUE.md item 56, G4 as superseded). How a program puts
@@ -736,12 +738,17 @@ line of its own that a person must read:
    `Strong::Opened::YES`, `NO` (not what seal wrote) or `FAILED` (the library failed: the step is
    refused) (`trusted/frames.h` says each's contract). It is read by a person once per library, and checked by the library's test
    vectors (the laws).
-   **And give the plaintext's layout:** a codec `C`, with `write( p, out, len )` and `read( in, p )`
-   over windows, the payload term p to the bytes of the protocol's own layout and back (frames.h says
-   the contract). Its meaning is a `pe` and a `pd` in Lean, proved to keep the codec's laws: what is
-   written is read back, and what is read is what was written of it, byte for byte (so bytes that are
-   no payload's are refused). Sample: `sample/frames/fields.h`, two numbers then a fragment of
-   variable length, proved in `frames/Fields.lean` (`Fields.laws`) and run (`frames/run.cpp`).
+   **And give the plaintext's layout:** its meaning, a `pe` and a `pd` in Lean, the payload term p to
+   the bytes of the protocol's own layout and back, proved to keep the codec's laws: what is written
+   is read back, and what is read is what was written of it, byte for byte (so bytes that are no
+   payload's are refused); and its C++, a codec `C` the generator reads as a domain (const methods
+   `has`, `size`, `write` into a window of exactly that size, `reads`, `read`: frames.h says the
+   contract), whose model is proved to be `pe` and `pd` (`Frames.Codes`, of every term a C++ term can
+   be and every byte string). So of the codec a person reads `pe` and `pd` alone: a C++ codec that
+   keeps the laws but is not them (two fields swapped both ways) is refused. Sample:
+   `sample/frames/fields.h`, two numbers then a fragment of variable length: `frames/Fields.lean`
+   (`Fields.laws`), `frames/FieldsCodeProof.lean` (`Fields.code`), proved as a domain
+   (`proofs/FieldsProof.lean`) and run (`frames/run.cpp`).
 2. **Write each end as an end of terms that never touches a frame.** A class with a constructor of
    no arguments and, for each of its two steps, a const method saying what the step gives back and
    one taking it (the wrapper asks, then commits: below): `Strong::Term receive_gives( uint64_t from,

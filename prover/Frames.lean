@@ -1,4 +1,5 @@
 import Network
+import Prooc
 
 /-! The bytes of an exchange, around a real cipher: what `Strong::Frames` (trusted/frames.h) means,
 and the theorem that carries every claim proved of two ends' terms to every run of the bytes they
@@ -7,10 +8,12 @@ Adopted from the spike of 2026-12-15 (docs/spikes/2026-12-15-cipher-bytes.md) by
 decision of that day (docs/QUEUE.md item 56, G4, superseded in part).
 
 What is trusted, read by a person once: `Spec`, `Laws`, `frame`, `frames`, `opn`, `read`, `got`,
-`unframe`, `toSend`, `sends`, `End`, `Is`, `Reach`, `terms` and `bytes`; and that frames.h's C++ is
-`frame`, `frames`, `opn`, `got`, `toSend` and `bytes`. The payload's codec (`pe`, `pd`) is not
-frames.h's: it is the adopter's, a domain proved to keep the codec's laws (`Laws.writes`,
-`Laws.reads`), so that a protocol's own layout of its plaintext is kept, and still proved. Everything after "Proved once" is a theorem the kernel checks.
+`unframe`, `toSend`, `sends`, `End`, `Is`, `Reach`, `terms`, `bytes`, `Small` and `Codes`; and that
+frames.h's C++ is `frame`, `frames`, `opn`, `got`, `toSend` and `bytes`. The payload's codec (`pe`,
+`pd`) is not frames.h's: it is the adopter's, written in Lean and proved to keep the codec's laws
+(`Laws.writes`, `Laws.reads`), so that a protocol's own layout of its plaintext is kept, and still
+proved; and its C++, a domain the generator reads, is proved to be `pe` and `pd` (`Codes`), so that
+of the codec a person reads `pe` and `pd` alone (second review, 4). Everything after "Proved once" is a theorem the kernel checks.
 
 THE ONE K4, the perfect cipher at the bytes, in two halves. (a) Delivery, formal, in `Reach`: the
 network hands an end bytes only if it knows the term they are read as (`Network.Knows` of what it has
@@ -53,6 +56,31 @@ structure Spec where
   dec : Nat → Bytes → Option Bytes
   pe : Term → Option Bytes
   pd : Bytes → Option Term
+
+/-- A term a C++ Strong::Term can be: each number in it fits 64 bits. -/
+def Small : Term → Prop
+  | .pub n => n < 2 ^ 64
+  | .secret n => n < 2 ^ 64
+  | .pair a b => Small a ∧ Small b
+  | .seal k n p => Small k ∧ Small n ∧ Small p
+
+/-- A payload codec's C++ (trusted/frames.h, THE CODEC), as the generator reads it from any state
+`me`, IS `pe` and `pd` (the second review, 4: lawful is not enough, a codec swapping two fields both
+ways keeps the laws). Of every term a C++ term can be: `has` is 1 exactly when `pe` gives bytes, 0
+otherwise; `size` is their length (under 2^63, so a window can hold them); `write`, handed any window
+of that length, whatever it held, leaves in it exactly those bytes. Of every byte string: `reads` is 1
+exactly when `pd` gives a payload, 0 otherwise; and then `read` gives that payload. Each with no
+memory error (a result at all). frames.h calls `write` only after `has` and `size`, with a window of
+that size, and `read` only after `reads`. -/
+structure Codes {C : Type} (pe : Term → Option Bytes) (pd : Bytes → Option Term) (me : C)
+    (has : C → Term → Option (C × BitVec 8)) (size : C → Term → Option (C × BitVec 64))
+    (write : C → Term → Prooc.Bytes → Option (C × Unit × Prooc.Bytes))
+    (reads : C → Prooc.Bytes → Option (C × BitVec 8)) (read : C → Prooc.Bytes → Option (C × Term)) : Prop where
+  has : ∀ p, Small p → (has me p).map (·.2) = some (if (pe p).isSome then 1 else 0)
+  size : ∀ p x, Small p → pe p = some x → x.length < 2 ^ 63 ∧ (size me p).map (·.2) = some (BitVec.ofNat 64 x.length)
+  write : ∀ p x w, Small p → pe p = some x → w.bytes.size = x.length → (write me p w).map (·.2.2.bytes.toList) = some x
+  reads : ∀ w, (reads me w).map (·.2) = some (if (pd w.bytes.toList).isSome then 1 else 0)
+  read : ∀ w p, pd w.bytes.toList = some p → (read me w).map (·.2) = some p
 
 /-- What is asked of them. Of the head: eight bytes, read back (proved of its domain). Of the
 cipher, what every deterministic AEAD keeps by its definition, and its test vectors check: what is

@@ -1,5 +1,6 @@
 import Red
 import Fields
+import FieldsCodeProof
 #print axioms Network.Frames.opn_frame
 #print axioms Network.Frames.read_frame
 #print axioms Network.Frames.reach
@@ -11,3 +12,4 @@ import Fields
 #print axioms misframing_is_not
 #print axioms Network.Frames.read_frames
 #print axioms Network.Frames.Fields.laws
+#print axioms Fields.code

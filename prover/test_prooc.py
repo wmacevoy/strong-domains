@@ -1782,8 +1782,11 @@ struct Bind {
   Strong::Opened open( uint64_t, Strong::subarray<const unsigned char*>, Strong::subarray<unsigned char*> ) const noexcept { return Strong::Opened::YES; }
 };
 struct Codec {
-  static bool write( const Strong::Term&, Strong::subarray<unsigned char*>, uint64_t& ) noexcept { return false; }
-  static bool read( Strong::subarray<const unsigned char*>, Strong::Term& ) noexcept { return false; }
+  bool has( const Strong::Term& ) const noexcept { return false; }
+  uint64_t size( const Strong::Term& ) const noexcept { return 0; }
+  void write( const Strong::Term&, Strong::subarray<unsigned char*> ) const noexcept {}
+  bool reads( Strong::subarray<const unsigned char*> ) const noexcept { return false; }
+  Strong::Term read( Strong::subarray<const unsigned char*> ) const noexcept { return Strong::pub( 0 ); }
 };
 struct Other {
   Strong::Term act_gives( const Strong::Term& g ) const noexcept { return g; }
