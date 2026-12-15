@@ -20,4 +20,6 @@ jobs:
         password: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
+      # the container's user does not own the checkout, and the check reads it with git
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - run: tools/check.sh --narrow
