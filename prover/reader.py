@@ -1878,6 +1878,12 @@ class BodyReader:
             obj = [unparen(x) for x in head.get_children()] if head is not None and head.kind == CK.MEMBER_REF_EXPR else []
             if len(obj) != 1 or obj[0].kind != CK.MEMBER_REF_EXPR or obj[0].spelling != of or of not in self.k.handles:
                 refuse(c, "'%s' is called of what is not the field its contract names (%s)" % (ref.spelling, of))
+            if obj[0].referenced is None or obj[0].referenced.kind != CK.FIELD_DECL \
+                    or any(x.kind != CK.CXX_THIS_EXPR for x in obj[0].get_children()):
+                refuse(c, "'%s' is called of a %s that is not this object's own" % (ref.spelling, of))
+            if len([x for x in ref.semantic_parent.get_children() if x.kind == CK.CXX_METHOD and x.spelling == ref.spelling]) != 1:
+                # its contract names it by its spelling alone: an overload would be taken for it
+                refuse(c, "'%s', a method outside with more than one of that name: its contract cannot say which" % ref.spelling)
             if ref.exception_specification_kind != ci.ExceptionSpecificationKind.BASIC_NOEXCEPT \
                     and not OPTIONS["outside"][ref.spelling]["throws"]:
                 refuse(c, "'%s' may throw (it does not say noexcept), and its contract does not say so "

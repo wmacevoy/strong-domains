@@ -1059,6 +1059,21 @@ def outside_twin(work):
 
 RED += [("names: another function of the spelling of one outside: was PROVED; now refused", "Twice", outside_twin, 2,
          "is not the function its contract is of")]
+
+
+# The same for a method outside (`outside open of lock`): an overload of it, another method, was taken
+# for the one its contract is of. PROVED at 4af92b9; now refused.
+def outside_overload(work):
+    replace("sample/outside/courier.h", "             Strong::aligned<16, unsigned char*> opened ) THROWS( std::runtime_error );",
+            "             Strong::aligned<16, unsigned char*> opened ) THROWS( std::runtime_error );\n"
+            "  void open( Strong::fixed<4> key, Strong::aligned<16, const unsigned char*> sealed,\n"
+            "             Strong::aligned<16, unsigned char*> opened, int more ) THROWS( std::runtime_error );")(work)
+    replace("sample/outside/courier.h", "Strong::aligned<16, unsigned char*>( got, n - 16 ) );",
+            "Strong::aligned<16, unsigned char*>( got, n - 16 ), 1 );")(work)
+
+
+RED += [("names: an overload of a method outside: was PROVED; now refused", "Courier", outside_overload, 2,
+         "a method outside with more than one of that name")]
 REFUSED_AS = {"nested": "a name that shadows another is not read", "global": "`x`, a number not declared in the claim where it is read"}
 RED += [("names: %s: was PROVED, false at 5000; now %s" % (n, "refused" if n in REFUSED_AS else "not proved"), "Key", key_claim(c, f), 1,
          REFUSED_AS.get(n, "a HOLDS of claims/Key.claims.cpp is not proved"))
