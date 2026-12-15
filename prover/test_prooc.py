@@ -1043,6 +1043,22 @@ def ns_global(work):
 
 RED += [("names: a namespace's variable read in a method: was PROVED, false at 5000; now refused", "Key", ns_global, 2,
          "a name that is not a local or a parameter")]
+
+
+# A function of the spelling of one outside the program, but another, given that one's contract (the
+# fourth fresh review of the name hygiene, 2026-12-15, 1): its answer after 100000 calls breaks the
+# contract and the invariant. PROVED at 3d7351b; now refused.
+def outside_twin(work):
+    open(os.path.join(work, "sample", "outside", "q.h"), "w").write(
+        "#pragma once\n#include <cstdint>\nnamespace q { inline int take_in( unsigned char* out, uint64_t n ) "
+        "{ (void)out; (void)n; static uint64_t c = 0; c++; return c > 100000 ? 100 : 1; } }\n")
+    open(os.path.join(work, "from", "Twice"), "a").write("includes outside/q.h\n")
+    replace("sample/outside/twice.h", '#include "../../trusted/subarray.h"', '#include "../../trusted/subarray.h"\n#include "q.h"')(work)
+    replace("sample/outside/twice.h", "int a = take_in( first, 16 );", "int a = q::take_in( first, 16 );")(work)
+
+
+RED += [("names: another function of the spelling of one outside: was PROVED; now refused", "Twice", outside_twin, 2,
+         "is not the function its contract is of")]
 REFUSED_AS = {"nested": "a name that shadows another is not read", "global": "`x`, a number not declared in the claim where it is read"}
 RED += [("names: %s: was PROVED, false at 5000; now %s" % (n, "refused" if n in REFUSED_AS else "not proved"), "Key", key_claim(c, f), 1,
          REFUSED_AS.get(n, "a HOLDS of claims/Key.claims.cpp is not proved"))

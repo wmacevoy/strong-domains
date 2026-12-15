@@ -1867,6 +1867,10 @@ class BodyReader:
         of = OPTIONS["outside"][ref.spelling]["of"]
         if (ref.kind, of is None) not in ((CK.FUNCTION_DECL, True), (CK.CXX_METHOD, False)):
             return None
+        if of is None and ref.get_usr() != OPTIONS["outside"][ref.spelling].get("usr"):
+            # another function of the same spelling (another namespace, another overload) is not the one
+            # the contract is of (fresh review of the name hygiene, 2026-12-15, 4)
+            refuse(c, "'%s' is not the function its contract is of (%s)" % (ref.spelling, OPTIONS["outside"][ref.spelling]["file"]))
         if of is not None:
             # A method of what a field holds (`outside NAME of FIELD`): that state is the method's
             # own, not modelled, as what a function keeps is (trusted: that it is its alone).

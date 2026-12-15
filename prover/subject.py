@@ -158,7 +158,7 @@ NAMES = (CK.TYPEDEF_DECL, CK.TYPE_ALIAS_DECL, CK.TYPE_ALIAS_TEMPLATE_DECL, CK.VA
 NEEDED = NAMES + (CK.CLASS_DECL, CK.STRUCT_DECL)
 
 
-def needed_text(index, path, name, std, builtin, kinds=None):
+def needed_text(index, path, name, std, builtin, kinds=None, usrs=None):
     """A declaration the class read is written with: a name for a type, or for a number; or a class
     it gives back a value of, which is not read. Its own text, as it stands in its file, in its namespaces. The file is read with
     PRELUDE before it, so that a name for a window (a template on Strong::subarray) is not dropped
@@ -185,6 +185,8 @@ def needed_text(index, path, name, std, builtin, kinds=None):
     if len(found) != 1:
         raise Unsupported("%s: %d declarations of %s that are a name for a type or a number (one is wanted)" % (path, len(found), name))
     c, spaces = found[0]
+    if usrs is not None:
+        usrs.append(c.get_usr())
     text = content.encode("utf-8")[c.extent.start.offset:c.extent.end.offset].decode("utf-8")
     return ["namespace %s {" % sp for sp in spaces] + [text + ";"] + ["}" for _ in spaces]
 
@@ -247,7 +249,9 @@ def subject_text(index, path, name, std, builtin, function=False, uses=(), needs
         out += needed_text(index, npath, nname, std, builtin)
     for oname, o in ([] if alone or name in OPTIONS["buffers"] else OPTIONS["outside"].items()):     # the functions outside, declared
         if o["of"] is None:     # (a method of what a field holds: its class is declared by `needs` or `includes`)
-            out += needed_text(index, o["file"], oname, std, builtin, kinds=(CK.FUNCTION_DECL,))
+            usrs = []
+            out += needed_text(index, o["file"], oname, std, builtin, kinds=(CK.FUNCTION_DECL,), usrs=usrs)
+            o["usr"] = usrs[0]      # the very function its contract is of: a call is matched by this, not by spelling (reader.outside_call)
     for bpath, bname in ([] if alone or name in OPTIONS["buffers"] else OPTIONS.get("buffer_files", [])):     # and its buffers' types, as they stand: not read, only compiled
         btext = subject_text(index, bpath, bname, std, builtin)[0]
         out += btext.split("\n")[1 + len(PRELUDE):]
