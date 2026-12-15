@@ -41,12 +41,18 @@ def pb : Term → Bytes
   | .pair a b => 2 :: (pb a ++ pb b)
   | .seal k n p => 3 :: (pb k ++ pb n ++ pb p)
 
-def spec : Spec where
+open Classical in
+/-- The payload's codec: a term's bytes (`pb`); bytes are read as the term they are the bytes of,
+if any. -/
+noncomputable def pd (x : Bytes) : Option Term := if e : ∃ p, pb p = x then some (Classical.choose e) else none
+
+noncomputable def spec : Spec where
   head := head
   unhead := unhead
   enc := enc
   dec := dec
-  pb := pb
+  pe p := some (pb p)
+  pd := pd
 
 theorem join (v : BitVec 64) : v.extractLsb' 56 8 ++ v.extractLsb' 48 8 ++ v.extractLsb' 40 8 ++
     v.extractLsb' 32 8 ++ v.extractLsb' 24 8 ++ v.extractLsb' 16 8 ++ v.extractLsb' 8 8 ++
@@ -135,9 +141,26 @@ theorem laws : Laws spec where
       split at h
       · simp_all [spec, enc]
       · simp at h
-  inj := by
-    intro a b h
-    exact (pb_prefix a b [] [] (by simpa [spec] using h)).1
+  writes := by
+    intro p x h
+    have h' : some (pb p) = some x := h
+    have hx : pb p = x := Option.some.inj h'
+    subst hx
+    show pd (pb p) = some p
+    have e : ∃ q, pb q = pb p := ⟨p, rfl⟩
+    have hq : Classical.choose e = p :=
+      (pb_prefix _ _ [] [] (by simpa using Classical.choose_spec e)).1
+    unfold pd
+    rw [dite_eq_left e, hq]
+  reads := by
+    intro x p h
+    simp only [spec, pd] at h ⊢
+    split at h
+    · rename_i e
+      injection h with hc
+      subst hc
+      rw [Classical.choose_spec e]
+    · simp at h
 
 end Toy
 end Frames

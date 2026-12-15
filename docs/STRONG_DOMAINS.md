@@ -464,6 +464,11 @@ end's bytes only through `Strong::Frames`, is held by `exchange.py` and the lint
 (`rules/through_frames.py`). Per adopter, a person reads only the binding of a cipher library, once
 per library. The K4 it adds, the cipher's delivery and confidentiality for one key and session, is
 stated at the head of `Frames.lean`. Reviewed before merge: `docs/reviews/2026-12-15-codex-frames.md`.
+Changed the same day, on three defects an adopter's spec side found: the payload's codec is a
+parameter (the adopter's plaintext layout, a domain proved to keep the codec's laws), Frames keeps
+no copy of the plaintext (it seals in and opens into the caller's window, wiping what it opened: the
+owner's rule of 2026-12-07, a pointer, not a copy), and it refuses a step it cannot finish by
+returning, the end as it was, rather than ending the process; reviewed again by Codex (same file).
 Half 1 stands; half 2 still holds of a program that does not use `Strong::Frames` (term.h's comment
 says so).
 

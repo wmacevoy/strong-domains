@@ -207,8 +207,9 @@ Chosen on purpose (SE1/U4), and all of it outside the proof:
   a payload or the key learned from frames, or the key used by a second binding, wrapper or session.
   Lengths are not hidden; timing is not modelled. Of the program's binding of its library (`A`),
   read by a person once per library: it calls the library with the key, nonce and windows it is
-  handed, and keeps the laws (`Frames.Laws`), which its test vectors check (as examples: they cannot
-  show a law of every input).
+  handed (sealing in place), and keeps the laws (`Frames.Laws`), which its test vectors check (as
+  examples: they cannot show a law of every input). The payload's codec (`C`) is the adopter's,
+  proved to keep the codec's two laws (`Laws.writes`, `Laws.reads`), not trusted.
 - **Lean runs a proof file's commands while it checks it.** `prove.sh` finds a proof file that
   writes over what it is checked against, and no more than that: a proof from a stranger is checked
   in a sandbox.
@@ -723,9 +724,16 @@ window (`Strong::subarray`): what it seals here is a term, lent in place by refe
 the terms of an exchange on the network as bytes, with its claims holding of the bytes, without a
 line of its own that a person must read:
 
-1. **Bind the library once.** A class `A` holding the key, with `TAG`, `seal( n, plain, out )` and
-   `open( n, in, plain )` over windows (`trusted/frames.h` says each's contract). It is read by a
-   person once per library, and checked by the library's test vectors (the laws).
+1. **Bind the library once.** A class `A` holding the key, with `TAG`, `seal( n, plain, out )` (in
+   place: plain is out's first bytes) and `open( n, in, plain )` over windows (`trusted/frames.h` says
+   each's contract). It is read by a person once per library, and checked by the library's test
+   vectors (the laws).
+   **And give the plaintext's layout:** a codec `C`, with `write( p, out, len )` and `read( in, p )`
+   over windows, the payload term p to the bytes of the protocol's own layout and back (frames.h says
+   the contract). Its meaning is a `pe` and a `pd` in Lean, proved to keep the codec's laws: what is
+   written is read back, and what is read is what was written of it, byte for byte (so bytes that are
+   no payload's are refused). Sample: `sample/frames/fields.h`, two numbers then a fragment of
+   variable length, proved in `frames/Fields.lean` (`Fields.laws`) and run (`frames/run.cpp`).
 2. **Write each end as an end of terms that never touches a frame.** A class with a constructor of
    no arguments, `Strong::Term receive( uint64_t from, const Strong::Term& got )` (or
    `receive( got )`) and `Strong::Term act( const Strong::Term& given )`. It is handed `got`,
@@ -736,10 +744,13 @@ line of its own that a person must read:
    Strong::Frames). That no nonce seals two different terms is the end's to keep, and its claims to
    show (`w.sealed_once( Strong::key() )`). What its user gives it is a secret atom
    (`Term::make( Term::SECRET, k )`, k at least 1, as the model's `Network.given`); the wrapper's
-   `act` ends the process on anything else.
-3. **Let the wrapper drive it.** The program holds a `Strong::Frames<A>` and hands each datagram
-   to `take( end, from, in, out )`, each value its user gives to `act( end, given, out )`, and sends
-   the `out` bytes they write (their length given back; 0, nothing). Nothing else of the wrapper is
+   `act` refuses anything else. The end must be copyable: the wrapper takes each step on a copy.
+3. **Let the wrapper drive it.** The program holds a `Strong::Frames<A, C>` and hands each
+   datagram to `take( end, from, in, out, len )`, each value its user gives to
+   `act( end, given, out, len )`, and, when they give back true, sends the first `len` bytes of `out`
+   (0: nothing). False is a refusal: the step was not taken, the end is as it was, nothing of `out`
+   is to be sent; the program may go on or end the link. The wrapper keeps no copy of the plaintext:
+   it seals in `out` and opens into `out`, wiping what it opened. Nothing else of the wrapper is
    public. Lint with `FRAMED_ENDS=A:B` (the ends' classes; unset, the rule checks nothing): outside
    frames.h, naming a method of an end that is not const (a call, a member pointer, `operator=`),
    copying or moving an end, an unresolved `receive` or `act` in a template, and the wrapper driving
@@ -756,9 +767,11 @@ line of its own that a person must read:
 What it does not cover: the K4 itself (a real AEAD against a network that computes; how many
 messages one key may seal); lengths (not hidden) and timing; how the key got to the two ends and that
 it is theirs alone (the binding's); terms of other sessions (G6, assumed); and what else the program
-sends: the claims are of what the ends send. The wrapper ends the process before sending when it
-cannot seal (an out window too short, the library failing, an end giving back what is neither form):
-a run that stops is still a run the model has. Sample: `sample/frames/` (`FramedSender`,
+sends: the claims are of what the ends send. The wrapper refuses a step it cannot finish (an out
+window too short, the library failing, a payload the codec writes no bytes of, an end giving back
+what is neither form) by giving back false with the end as it was: a step not taken is no step, so
+every run is still a run the model has. The payload, as a term, is the end's (handed to it, copied
+with it, freed by term.h without a wipe): an end is of terms. Sample: `sample/frames/` (`FramedSender`,
 `FramedReceiver`), its claims proved by Haiku agents from the draft, none by hand; red cases
 `frames/check.sh` (a wrapper misframing, a byte end misframing, a sender that never moves its count
 on, the rule's refusals).

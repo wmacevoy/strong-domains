@@ -6,9 +6,11 @@ hand the network. Written by hand, once, read by a person, as Network.lean is; i
 Adopted from the spike of 2026-12-15 (docs/spikes/2026-12-15-cipher-bytes.md) by the owner's
 decision of that day (docs/QUEUE.md item 56, G4, superseded in part).
 
-What is trusted, read by a person once: `Spec`, `Laws`, `frame`, `opn`, `read`, `got`, `unframe`,
-`toSend`, `sends`, `End`, `Is`, `Reach`, `terms` and `bytes`; and that frames.h's C++ is `frame`,
-`opn`, `got`, `toSend` and `bytes`. Everything after "Proved once" is a theorem the kernel checks.
+What is trusted, read by a person once: `Spec`, `Laws`, `frame`, `frames`, `opn`, `read`, `got`,
+`unframe`, `toSend`, `sends`, `End`, `Is`, `Reach`, `terms` and `bytes`; and that frames.h's C++ is
+`frame`, `frames`, `opn`, `got`, `toSend` and `bytes`. The payload's codec (`pe`, `pd`) is not
+frames.h's: it is the adopter's, a domain proved to keep the codec's laws (`Laws.writes`,
+`Laws.reads`), so that a protocol's own layout of its plaintext is kept, and still proved. Everything after "Proved once" is a theorem the kernel checks.
 
 THE ONE K4, the perfect cipher at the bytes, in two halves. (a) Delivery, formal, in `Reach`: the
 network hands an end bytes only if it knows the term they are read as (`Network.Knows` of what it has
@@ -41,50 +43,64 @@ def sealed (n : Nat) (p : Term) : Term := .pair (.pub n) (.seal K (.pub n) p)
 
 /-- The wrapper, as one program builds it: the head's codec (sample/exchange/head.h, proved as a
 domain), the real cipher under the shared key (`enc`, `dec`: the program's binding of a library),
-and the bytes of a payload (`pb`; the end lends them and does not look inside). -/
+and the payload's codec (`pe`, `pd`: the adopter's, its plaintext's own layout): `pe p` the bytes a
+payload is written as, none if the codec writes no bytes of it; `pd x` the payload bytes are read
+as, none if they are no payload's. -/
 structure Spec where
   head : Nat → Bytes
   unhead : Bytes → Option Nat
   enc : Nat → Bytes → Bytes
   dec : Nat → Bytes → Option Bytes
-  pb : Term → Bytes
+  pe : Term → Option Bytes
+  pd : Bytes → Option Term
 
 /-- What is asked of them. Of the head: eight bytes, read back (proved of its domain). Of the
 cipher, what every deterministic AEAD keeps by its definition, and its test vectors check: what is
-sealed opens to itself, and what opens was sealed so, byte for byte. Of the payload's bytes: two
-payloads are two byte strings. None of these is the K4; they are satisfiable (`Toy.laws`). -/
+sealed opens to itself, and what opens was sealed so, byte for byte. Of the payload's codec, the
+codec's two laws: what is written is read back, and what is read is what was written of it, byte for
+byte (so it refuses what is not an encoding, and two payloads are two byte strings). None of these
+is the K4; they are satisfiable (`Toy.laws`, `Fields.laws`). -/
 structure Laws (F : Spec) : Prop where
   len : ∀ n, n < 2 ^ 64 → (F.head n).length = 8
   back : ∀ n, n < 2 ^ 64 → F.unhead (F.head n) = some n
   opens : ∀ n p, F.dec n (F.enc n p) = some p
   only : ∀ n x p, F.dec n x = some p → x = F.enc n p
-  inj : ∀ a b, F.pb a = F.pb b → a = b
+  writes : ∀ p x, F.pe p = some x → F.pd x = some p
+  reads : ∀ x p, F.pd x = some p → F.pe p = some x
 
-/-- `seal( n, plain, out )`: the frame written. -/
-def Spec.frame (F : Spec) (n : Nat) (p : Term) : Bytes := F.head n ++ F.enc n (F.pb p)
+/-- `seal( n, p, out )`: the frame written of the nonce `n` and the payload's bytes `x`. -/
+def Spec.frame (F : Spec) (n : Nat) (x : Bytes) : Bytes := F.head n ++ F.enc n x
 
-open Classical in
-/-- `open( in, n, plain, len )`: the nonce and the payload, if `f` is a frame that opens under the
-key; else none (and nothing of `f` reaches the end). -/
-noncomputable def Spec.opn (F : Spec) (f : Bytes) : Option (Nat × Term) :=
+/-- What an end gives back to be sealed, as frames.h writes it: each payload's bytes by the codec,
+framed under its nonce, in order; none if the codec writes no bytes of one (frames.h refuses the
+step). -/
+def Spec.frames (F : Spec) : List (Nat × Term) → Option (List Bytes)
+  | [] => some []
+  | q :: qs => match F.pe q.2, F.frames qs with
+    | some x, some b => some (F.frame q.1 x :: b)
+    | _, _ => none
+
+/-- `open( in, n, p )`: the nonce and the payload, if `f` is a frame that opens under the key and
+what it opens to is a payload's bytes; else none (and nothing of `f` reaches the end). -/
+def Spec.opn (F : Spec) (f : Bytes) : Option (Nat × Term) :=
   match F.unhead (f.take 8) with
   | none => none
   | some n =>
     match F.dec n (f.drop 8) with
     | none => none
-    | some x => if e : ∃ p, F.pb p = x then some (n, Classical.choose e) else none
+    | some x => (F.pd x).map fun p => (n, p)
 
 /-- What bytes are, as a term: a frame that opens, the term it was sealed as; anything else,
 nothing the network does not know. Sound only because an end's bytes are frames (`Is`): bytes that
 do not open are the network's own. -/
-noncomputable def Spec.read (F : Spec) (f : Bytes) : Term :=
+def Spec.read (F : Spec) (f : Bytes) : Term :=
   match F.opn f with
   | some (n, p) => sealed n p
   | none => .pub 0
 
 /-- What frames.h hands an end over it when bytes come (`Frames::take`): `pair (pub n) p` if they
 are a frame that opens, its nonce and payload; `pub 0` if not. -/
-noncomputable def Spec.got (F : Spec) (f : Bytes) : Term :=
+def Spec.got (F : Spec) (f : Bytes) : Term :=
   match F.opn f with
   | some (n, p) => .pair (.pub n) p
   | none => .pub 0
@@ -97,7 +113,7 @@ def unframe : Term → Term
 
 /-- What an end over the wrapper gives back, as what frames.h seals of it: `pair (pub n) p`, the
 payload p sealed under the nonce n (below 2^64, as every uint64_t is); `pub _`, nothing sent;
-anything else, none: frames.h ends the process. -/
+anything else, none: frames.h refuses the step. -/
 def toSend : Term → Option (List (Nat × Term))
   | .pair (.pub n) p => if n < 2 ^ 64 then some [(n, p)] else none
   | .pub _ => some []
@@ -122,10 +138,10 @@ frame the wrapper wrote, of a nonce below 2^64, whose term is what `e` sends. -/
 structure Is (F : Spec) (e : Network.End S) (E : End S) : Prop where
   start : E.start = e.start
   receive : ∀ s x f s' out, E.receive s x f = some (s', out) →
-    ∃ fs : List (Nat × Term), (∀ q ∈ fs, q.1 < 2 ^ 64) ∧ out = fs.map (fun q => F.frame q.1 q.2) ∧
+    ∃ fs : List (Nat × Term), (∀ q ∈ fs, q.1 < 2 ^ 64) ∧ F.frames fs = some out ∧
       e.receive s x (F.read f) = some (s', fs.map (fun q => sealed q.1 q.2))
   act : ∀ s i s' out, E.act s i = some (s', out) →
-    ∃ fs : List (Nat × Term), (∀ q ∈ fs, q.1 < 2 ^ 64) ∧ out = fs.map (fun q => F.frame q.1 q.2) ∧
+    ∃ fs : List (Nat × Term), (∀ q ∈ fs, q.1 < 2 ^ 64) ∧ F.frames fs = some out ∧
       e.act s i = some (s', fs.map (fun q => sealed q.1 q.2))
 
 /-- Every world a run of two byte ends can reach. The network may hand either end any bytes, from
@@ -152,36 +168,54 @@ def terms (e : Network.End S) : Network.End S where
   act s i := (e.act s i).bind fun r => (sends r.2).map fun fs => (r.1, fs.map fun q => sealed q.1 q.2)
 
 /-- The same end, as its bytes run (frames.h's `take` and `act`): handed bytes, it is handed what
-they open to (`got`); what it sends is each frame the wrapper writes of what it gives back. -/
-noncomputable def bytes (F : Spec) (e : Network.End S) : End S where
+they open to (`got`); what it sends is each frame the wrapper writes of what it gives back. A step
+whose frames are none is not taken: frames.h gives back false and leaves the end as it was. (frames.h
+also refuses a step for what is not here, an out window too short or the library failing; a step not
+taken is no step, which every run may have.) -/
+def bytes (F : Spec) (e : Network.End S) : End S where
   start := e.start
-  receive s x f := (e.receive s x (F.got f)).bind fun r => (sends r.2).map fun fs => (r.1, fs.map fun q => F.frame q.1 q.2)
-  act s i := (e.act s i).bind fun r => (sends r.2).map fun fs => (r.1, fs.map fun q => F.frame q.1 q.2)
+  receive s x f := (e.receive s x (F.got f)).bind fun r => (sends r.2).bind fun fs => (F.frames fs).map fun out => (r.1, out)
+  act s i := (e.act s i).bind fun r => (sends r.2).bind fun fs => (F.frames fs).map fun out => (r.1, out)
 
 /-! Proved once, of every program's wrapper. -/
 
 /-- A frame the wrapper wrote opens to what it sealed. -/
-theorem opn_frame {F : Spec} (hl : Laws F) {n : Nat} (hn : n < 2 ^ 64) (p : Term) :
-    F.opn (F.frame n p) = some (n, p) := by
+theorem opn_frame {F : Spec} (hl : Laws F) {n : Nat} (hn : n < 2 ^ 64) {p : Term} {x : Bytes}
+    (hp : F.pe p = some x) : F.opn (F.frame n x) = some (n, p) := by
   have hlen := hl.len n hn
   unfold Spec.opn Spec.frame
   rw [List.take_left' hlen, hl.back n hn, List.drop_left' hlen]
   dsimp only
-  rw [hl.opens n (F.pb p)]
-  have e : ∃ q, F.pb q = F.pb p := ⟨p, rfl⟩
-  dsimp only
-  rw [dite_eq_left e]
-  rw [hl.inj _ _ (Classical.choose_spec e)]
+  rw [hl.opens n x]
+  simp [hl.writes p x hp]
 
 /-- A frame the wrapper wrote is read as the term it sealed. -/
-theorem read_frame {F : Spec} (hl : Laws F) {n : Nat} (hn : n < 2 ^ 64) (p : Term) :
-    F.read (F.frame n p) = sealed n p := by
-  simp [Spec.read, opn_frame hl hn]
+theorem read_frame {F : Spec} (hl : Laws F) {n : Nat} (hn : n < 2 ^ 64) {p : Term} {x : Bytes}
+    (hp : F.pe p = some x) : F.read (F.frame n x) = sealed n p := by
+  simp [Spec.read, opn_frame hl hn hp]
 
 /-- Frames sent, read, are the terms sent. -/
-theorem read_frames {F : Spec} (hl : Laws F) {fs : List (Nat × Term)} (h : ∀ q ∈ fs, q.1 < 2 ^ 64) :
-    (fs.map (fun q => F.frame q.1 q.2)).map F.read = fs.map (fun q => sealed q.1 q.2) := by
-  simp only [List.map_map]; apply List.map_congr_left; intro q hq; exact read_frame hl (h q hq) _
+theorem read_frames {F : Spec} (hl : Laws F) {fs : List (Nat × Term)} {out : List Bytes}
+    (h : ∀ q ∈ fs, q.1 < 2 ^ 64) (hf : F.frames fs = some out) :
+    out.map F.read = fs.map (fun q => sealed q.1 q.2) := by
+  induction fs generalizing out with
+  | nil =>
+    simp only [Spec.frames, Option.some.injEq] at hf
+    subst hf
+    rfl
+  | cons q qs ih =>
+    have hq : q.1 < 2 ^ 64 := h q (by simp)
+    have hqs : ∀ r ∈ qs, r.1 < 2 ^ 64 := fun r hr => h r (by simp [hr])
+    cases hp : F.pe q.2 with
+    | none => simp [Spec.frames, hp] at hf
+    | some x =>
+      cases hb : F.frames qs with
+      | none => simp [Spec.frames, hp, hb] at hf
+      | some b =>
+        have e : F.frame q.1 x :: b = out := by
+          simpa [Spec.frames, hp, hb] using hf
+        subst e
+        rw [List.map_cons, List.map_cons, ih hqs hb, read_frame hl hq hp]
 
 /-- What `open` gives is what the bytes are read as. -/
 theorem read_of_opn {F : Spec} {f : Bytes} (h : F.opn f = some (n, p)) : F.read f = sealed n p := by
@@ -194,24 +228,24 @@ theorem reach {F : Spec} (hl : Laws F) {ea : Network.End A} {eb : Network.End B}
   induction h with
   | start sa sb => exact .start (ha.start ▸ sa) (hb.start ▸ sb)
   | @to_a w f x a' out _ k r ih =>
-    obtain ⟨fs, hq, rfl, he⟩ := ha.receive _ _ _ _ _ r
+    obtain ⟨fs, hq, hf, he⟩ := ha.receive _ _ _ _ _ r
     have e := Network.Reach.to_a ih k he
-    rw [read_frames hl hq]
+    rw [read_frames hl hq hf]
     exact e
   | @to_b w f x b' out _ k r ih =>
-    obtain ⟨fs, hq, rfl, he⟩ := hb.receive _ _ _ _ _ r
+    obtain ⟨fs, hq, hf, he⟩ := hb.receive _ _ _ _ _ r
     have e := Network.Reach.to_b ih k he
-    rw [read_frames hl hq]
+    rw [read_frames hl hq hf]
     exact e
   | a_acts _ r ih =>
-    obtain ⟨fs, hq, rfl, he⟩ := ha.act _ _ _ _ r
+    obtain ⟨fs, hq, hf, he⟩ := ha.act _ _ _ _ r
     have e := Network.Reach.a_acts ih he
-    rw [read_frames hl hq]
+    rw [read_frames hl hq hf]
     exact e
   | b_acts _ r ih =>
-    obtain ⟨fs, hq, rfl, he⟩ := hb.act _ _ _ _ r
+    obtain ⟨fs, hq, hf, he⟩ := hb.act _ _ _ _ r
     have e := Network.Reach.b_acts ih he
-    rw [read_frames hl hq]
+    rw [read_frames hl hq hf]
     exact e
 
 /-- What the network's bytes are read as, unsealed, is what frames.h hands the end. -/
@@ -271,19 +305,21 @@ theorem is {F : Spec} (_hl : Laws F) (e : Network.End S) : Is F (terms e) (bytes
   refine ⟨rfl, ?_, ?_⟩
   · intro s x f s' out h
     obtain ⟨r, hr, h1⟩ := Option.bind_eq_some_iff.mp h
-    obtain ⟨fs, hfs, h2⟩ := Option.map_eq_some_iff.mp h1
-    simp only [Prod.mk.injEq] at h2
-    obtain ⟨rfl, rfl⟩ := h2
-    refine ⟨fs, sends_lt hfs, rfl, ?_⟩
+    obtain ⟨fs, hfs, h2⟩ := Option.bind_eq_some_iff.mp h1
+    obtain ⟨o, ho, h3⟩ := Option.map_eq_some_iff.mp h2
+    simp only [Prod.mk.injEq] at h3
+    obtain ⟨rfl, rfl⟩ := h3
+    refine ⟨fs, sends_lt hfs, ho, ?_⟩
     show (e.receive s x (unframe (F.read f))).bind _ = _
     rw [unframe_read, hr]
     simp [hfs]
   · intro s i s' out h
     obtain ⟨r, hr, h1⟩ := Option.bind_eq_some_iff.mp h
-    obtain ⟨fs, hfs, h2⟩ := Option.map_eq_some_iff.mp h1
-    simp only [Prod.mk.injEq] at h2
-    obtain ⟨rfl, rfl⟩ := h2
-    refine ⟨fs, sends_lt hfs, rfl, ?_⟩
+    obtain ⟨fs, hfs, h2⟩ := Option.bind_eq_some_iff.mp h1
+    obtain ⟨o, ho, h3⟩ := Option.map_eq_some_iff.mp h2
+    simp only [Prod.mk.injEq] at h3
+    obtain ⟨rfl, rfl⟩ := h3
+    refine ⟨fs, sends_lt hfs, ho, ?_⟩
     show (e.act s i).bind _ = _
     rw [hr]
     simp [hfs]
