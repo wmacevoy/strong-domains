@@ -484,7 +484,9 @@ RED = [
      replace("sample/view/kept.h", "take( data.sub( 1, 8 ) );", "take( data.sub( 2, 8 ) );"), 1, "KeptProof.lean"),
     ("a sub() of a sub(), a window made in passing: refused (outside the subset)", "Kept",
      replace("sample/view/kept.h", "take( data.sub( 1, 8 ) );", "take( data.sub( 1, 8 ).sub( 0, 8 ) );"),
-     2, "not in the spike's subset"),
+     # Refused by window_arg's own words since 7611196 (G1), which reads a call statement C++ wraps in an
+     # unexposed expression; before it, the statement fell to "not in the spike's subset".
+     2, "sub() of something that is not one of this method's window parameters"),
     ("a window's copy() into what is not one of the class's arrays of bytes: refused", "Kept",
      replace("sample/view/kept.h", "data.copy( bytes, 1, 8 );", "data.copy( &got, 1, 4 );"),
      2, "not one of this class's arrays of bytes"),
