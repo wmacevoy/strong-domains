@@ -25,8 +25,8 @@ opens. (b) Confidentiality, which `Reach` does not state and every secrecy claim
 anyone can compute from the bytes sent is no more than `Network.Knows` of their terms, so a payload is
 not learned from its frame, nor the key from frames, without the key; timing is not modelled. Lengths
 are the codec's: that they tell nothing of a user's value is a second K4 the adopter states of its
-codec (`Frames.Hides`, Sound.lean), not owed here. Both are of one key, held by one codec, used by one
-wrapper for one pair of ends, each one state from its constructor on, in one session, and never again
+codec (`Frames.Hides`, Sound.lean), not owed here. Both are of one key, held by one codec, lent to one
+wrapper in its life (frames.h: lent, not copied, and ended once it fails to seal) for one pair of ends, each one state from its constructor on, in one session, and never again
 after it (terms of other sessions, G6, are assumed absent). Shown wrong by: a frame that opens which no
 end sealed (a forgery: OCB2's 2018 break; GCM under a repeated nonce); a payload, or the key, learned
 from frames; the key used by a second codec, wrapper or session. `Laws` does not imply it: a codec

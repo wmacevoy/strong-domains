@@ -30,16 +30,21 @@
  * what it gives back (const), the codec seals that into `out`, and only when each has said yes is the
  * end's step taken. So nothing is undone, the wrapper keeps no copy of the end, and a refused step has
  * changed nothing of the end. The codec is handed nonces only rising (a nonce not above every one
- * handed to it before, or 2^64 - 1, is refused), so never one twice, even when it fails: an end that
- * gives back a nonce the codec failed to seal under is refused from then on (the program ends the
- * link). A call made while another of this wrapper is under way (reentered, from the codec) is
- * refused; calls from two threads are the program's to keep apart. `in`, `out` and `len` are the
+ * handed to it before, or 2^64 - 1, is refused), so never one twice, even when it fails. A CODEC THAT
+ * FAILS TO SEAL ENDS THE LINK: whether its library used the nonce is unknown, so from then on every
+ * `take` and `act` is refused, and `ended()` says so; the program lets the wrapper go and never lends
+ * that codec (its key) again. A call made while another of this wrapper is under way (reentered, from
+ * the codec) is refused; calls from two threads are the program's to keep apart. `in`, `out` and `len` are the
  * caller's, apart: no two overlap, and none is the end's.
  *
  * THE FRAME CODEC, `C`, is the adopter's: its head, its plaintext's layout and its cipher's binding,
  * holding the key. Its meaning is a `Frames.Spec` (`frame`, `opn`) keeping `Frames.Laws` (a frame it
  * wrote opens to what it sealed), and that its C++ is that Spec is the adopter's to prove or assume, as
- * any part of its program (sample: sample/frames/framing.h). It is held by value, and has, const noexcept:
+ * any part of its program (sample: sample/frames/framing.h). It is LENT, not copied (it holds the key: no
+ * copy of it is made here): the program owns it, it outlives the wrapper, and it is lent to this wrapper
+ * alone, ever, never to a second, even once this one is gone or ended, whose nonces would start again
+ * under the same key (a precondition, named in THE ONE K4: one codec, one wrapper). A temporary is
+ * refused (it would be gone first). It has, const noexcept:
  *     bool seal( uint64_t n, const Strong::Term& p, subarray<unsigned char*> out, uint64_t& len )
  *         the frame of the nonce n and the payload p (`Spec.frame`) written at the start of out, its
  *         length in len, and true; false if it writes none (`frame` none, out too short, the library
@@ -52,8 +57,8 @@
  * an end bytes that open only if it knows the sealed term they are read as (delivery: no forgery); and
  * nothing anyone computes from the frames sent tells more than the network knows of their terms
  * (confidentiality). Of one key, held by one codec, used by one wrapper for one pair of ends in one
- * session, never again. Lengths are the codec's: that they tell nothing of a user's value is a K4 the
- * adopter names of it (`Frames.Hides`, Sound.lean). Timing is not modelled.
+ * session, never again: the codec lent to one wrapper in its life. Lengths are the codec's: that they
+ * tell nothing of a user's value is a K4 the adopter names of it (`Frames.Hides`, Sound.lean). Timing is not modelled.
  *
  * HOW IT FAILS. Handed bytes the codec does not open, the end is handed `got` pub( 0 ): nothing of them
  * reaches it. `take` and `act` give back true and `len` 0 when the step is taken and there is nothing to
@@ -61,8 +66,8 @@
  * wiped). Every refusal comes before the end is changed: a
  * user's value that is not a secret atom; the codec failing to open or to seal; an end giving back what
  * is neither `pair( pub( n ), p )` nor `pub( m )`; a nonce not above every one handed to the codec, or
- * the last; a call while another is under way. A refused step is no step: the world is as before it, a
- * world the model has. A failed allocation (of a term, by the end or the codec) ends the process
+ * the last; a call while another is under way; any call once the codec has failed to seal (ended). A
+ * refused step is no step: the world is as before it, a world the model has. A failed allocation (of a term, by the end or the codec) ends the process
  * (term.h): it sends nothing more.
  *
  * NO COPY OF THE PLAINTEXT, and none of the end, here: the codec seals into the caller's `out` and opens
@@ -85,7 +90,9 @@ enum class Opened { YES, NO, FAILED };
 template <class C>
 class Frames {
 public:
+  /* The codec lent, for the wrapper's life: kept by reference, never copied (THE FRAME CODEC). */
   explicit Frames( const C& c ) noexcept : c_( c ) {}
+  Frames( const C&& ) = delete;
   /* Not copied: "never one nonce twice" is of one wrapper (round 7 review, N2). */
   Frames( const Frames& ) = delete;
   Frames& operator=( const Frames& ) = delete;
@@ -96,7 +103,7 @@ public:
   bool take( E& end, uint64_t from, subarray<const unsigned char*> in, subarray<unsigned char*> out, uint64_t& len ) const noexcept
   {
     Call call( busy_ );
-    if ( !call.mine )
+    if ( !call.mine || ended_ )
       return false;
     uint64_t n = 0;
     Term p;
@@ -118,7 +125,7 @@ public:
   bool act( E& end, const Term& given, subarray<unsigned char*> out, uint64_t& len ) const noexcept
   {
     Call call( busy_ );
-    if ( !call.mine )
+    if ( !call.mine || ended_ )
       return false;
     /* What a user gives is a value of its own the network does not know, as the model has it
        (Network.given i, secret( i + 1 )); anything else is refused (docs/reviews/2026-12-15-codex-frames.md, 1). */
@@ -131,6 +138,9 @@ public:
     len = k;
     return true;
   }
+
+  /* True once the codec has failed to seal: every step refused from then on (A CODEC THAT FAILS TO SEAL ENDS THE LINK). */
+  bool ended() const noexcept { return ended_; }
 
 private:
   /* One call of this wrapper at a time: one made while another is under way is refused (a reentered
@@ -166,6 +176,7 @@ private:
     /* an empty frame is refused: `len` 0 means nothing sent, and the model would have it sent (round 7 review, N1) */
     if ( !c_.seal( n, t.part( 1 ), out, k ) || k == 0 || k > out.size() ) {
       wipe( out );
+      ended_ = true;     /* the nonce may be the library's now: the link ends */
       return false;
     }
     return true;
@@ -192,8 +203,9 @@ private:
   {
     e.receive( got );
   }
-  C c_;
+  const C& c_;
   mutable bool busy_ = false;
+  mutable bool ended_ = false;
   mutable uint64_t next_ = 0;     /* every nonce below it handed to the codec (once at most) */
 };
 

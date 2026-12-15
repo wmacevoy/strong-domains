@@ -26,7 +26,8 @@ struct End {
 };
 int main()
 {
-  Frames<Empty> f( Empty{} );
+  const Empty c{};
+  Frames<Empty> f( c );
   End e;
   unsigned char b[16];
   uint64_t len = 99;

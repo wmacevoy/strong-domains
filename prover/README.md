@@ -205,7 +205,8 @@ Chosen on purpose (SE1/U4), and all of it outside the proof:
   can hand an end bytes that open only if it knows the sealed term they are read as, so it cannot forge
   a frame; and *confidentiality* (not in `Reach`; every secrecy claim reads through it): nothing anyone
   computes from the frames sent tells more than `Network.Knows` of their terms. Of one key, held by one
-  codec, used by one wrapper for one pair of ends, each one state from its constructor on, in one
+  codec, lent (never copied: it holds the key) to one wrapper in its life, never to a second even once
+  the first is gone or ended, for one pair of ends, each one state from its constructor on, in one
   session and never again. Shown wrong by a frame that opens which no end sealed, a payload or the key
   learned from frames, or the key used by a second codec, wrapper or session. Timing is not modelled.
   **Lengths are a second named K4**, the adopter's, stated of its codec beside the theorem
@@ -777,8 +778,13 @@ line of its own that a person must read:
    **Ask, seal, then commit:** the codec opens the frame, the end is asked what it gives back (const),
    the codec seals that into `out`, and only when each has said yes is the end's step taken. So nothing
    is undone, no copy of the end is made, and the codec is handed nonces only rising (a nonce not above
-   every one handed before, or 2^64 - 1, is refused), so never one twice, even when it fails: an end
-   that gives back a nonce the codec failed to seal under is refused from then on (end the link). A
+   every one handed before, or 2^64 - 1, is refused), so never one twice, even when it fails. **A codec
+   that fails to seal ends the link** (since 2026-12-15): whether its library used the nonce is unknown,
+   so every later `take` and `act` of that wrapper is refused and `ended()` says so; the program lets it
+   go, and never lends that codec, its key, again (`frames/run.cpp`, seen red against frames.h before).
+   **The codec is lent, not copied** (the same day; it holds the key, and no copy of secret data is
+   made): `Strong::Frames<C> f( codec )` keeps a reference, a temporary codec is refused (deleted), and
+   the program owns the codec, which outlives the wrapper and is lent to it alone (THE ONE K4). A
    call while another of the wrapper is under way (reentered) is refused. The wrapper keeps no copy of
    the plaintext: the codec seals into `out` and opens into it, wiped once opened. Nothing else of the
    wrapper is public. Lint with `FRAMED_ENDS=A:B` (the ends' classes; unset, the rule checks nothing):
