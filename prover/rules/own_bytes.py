@@ -18,7 +18,7 @@ class OwnBytes:
 
     def see(self, c, path):
         program = self.program
-        if path.startswith(program.strong_dir):
+        if program.strong_path(path):
             return
         proved_record = program.proved_record
         what = None

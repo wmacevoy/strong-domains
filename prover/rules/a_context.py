@@ -135,7 +135,7 @@ class AContext:
         r = recalled(c)
         if r:
             here = real(c.location.file.name)
-            if here.startswith(program.strong_dir):
+            if program.strong_path(here):
                 self.refused.append("%s:%d: under %s/, a %s is asked for by %s: what is proved is handed what it needs:\n    %s"
                                     % (at(c)[0], at(c)[1], program.strong_name, r[1], r[0], line_at(here, c.location.line)[:150]))
             if r[0] == "recall" and self.fn:
@@ -153,7 +153,7 @@ class AContext:
             rel, line = at(c)
             local = c.kind == K.VAR_DECL and c.storage_class != ci.StorageClass.STATIC and c.semantic_parent.kind not in (K.TRANSLATION_UNIT, K.NAMESPACE) \
                 and c.semantic_parent.kind not in (K.CLASS_DECL, K.STRUCT_DECL, K.CLASS_TEMPLATE)
-            if path.startswith(program.strong_dir):
+            if program.strong_path(path):
                 self.refused.append("%s:%d: under %s/, a %s is retained: what is proved is handed what it needs, and hands on what it is handed:\n    %s"
                                     % (rel, line, program.strong_name, T, line_at(path, line)[:150]))
             elif not local:

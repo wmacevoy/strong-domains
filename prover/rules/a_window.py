@@ -32,7 +32,7 @@ class AWindow:
         program = self.program
         rel, line = program.at(c)
         if (program.under_strong(f) and os.path.basename(f.location.file.name) == "subarray.h"
-                and not real(c.location.file.name).startswith(program.strong_dir)
+                and not program.strong_path(c.location.file.name)
                 and not (f.kind == K.CONSTRUCTOR and (f.is_copy_constructor() or f.is_move_constructor()))
                 and f.spelling != "data"):        # (a window's pointer: the rule a pointer out's)
             text = "%s:%d: %s" % (rel, line, line_at(c.location.file.name, line)[:150])

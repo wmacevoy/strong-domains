@@ -105,17 +105,23 @@ def callee(c):
 
 
 class Program:
-    """Where the program is: SUBJECT (its directory), and STRONG (the directory under it where what is proved stands)."""
+    """Where the program is: SUBJECT (its directory), and STRONG (where under it what is proved stands:
+    every directory whose path under SUBJECT ends in STRONG, so `strong` is each part's strong/, as
+    ingress.py reads it)."""
 
     def __init__(self, subject, strong):
         self.subject = real(subject)
         self.subject_dir = self.subject + os.sep
         self.strong_name = strong.strip("/")            # as it is written in a message
-        self.strong_dir = os.path.join(self.subject, self.strong_name) + os.sep
+
+    def strong_path(self, path):
+        """Whether the file at path stands under STRONG."""
+        path = real(path)
+        return path.startswith(self.subject_dir) and ("/" + self.strong_name + "/") in ("/" + os.path.relpath(path, self.subject))
 
     def under_strong(self, cursor):
         f = cursor.location.file
-        return f is not None and real(f.name).startswith(self.strong_dir)
+        return f is not None and self.strong_path(f.name)
 
     def at(self, c):
         return os.path.relpath(real(c.location.file.name), self.subject), c.location.line
