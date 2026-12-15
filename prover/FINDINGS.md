@@ -1,3 +1,18 @@
+## 2026-12-15 — OPEN: the translation of names and loops could prove false claims
+
+**What happened.** Two fresh reviews of the batch G14 to G16 (docs/reviews/2026-12-15-fresh-review-batch-
+g14-g16.md and ...-fixes.md) each proved a false claim: four shapes, three of them on main before the
+batch. (1) A kept result's Lean name read in a later sibling loop (the batch's). (2) A loop's bounds
+written as hypotheses of what follows the loop, making it vacuous. (3) A fresh name capturing a C++
+name: a call's result `∃ r2` binding over a loop variable `r2`; fresh names are a stem and a number, so
+objects `k1` (at 1) and `k` (at 11) both became `k11`. (4) An inner loop variable of an outer one's name
+read under the outer's bounds. Each PROVED by prove.sh and false in plain C++ at one value.
+
+**What it changed.** Nothing yet: this entry and the notice at the top of prover/README.md say that
+what was proved with the prover is being re-checked. Both come down when the fix (names the prover
+makes are ones C++ cannot spell; C++ names translated one to one; shadowing refused; each loop's
+bounds scoped to its body) is merged and strong-domains, goshlib and gosh are proved again at it.
+
 ## 2026-12-15 — Strong::Frames round 7: the bytes opaque, only a pub a nonce, lengths a named K4
 
 **What happened.** The fresh review of the operation list proved sound (docs/reviews/2026-12-15-fresh-

@@ -1,3 +1,12 @@
+> **Notice (2026-12-15): the prover's translation of names and loops could prove false claims.** Four
+> shapes, each shown proving a claim false in C++ at a value run small does not take: a kept result's
+> name leaking into a later loop; a loop's bounds reaching what follows it; a loop variable or object
+> captured by a fresh name (`∃ r2` of a call's result; `k1` and `k` both made `k11`); an inner loop
+> variable shadowing an outer one and taking its bounds. Found in
+> `docs/reviews/2026-12-15-fresh-review-batch-g14-g16.md` and `...-fixes.md` (branch
+> `prover-batch-g14-g16`). What was proved with this prover is being re-checked; this notice comes down
+> when the fix is merged and the re-check is done. See `prover/FINDINGS.md`.
+
 # prover — a spike: C++ is the source, and the product is a proof
 
 *(2026-11-17 and 18, on the branch `explore/proof-compiler`. A spike, not a requirement: nothing in
