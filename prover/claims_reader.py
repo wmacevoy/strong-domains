@@ -89,12 +89,14 @@ class ProofReader:
         # the names declared in each block open where a thing is read, outermost first: a name declared
         # again inside is refused, as what is owed reads a name by its spelling (fresh review, 2026-12-15, 2)
         self.scopes = [set([self.generic[0]] + self.generic[1]) if self.generic else set()]
+        self.own = set()                # the USRs of what the claim itself declares: the only numbers it reads by name
 
     def declare(self, c, name):
         if any(name in s for s in self.scopes):
             refuse(c, "`%s` is declared where a `%s` around it already is: a name that shadows another is not read "
                       "(choose another name)" % (name, name))
         self.scopes[-1].add(name)
+        self.own.add(c.get_usr())
 
     def parameters(self, fn):
         """Of a claim of every instance, its parameters: `typename T` and then values of T, as a class
@@ -165,6 +167,10 @@ class ProofReader:
         if e.kind == K.CXX_BOOL_LITERAL_EXPR:
             return Lit(1 if next(iter(e.get_tokens())).spelling == "true" else 0, 8)
         if e.kind == K.DECL_REF_EXPR and e.referenced.kind == K.VAR_DECL and e.referenced.get_usr() not in self.objs:
+            # a name is written by its spelling, so it must be one the claim declares: `q::x` or a global
+            # `x` would be read as the claim's own `x` (fresh review of the name hygiene, 2026-12-15, 1)
+            if e.referenced.get_usr() not in self.own:
+                refuse(e, "`%s`, a number not declared in the claim (a loop's variable or a kept result): write its value" % e.spelling)
             return Name(e.spelling, "var")
         if e.kind == K.CALL_EXPR and e.referenced is not None and e.referenced.spelling == "size":
             ch = list(e.get_children())

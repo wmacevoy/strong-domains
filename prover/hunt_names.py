@@ -10,7 +10,8 @@ result's name read in a later loop, a loop's bounds said of what follows it, a c
 binding over a loop variable `r2`, two objects both `k11`, an inner `x` read under an outer `x`'s
 bounds. This hunts the class, not the cases (SE1/T10): claims about the sample's Key whose names
 collide every way the translation could confuse them (stems with numbers, a name the writer makes
-spelled as a C++ name, kept results and objects named like loop variables, shadowing, nested and
+spelled as a C++ name, kept results and objects named like loop variables, shadowing, a name read
+from outside the claim (`q::x`), nested and
 sequential loops, empty loops beside), each with one HOLDS that is false in C++ at a value run small
 does not take (5000), worked out here as C++ would.
 
@@ -34,6 +35,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 M = (1 << 64) - 1
 WITNESS = 5000          # outside run small's values (the edges), and inside `w < 1000 || w > BIG`
 BIG = 18446744073709550000
+QV = 77                 # each q::NAME's value
+OUTSIDE = 0.01          # how often a number read is one declared outside the claim, `q::x` (its claim, too, read alone)
 SHADOW = 0.03           # how often a declaration shadows a name around it (each such claim is read alone)
 # names that a writer's own names were, or could be, spelled as: a stem and a number, the stems it uses
 POOL = ["x", "x1", "x3", "x11", "r", "r1", "r2", "r12", "k", "k1", "k11", "k2", "fuel", "fuel1", "v", "v2",
@@ -49,6 +52,7 @@ class Gen:
         self.loops = 0
         self.target = None          # (the loop's number, the values of the loops around it, outermost first)
         self.shadows = False
+        self.outside = False        # (a claim reading `q::NAME`: refused, not read as its own NAME)
 
     def pick(self, taken, declared):
         """A name not seen here: half the time one declared elsewhere in the claim (a sibling's)."""
@@ -127,6 +131,10 @@ class Gen:
         def arg(declaring=None):
             # an argument: a loop variable, a kept number, or a literal
             choices = [n for n in env if n != declaring] + [None]     # (a name is its new self from where it is declared)
+            if rng.random() < OUTSIDE:
+                self.outside = True
+                q = rng.choice(POOL)
+                return "q::" + q, QV
             n = rng.choice(choices)
             return (n, env[n]) if n is not None else (str(v := rng.choice([0, 1, 3, 5, 9])), v)
 
@@ -175,6 +183,9 @@ class Gen:
         rng = self.rng
         w = around[-1][0]
         def side():
+            if rng.random() < OUTSIDE:
+                self.outside = True
+                return "q::" + rng.choice(POOL), QV
             if env and rng.random() < 0.4:
                 n = rng.choice(sorted(env))
                 return n, env[n]
@@ -211,8 +222,8 @@ def main():
     rng = random.Random(args.seed)
     made = [Gen(rng, "h%d" % i) for i in range(args.count)]
     texts = [g.claim() for g in made]
-    plain = [(g, t) for g, t in zip(made, texts) if not g.shadows]
-    shadowing = [(g, t) for g, t in zip(made, texts) if g.shadows]
+    plain = [(g, t) for g, t in zip(made, texts) if not g.shadows and not g.outside]
+    shadowing = [(g, t) for g, t in zip(made, texts) if g.shadows or g.outside]
     d = args.keep or tempfile.mkdtemp()
     try:
         return hunt(args, d, made, shadowing, plain, start)
@@ -229,7 +240,8 @@ def hunt(args, d, made, shadowing, plain, start):
     shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("build", "gen", "__pycache__"))
     env = dict(os.environ, LEAN=lean, PYTHON=python, SUBJECT=os.path.join(work, "sample"))
     claims_file = os.path.join(work, "claims", "Key.claims.cpp")
-    head = '#include <cstdint>\n\n#include "made/key.h"\n\n#include "forall.h"\n\n'
+    head = ('#include <cstdint>\n\n#include "made/key.h"\n\n#include "forall.h"\n\n'
+            "namespace q {\n%s}\n\n" % "".join("const uint64_t %s = %d;\n" % (n, QV) for n in POOL))
     failures = []
 
     def read(text):
@@ -246,8 +258,9 @@ def hunt(args, d, made, shadowing, plain, start):
     # each claim with a shadowing name: refused, alone
     for g, t in shadowing:
         r = read(t)
-        if r.returncode == 0 or "a name that shadows another is not read" not in r.stdout + r.stderr:
-            failures.append((g.name, "shadows a name and was read: %s" % (r.stdout + r.stderr).strip()[-200:], t))
+        if r.returncode == 0 or not ("a name that shadows another is not read" in r.stdout + r.stderr
+                                     or "a number not declared in the claim" in r.stdout + r.stderr):
+            failures.append((g.name, "shadows a name, or reads one from outside, and was read: %s" % (r.stdout + r.stderr).strip()[-200:], t))
     lenv = dict(env, LEAN_PATH="build")      # (lean reads only what is under the directory it runs in)
 
     def refuted(group):
@@ -283,7 +296,7 @@ def hunt(args, d, made, shadowing, plain, start):
             failures.append((g.name, "what it owes is not shown false at %s" % ", ".join(str(v) for v in g.target[1]), t))
     for name, why, t in failures[:5]:
         print("hunt: %s: %s\n%s" % (name, why, t))
-    print("hunt: %d claims (seed %d): %d shadow a name (each must be refused), %d shown false of the rest; %d not as they must be (%.0f s)"
+    print("hunt: %d claims (seed %d): %d shadow a name or read one from outside (each must be refused), %d shown false of the rest; %d not as they must be (%.0f s)"
           % (len(made), args.seed, len(shadowing), len(shown), len(failures), time.time() - start))
     return 1 if failures else 0
 

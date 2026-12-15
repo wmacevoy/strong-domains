@@ -914,7 +914,8 @@ RED += [
 # the statement the prover wrote of it before names were made apart: (kept) a kept result's name read in
 # a later loop, on 0ee8235; (bounds) a loop's bounds said of what follows it, on main before f0c8d42;
 # (captured) a loop variable r2 bound by a call's result r2; (twins) objects k1 and k both k11; (nested)
-# an inner x read under the outer x's bounds; the last three at b725c45. Now each is not proved, or refused.
+# an inner x read under the outer x's bounds; the last three at b725c45; (global) a `q::x` read as the
+# loop's x, at 9904063 (the fresh review of this fix). Now each is not proved, or refused.
 NAME_CAPTURES = [
  ("kept", """CLAIM( shadowed )
 {
@@ -991,8 +992,17 @@ def key_claim(claim, fields):
     return edit
 
 
-RED += [("names: %s: was PROVED, false at 5000; now %s" % (n, "refused" if n == "nested" else "not proved"), "Key", key_claim(c, f), 1,
-         "a name that shadows another is not read" if n == "nested" else "a HOLDS of claims/Key.claims.cpp is not proved")
+NAME_CAPTURES += [("global", """namespace q { const uint64_t x = 0; }
+CLAIM( glob )
+{
+  for ( uint64_t x : all<uint64_t>() ) {
+    HOLDS( x == q::x || x < 1000 || x > 18446744073709550000ull );
+  }
+}
+""", [("glob_loop1", "intro x; simp")])]
+REFUSED_AS = {"nested": "a name that shadows another is not read", "global": "`x`, a number not declared in the claim"}
+RED += [("names: %s: was PROVED, false at 5000; now %s" % (n, "refused" if n in REFUSED_AS else "not proved"), "Key", key_claim(c, f), 1,
+         REFUSED_AS.get(n, "a HOLDS of claims/Key.claims.cpp is not proved"))
         for n, c, f in NAME_CAPTURES]
 
 

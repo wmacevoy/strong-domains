@@ -41,7 +41,8 @@ and of numbers, `+ - % &` on one unsigned type of 32 bits or more (modulo 2^w, a
 a literal that is not 0). An object may be of a class template's instance (`bounded<0, 100,
 uint32_t>`): what is claimed is of that instance. `for ( D x : all<D>() )`, D a domain of the set:
 every value its invariant keeps. A name declared where one of the same name is seen already (an
-inner loop's `x` inside an outer `x`'s loop) is refused: what is owed reads a name by its spelling.
+inner loop's `x` inside an outer `x`'s loop) is refused, and so is a number read by name that the claim
+does not declare (`q::x`, a global): what is owed reads a name by its spelling.
 
 A claim of every instance of a class template, `CLAIM_OF_EVERY( name, ( typename T, T A, T B ), ( uint32_t,
 0, 100 ) )`, is read for every type T whose values compare and every A and B (the last is the instance
