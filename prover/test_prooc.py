@@ -1428,8 +1428,9 @@ RED += [("names: %s: was PROVED, false at 5000; now %s" % (n, "refused" if n in 
 # comparison's reach on any class that is proved: the proof shows the case never reached, so no run
 # reaches it. Each pair below is a class that does reach it. At the true meaning its proof fails
 # (draft.py leaves the statement); with the row's mutation (measure/mutate.py, the measurement's own),
-# the same class is PROVED. The second half is the pin: were the row's Lean ever relaxed so, this red
-# would say PROVED where it said not proved. Each class is written into the copy, said not compared
+# the same class is PROVED. Together they pin the row: were its Lean ever relaxed so, the first half
+# would be PROVED and fail; the second shows that the row, and nothing else, stops the proof
+# (measure/run_row.sh runs the first half on each row's mutant). Each class is written into the copy, said not compared
 # (what is pinned is the proof, not the run), and proved by draft.py alone, with no proof file but
 # Rising's and Spill's (the draft does not prove a loop over neighbours, or use a part's laws).
 def meaning_class(name, file, text, more="", klass=""):

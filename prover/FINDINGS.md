@@ -1,3 +1,71 @@
+## 2026-12-16 — the comparison's gaps closed by kind: meaning reds, the outcome's word, edge values, Mix, sanitizers, volatile
+
+**What happened.** The batch the row-by-row measurement asked for (the entry below; docs/MEASURE_comparison.md,
+"The cheapest fix"), one prover change for the set. Found on the way: (1) `volatile` was read as a plain
+variable (a field, a local, a parameter, or a typedef of one: `x - x` made 0), where its settled meaning
+(docs/STRONG_DOMAINS.md, "Threads: as if single-threaded", 2026-11-22) is that each read is an input;
+read, not seen PROVED of anything false, but any claim resting on two reads agreeing would have been.
+(2) Under UBSan the comparison's own C++ handed Inbox a null pointer for 0 bytes, and Inbox's
+`memcpy( kept, p, n )` is then undefined where the model says nothing is wrong: the harness's fault
+here, and an open K4 of the prover's (below).
+
+**What it changed.**
+- *Meaning reds* (test_prooc.py, `meaning red ROW (true)` and `(mutant)`): a class that reaches each
+  relaxed `none` (A12 A13 A14 A17 A19 A21 B8 C1 C27 C34 D8) and one that breaks its invariant (D5 D6):
+  at the true meaning a statement is not proved; at the row's mutation (prover/measure/mutate.py) the
+  same class is PROVED. D16 cannot be reached (a part's state is its own): its mutation is seen failing
+  Station's proof. Each seen both ways.
+- *compare.py*: each outcome its own word (`ended`, not `thrown`: C13, C18); after the seeded lines,
+  one line per method and constructor at each edge (every bit set, only the top bit, 256), its bytes
+  the edge's low byte; the comparison's bytes never a null pointer.
+- *prove.sh*: the comparison's C++ under ASan and UBSan, as the claims are run small.
+- *Mix* (sample/rows/mix.h): `~`, a number made bool, htole64, `while`, `break`, `continue`, proved
+  (four loop statements by Haiku agents, one each) and compared: the six rows that had no sample.
+- *reader.py*: `volatile` refused, by its word and by its type (four refusal cases, each read before).
+- *Lesson 12*: its term.h the prover's own; red/nonce is now a nonce reused, which Frames round 7 still
+  lets through and the network turns into the key (course/network/check.sh).
+- *prover/measure/*: the measurement's harness, committed, with the meaning reds a step of each row.
+
+Open: `memcpy` (and the like) of 0 bytes from a null pointer is undefined in C++, and the model reads
+it as nothing: a view of 0 bytes is taken to have a pointer that is not null (a K4, not yet in the
+meaning table). C28 (a wipe dropped) is still not printed by the comparison: Key's claims
+(`leaves_nothing`) catch it, as measured. D5's other fix (each conjunct printed) not done: D5 and D6
+are pinned by their meaning reds. `volatile`'s meaning (an input per read) is not modelled: queue item 53. And B8's
+`none` at text's `f[ f.size() ]` is stricter than C++, where `s[ s.size() ]` is the character 0: the
+safe way round (a class doing it is not proved), and its red pins the row as it is written.
+
+### Every false PROVED so far, one line each
+
+From this file and docs/reviews/ (numbered as docs/PROPOSAL_meaning-table.md numbers them). Each was
+PROVED by prove.sh of something false in plain C++ (32 and 33: of the network), and is refused, or no
+longer proved, by what the last column says.
+
+| # | Found | Root cause | What refuses it now |
+|---|---|---|---|
+| 1 | 2026-12-15, batch G14-16 review, 1 | a kept result's Lean name read in a later sibling loop | a kept name `x'N` read only in its chain (claims.after); claims_scope_cases |
+| 2 | 2026-12-15, batch review, 2 | a loop's bounds written as hypotheses after it, on a name Lean bound itself: vacuous | bounds scoped to the loop's body; claims_scope_cases |
+| 3 | 2026-12-15, fixes review, 1 | a fresh name (`∃ r2`; `k1` and `k` both `k11`) capturing a C++ name | names the prover makes are ones C++ cannot spell; NAME_CAPTURES, hunt_names.py |
+| 4 | 2026-12-15, fixes review, 2 | an inner loop variable read under the outer's bounds | shadowing refused; hunt_names.py |
+| 5 | name hygiene review, 1 | a name declared outside the claim, read by spelling | names bound by Clang's declaration; hunt_code.py |
+| 6 | name hygiene review, 2 | a `static` local read as new at each call | refused (red: static_local) |
+| 7 | name hygiene review, 3 | a namespace's variable read as a local | names by declaration (red: ns_global) |
+| 8 | name hygiene review, 4 | another function of an outside one's spelling | refused (reds: outside_twin, outside_overload) |
+| 9 | name hygiene review, 5 | a local object of a used class read by spelling (`larger`, `q::bounds`) | names by declaration (red: larger_as) |
+| 10-14 | 2026-12-16 names spike | a namespace's object; a class of a used class's spelling; out-of-line parameters named the other way; `sizeof( pad )` of a parameter; an overload of Strong::wipe | names by declaration; Strong::wipe by USR; binding_guard |
+| 15-17 | 2026-12-16 names round 1 | a claims file's own `r::fits`/`Percent`/`leaves_nothing`; a `defined` file's methods of another class; a gives overload by ref-qualifier | claims.py binds by `--file`; subject.py; two methods of one name refused |
+| 18 | 2026-12-16 names round 2 | a `needs` line bringing another declaration than the one the class binds | `needs` must bring the declaration read (subject.py) |
+| 19 | 2026-12-16 names round 2 | a constant under `only` not wrapped to its type (300 for 44) | constants as their type has them |
+| 20-22 | 2026-12-16 names round 2 | the invariant's loop bounded by another object's field; a local of a method's name; a claims file's `q::HOLDS` | the loop's field this object's; such a local refused; HOLDS by USR |
+| 23 | 2026-12-16 names round 2 | a specialization of the set's template, of `all`, of `leaves_nothing` | refused outside the prover's files |
+| 24 | 2026-12-16 names round 3 | a constructor defined out of line in a claims file, its parameters swapped | a constructor named by its declaration; a claims file declares no member |
+| 25 | 2026-12-16 names round 3 | `#define most 0xFFFFFFFFu` in a `defined` file | a program's macro in the text read refused |
+| 26-28 | 2026-12-16 allow-list round 1 | `__LINE__`; a program's file marking itself a system header; a declaration after the class of a `needs` name's spelling | compiler macros refused; a system header known by its path (in_system); `needs` checked against the bodies |
+| 29-31 | 2026-12-16 allow-list round 2 | `#ifdef PROOC_INSIDE` in carried text; `#define uint32_t int8_t` before the header; a system macro redefined in what `needs` brings | every carried text through `carried` |
+| 32 | 2026-12-15 Frames review, 1 | `secret_number` let an end publish its user's value: every secrecy claim provable | confined to a codec (exchange.py refuses an end calling it) |
+| 33 | 2026-12-15 Frames soundness review | equality of users' values reached the clear | Frames round 7: the bytes opaque, only a pub a nonce; Sound.lean |
+
+None was found by this batch: the measurement's worst cases are mutants, meanings not on main.
+
 ## 2026-12-16 — the whole-sample comparison, measured row by row: it catches 31 of 126
 
 **What happened.** QUEUE item 64 (the owner: "how much does the comparison actually catch?"). Each
