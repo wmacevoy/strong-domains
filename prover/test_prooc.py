@@ -1372,7 +1372,19 @@ RED += [("names: __LINE__ in a `defined` file's body, valued where the text is c
          "Meter", with_env(both(replace("sample/split/meter.h", "  uint32_t reading;\n  uint32_t most;\n", "  count reading;\n  count most;\n"),
                                 replace("sample/split/meter.h", "class Meter\n{\n", "class Meter\n{\npublic:\n  using count = uint32_t;\n"),
                                 replace("sample/split/meter.cc", '#include "split/meter.h"\n', '#include <cstdint>\n#define uint32_t int8_t\n#include "split/meter.h"\n#undef uint32_t\n')),
-                           READ_ONLY="1"), 2, "the macro uint32_t, the program's own")]
+                           READ_ONLY="1"), 2, "the macro uint32_t, the program's own"),
+        ("names: an #ifndef in a function's own text: was PROVED (C++ fits( 100000, 5 ) is 6); now refused", "fits",
+         with_env(replace("sample/set/fits.h", "if ( n > room ) return room;", "#ifndef PROOC_INSIDE\n  if ( n == 100000u ) return room + 1u;\n#endif\n  if ( n > room ) return room;"),
+                  READ_ONLY="1"), 2, "a preprocessor line in the text read"),
+        ("names: a system macro redefined by the program, in what `needs` brings: was PROVED (C++ divides by zero); now refused", "Meter",
+         with_env(both(replace("sample/split/meter.h", "#include <cstdint>\n", "#include <cstdint>\n#undef UINT32_MAX\n#define UINT32_MAX 0u\nconst uint32_t STEP = UINT32_MAX;\n"),
+                       lambda work: open(os.path.join(work, "from", "Meter"), "a").write("needs split/meter.h STEP\n"),
+                       replace("sample/split/meter.cc", "    reading = reading + n;", "    reading = reading + n / STEP;")),
+                  READ_ONLY="1"), 2, "the macro UINT32_MAX, the program's own"),
+        ("names: a system macro redefined by the program, in a closed set's class: was read; now refused", "Tags",
+         with_env(both(replace("sample/closed/tags.h", "c < 0x20", "c < ( INT8_MAX - 95 )"),
+                       replace("sample/closed/tags.h", "#include <cstdint>\n", "#include <cstdint>\n#undef INT8_MAX\n#define INT8_MAX 0\n")),
+                  READ_ONLY="1"), 2, "the macro INT8_MAX, the program's own")]
 
 
 def macro_share(work):

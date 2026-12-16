@@ -167,7 +167,7 @@ def needed_text(index, path, name, std, builtin, kinds=None, usrs=None):
     PRELUDE before it, so that a name for a window (a template on Strong::subarray) is not dropped
     for want of the file's includes."""
     content = "\n".join(PRELUDE) + "\n" + open(path, encoding="utf-8").read()
-    tu = index.parse(path, args=["-x", "c++", "-std=" + std] + builtin + PRE_FLAGS, unsaved_files=[(path, content)], options=0x200)
+    tu = index.parse(path, args=["-x", "c++", "-std=" + std] + builtin + PRE_FLAGS, unsaved_files=[(path, content)], options=0x201)
     here = os.path.abspath(path)
 
     def find(cursor, spaces):
@@ -188,6 +188,7 @@ def needed_text(index, path, name, std, builtin, kinds=None, usrs=None):
     if len(found) != 1:
         raise Unsupported("%s: %d declarations of %s that are a name for a type or a number (one is wanted)" % (path, len(found), name))
     c, spaces = found[0]
+    carried(tu, here, [c.extent], prelude="\n".join(PRELUDE).count("\n") + 1)     # (PRELUDE's own macros stand before it, in this text)
     if usrs is not None:
         usrs.append(c.get_usr())
     text = content.encode("utf-8")[c.extent.start.offset:c.extent.end.offset].decode("utf-8")
@@ -231,8 +232,7 @@ def subject_text(index, path, name, std, builtin, function=False, uses=(), needs
         raise Unsupported("%s: %d definitions of a %s %s (one is wanted)" % (path, len(found), "function" if function else "class", name))
     c, spaces = found[0]
     USR_FOUND.append(c.get_usr())
-    no_program_macros(tu, here, [c.extent])
-    no_directives(tu, here, [c.extent])
+    carried(tu, here, [c.extent])
     # what each name the class reads from outside it binds to in its own file, as C++ binds it there: a
     # `needs` name must bring that declaration, not another of its spelling (fresh review, 2026-12-16)
     outer = {}
@@ -314,7 +314,7 @@ def closed_text(index, path, base, std, builtin):
     file, and every class of that file whose base it is, each as it stands, in its namespaces, in the
     order of the file. The reader takes the set to be the subclasses in the text read: these."""
     include = [("-I" + os.environ["SUBJECT"])] if os.environ.get("SUBJECT") else []
-    tu = index.parse(path, args=["-x", "c++", "-std=" + std] + builtin + include + PRE_FLAGS, options=0x200)
+    tu = index.parse(path, args=["-x", "c++", "-std=" + std] + builtin + include + PRE_FLAGS, options=0x201)
     here = os.path.abspath(path)
     found = [(c, sp) for c, sp in find_class(tu.cursor, base) if c.location.file and os.path.abspath(c.location.file.name) == here]
     if len(found) != 1:
@@ -331,6 +331,7 @@ def closed_text(index, path, base, std, builtin):
                   and os.path.abspath(x.location.file.name) == here
                   and (x.get_usr() == usr or any(b.kind == CK.CXX_BASE_SPECIFIER and b.type.get_canonical().get_declaration().get_usr() == usr
                                                  for b in x.get_children()))):
+                carried(tu, here, [x.extent])
                 out.extend(["namespace %s {" % sp for sp in spaces] + [data[x.extent.start.offset:x.extent.end.offset].decode("utf-8") + ";"]
                            + ["}" for _ in spaces])
     walk(tu.cursor, ())
@@ -342,7 +343,7 @@ def standard_headers(path):
     return [l.strip() for l in open(path, encoding="utf-8") if re.match(r"\s*#\s*include\s*<[^>]+>\s*$", l)]
 
 
-def no_program_macros(tu, here, extents):
+def no_program_macros(tu, here, extents, prelude=0):
     """Refused: a macro of the program's own (not the compiler's, a system header's or the prover's) used
     in the text read, within `extents` of the file `here`. That text is carried as it is written, not as
     the preprocessor makes it, and the macro's definition is not carried: a `#define most 0xFFFFFFFFu`
@@ -358,6 +359,8 @@ def no_program_macros(tu, here, extents):
             continue        # (the prover's own, on its command line: PRE_FLAGS)
         if f is not None and (in_system(d.location) or claims_reader.trusted(f.name)):
             continue
+        if f is not None and os.path.abspath(f.name) == here and d.location.line <= prelude:
+            continue        # (PRELUDE's, written before the text in the same file)
         toks = [t.spelling for t in d.get_tokens()] if d is not None else []
         if f is not None and m.spelling in ("pre", "post") and ")" in toks and toks.index(")") == len(toks) - 1:
             continue        # (the contracts' shim before C++26, `#define pre( c )` of nothing: read as the prover reads pre and post)
@@ -365,6 +368,14 @@ def no_program_macros(tu, here, extents):
                           "carried (not yet)" % (os.path.basename(here), m.location.line, m.spelling,
                                                  "the program's own (%s:%d)" % (os.path.basename(f.name), d.location.line) if f is not None
                                                  else "the compiler's, whose value depends on where it stands, or given on the command line"))
+
+
+def carried(tu, here, extents, prelude=0):
+    """What every text carried as it stands into the text read is held to (the class's, a `needs` name's,
+    a function outside's declaration, a closed set's class): no macro of the program's, and no
+    preprocessor line (fresh review, 2026-12-16: needed_text and closed_text carried text unchecked)."""
+    no_program_macros(tu, here, extents, prelude)
+    no_directives(tu, here, extents)
 
 
 def no_directives(tu, here, extents):
