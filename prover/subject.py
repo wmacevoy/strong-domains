@@ -5,6 +5,7 @@ the C++26 `pre( condition )` made readable.
 import os
 import re
 
+import clang.cindex as ci
 from clang.cindex import CursorKind as CK
 
 from clang_edge import Unsupported
@@ -355,9 +356,9 @@ def defined_text(index, path, name, std, builtin, only=False, usr=None):
     """The definitions, in a source file, of the methods and constructors of class `name` (the class
     whose USR is `usr`: never another of its spelling) that are read (all of them, or those `only`
     names, and a constructor), each as it stands there. They are written after the class, in its
-    namespaces, where `Name::method` means what it means in the file: so the file may declare nothing
-    else (beside its includes and its using-directives at file scope, which are carried), as a name it
-    declared would mean there what it does not where the bodies are read (fresh reviews, 2026-12-16)."""
+    namespaces, with the file's using-directives at file scope, which are carried. The file is the
+    program's and is read as it stands: what else it declares is not refused, but a body read may
+    not be bound to it (bound_here)."""
     include = [("-I" + os.environ["SUBJECT"])] if os.environ.get("SUBJECT") else []
     tu = index.parse(path, args=["-x", "c++", "-std=" + std] + builtin + include + PRE_FLAGS, options=0x201)
     here = os.path.abspath(path)
@@ -370,21 +371,7 @@ def defined_text(index, path, name, std, builtin, only=False, usr=None):
     def ours(c):
         return c.kind in (CK.CXX_METHOD, CK.CONSTRUCTOR, CK.DESTRUCTOR) and c.is_definition() \
             and c.semantic_parent is not None and c.semantic_parent.get_usr() == usr
-    def walk(c, top):
-        for x in c.get_children():
-            if not (x.location.file and os.path.abspath(x.location.file.name) == here):
-                continue
-            if x.kind in (CK.INCLUSION_DIRECTIVE, CK.MACRO_INSTANTIATION):
-                continue        # (a macro used is no_program_macros's)
-            if x.kind == CK.NAMESPACE and x.spelling:
-                walk(x, False)
-            elif not (ours(x) or (top and x.kind == CK.USING_DIRECTIVE)):
-                raise Unsupported("%s:%d: a declaration in %s beside the definitions of %s's methods (its bodies are "
-                                  "read where the class is, where a name it declares would mean otherwise)"
-                                  % (os.path.basename(path), x.location.line, os.path.basename(path), name))
-    walk(tu.cursor, True)
-    no_program_macros(tu, here, [c.extent for c in tu.cursor.walk_preorder() if ours(c) and c.location.file
-                                 and os.path.abspath(c.location.file.name) == here])
+    read = []
     for c in tu.cursor.walk_preorder():
         if (c.kind in (CK.CXX_METHOD, CK.CONSTRUCTOR) and c.is_definition() and c.location.file
                 and os.path.abspath(c.location.file.name) == here and ours(c) and c.lexical_parent.kind != CK.CLASS_DECL):
@@ -392,8 +379,82 @@ def defined_text(index, path, name, std, builtin, only=False, usr=None):
                 only = OPTIONS["only"]
             if c.kind == CK.CXX_METHOD and only is not None and not named_in(c, only):
                 continue
+            read.append(c)
             out.append(data[c.extent.start.offset:c.extent.end.offset].decode("utf-8"))
+    no_program_macros(tu, here, [c.extent for c in tu.cursor.walk_preorder() if ours(c) and c.location.file
+                                 and os.path.abspath(c.location.file.name) == here])
+    bound_here(tu, here, read, usr, name)
     return out
+
+
+def in_file(c, here):
+    return c.location.file is not None and os.path.abspath(c.location.file.name) == here
+
+
+def bound_here(tu, here, read, usr, name):
+    """Refused: a body read from a `defined` file that is bound, in that file's own translation unit,
+    to a declaration made in that file other than the class's own members, or through one (a
+    using-declaration, or a using-directive not at file scope, which is not carried). The bodies are
+    read after the class, where nothing else of that file is: there such a name means something else
+    or nothing (fresh reviews, 2026-12-16). Whatever else the file declares and no body read is bound
+    to is not refused: the file is the program's, read as it stands (docs/PROPOSAL_allow-list.md).
+    Not seen here: a declaration the file's own #includes bring, which the class's header does not
+    (open)."""
+    spans = [(c.extent.start.offset, c.extent.end.offset) for c in read]
+
+    def inside(c):      # in a body read: its parameters and locals, and what it declares, read with it
+        return in_file(c, here) and any(a <= c.extent.start.offset < b for a, b in spans)
+
+    def made_from(c):
+        t = ci.conf.lib.clang_getSpecializedCursorTemplate(c)
+        return (t if t is not None else c).get_usr()
+
+    def member(d):      # the class's own, or within it
+        p = d
+        while p is not None and p.kind != CK.TRANSLATION_UNIT:
+            if made_from(p) == usr:
+                return True
+            p = p.semantic_parent
+        return False
+
+    through, nominated = {}, {}     # USR of a declaration a name is found through: the line that makes it so
+    for x in tu.cursor.walk_preorder():
+        if not in_file(x, here) or inside(x):
+            continue
+        if x.kind == CK.USING_DECLARATION:
+            for r in x.get_children():
+                if r.kind == CK.OVERLOADED_DECL_REF:
+                    for i in range(ci.conf.lib.clang_getNumOverloadedDecls(r)):
+                        through[ci.conf.lib.clang_getOverloadedDecl(r, i).canonical.get_usr()] = x.location.line
+                elif r.kind != CK.NAMESPACE_REF and r.referenced is not None:
+                    through[r.referenced.canonical.get_usr()] = x.location.line
+        elif x.kind == CK.USING_DIRECTIVE and x.semantic_parent is not None and x.semantic_parent.kind != CK.TRANSLATION_UNIT:
+            for r in x.get_children():
+                if r.kind == CK.NAMESPACE_REF and r.referenced is not None:
+                    nominated[r.referenced.get_usr()] = x.location.line
+    for body in read:
+        for x in body.walk_preorder():
+            d = x.referenced
+            if d is None or d.kind == CK.NAMESPACE or inside(d):
+                continue
+            c = d.canonical
+            why = None
+            if in_file(c, here) and not member(c):
+                why = "bound there to a declaration made in that file (line %d)" % c.location.line
+            elif c.get_usr() in through:
+                why = "found there through a using-declaration made in that file (line %d)" % through[c.get_usr()]
+            else:
+                p = d.semantic_parent
+                while p is not None and p.kind == CK.NAMESPACE:
+                    if p.get_usr() in nominated:
+                        why = "found there through a using-directive made in that file, not at file scope (line %d)" % nominated[p.get_usr()]
+                        break
+                    p = p.semantic_parent
+            if why:
+                raise Unsupported("%s:%d: `%s`, in a body of %s's read from %s, is %s, not one of the class's own "
+                                  "members: the bodies are read after the class, where that is not"
+                                  % (os.path.basename(here), x.location.line, x.spelling or d.spelling, name,
+                                     os.path.basename(here), why))
 
 
 def file_scope(cursor, here, spaces_allowed):

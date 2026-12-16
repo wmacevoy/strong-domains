@@ -1165,6 +1165,20 @@ def mock_meter(work):
                         'uint32_t Meter::value( void ) const noexcept { return 7; }\n}\n')
 
 
+def step_in_cc(declared):
+    """A STEP the header declares (1), brought by `needs`, and one of the `defined` file's own (2) or
+    brought there by what it says (`declared`, after its using-directive), which C++ binds a body's STEP
+    to; read where the class is, the body's STEP is the header's."""
+    def edit(work):
+        open(os.path.join(work, "sample", "split", "q.h"), "w").write(
+            "#pragma once\n#include <cstdint>\nnamespace Q { const uint32_t STEP = 2; }\nnamespace Split { namespace Q { const uint32_t STEP = 2; } }\n")
+        replace("sample/split/meter.h", "#include <cstdint>\n", "#include <cstdint>\nconst uint32_t STEP = 1;\n")(work)
+        open(os.path.join(work, "from", "Meter"), "a").write("needs split/meter.h STEP\n")
+        replace("sample/split/meter.cc", "using namespace Split;\n", "using namespace Split;\n" + declared)(work)
+        replace("sample/split/meter.cc", "    reading = reading + n;", "    reading = reading + n / STEP;")(work)
+    return edit
+
+
 def both(*edits):
     def edit(work):
         for e in edits:
@@ -1189,11 +1203,19 @@ RED += [("names: a claim's call of a function of the set's spelling, its own: wa
                   READ_ONLY="claims"), 1, "leaves_nothing"),
         ("names: methods defined in the file `defined` names, of another class of the spelling: was read as the class's; now refused", "Meter",
          with_env(mock_meter, READ_ONLY="1"),
-         2, "beside the definitions of Meter's methods"),
+         2, "a method with no body here"),
         ("names: a name the `defined` file declares, which its bodies read: was PROVED as the header's; now refused", "Meter",
-         with_env(replace("sample/split/meter.cc", "using namespace Split;\n",
-                          "using namespace Split;\nnamespace Split { const uint32_t STEP = 2; }\n"), READ_ONLY="1"),
-         2, "beside the definitions of Meter's methods"),
+         with_env(step_in_cc("namespace Split { const uint32_t STEP = 2; }\n"), READ_ONLY="1"),
+         2, "bound there to a declaration made in that file (line 5)"),
+        ("names: what the `defined` file declares that no body read is bound to (a constant, a static, a function): read, as it stands", "Meter",
+         with_env(replace("sample/split/meter.cc", "using namespace Split;\n", "using namespace Split;\nnamespace Split { const uint32_t STEP = 2; }\n"
+                          "static uint32_t counter = 0;\nuint32_t bump( void ) { return counter++; }\n"), READ_ONLY="1"), 0, "READ Meter"),
+        ("names: a name a using-declaration of the `defined` file brings, which its bodies read: was read as the header's; now refused", "Meter",
+         with_env(step_in_cc('#include "split/q.h"\nnamespace Split { using Q::STEP; }\n'), READ_ONLY="1"),
+         2, "found there through a using-declaration made in that file (line 6)"),
+        ("names: a name a using-directive in a namespace of the `defined` file brings, which its bodies read: was read as the header's; now refused",
+         "Meter", with_env(step_in_cc('#include "split/q.h"\nnamespace Split { using namespace Q; }\n'), READ_ONLY="1"),
+         2, "found there through a using-directive made in that file, not at file scope (line 6)"),
         ("names: two methods of a class read of one name (an overload by ref-qualifier; with another field, PROVED its bytes): was read; now refused", "Mark",
          with_env(replace("sample/made/mark.h", "  const unsigned char* data() const noexcept { return bytes; }",
                           "  const unsigned char* data() const & noexcept { return bytes; }\n"
@@ -1280,7 +1302,7 @@ RED += [("names: a macro of the program's in the text read, its definition not c
          "share", with_env(macro_share, READ_ONLY="1"), 2, "the macro PARTS, the program's own"),
         ("names: a macro defined in the `defined` file, read in its bodies: was PROVED as the field; now refused", "Meter",
          with_env(replace("sample/split/meter.cc", "using namespace Split;\n", "using namespace Split;\n#define most 0xFFFFFFFFu\n"),
-                  READ_ONLY="1"), 2, "a declaration in meter.cc beside")]
+                  READ_ONLY="1"), 2, "the macro most, the program's own (meter.cc:5)")]
 
 RED += [("names: an overload of Strong::wipe in the program's own file: was read as the wipe; now refused", "Key",
          with_env(wipe_twin, READ_ONLY="1"), 2, "prooc: refused")]
