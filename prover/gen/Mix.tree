@@ -1,0 +1,2694 @@
+{
+ "tree": 1,
+ "class": "Mix",
+ "klass": {
+  "~": "Klass",
+  "name": "Mix",
+  "qual": "Mix",
+  "place": "Mix.subject.hpp:26:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "last",
+    "type": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Mix.subject.hpp:4969"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "last",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 1,
+    "name": "flip",
+    "const": false,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Mix.subject.hpp:32:12",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "x",
+       {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "x"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Mix.subject.hpp:33:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Set",
+       "place": "Mix.subject.hpp:34:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Mix.subject.hpp:34:5",
+        "parens": 0,
+        "x": "last",
+        "what": "field",
+        "decl": "gen/Mix.subject.hpp:4969"
+       },
+       "value": {
+        "~": "Compl",
+        "place": "Mix.subject.hpp:34:12",
+        "parens": 0,
+        "e": {
+         "~": "Conv",
+         "place": "Mix.subject.hpp:34:13",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Mix.subject.hpp:34:13",
+          "parens": 0,
+          "x": "x",
+          "what": "param",
+          "decl": "gen/Mix.subject.hpp:2809"
+         },
+         "cast": false,
+         "same": true
+        }
+       }
+      },
+      {
+       "~": "Ret",
+       "place": "Mix.subject.hpp:35:5",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Mix.subject.hpp:35:12",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Mix.subject.hpp:35:12",
+         "parens": 0,
+         "x": "last",
+         "what": "field",
+         "decl": "gen/Mix.subject.hpp:4969"
+        },
+        "cast": false,
+        "same": true
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "last",
+     "=",
+     "~",
+     "x",
+     ";",
+     "return",
+     "last",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Mix@F@flip#l#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 2,
+    "name": "nonzero",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": true
+    },
+    "place": "Mix.subject.hpp:39:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "x",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "x"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Mix.subject.hpp:40:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Decl",
+       "place": "Mix.subject.hpp:41:10",
+       "parens": 0,
+       "x": "b",
+       "type": {
+        "~": "Int",
+        "width": 8,
+        "signed": false,
+        "is_bool": true
+       },
+       "value": {
+        "~": "Conv",
+        "place": "Mix.subject.hpp:41:14",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": true
+        },
+        "e": {
+         "~": "Conv",
+         "place": "Mix.subject.hpp:41:14",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Mix.subject.hpp:41:14",
+          "parens": 0,
+          "x": "x",
+          "what": "param",
+          "decl": "gen/Mix.subject.hpp:2951"
+         },
+         "cast": false,
+         "same": true
+        },
+        "cast": false,
+        "same": false
+       },
+       "word": "bool"
+      },
+      {
+       "~": "Ret",
+       "place": "Mix.subject.hpp:42:5",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Mix.subject.hpp:42:12",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": true
+        },
+        "dst": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": true
+        },
+        "e": {
+         "~": "Name",
+         "place": "Mix.subject.hpp:42:12",
+         "parens": 0,
+         "x": "b",
+         "what": "local",
+         "decl": "gen/Mix.subject.hpp:2983"
+        },
+        "cast": false,
+        "same": true
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "bool",
+     "b",
+     "=",
+     "x",
+     ";",
+     "return",
+     "b",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Mix@F@nonzero#i#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 3,
+    "name": "little",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Mix.subject.hpp:46:12",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "x",
+       {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "x"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Mix.subject.hpp:46:48",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Mix.subject.hpp:46:50",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Mix.subject.hpp:46:57",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Mix.subject.hpp:46:57",
+         "parens": 0,
+         "x": "x",
+         "what": "param",
+         "decl": "gen/Mix.subject.hpp:3122"
+        },
+        "cast": false,
+        "same": true
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "htole64",
+     "(",
+     "x",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Mix@F@little#l#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 4,
+    "name": "ones",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Mix.subject.hpp:49:12",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "x",
+       {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "x"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Mix.subject.hpp:50:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Decl",
+       "place": "Mix.subject.hpp:51:14",
+       "parens": 0,
+       "x": "n",
+       "type": {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Mix.subject.hpp:51:18",
+        "parens": 0,
+        "value": 0,
+        "width": 64,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        }
+       },
+       "word": "uint64_t"
+      },
+      {
+       "~": "Decl",
+       "place": "Mix.subject.hpp:52:14",
+       "parens": 0,
+       "x": "i",
+       "type": {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Mix.subject.hpp:52:18",
+        "parens": 0,
+        "value": 0,
+        "width": 64,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        }
+       },
+       "word": "uint64_t"
+      },
+      {
+       "~": "WhileLoop",
+       "place": "Mix.subject.hpp:53:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Mix.subject.hpp:53:13",
+        "parens": 0,
+        "op": "<",
+        "a": {
+         "~": "Conv",
+         "place": "Mix.subject.hpp:53:13",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Mix.subject.hpp:53:13",
+          "parens": 0,
+          "x": "i",
+          "what": "local",
+          "decl": "gen/Mix.subject.hpp:3326"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Mix.subject.hpp:53:17",
+         "parens": 0,
+         "value": 16,
+         "width": 64,
+         "written": "16",
+         "converted": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "signed": false
+       },
+       "body": {
+        "~": "Block",
+        "place": "Mix.subject.hpp:53:22",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Ite",
+          "place": "Mix.subject.hpp:54:7",
+          "parens": 0,
+          "c": {
+           "~": "Cmp",
+           "place": "Mix.subject.hpp:54:12",
+           "parens": 0,
+           "op": "==",
+           "a": {
+            "~": "Paren",
+            "place": "Mix.subject.hpp:54:12",
+            "parens": 0,
+            "e": {
+             "~": "Bin",
+             "place": "Mix.subject.hpp:54:14",
+             "parens": 0,
+             "op": "&",
+             "a": {
+              "~": "Paren",
+              "place": "Mix.subject.hpp:54:14",
+              "parens": 0,
+              "e": {
+               "~": "Shift",
+               "place": "Mix.subject.hpp:54:16",
+               "parens": 0,
+               "op": ">>",
+               "a": {
+                "~": "Conv",
+                "place": "Mix.subject.hpp:54:16",
+                "parens": 0,
+                "src": {
+                 "~": "Int",
+                 "width": 64,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "dst": {
+                 "~": "Int",
+                 "width": 64,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "e": {
+                 "~": "Name",
+                 "place": "Mix.subject.hpp:54:16",
+                 "parens": 0,
+                 "x": "x",
+                 "what": "param",
+                 "decl": "gen/Mix.subject.hpp:3270"
+                },
+                "cast": false,
+                "same": true
+               },
+               "b": {
+                "~": "Conv",
+                "place": "Mix.subject.hpp:54:21",
+                "parens": 0,
+                "src": {
+                 "~": "Int",
+                 "width": 64,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "dst": {
+                 "~": "Int",
+                 "width": 64,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "e": {
+                 "~": "Name",
+                 "place": "Mix.subject.hpp:54:21",
+                 "parens": 0,
+                 "x": "i",
+                 "what": "local",
+                 "decl": "gen/Mix.subject.hpp:3326"
+                },
+                "cast": false,
+                "same": true
+               },
+               "amount": null
+              }
+             },
+             "b": {
+              "~": "Lit",
+              "place": "Mix.subject.hpp:54:27",
+              "parens": 0,
+              "value": 1,
+              "width": 64,
+              "written": "1",
+              "converted": {
+               "~": "Int",
+               "width": 64,
+               "signed": false,
+               "is_bool": false
+              }
+             }
+            }
+           },
+           "b": {
+            "~": "Lit",
+            "place": "Mix.subject.hpp:54:34",
+            "parens": 0,
+            "value": 1,
+            "width": 64,
+            "written": "1",
+            "converted": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            }
+           },
+           "signed": false
+          },
+          "then": {
+           "~": "Set",
+           "place": "Mix.subject.hpp:54:38",
+           "parens": 0,
+           "target": {
+            "~": "Name",
+            "place": "Mix.subject.hpp:54:38",
+            "parens": 0,
+            "x": "n",
+            "what": "local",
+            "decl": "gen/Mix.subject.hpp:3306"
+           },
+           "value": {
+            "~": "Bin",
+            "place": "Mix.subject.hpp:54:42",
+            "parens": 0,
+            "op": "+",
+            "a": {
+             "~": "Conv",
+             "place": "Mix.subject.hpp:54:42",
+             "parens": 0,
+             "src": {
+              "~": "Int",
+              "width": 64,
+              "signed": false,
+              "is_bool": false
+             },
+             "dst": {
+              "~": "Int",
+              "width": 64,
+              "signed": false,
+              "is_bool": false
+             },
+             "e": {
+              "~": "Name",
+              "place": "Mix.subject.hpp:54:42",
+              "parens": 0,
+              "x": "n",
+              "what": "local",
+              "decl": "gen/Mix.subject.hpp:3306"
+             },
+             "cast": false,
+             "same": true
+            },
+            "b": {
+             "~": "Lit",
+             "place": "Mix.subject.hpp:54:46",
+             "parens": 0,
+             "value": 1,
+             "width": 64,
+             "written": "1",
+             "converted": {
+              "~": "Int",
+              "width": 64,
+              "signed": false,
+              "is_bool": false
+             }
+            }
+           }
+          },
+          "other": null
+         },
+         {
+          "~": "Set",
+          "place": "Mix.subject.hpp:55:7",
+          "parens": 0,
+          "target": {
+           "~": "Name",
+           "place": "Mix.subject.hpp:55:7",
+           "parens": 0,
+           "x": "i",
+           "what": "local",
+           "decl": "gen/Mix.subject.hpp:3326"
+          },
+          "value": {
+           "~": "Bin",
+           "place": "Mix.subject.hpp:55:11",
+           "parens": 0,
+           "op": "+",
+           "a": {
+            "~": "Conv",
+            "place": "Mix.subject.hpp:55:11",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Name",
+             "place": "Mix.subject.hpp:55:11",
+             "parens": 0,
+             "x": "i",
+             "what": "local",
+             "decl": "gen/Mix.subject.hpp:3326"
+            },
+            "cast": false,
+            "same": true
+           },
+           "b": {
+            "~": "Lit",
+            "place": "Mix.subject.hpp:55:15",
+            "parens": 0,
+            "value": 1,
+            "width": 64,
+            "written": "1",
+            "converted": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            }
+           }
+          }
+         }
+        ]
+       }
+      },
+      {
+       "~": "Ret",
+       "place": "Mix.subject.hpp:57:5",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Mix.subject.hpp:57:12",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Mix.subject.hpp:57:12",
+         "parens": 0,
+         "x": "n",
+         "what": "local",
+         "decl": "gen/Mix.subject.hpp:3306"
+        },
+        "cast": false,
+        "same": true
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": true,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "uint64_t",
+     "n",
+     "=",
+     "0",
+     ";",
+     "uint64_t",
+     "i",
+     "=",
+     "0",
+     ";",
+     "while",
+     "(",
+     "i",
+     "<",
+     "16",
+     ")",
+     "{",
+     "if",
+     "(",
+     "(",
+     "(",
+     "x",
+     ">>",
+     "i",
+     ")",
+     "&",
+     "1",
+     ")",
+     "==",
+     "1",
+     ")",
+     "n",
+     "=",
+     "n",
+     "+",
+     "1",
+     ";",
+     "i",
+     "=",
+     "i",
+     "+",
+     "1",
+     ";",
+     "}",
+     "return",
+     "n",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Mix@F@ones#l#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 5,
+    "name": "before_zero",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Mix.subject.hpp:61:12",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "data",
+       {
+        "~": "BytesT",
+        "length": null,
+        "readable": true,
+        "ctype": "Strong::subarray<const unsigned char *>",
+        "fixed": null,
+        "bounds": null,
+        "written": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "data"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Mix.subject.hpp:62:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Decl",
+       "place": "Mix.subject.hpp:63:14",
+       "parens": 0,
+       "x": "seen",
+       "type": {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Mix.subject.hpp:63:21",
+        "parens": 0,
+        "value": 0,
+        "width": 64,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        }
+       },
+       "word": "uint64_t"
+      },
+      {
+       "~": "ForLoop",
+       "place": "Mix.subject.hpp:64:5",
+       "parens": 0,
+       "init": {
+        "~": "Decl",
+        "place": "Mix.subject.hpp:64:20",
+        "parens": 0,
+        "x": "i",
+        "type": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "value": {
+         "~": "Lit",
+         "place": "Mix.subject.hpp:64:24",
+         "parens": 0,
+         "value": 0,
+         "width": 64,
+         "written": "0",
+         "converted": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "word": "uint64_t"
+       },
+       "c": {
+        "~": "Cmp",
+        "place": "Mix.subject.hpp:64:27",
+        "parens": 0,
+        "op": "<",
+        "a": {
+         "~": "Conv",
+         "place": "Mix.subject.hpp:64:27",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Mix.subject.hpp:64:27",
+          "parens": 0,
+          "x": "i",
+          "what": "local",
+          "decl": "gen/Mix.subject.hpp:3686"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Size",
+         "place": "Mix.subject.hpp:64:31",
+         "parens": 0,
+         "view": "data"
+        },
+        "signed": false
+       },
+       "inc": {
+        "~": "Step",
+        "place": "Mix.subject.hpp:64:44",
+        "parens": 0,
+        "op": "++",
+        "target": {
+         "~": "Name",
+         "place": "Mix.subject.hpp:64:44",
+         "parens": 0,
+         "x": "i",
+         "what": "local",
+         "decl": "gen/Mix.subject.hpp:3686"
+        },
+        "width": 64
+       },
+       "body": {
+        "~": "Block",
+        "place": "Mix.subject.hpp:64:50",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Ite",
+          "place": "Mix.subject.hpp:65:7",
+          "parens": 0,
+          "c": {
+           "~": "Cmp",
+           "place": "Mix.subject.hpp:65:12",
+           "parens": 0,
+           "op": "==",
+           "a": {
+            "~": "Conv",
+            "place": "Mix.subject.hpp:65:12",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 8,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 32,
+             "signed": true,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Byte",
+             "place": "Mix.subject.hpp:65:12",
+             "parens": 0,
+             "view": "data",
+             "index": {
+              "~": "Conv",
+              "place": "Mix.subject.hpp:65:21",
+              "parens": 0,
+              "src": {
+               "~": "Int",
+               "width": 64,
+               "signed": false,
+               "is_bool": false
+              },
+              "dst": {
+               "~": "Int",
+               "width": 64,
+               "signed": false,
+               "is_bool": false
+              },
+              "e": {
+               "~": "Name",
+               "place": "Mix.subject.hpp:65:21",
+               "parens": 0,
+               "x": "i",
+               "what": "local",
+               "decl": "gen/Mix.subject.hpp:3686"
+              },
+              "cast": false,
+              "same": true
+             },
+             "lit": null,
+             "whole": false
+            },
+            "cast": false,
+            "same": false
+           },
+           "b": {
+            "~": "Lit",
+            "place": "Mix.subject.hpp:65:28",
+            "parens": 0,
+            "value": 255,
+            "width": 32,
+            "written": "0xff",
+            "converted": null
+           },
+           "signed": true
+          },
+          "then": {
+           "~": "Continue",
+           "place": "Mix.subject.hpp:65:35",
+           "parens": 0
+          },
+          "other": null
+         },
+         {
+          "~": "Ite",
+          "place": "Mix.subject.hpp:66:7",
+          "parens": 0,
+          "c": {
+           "~": "Cmp",
+           "place": "Mix.subject.hpp:66:12",
+           "parens": 0,
+           "op": "==",
+           "a": {
+            "~": "Conv",
+            "place": "Mix.subject.hpp:66:12",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 8,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 32,
+             "signed": true,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Byte",
+             "place": "Mix.subject.hpp:66:12",
+             "parens": 0,
+             "view": "data",
+             "index": {
+              "~": "Conv",
+              "place": "Mix.subject.hpp:66:21",
+              "parens": 0,
+              "src": {
+               "~": "Int",
+               "width": 64,
+               "signed": false,
+               "is_bool": false
+              },
+              "dst": {
+               "~": "Int",
+               "width": 64,
+               "signed": false,
+               "is_bool": false
+              },
+              "e": {
+               "~": "Name",
+               "place": "Mix.subject.hpp:66:21",
+               "parens": 0,
+               "x": "i",
+               "what": "local",
+               "decl": "gen/Mix.subject.hpp:3686"
+              },
+              "cast": false,
+              "same": true
+             },
+             "lit": null,
+             "whole": false
+            },
+            "cast": false,
+            "same": false
+           },
+           "b": {
+            "~": "Lit",
+            "place": "Mix.subject.hpp:66:28",
+            "parens": 0,
+            "value": 0,
+            "width": 32,
+            "written": "0",
+            "converted": null
+           },
+           "signed": true
+          },
+          "then": {
+           "~": "Break",
+           "place": "Mix.subject.hpp:66:32",
+           "parens": 0
+          },
+          "other": null
+         },
+         {
+          "~": "Set",
+          "place": "Mix.subject.hpp:67:7",
+          "parens": 0,
+          "target": {
+           "~": "Name",
+           "place": "Mix.subject.hpp:67:7",
+           "parens": 0,
+           "x": "seen",
+           "what": "local",
+           "decl": "gen/Mix.subject.hpp:3657"
+          },
+          "value": {
+           "~": "Bin",
+           "place": "Mix.subject.hpp:67:14",
+           "parens": 0,
+           "op": "+",
+           "a": {
+            "~": "Conv",
+            "place": "Mix.subject.hpp:67:14",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Name",
+             "place": "Mix.subject.hpp:67:14",
+             "parens": 0,
+             "x": "seen",
+             "what": "local",
+             "decl": "gen/Mix.subject.hpp:3657"
+            },
+            "cast": false,
+            "same": true
+           },
+           "b": {
+            "~": "Lit",
+            "place": "Mix.subject.hpp:67:21",
+            "parens": 0,
+            "value": 1,
+            "width": 64,
+            "written": "1",
+            "converted": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            }
+           }
+          }
+         }
+        ]
+       }
+      },
+      {
+       "~": "Ret",
+       "place": "Mix.subject.hpp:69:5",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Mix.subject.hpp:69:12",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Mix.subject.hpp:69:12",
+         "parens": 0,
+         "x": "seen",
+         "what": "local",
+         "decl": "gen/Mix.subject.hpp:3657"
+        },
+        "cast": false,
+        "same": true
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": true,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "uint64_t",
+     "seen",
+     "=",
+     "0",
+     ";",
+     "for",
+     "(",
+     "uint64_t",
+     "i",
+     "=",
+     "0",
+     ";",
+     "i",
+     "<",
+     "data",
+     ".",
+     "size",
+     "(",
+     ")",
+     ";",
+     "i",
+     "++",
+     ")",
+     "{",
+     "if",
+     "(",
+     "data",
+     ".",
+     "at",
+     "(",
+     "i",
+     ")",
+     "==",
+     "0xff",
+     ")",
+     "continue",
+     ";",
+     "if",
+     "(",
+     "data",
+     ".",
+     "at",
+     "(",
+     "i",
+     ")",
+     "==",
+     "0",
+     ")",
+     "break",
+     ";",
+     "seen",
+     "=",
+     "seen",
+     "+",
+     "1",
+     ";",
+     "}",
+     "return",
+     "seen",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Mix@F@before_zero#$@N@Strong@S@subarray>#*1c#v#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 6,
+    "name": "top",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Mix.subject.hpp:73:12",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "x",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "x"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Mix.subject.hpp:73:45",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Mix.subject.hpp:73:47",
+       "parens": 0,
+       "value": {
+        "~": "Bin",
+        "place": "Mix.subject.hpp:73:54",
+        "parens": 0,
+        "op": "&",
+        "a": {
+         "~": "Conv",
+         "place": "Mix.subject.hpp:73:54",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Mix.subject.hpp:73:54",
+          "parens": 0,
+          "x": "x",
+          "what": "param",
+          "decl": "gen/Mix.subject.hpp:3943"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Mix.subject.hpp:73:58",
+         "parens": 0,
+         "value": 2147483648,
+         "width": 32,
+         "written": "0x80000000u",
+         "converted": null
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "x",
+     "&",
+     "0x80000000u",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Mix@F@top#i#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 7,
+    "name": "widened",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Mix.subject.hpp:76:12",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "x",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "x"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Mix.subject.hpp:77:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Decl",
+       "place": "Mix.subject.hpp:78:9",
+       "parens": 0,
+       "x": "y",
+       "type": {
+        "~": "Int",
+        "width": 32,
+        "signed": true,
+        "is_bool": false
+       },
+       "value": {
+        "~": "Conv",
+        "place": "Mix.subject.hpp:78:13",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": true,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Conv",
+         "place": "Mix.subject.hpp:78:13",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Mix.subject.hpp:78:13",
+          "parens": 0,
+          "x": "x",
+          "what": "param",
+          "decl": "gen/Mix.subject.hpp:4086"
+         },
+         "cast": false,
+         "same": true
+        },
+        "cast": false,
+        "same": false
+       },
+       "word": "int"
+      },
+      {
+       "~": "Ret",
+       "place": "Mix.subject.hpp:79:5",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Mix.subject.hpp:79:12",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Conv",
+         "place": "Mix.subject.hpp:79:22",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": true,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Conv",
+          "place": "Mix.subject.hpp:79:22",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": true,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": true,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Mix.subject.hpp:79:22",
+           "parens": 0,
+           "x": "y",
+           "what": "local",
+           "decl": "gen/Mix.subject.hpp:4117"
+          },
+          "cast": false,
+          "same": true
+         },
+         "cast": false,
+         "same": false
+        },
+        "cast": true,
+        "same": true
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "int",
+     "y",
+     "=",
+     "x",
+     ";",
+     "return",
+     "(",
+     "uint64_t",
+     ")",
+     "y",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Mix@F@widened#i#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 8,
+    "name": "negative",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": true
+    },
+    "place": "Mix.subject.hpp:83:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "x",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "x"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Mix.subject.hpp:84:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Decl",
+       "place": "Mix.subject.hpp:85:9",
+       "parens": 0,
+       "x": "y",
+       "type": {
+        "~": "Int",
+        "width": 32,
+        "signed": true,
+        "is_bool": false
+       },
+       "value": {
+        "~": "Conv",
+        "place": "Mix.subject.hpp:85:13",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": true,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Conv",
+         "place": "Mix.subject.hpp:85:13",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Mix.subject.hpp:85:13",
+          "parens": 0,
+          "x": "x",
+          "what": "param",
+          "decl": "gen/Mix.subject.hpp:4252"
+         },
+         "cast": false,
+         "same": true
+        },
+        "cast": false,
+        "same": false
+       },
+       "word": "int"
+      },
+      {
+       "~": "Ret",
+       "place": "Mix.subject.hpp:86:5",
+       "parens": 0,
+       "value": {
+        "~": "Value",
+        "place": "Mix.subject.hpp:86:12",
+        "parens": 0,
+        "c": {
+         "~": "Cmp",
+         "place": "Mix.subject.hpp:86:12",
+         "parens": 0,
+         "op": "<",
+         "a": {
+          "~": "Conv",
+          "place": "Mix.subject.hpp:86:12",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": true,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": true,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Mix.subject.hpp:86:12",
+           "parens": 0,
+           "x": "y",
+           "what": "local",
+           "decl": "gen/Mix.subject.hpp:4283"
+          },
+          "cast": false,
+          "same": true
+         },
+         "b": {
+          "~": "Lit",
+          "place": "Mix.subject.hpp:86:16",
+          "parens": 0,
+          "value": 0,
+          "width": 32,
+          "written": "0",
+          "converted": null
+         },
+         "signed": true
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "int",
+     "y",
+     "=",
+     "x",
+     ";",
+     "return",
+     "y",
+     "<",
+     "0",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Mix@F@negative#i#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 9,
+    "name": "down",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Mix.subject.hpp:90:12",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "x",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "x"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Mix.subject.hpp:90:46",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Mix.subject.hpp:90:48",
+       "parens": 0,
+       "value": {
+        "~": "Shift",
+        "place": "Mix.subject.hpp:90:55",
+        "parens": 0,
+        "op": ">>",
+        "a": {
+         "~": "Conv",
+         "place": "Mix.subject.hpp:90:55",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Mix.subject.hpp:90:55",
+          "parens": 0,
+          "x": "x",
+          "what": "param",
+          "decl": "gen/Mix.subject.hpp:4419"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": null,
+        "amount": 4
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "x",
+     ">>",
+     "4",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Mix@F@down#i#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 10,
+    "name": "truth",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Mix.subject.hpp:93:12",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "x",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "x"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Mix.subject.hpp:94:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "Mix.subject.hpp:95:5",
+       "parens": 0,
+       "c": {
+        "~": "NonZero",
+        "place": "Mix.subject.hpp:95:10",
+        "parens": 0,
+        "e": {
+         "~": "Conv",
+         "place": "Mix.subject.hpp:95:10",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Mix.subject.hpp:95:10",
+          "parens": 0,
+          "x": "x",
+          "what": "param",
+          "decl": "gen/Mix.subject.hpp:4541"
+         },
+         "cast": false,
+         "same": true
+        },
+        "width": 32
+       },
+       "then": {
+        "~": "Ret",
+        "place": "Mix.subject.hpp:95:14",
+        "parens": 0,
+        "value": {
+         "~": "Lit",
+         "place": "Mix.subject.hpp:95:21",
+         "parens": 0,
+         "value": 1,
+         "width": 32,
+         "written": "1",
+         "converted": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         }
+        }
+       },
+       "other": null
+      },
+      {
+       "~": "Ret",
+       "place": "Mix.subject.hpp:96:5",
+       "parens": 0,
+       "value": {
+        "~": "Lit",
+        "place": "Mix.subject.hpp:96:12",
+        "parens": 0,
+        "value": 0,
+        "width": 32,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "x",
+     ")",
+     "return",
+     "1",
+     ";",
+     "return",
+     "0",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Mix@F@truth#i#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 11,
+    "name": "after",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Mix.subject.hpp:100:12",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "x",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "x"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Mix.subject.hpp:101:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Step",
+       "place": "Mix.subject.hpp:102:5",
+       "parens": 0,
+       "op": "++",
+       "target": {
+        "~": "Name",
+        "place": "Mix.subject.hpp:102:5",
+        "parens": 0,
+        "x": "x",
+        "what": "param",
+        "decl": "gen/Mix.subject.hpp:4714"
+       },
+       "width": 32
+      },
+      {
+       "~": "Ret",
+       "place": "Mix.subject.hpp:103:5",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Mix.subject.hpp:103:12",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Mix.subject.hpp:103:12",
+         "parens": 0,
+         "x": "x",
+         "what": "param",
+         "decl": "gen/Mix.subject.hpp:4714"
+        },
+        "cast": false,
+        "same": true
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "x",
+     "++",
+     ";",
+     "return",
+     "x",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Mix@F@after#i#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 12,
+    "name": "sum",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Mix.subject.hpp:106:12",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "x",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     },
+     {
+      "~": "tuple",
+      "items": [
+       "y",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "x",
+     "y"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Mix.subject.hpp:107:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Compound",
+       "place": "Mix.subject.hpp:108:5",
+       "parens": 0,
+       "op": "+=",
+       "target": {
+        "~": "Name",
+        "place": "Mix.subject.hpp:108:5",
+        "parens": 0,
+        "x": "x",
+        "what": "param",
+        "decl": "gen/Mix.subject.hpp:4790"
+       },
+       "value": {
+        "~": "Conv",
+        "place": "Mix.subject.hpp:108:10",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Mix.subject.hpp:108:10",
+         "parens": 0,
+         "x": "y",
+         "what": "param",
+         "decl": "gen/Mix.subject.hpp:4802"
+        },
+        "cast": false,
+        "same": true
+       }
+      },
+      {
+       "~": "Ret",
+       "place": "Mix.subject.hpp:109:5",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Mix.subject.hpp:109:12",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Mix.subject.hpp:109:12",
+         "parens": 0,
+         "x": "x",
+         "what": "param",
+         "decl": "gen/Mix.subject.hpp:4790"
+        },
+        "cast": false,
+        "same": true
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "x",
+     "+=",
+     "y",
+     ";",
+     "return",
+     "x",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Mix@F@sum#i#i#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 13,
+    "name": "get",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Mix.subject.hpp:112:12",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Mix.subject.hpp:112:33",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Mix.subject.hpp:112:35",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Mix.subject.hpp:112:42",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Mix.subject.hpp:112:42",
+         "parens": 0,
+         "x": "last",
+         "what": "field",
+         "decl": "gen/Mix.subject.hpp:4969"
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "last",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Mix@F@get#1",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 1
+   },
+   {
+    "~": "ref",
+    "to": 2
+   },
+   {
+    "~": "ref",
+    "to": 3
+   },
+   {
+    "~": "ref",
+    "to": 4
+   },
+   {
+    "~": "ref",
+    "to": 5
+   },
+   {
+    "~": "ref",
+    "to": 6
+   },
+   {
+    "~": "ref",
+    "to": 7
+   },
+   {
+    "~": "ref",
+    "to": 8
+   },
+   {
+    "~": "ref",
+    "to": 9
+   },
+   {
+    "~": "ref",
+    "to": 10
+   },
+   {
+    "~": "ref",
+    "to": 11
+   },
+   {
+    "~": "ref",
+    "to": 12
+   },
+   {
+    "~": "ref",
+    "to": 13
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Mix.subject.hpp:29:3",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Mix.subject.hpp:29:30",
+     "parens": 0,
+     "stmts": []
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "}"
+    ],
+    "inits": [
+     {
+      "~": "Init",
+      "place": "Mix.subject.hpp:29:20",
+      "parens": 0,
+      "field": "last",
+      "value": {
+       "~": "Lit",
+       "place": "Mix.subject.hpp:29:26",
+       "parens": 0,
+       "value": 0,
+       "width": 64,
+       "written": "0",
+       "converted": {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       }
+      }
+     }
+    ],
+    "unread": null,
+    "usr": "c:@S@Mix@F@Mix#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Truth",
+   "place": "Mix.subject.hpp:114:35",
+   "parens": 0,
+   "value": true
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "true",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  }
+ }
+}
