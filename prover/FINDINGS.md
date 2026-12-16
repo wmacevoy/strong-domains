@@ -1,3 +1,38 @@
+## 2026-12-16 — a `needs` of a typedef refused for its USR; the check said yes where the class did not compile
+
+**What happened.** A consumer's run (at 058f0d1) was refused for ten classes: `needs FILE Out`, where
+FILE, beside the class and found by the build through CPLUS_INCLUDE_PATH, says
+`typedef Strong::subarray<unsigned char*> Out;`. subject.py compared Clang's name (USR) for the
+declaration the class binds with the one `needed_text` found; for a declaration with no linkage (a
+typedef, a const) Clang's USR names the file unless it is a system header, and a header found through
+CPLUS_INCLUDE_PATH is one: `c:@N@ns@T@Out` where the class stands, `c:put.h@N@ns@T@Out` where the
+file is read alone. The same for a const so found. And with CPLUS_INCLUDE_PATH unset the class did not
+compile where it stands, `Out` bound to nothing, and the check compared nothing and passed: a `needs`
+bringing another file's `Out`, of another type, was read (caught later only by a compile error). Found
+on the way: a `using Out = Strong::subarray<...>` whose `Strong` is the program's own `ns::Strong`
+where it stands, and the prelude's `::Strong` where the text is read, was read (the same declaration,
+naming another type). Each seen red on 058f0d1 (test_prooc, `window_needs`, `constant_beside`).
+
+**What "the same declaration" now means.** Both: the declaration itself, by its file (real path) and
+the offset of its name, found in the class's own unit and required to be of the very entity each use
+binds to there (Clang's canonical declaration, compared within one unit: no cross-unit name); and, for
+a name for a type, the type it names, as Clang has it with every name bound (canonical spelling and
+the USR of its declaration, which for a template instance says which template and what arguments),
+the same where the class stands and in the text read up to that `needs` (`typed_in`). Why both: the
+file and offset make the text carried the text the class binds (docs/PROPOSAL_names-by-declaration.md:
+by declaration, not by a name for it), but that text is compiled again beside PRELUDE, where the names
+inside it may bind elsewhere (the shape of false PROVED rows 18 and 26-31); the type closes that for a
+typedef. A const's value is not compared (open, below). A class (or `defined` file) checked against
+a `needs` must compile where it stands (`compiles`), with its own message; the prover's trusted/ is
+searched after every other include there (`-idirafter`), as its claims are compiled, so a sample's
+`#include "throws.h"` compiles. A class with no `needs` may still not compile where it stands (Score's
+sample, by design).
+
+**What it changed.** subject.py (`declared`, `typed_in`, `type_key`, `not_bound`, `compiles`); six
+cases in test_prooc. Open: a const's value (`const uint64_t K = J + 1;`, J bound otherwise in the text
+read) and an alias template's target are compared by declaration only; a typedef declared in two files,
+`needs` naming the later, is refused (safe, not read).
+
 ## 2026-12-16 — the comparison's gaps closed by kind: meaning reds, the outcome's word, edge values, Mix, sanitizers, volatile
 
 **What happened.** The batch the row-by-row measurement asked for (the entry below; docs/MEASURE_comparison.md,
@@ -72,6 +107,7 @@ longer proved, by what the last column says.
 | 29-31 | 2026-12-16 allow-list round 2 | `#ifdef PROOC_INSIDE` in carried text; `#define uint32_t int8_t` before the header; a system macro redefined in what `needs` brings | every carried text through `carried` |
 | 32 | 2026-12-15 Frames review, 1 | `secret_number` let an end publish its user's value: every secrecy claim provable | confined to a codec (exchange.py refuses an end calling it) |
 | 33 | 2026-12-15 Frames soundness review | equality of users' values reached the clear | Frames round 7: the bytes opaque, only a pub a nonce; Sound.lean |
+| 34 | 2026-12-16 a consumer's `needs` of a typedef | a `needs` name whose type is another where the class stands (`ns::Strong::subarray`), or checked against nothing where the class did not compile: read, not run to PROVED; could have been (the class's real `size()` is not the model's) | a `needs` by declaration and type, and the class compiled where it stands (subject.py `not_bound`, `compiles`) |
 
 None was found by this batch: the measurement's worst cases are mutants, meanings not on main.
 
