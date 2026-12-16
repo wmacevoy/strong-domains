@@ -27,12 +27,12 @@ cd "$D"
     || { cat "$D/fgen.out"; echo "frames: FAIL: fields.h or an end is not read, or an exchange not written"; exit 1; }
 cp "$D/fgen/FieldsModel.lean" "$D/fgen/FramedSenderModel.lean" "$D/fgen/FramedReceiverModel.lean" "$D/fgen/FramedLeakModel.lean" "$D/fgen/FramedEqModel.lean" "$D/fgen/FramedSender_FramedReceiverExchange.lean" "$D/fgen/FramedEq_FramedReceiverExchange.lean" .
 for m in ProocCore Prooc Network Frames Sound Toy Instance FieldsModel FieldsPayloadOwed FieldsPayloadProof Fields Red FramedSenderModel FramedReceiverModel FramedLeakModel FramedSender_FramedReceiverExchange Renamed FramedEqModel FramedEq_FramedReceiverExchange EqNow; do
-    LEAN_PATH=. "$LEAN" -M 2048 -o "$m.olean" "$m.lean" > "$m.out" 2>&1 || { cat "$m.out"; echo "frames: FAIL: $m.lean"; exit 1; }
+    LEAN_PATH=. sh "$here/../capped.sh" "$LEAN" -M 2048 -o "$m.olean" "$m.lean" > "$m.out" 2>&1 || { cat "$m.out"; echo "frames: FAIL: $m.lean"; exit 1; }
     ! grep -q "sorry" "$m.out" || { cat "$m.out"; echo "frames: FAIL: $m.lean is not whole"; exit 1; }
     # (the prelude, the generated models and the agents' proofs, FieldsPayloadProof, Sound and Renamed, may carry linter warnings; sorry none)
     case $m in ProocCore|Prooc|FieldsModel|FieldsPayloadProof|Framed*|Sound|Renamed|EqNow) ;; *) ! grep -q "warning" "$m.out" || { cat "$m.out"; echo "frames: FAIL: $m.lean has a warning"; exit 1; } ;; esac
 done
-LEAN_PATH=. "$LEAN" Axioms.lean > axioms.out 2>&1 || { cat axioms.out; echo "frames: FAIL: the axioms"; exit 1; }
+LEAN_PATH=. sh "$here/../capped.sh" "$LEAN" Axioms.lean > axioms.out 2>&1 || { cat axioms.out; echo "frames: FAIL: the axioms"; exit 1; }
 [ "$(grep -c "depends on axioms" axioms.out)" -eq "$(grep -c "^#print axioms" Axioms.lean)" ] || { cat axioms.out; echo "frames: FAIL: a theorem is missing"; exit 1; }
 if sed 's/.*axioms: \[\(.*\)\]/\1/' axioms.out | tr ', ' '\n\n' | grep -v '^$' | grep -v -x 'propext\|Quot.sound\|Classical.choice'; then
     echo "frames: FAIL: a theorem rests on an axiom not Lean's own"; exit 1
@@ -40,7 +40,7 @@ fi
 # Red (docs/reviews/2026-12-15-fresh-review-frames-sound.md): the reviewer's end telling whether its
 # user's two values are equal, by `opens` with one as the key. Since round 7 (Ops.sealable) its proof
 # that it tells them apart must not go through, and fail there: `same_value` is false.
-if LEAN_PATH=. "$LEAN" -M 2048 EqRed.lean > eqred.out 2>&1; then echo "frames: FAIL: an end telling two users' values apart is proved to"; exit 1; fi
+if LEAN_PATH=. sh "$here/../capped.sh" "$LEAN" -M 2048 EqRed.lean > eqred.out 2>&1; then echo "frames: FAIL: an end telling two users' values apart is proved to"; exit 1; fi
 grep -q "second_nonce 0 0 = some \[" eqred.out || { cat eqred.out; echo "frames: FAIL: the equality leak refused other than at same_value"; exit 1; }
 # Red (second review, 4): the sample codec with its two numbers swapped, in write and in read alike.
 # It keeps the codec's laws (run: what it writes it reads back), so lawful is not enough; it is not
@@ -52,15 +52,15 @@ printf '#include "frames/.swapped.h"\n#include <cstdio>\nint main() { Fields c; 
 "$CXX" -std=c++20 -I"$home/sample" swap/run.cpp -o swap/run && ./swap/run > swap/ran || { cat swap/ran; echo "frames: FAIL: the swapped codec does not keep the round trip, or did not swap"; exit 1; }
 (cd "$home" && "$PYTHON" prooc.py sample/frames/.swapped.h --class Fields --as Fields -o "$D/swap/gen" > "$D/swap/gen.out" 2>&1) || { cat swap/gen.out; echo "frames: FAIL: the swapped codec is not read"; exit 1; }
 cp ProocCore.olean Prooc.olean Network.olean Frames.olean FieldsPayloadOwed.lean FieldsPayloadProof.lean swap/ && cp swap/gen/FieldsModel.lean swap/
-(cd swap && LEAN_PATH=. "$LEAN" -M 2048 -o FieldsModel.olean FieldsModel.lean > model.out 2>&1 && LEAN_PATH=. "$LEAN" -M 2048 -o FieldsPayloadOwed.olean FieldsPayloadOwed.lean > code.out 2>&1) || { cat swap/model.out swap/code.out; echo "frames: FAIL: the swapped codec's model or statement does not compile"; exit 1; }
-if (cd swap && LEAN_PATH=. "$LEAN" -M 2048 FieldsPayloadProof.lean > out 2>&1); then
+(cd swap && LEAN_PATH=. sh "$here/../capped.sh" "$LEAN" -M 2048 -o FieldsModel.olean FieldsModel.lean > model.out 2>&1 && LEAN_PATH=. sh "$here/../capped.sh" "$LEAN" -M 2048 -o FieldsPayloadOwed.olean FieldsPayloadOwed.lean > code.out 2>&1) || { cat swap/model.out swap/code.out; echo "frames: FAIL: the swapped codec's model or statement does not compile"; exit 1; }
+if (cd swap && LEAN_PATH=. sh "$here/../capped.sh" "$LEAN" -M 2048 FieldsPayloadProof.lean > out 2>&1); then
     echo "frames: FAIL: a codec swapping two fields is proved to be Fields.pe and Fields.pd"; exit 1
 fi
 grep -q "error" swap/out || { cat swap/out; echo "frames: FAIL: the swapped codec refused other than by an error"; exit 1; }
 # Red: the wrapper's frames sealed under the next nonce than the one given back; Frames.lean must not go through.
 mkdir red && sed 's/| q :: qs => match F.frame q.1 q.2, F.frames qs with/| q :: qs => match F.frame (q.1 + 1) q.2, F.frames qs with/' Frames.lean > red/Frames.lean
 cmp -s Frames.lean red/Frames.lean && { echo "frames: FAIL: the red case's change was not made"; exit 1; }
-cp Network.olean red/ && if (cd red && LEAN_PATH=. "$LEAN" -M 2048 Frames.lean > out 2>&1); then
+cp Network.olean red/ && if (cd red && LEAN_PATH=. sh "$here/../capped.sh" "$LEAN" -M 2048 Frames.lean > out 2>&1); then
     echo "frames: FAIL: a wrapper that misframes is proved its end of terms"; exit 1
 fi
 grep -q "error" red/out || { cat red/out; echo "frames: FAIL: the red case failed other than by an error"; exit 1; }

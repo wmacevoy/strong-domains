@@ -452,7 +452,7 @@ def main():
 
 
 def the_file(args, read, owed, laws, laws_self, lawful, proofs):
-    """Writes gen/CClaimsOwed.lean (and, of a class with laws, gen/CLaws.claims.part)."""
+    """Writes gen/CClaimsOwed.lean and gen/CClaims.uses (and, of a class with laws, gen/CLaws.claims.part)."""
     # the domains the file uses beside its own, whose models it imports, in the order given
     used = set()
     def walk(n):
@@ -495,6 +495,9 @@ def the_file(args, read, owed, laws, laws_self, lawful, proofs):
         open(os.path.join(args.out, "%sLaws.claims.part" % C), "w").write(json.dumps(part, indent=1, ensure_ascii=False) + "\n")
     os.makedirs(args.out, exist_ok=True)
     open(os.path.join(args.out, "%sClaimsOwed.lean" % C), "w").write("\n".join(L) + "\n")
+    # (each module of a domain beside C's own that the file imports, one a line: for prove.sh, which
+    # holds the proof to not changing them and reads no Lean to know which they are)
+    open(os.path.join(args.out, "%sClaims.uses" % C), "w").write("".join("%s%s\n" % (u, "Laws" if u in us else "Model") for u in beside))
     print("%sClaimsOwed.lean: %d statements from %d CLAIMs" % (C, len(owed), proofs))
 
 

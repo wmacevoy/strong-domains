@@ -286,9 +286,18 @@ def alone(lean, c, owed, unfold, path, workers=4, tried=None, second=frozenset()
         return {n for n in pool.map(one, names if tried is None else [n for n in names if n in tried]) if n}
 
 
+CAPPED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "capped.sh")
+
+
+def run_lean(lean, path, timeout=None):
+    """One run of Lean on the file at path, from the domain's build/, under a 2 GB cap of its own
+    (capped.sh): several run at once (`alone`)."""
+    return subprocess.run(["sh", CAPPED, lean, path], capture_output=True, text=True, env=dict(os.environ, LEAN_PATH="build"), timeout=timeout)
+
+
 def failing(lean, path, owed, timeout=None):
     """The statements whose proof Lean does not accept in the file at path."""
-    r = subprocess.run([lean, path], capture_output=True, text=True, env=dict(os.environ, LEAN_PATH="build"), timeout=timeout)
+    r = run_lean(lean, path, timeout=timeout)
     lines = open(path).read().split("\n")
     starts = [(i + 1, n) for i, x in enumerate(lines) for n, _ in owed if x.startswith("theorem %s :" % n)]
     bad = set()
@@ -366,7 +375,7 @@ printf '\n#print axioms {klass}.Proof.{name}\n' >> "$here/.check.lean"
 # axioms): Lean's warnings on the rest of the file can be long enough that what reads this sees them
 # and not the errors.
 # under a memory cap of its own (the owner, 2026-12-14: 2G a run), so that several checks may run at once
-cd "{build}" && LEAN_PATH=. systemd-run --user --scope --quiet -p MemoryMax=2G -p MemorySwapMax=0 "{lean}" "$here/.check.lean" > "$here/.check.out" 2>&1
+cd "{build}" && LEAN_PATH=. sh "{capped}" "{lean}" "$here/.check.lean" > "$here/.check.out" 2>&1
 grep -A8 "error" "$here/.check.out" | head -80
 tail -n 4 "$here/.check.out" | tr '\\n' ' ' | sed 's/.*\\('"'"'{klass}.Proof.{name}'"'"' d\\)/\\1/'; echo
 """
@@ -405,7 +414,7 @@ def briefs(c, owed, left, lean, tries=12):
         d = os.path.abspath(os.path.join("build", "left", c, name))
         os.makedirs(d, exist_ok=True)
         shutil.copy("proofs/%sProof.lean" % c, os.path.join(d, "%sProof.lean" % c))
-        open(os.path.join(d, "check.sh"), "w").write(CHECK.format(name=name, klass=c, build=os.path.abspath("build"),
+        open(os.path.join(d, "check.sh"), "w").write(CHECK.format(name=name, klass=c, build=os.path.abspath("build"), capped=CAPPED,
                                                                   lean=os.path.abspath(lean) if os.sep in lean else lean))
         open(os.path.join(d, "BRIEF.md"), "w").write(BRIEF.format(
             file=os.path.join(d, "%sProof.lean" % c), name=name, statement=st, check=os.path.join(d, "check.sh"),
@@ -578,7 +587,7 @@ def exchange_briefs(x, thms, left, lean):
         d = os.path.abspath(os.path.join("build", "left", c, name))
         os.makedirs(d, exist_ok=True)
         shutil.copy("proofs/%sProof.lean" % c, os.path.join(d, "%sProof.lean" % c))
-        open(os.path.join(d, "check.sh"), "w").write(CHECK.format(name=name, klass=c, build=os.path.abspath("build"),
+        open(os.path.join(d, "check.sh"), "w").write(CHECK.format(name=name, klass=c, build=os.path.abspath("build"), capped=CAPPED,
                                                                   lean=os.path.abspath(lean) if os.sep in lean else lean))
         open(os.path.join(d, "BRIEF.md"), "w").write(XBRIEF.format(
             file=os.path.join(d, "%sProof.lean" % c), name=name, statement=st, check=os.path.join(d, "check.sh"),
@@ -641,7 +650,7 @@ def main():
     write(c, owed, unfold, {n for n, _ in owed}, path)
     lines = open(path).read().split("\n")
     first = next(i + 1 for i, x in enumerate(lines) if any(x.startswith("theorem %s :" % n) for n, _ in owed))
-    r = subprocess.run([lean, path], capture_output=True, text=True, env=dict(os.environ, LEAN_PATH="build"))
+    r = run_lean(lean, path)
     loops = not any(int(m.group(1)) < first for m in re.finditer(r":(\d+):\d+: error", r.stdout + r.stderr))
     if not loops:
         print("draft: %s: a loop's lemma is not closed by the automatic proof: none is written" % c)

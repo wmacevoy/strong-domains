@@ -18,7 +18,7 @@ sh prove.sh Inbox Latch fits Jar Water Tray Station Bounds larger Pile Lowest sm
 n=0
 for a in build/*.audit; do
     c=$(basename "$a" .audit)
-    LEAN_PATH=build "$LEAN" --run build/Audit.lean "$c" 2>&1 | cmp -s - "$a" \
+    LEAN_PATH=build sh capped.sh "$LEAN" --run build/Audit.lean "$c" 2>&1 | cmp -s - "$a" \
         || { echo "judge: FAIL: the compiled audit and the interpreted one differ on $c ($a)"; exit 1; }
     n=$((n + 1))
 done

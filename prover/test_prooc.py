@@ -2962,15 +2962,17 @@ def stages_alone(gen=os.path.join(HERE, "gen")):
                       or open(os.path.join(out, m), "rb").read() != open(os.path.join(gen, m), "rb").read()]
             check("stage %s alone, from the %d trees: %d files, each as gen/ has it" % (s, len(trees), len(made)),
                   r.returncode == 0 and made and not differ, (r.stdout + r.stderr)[-300:] + " differ: %s" % differ[:5])
-        lawful = [f[:-len("Laws.owed.part")] for f in os.listdir(gen) if f.endswith("Laws.owed.part")]
+        lawful = [f[:-len(".tree")] for f in trees if treefile.read(open(os.path.join(gen, f), encoding="utf-8").read()).laws_self]
         out = os.path.join(d, "domain")
         os.makedirs(out)
         bad = []
         for c in sorted(lawful):
             shutil.copy(os.path.join(gen, c + ".tree"), out)
-            if os.path.exists(os.path.join(gen, c + "Laws.claims.part")):
+            claims = os.path.join(HERE, "claims", c + ".claims.cpp")
+            if os.path.exists(claims):
                 shutil.copy(os.path.join(gen, c + "Laws.claims.part"), out)
-            r = subprocess.run([sys.executable, os.path.join(HERE, "laws.py"), "--domain", c, "-o", out], capture_output=True, text=True)
+            r = subprocess.run([sys.executable, os.path.join(HERE, "laws.py"), "--domain", c, "-o", out]
+                               + (["--claims", claims] if os.path.exists(claims) else []), capture_output=True, text=True)
             for m in ("Laws.lean", "LawsOwed.lean", "LawsProof.lean"):
                 if r.returncode != 0 or open(os.path.join(out, c + m), "rb").read() != open(os.path.join(gen, c + m), "rb").read():
                     bad.append(c + m + (" " + (r.stdout + r.stderr)[-200:] if r.returncode else ""))
@@ -2988,6 +2990,61 @@ def stages_alone(gen=os.path.join(HERE, "gen")):
             if r.returncode != 0 or open(os.path.join(out, x), "rb").read() != open(os.path.join(gen, x), "rb").read():
                 bad.append(x + " " + (r.stdout + r.stderr)[-200:])
         check("exchange.py alone, from the ends' trees: as gen/ has it", not bad, "; ".join(bad))
+
+
+def laws_from_source(gen=os.path.join(HERE, "gen")):
+    """Whether a domain's laws hold its claims is its claims file's to say (laws.py --claims), not
+    what gen/ holds: a part an earlier claims file left there, its file since removed, is not read,
+    and a claims file whose part was never written is refused. (Seen red 2026-12-16: laws.py read
+    Jar's stale part, and Jar's laws kept claims it no longer had.)"""
+    with tempfile.TemporaryDirectory() as d:
+        for f in ("Jar.tree", "JarLaws.claims.part"):
+            shutil.copy(os.path.join(gen, f), d)
+        run = lambda *more: subprocess.run([sys.executable, os.path.join(HERE, "laws.py"), "--domain", "Jar", "-o", d] + list(more),
+                                           capture_output=True, text=True)
+        r = run()
+        text = open(os.path.join(d, "JarLaws.lean")).read() if r.returncode == 0 else ""
+        check("laws: Jar with no claims file, its old claims part left in gen/: its laws hold no claim",
+              r.returncode == 0 and "claimed:" not in text and "claimed:" in open(os.path.join(gen, "JarLaws.lean")).read(), (r.stdout + r.stderr)[-200:])
+        os.remove(os.path.join(d, "JarLaws.claims.part"))
+        r = run("--claims", os.path.join(HERE, "claims", "Jar.claims.cpp"))
+        check("laws: Jar's claims file given, its part never written: refused", r.returncode != 0 and "has not been read" in r.stdout + r.stderr,
+              (r.stdout + r.stderr)[-200:])
+
+
+def capped_lean():
+    """Every Lean the prover starts runs under a 2 GB cap of its own (capped.sh; the owner, 2026-12-14):
+    a run that would pass it is killed; draft.py's runs (its `*.try.lean`, seen 2026-12-16 running
+    uncapped) are in a scope whose memory.max is 2 GB; and prove.sh, judge.sh and the checks of the
+    network, the exchange and Frames start none but through it."""
+    with tempfile.TemporaryDirectory() as d:
+        big = os.path.join(d, "Big.lean")
+        open(big, "w").write("#eval (Array.replicate 350000000 (0 : Nat)).size\n")      # 2.8 GB of pointers, at once
+        r = subprocess.run(["sh", os.path.join(HERE, "capped.sh"), LEAN, big], capture_output=True, text=True, cwd=d)
+        check("capped: a Lean that would take 2.8 GB is killed at the cap (exit %d)" % r.returncode,
+              r.returncode != 0 and "350000000" not in r.stdout, (r.stdout + r.stderr)[-200:])
+        fake = os.path.join(d, "lean")         # a "Lean" that says the cap of the cgroup it runs in
+        open(fake, "w").write("#!/bin/sh\ncat /sys/fs/cgroup$(sed -n 's/^0:://p' /proc/self/cgroup)/memory.max\n")
+        os.chmod(fake, 0o755)
+        import draft
+        cwd = os.getcwd()
+        os.chdir(d)
+        try:
+            said = draft.failing(fake, big, [])[1].stdout.strip()      # (as `alone` runs each try)
+        finally:
+            os.chdir(cwd)
+        check("capped: draft.py runs Lean under a cap of 2 GB (memory.max %s)" % said, said == str(2 << 30), said)
+    loose = []
+    for f in ("prove.sh", "judge.sh", "network-spike/check.sh", "exchange/check.sh", "frames/check.sh"):
+        for i, l in enumerate(open(os.path.join(HERE, f)).read().split("\n"), 1):
+            if l.lstrip().startswith("#"):
+                continue
+            for m in re.finditer(r'"\$(LEAN|audit|bin/leanchecker)"( |$)', l):
+                if "--version" in l[m.end():m.end() + 10]:
+                    continue
+                if not re.search(r'capped(\.sh"?)?$', l[:m.start()].rstrip()):
+                    loose.append("%s:%d" % (f, i))
+    check("capped: prove.sh, judge.sh and the network, exchange and Frames checks start no Lean uncapped", not loose, ", ".join(loose[:5]))
 
 
 def binding_guard(path=os.path.join(HERE, "reader.py")):
@@ -3035,6 +3092,7 @@ elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every c
     stages_alone()
     refused_as_written()
     binding_guard()
+    laws_from_source()
     refusals()
     fixed_windows()
     terms()
@@ -3057,6 +3115,8 @@ else:
     stages_alone()
     refused_as_written()
     binding_guard()
+    laws_from_source()
+    capped_lean()
     refusals()
     lean_words()
     fixed_windows()

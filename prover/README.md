@@ -62,7 +62,7 @@ prover ... it will get too big to reason about too"). One boundary matters more 
 | `model.py` | the tree, as the model in Lean | no | no |
 | `owed.py` | the tree, as what must be proved | no | no |
 | `compare.py` | the tree, as the two programs and the script that compare model and C++ | no | no |
-| `stage.py` | each stage after the reader (model, owed, laws, compare), run alone from a saved `gen/C.tree`: what `prooc.py` writes of it, by the same functions | no | no |
+| `stage.py` | each stage after the reader (model, owed, laws, compare), run alone from a saved `gen/C.tree`: what `prooc.py` writes of it, by the same functions; and `stage.py facts`, what `prove.sh` reports of a class (the statements owed, whether it says an invariant), from the tree | no | no |
 | `subject.py` | a class where it stands in another program: its text, and `pre(...)` at the head of the body | yes | yes |
 | `claims_reader.py`, `claims.py` | a claims file read into the tree; and what is owed of it | the reader | the reader |
 | `hunt_names.py` | claims made at random (seeded) to confuse the translation of names and loops, each false at a value run small does not take: each refused, or what it owes shown false by Lean (part of `test_prooc.py`'s full run) | yes | no |
@@ -71,6 +71,7 @@ prover ... it will get too big to reason about too"). One boundary matters more 
 | `lint.py`, `rules/` | the command, and one file per rule, each with its own state | yes | the rules |
 | `ingress.py` | the rule between proved and unproved code, by words | no | yes |
 | `prooc.py`, `prove.sh`, `judge.sh` | the commands: read then write; the order of the steps; and that nothing written has changed by a byte | | |
+| `capped.sh` | each run of Lean, `leanchecker` and the audit that the prover starts, under a 2 GB cap of its own (a user systemd scope; refused where there is none, unless `LEAN_CAP=none`) | no | no |
 | `spike-tree/tree.py` | the same tree, as Lean data the kernel checks against the model and the source's words | no | says what it does not reach |
 
 `sh judge.sh` proves the prover's own 20 classes and fails if a generated file differs from what

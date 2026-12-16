@@ -6,9 +6,10 @@ prooc.py writes of a class after it has read it, written from gen/C.tree and not
 
   model     CModel.lean
   owed      COwed.lean
-  laws      of a class with laws: C.abi, CLaws.owed.part, CInstance.lean (laws.py --domain then writes
+  laws      of a class with laws: C.abi, CInstance.lean (laws.py --domain then writes
             CLaws.lean and the rest, from the tree and the claims part)
   compare   CDiff.lean, C_diff.cpp, C.script
+  facts     said, not written: `owed N`, the statements owed; `invariant said|none` (prove.sh's report)
 
 prooc.py writes each of these by the same functions (written), so a stage run alone writes what
 prooc.py wrote, byte for byte (test_prooc.py, stages_alone). The claims (claims.py) and an exchange
@@ -37,7 +38,7 @@ def written(k, stage, steps=2000):
                    [(k.name + "Owed.lean", emit_owed(k, k.said))]
     with naming(**tree_naming(k, by_laws=False)):      # the comparison runs the real thing: each such domain's model, as its ABI
         if stage == "laws":
-            return laws.emit(k, owed_fields) if k.laws_self else []
+            return laws.emit(k, owed_fields)[0] if k.laws_self else []
         if stage == "compare":
             return [(k.name + "Diff.lean", "".join("import %sInstance\n" % u for u in k.seen_by_laws) +
                      (emit_diff_lean_generic(k) if k.generic else emit_diff_lean(k))),
@@ -46,13 +47,25 @@ def written(k, stage, steps=2000):
     raise ValueError("stage: no stage %r (%s)" % (stage, ", ".join(STAGES)))
 
 
+def facts(k):
+    """What prove.sh says of a class it has proved, from its tree, not from the Lean written of it:
+    how many statements are owed, and whether the class says an invariant."""
+    with naming(**tree_naming(k, by_laws=True)):
+        owed = len(owed_fields(k).said)
+    return ["owed %d" % owed, "invariant %s" % ("none" if k.inv is None and not k.is_function else "said")]
+
+
 def main():
     ap = argparse.ArgumentParser(description="a stage after the reader, from a saved tree")
-    ap.add_argument("stage", choices=STAGES)
+    ap.add_argument("stage", choices=STAGES + ("facts",))
     ap.add_argument("trees", nargs="+", metavar="tree")
     ap.add_argument("-o", "--out", default="gen")
     ap.add_argument("--steps", type=int, default=2000)
     args = ap.parse_args()
+    if args.stage == "facts":       # (said, not written: prove.sh reads them)
+        for path in args.trees:
+            print("\n".join(facts(treefile.read(open(path, encoding="utf-8").read()))))
+        return 0
     out = []
     for path in args.trees:
         out += written(treefile.read(open(path, encoding="utf-8").read()), args.stage, args.steps)

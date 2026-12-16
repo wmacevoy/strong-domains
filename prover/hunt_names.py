@@ -270,13 +270,13 @@ def hunt(args, d, made, shadowing, plain, start):
         what they owe is not read or does not compile."""
         if read("\n".join(t for _, t in group)).returncode:
             return None
-        r = subprocess.run([lean, "-o", "build/KeyClaimsOwed.olean", "gen/KeyClaimsOwed.lean"], capture_output=True, text=True, env=lenv, cwd=work)
+        r = subprocess.run(["sh", os.path.join(HERE, "capped.sh"), lean, "-o", "build/KeyClaimsOwed.olean", "gen/KeyClaimsOwed.lean"], capture_output=True, text=True, env=lenv, cwd=work)
         if r.returncode:
             return None
         text = ("import KeyClaimsOwed\n\nset_option maxHeartbeats 400000\nset_option linter.unusedSimpArgs false\n\n"
                 + "\n".join(refutation(g.name, *g.target) for g, _ in group))
         open(os.path.join(work, "build", "Refute.lean"), "w").write(text)
-        r = subprocess.run([lean, "build/Refute.lean"], capture_output=True, text=True, env=lenv, cwd=work)
+        r = subprocess.run(["sh", os.path.join(HERE, "capped.sh"), lean, "build/Refute.lean"], capture_output=True, text=True, env=lenv, cwd=work)
         lines = text.split("\n")
         bad = set()
         for m in re.finditer(r"Refute\.lean:(\d+):\d+: error", r.stdout + r.stderr):
