@@ -2992,6 +2992,72 @@ def stages_alone(gen=os.path.join(HERE, "gen")):
         check("exchange.py alone, from the ends' trees: as gen/ has it", not bad, "; ".join(bad))
 
 
+# The reading checked (docs/QUEUE.md item 63): a wrong reading of a class whose reading is checked, each
+# refused by the kernel at the theorem that is there for it. (class, what, the edit to the copy, the
+# file its compile must fail in, the theorem it must fail at): a mutant of the writer (measure/mutate.py)
+# makes the model other than the C++ means, refused by M_agrees; a tree edited to another parse, by M_text.
+READING_REDS = [
+    ("Gauge", "A23: the model's unsigned `<=` written `<` (Gauge's invariant)", mutant("A23"), "Proof", "invariant_agrees"),
+    ("Bits", "A15: the model's `|` and `^` swapped (put)", mutant("A15"), "Proof", "put_agrees"),
+    ("Gauge", "the tree's `>` copied as `>=` (set)", None, "Proof", "set_text"),
+    ("Gauge", "the tree binds `value` in set to setLimit's parameter", None, "Proof", "set_text"),
+]
+
+
+def reading_reds():
+    """Each wrong reading of READING_REDS, in a copy of this directory: the class read (READ_ONLY), its
+    model, what its reading owes and the reading's proof compiled; as it is, each accepted; so changed,
+    refused at the theorem named."""
+    with tempfile.TemporaryDirectory() as d:
+        pre = os.path.join(d, "prelude")
+        os.makedirs(pre)
+        for m in ("ProocCore", "Prooc", "Cxx"):
+            shutil.copy(os.path.join(HERE, m + ".lean"), pre)
+            subprocess.run(["sh", os.path.join(HERE, "capped.sh"), LEAN, "-o", m + ".olean", m + ".lean"], cwd=pre,
+                           env=dict(os.environ, LEAN_PATH="."), capture_output=True, check=True)
+        tree_edits = {"the tree's `>` copied as `>=` (set)": ('(.bin .gt (.name "value" 462)', '(.bin .ge (.name "value" 462)'),
+                      "the tree binds `value` in set to setLimit's parameter": ('(.set "level" 804 (.name "value" 462))', '(.set "level" 804 (.name "value" 569))')}
+        for i, (klass, what, edit, part, theorem) in enumerate([(c, "as it is", None, None, None) for c in ("Gauge", "Bits")] + READING_REDS):
+            work = os.path.join(d, "w%d" % i)
+            shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("build", "gen", "__pycache__"))
+            if edit:
+                edit(work)
+            env = dict(os.environ, LEAN=LEAN, PYTHON=sys.executable, SUBJECT=os.path.join(work, "sample"), READ_ONLY="1")
+            r = subprocess.run(["sh", "prove.sh", klass], cwd=work, capture_output=True, text=True, env=env)
+            proof = os.path.join(work, "gen", "Reading", klass + "Proof.lean")
+            if what in tree_edits:
+                old, new = tree_edits[what]
+                text = open(proof).read()
+                assert text.count(old) == 1, (what, old)
+                open(proof, "w").write(text.replace(old, new))
+            build = os.path.join(work, "build")
+            os.makedirs(os.path.join(build, "Reading"), exist_ok=True)
+            for f in os.listdir(pre):
+                if f.endswith(".olean"):
+                    shutil.copy(os.path.join(pre, f), build)
+            out, failed = r.stdout + r.stderr, None
+            for src, dst in (("gen/%sModel.lean" % klass, "build/%sModel.olean" % klass),
+                             ("gen/Reading/%sOwed.lean" % klass, "build/Reading/%sOwed.olean" % klass),
+                             ("gen/Reading/%sProof.lean" % klass, "build/Reading/%sProof.olean" % klass)):
+                if r.returncode or not os.path.exists(os.path.join(work, src)):
+                    failed = failed or "not written"
+                    break
+                c = subprocess.run(["sh", os.path.join(HERE, "capped.sh"), LEAN, "-o", dst, src], cwd=work, capture_output=True,
+                                   text=True, env=dict(os.environ, LEAN_PATH="build"))
+                if c.returncode:
+                    at = re.search(r"%s:(\d+):\d+: error" % re.escape(src), c.stdout + c.stderr)
+                    lines = open(os.path.join(work, src)).read().split("\n")
+                    named = [l.split()[1] for l in lines[:int(at.group(1))] if l.startswith("theorem ")] if at else []
+                    failed = "%s, at %s" % (src.split("/")[-1][:-len(".lean")], named[-1].strip("«»") if named else "?")
+                    out = c.stdout + c.stderr
+                    break
+            if edit is None and what == "as it is":
+                check("reading: %s's reading, as it is, is checked by the kernel" % klass, failed is None, out[-300:])
+            else:
+                want = "%s%s, at %s" % (klass, part, theorem)
+                check("reading red: %s: %s: refused (%s)" % (klass, what, failed), failed == want, out[-300:])
+
+
 def laws_from_source(gen=os.path.join(HERE, "gen")):
     """Whether a domain's laws hold its claims is its claims file's to say (laws.py --claims), not
     what gen/ holds: a part an earlier claims file left there, its file since removed, is not read,
@@ -3117,6 +3183,7 @@ else:
     binding_guard()
     laws_from_source()
     capped_lean()
+    reading_reds()
     refusals()
     lean_words()
     fixed_windows()

@@ -72,7 +72,10 @@ prover ... it will get too big to reason about too"). One boundary matters more 
 | `ingress.py` | the rule between proved and unproved code, by words | no | yes |
 | `prooc.py`, `prove.sh`, `judge.sh` | the commands: read then write; the order of the steps; and that nothing written has changed by a byte | | |
 | `capped.sh` | each run of Lean, `leanchecker` and the audit that the prover starts, under a 2 GB cap of its own (a user systemd scope; refused where there is none, unless `LEAN_CAP=none`) | no | no |
-| `spike-tree/tree.py` | the same tree, as Lean data the kernel checks against the model and the source's words | no | says what it does not reach |
+| `Cxx.lean` | what the C++ of the subset means, said once (`Cxx.exec`; undefined behaviour `none`), and how a tree prints back as words: trusted, each definition citing its clause (docs/QUEUE.md item 63) | no | no |
+| `reading.py` | what must be proved for a class's reading to be checked, from Clang alone (`gen/Reading/COwed.lean`): its tokens, each name with its declaration and each declaration with its type. Trusted; imports nothing of the reader | yes | says what it does not state |
+| `cxxtree.py` | the class's tree as `Cxx.lean`'s, and the proof that it is the reading (`gen/Reading/CProof.lean`): untrusted, checked by the kernel and audited; `prove.sh` says `READING C: reading checked`, or `reading trusted` and the meaning table's rows it lacks | yes (words with no meaning) | says what it does not reach |
+| `spike-tree/tree.py` | the spike (2026-11-18) that `Cxx.lean` grew from: the same tree, as Lean data the kernel checks against the model and the source's words | no | says what it does not reach |
 
 `sh judge.sh` proves the prover's own 20 classes and fails if a generated file differs from what
 is committed: run it after any change here, then `test_prooc.py`.

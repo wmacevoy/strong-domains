@@ -30,6 +30,53 @@ every stage that reads it now is Python, and a Lean term would need a parser of 
 to read it back; the Lean term item 63's kernel checks need is printed from the tree, as
 `spike-tree/tree.py` prints it, so the JSON is the one seam and the Lean term one of its readers.
 
+**Design note: how the reading is checked (queue item 63, family 1; Claude Opus 5.5, 2026-12-16).**
+Decided by the worker within the owner's shape, for the owner to overrule; built and run (below).
+
+1. *How the tree becomes a term the kernel sees.* Three ways were weighed. (a) A trusted printer, the
+   tree's JSON as a Lean term: one more trusted reader of the tree, and a wrong print would be a wrong
+   term checked. (b) The JSON read by Lean itself at elaboration: the term is then made by code the
+   kernel does not check, and Audit.lean's rule (nothing rests on compiled code) would have to bend.
+   (c) **Chosen:** the statement is written from Clang alone, and the tree is only a witness.
+   `prover/reading.py` (trusted, ~180 lines, imports nothing of the reader) writes
+   `gen/Reading/COwed.lean`: for the constructor and each method, *there is* a `Cxx.Method` whose
+   printing (`Method.tokens`) is the method's tokens as Clang gives them, and whose `Cxx.call` is the
+   model's method. `prover/cxxtree.py` (untrusted, as draft.py is) prints the tree of `gen/C.tree` as
+   that witness, with its proof (`gen/Reading/CProof.lean`), which the kernel checks, the audit audits
+   (`Reading.C.Proof.owed : Reading.C.Owed`, the three axioms) and leanchecker checks again. So the JSON
+   stays the one seam, the Lean term is one of its readers, and that reader is trusted for nothing.
+2. *How Store is keyed.* By declaration, never by spelling: a slot is (the offset of the declaration's
+   name in the class's file, its type, its value). The tokens reading.py gives carry each name's
+   binding: a name Clang binds to a field, parameter or local is followed by `@OFFSET` of that
+   declaration, and a declaration's own name by `@OFFSET:TYPE` (Clang's canonical type). So `M_text`
+   checks the binding and every declared type with the words, in one `rfl`: the spike's open name bug
+   (a name resolved by spelling, locals before fields) cannot arise, and the binding check of Part 2 is
+   folded into the token check. Alternatives: keyed by the USR (not unique: Part 2), or by spelling
+   with a separate binding table (two checks where one does).
+3. *How `M_agrees` is stated, so automation proves it per method.* `∀ me args, Cxx.call fields m (vals
+   me) [args] = (C.m me args).map (fun r => (vals r.1, result))`: `vals` lists the model's fields as
+   values in Clang's declaration order, `Cxx.call` checks each value has its slot's type, and the
+   result is converted to the method's declared type. For a method with no loop both sides are closed
+   computations over symbolic fields: `cxx_agree` (a `simp` set in Cxx.lean that pushes each `if` out
+   through `andThen`, `leave` and `finish`) closes Gauge's and Bits's methods; the printer adds
+   `split <;> simp_all <;> bv_omega` where a case is left. Loops (family 2) will state one lemma per
+   loop, by induction on its rounds, as the spike did for Climb.
+4. *What else the meaning decides, not the reader.* `Cxx.exec` makes C++'s implicit conversions itself
+   ([conv.prom], [expr.arith.conv], [expr.ass], [stmt.return]) from the checked types, so the Lean tree
+   has no conversion nodes and the reader's `Conv`s are trusted for nothing; and the printer puts in
+   every parenthesis C++'s precedence needs ([expr]) and an `if`'s braces where an `else` would bind to
+   it ([stmt.if]), so two trees print one text alike only if they are one parse.
+5. *What stays trusted.* Cxx.lean (each definition cites its clause: the K4, "Cxx.exec says what C++
+   says", read by a person), reading.py (Clang's tokens and binding, the statement), and the words the
+   tree gives no meaning to (a type's words, `const`, `noexcept`): checked equal to the text, used by no
+   construct of family 1; what `const` and `noexcept` mean for what is owed is rows D10 and D12, still
+   the reader's.
+
+Built (branch `prover-cxx-exec`): `prove.sh` says per class `READING C: reading checked` or `READING C:
+reading trusted:` and the rows it lacks (the bundle says which). Family 1 reaches Gauge and Bits;
+`test_prooc.py` `reading_reds` sees the kernel refuse a wrong model (mutants A23, A15) at `M_agrees`
+and a wrong tree (an operator; a binding) at `M_text`.
+
 The start is `prover/spike-tree/` (oopc, 2026-11-18): `Cxx.lean` (262 lines) and `tree.py`, Gauge
 and Climb checked by the kernel, 18 breaks refused (`sh prover/spike-tree/red.sh`). Queue item 25
 was this idea's first statement; items 62 to 64 are its form, decided:

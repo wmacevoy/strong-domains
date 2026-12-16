@@ -22,19 +22,19 @@ capped() { sh "$home/capped.sh" "$@"; }  # each run of Lean, of leanchecker and 
 mkdir -p build gen
 export LEAN_PATH=build
 if [ -z "$READ_ONLY" ]; then
-    cp "$home/ProocCore.lean" "$home/Prooc.lean" "$home/Network.lean" "$home/NetworkFacts.lean" "$home/Frames.lean" "$home/Audit.lean" build/      # lean reads only what is under the directory it runs in
-    # The prelude (ProocCore, the neutral core, and Prooc, C++'s primitives over it), the network (Network: a model with a Strong::Term imports it) and the audit
+    cp "$home/ProocCore.lean" "$home/Prooc.lean" "$home/Network.lean" "$home/NetworkFacts.lean" "$home/Frames.lean" "$home/Cxx.lean" "$home/Audit.lean" build/      # lean reads only what is under the directory it runs in
+    # The prelude (ProocCore, the neutral core, and Prooc, C++'s primitives over it), the network (Network: a model with a Strong::Term imports it), Cxx (the C++'s meaning) and the audit
     # are made once for each text of them and each Lean, and kept
     # (PROVER_CACHE; the prover's own build/cache if not set), so that a run starts with them made:
     # Prooc compiled, and the audit compiled to a program by the same Lean (`lean -c`, `leanc`), not
     # elaborated again and interpreted at each proof. What the audit asks is its text, as before;
     # judge.sh holds the program to the interpreted audit on every class it proves.
-    cache=${PROVER_CACHE:-$home/build/cache}/$( (cat "$home/ProocCore.lean" "$home/Prooc.lean" "$home/Network.lean" "$home/NetworkFacts.lean" "$home/Frames.lean" "$home/Audit.lean"; "$LEAN" --version) | sha256sum | cut -c1-16)
+    cache=${PROVER_CACHE:-$home/build/cache}/$( (cat "$home/ProocCore.lean" "$home/Prooc.lean" "$home/Network.lean" "$home/NetworkFacts.lean" "$home/Frames.lean" "$home/Cxx.lean" "$home/Audit.lean"; "$LEAN" --version) | sha256sum | cut -c1-16)
     if [ ! -x "$cache/audit" ]; then
         mkdir -p "$(dirname "$cache")"
         made=$(mktemp -d "$cache.part.XXXXXX")
-        cp "$home/ProocCore.lean" "$home/Prooc.lean" "$home/Network.lean" "$home/NetworkFacts.lean" "$home/Frames.lean" "$home/Audit.lean" "$made/"
-        (cd "$made" && export LEAN_PATH=. && capped "$LEAN" -o ProocCore.olean ProocCore.lean && capped "$LEAN" -o Prooc.olean Prooc.lean && capped "$LEAN" -o Network.olean Network.lean && capped "$LEAN" -o NetworkFacts.olean NetworkFacts.lean && capped "$LEAN" -o Frames.olean Frames.lean && capped "$LEAN" -c Audit.c Audit.lean && "$bin/leanc" Audit.c -o audit) \
+        cp "$home/ProocCore.lean" "$home/Prooc.lean" "$home/Network.lean" "$home/NetworkFacts.lean" "$home/Frames.lean" "$home/Cxx.lean" "$home/Audit.lean" "$made/"
+        (cd "$made" && export LEAN_PATH=. && capped "$LEAN" -o ProocCore.olean ProocCore.lean && capped "$LEAN" -o Prooc.olean Prooc.lean && capped "$LEAN" -o Network.olean Network.lean && capped "$LEAN" -o NetworkFacts.olean NetworkFacts.lean && capped "$LEAN" -o Frames.olean Frames.lean && capped "$LEAN" -o Cxx.olean Cxx.lean && capped "$LEAN" -c Audit.c Audit.lean && "$bin/leanc" Audit.c -o audit) \
             || { rm -rf "$made"; echo "FAIL: the prelude, the network or the audit does not compile"; exit 1; }
         mv -T "$made" "$cache" 2>/dev/null || rm -rf "$made"      # another run made it first: the same
     fi
@@ -43,6 +43,7 @@ if [ -z "$READ_ONLY" ]; then
     cp "$cache/Network.olean" build/Network.olean
     cp "$cache/NetworkFacts.olean" build/NetworkFacts.olean     # (proved, not trusted: what a proof of an exchange may use)
     cp "$cache/Frames.olean" build/Frames.olean                 # (the bytes around a cipher: an exchange over Strong::Frames imports it)
+    cp "$cache/Cxx.olean" build/Cxx.olean                       # (what the C++ means: a class's reading is checked against it, queue item 63)
     audit=$cache/audit
 fi
 # "ends NAME: why", in a class's from/C (or declares/C, for one of model/): that method or constructor
@@ -143,6 +144,28 @@ claims_flags() {
     echo "-Dpre(condition)= -Dpost(condition)= -I$stubs -I$home/trusted"     # (trusted/: what the proofs rest on, throws.h)
 }
 
+# The reading checked (QUEUE item 63): reading_of CLASS FILE CXXNAME writes what is owed of the class's
+# reading, from Clang alone (reading.py: gen/Reading/CLASSOwed.lean, trusted), and its proof, from the
+# class's tree (cxxtree.py: gen/Reading/CLASSProof.lean, untrusted), and says "checked" (to be proved)
+# or "trusted: WHY" when either does not reach the class (exit 3) or stops (its last line said: it can
+# make no reading checked, so it stops no proof), and writes neither then.
+reading_of() {
+    rm -f "gen/Reading/${1}Owed.lean" "gen/Reading/${1}Proof.lean"
+    rc=0; said=$("$PYTHON" "$home/cxxtree.py" "gen/$1.tree" "$2" -o gen 2>&1) || rc=$?
+    if [ "$rc" != 0 ]; then
+        rm -f "gen/Reading/${1}Proof.lean"
+        if [ "$rc" = 3 ]; then echo "trusted: ${said#*not reached: }"; else echo "trusted: cxxtree.py stopped: $(echo "$said" | tail -n 1)"; fi
+        return 0
+    fi
+    rc=0; said=$("$PYTHON" "$home/reading.py" "$2" --class "$3" --as "$1" -o gen 2>&1) || rc=$?
+    if [ "$rc" != 0 ]; then
+        rm -f "gen/Reading/${1}Owed.lean" "gen/Reading/${1}Proof.lean"
+        if [ "$rc" = 3 ]; then echo "trusted: ${said#*not stated: }"; else echo "trusted: reading.py stopped: $(echo "$said" | tail -n 1)"; fi
+        return 0
+    fi
+    echo checked
+}
+
 for c in "$@"; do
     if [ -f "claims/$c.claims.cpp" ] && { [ ! -f "from/$c" ] || grep -q '^codec \|^frames$' "from/$c"; } && [ ! -f "model/$c.hpp" ]; then
         ends=""
@@ -205,6 +228,9 @@ for c in "$@"; do
         with_stands "$PYTHON" "$home/prooc.py" "$source" $decl -o gen >/dev/null
     fi
     files="$files --file $c=$source"     # where each domain was read from: a claims file binds its name to the one definition there (claims.py)
+    # (the text the class was read from, as the tree's declarations are offsets in it)
+    readfrom=$source; [ ! -f "from/$c" ] || readfrom="gen/$c.subject.hpp"; [ ! -f "gen/$c.read.hpp" ] || readfrom="gen/$c.read.hpp"
+    reading=$(reading_of "$c" "$readfrom" "$(echo "${cname:-$c}" | sed 's/.*:://')")
     if [ -n "$READ_ONLY" ]; then
         # READ_ONLY=claims: its claims file read too (claims.py, no Lean), for the narrow check (tools/check.sh --narrow)
         if [ "$READ_ONLY" = claims ] && [ -f "claims/$c.claims.cpp" ]; then
@@ -226,14 +252,14 @@ for c in "$@"; do
     deps=$( [ -f "from/$c" ] && sed -n 's/^uses //p' "from/$c" || true)
     [ ! -f "claims/$c.claims.cpp" ] || deps="$deps $(for b in $before; do echo "${b%%:*}"; done)"
     key=$( { "$LEAN" --version
-             (cd "$home" && cat prove.sh prooc.py cxx.py reader.py treefile.py model.py cxxtypes.py owed.py compare.py subject.py clang_edge.py claims.py claims_reader.py laws.py ProocCore.lean Prooc.lean Network.lean Audit.lean model/Bytes.hpp model/forall.h)
+             (cd "$home" && cat prove.sh prooc.py cxx.py reader.py treefile.py model.py cxxtypes.py owed.py compare.py subject.py clang_edge.py claims.py claims_reader.py laws.py Cxx.lean reading.py cxxtree.py ProocCore.lean Prooc.lean Network.lean Audit.lean model/Bytes.hpp model/forall.h)
              # (the text of a class it sees by its laws is left out of its subject: that class's own proof
              # and comparison stand for it, and its contract is below; subject.py marks where it is)
              laws_seen=""; for u in $deps; do [ ! -f "from/$u" ] || ! grep -q '^laws$' "from/$u" || laws_seen="$laws_seen $u"; done
              for f in "gen/$c.subject.hpp" "gen/$c.read.hpp"; do
                  [ ! -f "$f" ] || { echo "== $f, but what it sees by laws"; without_text_of "$f" $laws_seen; }
              done
-             for f in "gen/${c}Model.lean" "gen/${c}Owed.lean" "gen/${c}Diff.lean" "gen/${c}_diff.cpp" "gen/$c.script" \
+             for f in "gen/${c}Model.lean" "gen/${c}Owed.lean" "gen/Reading/${c}Owed.lean" "gen/Reading/${c}Proof.lean" "gen/${c}Diff.lean" "gen/${c}_diff.cpp" "gen/$c.script" \
                       "proofs/${c}Proof.lean" "proofs/${c}ClaimsProof.lean" "claims/$c.claims.cpp" "scripts/$c.py" "from/$c" "declares/$c"; do
                  [ ! -f "$f" ] || { echo "== $f"; cat "$f"; }
              done
@@ -246,6 +272,7 @@ for c in "$@"; do
     if [ "${PROOF_CACHE:-on}" != off ] && [ -f "build/$c.key" ] && [ "$(cat "build/$c.key")" = "$key" ] \
        && [ -f "build/${c}Proof.olean" ] && [ -f "build/$c.bundle" ]; then
         echo "PROVED $c: as when it was last proved here, every input the same (the cache: build/$c.key)"
+        [ ! -f "build/$c.reading" ] || cat "build/$c.reading"
         before="$before $c:${cname:-$c}:${kind:-class}"
         continue
     fi
@@ -301,6 +328,25 @@ for c in "$@"; do
     if [ -n "$uncompared" ]; then echo "PROVED $c: $owed statements$inv; NOT COMPARED with the C++: $uncompared"; echo "not compared with the C++: $uncompared" >> "build/$c.bundle"
     else echo "PROVED $c: $owed statements; model and C++ agree on $(wc -l < "build/$c.cpp.out") lines$inv"; fi
     "$PYTHON" "$home/review.py" "$c" || echo "REVIEW $c: not made (review.py failed): read the invariant by hand"
+    # Its reading (QUEUE item 63): checked, by the kernel, that the tree the model was written from prints
+    # as the class's tokens and means by Cxx.lean what the model does; or trusted, and why.
+    if [ "$reading" = checked ]; then
+        mkdir -p build/Reading
+        capped "$LEAN" -o "build/Reading/${c}Owed.olean" "gen/Reading/${c}Owed.lean" || { echo "FAIL: $c: what is owed of its reading does not compile (gen/Reading/${c}Owed.lean)"; exit 1; }
+        fixed=$(sha256sum build/Cxx.olean "build/${c}Model.olean" "build/Reading/${c}Owed.olean")
+        capped "$LEAN" -o "build/Reading/${c}Proof.olean" "gen/Reading/${c}Proof.lean" \
+            || { echo "FAIL: $c: its reading is refused by the kernel (gen/Reading/${c}Proof.lean): the tree the model was written from is not the C++'s words, or does not mean by Cxx.lean what the model does"; exit 1; }
+        [ "$fixed" = "$(sha256sum build/Cxx.olean "build/${c}Model.olean" "build/Reading/${c}Owed.olean")" ] || { echo "FAIL: $c: the reading's proof changed what it is checked against"; exit 1; }
+        capped "$audit" "Reading.$c" > "build/Reading.$c.audit" || { cat "build/Reading.$c.audit"; echo "FAIL: $c: the audit refused its reading's proof"; exit 1; }
+        capped "$bin/leanchecker" "Reading.${c}Proof" || { echo "FAIL: $c: Lean's kernel, asked again, does not accept its reading's proof"; exit 1; }
+        { echo "and its reading, checked by the kernel against Cxx.lean (QUEUE item 63)"; (cd "$home" && sha256sum Cxx.lean reading.py)
+          sha256sum "gen/Reading/${c}Owed.lean" "gen/Reading/${c}Proof.lean"; cat "build/Reading.$c.audit"; } >> "build/$c.bundle"
+        echo "READING $c: reading checked: its tree prints as its tokens and means by Cxx.lean what its model does (family 1)" > "build/$c.reading"
+    else
+        echo "reading trusted: ${reading#trusted: }" >> "build/$c.bundle"
+        echo "READING $c: reading trusted: ${reading#trusted: }" > "build/$c.reading"
+    fi
+    cat "build/$c.reading"
     # What is claimed of the class as a test that cannot be run (claims/C.claims.cpp; model/forall.h says how
     # it is read): compiled as the C++ it is, made what is owed by claims.py, and proved and audited as above.
     if [ -f "claims/$c.claims.cpp" ]; then

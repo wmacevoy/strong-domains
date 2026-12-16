@@ -24,4 +24,4 @@ for a in build/*.audit; do
 done
 changed=$(git status --porcelain -- gen)
 [ -z "$changed" ] || { echo "$changed" | head -n 10; echo "judge: FAIL: what is generated differs from what is committed (git diff -- prover/gen)"; exit 1; }
-echo "judge: ok: $(grep -c '^PROVED' build/judge.log) proved, gen/ is as committed, and the compiled audit says what the interpreted one says on $n proofs"
+echo "judge: ok: $(grep -c '^PROVED' build/judge.log) proved ($(grep -c '^READING .*: reading checked' build/judge.log) readings checked by the kernel, the rest trusted: prover/build/judge.log, READING), gen/ is as committed, and the compiled audit says what the interpreted one says on $n proofs"
