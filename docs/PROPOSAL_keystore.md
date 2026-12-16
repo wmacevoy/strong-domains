@@ -57,8 +57,9 @@ namespace Strong {
 
 The three words are the modes of decision 2: `secret` (memfd_secret: locked, off the kernel's
 direct map, undumped, shared across fork), `locked` (private mmap, `mlock`, `MADV_DONTDUMP` where
-the platform has it), `plain` (neither: the wipe only). They are proposed words, for the owner to
-accept or rename (a new noun, SE1/D9).
+the platform has it), `plain` (neither: the wipe only). These words, and `keystore_held()`,
+`keystore_relock()` and `keystore_name()`, are accepted by the owner, 2026-12-16, verbatim: "fine"
+(new nouns, SE1/D9).
 
 | Member | Accepts | Returns | Fails how |
 |---|---|---|---|
