@@ -585,7 +585,7 @@ def edge_lines(k, made):
     def word(edge, t):
         if isinstance(t, BytesT):
             n = t.fixed if t.fixed else t.bounds[0] if t.bounds and t.bounds[0] > 0 else min(8, t.bounds[1]) if t.bounds else 8
-            return (bytes([at(edge, 8) or 0x80]) * n).hex() or "-"
+            return (bytes([at(edge, 8)]) * n).hex() or "-"
         return "1" if t.is_bool else str(at(edge, t.width))
 
     lines = []

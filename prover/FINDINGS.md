@@ -17,7 +17,7 @@ here, and an open K4 of the prover's (below).
   Station's proof. Each seen both ways.
 - *compare.py*: each outcome its own word (`ended`, not `thrown`: C13, C18); after the seeded lines,
   one line per method and constructor at each edge (every bit set, only the top bit, 256), its bytes
-  the edge's low byte; the comparison's bytes never a null pointer.
+  the edge's low byte (0xff, 0x80, 0); the comparison's bytes never a null pointer.
 - *prove.sh*: the comparison's C++ under ASan and UBSan, as the claims are run small.
 - *Mix* (sample/rows/mix.h): `~`, a number made bool, htole64, `while`, `break`, `continue` (the six
   rows that had no sample), and a method each for the edges no other sample's values reach (a literal's
@@ -26,7 +26,11 @@ here, and an open K4 of the prover's (below).
   each. The edge lines alone moved no row in the other samples: there the edge is not reached by
   any argument (A26's conditions are all bools), so those mutants are equivalent there.
 - *Lesson 12* is read again (Alice_Bob PROVED, its red cases refused).
-- *reader.py*: `volatile` refused, by its word and by its type (four refusal cases, each read before).
+- *reader.py*: `volatile` refused, by its word and by its type, in the class's text and in every body
+  read where it is defined (six refusal cases, each read before). A fresh review of the batch found
+  the first version looked only at the class's own text: a volatile local in a method defined outside
+  the class, or in a closed set's subclass, was still read as a plain variable (`x - x` 0); now every
+  body BodyReader reads, and the invariant's, is looked at where it is defined.
 - *Lesson 12*: its term.h the prover's own; red/nonce is now a nonce reused, which Frames round 7 still
   lets through and the network turns into the key (course/network/check.sh).
 - *prover/measure/*: the measurement's harness, committed, with the meaning reds a step of each row.

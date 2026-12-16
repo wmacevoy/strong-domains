@@ -554,6 +554,9 @@ class BodyReader:
     """A method's body, the constructor's, or the invariant, read into the tree."""
 
     def __init__(self, klass, kc, ready, in_ctor=False, method=None, plain=False, fn=None):
+        for f in (fn, fn.get_definition() if fn is not None else None):
+            if f is not None:       # a body read where it is defined: outside the class, a closed set's subclass, a function used
+                no_volatile(f)
         self.k = klass
         self.kc = kc                # the class's cursor, or None for a function
         self.ready = ready          # the methods read before this one, by name: what a call may name
@@ -3763,6 +3766,10 @@ def read_bodies(k, kc, ctors, inv, texts, buffer_ctor=None):
             refuse(kc, "a buffer, in a class of more than one constructor (not yet)")
         buffer_lengths(k, buffer_ctor)
     if inv is not None:
+        for item in inv:            # (the invariant, where it is defined)
+            for x in item:
+                if isinstance(x, ci.Cursor):
+                    no_volatile(x)
         reader = BodyReader(k, kc, ready, plain=True)
         conds, fits = [], set()
         for item in inv:

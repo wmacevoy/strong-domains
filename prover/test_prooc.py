@@ -236,6 +236,17 @@ REFUSED += [
     ("a volatile type by another name, outside the class",
      gauge(extra="  uint32_t gap( vu& x ) const { return x - x; }").replace("class Gauge {", "typedef volatile uint32_t vu;\nclass Gauge {"),
      "a volatile type"),
+    # (a fresh review, 2026-12-16: a body read where it is defined, not in the class's own text, was not looked at)
+    ("a volatile local in a method defined outside the class",
+     "#pragma once\n#include <cstdint>\nclass Gauge { public: Gauge() noexcept { level = 0; }\n"
+     "  uint32_t get() const noexcept { return level; }\n  uint32_t gap() const noexcept;\n"
+     "  bool invariant() const { return true; }\nprivate: uint32_t level; };\n"
+     "inline uint32_t Gauge::gap() const noexcept { volatile uint32_t x = level; return x - x; }\n",
+     "`volatile`"),
+    ("a volatile local in a closed set's subclass",
+     closed(CLOSED_OK, base="class D { public: virtual ~D() = default; virtual uint32_t n() const noexcept { return 0; } };\n"
+                            "class E final : public D { public: uint32_t n() const noexcept override { volatile uint32_t x = 1; return x - x + 1; } };\n"),
+     "`volatile`"),
 ]
 
 

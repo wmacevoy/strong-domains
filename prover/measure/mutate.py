@@ -4,7 +4,7 @@ replacements in the prover, applied to a scratch copy only. `mutate.py ROW` appl
 test_prooc.py's meaning reds apply a row's by `apply` (each in its copy): the mutant meaning a red
 must be seen to PROVE, which pins the row (docs/MEASURE_comparison.md).
 
-A mutation's text must be found in the prover exactly once (or as many times as it says): a change
+A mutation's text must be found in the prover exactly once (or, where it says how many to change, at least that many times): a change
 to the prover that moves it fails here loudly, and the mutation is written again to match."""
 import sys
 
@@ -295,7 +295,7 @@ def apply(row, root="."):
         path = os.path.join(root, f)
         text = open(path).read()
         n = text.count(old)
-        if n == 0 or (count is None and n != 1):
+        if n == 0 or (count is None and n != 1) or (count is not None and n < count):
             raise SystemExit("mutate: %s: %d of the text to change in %s: %r" % (row, n, f, old[:80]))
         open(path, "w").write(text.replace(old, new, count if count else 1))
     return what
