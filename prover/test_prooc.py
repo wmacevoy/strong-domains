@@ -1428,6 +1428,68 @@ RED += [("names: a macro of the program's in the text read, its definition not c
          with_env(replace("sample/split/meter.cc", "using namespace Split;\n", "using namespace Split;\n#define most 0xFFFFFFFFu\n"),
                   READ_ONLY="1"), 2, "the macro most, the program's own (meter.cc:5)")]
 
+# A `needs` of a name for a type, or of a constant, from a header beside the class (a consumer's run, 2026-12-16):
+# a typedef of Strong::subarray, read where the header is the main file and where the class includes it, was
+# two USRs (one says the main file's name), so a correct `needs` was refused; and the check compared nothing
+# for a class that did not compile where it stands. Now each is the declaration itself, by file and offset in
+# the class's own unit, and a name for a type names the same type there as in the text read.
+PUT_H = ("#ifndef WND_PUT_H\n#define WND_PUT_H\n#include <cstdint>\n#include \"strong/subarray.h\"\nnamespace wnd {\n"
+         "typedef Strong::subarray<unsigned char*> Out;\n}\n#endif\n")
+OTHER_STRONG = ("#pragma once\n#include <cstdint>\n#include \"strong/subarray.h\"\nnamespace wnd {\nnamespace Strong {\n"
+                "template <typename I, typename O = void> class subarray { I first; uint64_t count; public: "
+                "subarray( I a, uint64_t n ) : first( a ), count( n ) {} uint64_t size() const { return 0; } };\n}\n"
+                "using Out = Strong::subarray<unsigned char*>;\n}\n")
+
+
+def window_needs(put_h, include="wndlib/put.h", needs="wnd/include/wndlib/put.h", fake=None, path=True, first=None):
+    """Packer, in sample/wnd/packer.h, reads Out, which put.h declares in sample/wnd/include/wndlib/, found
+    as the program's build finds it: through CPLUS_INCLUDE_PATH (so a system header there, whose USR for
+    a typedef says no file, where read alone it says put.h), unless not `path`; `needs NEEDS Out`."""
+    def edit(work):
+        lib = os.path.join(work, "sample", "wnd", "include", "wndlib")
+        os.makedirs(lib)
+        open(os.path.join(lib, "put.h"), "w").write(put_h)
+        if fake is not None:
+            open(os.path.join(lib, "fake.h"), "w").write(fake)
+        open(os.path.join(work, "sample", "wnd", "packer.h"), "w").write(
+            "#pragma once\n#include <cstdint>\n#include \"%s\"\nnamespace wnd {\nclass Packer\n{\npublic:\n"
+            "  Packer() noexcept : n( 7 ) {}\n  bool fits( Out out ) const noexcept { return out.size() >= n; }\n"
+            "  bool invariant() const { return true; }\nprivate:\n  uint64_t n;\n};\n}\n" % include)
+        open(os.path.join(work, "from", "Packer"), "w").write("wnd/packer.h\nneeds %s Out\n" % needs)
+        if path:
+            edit.env["CPLUS_INCLUDE_PATH"] = ":".join(([os.path.join(work, first)] if first else []) + [os.path.join(work, "sample", "wnd", "include")])
+    return edit
+
+
+def constant_beside(work):
+    """Part reads K, which C++ binds to ::K in nb/include/outer.h, found through CPLUS_INCLUDE_PATH, and
+    `needs nb/include/outer.h K` brings that K."""
+    needs_other(work)
+    os.makedirs(os.path.join(work, "sample", "nb", "include"))
+    os.rename(os.path.join(work, "sample", "nb", "outer.h"), os.path.join(work, "sample", "nb", "include", "outer.h"))
+    replace("sample/nb/part.h", '#include "nb/outer.h"\n#include "nb/inner.h"\n', '#include "outer.h"\n')(work)
+    open(os.path.join(work, "from", "Part"), "w").write("nb/part.h\nneeds nb/include/outer.h K\n")
+    constant_beside.env["CPLUS_INCLUDE_PATH"] = os.path.join(work, "sample", "nb", "include")
+
+
+FAKE_H = "#pragma once\n#include <cstdint>\n#include \"strong/subarray.h\"\nnamespace wnd {\ntypedef Strong::subarray<const unsigned char*> Out;\n}\n"
+RED += [("names: a `needs` of a typedef of Strong::subarray in a header beside the class: was refused (two USRs of one "
+         "typedef); now read", "Packer", with_env(window_needs(PUT_H), READ_ONLY="1"), 0, "READ Packer"),
+        ("names: the same, the prover's own trusted/ first on the include path, put.h including its subarray.h: read (a guard)", "Packer",
+         with_env(window_needs(PUT_H.replace('"strong/subarray.h"', '"subarray.h"'), first="trusted"), READ_ONLY="1"), 0, "READ Packer"),
+        ("names: a `needs` of a constant in a header beside the class: was refused (two USRs of one const); now read", "Part",
+         with_env(constant_beside, READ_ONLY="1"), 0, "READ Part"),
+        ("names: a class that does not compile where it stands (its put.h not found, CPLUS_INCLUDE_PATH not set), `needs` bringing a fake put.h's Out of "
+         "another type: was read; now refused by the binding check", "Packer",
+         with_env(window_needs(PUT_H, needs="wnd/include/wndlib/fake.h", fake=FAKE_H, path=False), READ_ONLY="1"), 2,
+         "the class Packer does not compile where it stands (packer.h:3: 'wndlib/put.h' file not found)"),
+        ("names: a `needs` bringing a fake put.h's Out of another type, the class including the real one: refused", "Packer",
+         with_env(window_needs(PUT_H, needs="wnd/include/wndlib/fake.h", fake=FAKE_H), READ_ONLY="1"), 2,
+         "brings a Out that is not the one the class reads where it stands"),
+        ("names: a typedef whose Strong::subarray is the program's own wnd::Strong where it stands, and the prover's where "
+         "it is read: was read; now refused", "Packer", with_env(window_needs(OTHER_STRONG), READ_ONLY="1"), 2,
+         "brings a Out that names wnd::Strong::subarray<unsigned char *> there and Strong::subarray<unsigned char *> where it is read")]
+
 RED += [("names: an overload of Strong::wipe in the program's own file: was read as the wipe; now refused", "Key",
          with_env(wipe_twin, READ_ONLY="1"), 2, "prooc: refused")]
 REFUSED_AS = {"nested": "a name that shadows another is not read", "global": "namespace `q` at file scope"}

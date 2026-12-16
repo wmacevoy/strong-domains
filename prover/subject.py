@@ -74,6 +74,10 @@ PRELUDE = ["#include <cstddef>", "#include <cstdint>", "#include <cstring>", "",
 
 
 TERM_H = os.path.join(os.path.dirname(os.path.abspath(__file__)), "trusted", "term.h")
+# Where a class is parsed as it stands, the prover's trusted headers are searched after every other
+# place (the program's own first): a file that includes "throws.h" as the prover's samples do compiles
+# there, as its claims do (prove.sh claims_flags), and the bindings checked are of a unit that compiled.
+TRUSTED_LAST = ["-idirafter", os.path.dirname(TERM_H)]
 TERM_INCLUDE = re.compile(r'^\s*#\s*include\s*["<](?:[^">]*/)?term\.h[">]', re.M)     # a file that includes a term.h
 
 
@@ -161,12 +165,14 @@ NAMES = (CK.TYPEDEF_DECL, CK.TYPE_ALIAS_DECL, CK.TYPE_ALIAS_TEMPLATE_DECL, CK.VA
 NEEDED = NAMES + (CK.CLASS_DECL, CK.STRUCT_DECL)
 
 
-def needed_text(index, path, name, std, builtin, kinds=None, usrs=None):
+def needed_text(index, path, name, std, builtin, kinds=None, usrs=None, ids=None):
     """A declaration the class read is written with: a name for a type, or for a number; or a class
     it gives back a value of, which is not read. Its own text, as it stands in its file, in its namespaces. The file is read with
     PRELUDE before it, so that a name for a window (a template on Strong::subarray) is not dropped
-    for want of the file's includes."""
-    content = "\n".join(PRELUDE) + "\n" + open(path, encoding="utf-8").read()
+    for want of the file's includes. `ids`, if given, gets the declaration's place, the declaration
+    itself (`declared`, below), by which subject_text checks it is the one the class binds."""
+    prelude = "\n".join(PRELUDE) + "\n"
+    content = prelude + open(path, encoding="utf-8").read()
     tu = index.parse(path, args=["-x", "c++", "-std=" + std] + builtin + PRE_FLAGS, unsaved_files=[(path, content)], options=0x201)
     here = os.path.abspath(path)
 
@@ -191,8 +197,86 @@ def needed_text(index, path, name, std, builtin, kinds=None, usrs=None):
     carried(tu, here, [c.extent], prelude="\n".join(PRELUDE).count("\n") + 1)     # (PRELUDE's own macros stand before it, in this text)
     if usrs is not None:
         usrs.append(c.get_usr())
+    if ids is not None:
+        ids.append(declared(c, here, c.location.offset - len(prelude.encode("utf-8"))))
     text = content.encode("utf-8")[c.extent.start.offset:c.extent.end.offset].decode("utf-8")
     return ["namespace %s {" % sp for sp in spaces] + [text + ";"] + ["}" for _ in spaces]
+
+
+# A `needs` name is checked against what the class binds (and what the bodies in a `defined` file bind)
+# by the declaration itself: the file it is in and where its name stands there, and, for a name for a
+# type, the type it names. Not by Clang's name for it (USR): for a declaration with no linkage, a
+# typedef or a const, that names the main file when the declaration is in it, so the same typedef was
+# two USRs, read alone and through the class's #include (2026-12-16, a consumer's typedef of
+# Strong::subarray refused).
+def declared(c, path, offset):
+    """What a `needs` name brings, as subject_text compares it: the file and offset of its name, its
+    kind, and, for a name for a type, a place for the type the text read has it name (typed_in)."""
+    return [os.path.realpath(path), offset, c.kind, None]
+
+
+def typed_in(index, lines, name, builtin, std):
+    """The type a name for a type that `needs` brought names in the text read: the text so far, `lines`,
+    whose last declaration of `name` it is, compiled as the text read is (what follows in that text
+    cannot change what it names). Refused: that text not compiling, since then it was not seen."""
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gen", "needs-so-far.hpp")
+    model = os.path.join(os.path.dirname(os.path.abspath(__file__)), "model")
+    tu = index.parse(here, args=["-x", "c++", "-std=" + std, "-I" + model] + builtin + PRE_FLAGS,
+                     unsaved_files=[(here, "\n".join(lines) + "\n")])
+    errors = [d for d in tu.diagnostics if d.severity >= ci.Diagnostic.Error]
+    if errors:
+        raise Unsupported("the text read, up to the `needs` name %s, does not compile (line %d: %s), so what %s names "
+                          "there cannot be seen" % (name, errors[0].location.line, errors[0].spelling, name))
+    last = None
+    for c in tu.cursor.walk_preorder():
+        if c.kind in (CK.TYPEDEF_DECL, CK.TYPE_ALIAS_DECL) and c.spelling == name and in_file(c, here):
+            if last is None or c.location.offset > last.location.offset:
+                last = c
+    if last is None:
+        raise Unsupported("the text read, up to the `needs` name %s, declares no %s" % (name, name))
+    return type_key(last.underlying_typedef_type)
+
+
+def type_key(t):
+    """A type once every name in it is bound: its canonical spelling, and Clang's name (USR) for the
+    declaration it is of, which says which template and of what arguments (a Strong::subarray of one
+    namespace or another). Each is the same in every unit for a type of a name with linkage."""
+    t = t.get_canonical()
+    d = t.get_declaration()
+    return (t.spelling, d.get_usr() if d is not None and d.kind != CK.NO_DECL_FOUND else "")
+
+
+def not_bound(refs, name, ident):
+    """Why the uses `refs` (each the declaration a use of `name` binds to, in its own unit) are not of
+    the declaration `ident` (declared()): a sentence, or None if every one is. In a use's unit, the
+    declaration at that file and offset must be one of the very entity the use binds to (Clang's own
+    identity there: the same canonical declaration), and a name for a type must name the same type there
+    as in the text read."""
+    path, offset, kind, typed = ident
+    for r in refs:
+        tu = r.translation_unit
+        f = tu.get_file(path)
+        d = ci.Cursor.from_location(tu, ci.SourceLocation.from_offset(tu, f, offset)) if f else None
+        if (d is None or d.kind != kind or d.spelling != name or d.location.file is None
+                or os.path.realpath(d.location.file.name) != path or d.location.offset != offset or d.canonical != r.canonical):
+            return "is not the one"
+        if typed is not None and type_key(d.underlying_typedef_type) != typed:
+            return "names %s there and %s where it is read: not the type" % (type_key(d.underlying_typedef_type)[0], typed[0])
+    return None
+
+
+def compiles(tu, path, what):
+    """Refused: a file that does not compile where it stands (with SUBJECT and CPLUS_INCLUDE_PATH, as
+    the program's own build has them). What its names bind to there is what every binding check reads;
+    with an error, a name may bind to nothing, or to another declaration than the build's (an #include
+    not found), and a check that compared nothing would say yes (2026-12-16)."""
+    errors = [d for d in tu.diagnostics if d.severity >= ci.Diagnostic.Error]
+    if errors:
+        e = errors[0]
+        raise Unsupported("%s: %s does not compile where it stands (%s:%d: %s), so what its names bind to there cannot be "
+                          "seen: SUBJECT and CPLUS_INCLUDE_PATH must find its includes as its own build does"
+                          % (os.path.basename(path), what, os.path.basename(e.location.file.name) if e.location.file else "?",
+                             e.location.line, e.spelling))
 
 
 def find_decl(cursor, spaces, name, here):
@@ -218,12 +302,13 @@ USES_END = "/* uses %s: end */"
 def subject_text(index, path, name, std, builtin, function=False, uses=(), needs=(), alone=False):
     """A class as it stands in a file of another program: its own text, not one character changed,
     with only the standard headers a class in the subset can need before it and its namespaces
-    around it. The file is parsed here only to find where the class begins and ends: it need not
-    compile alone (its other includes may be missing). Everything that is owed is then read from
-    this text, which must compile alone, with no error."""
+    around it. The file is parsed here to find where the class begins and ends: it need not compile
+    alone (its other includes may be missing), unless a `needs` name is checked against what the class
+    binds there (compiles). Everything that is owed is then read from this text, which must
+    compile alone, with no error."""
     # (with where its includes are, under SUBJECT: a function that takes a window is not found by its
     # declaration where the window's header is not)
-    include = [("-I" + os.environ["SUBJECT"])] if os.environ.get("SUBJECT") else []
+    include = ([("-I" + os.environ["SUBJECT"])] if os.environ.get("SUBJECT") else []) + TRUSTED_LAST
     tu = index.parse(path, args=["-x", "c++", "-std=" + std] + builtin + include + PRE_FLAGS, options=0x201)     # keep going past errors; and macros
     here = os.path.abspath(path)
     found = [(c, sp) for c, sp in find_class(tu.cursor, name, function=function)
@@ -240,7 +325,7 @@ def subject_text(index, path, name, std, builtin, function=False, uses=(), needs
         r = x.referenced
         if x.kind in (CK.DECL_REF_EXPR, CK.TYPE_REF, CK.TEMPLATE_REF) and r is not None and r.location.file is not None \
                 and not (os.path.abspath(r.location.file.name) == here and c.extent.start.offset <= r.extent.start.offset < c.extent.end.offset):
-            outer.setdefault(r.spelling, set()).add(r.canonical.get_usr())
+            outer.setdefault(r.spelling, []).append(r)
     data = open(path, "rb").read()
     text = data[c.extent.start.offset:c.extent.end.offset].decode("utf-8")
     lines = "lines %d to %d of %s" % (c.extent.start.line, c.extent.end.line, os.path.basename(path))
@@ -263,14 +348,20 @@ def subject_text(index, path, name, std, builtin, function=False, uses=(), needs
         # namespace, or an overload of it, is not it (reader.used_class, reader.used_function)
         OPTIONS.setdefault("used_usr", {})[uname] = USR_FOUND[-1]
         out += [USES_BEGIN % uname] + utext.split("\n")[1 + len(PRELUDE):] + [USES_END % uname]
-    needed = {}     # each name `needs` brought: (its file, Clang's names for what it brought)
-    for npath, nname in [n for n in dict.fromkeys(needs) if n not in brought]:     # and the names it is written with, each as it stands, once (a class it uses brought its own)
+    needed = {}     # each name `needs` brought: (its file, the declaration it brought: declared())
+    checked = [n for n in dict.fromkeys(needs) if n not in brought]
+    if checked:     # what they are checked against is what the class binds where it stands: it must compile there
+        compiles(tu, path, ("the function " if function else "the class ") + name)
+    for npath, nname in checked:     # and the names it is written with, each as it stands, once (a class it uses brought its own)
         got = []
-        out += needed_text(index, npath, nname, std, builtin, usrs=got)
-        needed[nname] = (npath, set(got))
-        if nname in outer and outer[nname] != set(got):
-            raise Unsupported("%s: `needs %s %s` brings a %s that is not the one the class reads where it stands, as C++ binds it "
-                              "there" % (os.path.basename(path), os.path.relpath(npath, os.environ.get("SUBJECT", ".")), nname, nname))
+        out += needed_text(index, npath, nname, std, builtin, ids=got)
+        if got[0][2] in (CK.TYPEDEF_DECL, CK.TYPE_ALIAS_DECL):
+            got[0][3] = typed_in(index, out, nname, builtin, std)
+        needed[nname] = (npath, got[0])
+        why = not_bound(outer.get(nname, []), nname, got[0])
+        if why:
+            raise Unsupported("%s: `needs %s %s` brings a %s that %s the class reads where it stands, as C++ binds it "
+                              "there" % (os.path.basename(path), os.path.relpath(npath, os.environ.get("SUBJECT", ".")), nname, nname, why))
     for oname, o in ([] if alone or name in OPTIONS["buffers"] else OPTIONS["outside"].items()):     # the functions outside, declared
         if o["of"] is None:     # (a method of what a field holds: its class is declared by `needs` or `includes`)
             usrs = []
@@ -289,14 +380,15 @@ def subject_text(index, path, name, std, builtin, function=False, uses=(), needs
     out += [text + ("" if function else ";")]
     if OPTIONS["defined"] and not function and not alone and name not in OPTIONS["buffers"]:
         body_outer = {}
-        out += defined_text(index, OPTIONS["defined"], name, std, builtin, usr=c.get_usr(), outer=body_outer)
+        out += defined_text(index, OPTIONS["defined"], name, std, builtin, usr=c.get_usr(), outer=body_outer, checked=bool(needed))
         # and the bodies too: a name they read from outside is, where they stand, what `needs` brings (fresh
         # review, 2026-12-16: a Split::STEP after the class in its header, ::STEP brought)
         for nname, (npath, got) in needed.items():
-            if nname in body_outer and body_outer[nname] != got:
-                raise Unsupported("%s: `needs %s %s` brings a %s that is not the one the bodies in %s read where they stand, as "
+            why = not_bound(body_outer.get(nname, []), nname, got)
+            if why:
+                raise Unsupported("%s: `needs %s %s` brings a %s that %s the bodies in %s read where they stand, as "
                                   "C++ binds it there" % (os.path.basename(path), os.path.relpath(npath, os.environ.get("SUBJECT", ".")),
-                                                          nname, nname, os.path.basename(OPTIONS["defined"])))
+                                                          nname, nname, why, os.path.basename(OPTIONS["defined"])))
     out += ["}" for _ in spaces]
     for upath, uname in ([] if alone else uses):     # and each class it uses that is defined in a source file: those definitions, last
         theirs = OPTIONS.get("of", {}).get(uname, {})
@@ -392,16 +484,19 @@ def no_directives(tu, here, extents):
                                   "read, where it may choose otherwise" % (os.path.basename(here), t.location.line))
 
 
-def defined_text(index, path, name, std, builtin, only=False, usr=None, outer=None):
+def defined_text(index, path, name, std, builtin, only=False, usr=None, outer=None, checked=False):
     """The definitions, in a source file, of the methods and constructors of class `name` (the class
     whose USR is `usr`: never another of its spelling) that are read (all of them, or those `only`
     names, and a constructor), each as it stands there. They are written after the class, in its
     namespaces, with the file's using-directives at file scope, which are carried. The file is the
     program's and is read as it stands: what else it declares is not refused, but a body read may
     not be bound to it (bound_here). `outer`, if given, is filled: each name the bodies read from outside the
-    class and that file, by its spelling: Clang's names for what it is bound to there."""
-    include = [("-I" + os.environ["SUBJECT"])] if os.environ.get("SUBJECT") else []
+    class and that file, by its spelling: the declarations it is bound to there; `checked`, it is checked
+    against `needs`, and so the file must compile."""
+    include = ([("-I" + os.environ["SUBJECT"])] if os.environ.get("SUBJECT") else []) + TRUSTED_LAST
     tu = index.parse(path, args=["-x", "c++", "-std=" + std] + builtin + include + PRE_FLAGS, options=0x201)
+    if checked:     # `needs` names are checked against what the bodies bind (outer): the file must compile
+        compiles(tu, path, "the file the class %s is defined in" % name)
     here = os.path.abspath(path)
     data = open(path, "rb").read()
     out = ["/* defined in %s: */" % os.path.basename(path)]
@@ -484,7 +579,7 @@ def bound_here(tu, here, read, usr, name, outer):
                 continue
             c = d.canonical
             if x.kind in (CK.DECL_REF_EXPR, CK.TYPE_REF, CK.TEMPLATE_REF) and not in_file(c, here) and not member(c):
-                outer.setdefault(d.spelling, set()).add(c.get_usr())
+                outer.setdefault(d.spelling, []).append(c)
             why = None
             if in_file(c, here) and not member(c):
                 why = "bound there to a declaration made in that file (line %d)" % c.location.line
