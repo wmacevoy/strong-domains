@@ -93,7 +93,7 @@ prove_exchange() {
     "$PYTHON" "$home/exchange.py" "$ea" "$eb" $withcodec -o gen >/dev/null || { echo "FAIL: $x: $ea and $eb are not the two ends of an exchange"; exit 1; }
     "$PYTHON" "$home/exchange_claims.py" "claims/$x.claims.cpp" --ends "$ea" "$eb" $files $withcodec $inc -o gen >/dev/null || { echo "FAIL: $x: claims/$x.claims.cpp is not read"; exit 1; }
     key=$( { "$LEAN" --version
-             (cd "$home" && cat prove.sh exchange.py exchange_claims.py ProocCore.lean Prooc.lean Network.lean NetworkFacts.lean Audit.lean model/forall.h model/runs.h trusted/term.h Frames.lean trusted/frames.h)
+             (cd "$home" && cat prove.sh exchange.py exchange_claims.py treefile.py cxx.py cxxtypes.py ProocCore.lean Prooc.lean Network.lean NetworkFacts.lean Audit.lean model/forall.h model/runs.h trusted/term.h Frames.lean trusted/frames.h)
              for f in "gen/${x}Exchange.lean" "gen/${x}ClaimsOwed.lean" "proofs/${x}ClaimsProof.lean" "claims/$x.claims.cpp"; do echo "== $f"; cat "$f" 2>/dev/null; done
              for u in "$ea" "$eb" $codec; do echo "== uses $u"; cat "build/$u.key" 2>/dev/null || echo "(no key)"; done
            } | sha256sum | cut -d' ' -f1 )
@@ -118,7 +118,7 @@ prove_exchange() {
     "$audit" "${x}Claims" > "build/${x}Claims.audit" || { cat "build/${x}Claims.audit"; echo "FAIL: $x: the audit refused the proof (proofs/${x}ClaimsProof.lean)"; exit 1; }
     "$bin/leanchecker" "${x}ClaimsProof" || { echo "FAIL: $x: Lean's kernel, asked again, does not accept the proof of its claims"; exit 1; }
     {   echo "exchange $x: $ea and $eb, as their classes were proved above"; "$LEAN" --version
-        (cd "$home" && sha256sum exchange.py exchange_claims.py ProocCore.lean Prooc.lean Network.lean NetworkFacts.lean Audit.lean model/forall.h model/runs.h trusted/term.h Frames.lean trusted/frames.h)
+        (cd "$home" && sha256sum exchange.py exchange_claims.py treefile.py cxx.py cxxtypes.py ProocCore.lean Prooc.lean Network.lean NetworkFacts.lean Audit.lean model/forall.h model/runs.h trusted/term.h Frames.lean trusted/frames.h)
         sha256sum "claims/$x.claims.cpp" "gen/${x}Exchange.lean" "gen/${x}ClaimsOwed.lean" "proofs/${x}ClaimsProof.lean"
         cat "build/${x}Claims.audit"
         echo "the kernel, asked again (leanchecker): accepted"
@@ -225,7 +225,7 @@ for c in "$@"; do
     deps=$( [ -f "from/$c" ] && sed -n 's/^uses //p' "from/$c" || true)
     [ ! -f "claims/$c.claims.cpp" ] || deps="$deps $(for b in $before; do echo "${b%%:*}"; done)"
     key=$( { "$LEAN" --version
-             (cd "$home" && cat prove.sh prooc.py cxx.py reader.py model.py cxxtypes.py owed.py compare.py subject.py clang_edge.py claims.py claims_reader.py laws.py ProocCore.lean Prooc.lean Network.lean Audit.lean model/Bytes.hpp model/forall.h)
+             (cd "$home" && cat prove.sh prooc.py cxx.py reader.py treefile.py model.py cxxtypes.py owed.py compare.py subject.py clang_edge.py claims.py claims_reader.py laws.py ProocCore.lean Prooc.lean Network.lean Audit.lean model/Bytes.hpp model/forall.h)
              # (the text of a class it sees by its laws is left out of its subject: that class's own proof
              # and comparison stand for it, and its contract is below; subject.py marks where it is)
              laws_seen=""; for u in $deps; do [ ! -f "from/$u" ] || ! grep -q '^laws$' "from/$u" || laws_seen="$laws_seen $u"; done
@@ -281,7 +281,7 @@ for c in "$@"; do
     fi
     {   # the product: what was proven, of exactly which text, by what, resting on what
         echo "class $c"; "$LEAN" --version
-        (cd "$home" && sha256sum prooc.py cxx.py reader.py model.py cxxtypes.py owed.py compare.py subject.py clang_edge.py ProocCore.lean Prooc.lean Network.lean Audit.lean model/Bytes.hpp)
+        (cd "$home" && sha256sum prooc.py cxx.py reader.py treefile.py model.py cxxtypes.py owed.py compare.py subject.py clang_edge.py ProocCore.lean Prooc.lean Network.lean Audit.lean model/Bytes.hpp)
         if [ -f "from/$c" ]; then
             if [ -n "$SUBJECT_COMMIT" ]; then at="$SUBJECT_COMMIT"      # SUBJECT is that commit's files, put there by the caller
             else at="$(git -C "$SUBJECT" rev-parse HEAD 2>/dev/null || echo 'no commit known')$(git -C "$SUBJECT" diff --quiet -- "$rel" 2>/dev/null || echo ', and changed since')"; fi

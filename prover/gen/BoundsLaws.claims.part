@@ -1,4 +1,12 @@
-  /-- claimed: the loop over `x` at line 14: in every round. -/
-  given_x_it_spans_x_loop1 : ∀ (x : BitVec 32), ((∀ (b'1 : S), (Bounds.ABI.Inv (S := S)) b'1 → (∃ b'2, (Bounds.ABI.add (S := S)) b'1 (x) = some (b'2, ()) ∧ ((∃ r'3 r'4, (Bounds.ABI.least (S := S)) b'2 = some (b'2, r'3) ∧ (Bounds.ABI.greatest (S := S)) b'2 = some (b'2, r'4) ∧ ((r'3 ≤ x) ∧ (x ≤ r'4))) ∧ True))) ∧ True)
-  /-- claimed: the loop over `b` at line 26: in every round. -/
-  two_numbers_are_ordered_loop2 : ∀ (a : BitVec 32) (b : BitVec 32), (∃ s'1, (Bounds.ABI.new (S := S)) = some s'1 ∧ (∃ s'2, (Bounds.ABI.add (S := S)) s'1 (a) = some (s'2, ()) ∧ (∃ s'3, (Bounds.ABI.add (S := S)) s'2 (b) = some (s'3, ()) ∧ ((∃ r'4 r'5 r'6 r'7, (Bounds.ABI.least (S := S)) s'3 = some (s'3, r'4) ∧ (Bounds.ABI.least (S := S)) s'3 = some (s'3, r'5) ∧ (Bounds.ABI.least (S := S)) s'3 = some (s'3, r'6) ∧ (Bounds.ABI.least (S := S)) s'3 = some (s'3, r'7) ∧ (((r'4 ≤ a) ∧ (r'5 ≤ b)) ∧ ((r'6 = a) ∨ (r'7 = b)))) ∧ ((∃ r'8 r'9 r'10 r'11, (Bounds.ABI.greatest (S := S)) s'3 = some (s'3, r'8) ∧ (Bounds.ABI.greatest (S := S)) s'3 = some (s'3, r'9) ∧ (Bounds.ABI.greatest (S := S)) s'3 = some (s'3, r'10) ∧ (Bounds.ABI.greatest (S := S)) s'3 = some (s'3, r'11) ∧ (((r'8 ≥ a) ∧ (r'9 ≥ b)) ∧ ((r'10 = a) ∨ (r'11 = b)))) ∧ True)))))
+[
+ {
+  "name": "given_x_it_spans_x_loop1",
+  "what": "the loop over `x` at line 14: in every round",
+  "text": "∀ (x : BitVec 32), ((∀ (b'1 : S), (Bounds.ABI.Inv (S := S)) b'1 → (∃ b'2, (Bounds.ABI.add (S := S)) b'1 (x) = some (b'2, ()) ∧ ((∃ r'3 r'4, (Bounds.ABI.least (S := S)) b'2 = some (b'2, r'3) ∧ (Bounds.ABI.greatest (S := S)) b'2 = some (b'2, r'4) ∧ ((r'3 ≤ x) ∧ (x ≤ r'4))) ∧ True))) ∧ True)"
+ },
+ {
+  "name": "two_numbers_are_ordered_loop2",
+  "what": "the loop over `b` at line 26: in every round",
+  "text": "∀ (a : BitVec 32) (b : BitVec 32), (∃ s'1, (Bounds.ABI.new (S := S)) = some s'1 ∧ (∃ s'2, (Bounds.ABI.add (S := S)) s'1 (a) = some (s'2, ()) ∧ (∃ s'3, (Bounds.ABI.add (S := S)) s'2 (b) = some (s'3, ()) ∧ ((∃ r'4 r'5 r'6 r'7, (Bounds.ABI.least (S := S)) s'3 = some (s'3, r'4) ∧ (Bounds.ABI.least (S := S)) s'3 = some (s'3, r'5) ∧ (Bounds.ABI.least (S := S)) s'3 = some (s'3, r'6) ∧ (Bounds.ABI.least (S := S)) s'3 = some (s'3, r'7) ∧ (((r'4 ≤ a) ∧ (r'5 ≤ b)) ∧ ((r'6 = a) ∨ (r'7 = b)))) ∧ ((∃ r'8 r'9 r'10 r'11, (Bounds.ABI.greatest (S := S)) s'3 = some (s'3, r'8) ∧ (Bounds.ABI.greatest (S := S)) s'3 = some (s'3, r'9) ∧ (Bounds.ABI.greatest (S := S)) s'3 = some (s'3, r'10) ∧ (Bounds.ABI.greatest (S := S)) s'3 = some (s'3, r'11) ∧ (((r'8 ≥ a) ∧ (r'9 ≥ b)) ∧ ((r'10 = a) ∨ (r'11 = b)))) ∧ True)))))"
+ }
+]

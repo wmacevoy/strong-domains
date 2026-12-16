@@ -16,6 +16,8 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import treefile   # noqa: E402  (the fakes of a tree, frames_cases)
 # Each case runs in a copy of this directory without its build/; the prelude and the compiled audit
 # are made once, here, and every copy's prove.sh starts with them (prove.sh, PROVER_CACHE).
 os.environ.setdefault("PROVER_CACHE", os.path.join(HERE, "build", "cache"))
@@ -2753,11 +2755,16 @@ def frames_cases():
                                capture_output=True, text=True)
             check("frames: exchange.py --frames of %s: %s" % (a, "accepted" if code == 0 else "refused"),
                   r.returncode == code and expect in r.stdout + r.stderr, (r.stdout + r.stderr)[-300:])
-        # A part that holds the key, in an end's model it imports (docs/reviews/2026-12-15-codex-frames.md, 7):
-        # the end's own model is as FramedSender's, and it imports the part's.
-        open(os.path.join(gen, "HidingModel.lean"), "w").write(open(os.path.join(gen, "FramedSenderModel.lean")).read()
-                                                               .replace("FramedSender", "Hiding").replace("import Network\n", "import Network\nimport KeyedModel\n", 1))
-        open(os.path.join(gen, "KeyedModel.lean"), "w").write("import Network\ndef Keyed.new := (Network.Ops.key)\n")
+        # A part that holds the key, in an end's tree (docs/reviews/2026-12-15-codex-frames.md, 7): the end
+        # is as FramedSender, and it uses a part that holds a handle of the cipher (Sender, as Keyed).
+        def faked(name, like, part, of):
+            k = treefile.read(open(os.path.join(gen, like + ".tree")).read())
+            k.name = name
+            u = treefile.read(open(os.path.join(gen, of + ".tree")).read())
+            u.name = part
+            k.uses[part] = u
+            open(os.path.join(gen, name + ".tree"), "w").write(treefile.write(k))
+        faked("Hiding", "FramedSender", "Keyed", "Sender")
         r = subprocess.run([sys.executable, os.path.join(HERE, "exchange.py"), "Hiding", "FramedReceiver", "--frames", "-o", gen],
                            capture_output=True, text=True)
         check("frames: exchange.py --frames of an end whose part holds the key: refused",
@@ -2770,9 +2777,7 @@ def frames_cases():
               r.returncode == 1 and "usage" in r.stdout + r.stderr, (r.stdout + r.stderr)[-300:])
         # A part that makes a secret of a number (fresh review, 1), in a plain end's model it imports: refused
         # without --frames too, as Knows relates no pub to a secret in any exchange.
-        open(os.path.join(gen, "MintingModel.lean"), "w").write(open(os.path.join(gen, "FramedSenderModel.lean")).read()
-                                                                .replace("FramedSender", "Minting").replace("import Network\n", "import Network\nimport MintModel\n", 1))
-        open(os.path.join(gen, "MintModel.lean"), "w").write("import Network\ndef Mint.new := (Network.Ops.secret 5)\n")
+        faked("Minting", "FramedSender", "Mint", "FramedLeak")     # (FramedLeak makes a secret of a number)
         r = subprocess.run([sys.executable, os.path.join(HERE, "exchange.py"), "Minting", "FramedReceiver", "-o", gen],
                            capture_output=True, text=True)
         check("exchange.py of an end whose part makes a secret of a number: refused",

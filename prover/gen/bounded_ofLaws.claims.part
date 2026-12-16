@@ -1,4 +1,12 @@
-  /-- claimed: CLAIM( every_number_is_within_its_bounds ), up to and between its loops, of every instance. -/
-  every_number_is_within_its_bounds : ∀ {T : Type} [LE T] [DecidableLE T] [Inhabited T] (A : T) (B : T), ((∀ (b'1 : (S (T))), ((bounded_of.ABI.Inv (S := S)) A B) b'1 → ((∃ r'2 r'3, ((bounded_of.ABI.number (S := S)) A B) b'1 = some (b'1, r'2) ∧ ((bounded_of.ABI.number (S := S)) A B) b'1 = some (b'1, r'3) ∧ ((A ≤ r'2) ∧ (r'3 ≤ B))) ∧ True)) ∧ True)
-  /-- claimed: the loop over `n` at line 28: in every round. -/
-  it_is_what_it_was_made_of_loop1 : ∀ (n : BitVec 32), 0#32 ≤ n → n ≤ 100#32 → (∃ b'1, ((bounded_of.ABI.new (S := S)) 0#32 100#32) (n) = some b'1 ∧ ((∃ r'2, ((bounded_of.ABI.number (S := S)) 0#32 100#32) b'1 = some (b'1, r'2) ∧ (r'2 = n)) ∧ True))
+[
+ {
+  "name": "every_number_is_within_its_bounds",
+  "what": "CLAIM( every_number_is_within_its_bounds ), up to and between its loops, of every instance",
+  "text": "∀ {T : Type} [LE T] [DecidableLE T] [Inhabited T] (A : T) (B : T), ((∀ (b'1 : (S (T))), ((bounded_of.ABI.Inv (S := S)) A B) b'1 → ((∃ r'2 r'3, ((bounded_of.ABI.number (S := S)) A B) b'1 = some (b'1, r'2) ∧ ((bounded_of.ABI.number (S := S)) A B) b'1 = some (b'1, r'3) ∧ ((A ≤ r'2) ∧ (r'3 ≤ B))) ∧ True)) ∧ True)"
+ },
+ {
+  "name": "it_is_what_it_was_made_of_loop1",
+  "what": "the loop over `n` at line 28: in every round",
+  "text": "∀ (n : BitVec 32), 0#32 ≤ n → n ≤ 100#32 → (∃ b'1, ((bounded_of.ABI.new (S := S)) 0#32 100#32) (n) = some b'1 ∧ ((∃ r'2, ((bounded_of.ABI.number (S := S)) 0#32 100#32) b'1 = some (b'1, r'2) ∧ (r'2 = n)) ∧ True))"
+ }
+]

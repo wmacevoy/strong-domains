@@ -55,6 +55,7 @@ claims_reader.py reads the file into a tree (cxx.py's last section), and alone r
 command, and writes what is owed from the tree.
 """
 import argparse
+import json
 import os
 import re
 import sys
@@ -486,10 +487,9 @@ def the_file(args, read, owed, laws, laws_self, lawful, proofs):
         # not of D alone: it is proved (DClaimsProof) but is not one of D's laws, which say D's ABI alone.
         others = [w.split(":")[0] for w in args.also if w.split(":")[0] != args.klass]
         alone = lambda text: not any(re.search(r"(?<![\w.])%s\." % re.escape(u), text) for u in others)
-        part = []
-        for name, what, text in [o for o in lawful if says(o) and alone(o[2])]:
-            part += ["  /-- claimed: %s. -/" % what, "  %s : %s" % (name, text)]
-        open(os.path.join(args.out, "%sLaws.claims.part" % C), "w").write("\n".join(part) + "\n")
+        # (for laws.py, which writes them into DLaws.lean, each by its name: data, not Lean to be read back)
+        part = [{"name": name, "what": what, "text": text} for name, what, text in [o for o in lawful if says(o) and alone(o[2])]]
+        open(os.path.join(args.out, "%sLaws.claims.part" % C), "w").write(json.dumps(part, indent=1, ensure_ascii=False) + "\n")
     os.makedirs(args.out, exist_ok=True)
     open(os.path.join(args.out, "%sClaimsOwed.lean" % C), "w").write("\n".join(L) + "\n")
     print("%sClaimsOwed.lean: %d statements from %d CLAIMs" % (C, len(owed), proofs))

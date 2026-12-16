@@ -17,82 +17,115 @@ def emit_owed(k, src):
     return "\n".join(L + owed_over_laws("%s.Owed" % n, seen_by_laws(k.uses, k.name), owed_fields(k))) + "\n"
 
 
+class Fields(list):
+    """The lines of what is owed, as fields of a structure; and `said`, each statement as written:
+    {name: Said}, in order. What reads what is owed after it is written (laws.py) reads `said`."""
+
+    def __init__(self):
+        super().__init__()
+        self.said = {}
+
+    def add(self, doc, said):
+        self += doc + ["  %s : %s" % (said.name, said.text())]
+        self.said[said.name] = said
+
+    def extend_fields(self, other):
+        self += other
+        self.said.update(other.said)
+
+
+class Said:
+    """One statement: `∀ BINDERS, HYPS → GOAL`, or (no binders) GOAL alone. `hyps`: each hypothesis
+    as written, in order, each followed by " → " in the text; `pre`, of them, what the method or
+    constructor expects of its caller, applied (None where it expects nothing)."""
+
+    def __init__(self, name, binders, hyps, goal, pre=None):
+        self.name, self.binders, self.hyps, self.goal, self.pre = name, binders, hyps, goal, pre
+
+    def text(self):
+        if self.binders is None:
+            return self.goal
+        return "∀%s, %s%s" % (self.binders, "".join("%s → " % h for h in self.hyps), self.goal)
+
+
 def owed_fields(k):
-    """Each statement owed of the class, as a field. Its own operations and those of what it uses are
-    named by the namer (cxxtypes.dom_op): its model's, or, of a domain seen by its laws, its ABI's."""
+    """Each statement owed of the class, as a field (a Fields). Its own operations and those of what it
+    uses are named by the namer (cxxtypes.dom_op): its model's, or, of a domain seen by its laws, its ABI's."""
     n, G, ga = k.name, k.tb, k.ga     # (a statement is of every value of a template's parameters; the states given are the Given's)
     lt = "%s %s" % (dom_type(n), k.generic[0]) if k.generic else dom_type(n) if dom_type(n) != n else k.me_t
     inv = "%s%s" % (dom_op(n, "Inv"), ga)
-    L = []
+    L = Fields()
     # (a class read for some methods only: its constructors are not read unless `only` names it, and
     # nothing is owed of what is not read)
     for c in k.ctors or ([] if k.only else [None]):
-        L += owed_ctor(k, c, inv)
+        L.extend_fields(owed_ctor(k, c, inv))
     for c in k.factories:
-        L += owed_ctor(k, c, inv)
+        L.extend_fields(owed_ctor(k, c, inv))
     for m in k.public:
         mn = lean_name(m.name)
         call = "%s%s" % (dom_op(n, mn), ga)
         args = (" world" if m.world else "") + "".join(" " + lean_name(p) for p, _ in m.params)
         # A parameter that is another class's value satisfies that class's invariant: its
         # constructor and methods are the only ways to make one, and they are owed to keep it.
-        given = "".join("%s → " % t.inv(lean_name(p)) for p, t in m.params if isinstance(t, ClassT))
+        hyps = ["%s me" % inv] + ["%s" % t.inv(lean_name(p)) for p, t in m.params if isinstance(t, ClassT)]
         for p, t in m.params:   # a view whose length is a bounded number has that many bytes: whoever made it owes it
             if getattr(t, "bounds", None):
                 lo, hi, _ = t.bounds
-                given += "%d#64 ≤ Prooc.Bytes.size %s ∧ Prooc.Bytes.size %s ≤ %d#64 → " % (lo, lean_name(p), lean_name(p), hi)
+                hyps.append("%d#64 ≤ Prooc.Bytes.size %s ∧ Prooc.Bytes.size %s ≤ %d#64" % (lo, lean_name(p), lean_name(p), hi))
+        pre = None
         if m.pre:           # what it expects of its caller: owed by the caller, given here
-            given += "%s%s me%s → " % (dom_op(n, lean_name(m.name + "_pre")), ga, args)
-        hyp = "%s me → %s" % (inv, given)
-        me = "∀%s (me : %s)%s" % (G, lt, binders(m))
+            pre = "%s%s me%s" % (dom_op(n, lean_name(m.name + "_pre")), ga, args)
+            hyps.append(pre)
+        me = "%s (me : %s)%s" % (G, lt, binders(m))
         out = "(me' : %s) (r : %s)" % (lt, result_type(m))
         # A loop's model takes `fuel`, and is `none` if that many rounds are not enough; with enough
         # it is the C++'s run. So "for some fuel there is a result" says the C++ ends.
         if m.fuel and m.const:
-            L += ["  /-- `%s` ends, and commits no memory error, from any state that satisfies the invariant. -/" % m.name,
-                  "  %s_ends : %s, %s∃ (fuel : Nat), (%s fuel me%s).isSome" % (m.name, me, hyp, call, args)]
+            L.add(["  /-- `%s` ends, and commits no memory error, from any state that satisfies the invariant. -/" % m.name],
+                  Said("%s_ends" % m.name, me, hyps, "∃ (fuel : Nat), (%s fuel me%s).isSome" % (call, args), pre))
         elif m.fuel:
-            L += ["  /-- `%s` ends, commits no memory error, and leaves the invariant true, from any state" % m.name,
-                  "  that satisfies it. -/",
-                  "  %s_ends : %s, %s∃ (fuel : Nat) %s, %s fuel me%s = some (me', r) ∧ %s"
-                  % (m.name, me, hyp, out, call, args, "(r = Prooc.Outcome.ended ∨ %s me')" % inv if m.ends else "%s me'" % inv)]
+            L.add(["  /-- `%s` ends, commits no memory error, and leaves the invariant true, from any state" % m.name,
+                   "  that satisfies it. -/"],
+                  Said("%s_ends" % m.name, me, hyps, "∃ (fuel : Nat) %s, %s fuel me%s = some (me', r) ∧ %s"
+                       % (out, call, args, "(r = Prooc.Outcome.ended ∨ %s me')" % inv if m.ends else "%s me'" % inv), pre))
         else:
-            L += ["  /-- `%s` commits no memory error, from any state that satisfies the invariant. -/" % m.name,
-                  "  %s_safe : %s, %s(%s me%s).isSome" % (m.name, me, hyp, call, args)]
+            L.add(["  /-- `%s` commits no memory error, from any state that satisfies the invariant. -/" % m.name],
+                  Said("%s_safe" % m.name, me, hyps, "(%s me%s).isSome" % (call, args), pre))
         fuel_all, fuel = (" (fuel : Nat)", " fuel") if m.fuel else ("", "")
         if m.const and not k.is_function:
-            L += ["  /-- `%s` is const: it leaves the state as it was. -/" % m.name,
-                  "  %s_same : ∀%s%s (me : %s)%s %s, %s%s me%s = some (me', r) → me' = me"
-                  % (m.name, G, fuel_all, lt, binders(m), out, call, fuel, args)]
+            L.add(["  /-- `%s` is const: it leaves the state as it was. -/" % m.name],
+                  Said("%s_same" % m.name, "%s%s (me : %s)%s %s" % (G, fuel_all, lt, binders(m), out),
+                       ["%s%s me%s = some (me', r)" % (call, fuel, args)], "me' = me"))
         elif not m.fuel and not k.is_function:
             said = ", whether it gives back or throws" if m.throws else ""
             if m.ends:
                 said += ", unless the process ends (after which nothing of it runs)"
-            L += ["  /-- `%s` leaves the invariant true%s. -/" % (m.name, said),
-                  "  %s_inv : %s %s, %s%s me%s = some (me', r) → %s%s me'"
-                  % (m.name, me, out, hyp, call, args, "r ≠ Prooc.Outcome.ended → " if m.ends else "", inv)]
+            L.add(["  /-- `%s` leaves the invariant true%s. -/" % (m.name, said)],
+                  Said("%s_inv" % m.name, "%s %s" % (me, out),
+                       hyps + ["%s me%s = some (me', r)" % (call, args)] + (["r ≠ Prooc.Outcome.ended"] if m.ends else []),
+                       "%s me'" % inv, pre))
         # What it says it guarantees when it returns (REQUIREMENTS_v10, *post*): of each window named,
         # what it gives back of it is a permutation of what it was lent, for every fuel that gives a result.
         lent = [p for p, _ in m.params if p in m.lent]
         for w in m.post:
             i = lent.index(w)
             back = "r.2" + ".2" * i + (".1" if i < len(lent) - 1 else "")
-            L += ["  /-- `%s` gives back a permutation of the window `%s` it was lent: `post( permutation( %s ) )`. -/" % (m.name, w, w),
-                  "  %s_post_%s : ∀%s%s (me : %s)%s %s, %s%s%s me%s = some (me', r) → Prooc.Bytes.Perm %s %s"
-                  % (m.name, w, G, fuel_all, lt, binders(m), out, hyp, call, fuel, args, lean_name(w), back)]
+            L.add(["  /-- `%s` gives back a permutation of the window `%s` it was lent: `post( permutation( %s ) )`. -/" % (m.name, w, w)],
+                  Said("%s_post_%s" % (m.name, w), "%s%s (me : %s)%s %s" % (G, fuel_all, lt, binders(m), out),
+                       hyps + ["%s%s me%s = some (me', r)" % (call, fuel, args)], "Prooc.Bytes.Perm %s %s" % (lean_name(w), back), pre))
         # What may end the process or throw only where it is declared to (the owner, 2026-11-28:
         # "declare all throws/exits"): an assert that is not, is owed never to fail.
         for kind, what, said in (("ends", "ended", "ends the process"), ("throws", "thrown", "throws")):
             if getattr(m, kind) and not declares(k, m.name, kind):
-                L += ["  /-- `%s` never %s: nothing declares that it may. -/" % (m.name, said),
-                      "  %s_never_%s : ∀%s%s (me : %s)%s %s, %s%s%s me%s = some (me', r) → r ≠ Prooc.Outcome.%s"
-                      % (m.name, kind, G, fuel_all, lt, binders(m), out, hyp, call, fuel, args, what)]
+                L.add(["  /-- `%s` never %s: nothing declares that it may. -/" % (m.name, said)],
+                      Said("%s_never_%s" % (m.name, kind), "%s%s (me : %s)%s %s" % (G, fuel_all, lt, binders(m), out),
+                           hyps + ["%s%s me%s = some (me', r)" % (call, fuel, args)], "r ≠ Prooc.Outcome.%s" % what, pre))
     # A destructor that wipes (docs/QUEUE.md item 60): it commits no memory error from any state that
     # satisfies the invariant; nothing is owed after it (the object ends, and the wipe may break it).
     for m in k.methods:
         if m.dtor:
-            L += ["  /-- The destructor commits no memory error, from any state that satisfies the invariant (after it, the object is gone). -/",
-                  "  destructor_safe : ∀%s (me : %s), %s me → (%s%s me).isSome" % (G, lt, inv, dom_op(n, "destructor"), ga)]
+            L.add(["  /-- The destructor commits no memory error, from any state that satisfies the invariant (after it, the object is gone). -/"],
+                  Said("destructor_safe", "%s (me : %s)" % (G, lt), ["%s me" % inv], "(%s%s me).isSome" % (dom_op(n, "destructor"), ga)))
     return L
 
 
@@ -115,16 +148,17 @@ def owed_ctor(k, c, inv):
     pre, tested, throws = (c.pre, c.tested, c.throws) if c else ([], False, False)
     which = ("`checked`" if c in k.factories else
              "The constructor" if len(k.ctors) < 2 else "The constructor `%s`" % name)
-    return [
-        "  /-- %s commits no memory error%s. -/" % (which, ", where what it tests is so (the process ends otherwise)" if tested else
-                                                    ", given what it expects of its caller" if pre else
-                                                    ", whatever it is given" if params else ""),
-        "  %s_safe : %s.isSome" % (name, "(%s)" % new if " " in new else new) if not (params or G) else
-        "  %s_safe : ∀%s%s, %s(%s).isSome" % (name, G, cb, "%s%s%s → " % (dom_op(n, name + "_pre"), ga, ca) if pre else "", new),
-    ] + ([
-        "  /-- %s never throws: nothing declares that it may. -/" % which,
-        "  %s_never_throws : ∀%s%s, %s%s ≠ some Prooc.Outcome.thrown" % (name, G, cb, "%s%s%s → " % (dom_op(n, name + "_pre"), ga, ca) if pre else "", new)]
-        if throws and c and not declares(k, name, "throws") else []) + [
-        "  /-- A new object satisfies the invariant%s%s. -/" % (", whatever it was made from" if params else "",
-                                                             " (where the constructor does not throw)" if throws else ""),
-        "  %s_inv : ∀%s%s (me : %s), %s = some %s → %s me" % (name, G, cb, lt, new, "(.gave me)" if throws else "me", inv)]
+    applied = "%s%s%s" % (dom_op(n, name + "_pre"), ga, ca) if pre else None
+    L = Fields()
+    L.add(["  /-- %s commits no memory error%s. -/" % (which, ", where what it tests is so (the process ends otherwise)" if tested else
+                                                     ", given what it expects of its caller" if pre else
+                                                     ", whatever it is given" if params else "")],
+          Said("%s_safe" % name, None, [], "%s.isSome" % ("(%s)" % new if " " in new else new)) if not (params or G) else
+          Said("%s_safe" % name, G + cb, [applied] if pre else [], "(%s).isSome" % new, applied))
+    if throws and c and not declares(k, name, "throws"):
+        L.add(["  /-- %s never throws: nothing declares that it may. -/" % which],
+              Said("%s_never_throws" % name, G + cb, [applied] if pre else [], "%s ≠ some Prooc.Outcome.thrown" % new, applied))
+    L.add(["  /-- A new object satisfies the invariant%s%s. -/" % (", whatever it was made from" if params else "",
+                                                              " (where the constructor does not throw)" if throws else "")],
+          Said("%s_inv" % name, "%s%s (me : %s)" % (G, cb, lt), ["%s = some %s" % (new, "(.gave me)" if throws else "me")], "%s me" % inv))
+    return L

@@ -10,9 +10,11 @@ and nothing here reads Lean back to rewrite it.
 
 prooc.py, given --laws-self, writes with what is owed (emit, below):
   D.abi              D's ABI in neutral words, one line an operation: what a user's key is made of
-  DLaws.owed.part    `D.ABI S`, and the head of `D.Laws S` with what D owes, said of `S`
+  DLaws.owed.part    `D.ABI S`, and the head of `D.Laws S` with what D owes, said of `S` (for a reader:
+                     --domain writes DLaws.lean from D's tree, gen/D.tree, as emit does, not from it)
   DInstance.lean     the model as an `ABI`: the real thing, plugged in once
-claims.py, given --laws-self, writes DLaws.claims.part: D's claims, said of `S`.
+claims.py, given --laws-self, writes DLaws.claims.part: D's claims, said of `S`, as JSON (each one's
+name, what it says, and its statement), so that nothing here reads Lean back (docs/QUEUE.md item 62).
 
     python3 laws.py --domain D [-o gen]     after both: DLaws.lean, DLawsOwed.lean, DLawsProof.lean
 
@@ -21,11 +23,13 @@ each law being one of D's own statements read of the model. It is generated, and
 audited as any proof is.
 """
 import argparse
+import json
 import os
 import re
 import sys
 
-from cxxtypes import given_args, lean_name, naming, result_type, tree_naming
+from cxxtypes import given_args, lean_name, naming, result_type, seen_by_laws, tree_naming
+import treefile
 
 NEUTRAL = {"Unit": "void", "Prooc.Bytes": "window u8[]"}
 
@@ -91,19 +95,20 @@ def pre_laws(k, fields):
     condition is the one D's code says, written of `S`: a getter it calls (a const method that takes
     nothing and is `return value;` alone, reader.getter_value) as what that getter gives. One that
     reads D's state any other way cannot be said by the ABI: refused, to be written with D's own
-    methods. `fields`: what is owed (owed.py), whose NAME_safe gives each one's binders. [(name,
-    the law's lines, the getters it names)]"""
+    methods. `fields`: what is owed (owed.Fields), whose NAME_safe gives each one's binders, of a
+    method that is one call (no fuel), of no class template, given only the invariant and what it
+    expects. [(name, the law's lines, the getters it names)]"""
     from model import Writer
     d, out = k.name, []
-    owed = "\n".join(fields)
     for m, w in [(c, Writer(k, in_ctor=True)) for c in k.ctors if c is not None and c.pre] + \
                 [(m, Writer(k, method=m, plain=True)) for m in k.public if m.pre]:
         name = m.name
-        safe = re.search(r"^  %s_safe : ∀ (.*?), ((?:\(%s\.ABI\.Inv \(S := S\)\) me → )?)(\(%s\.ABI\.%s_pre \(S := S\)\)[^→]*?) → "
-                         % (re.escape(name), re.escape(d), re.escape(d), re.escape(name)), owed, re.M)
-        if safe is None:
+        safe = fields.said.get("%s_safe" % name)
+        inv = "(%s.ABI.Inv (S := S)) me" % d
+        if safe is None or safe.binders is None or safe.pre is None or safe.hyps not in ([safe.pre], [inv, safe.pre]) \
+                or not safe.pre.startswith("(%s.ABI.%s_pre (S := S))" % (d, name)):
             raise SystemExit("laws: %s: no %s_safe to say %s_pre by (the generator's fault)" % (d, name, name))
-        binders, inv, applied = safe.group(1), safe.group(2), safe.group(3).strip()
+        binders, inv, applied = safe.binders.strip(), "%s → " % inv if safe.hyps[0] == inv else "", safe.pre
         got = []
         w.said_by = lambda g: got.append(g) or "g_%s" % g
         cond = " ∧ ".join(w.cond(c)[0] for c in m.pre)
@@ -126,11 +131,12 @@ def post_laws(k, fields):
     what a part's getter gives can show it kept, from the laws alone (Station's `tray.held()` after
     `tray.add( DRIP )`). Of a method that is a sequence of `field = value;` alone, each value one
     that cannot fail; else nothing, as of a getter whose value after reads a field no getter gives
-    alone. The law's binders and hypotheses are those of M_inv (owed.py). [the law's lines]"""
+    alone. The law's binders and hypotheses are those of M_inv (owed.py). [(name, the law's lines,
+    the operations it names, in order)]"""
     from cxx import Block, Name, Set, Skip
     from model import Writer
     from reader import can_fail, getter_value
-    d, owed, out = k.name, "\n".join(fields), []
+    d, out = k.name, []
     getters = [(g.name, getter_value(g)) for g in k.public]
     getters = [(g, v) for g, v in getters if v is not None]
     if not getters:
@@ -149,10 +155,10 @@ def post_laws(k, fields):
         if not all(isinstance(s, Set) and isinstance(s.target, Name) and s.target.what == "field"
                    and not can_fail(s.value, True) for s in body):
             continue
-        inv = re.search(r"^  %s_inv : ∀ (.*?), (.*) → \(%s\.ABI\.Inv \(S := S\)\) me'$"
-                        % (re.escape(m.name), re.escape(d)), owed, re.M)
-        if inv is None:
+        owed = fields.said.get("%s_inv" % m.name)       # (of a class template's, its invariant is of its parameters: none)
+        if owed is None or owed.goal != "(%s.ABI.Inv (S := S)) me'" % d:
             continue
+        inv = (owed.binders.strip(), " → ".join(owed.hyps))
         w = Writer(k, method=m, plain=True)
         new = {}
         put = lambda text: re.sub(r"\bme\.(\w+)\b", lambda x: new.get(x.group(1), x.group(0)), text)
@@ -165,10 +171,14 @@ def post_laws(k, fields):
             used = []
             after = re.sub(r"\bme\.(\w+)\b", lambda x: used.append(plain[x.group(1)]) or "g_%s" % plain[x.group(1)], after)
             said = "(%s.ABI.%s (S := S)) me' = some (me', %s)" % (d, lean_name(g), after)
-            for u in reversed(list(dict.fromkeys(used))):
+            for u in reversed(list(dict.fromkeys(used))):     # (each getter it names, in order, before the one it says)
                 said = "∃ g_%s, (%s.ABI.%s (S := S)) me = some (me, g_%s) ∧ %s" % (u, d, lean_name(u), u, said)
-            out += ["  /-- What `%s` gives after `%s`, said by %s's ABI. -/" % (g, m.name, d),
-                    "  after_%s_%s : ∀ %s, %s → %s" % (m.name, g, inv.group(1), inv.group(2), said)]
+            used = list(dict.fromkeys(used))
+            ops = list(dict.fromkeys(([lean_name(m.name + "_pre")] if m.pre else []) + [lean_name(m.name)] +
+                                     [lean_name(u) for u in used] + [lean_name(g)]))
+            out.append(("after_%s_%s" % (m.name, g),
+                        ["  /-- What `%s` gives after `%s`, said by %s's ABI. -/" % (g, m.name, d),
+                         "  after_%s_%s : ∀ %s, %s → %s" % (m.name, g, inv[0], inv[1], said)], ops))
     return out
 
 
@@ -198,6 +208,34 @@ def refuse_unless_alone(k):
             raise SystemExit("laws: REFUSED: %s: its ABI takes or gives another domain's value (`%s`): its laws would name that one's state (not yet)" % (k.name, m.name))
 
 
+def law_fields(k, owed_fields):
+    """D's laws: the fields of `D.Laws S`, as lines, and each one's name and how DLawsProof proves it,
+    in order: None, as D's own statement of that name (DProof); else the proof. `owed_fields`: owed.py's."""
+    d = k.name
+    # (its laws are of its ABI alone: what it uses inside is not there)
+    with naming(**dict(tree_naming(k, by_laws=False), laws={d: "S"}, seen={})):
+        fields = owed_fields(k)
+    laws = [(n, None) for n in fields.said]
+    pres = pre_laws(k, fields)
+    inv = inv_law(k)
+    laws += [("Inv_is", "fun _ => Iff.rfl")] if inv else []     # (the invariant, each array read as what lends it: so by definition)
+    fields += inv
+    for name, lines, got in pres:      # (D's own condition, by unfolding the model and each getter it names)
+        fields += lines
+        ops = [name + "_pre"] + [lean_name(g) for g in got]
+        laws.append((name + "_pre_is", "by intros; first | exact Iff.rfl | (simp only [%s]; simp [%s])" % (
+            ", ".join("%s.ABI.%s" % (d, o) for o in ops), ", ".join("%s.%s" % (d, o) for o in ops))))
+    for name, lines, ops in post_laws(k, fields):      # (the method and the getters, unfolded)
+        fields += lines
+        laws.append((name, "by intros; simp only [%s] at *; simp_all [%s] <;> (subst_vars; simp_all)" % (
+            ", ".join("%s.ABI.%s" % (d, o) for o in ops), ", ".join("%s.%s" % (d, o) for o in ops))))
+    if k.is_function:       # a call of a function is handed its storage (`raw`): what its constructor makes
+        fields += ["  /-- A function's storage is what its constructor makes: what each call of it is handed. -/",
+                   "  new_raw : (%s.ABI.new (S := S)) = some (%s.ABI.raw (S := S))" % (d, d)]
+        laws.append(("new_raw", "rfl"))      # (so of its model by definition: its constructor makes `raw` and nothing else)
+    return list(fields), laws
+
+
 def emit(k, owed_fields):
     """D.abi, DLaws.owed.part and DInstance.lean, as [(file name, text)]. `owed_fields`: owed.py's,
     called here with D seen by its laws (cxxtypes.naming, laws = {D: "S"}). Called inside the
@@ -219,14 +257,7 @@ def emit(k, owed_fields):
         gives = "bool" if out == "Prop" else out[len("Option "):]      # (NAME_pre: whether what it expects is so)
         gives = d if gives == S else "%s throws" % d if gives == "(Prooc.Outcome %s)" % S else neutral(gives.replace("(%s × " % S, "(", 1))
         abi.append("%s.%s(%s) -> %s" % (d, name, args, gives))
-    # (its laws are of its ABI alone: what it uses inside is not there)
-    with naming(**dict(tree_naming(k, by_laws=False), laws={d: "S"}, seen={})):
-        fields = owed_fields(k)
-    pres = pre_laws(k, fields)
-    fields += inv_law(k)
-    for _, lines, _ in pres:
-        fields += lines
-    fields += post_laws(k, fields)
+    fields, _ = law_fields(k, owed_fields)
     part = ["import Prooc", "",
             "/-! GENERATED by prover/laws.py, with what is owed (prover/owed.py) and claimed (prover/claims.py). Do not edit.",
             "%s's LAWS: its ABI as operations on a state no user sees (`S`), and what it owes and claims, said" % d,
@@ -240,9 +271,6 @@ def emit(k, owed_fields):
             "  decInv : %s(s : %s) → Decidable (Inv%s s)" % (head(k), S, "".join(" " + v for v in k.generic[1]) if k.generic else "")]
     for name, ins, out in ops:
         part.append("  %s : %s%s%s" % (lean_name(name), head(k), "".join("%s → " % t for t in ins), out))
-    if k.is_function:       # a call of a function is handed its storage (`raw`): what its constructor makes
-        fields += ["  /-- A function's storage is what its constructor makes: what each call of it is handed. -/",
-                   "  new_raw : (%s.ABI.new (S := S)) = some (%s.ABI.raw (S := S))" % (d, d)]
     part += ["", "attribute [instance] ABI.decInv", "",
              "/-- What %s owes, and what it claims: of every `S` with these operations. -/" % d,
              "class Laws (S : %s) [ABI S] : Prop where" % kind] + fields
@@ -257,27 +285,30 @@ def emit(k, owed_fields):
             (d + "Instance.lean", "\n".join(inst) + "\n")]
 
 
-def field_names(text):
-    return re.findall(r"^  (\w+) : ", text, re.M)
-
-
 def domain(d, out):
-    """DLaws.lean from its two parts; DLawsOwed.lean; DLawsProof.lean, each law one of D's statements."""
+    """DLaws.lean from what it is made of; DLawsOwed.lean; DLawsProof.lean, each law one of D's
+    statements. What D's laws are, it reads from D's tree (gen/D.tree), as emit wrote them from it;
+    D's claims, from what claims.py wrote of them (gen/DLaws.claims.part)."""
+    from owed import owed_fields
     g = lambda f: os.path.join(out, f)
-    owed = open(g("%sLaws.owed.part" % d)).read()
-    claims = open(g("%sLaws.claims.part" % d)).read() if os.path.exists(g("%sLaws.claims.part" % d)) else ""
-    names, claimed = field_names(owed.split("class Laws", 1)[1]), field_names(claims)
-    if set(names) & set(claimed):
+    k = treefile.read(open(g("%s.tree" % d), encoding="utf-8").read())
+    with naming(**tree_naming(k, by_laws=False)):      # (as prooc.py writes them: laws.emit)
+        part = emit(k, owed_fields)[1][1]
+        _, laws = law_fields(k, owed_fields)
+    claimed = json.load(open(g("%sLaws.claims.part" % d), encoding="utf-8")) if os.path.exists(g("%sLaws.claims.part" % d)) else None
+    names = [n for n, _ in laws]
+    if set(names) & {c["name"] for c in claimed or []}:
         sys.exit("laws: REFUSED: %s: a claim and an owed statement of one name" % d)
-    open(g("%sLaws.lean" % d), "w").write(owed + claims + "\nend %s\n" % d)
+    claims = "" if claimed is None else "\n".join(x for c in claimed for x in ("  /-- claimed: %s. -/" % c["what"], "  %s : %s" % (c["name"], c["text"]))) + "\n"
+    open(g("%sLaws.lean" % d), "w").write(part + claims + "\nend %s\n" % d)
     open(g("%sLawsOwed.lean" % d), "w").write("\n".join([
         "import %sInstance" % d, "",
         "/-! GENERATED by prover/laws.py. Do not edit. WHAT MUST BE PROVEN: that %s's model keeps %s's laws. -/" % (d, d), "",
         "def %sLaws.Owed : Prop := %s.Laws %s" % (d, d, d), ""]))
-    # What D sees through their laws (its Owed is of every state of each that keeps them): here, each
+    # What D sees through their laws (its Owed is of every state of each that keeps them, owed.emit_owed): here, each
     # one's model, which keeps its laws (ULawsProof).
-    given = re.search(r"^structure %s\.Owed\.Given ([^\n]*) : Prop where$" % re.escape(d), open(g("%sOwed.lean" % d)).read(), re.M)
-    us = re.findall(r"\((\w+)_S : [^)]+\)", given.group(1)) if given else []
+    with naming(**tree_naming(k, by_laws=True)):
+        us = seen_by_laws(k.uses, k.name)
     P = ["import %sLawsOwed" % d, "import %sProof" % d] + (["import %sClaimsProof" % d] if claimed else []) + [
          "import %sLawsProof" % u for u in us] + ["",
          "/-! GENERATED by prover/laws.py. Each law is one of %s's own statements, read of its model: proved" % d,
@@ -285,27 +316,8 @@ def domain(d, out):
          "instance : %s.Laws %s := %sLaws.Proof.owed" % (u, u, u) for u in us] + (["" ] if us else []) + [
          "theorem %sLaws.Proof.owed : %sLaws.Owed where" % (d, d)]
     at = lambda proof: "(%s %s)" % (proof, " ".join(us)) if us else proof
-    # (new_raw, a function's, is so of its model by definition: its constructor makes `raw` and nothing else)
-    def law(n):
-        if n == "new_raw":
-            return "rfl"
-        if n == "Inv_is":       # (inv_law: the invariant, each array read as what lends it: so by definition)
-            return "fun _ => Iff.rfl"
-        if n.startswith("after_"):      # (post_laws: the method and the getters, unfolded)
-            text = re.search(r"^  %s : (.*)$" % n, owed, re.M).group(1)
-            ops = list(dict.fromkeys(re.findall(r"%s\.ABI\.(\S+) \(S := S\)\)" % re.escape(d), text)))
-            ops = [o for o in ops if o != "Inv"]
-            return "by intros; simp only [%s] at *; simp_all [%s] <;> (subst_vars; simp_all)" % (
-                ", ".join("%s.ABI.%s" % (d, o) for o in ops), ", ".join("%s.%s" % (d, o) for o in ops))
-        if n.endswith("_pre_is"):       # (pre_laws: D's own condition, by unfolding the model and each getter it names)
-            text = re.search(r"^  %s : (.*)$" % n, owed, re.M).group(1)
-            getters = re.findall(r"%s\.ABI\.(\S+) \(S := S\)\) me = some" % re.escape(d), text)
-            ops = [n[:-len("_is")]] + getters
-            return "by intros; first | exact Iff.rfl | (simp only [%s]; simp [%s])" % (
-                ", ".join("%s.ABI.%s" % (d, o) for o in ops), ", ".join("%s.%s" % (d, o) for o in ops))
-        return "%s.%s" % (at("%s.Proof.owed" % d), n)
-    P += ["  %s := %s" % (n, law(n)) for n in names]
-    P += ["  %s := %s.%s" % (n, at("%sClaims.Proof.owed" % d), n) for n in claimed]
+    P += ["  %s := %s" % (n, proof or "%s.%s" % (at("%s.Proof.owed" % d), n)) for n, proof in laws]
+    P += ["  %s := %s.%s" % (c["name"], at("%sClaims.Proof.owed" % d), c["name"]) for c in claimed or []]
     open(g("%sLawsProof.lean" % d), "w").write("\n".join(P) + "\n")
 
 

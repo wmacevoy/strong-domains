@@ -82,10 +82,18 @@ def write(k):
     return json.dumps({"tree": VERSION, "class": k.name, "klass": out(k)}, indent=1, ensure_ascii=False) + "\n"
 
 
-def objects(k):
+def objects(k, own=False):
     """Every object of the tree k (a node, a type, a Klass, a Method, a Field), once each, in the order
-    write() meets them: what a stage after the reader asks of the whole tree, it asks of these."""
+    write() meets them: what a stage after the reader asks of the whole tree, it asks of these. With
+    `own`, only those of k's own code, as its model is written of it: k and the subclasses of each
+    closed set it holds values of, their fields, methods and constructors; not a class it uses, nor a
+    method of one that its code calls."""
     seen, out = set(), []
+    if own:
+        mine = [k] + [s for z in getattr(k, "sets", ()) for s in z.subs]
+        klasses = {id(x) for x in mine}
+        methods = {id(m) for x in mine for m in x.methods + x.public + x.ctors + x.factories} | \
+                  {id(m) for z in getattr(k, "sets", ()) for m in z.methods}
 
     def go(x):
         if isinstance(x, (list, tuple, set, frozenset)):
@@ -96,6 +104,9 @@ def objects(k):
                 go(a)
                 go(b)
         elif KINDS.get(type(x).__name__) is type(x) and id(x) not in seen:
+            if own and ((type(x).__name__ == "Klass" and id(x) not in klasses) or
+                        (type(x).__name__ == "Method" and id(x) not in methods)):
+                return
             seen.add(id(x))
             out.append(x)
             for a, v in vars(x).items():

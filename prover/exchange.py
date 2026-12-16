@@ -54,34 +54,61 @@ The frame codec the wrapper is built with is the adopter's, proved or assumed by
     python exchange.py A B [--codec C | --frames] -o gen
 """
 import os
-import re
 import sys
 
-
-def method(model, cls, name, addressed=False, gives="Network\\.Term"):
-    """Whether the generator wrote `name` as taking a term (after an address, if `addressed`), and
-    giving back `gives` (a term; `Unit`, nothing)."""
-    m = re.search(r"^def %s \(me : %s\) %s\((?:«)?(\w+)(?:»)? : Network\.Term\) : Option \(%s × %s\) := do$"
-                  % (re.escape(name), cls, r"\((?:«)?\w+(?:»)? : BitVec 64\) " if addressed else "", cls, gives), model, re.M)
-    return m is not None
+from cxxtypes import BytesT, CipherT, Int, TermT
+import treefile
+from cxx import OutCall, Sub, TermOp
 
 
-def addressed(gen, cls):
+def tree(gen, cls):
+    """The end as the generator read it: gen/CLS.tree (prooc.py), the one thing read of it here."""
+    path = os.path.join(gen, cls + ".tree")
+    if not os.path.exists(path):
+        sys.exit("exchange: refused: %s has no tree (%s): prooc.py writes it when it reads the class" % (cls, path))
+    return treefile.read(open(path, encoding="utf-8").read())
+
+
+def is_u64(t):
+    return isinstance(t, Int) and t.width == 64 and not t.is_bool
+
+
+def plain(k):
+    """Whether k's model names it by its name alone and gives its functions nothing before their own
+    arguments: not a class template, and seeing no domain through its laws."""
+    return not k.generic and not k.seen_by_laws
+
+
+def one_call(k, name):
+    """k's method `name`, if its model is one call of it: no fuel, no world, no throw, not ending, not
+    calling itself; else None."""
+    for m in k.methods:
+        if m.name == name and plain(k) and not (m.fuel or m.world or m.throws or m.ends or m.rec):
+            return m
+    return None
+
+
+def method(k, name, addressed=False, gives=TermT, const=False):
+    """Whether k has `name` taking a term (after a 64-bit address, if `addressed`), lent nothing, and
+    giving back `gives` (TermT, a term; None, nothing); `const`, a const method."""
+    m = one_call(k, name)
+    if m is None or m.lent or (const and not m.const):
+        return False
+    types = [t for _, t in m.params]
+    if [isinstance(t, TermT) for t in types] != [False] * addressed + [True] or (addressed and not is_u64(types[0])):
+        return False
+    return (m.result is None) if gives is None else isinstance(m.result, gives)
+
+
+def addressed(k):
     """Whether the end's receive takes the address first (G3), as the generator read it."""
-    return method(open(os.path.join(gen, cls + "Model.lean"), encoding="utf-8").read(), cls, "receive", True)
+    return method(k, "receive", True)
 
 
-def parts(gen, cls):
-    """The end's model and every model it imports, a part's: (class, text) of each."""
-    seen, todo = set(), [cls]
-    while todo:
-        m = todo.pop()
-        if m in seen:
-            continue
-        seen.add(m)
-        text = open(os.path.join(gen, m + "Model.lean"), encoding="utf-8").read()
-        yield m, text
-        todo += [u for u in re.findall(r"^import (\w+)Model$", text, re.M) if os.path.exists(os.path.join(gen, u + "Model.lean"))]
+def has_new(k):
+    """Whether k is made by a constructor of no arguments that does not throw (its model's `new`)."""
+    return plain(k) and any((c.name if c else "new") == "new" and not (c and (c.params or c.throws))
+                            for c in (k.ctors or ([] if k.only else [None])))
 
 
 # trusted/term.h's functions a codec may call and an end may not: each is proved not sound
@@ -90,62 +117,73 @@ def parts(gen, cls):
 CODEC_ONLY = ("secret", "secret_number")
 
 
-def keeps_secrets(gen, cls):
+def part_of(k, x):
+    """The class of k's tree (k, a class it uses, a part's part, ...) that holds x, for what is said."""
+    for u in [k] + [o for o in treefile.objects(k) if type(o).__name__ == "Klass" and o is not k]:
+        if any(o is x for o in treefile.objects(u, own=True)):
+            return u.name
+    return k.name
+
+
+def keeps_secrets(k):
     """Refuse an end that, or a part of which, calls `secret` or `secret_number` (trusted/term.h): a
     codec's alone. Network.Knows relates no `pub n` to a `secret n`, so an end could send a
     user's value's number in the clear, or make a secret of a number the network chose, and the model
-    would hold the network knows nothing of it (docs/reviews/2026-12-15-fresh-review-frames.md, 1)."""
-    for m, text in parts(gen, cls):
-        if re.search(r"Network\.Ops\.(%s)\b" % "|".join(CODEC_ONLY), text):
+    would hold the network knows nothing of it (docs/reviews/2026-12-15-fresh-review-frames.md, 1).
+    Every class in the end's tree is looked at: its own code and every class it uses, whole."""
+    for x in treefile.objects(k):
+        if isinstance(x, TermOp) and x.name in CODEC_ONLY:
+            m = part_of(k, x)
             sys.exit("exchange: refused: %s calls secret or secret_number%s (a codec's alone: an end "
                      "that did could send a secret's number, which the network model does not follow)"
-                     % (cls, "" if m == cls else ", in its part " + m))
+                     % (k.name, "" if m == k.name else ", in its part " + m))
 
 
-def end(gen, cls):
-    path = os.path.join(gen, cls + "Model.lean")
-    model = open(path, encoding="utf-8").read()
+def end(k):
+    cls = k.name
     for name in ("receive", "act"):
-        if not method(model, cls, name) and not (name == "receive" and method(model, cls, name, True)):
-            sys.exit("exchange: refused: %s has no `Strong::Term %s( const Strong::Term& )`%s (as %s reads it)"
-                     % (cls, name, " nor `receive( uint64_t, const Strong::Term& )`" if name == "receive" else "", path))
-    if not re.search(r"^def new : Option %s := do$" % cls, model, re.M):
+        if not method(k, name) and not (name == "receive" and method(k, name, True)):
+            sys.exit("exchange: refused: %s has no `Strong::Term %s( const Strong::Term& )`%s (as gen/%s.tree reads it)"
+                     % (cls, name, " nor `receive( uint64_t, const Strong::Term& )`" if name == "receive" else "", cls))
+    if not has_new(k):
         sys.exit("exchange: refused: %s has no constructor of no arguments" % cls)
     return ("""def %(lc)s : Network.End %(c)s where
   start := %(c)s.new
   receive s %(xn)s t := (%(c)s.receive s %(x)st).map fun r => (r.1, [r.2])
   act s i := (%(c)s.act s (Network.given i)).map fun r => (r.1, [r.2])
-""" % {"c": cls, "lc": cls[0].lower() + cls[1:], "x": "(BitVec.ofNat 64 x) " if addressed(gen, cls) else "", "xn": "x" if addressed(gen, cls) else "_"})
+""" % {"c": cls, "lc": cls[0].lower() + cls[1:], "x": "(BitVec.ofNat 64 x) " if addressed(k) else "", "xn": "x" if addressed(k) else "_"})
 
 
-def framed(gen, cls):
+def framed(k):
     """An end over Strong::Frames: its inner end, as `end` writes it, its end of terms and its bytes;
     refused if it holds a key or a handle, or has a byte window (the rule: an end's bytes only through
     Strong::Frames)."""
-    path = os.path.join(gen, cls + "Model.lean")
-    model = open(path, encoding="utf-8").read()
-    # The key, in the end's model or in any model it imports, a part's (docs/reviews/2026-12-15-codex-frames.md, 7).
-    for m, text in parts(gen, cls):
-        if "Network.Ops.key" in text:
+    cls = k.name
+    # The key, in the end or in any class it uses, a part's (docs/reviews/2026-12-15-codex-frames.md, 7).
+    for x in treefile.objects(k):
+        if (isinstance(x, TermOp) and x.name == "key") or isinstance(x, CipherT):
+            m = part_of(k, x)
             sys.exit("exchange: refused: %s, an end over Strong::Frames, holds the key or a handle of the cipher%s "
                      "(the rule: an end's bytes only through Strong::Frames; the key is the binding's)"
                      % (cls, "" if m == cls else ", in its part " + m))
-    if "Prooc.Bytes" in model:
+    # Bytes in its own code: a byte window it takes, gives or makes, or hands outside (its parts may
+    # read bytes they are handed: they are handed none by it).
+    if any(isinstance(x, (BytesT, Sub)) or (isinstance(x, OutCall) and x.lengths) for x in treefile.objects(k, own=True)):
         sys.exit("exchange: refused: %s, an end over Strong::Frames, takes or gives a byte window "
                  "(the rule: an end's bytes only through Strong::Frames)" % cls)
     lc = cls[0].lower() + cls[1:]
     # Ask, then commit (trusted/frames.h): each step a const method saying what it gives back and one
     # taking it, giving back nothing; the step is the pair, what is sent asked of the state before.
     for x in (False, True):
-        if method(model, cls, "receive_gives", x) and method(model, cls, "receive", x, "Unit"):
+        if method(k, "receive_gives", x, const=True) and method(k, "receive", x, None):
             break
     else:
         sys.exit("exchange: refused: %s, an end over Strong::Frames, has no `Strong::Term receive_gives( [uint64_t,] const Strong::Term& ) const`"
-                 " and `void receive( [uint64_t,] const Strong::Term& )` of the same arguments (as %s reads it)" % (cls, path))
-    if not (method(model, cls, "act_gives") and method(model, cls, "act", gives="Unit")):
+                 " and `void receive( [uint64_t,] const Strong::Term& )` of the same arguments (as gen/%s.tree reads it)" % (cls, cls))
+    if not (method(k, "act_gives", const=True) and method(k, "act", gives=None)):
         sys.exit("exchange: refused: %s, an end over Strong::Frames, has no `Strong::Term act_gives( const Strong::Term& ) const`"
-                 " and `void act( const Strong::Term& )` (as %s reads it)" % (cls, path))
-    if not re.search(r"^def new : Option %s := do$" % cls, model, re.M):
+                 " and `void act( const Strong::Term& )` (as gen/%s.tree reads it)" % (cls, cls))
+    if not has_new(k):
         sys.exit("exchange: refused: %s has no constructor of no arguments" % cls)
     inner = """def %(lc)sInner : Network.End %(c)s where
   start := %(c)s.new
@@ -161,33 +199,33 @@ noncomputable def bytes%(c)s (F : Network.Frames.Spec) : Network.Frames.End %(c)
 """ % {"c": cls, "lc": lc}
 
 
-def take_width(gen, cls):
+def take_width(k):
     """N of the end's `take( Strong::fixed<N>, const Strong::Term&, Strong::subarray<unsigned char*> )`,
     as the generator read it; and the end has `send` as a wire end."""
-    model = open(os.path.join(gen, cls + "Model.lean"), encoding="utf-8").read()
-    x = r"\((?:«)?\w+(?:»)? : BitVec 64\) " if addressed(gen, cls) else ""
-    if not re.search(r"^def take \(me : %s\) %s\(\w+ : Prooc\.Bytes\) \(\w+ : Network\.Term\) \(\w+ : Prooc\.Bytes\) "
-                     r": Option \(%s × Network\.Term × Prooc\.Bytes\) := do$" % (cls, x, cls), model, re.M):
+    cls = k.name
+    x = addressed(k)
+
+    def wired(m, types):        # what a wire end's take or send is: the window `out` lent, a term given back
+        return (m is not None and isinstance(m.result, TermT) and len(m.params) == len(types)
+                and all(want(t) for want, (_, t) in zip(types, m.params)) and list(m.lent) == [m.params[-1][0]])
+    window = lambda t: isinstance(t, BytesT) and t.written
+    take = one_call(k, "take")
+    if not wired(take, ([is_u64] if x else []) + [lambda t: isinstance(t, BytesT) and t.fixed is not None and not t.written,
+                                                    lambda t: isinstance(t, TermT), window]):
         sys.exit("exchange: refused: %s has no `Strong::Term take( %sStrong::fixed<N>, const Strong::Term&, "
                  "Strong::subarray<unsigned char*> )`" % (cls, "uint64_t, " if x else ""))
-    if not re.search(r"^def send \(me : %s\) \((?:«)?\w+(?:»)? : Network\.Term\) \(\w+ : Prooc\.Bytes\) "
-                     r": Option \(%s × Network\.Term × Prooc\.Bytes\) := do$" % (cls, cls), model, re.M):
+    if not wired(one_call(k, "send"), [lambda t: isinstance(t, TermT), window]):
         sys.exit("exchange: refused: %s has no `Strong::Term send( const Strong::Term&, Strong::subarray<unsigned char*> )`" % cls)
-    text = open(os.path.join(gen, cls + ".subject.hpp"), encoding="utf-8").read()
-    m = re.findall(r"Strong::Term\s+take\s*\(\s*(?:(?:\[\[maybe_unused\]\]\s*)?uint64_t\s+\w+\s*,\s*)?(?:\[\[maybe_unused\]\]\s*)?Strong::fixed<\s*(\d+)\s*>", text)
-    if len(m) != 1:
-        sys.exit("exchange: refused: %s's take does not take a Strong::fixed<N> head" % cls)
-    return int(m[0])
+    return take.params[-3][1].fixed
 
 
-def codec(gen, c, n):
-    model = open(os.path.join(gen, c + "Model.lean"), encoding="utf-8").read()
-    for sig in (r"^def new : Option %s := do$" % c,
-                r"^def load \(me : %s\) \(\w+ : Prooc\.Bytes\) : Option \(%s × Unit\) := do$" % (c, c),
-                r"^def number \(me : %s\) : Option \(%s × BitVec 64\) := do$" % (c, c)):
-        if not re.search(sig, model, re.M):
-            sys.exit("exchange: refused: the codec %s has no constructor of no arguments, `void load( Strong::fixed<N> )`"
-                     " or `uint64_t number() const`" % c)
+def codec(k, n):
+    c = k.name
+    load, number = one_call(k, "load"), one_call(k, "number")
+    if not (has_new(k) and load is not None and not load.lent and load.result is None and len(load.params) == 1
+            and isinstance(load.params[0][1], BytesT) and number is not None and not number.params and is_u64(number.result)):
+        sys.exit("exchange: refused: the codec %s has no constructor of no arguments, `void load( Strong::fixed<N> )`"
+                 " or `uint64_t number() const`" % c)
     return """/-- The codec, %(c)s: a head of %(n)d bytes is the number %(c)s reads it as (`load`, then `number`);
 any other head is none. -/
 def decode (bs : List (BitVec 8)) : Option Nat :=
@@ -203,13 +241,14 @@ def blank : Prooc.Bytes := ⟨Array.replicate %(n)d 0#8, by decide⟩
 """ % {"c": c, "n": n}
 
 
-def wire(gen, cls, n):
+def wire(k, n):
+    cls = k.name
     return ("""def wire%(C)s : Network.Wire %(c)s where
   start := %(c)s.new
   receive s %(xn)s d := if h : d.1.length = %(n)d then
     (%(c)s.take s %(x)s⟨d.1.toArray, by simp [h]⟩ d.2 blank).map fun r => (r.1, [(r.2.2.bytes.toList, r.2.1)]) else none
   act s i := (%(c)s.send s (Network.given i) blank).map fun r => (r.1, [(r.2.2.bytes.toList, r.2.1)])
-""" % {"c": cls, "C": cls, "n": n, "x": "(BitVec.ofNat 64 x) " if addressed(gen, cls) else "", "xn": "x" if addressed(gen, cls) else "_"})
+""" % {"c": cls, "C": cls, "n": n, "x": "(BitVec.ofNat 64 x) " if addressed(k) else "", "xn": "x" if addressed(k) else "_"})
 
 
 def main():
@@ -224,16 +263,17 @@ def main():
     if len(args) != 4 or args[2] != "-o":
         sys.exit("usage: python exchange.py A B [--codec C | --frames] -o GEN")
     a, b, gen = args[0], args[1], args[3]
-    keeps_secrets(gen, a)
-    keeps_secrets(gen, b)
+    ka, kb = tree(gen, a), tree(gen, b)
+    keeps_secrets(ka)
+    keeps_secrets(kb)
     if frames and c is not None:
         sys.exit("exchange: refused: an end over Strong::Frames and a codec: the wrapper writes the head")
     wires = ""
     if c is not None:
-        n = take_width(gen, a)
-        if take_width(gen, b) != n:
+        n = take_width(ka)
+        if take_width(kb) != n:
             sys.exit("exchange: refused: %s and %s take heads of different lengths" % (a, b))
-        wires = "\n" + codec(gen, c, n) + "\n" + wire(gen, a, n) + "\n" + wire(gen, b, n)
+        wires = "\n" + codec(tree(gen, c), n) + "\n" + wire(ka, n) + "\n" + wire(kb, n)
     text = """import Network
 %(fimp)simport %(a)sModel
 import %(b)sModel
@@ -247,7 +287,7 @@ namespace %(a)s_%(b)s
 %(ea)s
 %(eb)s%(wires)s
 end %(a)s_%(b)s
-""" % {"a": a, "b": b, "ea": framed(gen, a) if frames else end(gen, a), "eb": framed(gen, b) if frames else end(gen, b),
+""" % {"a": a, "b": b, "ea": framed(ka) if frames else end(ka), "eb": framed(kb) if frames else end(kb),
        "fimp": "import Frames\n" if frames else "", "wires": wires,
        "imp": "" if c is None else "import %sModel\n" % c,
        "wiredoc": "" if c is None else (" As wire ends, each its `take` and `send`: what one sends\n"
