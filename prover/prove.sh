@@ -270,8 +270,12 @@ for c in "$@"; do
     cp "gen/$c.script" "build/$c.script"       # seeded calls; and a class's own, if it has them
     if [ -f "scripts/$c.py" ]; then "$PYTHON" "scripts/$c.py" >> "build/$c.script"; fi
     "$LEAN" --run "gen/${c}Diff.lean" < "build/$c.script" > "build/$c.model.out"
-    "$CXX" -std=c++20 -Wall -Wextra -Werror -DPROOC_CHECKED -Imodel -Igen -I"$home/model" -o "build/${c}_diff" "gen/${c}_diff.cpp"
-    "build/${c}_diff" < "build/$c.script" > "build/$c.cpp.out"
+    # Under the sanitizers (UBSan, ASan), as the claims are run small: where the model says `none` (a
+    # signed overflow, a shift too wide, a read past an array) the C++ is undefined, and is seen so
+    # here, stopping with the sanitizer's report, rather than printing whatever it happened to do.
+    "$CXX" -std=c++20 -O1 -g -Wall -Wextra -Werror -DPROOC_CHECKED -fsanitize=address,undefined -fno-sanitize-recover=all -Imodel -Igen -I"$home/model" -o "build/${c}_diff" "gen/${c}_diff.cpp"
+    ASAN_OPTIONS=detect_leaks=0 "build/${c}_diff" < "build/$c.script" > "build/$c.cpp.out" 2> "build/$c.cpp.err" \
+        || { tail -n 8 "build/$c.cpp.err"; echo "FAIL: $c: the C++ stopped on the comparison's script, under the sanitizers: undefined, or a memory error"; exit 1; }
     cmp "build/$c.model.out" "build/$c.cpp.out" || { echo "FAIL: $c: the model and the C++ differ"; exit 1; }
     if grep -q "MEMORY ERROR\|should not have\|inv=0" "build/$c.model.out"; then echo "FAIL: $c: the model stopped, or the invariant did not hold: $(grep -m1 'MEMORY ERROR\|should not have\|inv=0' "build/$c.model.out")"; exit 1; fi
     fi
