@@ -77,6 +77,15 @@ def trusted(path, name=None):
     return _TRUSTED[path]
 
 
+def own_header(path):
+    """Whether a file is one of the headers of the prover's own a claims file may include, by its bytes:
+    model/forall.h, model/runs.h, or one of trusted/ (not model/'s classes, which are samples)."""
+    base = os.path.basename(path)
+    there = os.path.join(HOME, "trusted", base)
+    return (base in ("forall.h", "runs.h") and trusted(path, base)) or \
+        (os.path.exists(there) and open(there, "rb").read() == open(path, "rb").read())
+
+
 def of_trusted(decl, name, file):
     """Whether a declaration (a type's, or a function's) is the prover's `name` of `file`, or an
     instance of it: by where its template is declared, never its spelling alone."""
@@ -136,7 +145,7 @@ def grammar(tu, source, files):
         if c.kind == K.MACRO_INSTANTIATION:
             d = c.referenced
             f = d.location.file if d is not None else None
-            if f is None or not (d.location.is_in_system_header or trusted(f.name)):
+            if f is None or not (d.location.is_in_system_header or own_header(f.name)):
                 no(c.location.line, "the macro %s, not a system header's or the prover's own" % c.spelling)
             if c.spelling in CLAIMS and trusted(f.name, "forall.h"):
                 claims.append(c.extent.start.offset)
@@ -147,7 +156,7 @@ def grammar(tu, source, files):
             if angled[c.location.line]:
                 if not ci.SourceLocation.from_position(tu, f, 1, 1).is_in_system_header:
                     no(c.location.line, "#include <%s> of %s, not a system header" % (c.spelling, f.name))
-            elif os.path.realpath(f.name) not in allowed and not trusted(f.name):
+            elif os.path.realpath(f.name) not in allowed and not own_header(f.name):
                 no(c.location.line, "#include \"%s\" of %s, not a file of the set nor of the prover's own" % (c.spelling, f.name))
     for c in tu.cursor.get_children():
         if not mine(c) or c.kind in (K.MACRO_INSTANTIATION, K.INCLUSION_DIRECTIVE):

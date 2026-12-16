@@ -1315,6 +1315,8 @@ RED += [("claims grammar: a #define that makes every HOLDS hold, the text audite
          fits_with("#include <qlimits>\n", shadow_header), 1, "not a system header"),
         ("claims grammar: an #include of a file of no domain of the set: was read; now refused", "fits",
          fits_with('#include "split/meter.h"\n'), 1, "not a file of the set nor of the prover's own"),
+        ("claims grammar: an #include of a class of model/, the prover's samples, not its headers: was read; now refused", "fits",
+         fits_with('#include "Gauge.hpp"\n'), 1, "not a file of the set nor of the prover's own"),
         ("claims grammar: a macro of a header of the set's, in a claim: was read; now refused", "fits",
          with_env(both(replace("sample/set/fits.h", "#pragma once\n", "#pragma once\n#define ROOM_OF( r ) ( r )\n"),
                        replace("claims/fits.claims.cpp", "HOLDS( fits( n, room ) <= room", "HOLDS( fits( n, ROOM_OF( room ) ) <= room")),
