@@ -39,7 +39,8 @@ import clang.cindex as ci
 from clang.cindex import CursorKind as K, TypeKind as TK
 
 from clang_edge import configure_libclang, operator_of, probe
-from claims_reader import strip, width
+import claims_reader   # noqa: E402
+from claims_reader import HOLDS_USR, no_specializations, of_trusted, strip, trusted, width
 
 TERM_OPS = {"pub": ["bv64"], "key": [], "pair": ["term", "term"], "first": ["term"], "second": ["term"],
             "is_pub": ["term"], "number": ["term"], "seal": ["term", "term", "term"],
@@ -60,7 +61,7 @@ def refuse(c, why):
 def in_file(c, name):
     d = c.referenced if c.referenced is not None else c
     f = d.location.file
-    return f is not None and os.path.basename(f.name) == name
+    return f is not None and trusted(f.name, name)       # (by its bytes, not its name alone: claims_reader.trusted)
 
 
 def lean(name):
@@ -284,7 +285,8 @@ class Claim:
         if not cursors:
             return "True"
         c, rest = strip(cursors[0]), cursors[1:]
-        if c.kind == K.CALL_EXPR and c.referenced is not None and c.referenced.spelling == "HOLDS" and c.referenced.kind == K.FUNCTION_DECL:
+        if c.kind == K.CALL_EXPR and c.referenced is not None and c.referenced.get_usr() == HOLDS_USR \
+                and of_trusted(c.referenced, "HOLDS", "forall.h"):
             t, opt = self.prop(list(c.get_arguments())[0])
             p = "Network.Holds %s" % t if opt else t
             after = self.stmts(rest, outer)
@@ -396,7 +398,7 @@ class Claim:
             for ch in c.get_children():
                 find(ch)
         find(over)
-        if ctor is not None and ctor.type.get_canonical().spelling.startswith("all<") and not list(ctor.get_arguments()):
+        if ctor is not None and of_trusted(ctor.type.get_canonical().get_declaration(), "all", "forall.h") and not list(ctor.get_arguments()):
             ty = self.type_of(var.type, var)
             if not ty.startswith("bv"):
                 refuse(s, "a loop over all<T>() of other than an unsigned number, in an exchange's claims (not yet: a bool)")
@@ -420,6 +422,8 @@ def main():
     ap.add_argument("--std", default="c++20")       # (an end compared whole, `operator==` `= default`, is C++20)
     ap.add_argument("--codec", help="the ends are also wire ends, reading datagrams through this class (exchange.py)")
     ap.add_argument("--frames", action="store_true", help="the ends are ends over Strong::Frames (exchange.py --frames)")
+    ap.add_argument("--file", action="append", default=[], metavar="END=FILE",
+                    help="the file an end was read from: the one class of its spelling in what the claims file compiles")
     args = ap.parse_args()
     a, b = args.ends
     if a == b:
@@ -427,20 +431,37 @@ def main():
     configure_libclang()
     builtin = probe([os.environ.get("CC", "cc"), "-print-resource-dir"], "-resource-dir") \
         or probe([os.environ.get("CC", "cc"), "-print-file-name=include"], "-isystem")
-    tu = ci.Index.create().parse(args.source, args=["-x", "c++", "-std=" + args.std] + ["-I" + d for d in args.include] + builtin)
+    tu = ci.Index.create().parse(args.source, args=["-x", "c++", "-std=" + args.std] + ["-I" + d for d in args.include] + builtin,
+                                 options=ci.TranslationUnit.PARSE_DETAILED_PROCESSING_RECORD)     # (its macros and #includes: claims_reader.grammar)
     errors = [d for d in tu.diagnostics if d.severity >= ci.Diagnostic.Error]
     if errors:
         sys.exit("exchange claims: %s does not compile: %s" % (args.source, errors[0].spelling))
+    files = dict(f.split("=", 1) for f in args.file)
+    try:
+        claims_reader.grammar(tu, args.source, files.values())
+    except claims_reader.Refused as e:
+        sys.exit("exchange claims: REFUSED: %s" % e)
+    # What is read below takes a class to be an end by its spelling (`runs<A, B>`, of classes at file
+    # scope; a method's class): so the class of that spelling at file scope must be the end as it was
+    # read, defined in the file it was read from (a class of the claims file's own is the grammar's)
+    for e in (a, b):
+        defs = [c for c in tu.cursor.get_children() if c.kind in (K.CLASS_DECL, K.STRUCT_DECL, K.CLASS_TEMPLATE)
+                and c.spelling == e and c.is_definition()]
+        if e not in files or len(defs) != 1 or not defs[0].location.file \
+                or os.path.realpath(defs[0].location.file.name) != os.path.realpath(files[e]):
+            sys.exit("exchange claims: REFUSED: the class %s that %s compiles is not the end as it was read (%s)"
+                     % (e, args.source, files.get(e, "no --file %s=FILE said" % e)))
     ends = {a: a[0].lower() + a[1:], b: b[0].lower() + b[1:]}
     models = {k: open(os.path.join(args.out, "%sModel.lean" % k), encoding="utf-8").read() for k in ends}
     here = os.path.realpath(args.source)
     claims = []
     try:
+        no_specializations(tu, set())
         for c in tu.cursor.get_children():
             if (c.kind == K.FUNCTION_DECL and c.is_definition() and c.spelling.startswith("claim_")
                     and c.location.file and os.path.realpath(c.location.file.name) == here):
                 claims.append((c.spelling[len("claim_"):], c.location.line, Claim(c, ends, models).read()))
-    except Refused as e:
+    except (Refused, claims_reader.Refused) as e:
         sys.exit("exchange claims: REFUSED: %s" % e)
     if not claims:
         sys.exit("exchange claims: %s has no CLAIM( name ) { ... }" % args.source)

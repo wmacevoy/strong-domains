@@ -1,15 +1,18 @@
-> **Notice (2026-12-15): the prover's translation of names and loops could prove false claims.** Four
-> shapes, each shown proving a claim false in C++ at a value run small does not take: a kept result's
-> name leaking into a later loop; a loop's bounds reaching what follows it; a loop variable or object
-> captured by a fresh name (`∃ r2` of a call's result; `k1` and `k` both made `k11`); an inner loop
-> variable shadowing an outer one and taking its bounds. Found in
-> `docs/reviews/2026-12-15-fresh-review-batch-g14-g16.md` and `...-fixes.md`. Those four are not proved
-> or refused since 2026-12-16 (`prover-name-hygiene`, merged over its fifth review's HOLD). **Still open:** names
-> are resolved by their spelling, not by clang's declaration, so another variable of a local object's
-> spelling is read as that local (`larger` with `q::bounds`, PROVED, divides by zero on call 100002:
-> `docs/reviews/2026-12-15-fresh-review-name-hygiene-5.md`). What was proved with this prover is being
-> re-checked; this notice comes down when names are resolved by declaration and the re-check is done.
-> See `prover/FINDINGS.md`.
+> **Notice (2026-12-16): names are bound by Clang's declaration; a claims file has a grammar; what is
+> carried into the text read is checked; three things are open.** The prover's translation of names
+> could prove false claims (2026-12-15). Every name in a body is now bound by the declaration Clang gives
+> it (`docs/PROPOSAL_names-by-declaration.md`); a claims file may hold, at file scope, only `#include` of
+> a system header, of a file of the set or of the prover's own headers, and CLAIM (`docs/PROPOSAL_allow-list.md`);
+> a `defined` file is read as it stands, a body bound to what that file declares refused; and every text
+> carried into the text read is refused if it holds a program's macro, a compiler's macro such as
+> `__LINE__`, or a preprocessor line. Each was found by a fresh review (six rounds) and seen read or
+> PROVED before. **Still open:** a `defined` file's own `#include`s are not carried, so a header only it
+> includes may change what a name in a body means (binding equality, which would close it, needs the
+> file's compile flags in `from/`: the owner's call); a local of a used class declared in a loop; and
+> this batch's last fixes (no preprocessor line in carried text; `needs`, outside and closed-set text
+> checked) have not been reviewed again. Lesson 12 (`course/network`) is not read: its copy of `term.h`
+> predates Frames round 7 (FINDINGS). This notice comes down when those are closed and reviewed. See
+> `prover/FINDINGS.md`.
 
 # prover — a spike: C++ is the source, and the product is a proof
 
@@ -61,6 +64,7 @@ prover ... it will get too big to reason about too"). One boundary matters more 
 | `subject.py` | a class where it stands in another program: its text, and `pre(...)` at the head of the body | yes | yes |
 | `claims_reader.py`, `claims.py` | a claims file read into the tree; and what is owed of it | the reader | the reader |
 | `hunt_names.py` | claims made at random (seeded) to confuse the translation of names and loops, each false at a value run small does not take: each refused, or what it owes shown false by Lean (part of `test_prooc.py`'s full run) | yes | no |
+| `hunt_code.py` | C++ written at random (seeded) to confuse the reader's binding of names: a function or a method beside namespace objects, variables and constants, static members, using-declarations, a class of a used class's spelling, fields and nested scopes of the same spellings; each refused or read as C++ binds it, by what the generator knows each use names, and read the same when every declaration is renamed (part of `test_prooc.py`'s full run; no Lean) | yes | no |
 | `exchange.py`, `exchange_claims.py` | two classes as the ends of an exchange; and a claims file of the exchange (`model/runs.h`) read into what is owed of every run | no; yes | yes |
 | `lint.py`, `rules/` | the command, and one file per rule, each with its own state | yes | the rules |
 | `ingress.py` | the rule between proved and unproved code, by words | no | yes |

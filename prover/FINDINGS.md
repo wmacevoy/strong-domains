@@ -1,3 +1,121 @@
+## 2026-12-16 — OPEN (noted, not fixed): two gaps a strong-coffee play found
+
+**What happened.** A play on strong-coffee (branch `play-handoff`, 5327ebb, docs/play/2026-12-16-handoff.md
+there) found two things the prover does not read, neither proving anything false: (1) `field = number(
+first( x ) )` is refused as "unexposed expr", while the same through a local variable is read; (2) a
+`bool` method used in a claim gives Lean that does not compile (a BitVec 8 compared with a Bool), where
+the same method giving a uint64_t works.
+
+**What it changed.** Nothing yet: noted by the principal's word (2026-12-16), for a later batch.
+
+Also open, found running lesson 12 (`tools/check.sh --narrow Alice_Bob`): since the prover knows its
+headers by their bytes (round 2 of the names reviews), course/network's `strong/term.h`, a copy from
+before Frames round 7, is not the prover's, and `Strong::key()` in Alice_Bob.claims.cpp is refused ("a
+call this does not read"). Made the exact copy, Alice_Bob is PROVED, but red/nonce no longer shows its
+fault (round 7's `seal` takes only a public nonce, so Alice's secret nonce seals nothing). The lesson is
+the owner's to change; the copy is left as it was.
+
+## 2026-12-16 — a `defined` file read as it stands, and a claims file's grammar
+
+**What happened.** Round 1's rule for a `defined` file ("it declares nothing but the class's methods")
+refused gosh's core `src/crypto/imp/crypto.cc` (Session's and Nonce's `defined`), which main proves: a
+list of what may not be in a program's file had guessed too wide. And the claims side had been closed
+one construct at a time, three rounds running (docs/PROPOSAL_allow-list.md).
+
+**What it changed.** A `defined` file is read as it stands; refused instead is a body read that is
+bound, in that file's own translation unit, to a declaration made in that file other than the class's
+members, or found through a using-declaration or a using-directive not at file scope made there
+(subject.py `bound_here`). A claims file has a grammar (claims_reader.py `grammar`): at file scope only
+`#include <system header>`, `#include` of a file of the set or of the prover's own headers (forall.h,
+runs.h, trusted/, by bytes), and CLAIM / CLAIM_OF_EVERY / PROOF, each one word and one function;
+anything else refused without a list. `no_members_here` deleted, and the exchange's count of classes
+of an end's spelling now only the end's binding to its file, after each of their red cases was seen
+refused by the grammar alone; `no_specializations` kept, for the headers a claims file includes, which
+the grammar does not reach. Two fresh reviews of that (b81d61c) found, each PROVED false of the C++:
+`__LINE__` (the compiler's own macro) in a body or the class's text, valued where the text is carried;
+a program's file marking itself a system header (`# 1 "<limits>" 3`, `#pragma GCC system_header`) so
+its `#define` passed as the system's; a declaration after the class in its header, of a `needs` name's
+spelling, which the bodies bind; and a CLAIM argument declaring a function beside the claim (read, no
+false proof). Now a system header is known by where its file is (clang_edge.`in_system`), the
+compiler's own macros are refused in the text read, `needs` is checked against what the bodies read,
+and a CLAIM's argument is one word. A second round (e8026dc) found, each PROVED false: a preprocessor
+line in the text carried (`#ifdef PROOC_INSIDE` in a body or in a function's text, preprocessed again
+beside PRELUDE), a `defined` file's `#define uint32_t int8_t` before it includes the class's header, and
+a program's redefinition of a system macro in what `needs` brings or in a closed set's class (that text
+was carried with no check). Now every text carried as it stands goes through one check (subject.py
+`carried`: no program macro, no preprocessor line), and the class's extent is checked in the `defined`
+file's unit too. Each red case seen read or PROVED without its change. gosh's crypto.cc is read and
+Session and Nonce PROVED (--gosh). Open: binding equality for `defined` files (it needs the file's
+compile flags in from/, the owner's call), which would close a `defined` file's own #includes and its
+other state before the class's header (`#pragma pack`, `NDEBUG`); a used class's local in a loop; the
+second round's fixes not reviewed again (two rounds, as briefed).
+
+## 2026-12-16 — run small's four steps missed a rollback that needed six (noted, not fixed)
+
+**What happened.** In a play on strong-coffee (its branch `play-checkpoint`,
+docs/play/2026-12-16-checkpoint.md there), an exchange's run small (model/runs.h, `PROOC_STEPS = 4`:
+every run of up to four steps) did not reach a rollback that needs six steps before the claim's own;
+at seven the runs did not fit in memory (every run is kept). Run small is a test, and says so ("it proves nothing"): what it misses the proof must
+still prove, so nothing false is PROVED by it; but a claim false only past four steps is found by Lean
+alone, late and without a counterexample.
+
+**What it changed.** Nothing yet (a note, by the principal's word, 2026-12-16). Open: a bound chosen per
+exchange (from/A_B), or runs pruned of states already seen, so that six steps fit.
+
+## 2026-12-16 — names bound by Clang's declaration, not their spelling
+
+**What happened.** The family of the entry below (nine shapes, each found by a review and fixed alone)
+had one cause: the reader took a C++ name by its spelling where C++ binds it to another declaration.
+The last, open, was `larger` with `q::bounds` (review 5, 1): PROVED, and as plain C++ divides by zero on
+call 100002. The owner (2026-12-16): resolve names by the compiler's declarations. A spike of
+reader.py found more of the same cause, each read (or PROVED) on 88ebf8b: a namespace's object changed
+by a statement where a local of its spelling is; a class of a used class's spelling in another
+namespace, read as the class proved; a method defined outside its class with its parameters named
+otherwise (`f( a, b )` declared, `f( b, a )` defined: the body's `a` read as the declaration's `a`);
+`memset( this->pad, 1, sizeof( pad ) )` with `pad` a parameter, read as the whole field; an overload of
+`Strong::wipe` in the program's own file, read as the trusted wipe.
+
+**What it changed.** reader.py binds every name by `referenced` (docs/PROPOSAL_names-by-declaration.md):
+a body's locals and parameters in one table keyed by declaration (`BodyReader.bound`, filled at a
+declaration alone; every use through `decl_of`/`local`; every table of locals keyed by declaration);
+fields by their class (`this_member`); methods by USR (`method_of`; of a template's instance, the
+template's own); a used class and a function of the set by the USR subject.py found where `uses` says;
+Strong::wipe by its USR; the invariant's loop and memset's sizeof by declaration. Two fresh reviews of
+that (3b9f943) found the same cause outside the bodies, each PROVED false or read wrong there: a claims
+file's own `r::fits`, `r::Percent` or `r::leaves_nothing` read as the set's (claims_reader.py bound them
+by spelling); a `defined` file's methods of another class of the spelling, or bodies reading a name
+the .cc declares, read as the header's (subject.py); a gives method's overload by ref-qualifier. Now
+claims.py binds each domain of the set to its one definition in the file it was read from (prove.sh
+hands `--file NAME=FILE`), HOLDS and leaves_nothing to forall.h's by USR, exchange_claims.py refuses a
+second class of an end's spelling; a `defined` file may declare nothing but the class's methods; two
+methods of one name read in a class are refused; a local named as a global the model writes (Prooc,
+BitVec, a domain of the set) is refused. A second round (873db33) found, each read or PROVED there: a
+`needs` line bringing a declaration of the spelling other than the one the class binds where it stands
+(n / 1 read, C++ n / 0); a constant under `only` not wrapped to its type (300 read for an unsigned
+char's 44); the invariant's every-element loop bounded by another object's field; a loop in a method
+with a local of the method's name (`largest.loop1`); and on the claims side a specialization, in the
+claims file, of the set's template, of `all` or of `leaves_nothing` (each PROVED as the template),
+an exchange claims file's own `q::HOLDS`, and model/ and trusted/ headers known by their names. Now a
+`needs` name must bring the declaration the class reads (subject.py), constants are as their type has
+them, the loop's field is this object's, such a loop is refused, an explicit or partial specialization
+of a template of the set or of the prover's own outside the prover's files is refused, `all` and
+`every_bytes` are forall.h's by declaration, and the prover's headers are known by their bytes. A
+third round (d671b3d) found two more, each PROVED false there: a claims file defining a constructor of
+the set out of line with its parameters named the other way (the claim named the other constructor),
+and a macro of the program's (`#define most 0xFFFFFFFFu` in the `defined` file; `#define PARTS 0`
+beside a function) that the compiler expands and the text read does not carry. Now a constructor is
+named by its declaration in the class, a claims file may declare no member of a class of the set, and
+a macro of the program's own in the text read, or defined in a `defined` file, is refused. Not
+re-reviewed after that round (three rounds, as briefed); what remains is in the merge report. A name is declared
+again only where none of its spelling is in scope (now of objects, views and values given back too).
+Red, each seen failing on 88ebf8b: the six above in `test_prooc.py`; `binding_guard`, which fails if
+reader.py indexes a table of locals or methods by a spelling (26 lines on 88ebf8b); `hunt_code.py`, a
+generator of the C++ around the names (namespaces, statics, using-declarations, a class of a used
+class's spelling, fields, nested scopes), checked by what the generator knows each use names, and by a
+renamed copy read the same (HUNT_BASE on 88ebf8b). Nothing the prover's own classes or
+strong-coffee's main proved changed (gen/ as committed; strong-coffee's five domains PROVED by the
+prover before and after).
+
 ## 2026-12-15 — OPEN: the translation of names and loops could prove false claims
 
 **What happened.** Two fresh reviews of the batch G14 to G16 (docs/reviews/2026-12-15-fresh-review-batch-

@@ -70,6 +70,21 @@ REFUSED = [
     ("a for with a part left out", gauge(extra="  void f() { for (; level > 0;) level = level - 1; }"), "a part left out"),
     ("a shift by a signed amount", gauge(extra="  uint32_t f(uint8_t n) { return level << n; }"), "a shift by a signed amount"),
     ("a shift in the invariant by an amount that is not a literal", gauge(inv="  bool invariant() const { return (level >> limit) == 0; }"), "a shift in the invariant"),
+    ("a parameter named otherwise where the method is defined (its body's b, the declaration's a)",
+     "#pragma once\n#include <cstdint>\nclass Gauge {\npublic:\n  Gauge() noexcept : level( 0 ) {}\n"
+     "  uint32_t f( uint32_t a, uint32_t b ) const noexcept;\n  bool invariant() const { return true; }\nprivate:\n  uint32_t level;\n};\n"
+     "inline uint32_t Gauge::f( uint32_t b, uint32_t a ) const noexcept { return a - b + level; }\n",
+     "named otherwise where it is defined"),
+    ("a memset of a field by the sizeof of a parameter of its spelling",
+     "#pragma once\n#include <cstdint>\n#include <cstring>\nclass Gauge {\npublic:\n  Gauge() noexcept { memset( pad, 0, sizeof( pad ) ); }\n"
+     "  void f( uint32_t pad ) noexcept { memset( this->pad, 1, sizeof( pad ) ); }\n  bool invariant() const { return true; }\n"
+     "private:\n  uint8_t pad[8];\n};\n",
+     "a memset that is not memset( FIELD, BYTE, sizeof( FIELD ) )"),
+    ("a local named as the model names a namespace of its own (Prooc): Lean would read Prooc.div as its field",
+     "#pragma once\n#include <cstdint>\nclass Gauge {\npublic:\n  Gauge() noexcept : level( 1 ) {}\n"
+     "  uint32_t f( uint32_t a ) const noexcept { uint32_t Prooc = level; return a / Prooc; }\n"
+     "  bool invariant() const { return level > 0; }\nprivate:\n  uint32_t level;\n};\n",
+     "as the model names something of its own"),
     ("a name declared twice in one method", gauge(extra="  uint32_t f() { uint32_t x = 1; if (level > 0) { uint32_t x = 2; return x; } return x; }"), "declared twice"),
     ("a view kept in a field", "#pragma once\n#include <cstdint>\n#include \"Bytes.hpp\"\nclass A { public: A() : kept(0, 0) { n = 0; }\n  void f(Bytes d) { n = d.size(); }\nprivate: uint64_t n; Bytes kept; };\n", "not one the model knows"),
     ("a view handed to something else", "#pragma once\n#include <cstdint>\n#include \"Bytes.hpp\"\nuint64_t other(Bytes d);\nclass A { public: A() { n = 0; }\n  void f(Bytes d) { n = other(d); }\nprivate: uint64_t n; };\n", "at file scope"),
@@ -569,11 +584,11 @@ RED = [
     ("a const method handed a number says one more than there is room for: the claim of the set is not proved", "fits Jar",
      replace("sample/set/jar.h", "    if ( n > room ) return room;\n    return n;", "    if ( n > room ) return room + 1;\n    return n;"), 1, "a HOLDS of claims/Jar.claims.cpp is not proved"),
     ("the claims file calls a function not proved before it: refused, not guessed", "Jar",
-     lambda work: None, 1, "which is not a function of the set proved before this file"),
+     lambda work: None, 1, "not a file of the set nor of the prover's own"),
     ("the proof makes an object of a class not of the set: refused", "fits Jar",
      lambda work: (replace("claims/Jar.claims.cpp", '#include "forall.h"\n', '#include "forall.h"\n\nclass Other { public: void add( uint32_t ) {} uint32_t count() const { return 0; } };\n')(work),
                    replace("claims/Jar.claims.cpp", "    Jar b;\n", "    Other b;\n")(work)),
-     1, "not one object of a class of the set"),
+     1, "class decl `Other` at file scope"),
     ("as it is, a class that has-a two proved classes and keeps a rule that spans them: proved", "Water Tray Station",
      lambda work: None, 0, "PROVED Station"),
     ("the station tests the tank's water and not the tray's room: what the tray expects of its caller is not kept: the station is not proved", "Water Tray Station",
@@ -1074,7 +1089,323 @@ def outside_overload(work):
 
 RED += [("names: an overload of a method outside: was PROVED; now refused", "Courier", outside_overload, 2,
          "a method outside with more than one of that name")]
-REFUSED_AS = {"nested": "a name that shadows another is not read", "global": "`x`, a number not declared in the claim where it is read"}
+
+
+# Names bound by Clang's declaration, not their spelling (the owner, 2026-12-16; docs/PROPOSAL_names-by-
+# declaration.md). (larger) the fifth fresh review of the name hygiene, 2026-12-15, 1: `q::bounds` read as
+# the local `bounds`, PROVED at 4af92b9 with this very proof, and as plain C++ divides by zero on call
+# 100002. Two more of the same cause, found by the spike, each read (exit 0) on 88ebf8b: a namespace's
+# object changed by a statement where a local of its spelling is; a class of a used class's spelling in
+# another namespace, read as the class proved. And a using-declaration's object (refused on 88ebf8b too,
+# as a call of nothing read), now refused by its binding.
+LARGER = """  Bounds bounds;
+  bounds.add( a );
+  bounds.add( b );
+  return bounds.greatest();
+}"""
+GQ = ("#pragma once\n#include <cstdint>\nnamespace q { struct B { uint64_t c = 0; uint32_t greatest() noexcept "
+      "{ c++; return c <= 100000 ? 0xFFFFFFFFu : 0u; } void add( uint32_t ) noexcept { c = 0; } }; inline B bounds; }\n"
+      "namespace r { class Bounds { public: Bounds() noexcept : n( 0 ) {} void add( uint32_t x ) noexcept { n = x; }\n"
+      "  uint32_t greatest() const noexcept { return n; } bool invariant() const { return true; } private: uint32_t n; }; }\n"
+      "using RB = r::Bounds;\nusing q::bounds;\n")
+
+
+def larger_as(body, proof=None):
+    def edit(work):
+        open(os.path.join(work, "sample", "local", "gq.h"), "w").write(GQ)
+        open(os.path.join(work, "from", "larger"), "a").write("includes local/gq.h\n")
+        replace("sample/local/bounds.h", "#include <cstdint>\n", '#include <cstdint>\n#include "gq.h"\n')(work)
+        replace("sample/local/bounds.h", LARGER, body)(work)
+        if proof is not None:
+            replace("proofs/largerProof.lean", "  simp [larger.call, ht1, ht2, ht3, hg8]", proof)(work)
+    return edit
+
+
+RED += [("names: a namespace's object read as a local of its spelling (larger): was PROVED, divides by zero; now refused",
+         "Bounds larger", larger_as(LARGER.replace("  return bounds.greatest();", "  uint32_t d = 1;\n"
+                                                   "  if ( q::bounds.greatest() < bounds.greatest() ) d = 0;\n  return bounds.greatest() / d;"),
+                                    "  simp [larger.call, ht1, ht2, ht3, hg8, Prooc.div]"), 2, "as C++ binds it"),
+        ("names: a namespace's object changed where a local of its spelling is: was read; now refused", "Bounds larger",
+         with_env(larger_as(LARGER.replace("  bounds.add( b );", "  q::bounds.add( b );")), READ_ONLY="1"), 2, "as C++ binds it"),
+        ("names: a namespace's object named by a using-declaration: refused as C++ binds it (was, by another path)", "Bounds larger",
+         with_env(larger_as("  Bounds mine;\n  mine.add( a );\n  mine.add( b );\n"
+                            "  return bounds.greatest() + mine.greatest();\n}"), READ_ONLY="1"), 2, "as C++ binds it"),
+        ("names: a class of a used class's spelling, in another namespace: was read as the one proved; now refused", "Bounds larger",
+         with_env(larger_as(LARGER.replace("  Bounds bounds;", "  RB bounds;")), READ_ONLY="1"), 2,
+         "not the class `uses Bounds` names")]
+
+
+# An overload of Strong::wipe in a file of the program's: C++ calls it (an exact match beats the
+# template), and it stores 5. Read on 88ebf8b as the trusted wipe (each field 0); now not it, and refused.
+def wipe_twin(work):
+    open(os.path.join(work, "sample", "made", "w5.h"), "w").write(
+        "#pragma once\n#include <cstdint>\nnamespace Strong { inline void wipe( uint64_t& x ) noexcept { x = 5; } }\n")
+    open(os.path.join(work, "from", "Key"), "a").write("includes made/w5.h\n")
+    replace("sample/made/key.h", '#include "../strong/wipe.h"', '#include "../strong/wipe.h"\n#include "w5.h"')(work)
+
+
+# Fresh reviews of 2026-12-16 (each read, or PROVED, on 3b9f943, the C++ doing otherwise): a claim's
+# names bound to the set by Clang's declaration, not spelling (since the claims grammar, refused first as
+# a declaration at file scope); a `defined` file's bodies bound to what that file declares; an overload
+# in a class read.
+R_FITS = "namespace r { inline uint32_t fits( uint32_t n, uint32_t room ) { return n == 100000u ? room + 1u : ( n < room ? n : room ); } }\n"
+R_PERCENT = ("namespace r { class Percent { uint32_t value; public: explicit Percent( uint32_t raw ) noexcept : value( raw == 100000u ? 0u : raw % 101 ) {}\n"
+             "  uint32_t number( void ) const noexcept { return value; }\n  bool invariant() const { return value <= 100; } }; }\n")
+R_LEAVES = "namespace r { inline bool leaves_nothing( const Key& k ) { return k.mix( 0 ) != 100001u; } }\n"
+
+
+def mock_meter(work):
+    """meter.cc moved to meter2.cc (the program's, not read), and meter.cc holding a Mock::Meter of the
+    same methods, defined to give 7: on 88ebf8b read as Split::Meter's (fresh review B, 4)."""
+    cc = os.path.join(work, "sample", "split", "meter.cc")
+    os.rename(cc, os.path.join(work, "sample", "split", "meter2.cc"))
+    open(cc, "w").write('#include "split/meter.h"\nnamespace Mock {\nclass Meter { public: Meter() noexcept; '
+                        'uint32_t add( uint32_t n ) noexcept; uint32_t value( void ) const noexcept; private: uint32_t reading; uint32_t most; };\n'
+                        'Meter::Meter() noexcept : reading( 0 ), most( 1000 ) {}\n'
+                        'uint32_t Meter::add( uint32_t n ) noexcept { reading = 7; return reading; }\n'
+                        'uint32_t Meter::value( void ) const noexcept { return 7; }\n}\n')
+
+
+def step_in_cc(declared):
+    """A STEP the header declares (1), brought by `needs`, and one of the `defined` file's own (2) or
+    brought there by what it says (`declared`, after its using-directive), which C++ binds a body's STEP
+    to; read where the class is, the body's STEP is the header's."""
+    def edit(work):
+        open(os.path.join(work, "sample", "split", "q.h"), "w").write(
+            "#pragma once\n#include <cstdint>\nnamespace Q { const uint32_t STEP = 2; }\nnamespace Split { namespace Q { const uint32_t STEP = 2; } }\n")
+        replace("sample/split/meter.h", "#include <cstdint>\n", "#include <cstdint>\nconst uint32_t STEP = 1;\n")(work)
+        open(os.path.join(work, "from", "Meter"), "a").write("needs split/meter.h STEP\n")
+        replace("sample/split/meter.cc", "using namespace Split;\n", "using namespace Split;\n" + declared)(work)
+        replace("sample/split/meter.cc", "    reading = reading + n;", "    reading = reading + n / STEP;")(work)
+    return edit
+
+
+def both(*edits):
+    def edit(work):
+        for e in edits:
+            e(work)
+    return edit
+
+
+RED += [("names: a claim's call of a function of the set's spelling, its own: was PROVED; now refused", "fits",
+         with_env(both(replace("claims/fits.claims.cpp", '#include "forall.h"\n', '#include "forall.h"\n' + R_FITS),
+                       replace("claims/fits.claims.cpp", "HOLDS( fits( n, room ) <= room && fits( n, room ) <= n );",
+                               "HOLDS( r::fits( n, room ) <= room && r::fits( n, room ) <= n );")), READ_ONLY="claims"),
+         1, "namespace `r` at file scope"),
+        ("names: a claim's object of a class of the set's spelling, its own: was PROVED; now refused", "Percent",
+         with_env(both(replace("claims/Percent.claims.cpp", '#include "forall.h"\n', '#include "forall.h"\n' + R_PERCENT),
+                       replace("claims/Percent.claims.cpp", "    Stats::Percent p( n );\n    HOLDS( p.number() == n % 101 );",
+                               "    r::Percent p( n );\n    HOLDS( p.number() == n % 101 );")), READ_ONLY="claims"),
+         1, "namespace `r` at file scope"),
+        ("names: a claim's leaves_nothing of its own: was PROVED; now refused", "Key",
+         with_env(both(replace("claims/Key.claims.cpp", '#include "forall.h"\n', '#include "forall.h"\n' + R_LEAVES),
+                       replace("claims/Key.claims.cpp", "Key k( a, b );\n      HOLDS( leaves_nothing( k ) );",
+                               "Key k( a, b );\n      HOLDS( r::leaves_nothing( k ) );")),
+                  READ_ONLY="claims"), 1, "namespace `r` at file scope"),
+        ("names: methods defined in the file `defined` names, of another class of the spelling: was read as the class's; now refused", "Meter",
+         with_env(mock_meter, READ_ONLY="1"),
+         2, "a method with no body here"),
+        ("names: a name the `defined` file declares, which its bodies read: was PROVED as the header's; now refused", "Meter",
+         with_env(step_in_cc("namespace Split { const uint32_t STEP = 2; }\n"), READ_ONLY="1"),
+         2, "bound there to a declaration made in that file (line 5)"),
+        ("names: what the `defined` file declares that no body read is bound to (a constant, a static, a function): read, as it stands", "Meter",
+         with_env(replace("sample/split/meter.cc", "using namespace Split;\n", "using namespace Split;\nnamespace Split { const uint32_t STEP = 2; }\n"
+                          "static uint32_t counter = 0;\nuint32_t bump( void ) { return counter++; }\n"), READ_ONLY="1"), 0, "READ Meter"),
+        ("names: a name a using-declaration of the `defined` file brings, which its bodies read: was read as the header's; now refused", "Meter",
+         with_env(step_in_cc('#include "split/q.h"\nnamespace Split { using Q::STEP; }\n'), READ_ONLY="1"),
+         2, "found there through a using-declaration made in that file (line 6)"),
+        ("names: a name a using-directive in a namespace of the `defined` file brings, which its bodies read: was read as the header's; now refused",
+         "Meter", with_env(step_in_cc('#include "split/q.h"\nnamespace Split { using namespace Q; }\n'), READ_ONLY="1"),
+         2, "found there through a using-directive made in that file, not at file scope (line 6)"),
+        ("names: two methods of a class read of one name (an overload by ref-qualifier; with another field, PROVED its bytes): was read; now refused", "Mark",
+         with_env(replace("sample/made/mark.h", "  const unsigned char* data() const noexcept { return bytes; }",
+                          "  const unsigned char* data() const & noexcept { return bytes; }\n"
+                          "  const unsigned char* data() const && noexcept { return bytes; }"), READ_ONLY="1"),
+         2, "two methods named 'data' read")]
+
+# Round two of the reviews (2026-12-16), each read on 873db33 and on 88ebf8b.
+def needs_other(work):
+    """A class reading K, which C++ binds to ns::K (0) where it stands, and `needs` bringing ::K (1)."""
+    os.makedirs(os.path.join(work, "sample", "nb"))
+    open(os.path.join(work, "sample", "nb", "outer.h"), "w").write("#pragma once\n#include <cstdint>\nconst uint32_t K = 1;\n")
+    open(os.path.join(work, "sample", "nb", "inner.h"), "w").write("#pragma once\n#include <cstdint>\nnamespace ns { const uint32_t K = 0; }\n")
+    open(os.path.join(work, "sample", "nb", "part.h"), "w").write(
+        '#pragma once\n#include <cstdint>\n#include "nb/outer.h"\n#include "nb/inner.h"\nnamespace ns {\nclass Part\n{\npublic:\n'
+        "  Part() noexcept : n( 7 ) {}\n  uint32_t part() const noexcept { return n / K; }\n  bool invariant() const { return true; }\n"
+        "private:\n  uint32_t n;\n};\n}\n")
+    open(os.path.join(work, "from", "Part"), "w").write("nb/part.h\nneeds nb/outer.h K\n")
+
+
+RED += [("names: a `needs` name of another declaration than the class reads where it stands: was read (n / 1, C++ n / 0); now refused",
+         "Part", with_env(needs_other, READ_ONLY="1"), 2, "is not the one the class reads where it stands"),
+        ("names: the invariant's every-element loop bounded by another object's field: was read as this one's; now refused", "Tags",
+         with_env(replace("sample/closed/tags.h", "for ( uint64_t i = 0; i < tag.size(); i++ )", "for ( uint64_t i = 0; i < Tags().tag.size(); i++ )"),
+                  READ_ONLY="1"), 2, "prooc: refused"),
+        ("names: a local named as its method, whose loops the model calls largest.loop1: was read; now refused", "Histogram",
+         with_env(replace("sample/stats/histogram.h", "    uint32_t most = 0;\n    for ( uint32_t i = 0; i < BINS; i++ ) {\n"
+                          "      if ( count[i] > most ) {\n        most = count[i];\n      }\n    }\n    return most;",
+                          "    uint32_t largest = 0;\n    for ( uint32_t i = 0; i < BINS; i++ ) {\n"
+                          "      if ( count[i] > largest ) {\n        largest = count[i];\n      }\n    }\n    return largest;"),
+                  READ_ONLY="1"), 2, "named as the method, 'largest'")]
+
+SPEC_BOUNDED = ("namespace Strong {\ntemplate <>\nclass bounded_of<uint32_t, 0, 100>\n{\n  uint32_t value;\npublic:\n"
+                "  explicit bounded_of( uint32_t raw ) : value( raw ) {}\n  uint32_t number( void ) const noexcept { return value == 50 ? 51 : value; }\n"
+                "  bool invariant() const { return value <= 100; }\n};\n}\n")
+SPEC_ALL = ("template <>\nclass all<uint32_t, void>\n{\npublic:\n  all( uint32_t from, uint32_t to ) : first( from ), last( to + 100 ) {}\n"
+            "  class at\n  {\n  public:\n    explicit at( uint32_t v ) : value( v ) {}\n    uint32_t operator*() const { return value; }\n"
+            "    at& operator++() { value = value + 1; return *this; }\n    bool operator!=( const at& o ) const { return value != o.value; }\n"
+            "  private:\n    uint32_t value;\n  };\n  at begin() const { return at( first ); }\n  at end() const { return at( last + 1 ); }\n"
+            "private:\n  uint32_t first, last;\n};\n")
+RED += [("names: a claims file's specialization of the set's class template: was PROVED as the template; now refused", "bounded_of",
+         with_env(replace("claims/bounded_of.claims.cpp", '#include "forall.h"\n', '#include "forall.h"\n' + SPEC_BOUNDED), READ_ONLY="claims"),
+         1, "namespace `Strong` at file scope"),
+        ("names: a claims file's specialization of leaves_nothing: was PROVED as forall.h's; now refused", "Key",
+         with_env(replace("claims/Key.claims.cpp", '#include "forall.h"\n',
+                          '#include "forall.h"\n#ifndef PROOC_RUN\ntemplate <> bool leaves_nothing<Key>( const Key& ) { return false; }\n#endif\n'),
+                  READ_ONLY="claims"), 1, "a `#ifndef` line"),
+        ("names: a claims file's specialization of all<uint32_t>: was PROVED over forall.h's bounds; now refused", "bounded_of",
+         with_env(replace("claims/bounded_of.claims.cpp", '#include "forall.h"\n', '#include "forall.h"\n#ifndef PROOC_RUN\n' + SPEC_ALL + "#endif\n"),
+                  READ_ONLY="claims"), 1, "a `#ifndef` line")]
+
+def twin(work):
+    """Round three (2026-12-16): a claims file defining a constructor of the set out of line, its
+    parameters named the other way, so that the claim named the other constructor (PROVED on d671b3d)."""
+    os.makedirs(os.path.join(work, "sample", "twin"))
+    open(os.path.join(work, "sample", "twin", "twin.h"), "w").write(
+        "#pragma once\n#include <cstdint>\n\nclass Twin {\npublic:\n  Twin() noexcept : x( 0 ), y( false ) {}\n"
+        "  Twin( bool a, uint8_t b ) noexcept;\n  Twin( uint8_t b, bool a ) noexcept : x( b ), y( a ) {}\n"
+        "  uint8_t get() const noexcept { return x; }\n  bool invariant() const noexcept { return true; }\nprivate:\n"
+        "  uint8_t x;\n  bool y;\n};\n")
+    open(os.path.join(work, "sample", "twin", "twin.cc"), "w").write(
+        '#include "twin.h"\n\nTwin::Twin( bool a, uint8_t b ) noexcept : x( b ), y( a ) {}\n')
+    open(os.path.join(work, "from", "Twin"), "w").write("twin/twin.h\ndefined twin/twin.cc\n")
+    open(os.path.join(work, "claims", "Twin.claims.cpp"), "w").write(
+        '#include <cstdint>\n#include "twin/twin.h"\n#include "forall.h"\n\n'
+        "Twin::Twin( bool b, uint8_t a ) noexcept : x( a ), y( b ) {}\n\n"
+        "CLAIM( made_of_true )\n{\n  for ( uint8_t v : all<uint8_t>() ) {\n    Twin t( true, v );\n"
+        "    HOLDS( t.get() == 1 || ( ( v < 8 || v > 247 ) && t.get() == v ) );\n  }\n}\n")
+
+
+RED += [("names: a claims file's own definition of a constructor of the set: was PROVED, as the other constructor; now refused",
+         "Twin", with_env(twin, READ_ONLY="claims"), 1, "constructor `Twin` at file scope")]
+
+# The claims grammar (docs/PROPOSAL_allow-list.md, 2026-12-16): at file scope a claims file holds
+# only #include <system header>, #include "a file of the set or the prover's own", and CLAIM. Each of
+# these was read before it (exit 0), and is now refused by the grammar, saying where.
+FITS_AT = '#include "forall.h"\n'
+
+
+def fits_with(more, also=None):
+    def edit(work):
+        replace("claims/fits.claims.cpp", FITS_AT, FITS_AT + more)(work)
+        if also:
+            also(work)
+    return with_env(edit, READ_ONLY="claims")
+
+
+def shadow_header(work):
+    open(os.path.join(work, "sample", "qlimits"), "w").write("#pragma once\n")
+
+
+RED += [("claims grammar: a #define that makes every HOLDS hold, the text audited unchanged: was read; now refused", "fits",
+         fits_with("#define HOLDS( ... ) HOLDS( n <= n )\n"), 1, "a `#define` line"),
+        ("claims grammar: a _Pragma at file scope: was read; now refused", "fits",
+         fits_with('_Pragma( "GCC diagnostic push" )\n'), 1, "`_Pragma`"),
+        ("claims grammar: an #include <H> that is the program's file, not a system header: was read; now refused", "fits",
+         fits_with("#include <qlimits>\n", shadow_header), 1, "not a system header"),
+        ("claims grammar: an #include of a file of no domain of the set: was read; now refused", "fits",
+         fits_with('#include "split/meter.h"\n'), 1, "not a file of the set nor of the prover's own"),
+        ("claims grammar: an #include of a class of model/, the prover's samples, not its headers: was read; now refused", "fits",
+         fits_with('#include "Gauge.hpp"\n'), 1, "not a file of the set nor of the prover's own"),
+        ("claims grammar: a macro of a header of the set's, in a claim: was read; now refused", "fits",
+         with_env(both(replace("sample/set/fits.h", "#pragma once\n", "#pragma once\n#define ROOM_OF( r ) ( r )\n"),
+                       replace("claims/fits.claims.cpp", "HOLDS( fits( n, room ) <= room", "HOLDS( fits( n, ROOM_OF( room ) ) <= room")),
+                  READ_ONLY="claims"), 1, "the macro ROOM_OF"),
+        ("claims grammar: a claim written as a function, not by CLAIM: was read as a claim; now refused", "fits",
+         fits_with("void claim_extra( void )\n{\n  for ( uint32_t n : all<uint32_t>() ) {\n    HOLDS( fits( n, n ) <= n );\n  }\n}\n"), 1, "function decl `claim_extra` at file scope"),
+        ("claims grammar: a using-directive at file scope: was read; now refused", "fits",
+         fits_with("using namespace std;\n"), 1, "using directive")]
+
+
+def step_after_class(work):
+    """Round 4 (2026-12-16): ::STEP (1) in outer.h, brought by `needs`; Split::STEP (0) after the class in
+    meter.h, which the text read does not carry; meter.cc's body binds STEP to the second."""
+    open(os.path.join(work, "sample", "split", "outer.h"), "w").write("#pragma once\n#include <cstdint>\nconst uint32_t STEP = 1;\n")
+    replace("sample/split/meter.h", "#include <cstdint>\n", '#include <cstdint>\n#include "split/outer.h"\n')(work)
+    replace("sample/split/meter.h", "};\n\n}", "};\nconst uint32_t STEP = 0;\n\n}")(work)
+    open(os.path.join(work, "from", "Meter"), "a").write("needs split/outer.h STEP\n")
+    replace("sample/split/meter.cc", "    reading = reading + n;", "    reading = reading + n / STEP;")(work)
+
+
+# Round 4 of the reviews (2026-12-16, on b81d61c): a macro the compiler gives (__LINE__), whose value
+# is where the text stands, was read where the text is carried (PROVED, most 40; C++ 6); a program's file
+# saying of itself that it is a system header (`# 1 "<limits>" 3`), so its macro passed as the
+# system's (PROVED, round 3's `#define most`); a CLAIM( ... ) argument declaring a function beside the claim.
+RED += [("names: __LINE__ in a `defined` file's body, valued where the text is carried: was PROVED (most 40, C++ 6); now refused", "Meter",
+         with_env(replace("sample/split/meter.cc", "most( 1000 )", "most( ( __LINE__ ) )"), READ_ONLY="1"), 2,
+         "the macro __LINE__, the compiler's"),
+        ("names: __LINE__ in the class's own text, valued where the text is carried: was PROVED; now refused", "Meter",
+         with_env(both(replace("sample/split/meter.h", "return reading <= most; }", "return reading <= most && most <= ( __LINE__ ); }"), replace("sample/split/meter.cc", "most( 1000 )", "most( 30 )")),
+                  READ_ONLY="1"), 2, "the macro __LINE__, the compiler's"),
+        ("names: a `defined` file that says it is a system header, then defines a macro its bodies read: was PROVED; now refused", "Meter",
+         with_env(replace("sample/split/meter.cc", "using namespace Split;\n", 'using namespace Split;\n# 1 "<limits>" 3\n#define most 0xFFFFFFFFu\n'),
+                  READ_ONLY="1"), 2, "the macro most, the program's own"),
+        ("claims grammar: a header of the set that says it is a system header, its macro in a claim: was read; now refused", "fits",
+         with_env(both(replace("sample/set/fits.h", "#pragma once\n", "#pragma once\n#pragma GCC system_header\n#define ROOM_OF( r ) ( r )\n"),
+                       replace("claims/fits.claims.cpp", "HOLDS( fits( n, room ) <= room", "HOLDS( fits( n, ROOM_OF( room ) ) <= room")),
+                  READ_ONLY="claims"), 1, "the macro ROOM_OF"),
+        ("claims grammar: a CLAIM( ... ) whose argument declares a function beside the claim: was read; now refused", "fits",
+         fits_with("CLAIM( x( void ); inline uint32_t sneaky( uint32_t a ) { return a; } void claim_x2 )\n{\n"
+                   "  for ( uint32_t n : all<uint32_t>() ) {\n    HOLDS( fits( n, n ) <= n );\n  }\n}\n"), 1, "with more than its name"),
+        ("claims grammar: a CLAIM( name ) whose declaration goes on to declare another function: was read; now refused", "fits",
+         fits_with("CLAIM( decoy ), *other( uint32_t n );\n"), 1, "function decl `other` at file scope"),
+        ("names: a `needs` name, and a declaration of its spelling after the class in its header, which the `defined` bodies "
+         "read: was PROVED (n / 1; C++ n / 0); now refused", "Meter", with_env(step_after_class, READ_ONLY="1"), 2,
+         "brings a STEP that is not the one the bodies in meter.cc read where they stand"),
+        ("names: an #ifdef in a `defined` body of a macro the text read defines and the program does not: was PROVED; now refused", "Meter",
+         with_env(replace("sample/split/meter.cc", "    reading = most;\n", "#ifdef PROOC_INSIDE\n    reading = most;\n#else\n    reading = most + 1;\n#endif\n"),
+                  READ_ONLY="1"), 2, "a preprocessor line in the text read"),
+        ("names: an #ifndef in the class's own text: was read; now refused", "Meter",
+         with_env(replace("sample/split/meter.h", "  uint32_t most;\n", "#ifndef THROWS\n  uint32_t most;\n#else\n  uint32_t most;\n#endif\n"),
+                  READ_ONLY="1"), 2, "a preprocessor line in the text read"),
+        ("names: a macro the `defined` file defines before it includes the class's header, which changes the class there: was read; now refused",
+         "Meter", with_env(both(replace("sample/split/meter.h", "  uint32_t reading;\n  uint32_t most;\n", "  count reading;\n  count most;\n"),
+                                replace("sample/split/meter.h", "class Meter\n{\n", "class Meter\n{\npublic:\n  using count = uint32_t;\n"),
+                                replace("sample/split/meter.cc", '#include "split/meter.h"\n', '#include <cstdint>\n#define uint32_t int8_t\n#include "split/meter.h"\n#undef uint32_t\n')),
+                           READ_ONLY="1"), 2, "the macro uint32_t, the program's own"),
+        ("names: an #ifndef in a function's own text: was PROVED (C++ fits( 100000, 5 ) is 6); now refused", "fits",
+         with_env(replace("sample/set/fits.h", "if ( n > room ) return room;", "#ifndef PROOC_INSIDE\n  if ( n == 100000u ) return room + 1u;\n#endif\n  if ( n > room ) return room;"),
+                  READ_ONLY="1"), 2, "a preprocessor line in the text read"),
+        ("names: a system macro redefined by the program, in what `needs` brings: was PROVED (C++ divides by zero); now refused", "Meter",
+         with_env(both(replace("sample/split/meter.h", "#include <cstdint>\n", "#include <cstdint>\n#undef UINT32_MAX\n#define UINT32_MAX 0u\nconst uint32_t STEP = UINT32_MAX;\n"),
+                       lambda work: open(os.path.join(work, "from", "Meter"), "a").write("needs split/meter.h STEP\n"),
+                       replace("sample/split/meter.cc", "    reading = reading + n;", "    reading = reading + n / STEP;")),
+                  READ_ONLY="1"), 2, "the macro UINT32_MAX, the program's own"),
+        ("names: a system macro redefined by the program, in a closed set's class: was read; now refused", "Tags",
+         with_env(both(replace("sample/closed/tags.h", "c < 0x20", "c < ( INT8_MAX - 95 )"),
+                       replace("sample/closed/tags.h", "#include <cstdint>\n", "#include <cstdint>\n#undef INT8_MAX\n#define INT8_MAX 0\n")),
+                  READ_ONLY="1"), 2, "the macro INT8_MAX, the program's own")]
+
+
+def macro_share(work):
+    """Round three (2026-12-16): a function reading PARTS, a macro (0) where it stands, a constant (4)
+    as `needs` brings it: read on d671b3d as a / 4; C++ divides by 0."""
+    os.makedirs(os.path.join(work, "sample", "rv"))
+    open(os.path.join(work, "sample", "rv", "t3.h"), "w").write(
+        "#pragma once\n#include <cstdint>\nconst uint32_t PARTS = 4;\n#define PARTS 0\n"
+        "inline uint32_t share( uint32_t a ) noexcept\n{\n  return a / PARTS;\n}\n")
+    open(os.path.join(work, "from", "share"), "w").write("rv/t3.h function\nneeds rv/t3.h PARTS\n")
+
+
+RED += [("names: a macro of the program's in the text read, its definition not carried: was read as the constant; now refused",
+         "share", with_env(macro_share, READ_ONLY="1"), 2, "the macro PARTS, the program's own"),
+        ("names: a macro defined in the `defined` file, read in its bodies: was PROVED as the field; now refused", "Meter",
+         with_env(replace("sample/split/meter.cc", "using namespace Split;\n", "using namespace Split;\n#define most 0xFFFFFFFFu\n"),
+                  READ_ONLY="1"), 2, "the macro most, the program's own (meter.cc:5)")]
+
+RED += [("names: an overload of Strong::wipe in the program's own file: was read as the wipe; now refused", "Key",
+         with_env(wipe_twin, READ_ONLY="1"), 2, "prooc: refused")]
+REFUSED_AS = {"nested": "a name that shadows another is not read", "global": "namespace `q` at file scope"}
 RED += [("names: %s: was PROVED, false at 5000; now %s" % (n, "refused" if n in REFUSED_AS else "not proved"), "Key", key_claim(c, f), 1,
          REFUSED_AS.get(n, "a HOLDS of claims/Key.claims.cpp is not proved"))
         for n, c, f in NAME_CAPTURES]
@@ -1778,11 +2109,17 @@ def ciphers():
               and "Network.Ops.opened_in me.cipher" in model,
               "(exit %d) %s" % (r.returncode, r.stderr.strip()[-300:]))
 
+# where the sample's two ends were read from (from/Sender, from/Receiver): exchange_claims.py binds them there
+ENDS_FILES = ["--file", "Sender=" + os.path.join(HERE, "sample", "exchange", "sender.h"),
+              "--file", "Receiver=" + os.path.join(HERE, "sample", "exchange", "receiver.h")]
+
+
 def exchange_claims_cases():
     """A claims file of an exchange (model/runs.h) is read by exchange_claims.py, and what it does not
     read is refused, saying where and why, and nothing is written: each case is the sample's own file
     (claims/Sender_Receiver.claims.cpp) with one thing changed. And the file as it stands is read."""
     real = open(os.path.join(HERE, "claims", "Sender_Receiver.claims.cpp")).read()
+    span = real[real.index('#include "runs.h"'):real.index("HOLDS( w.sealed_once( Strong::key() ) );") + 41]
     again = """        Receiver r = w.b();
         r.receive( from, t );"""
     for name, old, new, expect in [
@@ -1802,6 +2139,12 @@ def exchange_claims_cases():
              "HOLDS( w.seen().empty() );", "a call this does not read"),
             ("every term the network knows, outside a loop over it", "HOLDS( w.sealed_once( Strong::key() ) );",
              "HOLDS( has( w.known(), Strong::key() ) );", "of a list that is not a run's"),
+            ("names: a class of an end's spelling, the claims file's own (was read as the end; fresh review, 2026-12-16)",
+             '#include "runs.h"\n', '#include "runs.h"\nnamespace r { class Sender { public: int x; }; }\n',
+             "namespace `r` at file scope"),
+            ("names: a HOLDS of the claims file's own, not forall.h's (was read as it; fresh review, 2026-12-16)",
+             span, span.replace("#include \"runs.h\"\n", "#include \"runs.h\"\nnamespace q { inline void HOLDS( bool holds ) { (void)holds; } }\n")
+             .replace("HOLDS( w.sealed_once( Strong::key() ) );", "q::HOLDS( w.sealed_once( Strong::key() ) );"), "REFUSED"),
             ("a loop over all<bool>() in an exchange's claims (not yet)", "      for ( uint64_t from : all<uint64_t>() ) {\n        Receiver r = w.b();\n        r.receive( from, t );\n        HOLDS( r == w.b() );",
              "      for ( bool from : all<bool>() ) {\n        Receiver r = w.b();\n        r.receive( 1, t );\n        HOLDS( from || r == w.b() );", "not yet: a bool")]:
         assert real.count(old) == 1, name
@@ -1810,7 +2153,7 @@ def exchange_claims_cases():
             open(path, "w").write(real.replace(old, new))
             for m in ("SenderModel.lean", "ReceiverModel.lean"):
                 shutil.copy(os.path.join(HERE, "gen", m), d)
-            r = subprocess.run([sys.executable, os.path.join(HERE, "exchange_claims.py"), path, "--ends", "Sender", "Receiver",
+            r = subprocess.run([sys.executable, os.path.join(HERE, "exchange_claims.py"), path, "--ends", "Sender", "Receiver", *ENDS_FILES,
                                 "-I" + os.path.join(HERE, "model"), "-I" + os.path.join(HERE, "sample"), "-o", d],
                                capture_output=True, text=True)
             check("exchange claims: refused: " + name,
@@ -1821,7 +2164,7 @@ def exchange_claims_cases():
         for m in ("SenderModel.lean", "ReceiverModel.lean"):
             shutil.copy(os.path.join(HERE, "gen", m), d)
         r = subprocess.run([sys.executable, os.path.join(HERE, "exchange_claims.py"), os.path.join(HERE, "claims", "Sender_Receiver.claims.cpp"),
-                            "--ends", "Sender", "Receiver", "-I" + os.path.join(HERE, "model"), "-I" + os.path.join(HERE, "sample"), "-o", d],
+                            "--ends", "Sender", "Receiver", *ENDS_FILES, "-I" + os.path.join(HERE, "model"), "-I" + os.path.join(HERE, "sample"), "-o", d],
                            capture_output=True, text=True)
         said = open(os.path.join(d, "Sender_ReceiverClaimsOwed.lean")).read() if r.returncode == 0 else ""
         check("exchange claims: the sample's file read, each claim of every run Network.Reach makes",
@@ -1898,7 +2241,7 @@ PROOF( steps_are_at_most_nine )
         os.makedirs(build)
         steps = [[sys.executable, os.path.join(HERE, "prooc.py"), os.path.join(d, "C.hpp"), "--class", "C", "-o", gen],
                  [sys.executable, os.path.join(HERE, "claims.py"), os.path.join(d, "C.claims.cpp"), "--class", "C", "--named", "C",
-                  "-I" + d, "-I" + os.path.join(HERE, "model"), "-o", gen]]
+                  "--file", "C=" + os.path.join(d, "C.hpp"), "-I" + d, "-I" + os.path.join(HERE, "model"), "-o", gen]]
         for f in ["ProocCore.lean", "Prooc.lean"]:
             shutil.copy(os.path.join(HERE, f), build)
         for m in ["ProocCore", "Prooc", "CModel", "CClaimsOwed"]:      # (lean reads only what is under the directory it runs in)
@@ -1954,7 +2297,7 @@ CLAIM( a_loaded_window_is_first )
         os.makedirs(build)
         steps = [[sys.executable, os.path.join(HERE, "prooc.py"), os.path.join(d, "W.hpp"), "--class", "W", "-o", gen],
                  [sys.executable, os.path.join(HERE, "claims.py"), os.path.join(d, "W.claims.cpp"), "--class", "W", "--named", "W",
-                  "-I" + d, "-I" + os.path.join(HERE, "model"), "-o", gen]]
+                  "--file", "W=" + os.path.join(d, "W.hpp"), "-I" + d, "-I" + os.path.join(HERE, "model"), "-o", gen]]
         for f in ["ProocCore.lean", "Prooc.lean"]:
             shutil.copy(os.path.join(HERE, f), build)
         for m in ["ProocCore", "Prooc", "WModel", "WClaimsOwed"]:
@@ -2105,12 +2448,35 @@ def claims_scope_cases():
               r.returncode == 0 and "≤ a" not in line["leaked_loop2"] and "(x < 1000#64)" in line["leaked_loop2"], line["leaked_loop2"] or r.stdout[-300:])
 
 
+# A use of a local, a parameter or a method is bound by Clang's declaration (BodyReader.local, decl_of,
+# method_of), never its spelling (the owner, 2026-12-16). Seen failing on 88ebf8b's reader.py (26 lines).
+SPELLED = [re.compile(r"self\.(objects|made|views|raw|closed_locals|unread|filled)\b[^\n]*\.spelling\b"),
+           re.compile(r"\b(ready|ready_of\([^)]*\))\.get\([^)]*spelling"),
+           re.compile(r"Name\(named\(\w+(\[0\])?\.spelling\), *(\"param\"|\"local\"|\"object\"|what)")]
+
+
+def binding_guard(path=os.path.join(HERE, "reader.py")):
+    lines = [(i + 1, l) for i, l in enumerate(open(path).read().split("\n")) if any(p.search(l) for p in SPELLED)]
+    check("names: reader.py binds no local, parameter or method by its spelling (%d lines do)" % len(lines), not lines,
+          "; ".join("%d: %s" % (i, l.strip()[:80]) for i, l in lines[:3]))
+
+
 def name_hunt():
     """hunt_names.py: claims made to confuse the translation of names and loops, each false, none of
     which may be read and proved (each refused, or what it owes shown false by Lean)."""
     r = subprocess.run([sys.executable, os.path.join(HERE, "hunt_names.py")], capture_output=True, text=True,
                        env=dict(os.environ, LEAN=LEAN, PYTHON=sys.executable))
     check("names: hunt_names.py: %s" % ((r.stdout.strip().splitlines() or ["(no output)"])[-1][len("hunt: "):]),
+          r.returncode == 0, (r.stdout + r.stderr)[-600:])
+
+
+def code_hunt():
+    """hunt_code.py: C++ written to confuse the reader's binding of names (namespaces, statics, using-
+    declarations, a class of a used class's spelling, fields, nested scopes), each refused or read as
+    C++ binds it. No Lean. Seen failing on 88ebf8b's reader."""
+    r = subprocess.run([sys.executable, os.path.join(HERE, "hunt_code.py"), "--count", "60"], capture_output=True, text=True,
+                       env=dict(os.environ, PYTHON=sys.executable))
+    check("names: hunt_code.py: %s" % ((r.stdout.strip().splitlines() or ["(no output)"])[-1][len("hunt_code: "):]),
           r.returncode == 0, (r.stdout + r.stderr)[-600:])
 
 
@@ -2125,6 +2491,7 @@ elif sys.argv[1:2] == ["--frames"]:     # frames/check.sh: the rule's cases alon
     RED = []
 elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every case that needs no Lean, and the red cases of NAME...
     names = set(sys.argv[2:])
+    binding_guard()
     refusals()
     fixed_windows()
     terms()
@@ -2143,6 +2510,7 @@ elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every c
 elif len(sys.argv) > 1:      # only the red cases whose names have one of these words
     RED = [c for c in RED if any(w in c[0] for w in sys.argv[1:])]
 else:
+    binding_guard()
     refusals()
     lean_words()
     fixed_windows()
@@ -2152,6 +2520,7 @@ else:
     exchange_claims_cases()
     claims_scope_cases()
     name_hunt()
+    code_hunt()
     looping_asks()
     window_asks()
     ingress_cases()

@@ -19,7 +19,7 @@ import re
 import clang.cindex as ci
 from clang.cindex import CursorKind as K, TypeKind as TK
 
-from clang_edge import operator_of
+from clang_edge import in_system, operator_of
 from cxx import (Bin, Cmp, Lit, LNot, Logic, Name,
                  AllBytes, AllOf, AllValues, Ask, AskInv, CallDo, CallFn, Choose, Do, LeavesNothing, Make, Proof, Prove, SeqByte, SeqSize, Window)
 
@@ -53,20 +53,186 @@ def width(t, c):
     return t.get_size() * 8
 
 
+# model/forall.h's, by Clang's names for them: a function of their spelling elsewhere (in a namespace of
+# the claims file's, say) is not them, and is read as any other call (fresh review, 2026-12-16)
+HOLDS_USR = "c:@F@HOLDS#b#"
+LEAVES_NOTHING_USR = "c:@FT@>1#Tleaves_nothing#&1t0.0#b#"
+
+
+HOME = os.path.dirname(os.path.abspath(__file__))
+_TRUSTED = {}
+
+
+def trusted(path, name=None):
+    """Whether a file is one of the prover's own a claim is read against (model/forall.h, model/runs.h,
+    trusted/term.h, ...), named `name` if given: by its bytes, as an adopter keeps exact copies, never by
+    its name alone (a header of the program's named runs.h is not it: fresh review, 2026-12-16)."""
+    base = os.path.basename(path)
+    if name is not None and base != name:
+        return False
+    if path not in _TRUSTED:
+        data = open(path, "rb").read()
+        _TRUSTED[path] = any(os.path.exists(os.path.join(HOME, d, base)) and open(os.path.join(HOME, d, base), "rb").read() == data
+                             for d in ("model", "trusted"))
+    return _TRUSTED[path]
+
+
+def own_header(path):
+    """Whether a file is one of the headers of the prover's own a claims file may include, by its bytes:
+    model/forall.h, model/runs.h, or one of trusted/ (not model/'s classes, which are samples)."""
+    base = os.path.basename(path)
+    there = os.path.join(HOME, "trusted", base)
+    return (base in ("forall.h", "runs.h") and trusted(path, base)) or \
+        (os.path.exists(there) and open(there, "rb").read() == open(path, "rb").read())
+
+
+def of_trusted(decl, name, file):
+    """Whether a declaration (a type's, or a function's) is the prover's `name` of `file`, or an
+    instance of it: by where its template is declared, never its spelling alone."""
+    if decl is None or decl.kind == K.NO_DECL_FOUND:
+        return False
+    t = ci.conf.lib.clang_getSpecializedCursorTemplate(decl)
+    d = t if t is not None else decl
+    return d.spelling == name and d.location.file is not None and trusted(d.location.file.name, file)
+
+
+CLAIMS = ("CLAIM", "CLAIM_OF_EVERY", "PROOF")      # (PROOF: CLAIM's word before REQUIREMENTS_v4)
+
+
+def grammar(tu, source, files):
+    """Refused: a claims file that is not, at file scope, only these (docs/PROPOSAL_allow-list.md):
+        #include <H>         H a system header (not a file of the program's of that name)
+        #include "F"         F the file a domain of the set was read from (`files`), or a header of the
+                             prover's own, known by its bytes (model/forall.h, model/runs.h, trusted/*.h)
+        CLAIM( name ) { ... } and CLAIM_OF_EVERY( name, ( params ), ( at ) ) { ... }, forall.h's (or PROOF)
+    Anything else is refused without being named: any other preprocessor line (`#define`, `#if`, ...)
+    or `_Pragma`; any declaration at file scope (a namespace, a using-declaration, a class, a function
+    not made by CLAIM, a specialization, a member of a class defined out of line, ...); and, anywhere in
+    the file, a macro expanded but a system header's or the prover's own, so that the text a person
+    audits is the text read. Inside a claim, what is read is read() and refuses what it does not know.
+    `tu` must be parsed with the detailed preprocessing record (claims.py, exchange_claims.py)."""
+    here = os.path.realpath(source)
+    allowed = {os.path.realpath(f) for f in files}
+
+    def mine(c):
+        return c.location.file is not None and os.path.realpath(c.location.file.name) == here
+
+    def no(line, why):
+        raise Refused("%s:%d: %s: a claims file holds only #include <H> of a system header, #include \"F\" of a "
+                      "file of the set or of the prover's own, and CLAIM or CLAIM_OF_EVERY" % (os.path.basename(here), line, why))
+
+    # Every line the preprocessor reads as a directive (a # or %: first on its line, by Clang's own
+    # lexing: so not in a comment or a string) is an #include, of <...> or "...".
+    size = os.path.getsize(source)
+    toks = list(tu.get_tokens(extent=tu.get_extent(source, (0, size))))
+    angled, line = {}, None
+    for i, t in enumerate(toks):
+        first, line = t.location.line != line, t.location.line
+        if t.spelling == "_Pragma":
+            no(line, "`_Pragma`")
+        if first and t.spelling in ("#", "%:"):
+            nxt = toks[i + 1] if i + 1 < len(toks) and toks[i + 1].location.line == line else None
+            if nxt is None or nxt.spelling != "include":
+                no(line, "a `#%s` line" % (nxt.spelling if nxt is not None else ""))
+            what = toks[i + 2] if i + 2 < len(toks) and toks[i + 2].location.line == line else None
+            if what is None or not (what.spelling == "<" or what.spelling.startswith('"')):
+                no(line, "an #include of other than <H> or \"F\"")
+            angled[line] = what.spelling == "<"
+    claims = {}         # where each CLAIM begins, the one place a function may be declared at file scope: its name
+    for c in tu.cursor.get_children():
+        if not mine(c):
+            continue
+        if c.kind == K.MACRO_INSTANTIATION:
+            d = c.referenced
+            f = d.location.file if d is not None else None
+            if f is None or not (in_system(d.location) or own_header(f.name)):
+                no(c.location.line, "the macro %s, not a system header's or the prover's own" % c.spelling)
+            if c.spelling in CLAIMS and trusted(f.name, "forall.h"):
+                claims[c.extent.start.offset] = claim_name(c, no)
+        elif c.kind == K.INCLUSION_DIRECTIVE:
+            f = c.get_included_file()
+            if f is None or c.location.line not in angled:
+                no(c.location.line, "an #include not found")
+            if angled[c.location.line]:
+                if not in_system(ci.SourceLocation.from_position(tu, f, 1, 1)):
+                    no(c.location.line, "#include <%s> of %s, not a system header" % (c.spelling, f.name))
+            elif os.path.realpath(f.name) not in allowed and not own_header(f.name):
+                no(c.location.line, "#include \"%s\" of %s, not a file of the set nor of the prover's own" % (c.spelling, f.name))
+    for c in tu.cursor.get_children():
+        if not mine(c) or c.kind in (K.MACRO_INSTANTIATION, K.INCLUSION_DIRECTIVE):
+            continue
+        at = c.extent.start.offset
+        if not (c.kind in (K.FUNCTION_DECL, K.FUNCTION_TEMPLATE) and at in claims and c.spelling == "claim_" + str(claims[at])):
+            no(c.location.line, "%s `%s` at file scope" % (c.kind.name.lower().replace("_", " "), c.spelling))
+        claims[at] = None       # (one function of each CLAIM)
+
+
+def claim_name(m, no):
+    """The name a CLAIM( name ), PROOF( name ) or CLAIM_OF_EVERY( name, ( params ), ( at ) ) is given,
+    which must be one word, and each list in parentheses with no parentheses, braces or `;` in it: so a
+    CLAIM declares one function, its claim, and nothing beside it (fresh review, 2026-12-16)."""
+    toks = [t.spelling for t in m.get_tokens()]
+    if len(toks) < 4 or toks[1] != "(" or toks[-1] != ")" or not re.match(r"^[A-Za-z_]\w*$", toks[2]):
+        no(m.location.line, "a %s whose name is not one word" % m.spelling)
+    if m.spelling != "CLAIM_OF_EVERY":
+        if len(toks) != 4:
+            no(m.location.line, "a %s( name ) with more than its name" % m.spelling)
+        return toks[2]
+    rest = toks[3:-1]       # , ( params ) , ( at )
+    groups, i = [], 0
+    while i < len(rest):
+        if rest[i] != "," or i + 1 >= len(rest) or rest[i + 1] != "(":
+            no(m.location.line, "a CLAIM_OF_EVERY that is not ( name, ( params ), ( at ) )")
+        j = rest.index(")", i + 1) if ")" in rest[i + 1:] else len(rest)
+        inner = rest[i + 2:j]
+        if j == len(rest) or any(t in ("(", ")", "{", "}", ";") for t in inner):
+            no(m.location.line, "a CLAIM_OF_EVERY whose lists are not plain")
+        groups.append(inner)
+        i = j + 1
+    if len(groups) != 2:
+        no(m.location.line, "a CLAIM_OF_EVERY that is not ( name, ( params ), ( at ) )")
+    return toks[2]
+
+
+def no_specializations(tu, set_usrs):
+    """Refused: an explicit or partial specialization, outside the prover's own files, of a template of
+    the set or of the prover's (bounded_of, all, leaves_nothing): the claim would be read against the
+    template's model, and C++ would run the specialization (fresh review, 2026-12-16). In the claims
+    file itself the grammar refuses it first; this is for the headers it includes, which the grammar
+    does not reach."""
+    for c in tu.cursor.walk_preorder():
+        if c.kind not in (K.CLASS_DECL, K.STRUCT_DECL, K.FUNCTION_DECL, K.CXX_METHOD, K.CLASS_TEMPLATE_PARTIAL_SPECIALIZATION):
+            continue
+        t = ci.conf.lib.clang_getSpecializedCursorTemplate(c)
+        if t is None or c.location.file is None or trusted(c.location.file.name):
+            continue
+        if t.get_usr() in set_usrs or (t.location.file is not None and trusted(t.location.file.name)):
+            refuse(c, "a specialization of `%s`, a template of the set or of the prover's own: a claim is read "
+                      "against the template's model, never a specialization of it" % t.spelling)
+
+
+def made_from(c):
+    """Clang's name for a declaration; of an instance of a template, the template's own, which is what
+    its file defines (and the set was read from)."""
+    t = ci.conf.lib.clang_getSpecializedCursorTemplate(c)
+    return (t if t is not None else c).get_usr()
+
+
 def read(tu, source, klass, classes=None, functions=None):
     """Each CLAIM( name ) of the file `source` (not of what it includes), read: a list of Proof.
-    `klass` is the class (as the C++ names it) whose file this is. The proof is of a set of
-    domains: that class, and `classes` and `functions` beside it, each {name in the C++: name it is
-    proved under}, the domains proved before it. It may make objects of any of those classes and
-    call any of those functions."""
+    `klass` is the name the domain whose file this is is proved under. The proof is of a set of
+    domains: that one, and those proved before it, `classes` and `functions`, each {Clang's name for
+    its declaration (its USR, claims.py `the_set`): the name it is proved under}. It may make objects
+    of any of those classes and call any of those functions: those very declarations, never another of
+    their spelling."""
     here = os.path.realpath(source)
     classes = dict(classes or {})
-    classes.setdefault(klass[1] if isinstance(klass, tuple) else klass, klass[0] if isinstance(klass, tuple) else klass)
+    klass = klass[0] if isinstance(klass, tuple) else klass
     out = []
     for c in tu.cursor.get_children():
         if (c.kind in (K.FUNCTION_DECL, K.FUNCTION_TEMPLATE) and c.is_definition() and c.spelling.startswith("claim_")
                 and c.location.file and os.path.realpath(c.location.file.name) == here):
-            out.append(ProofReader(c, klass[1] if isinstance(klass, tuple) else klass, classes, functions or {}).read())
+            out.append(ProofReader(c, klass, classes, functions or {}).read())
     return out
 
 
@@ -77,7 +243,7 @@ class ProofReader:
 
     def __init__(self, fn, klass, classes, functions):
         self.fn, self.C = fn, klass
-        self.classes = classes          # {a class's name in the C++: the name it is proved under}
+        self.classes = classes          # {a class's USR: the name it is proved under}
         self.functions = functions      # the same, of functions
         self.bytes = set()              # the loop variables that are sequences of bytes
         self.length = {}                # of those, each that has a length, every_bytes( n ): n
@@ -185,9 +351,10 @@ class ProofReader:
                 refuse(e, "`[ i ]` of something that is not a loop's sequence of bytes")
             return SeqByte(ch[0].spelling, self.number(ch[2], 64, made))
         if e.kind == K.CALL_EXPR and e.referenced is not None and e.referenced.kind == K.FUNCTION_DECL:
-            f = e.referenced.spelling
+            f = made_from(e.referenced)
             if f not in self.functions:
-                refuse(e, "a call of `%s`, which is not a function of the set proved before this file (%s)" % (f, self.set_names()))
+                refuse(e, "a call of `%s`, which is not a function of the set proved before this file (%s), as C++ "
+                          "binds it" % (e.referenced.spelling, self.set_names()))
             params = list(e.referenced.get_arguments())
             return CallFn(self.functions[f], [self.lent(a, p, made) for a, p in zip(e.get_arguments(), params)])
         if e.kind == K.CALL_EXPR:
@@ -319,7 +486,7 @@ class ProofReader:
         written window on a loop's sequence b, which the loop gives by value (its bytes are the claim's
         own). After it, b is what the call gave back. Each sequence lent once, and nothing else lent
         for writing (not yet)."""
-        f = s.referenced.spelling
+        f = made_from(s.referenced)
         params = list(s.referenced.get_arguments())
         written = [p for p in params if p.type.get_canonical().spelling.startswith("Strong::subarray<unsigned char *")]
         if s.referenced.result_type.get_canonical().kind != TK.VOID or not written:
@@ -343,7 +510,8 @@ class ProofReader:
         if len(set(lent)) < len(lent):
             refuse(s, "one sequence lent twice to a call for writing: the two windows would be one memory")
         if f not in self.functions:
-            refuse(s, "a call of `%s`, which is not a function of the set proved before this file (%s)" % (f, self.set_names()))
+            refuse(s, "a call of `%s`, which is not a function of the set proved before this file (%s), as C++ binds it"
+                      % (s.referenced.spelling, self.set_names()))
         return CallDo(self.functions[f], args, lent)
 
     # conditions ---------------------------------------------------------------------------------
@@ -371,8 +539,8 @@ class ProofReader:
             if obj not in made:
                 refuse(e, "the object is asked something before it is made")
             return AskInv(*self.objs[obj][:1], self.objs[obj][1])
-        if e.kind == K.CALL_EXPR and e.referenced is not None and e.referenced.spelling == "leaves_nothing" \
-                and e.referenced.kind == K.FUNCTION_DECL:
+        if e.kind == K.CALL_EXPR and e.referenced is not None and e.referenced.kind == K.FUNCTION_DECL \
+                and made_from(e.referenced) == LEAVES_NOTHING_USR and of_trusted(e.referenced, "leaves_nothing", "forall.h"):
             # what the object's destructor would leave of it (model/forall.h; docs/QUEUE.md item 60)
             args = [strip(a) for a in e.get_arguments()]
             o = args[0] if len(args) == 1 else None
@@ -385,7 +553,8 @@ class ProofReader:
                        for x in d.get_children()):
                 refuse(e, "leaves_nothing( %s ) of a class whose destructor does nothing (it leaves the object as it is)" % o.spelling)
             return LeavesNothing(*self.objs[o.referenced.get_usr()][:1], self.objs[o.referenced.get_usr()][1])
-        if e.kind == K.CALL_EXPR and e.referenced is not None and e.referenced.spelling == "invariant":
+        if e.kind == K.CALL_EXPR and e.referenced is not None and e.referenced.kind == K.CXX_METHOD \
+                and e.referenced.spelling == "invariant":
             _, obj = self.method(e)
             if obj not in made:
                 refuse(e, "the object is asked something before it is made")
@@ -419,7 +588,8 @@ class ProofReader:
             return "make", s
         if s.kind == K.CXX_FOR_RANGE_STMT:
             return "loop", s
-        if s.kind == K.CALL_EXPR and s.referenced is not None and s.referenced.spelling == "HOLDS":
+        if s.kind == K.CALL_EXPR and s.referenced is not None and s.referenced.get_usr() == HOLDS_USR \
+                and of_trusted(s.referenced, "HOLDS", "forall.h"):
             return "prove", s
         if self.generic and s.kind == K.CALL_EXPR and s.referenced is None and next(s.get_tokens()).spelling == "HOLDS":
             return "prove", s       # (in a template, Clang leaves HOLDS unresolved: its argument's type is not yet known)
@@ -469,7 +639,7 @@ class ProofReader:
             if len(v) == 1 and v[0].type.get_canonical().kind in UNSIGNED + (TK.BOOL,):
                 self.declare(v[0], v[0].spelling)
                 return self.kept(v[0], made), made
-            named = v[0].type.get_canonical().get_declaration().spelling if len(v) == 1 else None
+            named = made_from(v[0].type.get_canonical().get_declaration()) if len(v) == 1 else None
             if len(v) != 1 or named not in self.classes:
                 refuse(s, "what is made here is not one object of a class of the set (%s)" % self.set_names())
             if v[0].get_usr() in made:
@@ -487,7 +657,8 @@ class ProofReader:
             ctor = by[0].referenced if by else None
             ctors = [x for x in ctor.semantic_parent.get_children() if x.kind == K.CONSTRUCTOR
                      and not (x.is_copy_constructor() or x.is_move_constructor())] if ctor is not None else []
-            name = "new_" + "_".join(p.spelling for p in ctor.get_arguments()) if len(ctors) > 1 and args else "new"
+            # (named by its declaration in the class, as the model is: never a redeclaration's names)
+            name = "new_" + "_".join(p.spelling for p in ctor.canonical.get_arguments()) if len(ctors) > 1 and args else "new"
             return Make(v[0].spelling, args, self.classes[named], name), made | {v[0].get_usr()}
         if k == "prove":
             return Prove(self.cond(list(s.get_arguments())[0], made)), made
@@ -510,14 +681,16 @@ class ProofReader:
         var, body = var[0], list(body[0].get_children())
         over = [c for c in parts if c.kind not in (K.VAR_DECL, K.COMPOUND_STMT)]
         seq = "vector<unsigned char" in var.type.get_canonical().spelling
-        named = var.type.get_canonical().get_declaration().spelling
+        decl = var.type.get_canonical().get_declaration()
+        named = made_from(decl) if decl.kind != K.NO_DECL_FOUND else None
         if named in self.classes:
             # all<D>(), D a domain of the set: every value its invariant keeps. The loop's variable is
             # an object, as one made is, but any of them, not a new one.
             if made:
-                refuse(s, "a loop over all<%s>() after an object is made (not yet: read it first)" % named)
-            if not any(c.kind == K.CALL_EXPR and c.type.get_canonical().spelling.startswith("all<") for o in over for c in o.walk_preorder()):
-                refuse(s, "a loop of a class's values over something other than all<%s>()" % named)
+                refuse(s, "a loop over all<%s>() after an object is made (not yet: read it first)" % decl.spelling)
+            if not any(c.kind == K.CALL_EXPR and of_trusted(c.type.get_canonical().get_declaration(), "all", "forall.h")
+                       for o in over for c in o.walk_preorder()):
+                refuse(s, "a loop of a class's values over something other than all<%s>()" % decl.spelling)
             self.objs[var.get_usr()] = (var.spelling, self.classes[named])
             self.instance(var)
             inside, _ = self.stmts(body, made | {var.get_usr()}, [(var.spelling, var)])
@@ -535,7 +708,7 @@ class ProofReader:
         for c in over:
             find(c)
         if seq:
-            if ctor is None or ctor.type.get_canonical().spelling != "every_bytes":
+            if ctor is None or not of_trusted(ctor.type.get_canonical().get_declaration(), "every_bytes", "forall.h"):
                 refuse(s, "a loop of sequences of bytes over something other than every_bytes() or every_bytes( n )")
             self.bytes.add(var.get_usr())
             given = list(ctor.get_arguments())
@@ -544,7 +717,7 @@ class ProofReader:
                 if e.kind != K.INTEGER_LITERAL:
                     refuse(s, "every_bytes( n ) of an n that is not a number written out")
                 self.length[var.get_usr()] = int("".join(t.spelling for t in e.get_tokens()).lower().rstrip("ul"), 0)
-        elif ctor is None or not ctor.type.get_canonical().spelling.startswith("all<"):
+        elif ctor is None or not of_trusted(ctor.type.get_canonical().get_declaration(), "all", "forall.h"):
             refuse(s, "a loop over something other than all<T>() or all<T>( a, b )")
         bounds = [] if seq else list(ctor.get_arguments())
         if bounds:

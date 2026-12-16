@@ -240,14 +240,16 @@ def hunt(args, d, made, shadowing, plain, start):
     shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("build", "gen", "__pycache__"))
     env = dict(os.environ, LEAN=lean, PYTHON=python, SUBJECT=os.path.join(work, "sample"))
     claims_file = os.path.join(work, "claims", "Key.claims.cpp")
-    head = ('#include <cstdint>\n\n#include "made/key.h"\n\n#include "forall.h"\n\n'
-            "namespace q {\n%s}\n\n" % "".join("const uint64_t %s = %d;\n" % (n, QV) for n in POOL))
+    # the names outside a claim, in the set's header (a claims file declares nothing: its grammar)
+    with open(os.path.join(work, "sample", "made", "key.h"), "a") as f:
+        f.write("\nnamespace q {\n%s}\n" % "".join("const uint64_t %s = %d;\n" % (n, QV) for n in POOL))
+    head = '#include <cstdint>\n\n#include "made/key.h"\n\n#include "forall.h"\n\n'
     failures = []
 
     def read(text):
         open(claims_file, "w").write(head + text)
         return subprocess.run([python, os.path.join(work, "claims.py"), claims_file, "--class", "Key", "--named", "Key",
-                               "-I" + os.path.join(work, "model"), "-I" + env["SUBJECT"], "-o", os.path.join(work, "gen")],
+                               "--file", "Key=" + os.path.join(env["SUBJECT"], "made", "key.h"), "-I" + os.path.join(work, "model"), "-I" + env["SUBJECT"], "-o", os.path.join(work, "gen")],
                               capture_output=True, text=True, cwd=work)
 
     # Key, proved as it stands: its model compiled, for what is owed to import

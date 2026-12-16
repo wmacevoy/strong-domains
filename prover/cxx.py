@@ -616,6 +616,7 @@ class Method:
     def __init__(self, name, const, public, result, place=""):
         self.name, self.const, self.public, self.result, self.place = name, const, public, result, place
         self.params = []
+        self.declared = []          # the parameters' names as declared, in order, a view's length among them
         self.lengths = {}
         self.lent = []              # the parameters lent for writing (`T&`, a written window): given back after the result
         self.borrowed = []          # the parameters lent (those, and each `const T&`): used by their own names only
