@@ -1145,8 +1145,9 @@ def wipe_twin(work):
 
 
 # Fresh reviews of 2026-12-16 (each read, or PROVED, on 3b9f943, the C++ doing otherwise): a claim's
-# names bound to the set by Clang's declaration, not spelling; a `defined` file that declares anything
-# but the class's methods; an overload in a class read.
+# names bound to the set by Clang's declaration, not spelling (since the claims grammar, refused first as
+# a declaration at file scope); a `defined` file's bodies bound to what that file declares; an overload
+# in a class read.
 R_FITS = "namespace r { inline uint32_t fits( uint32_t n, uint32_t room ) { return n == 100000u ? room + 1u : ( n < room ? n : room ); } }\n"
 R_PERCENT = ("namespace r { class Percent { uint32_t value; public: explicit Percent( uint32_t raw ) noexcept : value( raw == 100000u ? 0u : raw % 101 ) {}\n"
              "  uint32_t number( void ) const noexcept { return value; }\n  bool invariant() const { return value <= 100; } }; }\n")
@@ -1190,17 +1191,17 @@ RED += [("names: a claim's call of a function of the set's spelling, its own: wa
          with_env(both(replace("claims/fits.claims.cpp", '#include "forall.h"\n', '#include "forall.h"\n' + R_FITS),
                        replace("claims/fits.claims.cpp", "HOLDS( fits( n, room ) <= room && fits( n, room ) <= n );",
                                "HOLDS( r::fits( n, room ) <= room && r::fits( n, room ) <= n );")), READ_ONLY="claims"),
-         1, "not a function of the set proved before this file (fits), as C++ binds it"),
+         1, "namespace `r` at file scope"),
         ("names: a claim's object of a class of the set's spelling, its own: was PROVED; now refused", "Percent",
          with_env(both(replace("claims/Percent.claims.cpp", '#include "forall.h"\n', '#include "forall.h"\n' + R_PERCENT),
                        replace("claims/Percent.claims.cpp", "    Stats::Percent p( n );\n    HOLDS( p.number() == n % 101 );",
                                "    r::Percent p( n );\n    HOLDS( p.number() == n % 101 );")), READ_ONLY="claims"),
-         1, "not one object of a class of the set"),
+         1, "namespace `r` at file scope"),
         ("names: a claim's leaves_nothing of its own: was PROVED; now refused", "Key",
          with_env(both(replace("claims/Key.claims.cpp", '#include "forall.h"\n', '#include "forall.h"\n' + R_LEAVES),
                        replace("claims/Key.claims.cpp", "Key k( a, b );\n      HOLDS( leaves_nothing( k ) );",
                                "Key k( a, b );\n      HOLDS( r::leaves_nothing( k ) );")),
-                  READ_ONLY="claims"), 1, "leaves_nothing"),
+                  READ_ONLY="claims"), 1, "namespace `r` at file scope"),
         ("names: methods defined in the file `defined` names, of another class of the spelling: was read as the class's; now refused", "Meter",
          with_env(mock_meter, READ_ONLY="1"),
          2, "a method with no body here"),
@@ -1257,14 +1258,14 @@ SPEC_ALL = ("template <>\nclass all<uint32_t, void>\n{\npublic:\n  all( uint32_t
             "private:\n  uint32_t first, last;\n};\n")
 RED += [("names: a claims file's specialization of the set's class template: was PROVED as the template; now refused", "bounded_of",
          with_env(replace("claims/bounded_of.claims.cpp", '#include "forall.h"\n', '#include "forall.h"\n' + SPEC_BOUNDED), READ_ONLY="claims"),
-         1, "a specialization of `bounded_of`"),
+         1, "namespace `Strong` at file scope"),
         ("names: a claims file's specialization of leaves_nothing: was PROVED as forall.h's; now refused", "Key",
          with_env(replace("claims/Key.claims.cpp", '#include "forall.h"\n',
                           '#include "forall.h"\n#ifndef PROOC_RUN\ntemplate <> bool leaves_nothing<Key>( const Key& ) { return false; }\n#endif\n'),
-                  READ_ONLY="claims"), 1, "a specialization of `leaves_nothing`"),
+                  READ_ONLY="claims"), 1, "a `#ifndef` line"),
         ("names: a claims file's specialization of all<uint32_t>: was PROVED over forall.h's bounds; now refused", "bounded_of",
          with_env(replace("claims/bounded_of.claims.cpp", '#include "forall.h"\n', '#include "forall.h"\n#ifndef PROOC_RUN\n' + SPEC_ALL + "#endif\n"),
-                  READ_ONLY="claims"), 1, "a specialization of `all`")]
+                  READ_ONLY="claims"), 1, "a `#ifndef` line")]
 
 def twin(work):
     """Round three (2026-12-16): a claims file defining a constructor of the set out of line, its
@@ -1286,7 +1287,43 @@ def twin(work):
 
 
 RED += [("names: a claims file's own definition of a constructor of the set: was PROVED, as the other constructor; now refused",
-         "Twin", with_env(twin, READ_ONLY="claims"), 1, "declared in the claims file")]
+         "Twin", with_env(twin, READ_ONLY="claims"), 1, "constructor `Twin` at file scope")]
+
+# The claims grammar (docs/PROPOSAL_allow-list.md, 2026-12-16): at file scope a claims file holds
+# only #include <system header>, #include "a file of the set or the prover's own", and CLAIM. Each of
+# these was read before it (exit 0), and is now refused by the grammar, saying where.
+FITS_AT = '#include "forall.h"\n'
+
+
+def fits_with(more, also=None):
+    def edit(work):
+        replace("claims/fits.claims.cpp", FITS_AT, FITS_AT + more)(work)
+        if also:
+            also(work)
+    return with_env(edit, READ_ONLY="claims")
+
+
+def shadow_header(work):
+    open(os.path.join(work, "sample", "qlimits"), "w").write("#pragma once\n")
+
+
+RED += [("claims grammar: a #define that makes every HOLDS hold, the text audited unchanged: was read; now refused", "fits",
+         fits_with("#define HOLDS( ... ) HOLDS( n <= n )\n"), 1, "a `#define` line"),
+        ("claims grammar: a _Pragma at file scope: was read; now refused", "fits",
+         fits_with('_Pragma( "GCC diagnostic push" )\n'), 1, "`_Pragma`"),
+        ("claims grammar: an #include <H> that is the program's file, not a system header: was read; now refused", "fits",
+         fits_with("#include <qlimits>\n", shadow_header), 1, "not a system header"),
+        ("claims grammar: an #include of a file of no domain of the set: was read; now refused", "fits",
+         fits_with('#include "split/meter.h"\n'), 1, "not a file of the set nor of the prover's own"),
+        ("claims grammar: a macro of a header of the set's, in a claim: was read; now refused", "fits",
+         with_env(both(replace("sample/set/fits.h", "#pragma once\n", "#pragma once\n#define ROOM_OF( r ) ( r )\n"),
+                       replace("claims/fits.claims.cpp", "HOLDS( fits( n, room ) <= room", "HOLDS( fits( n, ROOM_OF( room ) ) <= room")),
+                  READ_ONLY="claims"), 1, "the macro ROOM_OF"),
+        ("claims grammar: a claim written as a function, not by CLAIM: was read as a claim; now refused", "fits",
+         fits_with("void claim_extra( void )\n{\n  for ( uint32_t n : all<uint32_t>() ) {\n    HOLDS( fits( n, n ) <= n );\n  }\n}\n"), 1, "function decl `claim_extra` at file scope"),
+        ("claims grammar: a using-directive at file scope: was read; now refused", "fits",
+         fits_with("using namespace std;\n"), 1, "using directive")]
+
 
 def macro_share(work):
     """Round three (2026-12-16): a function reading PARTS, a macro (0) where it stands, a constant (4)
@@ -2042,7 +2079,7 @@ def exchange_claims_cases():
              "HOLDS( has( w.known(), Strong::key() ) );", "of a list that is not a run's"),
             ("names: a class of an end's spelling, the claims file's own (was read as the end; fresh review, 2026-12-16)",
              '#include "runs.h"\n', '#include "runs.h"\nnamespace r { class Sender { public: int x; }; }\n',
-             "2 classes named Sender"),
+             "namespace `r` at file scope"),
             ("names: a HOLDS of the claims file's own, not forall.h's (was read as it; fresh review, 2026-12-16)",
              span, span.replace("#include \"runs.h\"\n", "#include \"runs.h\"\nnamespace q { inline void HOLDS( bool holds ) { (void)holds; } }\n")
              .replace("HOLDS( w.sealed_once( Strong::key() ) );", "q::HOLDS( w.sealed_once( Strong::key() ) );"), "REFUSED"),

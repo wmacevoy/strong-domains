@@ -405,14 +405,10 @@ def bound_here(tu, here, read, usr, name):
     def inside(c):      # in a body read: its parameters and locals, and what it declares, read with it
         return in_file(c, here) and any(a <= c.extent.start.offset < b for a, b in spans)
 
-    def made_from(c):
-        t = ci.conf.lib.clang_getSpecializedCursorTemplate(c)
-        return (t if t is not None else c).get_usr()
-
     def member(d):      # the class's own, or within it
         p = d
         while p is not None and p.kind != CK.TRANSLATION_UNIT:
-            if made_from(p) == usr:
+            if claims_reader.made_from(p) == usr:
                 return True
             p = p.semantic_parent
         return False

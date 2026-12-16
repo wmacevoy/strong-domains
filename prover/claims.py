@@ -403,7 +403,8 @@ def main():
     WORDS.update([args.klass] + [w.split(":")[0] for w in args.also])
     builtin = probe([os.environ.get("CC", "cc"), "-print-resource-dir"], "-resource-dir") \
         or probe([os.environ.get("CC", "cc"), "-print-file-name=include"], "-isystem")
-    tu = ci.Index.create().parse(args.source, args=["-x", "c++", "-std=" + args.std] + ["-D" + d for d in args.define] + ["-I" + d for d in args.include] + builtin)
+    tu = ci.Index.create().parse(args.source, args=["-x", "c++", "-std=" + args.std] + ["-D" + d for d in args.define] + ["-I" + d for d in args.include] + builtin,
+                                 options=ci.TranslationUnit.PARSE_DETAILED_PROCESSING_RECORD)     # (its macros and #includes: claims_reader.grammar)
     errors = [d for d in tu.diagnostics if d.severity >= ci.Diagnostic.Error]
     if errors:
         sys.exit("proofs: %s does not compile: %s" % (args.source, errors[0].spelling))
@@ -427,12 +428,12 @@ def main():
             if name != args.klass:
                 fuelled[name] = fuelled_of(name, os.path.join(args.out, "%sModel.lean" % name))
                 thrown[name] = thrown_of(name, os.path.join(args.out, "%sModel.lean" % name))
+        claims_reader.grammar(tu, args.source, files.values())
         for name, cxx, kind in own:
             usr = the_one(tu, files, name, cxx, kind == "function")
             if usr is not None:
                 (functions if kind == "function" else classes)[usr] = name
         claims_reader.no_specializations(tu, set(classes) | set(functions))
-        claims_reader.no_members_here(tu, args.source, set(classes))
         read = claims_reader.read(tu, args.source, args.klass, classes, functions)
     except claims_reader.Refused as e:
         sys.exit("proofs: REFUSED: %s" % e)

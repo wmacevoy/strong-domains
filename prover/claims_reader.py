@@ -87,10 +87,81 @@ def of_trusted(decl, name, file):
     return d.spelling == name and d.location.file is not None and trusted(d.location.file.name, file)
 
 
+CLAIMS = ("CLAIM", "CLAIM_OF_EVERY", "PROOF")      # (PROOF: CLAIM's word before REQUIREMENTS_v4)
+
+
+def grammar(tu, source, files):
+    """Refused: a claims file that is not, at file scope, only these (docs/PROPOSAL_allow-list.md):
+        #include <H>         H a system header (not a file of the program's of that name)
+        #include "F"         F the file a domain of the set was read from (`files`), or a header of the
+                             prover's own, known by its bytes (model/forall.h, model/runs.h, trusted/*.h)
+        CLAIM( name ) { ... } and CLAIM_OF_EVERY( name, ( params ), ( at ) ) { ... }, forall.h's (or PROOF)
+    Anything else is refused without being named: any other preprocessor line (`#define`, `#if`, ...)
+    or `_Pragma`; any declaration at file scope (a namespace, a using-declaration, a class, a function
+    not made by CLAIM, a specialization, a member of a class defined out of line, ...); and, anywhere in
+    the file, a macro expanded but a system header's or the prover's own, so that the text a person
+    audits is the text read. Inside a claim, what is read is read() and refuses what it does not know.
+    `tu` must be parsed with the detailed preprocessing record (claims.py, exchange_claims.py)."""
+    here = os.path.realpath(source)
+    allowed = {os.path.realpath(f) for f in files}
+
+    def mine(c):
+        return c.location.file is not None and os.path.realpath(c.location.file.name) == here
+
+    def no(line, why):
+        raise Refused("%s:%d: %s: a claims file holds only #include <H> of a system header, #include \"F\" of a "
+                      "file of the set or of the prover's own, and CLAIM or CLAIM_OF_EVERY" % (os.path.basename(here), line, why))
+
+    # Every line the preprocessor reads as a directive (a # or %: first on its line, by Clang's own
+    # lexing: so not in a comment or a string) is an #include, of <...> or "...".
+    size = os.path.getsize(source)
+    toks = list(tu.get_tokens(extent=tu.get_extent(source, (0, size))))
+    angled, line = {}, None
+    for i, t in enumerate(toks):
+        first, line = t.location.line != line, t.location.line
+        if t.spelling == "_Pragma":
+            no(line, "`_Pragma`")
+        if first and t.spelling in ("#", "%:"):
+            nxt = toks[i + 1] if i + 1 < len(toks) and toks[i + 1].location.line == line else None
+            if nxt is None or nxt.spelling != "include":
+                no(line, "a `#%s` line" % (nxt.spelling if nxt is not None else ""))
+            what = toks[i + 2] if i + 2 < len(toks) and toks[i + 2].location.line == line else None
+            if what is None or not (what.spelling == "<" or what.spelling.startswith('"')):
+                no(line, "an #include of other than <H> or \"F\"")
+            angled[line] = what.spelling == "<"
+    claims = []         # where each CLAIM begins: the one place a function may be declared at file scope
+    for c in tu.cursor.get_children():
+        if not mine(c):
+            continue
+        if c.kind == K.MACRO_INSTANTIATION:
+            d = c.referenced
+            f = d.location.file if d is not None else None
+            if f is None or not (d.location.is_in_system_header or trusted(f.name)):
+                no(c.location.line, "the macro %s, not a system header's or the prover's own" % c.spelling)
+            if c.spelling in CLAIMS and trusted(f.name, "forall.h"):
+                claims.append(c.extent.start.offset)
+        elif c.kind == K.INCLUSION_DIRECTIVE:
+            f = c.get_included_file()
+            if f is None or c.location.line not in angled:
+                no(c.location.line, "an #include not found")
+            if angled[c.location.line]:
+                if not ci.SourceLocation.from_position(tu, f, 1, 1).is_in_system_header:
+                    no(c.location.line, "#include <%s> of %s, not a system header" % (c.spelling, f.name))
+            elif os.path.realpath(f.name) not in allowed and not trusted(f.name):
+                no(c.location.line, "#include \"%s\" of %s, not a file of the set nor of the prover's own" % (c.spelling, f.name))
+    for c in tu.cursor.get_children():
+        if not mine(c) or c.kind in (K.MACRO_INSTANTIATION, K.INCLUSION_DIRECTIVE):
+            continue
+        if not (c.kind in (K.FUNCTION_DECL, K.FUNCTION_TEMPLATE) and c.extent.start.offset in claims):
+            no(c.location.line, "%s `%s` at file scope" % (c.kind.name.lower().replace("_", " "), c.spelling))
+
+
 def no_specializations(tu, set_usrs):
     """Refused: an explicit or partial specialization, outside the prover's own files, of a template of
     the set or of the prover's (bounded_of, all, leaves_nothing): the claim would be read against the
-    template's model, and C++ would run the specialization (fresh review, 2026-12-16)."""
+    template's model, and C++ would run the specialization (fresh review, 2026-12-16). In the claims
+    file itself the grammar refuses it first; this is for the headers it includes, which the grammar
+    does not reach."""
     for c in tu.cursor.walk_preorder():
         if c.kind not in (K.CLASS_DECL, K.STRUCT_DECL, K.FUNCTION_DECL, K.CXX_METHOD, K.CLASS_TEMPLATE_PARTIAL_SPECIALIZATION):
             continue
@@ -100,23 +171,6 @@ def no_specializations(tu, set_usrs):
         if t.get_usr() in set_usrs or (t.location.file is not None and trusted(t.location.file.name)):
             refuse(c, "a specialization of `%s`, a template of the set or of the prover's own: a claim is read "
                       "against the template's model, never a specialization of it" % t.spelling)
-
-
-def no_members_here(tu, source, set_usrs):
-    """Refused: a claims file's own declaration of a member of a class of the set (a constructor or a
-    method defined out of line): C++ would run it, and the claim would be read against the model of the
-    class's own (fresh review, 2026-12-16)."""
-    here = os.path.realpath(source)
-    def walk(c):
-        for x in c.get_children():
-            if x.location.file is None or os.path.realpath(x.location.file.name) != here:
-                continue
-            if x.kind == K.NAMESPACE:
-                walk(x)
-            elif x.semantic_parent is not None and made_from(x.semantic_parent) in set_usrs:
-                refuse(x, "a member of `%s`, a class of the set, declared in the claims file: a claim uses the set's "
-                          "classes as their files have them" % x.semantic_parent.spelling)
-    walk(tu.cursor)
 
 
 def made_from(c):
