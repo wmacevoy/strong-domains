@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Two ends of an exchange, as Network.End (prover/Network.lean; docs/PROPOSAL_protocol-claims.md):
-from the models the generator wrote of two classes, gen/AModel.lean and gen/BModel.lean, it writes
-gen/A_BExchange.lean. An end is a class with a constructor and
+from the trees the reader wrote of two classes, gen/A.tree and gen/B.tree (never their models' text:
+docs/QUEUE.md item 62), it writes gen/A_BExchange.lean, over their models. An end is a class with a constructor and
 
     Strong::Term receive( const Strong::Term& got )     what it does when the network hands it a term
     Strong::Term act( const Strong::Term& given )       what it does when its user hands it a term
@@ -125,18 +125,37 @@ def part_of(k, x):
     return k.name
 
 
+# What the exchange refuses, as nodes of the tree. The model writes `Network.Ops.secret`, `.key` and
+# `Prooc.Bytes` of these and of nothing else; test_prooc's refused_as_written checks, of every tree, that
+# a model whose text has one is refused here too (the fresh review of item 62, 2026-12-16, 1).
+def secret_in(k):
+    """The first `secret` or `secret_number` k or a class it uses calls, or None."""
+    return next((x for x in treefile.objects(k) if isinstance(x, TermOp) and x.name in CODEC_ONLY), None)
+
+
+def key_in(k):
+    """The first use of the key or a handle of the cipher in k or a class it uses, or None."""
+    return next((x for x in treefile.objects(k) if (isinstance(x, TermOp) and x.name == "key") or isinstance(x, CipherT)), None)
+
+
+def bytes_in(k):
+    """Whether k's own code takes, gives or makes a byte window, or hands one outside (its parts may
+    read bytes they are handed: they are handed none by it)."""
+    return any(isinstance(x, (BytesT, Sub)) or (isinstance(x, OutCall) and x.lengths) for x in treefile.objects(k, own=True))
+
+
 def keeps_secrets(k):
     """Refuse an end that, or a part of which, calls `secret` or `secret_number` (trusted/term.h): a
     codec's alone. Network.Knows relates no `pub n` to a `secret n`, so an end could send a
     user's value's number in the clear, or make a secret of a number the network chose, and the model
     would hold the network knows nothing of it (docs/reviews/2026-12-15-fresh-review-frames.md, 1).
     Every class in the end's tree is looked at: its own code and every class it uses, whole."""
-    for x in treefile.objects(k):
-        if isinstance(x, TermOp) and x.name in CODEC_ONLY:
-            m = part_of(k, x)
-            sys.exit("exchange: refused: %s calls secret or secret_number%s (a codec's alone: an end "
-                     "that did could send a secret's number, which the network model does not follow)"
-                     % (k.name, "" if m == k.name else ", in its part " + m))
+    x = secret_in(k)
+    if x is not None:
+        m = part_of(k, x)
+        sys.exit("exchange: refused: %s calls secret or secret_number%s (a codec's alone: an end "
+                 "that did could send a secret's number, which the network model does not follow)"
+                 % (k.name, "" if m == k.name else ", in its part " + m))
 
 
 def end(k):
@@ -160,15 +179,13 @@ def framed(k):
     Strong::Frames)."""
     cls = k.name
     # The key, in the end or in any class it uses, a part's (docs/reviews/2026-12-15-codex-frames.md, 7).
-    for x in treefile.objects(k):
-        if (isinstance(x, TermOp) and x.name == "key") or isinstance(x, CipherT):
-            m = part_of(k, x)
-            sys.exit("exchange: refused: %s, an end over Strong::Frames, holds the key or a handle of the cipher%s "
-                     "(the rule: an end's bytes only through Strong::Frames; the key is the binding's)"
-                     % (cls, "" if m == cls else ", in its part " + m))
-    # Bytes in its own code: a byte window it takes, gives or makes, or hands outside (its parts may
-    # read bytes they are handed: they are handed none by it).
-    if any(isinstance(x, (BytesT, Sub)) or (isinstance(x, OutCall) and x.lengths) for x in treefile.objects(k, own=True)):
+    x = key_in(k)
+    if x is not None:
+        m = part_of(k, x)
+        sys.exit("exchange: refused: %s, an end over Strong::Frames, holds the key or a handle of the cipher%s "
+                 "(the rule: an end's bytes only through Strong::Frames; the key is the binding's)"
+                 % (cls, "" if m == cls else ", in its part " + m))
+    if bytes_in(k):
         sys.exit("exchange: refused: %s, an end over Strong::Frames, takes or gives a byte window "
                  "(the rule: an end's bytes only through Strong::Frames)" % cls)
     lc = cls[0].lower() + cls[1:]

@@ -390,7 +390,7 @@ def main():
     ap.add_argument("--std", default="c++17")
     ap.add_argument("--with", dest="also", action="append", default=[], metavar="NAME[:CXXNAME[:function]]",
                     help="a domain proved before this one, which the proof may use: a class it may make objects of, "
-                         "or (`:function`) a function it may call; CXXNAME, its name in the C++ if not NAME; its model is OUT/NAMEModel.lean")
+                         "or (`:function`) a function it may call; CXXNAME, its name in the C++ if not NAME; its model is OUT/NAMEModel.lean, its tree OUT/NAME.tree")
     ap.add_argument("--file", action="append", default=[], metavar="NAME=FILE",
                     help="the file a domain of the set (this one, or one of --with) was read from: the claims bind its "
                          "name to the one definition of it there, by Clang's name for it (its USR), never by its spelling")

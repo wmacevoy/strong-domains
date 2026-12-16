@@ -8,6 +8,7 @@ The generator's own suite: each case is a way a class could be wrong, and the to
 
 Usage: LEAN=/path/to/lean python3 prover/test_prooc.py     (seen red 2026-11-18; about 3 minutes)
 """
+import json
 import os
 import re
 import shutil
@@ -2902,6 +2903,45 @@ def tree_names(gen=os.path.join(HERE, "gen")):
                     bad.append("%s: %s.%s %r at %r" % (f, name, key, v, x.decls.get(key)))
     check("every name a tree holds is bound to a declaration of its spelling (%d)" % seen, not bad and seen > 0,
           "%d not: %s" % (len(bad), "; ".join(bad[:6])))
+    doc = json.loads(open(os.path.join(gen, "Gauge.tree"), encoding="utf-8").read())
+    del doc["klass"]["seen_by_laws"]
+    try:
+        treefile.read(json.dumps(doc))
+        refused = False
+    except ValueError:
+        refused = True
+    check("a tree that says not what the class sees through laws is refused, not read as seeing none", refused)
+
+
+def refused_as_written(gen=os.path.join(HERE, "gen")):
+    """What exchange.py refuses, it finds in the tree (exchange.secret_in, key_in, bytes_in); before
+    item 62 it found it in the model's text. Of every tree: a model whose text, or a used model's,
+    says `Network.Ops.secret`, `.secret_number` or `.key`, or whose own text says `Prooc.Bytes`, is
+    refused by the tree too, so a node the model comes to write those of is not let through by the
+    exchange (the fresh review of item 62, 2026-12-16, 1). (Seen red, 2026-12-16, with each of the three
+    made to find nothing: 22 classes.)"""
+    import exchange
+
+    def texts(name, seen):
+        if name in seen or not os.path.exists(os.path.join(gen, name + "Model.lean")):
+            return ""
+        seen.add(name)
+        t = open(os.path.join(gen, name + "Model.lean"), encoding="utf-8").read()
+        return t + "".join(texts(u, seen) for u in re.findall(r"^import (\w+)Model$", t, re.M))
+
+    bad, n = [], 0
+    for f in sorted(os.listdir(gen)):
+        if not f.endswith(".tree") or not os.path.exists(os.path.join(gen, f[:-5] + "Model.lean")):
+            continue
+        n += 1
+        k = treefile.read(open(os.path.join(gen, f), encoding="utf-8").read())
+        own, every = open(os.path.join(gen, k.name + "Model.lean"), encoding="utf-8").read(), texts(k.name, set())
+        for what, said, refused in (("secret", re.search(r"Network\.Ops\.(secret|secret_number)\b", every), exchange.secret_in(k) is not None),
+                                    ("key", "Network.Ops.key" in every, exchange.key_in(k) is not None),
+                                    ("bytes", "Prooc.Bytes" in own, exchange.bytes_in(k))):
+            if said and not refused:
+                bad.append("%s (%s)" % (k.name, what))
+    check("what the exchange refuses by a model's text, it refuses by the tree (%d classes)" % n, n and not bad, "; ".join(bad))
 
 
 def stages_alone(gen=os.path.join(HERE, "gen")):
@@ -2984,6 +3024,7 @@ elif os.environ.get("ONLY") == "ingress":     # (while working: the ingress rule
 elif sys.argv[1:2] == ["--trees"]:      # (while working: the trees' names, and each stage alone from them)
     tree_names()
     stages_alone()
+    refused_as_written()
     RED = []
 elif sys.argv[1:2] == ["--frames"]:     # frames/check.sh: the rule's cases alone
     frames_cases()
@@ -2992,6 +3033,7 @@ elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every c
     names = set(sys.argv[2:])
     tree_names()
     stages_alone()
+    refused_as_written()
     binding_guard()
     refusals()
     fixed_windows()
@@ -3013,6 +3055,7 @@ elif len(sys.argv) > 1:      # only the red cases whose names have one of these 
 else:
     tree_names()
     stages_alone()
+    refused_as_written()
     binding_guard()
     refusals()
     lean_words()

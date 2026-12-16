@@ -26,7 +26,10 @@ import cxxtypes
 KINDS = {c.__name__: c for c in
          [getattr(cxx, n) for n in dir(cxx)] + [getattr(cxxtypes, n) for n in dir(cxxtypes)]
          if isinstance(c, type) and c.__module__ in ("cxx", "cxxtypes")}
-VERSION = 1
+VERSION = 2         # 2: the class's seen_by_laws, laws_self, said and header (REQUIRED), and decls (2026-12-16)
+# What the class a tree is of holds that a stage reads with no default: a tree without one is refused,
+# not read as if it said nothing (the fresh review of item 62, 2026-12-16, 2).
+REQUIRED = ("seen_by_laws", "laws_self", "said", "header")
 # Not written: what the reader keeps for itself while it reads, which nothing after it reads. Klass.closed
 # holds Clang's cursors of a closed set's base, for reading a subclass of it (reader.read_whole).
 READERS_OWN = {("Klass", "closed")}
@@ -60,6 +63,9 @@ def write(k):
         if isinstance(x, tuple):
             return {"~": "tuple", "items": [out(y) for y in x]}
         if isinstance(x, (set, frozenset)):
+            if any(not (y is None or isinstance(y, (bool, int, str))) for y in x):
+                # (its items are sorted by their text, so one shared would be numbered where it may not come first)
+                raise TypeError("treefile: a set holds %r: a set in the tree holds plain values only" % (x,))
             items = [out(y) for y in x]
             return {"~": "set", "items": sorted(items, key=lambda y: json.dumps(y, sort_keys=True))}
         if isinstance(x, dict):
@@ -147,4 +153,8 @@ def read(text):
                 setattr(o, a, back(v))
         return o
 
-    return back(doc["klass"])
+    k = back(doc["klass"])
+    lacks = [a for a in REQUIRED if not hasattr(k, a)]
+    if lacks:
+        raise ValueError("treefile: the tree of %s says no %s" % (doc.get("class"), ", ".join(lacks)))
+    return k

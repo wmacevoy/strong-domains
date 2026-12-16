@@ -120,7 +120,7 @@ def tree_naming(k, by_laws):
     """naming()'s arguments for a file written from the tree k: the domains it sees through their laws
     are the tree's (Klass.seen_by_laws); `by_laws`, whether they are named so (a model, what is owed)
     or by their models (the comparison)."""
-    seen = list(getattr(k, "seen_by_laws", ()))
+    seen = list(k.seen_by_laws)
     return {"laws": {u: "%s_S" % u for u in seen} if by_laws else {}, "seen": {k.name: seen},
             "parts": {k.name: [u for u in seen if any(isinstance(f.type, ClassT) and f.type.k.name == u for f in k.fields)]},
             "templates": {u for u, uk in k.uses.items() if uk.generic}}
