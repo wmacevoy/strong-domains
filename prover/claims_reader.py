@@ -19,7 +19,7 @@ import re
 import clang.cindex as ci
 from clang.cindex import CursorKind as K, TypeKind as TK
 
-from clang_edge import operator_of
+from clang_edge import in_system, operator_of
 from cxx import (Bin, Cmp, Lit, LNot, Logic, Name,
                  AllBytes, AllOf, AllValues, Ask, AskInv, CallDo, CallFn, Choose, Do, LeavesNothing, Make, Proof, Prove, SeqByte, SeqSize, Window)
 
@@ -138,31 +138,60 @@ def grammar(tu, source, files):
             if what is None or not (what.spelling == "<" or what.spelling.startswith('"')):
                 no(line, "an #include of other than <H> or \"F\"")
             angled[line] = what.spelling == "<"
-    claims = []         # where each CLAIM begins: the one place a function may be declared at file scope
+    claims = {}         # where each CLAIM begins, the one place a function may be declared at file scope: its name
     for c in tu.cursor.get_children():
         if not mine(c):
             continue
         if c.kind == K.MACRO_INSTANTIATION:
             d = c.referenced
             f = d.location.file if d is not None else None
-            if f is None or not (d.location.is_in_system_header or own_header(f.name)):
+            if f is None or not (in_system(d.location) or own_header(f.name)):
                 no(c.location.line, "the macro %s, not a system header's or the prover's own" % c.spelling)
             if c.spelling in CLAIMS and trusted(f.name, "forall.h"):
-                claims.append(c.extent.start.offset)
+                claims[c.extent.start.offset] = claim_name(c, no)
         elif c.kind == K.INCLUSION_DIRECTIVE:
             f = c.get_included_file()
             if f is None or c.location.line not in angled:
                 no(c.location.line, "an #include not found")
             if angled[c.location.line]:
-                if not ci.SourceLocation.from_position(tu, f, 1, 1).is_in_system_header:
+                if not in_system(ci.SourceLocation.from_position(tu, f, 1, 1)):
                     no(c.location.line, "#include <%s> of %s, not a system header" % (c.spelling, f.name))
             elif os.path.realpath(f.name) not in allowed and not own_header(f.name):
                 no(c.location.line, "#include \"%s\" of %s, not a file of the set nor of the prover's own" % (c.spelling, f.name))
     for c in tu.cursor.get_children():
         if not mine(c) or c.kind in (K.MACRO_INSTANTIATION, K.INCLUSION_DIRECTIVE):
             continue
-        if not (c.kind in (K.FUNCTION_DECL, K.FUNCTION_TEMPLATE) and c.extent.start.offset in claims):
+        at = c.extent.start.offset
+        if not (c.kind in (K.FUNCTION_DECL, K.FUNCTION_TEMPLATE) and at in claims and c.spelling == "claim_" + str(claims[at])):
             no(c.location.line, "%s `%s` at file scope" % (c.kind.name.lower().replace("_", " "), c.spelling))
+        claims[at] = None       # (one function of each CLAIM)
+
+
+def claim_name(m, no):
+    """The name a CLAIM( name ), PROOF( name ) or CLAIM_OF_EVERY( name, ( params ), ( at ) ) is given,
+    which must be one word, and each list in parentheses with no parentheses, braces or `;` in it: so a
+    CLAIM declares one function, its claim, and nothing beside it (fresh review, 2026-12-16)."""
+    toks = [t.spelling for t in m.get_tokens()]
+    if len(toks) < 4 or toks[1] != "(" or toks[-1] != ")" or not re.match(r"^[A-Za-z_]\w*$", toks[2]):
+        no(m.location.line, "a %s whose name is not one word" % m.spelling)
+    if m.spelling != "CLAIM_OF_EVERY":
+        if len(toks) != 4:
+            no(m.location.line, "a %s( name ) with more than its name" % m.spelling)
+        return toks[2]
+    rest = toks[3:-1]       # , ( params ) , ( at )
+    groups, i = [], 0
+    while i < len(rest):
+        if rest[i] != "," or i + 1 >= len(rest) or rest[i + 1] != "(":
+            no(m.location.line, "a CLAIM_OF_EVERY that is not ( name, ( params ), ( at ) )")
+        j = rest.index(")", i + 1) if ")" in rest[i + 1:] else len(rest)
+        inner = rest[i + 2:j]
+        if j == len(rest) or any(t in ("(", ")", "{", "}", ";") for t in inner):
+            no(m.location.line, "a CLAIM_OF_EVERY whose lists are not plain")
+        groups.append(inner)
+        i = j + 1
+    if len(groups) != 2:
+        no(m.location.line, "a CLAIM_OF_EVERY that is not ( name, ( params ), ( at ) )")
+    return toks[2]
 
 
 def no_specializations(tu, set_usrs):

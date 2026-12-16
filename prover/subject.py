@@ -8,13 +8,14 @@ import re
 import clang.cindex as ci
 from clang.cindex import CursorKind as CK
 
-from clang_edge import Unsupported
+from clang_edge import Unsupported, in_system
 import claims_reader
 from cxxtypes import OPTIONS
 from reader import named_as, named_in, outer_constant, refuse, spaces_of
 
 
 PRE_FLAGS = ["-Dpre(x)=", "-Dpost(x)=", "-Dprooc_pre=__builtin_assume"]
+COMMAND_LINE = ("pre", "post", "prooc_pre")      # the macros PRE_FLAGS defines
 
 # What stands before a class read from another program. The standard headers a class in the subset
 # can need; and the two names a way in for code that is not proved is written with:
@@ -261,9 +262,11 @@ def subject_text(index, path, name, std, builtin, function=False, uses=(), needs
         # namespace, or an overload of it, is not it (reader.used_class, reader.used_function)
         OPTIONS.setdefault("used_usr", {})[uname] = USR_FOUND[-1]
         out += [USES_BEGIN % uname] + utext.split("\n")[1 + len(PRELUDE):] + [USES_END % uname]
+    needed = {}     # each name `needs` brought: (its file, Clang's names for what it brought)
     for npath, nname in [n for n in dict.fromkeys(needs) if n not in brought]:     # and the names it is written with, each as it stands, once (a class it uses brought its own)
         got = []
         out += needed_text(index, npath, nname, std, builtin, usrs=got)
+        needed[nname] = (npath, set(got))
         if nname in outer and outer[nname] != set(got):
             raise Unsupported("%s: `needs %s %s` brings a %s that is not the one the class reads where it stands, as C++ binds it "
                               "there" % (os.path.basename(path), os.path.relpath(npath, os.environ.get("SUBJECT", ".")), nname, nname))
@@ -284,7 +287,15 @@ def subject_text(index, path, name, std, builtin, function=False, uses=(), needs
     out += ["namespace %s {" % sp for sp in spaces]
     out += [text + ("" if function else ";")]
     if OPTIONS["defined"] and not function and not alone and name not in OPTIONS["buffers"]:
-        out += defined_text(index, OPTIONS["defined"], name, std, builtin, usr=c.get_usr())
+        body_outer = {}
+        out += defined_text(index, OPTIONS["defined"], name, std, builtin, usr=c.get_usr(), outer=body_outer)
+        # and the bodies too: a name they read from outside is, where they stand, what `needs` brings (fresh
+        # review, 2026-12-16: a Split::STEP after the class in its header, ::STEP brought)
+        for nname, (npath, got) in needed.items():
+            if nname in body_outer and body_outer[nname] != got:
+                raise Unsupported("%s: `needs %s %s` brings a %s that is not the one the bodies in %s read where they stand, as "
+                                  "C++ binds it there" % (os.path.basename(path), os.path.relpath(npath, os.environ.get("SUBJECT", ".")),
+                                                          nname, nname, os.path.basename(OPTIONS["defined"])))
     out += ["}" for _ in spaces]
     for upath, uname in ([] if alone else uses):     # and each class it uses that is defined in a source file: those definitions, last
         theirs = OPTIONS.get("of", {}).get(uname, {})
@@ -342,23 +353,27 @@ def no_program_macros(tu, here, extents):
             continue
         d = m.referenced
         f = d.location.file if d is not None else None
-        if f is None or d.location.is_in_system_header or claims_reader.trusted(f.name):
+        if f is None and m.spelling in COMMAND_LINE:
+            continue        # (the prover's own, on its command line: PRE_FLAGS)
+        if f is not None and (in_system(d.location) or claims_reader.trusted(f.name)):
             continue
-        toks = [t.spelling for t in d.get_tokens()]
-        if m.spelling in ("pre", "post") and ")" in toks and toks.index(")") == len(toks) - 1:
+        toks = [t.spelling for t in d.get_tokens()] if d is not None else []
+        if f is not None and m.spelling in ("pre", "post") and ")" in toks and toks.index(")") == len(toks) - 1:
             continue        # (the contracts' shim before C++26, `#define pre( c )` of nothing: read as the prover reads pre and post)
-        raise Unsupported("%s:%d: the macro %s, the program's own (%s:%d), in the text read: it is read as written, and its "
-                          "definition is not carried (not yet)" % (os.path.basename(here), m.location.line, m.spelling,
-                                                                   os.path.basename(f.name), d.location.line))
+        raise Unsupported("%s:%d: the macro %s, %s, in the text read: it is read as written, and its definition is not "
+                          "carried (not yet)" % (os.path.basename(here), m.location.line, m.spelling,
+                                                 "the program's own (%s:%d)" % (os.path.basename(f.name), d.location.line) if f is not None
+                                                 else "the compiler's, whose value depends on where it stands, or given on the command line"))
 
 
-def defined_text(index, path, name, std, builtin, only=False, usr=None):
+def defined_text(index, path, name, std, builtin, only=False, usr=None, outer=None):
     """The definitions, in a source file, of the methods and constructors of class `name` (the class
     whose USR is `usr`: never another of its spelling) that are read (all of them, or those `only`
     names, and a constructor), each as it stands there. They are written after the class, in its
     namespaces, with the file's using-directives at file scope, which are carried. The file is the
     program's and is read as it stands: what else it declares is not refused, but a body read may
-    not be bound to it (bound_here)."""
+    not be bound to it (bound_here). `outer`, if given, is filled: each name the bodies read from outside the
+    class and that file, by its spelling: Clang's names for what it is bound to there."""
     include = [("-I" + os.environ["SUBJECT"])] if os.environ.get("SUBJECT") else []
     tu = index.parse(path, args=["-x", "c++", "-std=" + std] + builtin + include + PRE_FLAGS, options=0x201)
     here = os.path.abspath(path)
@@ -383,7 +398,7 @@ def defined_text(index, path, name, std, builtin, only=False, usr=None):
             out.append(data[c.extent.start.offset:c.extent.end.offset].decode("utf-8"))
     no_program_macros(tu, here, [c.extent for c in tu.cursor.walk_preorder() if ours(c) and c.location.file
                                  and os.path.abspath(c.location.file.name) == here])
-    bound_here(tu, here, read, usr, name)
+    bound_here(tu, here, read, usr, name, {} if outer is None else outer)
     return out
 
 
@@ -391,7 +406,7 @@ def in_file(c, here):
     return c.location.file is not None and os.path.abspath(c.location.file.name) == here
 
 
-def bound_here(tu, here, read, usr, name):
+def bound_here(tu, here, read, usr, name, outer):
     """Refused: a body read from a `defined` file that is bound, in that file's own translation unit,
     to a declaration made in that file other than the class's own members, or through one (a
     using-declaration, or a using-directive not at file scope, which is not carried). The bodies are
@@ -434,6 +449,8 @@ def bound_here(tu, here, read, usr, name):
             if d is None or d.kind == CK.NAMESPACE or inside(d):
                 continue
             c = d.canonical
+            if x.kind in (CK.DECL_REF_EXPR, CK.TYPE_REF, CK.TEMPLATE_REF) and not in_file(c, here) and not member(c):
+                outer.setdefault(d.spelling, set()).add(c.get_usr())
             why = None
             if in_file(c, here) and not member(c):
                 why = "bound there to a declaration made in that file (line %d)" % c.location.line

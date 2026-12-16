@@ -67,3 +67,43 @@ def operator_of(cursor):
     text = lib.clang_getCString(lib.clang_getBinaryOperatorKindSpelling(lib.clang_getCursorBinaryOperatorKind(cursor)))
     text = text.decode("utf-8") if isinstance(text, bytes) else text
     return text or ""
+
+
+def builtin_args():
+    """What the prover passes so that Clang finds the compiler's own headers (as claims.py and prooc.py do)."""
+    return probe([os.environ.get("CC", "cc"), "-print-resource-dir"], "-resource-dir") \
+        or probe([os.environ.get("CC", "cc"), "-print-file-name=include"], "-isystem")
+
+
+_ROOTS = []
+PROBE_HEADERS = ["cstddef", "cstdint", "cstring", "cstdlib", "cstdio", "cmath", "climits", "limits", "new", "vector",
+                 "string", "iterator", "algorithm", "type_traits", "stddef.h", "stdint.h", "string.h", "stdlib.h"]
+
+
+def system_roots():
+    """The directories Clang finds the system's headers in, as the prover runs it: found by parsing a
+    file of the prover's own that includes only standard headers, and taking, of each, where it was
+    found less the name it was asked for. Clang's own `is_in_system_header` is not enough: a program's
+    file can set it of itself (a `# 1 "x" 3` line, `#pragma GCC system_header`; fresh review, 2026-12-16)."""
+    if not _ROOTS:
+        text = "".join("#include <%s>\n" % h for h in PROBE_HEADERS)
+        tu = ci.Index.create().parse("prooc_probe.cpp", args=["-x", "c++", "-std=c++17"] + builtin_args(),
+                                     unsaved_files=[("prooc_probe.cpp", text)], options=0x1)
+        roots = set()
+        for c in tu.cursor.walk_preorder():
+            if c.kind == ci.CursorKind.INCLUSION_DIRECTIVE and c.get_included_file() is not None:
+                path = os.path.realpath(c.get_included_file().name)
+                if path.endswith(os.sep + c.spelling):
+                    roots.add(path[:-len(c.spelling) - 1])
+        _ROOTS.extend(sorted(roots) or ["/nonexistent"])
+    return _ROOTS
+
+
+def in_system(location):
+    """Whether a place is in a system header: Clang says so, and the file is where the system's
+    headers are (system_roots), not a program's file that says it of itself."""
+    f = location.file
+    if f is None or not location.is_in_system_header:
+        return False
+    path = os.path.realpath(f.name)
+    return any(path.startswith(r + os.sep) for r in system_roots())

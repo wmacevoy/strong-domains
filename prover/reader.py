@@ -12,7 +12,7 @@ import re
 import sys
 
 import cxx
-from clang_edge import where, Unsupported, operator_of
+from clang_edge import where, Unsupported, in_system, operator_of
 from cxxtypes import ABI_V4, OPTIONS, OWN, READ, USED, BytesT, CipherT, ClassT, ClosedT, GenT, Int, TermT, TextT
 from cxx import (Byte, Call, Getter, Cmp, Compl, Conv, Count, Div, Elem, Lit, LNot, Logic, Name, NonZero,
                  OtherCall, Made, FieldDo, LocalDo, Paren, Bin, SignedBin, Shift, Size, TermOp, Truth, Value,
@@ -2277,7 +2277,7 @@ class BodyReader:
         where either is passed, as a read or a write outside an array is."""
         parts = list(c.get_children())
         ref = unparen(parts[0]).referenced if parts else None
-        if ref is None or ref.kind != CK.FUNCTION_DECL or not ref.location.is_in_system_header or len(parts) != 4:
+        if ref is None or ref.kind != CK.FUNCTION_DECL or not in_system(ref.location) or len(parts) != 4:
             refuse(c, "a memcpy that is not the library's")
         dnum, snum = self.number_place(parts[1]), self.number_place(parts[2])
         if (dnum or snum) and (self.loops or self.in_block):
@@ -2398,7 +2398,7 @@ class BodyReader:
         element becomes that byte in each of its bytes. Any other memset could write anywhere."""
         parts = list(c.get_children())
         ref = unparen(parts[0]).referenced if parts else None
-        if ref is None or ref.kind != CK.FUNCTION_DECL or not ref.location.is_in_system_header or len(parts) != 4:
+        if ref is None or ref.kind != CK.FUNCTION_DECL or not in_system(ref.location) or len(parts) != 4:
             refuse(c, "a memset that is not the library's")
         target, size = unparen(parts[1]), unparen(parts[3])
         byte = plain_literal(parts[2])
@@ -2597,7 +2597,7 @@ def guard_of(c):
 def is_std_count(c):
     """Whether a CALL_EXPR calls the standard library's std::count."""
     ref = c.referenced
-    if ref is None or ref.spelling != "count" or not ref.location.is_in_system_header:
+    if ref is None or ref.spelling != "count" or not in_system(ref.location):
         return False
     p = ref.semantic_parent
     while p is not None and p.kind == CK.NAMESPACE and p.spelling != "std":
@@ -2611,7 +2611,7 @@ def system_call(c, names=None):
     if c.kind != CK.CALL_EXPR:
         return None
     ref = c.referenced
-    if ref is None or ref.kind != CK.FUNCTION_DECL or not ref.location.is_in_system_header:
+    if ref is None or ref.kind != CK.FUNCTION_DECL or not in_system(ref.location):
         return None
     return ref.spelling if names is None or ref.spelling in names else None
 
@@ -2623,7 +2623,7 @@ def plain_arguments(c):
         for x in a.walk_preorder():
             r = x.referenced if x.kind == CK.DECL_REF_EXPR else None
             if x.kind in (CK.MEMBER_REF_EXPR, CK.CXX_THIS_EXPR) or (r is not None and r.kind in (CK.PARM_DECL, CK.FIELD_DECL)) \
-                    or (r is not None and r.kind == CK.VAR_DECL and not r.location.is_in_system_header):
+                    or (r is not None and r.kind == CK.VAR_DECL and not in_system(r.location)):
                 return False
     return True
 

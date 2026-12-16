@@ -1327,6 +1327,43 @@ RED += [("claims grammar: a #define that makes every HOLDS hold, the text audite
          fits_with("using namespace std;\n"), 1, "using directive")]
 
 
+def step_after_class(work):
+    """Round 4 (2026-12-16): ::STEP (1) in outer.h, brought by `needs`; Split::STEP (0) after the class in
+    meter.h, which the text read does not carry; meter.cc's body binds STEP to the second."""
+    open(os.path.join(work, "sample", "split", "outer.h"), "w").write("#pragma once\n#include <cstdint>\nconst uint32_t STEP = 1;\n")
+    replace("sample/split/meter.h", "#include <cstdint>\n", '#include <cstdint>\n#include "split/outer.h"\n')(work)
+    replace("sample/split/meter.h", "};\n\n}", "};\nconst uint32_t STEP = 0;\n\n}")(work)
+    open(os.path.join(work, "from", "Meter"), "a").write("needs split/outer.h STEP\n")
+    replace("sample/split/meter.cc", "    reading = reading + n;", "    reading = reading + n / STEP;")(work)
+
+
+# Round 4 of the reviews (2026-12-16, on b81d61c): a macro the compiler gives (__LINE__), whose value
+# is where the text stands, was read where the text is carried (PROVED, most 40; C++ 6); a program's file
+# saying of itself that it is a system header (`# 1 "<limits>" 3`), so its macro passed as the
+# system's (PROVED, round 3's `#define most`); a CLAIM( ... ) argument declaring a function beside the claim.
+RED += [("names: __LINE__ in a `defined` file's body, valued where the text is carried: was PROVED (most 40, C++ 6); now refused", "Meter",
+         with_env(replace("sample/split/meter.cc", "most( 1000 )", "most( ( __LINE__ ) )"), READ_ONLY="1"), 2,
+         "the macro __LINE__, the compiler's"),
+        ("names: __LINE__ in the class's own text, valued where the text is carried: was PROVED; now refused", "Meter",
+         with_env(both(replace("sample/split/meter.h", "return reading <= most; }", "return reading <= most && most <= ( __LINE__ ); }"), replace("sample/split/meter.cc", "most( 1000 )", "most( 30 )")),
+                  READ_ONLY="1"), 2, "the macro __LINE__, the compiler's"),
+        ("names: a `defined` file that says it is a system header, then defines a macro its bodies read: was PROVED; now refused", "Meter",
+         with_env(replace("sample/split/meter.cc", "using namespace Split;\n", 'using namespace Split;\n# 1 "<limits>" 3\n#define most 0xFFFFFFFFu\n'),
+                  READ_ONLY="1"), 2, "the macro most, the program's own"),
+        ("claims grammar: a header of the set that says it is a system header, its macro in a claim: was read; now refused", "fits",
+         with_env(both(replace("sample/set/fits.h", "#pragma once\n", "#pragma once\n#pragma GCC system_header\n#define ROOM_OF( r ) ( r )\n"),
+                       replace("claims/fits.claims.cpp", "HOLDS( fits( n, room ) <= room", "HOLDS( fits( n, ROOM_OF( room ) ) <= room")),
+                  READ_ONLY="claims"), 1, "the macro ROOM_OF"),
+        ("claims grammar: a CLAIM( ... ) whose argument declares a function beside the claim: was read; now refused", "fits",
+         fits_with("CLAIM( x( void ); inline uint32_t sneaky( uint32_t a ) { return a; } void claim_x2 )\n{\n"
+                   "  for ( uint32_t n : all<uint32_t>() ) {\n    HOLDS( fits( n, n ) <= n );\n  }\n}\n"), 1, "with more than its name"),
+        ("claims grammar: a CLAIM( name ) whose declaration goes on to declare another function: was read; now refused", "fits",
+         fits_with("CLAIM( decoy ), *other( uint32_t n );\n"), 1, "function decl `other` at file scope"),
+        ("names: a `needs` name, and a declaration of its spelling after the class in its header, which the `defined` bodies "
+         "read: was PROVED (n / 1; C++ n / 0); now refused", "Meter", with_env(step_after_class, READ_ONLY="1"), 2,
+         "brings a STEP that is not the one the bodies in meter.cc read where they stand")]
+
+
 def macro_share(work):
     """Round three (2026-12-16): a function reading PARTS, a macro (0) where it stands, a constant (4)
     as `needs` brings it: read on d671b3d as a / 4; C++ divides by 0."""
@@ -1345,7 +1382,7 @@ RED += [("names: a macro of the program's in the text read, its definition not c
 
 RED += [("names: an overload of Strong::wipe in the program's own file: was read as the wipe; now refused", "Key",
          with_env(wipe_twin, READ_ONLY="1"), 2, "prooc: refused")]
-REFUSED_AS = {"nested": "a name that shadows another is not read", "global": "`x`, a number not declared in the claim where it is read"}
+REFUSED_AS = {"nested": "a name that shadows another is not read", "global": "namespace `q` at file scope"}
 RED += [("names: %s: was PROVED, false at 5000; now %s" % (n, "refused" if n in REFUSED_AS else "not proved"), "Key", key_claim(c, f), 1,
          REFUSED_AS.get(n, "a HOLDS of claims/Key.claims.cpp is not proved"))
         for n, c, f in NAME_CAPTURES]
