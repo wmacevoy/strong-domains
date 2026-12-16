@@ -1,0 +1,3947 @@
+{
+ "tree": 1,
+ "class": "Tags",
+ "klass": {
+  "~": "Klass",
+  "name": "Tags",
+  "qual": "Tags",
+  "place": "Tags.subject.hpp:93:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "mode",
+    "type": {
+     "~": "ClosedT",
+     "name": "Mode"
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Tags.subject.hpp:5892"
+   },
+   {
+    "~": "Field",
+    "#": 1,
+    "name": "tag",
+    "type": {
+     "~": "TextT",
+     "elem": {
+      "~": "Int",
+      "width": 32,
+      "signed": true,
+      "is_bool": false
+     },
+     "ctype": "std::vector<wchar_t>"
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Tags.subject.hpp:5921"
+   },
+   {
+    "~": "Field",
+    "#": 2,
+    "name": "last",
+    "type": {
+     "~": "TextT",
+     "elem": {
+      "~": "Int",
+      "width": 32,
+      "signed": true,
+      "is_bool": false
+     },
+     "ctype": "std::vector<wchar_t>"
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Tags.subject.hpp:5949"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "mode",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ],
+    [
+     "tag",
+     {
+      "~": "ref",
+      "to": 1
+     }
+    ],
+    [
+     "last",
+     {
+      "~": "ref",
+      "to": 2
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": [
+    [
+     "MOST",
+     32
+    ]
+   ]
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": [
+    [
+     "c:@S@Tags@MOST",
+     "MOST"
+    ]
+   ]
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 3,
+    "name": "take",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Tags.subject.hpp:101:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "c",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": true,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "c"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Tags.subject.hpp:102:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Decl",
+       "place": "Tags.subject.hpp:103:39",
+       "parens": 0,
+       "x": "d",
+       "type": {
+        "~": "ClosedT",
+        "name": "Deed"
+       },
+       "value": {
+        "~": "Virtual",
+        "place": "Tags.subject.hpp:103:43",
+        "parens": 0,
+        "obj": {
+         "~": "Name",
+         "place": "Tags.subject.hpp:103:43",
+         "parens": 0,
+         "x": "mode",
+         "what": "field",
+         "decl": "gen/Tags.subject.hpp:5892"
+        },
+        "closed": "Mode",
+        "method": "rule",
+        "args": [
+         {
+          "~": "Conv",
+          "place": "Tags.subject.hpp:103:55",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": true,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": true,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Tags.subject.hpp:103:55",
+           "parens": 0,
+           "x": "c",
+           "what": "param",
+           "decl": "gen/Tags.subject.hpp:4733"
+          },
+          "cast": false,
+          "same": true
+         }
+        ]
+       },
+       "word": "const"
+      },
+      {
+       "~": "Ite",
+       "place": "Tags.subject.hpp:104:5",
+       "parens": 0,
+       "c": {
+        "~": "NonZero",
+        "place": "Tags.subject.hpp:104:10",
+        "parens": 0,
+        "e": {
+         "~": "Virtual",
+         "place": "Tags.subject.hpp:104:10",
+         "parens": 0,
+         "obj": {
+          "~": "Name",
+          "place": "Tags.subject.hpp:104:10",
+          "parens": 0,
+          "x": "d",
+          "what": "local",
+          "decl": "gen/Tags.subject.hpp:4788"
+         },
+         "closed": "Deed",
+         "method": "opens",
+         "args": []
+        },
+        "width": 8
+       },
+       "then": {
+        "~": "Block",
+        "place": "Tags.subject.hpp:104:23",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "TextClear",
+          "place": "Tags.subject.hpp:105:7",
+          "parens": 0,
+          "field": "tag"
+         },
+         {
+          "~": "Set",
+          "place": "Tags.subject.hpp:106:7",
+          "parens": 0,
+          "target": {
+           "~": "Name",
+           "place": "Tags.subject.hpp:106:7",
+           "parens": 0,
+           "x": "mode",
+           "what": "field",
+           "decl": "gen/Tags.subject.hpp:5892"
+          },
+          "value": {
+           "~": "MakeShared",
+           "place": "Tags.subject.hpp:106:14",
+           "parens": 0,
+           "closed": "Mode",
+           "sub": {
+            "~": "Klass",
+            "#": 4,
+            "name": "Inside",
+            "qual": "Inside",
+            "place": "Tags.subject.hpp:82:7",
+            "is_function": false,
+            "fields": [],
+            "field": {
+             "~": "dict",
+             "items": []
+            },
+            "constants": {
+             "~": "dict",
+             "items": []
+            },
+            "constant_usrs": {
+             "~": "dict",
+             "items": []
+            },
+            "methods": [
+             {
+              "~": "Method",
+              "#": 5,
+              "name": "rule",
+              "const": true,
+              "public": true,
+              "result": {
+               "~": "ClosedT",
+               "name": "Deed"
+              },
+              "place": "Tags.subject.hpp:85:31",
+              "params": [
+               {
+                "~": "tuple",
+                "items": [
+                 "c",
+                 {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": true,
+                  "is_bool": false
+                 }
+                ]
+               }
+              ],
+              "declared": [
+               "c"
+              ],
+              "lengths": {
+               "~": "dict",
+               "items": []
+              },
+              "lent": [],
+              "borrowed": [],
+              "body": {
+               "~": "Block",
+               "place": "Tags.subject.hpp:86:3",
+               "parens": 0,
+               "stmts": [
+                {
+                 "~": "Ite",
+                 "place": "Tags.subject.hpp:87:5",
+                 "parens": 0,
+                 "c": {
+                  "~": "Cmp",
+                  "place": "Tags.subject.hpp:87:10",
+                  "parens": 0,
+                  "op": "==",
+                  "a": {
+                   "~": "Conv",
+                   "place": "Tags.subject.hpp:87:10",
+                   "parens": 0,
+                   "src": {
+                    "~": "Int",
+                    "width": 32,
+                    "signed": true,
+                    "is_bool": false
+                   },
+                   "dst": {
+                    "~": "Int",
+                    "width": 32,
+                    "signed": true,
+                    "is_bool": false
+                   },
+                   "e": {
+                    "~": "Conv",
+                    "place": "Tags.subject.hpp:87:10",
+                    "parens": 0,
+                    "src": {
+                     "~": "Int",
+                     "width": 32,
+                     "signed": true,
+                     "is_bool": false
+                    },
+                    "dst": {
+                     "~": "Int",
+                     "width": 32,
+                     "signed": true,
+                     "is_bool": false
+                    },
+                    "e": {
+                     "~": "Name",
+                     "place": "Tags.subject.hpp:87:10",
+                     "parens": 0,
+                     "x": "c",
+                     "what": "param",
+                     "decl": "gen/Tags.subject.hpp:4209"
+                    },
+                    "cast": false,
+                    "same": true
+                   },
+                   "cast": false,
+                   "same": false
+                  },
+                  "b": {
+                   "~": "Lit",
+                   "place": "Tags.subject.hpp:87:15",
+                   "parens": 0,
+                   "value": 93,
+                   "width": 32,
+                   "written": null,
+                   "converted": null
+                  },
+                  "signed": true
+                 },
+                 "then": {
+                  "~": "Ret",
+                  "place": "Tags.subject.hpp:87:22",
+                  "parens": 0,
+                  "value": {
+                   "~": "MakeShared",
+                   "place": "Tags.subject.hpp:87:29",
+                   "parens": 0,
+                   "closed": "Deed",
+                   "sub": {
+                    "~": "Klass",
+                    "#": 6,
+                    "name": "Close",
+                    "qual": "Close",
+                    "place": "Tags.subject.hpp:58:7",
+                    "is_function": false,
+                    "fields": [],
+                    "field": {
+                     "~": "dict",
+                     "items": []
+                    },
+                    "constants": {
+                     "~": "dict",
+                     "items": []
+                    },
+                    "constant_usrs": {
+                     "~": "dict",
+                     "items": []
+                    },
+                    "methods": [
+                     {
+                      "~": "Method",
+                      "#": 7,
+                      "name": "closes",
+                      "const": true,
+                      "public": true,
+                      "result": {
+                       "~": "Int",
+                       "width": 8,
+                       "signed": false,
+                       "is_bool": true
+                      },
+                      "place": "Tags.subject.hpp:61:8",
+                      "params": [],
+                      "declared": [],
+                      "lengths": {
+                       "~": "dict",
+                       "items": []
+                      },
+                      "lent": [],
+                      "borrowed": [],
+                      "body": {
+                       "~": "Block",
+                       "place": "Tags.subject.hpp:61:41",
+                       "parens": 0,
+                       "stmts": [
+                        {
+                         "~": "Ret",
+                         "place": "Tags.subject.hpp:61:43",
+                         "parens": 0,
+                         "value": {
+                          "~": "Truth",
+                          "place": "Tags.subject.hpp:61:50",
+                          "parens": 0,
+                          "value": true
+                         }
+                        }
+                       ]
+                      },
+                      "pre": [],
+                      "tested": false,
+                      "fuel": false,
+                      "post": [],
+                      "rec": false,
+                      "throws": false,
+                      "world": false,
+                      "ends": false,
+                      "words": [
+                       "{",
+                       "return",
+                       "true",
+                       ";",
+                       "}"
+                      ],
+                      "inits": [],
+                      "unread": null,
+                      "usr": "c:@S@Close@F@closes#1",
+                      "dtor": false,
+                      "throws_said": null
+                     },
+                     {
+                      "~": "Method",
+                      "#": 8,
+                      "name": "opens",
+                      "const": true,
+                      "public": true,
+                      "result": {
+                       "~": "Int",
+                       "width": 8,
+                       "signed": false,
+                       "is_bool": true
+                      },
+                      "place": "Tags.subject.hpp:35:16",
+                      "params": [],
+                      "declared": [],
+                      "lengths": {
+                       "~": "dict",
+                       "items": []
+                      },
+                      "lent": [],
+                      "borrowed": [],
+                      "body": {
+                       "~": "Block",
+                       "place": "Tags.subject.hpp:35:39",
+                       "parens": 0,
+                       "stmts": [
+                        {
+                         "~": "Ret",
+                         "place": "Tags.subject.hpp:35:41",
+                         "parens": 0,
+                         "value": {
+                          "~": "Truth",
+                          "place": "Tags.subject.hpp:35:48",
+                          "parens": 0,
+                          "value": false
+                         }
+                        }
+                       ]
+                      },
+                      "pre": [],
+                      "tested": false,
+                      "fuel": false,
+                      "post": [],
+                      "rec": false,
+                      "throws": false,
+                      "world": false,
+                      "ends": false,
+                      "words": [
+                       "{",
+                       "return",
+                       "false",
+                       ";",
+                       "}"
+                      ],
+                      "inits": [],
+                      "unread": null,
+                      "usr": "c:@S@Deed@F@opens#1",
+                      "dtor": false,
+                      "throws_said": null
+                     },
+                     {
+                      "~": "Method",
+                      "#": 9,
+                      "name": "holds",
+                      "const": true,
+                      "public": true,
+                      "result": {
+                       "~": "Int",
+                       "width": 8,
+                       "signed": false,
+                       "is_bool": true
+                      },
+                      "place": "Tags.subject.hpp:36:16",
+                      "params": [],
+                      "declared": [],
+                      "lengths": {
+                       "~": "dict",
+                       "items": []
+                      },
+                      "lent": [],
+                      "borrowed": [],
+                      "body": {
+                       "~": "Block",
+                       "place": "Tags.subject.hpp:36:39",
+                       "parens": 0,
+                       "stmts": [
+                        {
+                         "~": "Ret",
+                         "place": "Tags.subject.hpp:36:41",
+                         "parens": 0,
+                         "value": {
+                          "~": "Truth",
+                          "place": "Tags.subject.hpp:36:48",
+                          "parens": 0,
+                          "value": false
+                         }
+                        }
+                       ]
+                      },
+                      "pre": [],
+                      "tested": false,
+                      "fuel": false,
+                      "post": [],
+                      "rec": false,
+                      "throws": false,
+                      "world": false,
+                      "ends": false,
+                      "words": [
+                       "{",
+                       "return",
+                       "false",
+                       ";",
+                       "}"
+                      ],
+                      "inits": [],
+                      "unread": null,
+                      "usr": "c:@S@Deed@F@holds#1",
+                      "dtor": false,
+                      "throws_said": null
+                     },
+                     {
+                      "~": "Method",
+                      "#": 10,
+                      "name": "ch",
+                      "const": true,
+                      "public": true,
+                      "result": {
+                       "~": "Int",
+                       "width": 32,
+                       "signed": true,
+                       "is_bool": false
+                      },
+                      "place": "Tags.subject.hpp:38:19",
+                      "params": [],
+                      "declared": [],
+                      "lengths": {
+                       "~": "dict",
+                       "items": []
+                      },
+                      "lent": [],
+                      "borrowed": [],
+                      "body": {
+                       "~": "Block",
+                       "place": "Tags.subject.hpp:38:39",
+                       "parens": 0,
+                       "stmts": [
+                        {
+                         "~": "Ret",
+                         "place": "Tags.subject.hpp:38:41",
+                         "parens": 0,
+                         "value": {
+                          "~": "Lit",
+                          "place": "Tags.subject.hpp:38:48",
+                          "parens": 0,
+                          "value": 0,
+                          "width": 32,
+                          "written": "0",
+                          "converted": {
+                           "~": "Int",
+                           "width": 32,
+                           "signed": true,
+                           "is_bool": false
+                          }
+                         }
+                        }
+                       ]
+                      },
+                      "pre": [],
+                      "tested": false,
+                      "fuel": false,
+                      "post": [],
+                      "rec": false,
+                      "throws": false,
+                      "world": false,
+                      "ends": false,
+                      "words": [
+                       "{",
+                       "return",
+                       "0",
+                       ";",
+                       "}"
+                      ],
+                      "inits": [],
+                      "unread": null,
+                      "usr": "c:@S@Deed@F@ch#1",
+                      "dtor": false,
+                      "throws_said": null
+                     }
+                    ],
+                    "public": [
+                     {
+                      "~": "ref",
+                      "to": 7
+                     },
+                     {
+                      "~": "ref",
+                      "to": 8
+                     },
+                     {
+                      "~": "ref",
+                      "to": 9
+                     },
+                     {
+                      "~": "ref",
+                      "to": 10
+                     }
+                    ],
+                    "gives": {
+                     "~": "dict",
+                     "items": []
+                    },
+                    "uses": {
+                     "~": "dict",
+                     "items": []
+                    },
+                    "ctors": [],
+                    "factories": [],
+                    "only": false,
+                    "handles": {
+                     "~": "set",
+                     "items": []
+                    },
+                    "inv": null,
+                    "inv_words": []
+                   },
+                   "args": []
+                  }
+                 },
+                 "other": null
+                },
+                {
+                 "~": "Ite",
+                 "place": "Tags.subject.hpp:88:5",
+                 "parens": 0,
+                 "c": {
+                  "~": "Cmp",
+                  "place": "Tags.subject.hpp:88:10",
+                  "parens": 0,
+                  "op": "==",
+                  "a": {
+                   "~": "Conv",
+                   "place": "Tags.subject.hpp:88:10",
+                   "parens": 0,
+                   "src": {
+                    "~": "Int",
+                    "width": 32,
+                    "signed": true,
+                    "is_bool": false
+                   },
+                   "dst": {
+                    "~": "Int",
+                    "width": 32,
+                    "signed": true,
+                    "is_bool": false
+                   },
+                   "e": {
+                    "~": "Conv",
+                    "place": "Tags.subject.hpp:88:10",
+                    "parens": 0,
+                    "src": {
+                     "~": "Int",
+                     "width": 32,
+                     "signed": true,
+                     "is_bool": false
+                    },
+                    "dst": {
+                     "~": "Int",
+                     "width": 32,
+                     "signed": true,
+                     "is_bool": false
+                    },
+                    "e": {
+                     "~": "Name",
+                     "place": "Tags.subject.hpp:88:10",
+                     "parens": 0,
+                     "x": "c",
+                     "what": "param",
+                     "decl": "gen/Tags.subject.hpp:4209"
+                    },
+                    "cast": false,
+                    "same": true
+                   },
+                   "cast": false,
+                   "same": false
+                  },
+                  "b": {
+                   "~": "Lit",
+                   "place": "Tags.subject.hpp:88:15",
+                   "parens": 0,
+                   "value": 91,
+                   "width": 32,
+                   "written": null,
+                   "converted": null
+                  },
+                  "signed": true
+                 },
+                 "then": {
+                  "~": "Ret",
+                  "place": "Tags.subject.hpp:88:22",
+                  "parens": 0,
+                  "value": {
+                   "~": "MakeShared",
+                   "place": "Tags.subject.hpp:88:29",
+                   "parens": 0,
+                   "closed": "Deed",
+                   "sub": {
+                    "~": "Klass",
+                    "#": 11,
+                    "name": "Open",
+                    "qual": "Open",
+                    "place": "Tags.subject.hpp:43:7",
+                    "is_function": false,
+                    "fields": [],
+                    "field": {
+                     "~": "dict",
+                     "items": []
+                    },
+                    "constants": {
+                     "~": "dict",
+                     "items": []
+                    },
+                    "constant_usrs": {
+                     "~": "dict",
+                     "items": []
+                    },
+                    "methods": [
+                     {
+                      "~": "Method",
+                      "#": 12,
+                      "name": "opens",
+                      "const": true,
+                      "public": true,
+                      "result": {
+                       "~": "Int",
+                       "width": 8,
+                       "signed": false,
+                       "is_bool": true
+                      },
+                      "place": "Tags.subject.hpp:46:8",
+                      "params": [],
+                      "declared": [],
+                      "lengths": {
+                       "~": "dict",
+                       "items": []
+                      },
+                      "lent": [],
+                      "borrowed": [],
+                      "body": {
+                       "~": "Block",
+                       "place": "Tags.subject.hpp:46:40",
+                       "parens": 0,
+                       "stmts": [
+                        {
+                         "~": "Ret",
+                         "place": "Tags.subject.hpp:46:42",
+                         "parens": 0,
+                         "value": {
+                          "~": "Truth",
+                          "place": "Tags.subject.hpp:46:49",
+                          "parens": 0,
+                          "value": true
+                         }
+                        }
+                       ]
+                      },
+                      "pre": [],
+                      "tested": false,
+                      "fuel": false,
+                      "post": [],
+                      "rec": false,
+                      "throws": false,
+                      "world": false,
+                      "ends": false,
+                      "words": [
+                       "{",
+                       "return",
+                       "true",
+                       ";",
+                       "}"
+                      ],
+                      "inits": [],
+                      "unread": null,
+                      "usr": "c:@S@Open@F@opens#1",
+                      "dtor": false,
+                      "throws_said": null
+                     },
+                     {
+                      "~": "Method",
+                      "#": 13,
+                      "name": "holds",
+                      "const": true,
+                      "public": true,
+                      "result": {
+                       "~": "Int",
+                       "width": 8,
+                       "signed": false,
+                       "is_bool": true
+                      },
+                      "place": "Tags.subject.hpp:36:16",
+                      "params": [],
+                      "declared": [],
+                      "lengths": {
+                       "~": "dict",
+                       "items": []
+                      },
+                      "lent": [],
+                      "borrowed": [],
+                      "body": {
+                       "~": "Block",
+                       "place": "Tags.subject.hpp:36:39",
+                       "parens": 0,
+                       "stmts": [
+                        {
+                         "~": "Ret",
+                         "place": "Tags.subject.hpp:36:41",
+                         "parens": 0,
+                         "value": {
+                          "~": "Truth",
+                          "place": "Tags.subject.hpp:36:48",
+                          "parens": 0,
+                          "value": false
+                         }
+                        }
+                       ]
+                      },
+                      "pre": [],
+                      "tested": false,
+                      "fuel": false,
+                      "post": [],
+                      "rec": false,
+                      "throws": false,
+                      "world": false,
+                      "ends": false,
+                      "words": [
+                       "{",
+                       "return",
+                       "false",
+                       ";",
+                       "}"
+                      ],
+                      "inits": [],
+                      "unread": null,
+                      "usr": "c:@S@Deed@F@holds#1",
+                      "dtor": false,
+                      "throws_said": null
+                     },
+                     {
+                      "~": "Method",
+                      "#": 14,
+                      "name": "closes",
+                      "const": true,
+                      "public": true,
+                      "result": {
+                       "~": "Int",
+                       "width": 8,
+                       "signed": false,
+                       "is_bool": true
+                      },
+                      "place": "Tags.subject.hpp:37:16",
+                      "params": [],
+                      "declared": [],
+                      "lengths": {
+                       "~": "dict",
+                       "items": []
+                      },
+                      "lent": [],
+                      "borrowed": [],
+                      "body": {
+                       "~": "Block",
+                       "place": "Tags.subject.hpp:37:40",
+                       "parens": 0,
+                       "stmts": [
+                        {
+                         "~": "Ret",
+                         "place": "Tags.subject.hpp:37:42",
+                         "parens": 0,
+                         "value": {
+                          "~": "Truth",
+                          "place": "Tags.subject.hpp:37:49",
+                          "parens": 0,
+                          "value": false
+                         }
+                        }
+                       ]
+                      },
+                      "pre": [],
+                      "tested": false,
+                      "fuel": false,
+                      "post": [],
+                      "rec": false,
+                      "throws": false,
+                      "world": false,
+                      "ends": false,
+                      "words": [
+                       "{",
+                       "return",
+                       "false",
+                       ";",
+                       "}"
+                      ],
+                      "inits": [],
+                      "unread": null,
+                      "usr": "c:@S@Deed@F@closes#1",
+                      "dtor": false,
+                      "throws_said": null
+                     },
+                     {
+                      "~": "Method",
+                      "#": 15,
+                      "name": "ch",
+                      "const": true,
+                      "public": true,
+                      "result": {
+                       "~": "Int",
+                       "width": 32,
+                       "signed": true,
+                       "is_bool": false
+                      },
+                      "place": "Tags.subject.hpp:38:19",
+                      "params": [],
+                      "declared": [],
+                      "lengths": {
+                       "~": "dict",
+                       "items": []
+                      },
+                      "lent": [],
+                      "borrowed": [],
+                      "body": {
+                       "~": "Block",
+                       "place": "Tags.subject.hpp:38:39",
+                       "parens": 0,
+                       "stmts": [
+                        {
+                         "~": "Ret",
+                         "place": "Tags.subject.hpp:38:41",
+                         "parens": 0,
+                         "value": {
+                          "~": "Lit",
+                          "place": "Tags.subject.hpp:38:48",
+                          "parens": 0,
+                          "value": 0,
+                          "width": 32,
+                          "written": "0",
+                          "converted": {
+                           "~": "Int",
+                           "width": 32,
+                           "signed": true,
+                           "is_bool": false
+                          }
+                         }
+                        }
+                       ]
+                      },
+                      "pre": [],
+                      "tested": false,
+                      "fuel": false,
+                      "post": [],
+                      "rec": false,
+                      "throws": false,
+                      "world": false,
+                      "ends": false,
+                      "words": [
+                       "{",
+                       "return",
+                       "0",
+                       ";",
+                       "}"
+                      ],
+                      "inits": [],
+                      "unread": null,
+                      "usr": "c:@S@Deed@F@ch#1",
+                      "dtor": false,
+                      "throws_said": null
+                     }
+                    ],
+                    "public": [
+                     {
+                      "~": "ref",
+                      "to": 12
+                     },
+                     {
+                      "~": "ref",
+                      "to": 13
+                     },
+                     {
+                      "~": "ref",
+                      "to": 14
+                     },
+                     {
+                      "~": "ref",
+                      "to": 15
+                     }
+                    ],
+                    "gives": {
+                     "~": "dict",
+                     "items": []
+                    },
+                    "uses": {
+                     "~": "dict",
+                     "items": []
+                    },
+                    "ctors": [],
+                    "factories": [],
+                    "only": false,
+                    "handles": {
+                     "~": "set",
+                     "items": []
+                    },
+                    "inv": null,
+                    "inv_words": []
+                   },
+                   "args": []
+                  }
+                 },
+                 "other": null
+                },
+                {
+                 "~": "Ite",
+                 "place": "Tags.subject.hpp:89:5",
+                 "parens": 0,
+                 "c": {
+                  "~": "Cmp",
+                  "place": "Tags.subject.hpp:89:10",
+                  "parens": 0,
+                  "op": "<",
+                  "a": {
+                   "~": "Conv",
+                   "place": "Tags.subject.hpp:89:10",
+                   "parens": 0,
+                   "src": {
+                    "~": "Int",
+                    "width": 32,
+                    "signed": true,
+                    "is_bool": false
+                   },
+                   "dst": {
+                    "~": "Int",
+                    "width": 32,
+                    "signed": true,
+                    "is_bool": false
+                   },
+                   "e": {
+                    "~": "Conv",
+                    "place": "Tags.subject.hpp:89:10",
+                    "parens": 0,
+                    "src": {
+                     "~": "Int",
+                     "width": 32,
+                     "signed": true,
+                     "is_bool": false
+                    },
+                    "dst": {
+                     "~": "Int",
+                     "width": 32,
+                     "signed": true,
+                     "is_bool": false
+                    },
+                    "e": {
+                     "~": "Name",
+                     "place": "Tags.subject.hpp:89:10",
+                     "parens": 0,
+                     "x": "c",
+                     "what": "param",
+                     "decl": "gen/Tags.subject.hpp:4209"
+                    },
+                    "cast": false,
+                    "same": true
+                   },
+                   "cast": false,
+                   "same": false
+                  },
+                  "b": {
+                   "~": "Lit",
+                   "place": "Tags.subject.hpp:89:14",
+                   "parens": 0,
+                   "value": 32,
+                   "width": 32,
+                   "written": "0x20",
+                   "converted": null
+                  },
+                  "signed": true
+                 },
+                 "then": {
+                  "~": "Ret",
+                  "place": "Tags.subject.hpp:89:21",
+                  "parens": 0,
+                  "value": {
+                   "~": "MakeShared",
+                   "place": "Tags.subject.hpp:89:28",
+                   "parens": 0,
+                   "closed": "Deed",
+                   "sub": {
+                    "~": "Klass",
+                    "#": 16,
+                    "name": "Pass",
+                    "qual": "Pass",
+                    "place": "Tags.subject.hpp:40:7",
+                    "is_function": false,
+                    "fields": [],
+                    "field": {
+                     "~": "dict",
+                     "items": []
+                    },
+                    "constants": {
+                     "~": "dict",
+                     "items": []
+                    },
+                    "constant_usrs": {
+                     "~": "dict",
+                     "items": []
+                    },
+                    "methods": [
+                     {
+                      "~": "Method",
+                      "#": 17,
+                      "name": "opens",
+                      "const": true,
+                      "public": true,
+                      "result": {
+                       "~": "Int",
+                       "width": 8,
+                       "signed": false,
+                       "is_bool": true
+                      },
+                      "place": "Tags.subject.hpp:35:16",
+                      "params": [],
+                      "declared": [],
+                      "lengths": {
+                       "~": "dict",
+                       "items": []
+                      },
+                      "lent": [],
+                      "borrowed": [],
+                      "body": {
+                       "~": "Block",
+                       "place": "Tags.subject.hpp:35:39",
+                       "parens": 0,
+                       "stmts": [
+                        {
+                         "~": "Ret",
+                         "place": "Tags.subject.hpp:35:41",
+                         "parens": 0,
+                         "value": {
+                          "~": "Truth",
+                          "place": "Tags.subject.hpp:35:48",
+                          "parens": 0,
+                          "value": false
+                         }
+                        }
+                       ]
+                      },
+                      "pre": [],
+                      "tested": false,
+                      "fuel": false,
+                      "post": [],
+                      "rec": false,
+                      "throws": false,
+                      "world": false,
+                      "ends": false,
+                      "words": [
+                       "{",
+                       "return",
+                       "false",
+                       ";",
+                       "}"
+                      ],
+                      "inits": [],
+                      "unread": null,
+                      "usr": "c:@S@Deed@F@opens#1",
+                      "dtor": false,
+                      "throws_said": null
+                     },
+                     {
+                      "~": "Method",
+                      "#": 18,
+                      "name": "holds",
+                      "const": true,
+                      "public": true,
+                      "result": {
+                       "~": "Int",
+                       "width": 8,
+                       "signed": false,
+                       "is_bool": true
+                      },
+                      "place": "Tags.subject.hpp:36:16",
+                      "params": [],
+                      "declared": [],
+                      "lengths": {
+                       "~": "dict",
+                       "items": []
+                      },
+                      "lent": [],
+                      "borrowed": [],
+                      "body": {
+                       "~": "Block",
+                       "place": "Tags.subject.hpp:36:39",
+                       "parens": 0,
+                       "stmts": [
+                        {
+                         "~": "Ret",
+                         "place": "Tags.subject.hpp:36:41",
+                         "parens": 0,
+                         "value": {
+                          "~": "Truth",
+                          "place": "Tags.subject.hpp:36:48",
+                          "parens": 0,
+                          "value": false
+                         }
+                        }
+                       ]
+                      },
+                      "pre": [],
+                      "tested": false,
+                      "fuel": false,
+                      "post": [],
+                      "rec": false,
+                      "throws": false,
+                      "world": false,
+                      "ends": false,
+                      "words": [
+                       "{",
+                       "return",
+                       "false",
+                       ";",
+                       "}"
+                      ],
+                      "inits": [],
+                      "unread": null,
+                      "usr": "c:@S@Deed@F@holds#1",
+                      "dtor": false,
+                      "throws_said": null
+                     },
+                     {
+                      "~": "Method",
+                      "#": 19,
+                      "name": "closes",
+                      "const": true,
+                      "public": true,
+                      "result": {
+                       "~": "Int",
+                       "width": 8,
+                       "signed": false,
+                       "is_bool": true
+                      },
+                      "place": "Tags.subject.hpp:37:16",
+                      "params": [],
+                      "declared": [],
+                      "lengths": {
+                       "~": "dict",
+                       "items": []
+                      },
+                      "lent": [],
+                      "borrowed": [],
+                      "body": {
+                       "~": "Block",
+                       "place": "Tags.subject.hpp:37:40",
+                       "parens": 0,
+                       "stmts": [
+                        {
+                         "~": "Ret",
+                         "place": "Tags.subject.hpp:37:42",
+                         "parens": 0,
+                         "value": {
+                          "~": "Truth",
+                          "place": "Tags.subject.hpp:37:49",
+                          "parens": 0,
+                          "value": false
+                         }
+                        }
+                       ]
+                      },
+                      "pre": [],
+                      "tested": false,
+                      "fuel": false,
+                      "post": [],
+                      "rec": false,
+                      "throws": false,
+                      "world": false,
+                      "ends": false,
+                      "words": [
+                       "{",
+                       "return",
+                       "false",
+                       ";",
+                       "}"
+                      ],
+                      "inits": [],
+                      "unread": null,
+                      "usr": "c:@S@Deed@F@closes#1",
+                      "dtor": false,
+                      "throws_said": null
+                     },
+                     {
+                      "~": "Method",
+                      "#": 20,
+                      "name": "ch",
+                      "const": true,
+                      "public": true,
+                      "result": {
+                       "~": "Int",
+                       "width": 32,
+                       "signed": true,
+                       "is_bool": false
+                      },
+                      "place": "Tags.subject.hpp:38:19",
+                      "params": [],
+                      "declared": [],
+                      "lengths": {
+                       "~": "dict",
+                       "items": []
+                      },
+                      "lent": [],
+                      "borrowed": [],
+                      "body": {
+                       "~": "Block",
+                       "place": "Tags.subject.hpp:38:39",
+                       "parens": 0,
+                       "stmts": [
+                        {
+                         "~": "Ret",
+                         "place": "Tags.subject.hpp:38:41",
+                         "parens": 0,
+                         "value": {
+                          "~": "Lit",
+                          "place": "Tags.subject.hpp:38:48",
+                          "parens": 0,
+                          "value": 0,
+                          "width": 32,
+                          "written": "0",
+                          "converted": {
+                           "~": "Int",
+                           "width": 32,
+                           "signed": true,
+                           "is_bool": false
+                          }
+                         }
+                        }
+                       ]
+                      },
+                      "pre": [],
+                      "tested": false,
+                      "fuel": false,
+                      "post": [],
+                      "rec": false,
+                      "throws": false,
+                      "world": false,
+                      "ends": false,
+                      "words": [
+                       "{",
+                       "return",
+                       "0",
+                       ";",
+                       "}"
+                      ],
+                      "inits": [],
+                      "unread": null,
+                      "usr": "c:@S@Deed@F@ch#1",
+                      "dtor": false,
+                      "throws_said": null
+                     }
+                    ],
+                    "public": [
+                     {
+                      "~": "ref",
+                      "to": 17
+                     },
+                     {
+                      "~": "ref",
+                      "to": 18
+                     },
+                     {
+                      "~": "ref",
+                      "to": 19
+                     },
+                     {
+                      "~": "ref",
+                      "to": 20
+                     }
+                    ],
+                    "gives": {
+                     "~": "dict",
+                     "items": []
+                    },
+                    "uses": {
+                     "~": "dict",
+                     "items": []
+                    },
+                    "ctors": [],
+                    "factories": [],
+                    "only": false,
+                    "handles": {
+                     "~": "set",
+                     "items": []
+                    },
+                    "inv": null,
+                    "inv_words": []
+                   },
+                   "args": []
+                  }
+                 },
+                 "other": null
+                },
+                {
+                 "~": "Ret",
+                 "place": "Tags.subject.hpp:90:5",
+                 "parens": 0,
+                 "value": {
+                  "~": "MakeShared",
+                  "place": "Tags.subject.hpp:90:12",
+                  "parens": 0,
+                  "closed": "Deed",
+                  "sub": {
+                   "~": "Klass",
+                   "#": 21,
+                   "name": "Hold",
+                   "qual": "Hold",
+                   "place": "Tags.subject.hpp:48:7",
+                   "is_function": false,
+                   "fields": [
+                    {
+                     "~": "Field",
+                     "#": 22,
+                     "name": "held",
+                     "type": {
+                      "~": "Int",
+                      "width": 32,
+                      "signed": true,
+                      "is_bool": false
+                     },
+                     "count": null,
+                     "chars": false,
+                     "buffer": null,
+                     "decl": "gen/Tags.subject.hpp:3547"
+                    }
+                   ],
+                   "field": {
+                    "~": "dict",
+                    "items": [
+                     [
+                      "held",
+                      {
+                       "~": "ref",
+                       "to": 22
+                      }
+                     ]
+                    ]
+                   },
+                   "constants": {
+                    "~": "dict",
+                    "items": []
+                   },
+                   "constant_usrs": {
+                    "~": "dict",
+                    "items": []
+                   },
+                   "methods": [
+                    {
+                     "~": "Method",
+                     "#": 23,
+                     "name": "holds",
+                     "const": true,
+                     "public": true,
+                     "result": {
+                      "~": "Int",
+                      "width": 8,
+                      "signed": false,
+                      "is_bool": true
+                     },
+                     "place": "Tags.subject.hpp:52:8",
+                     "params": [],
+                     "declared": [],
+                     "lengths": {
+                      "~": "dict",
+                      "items": []
+                     },
+                     "lent": [],
+                     "borrowed": [],
+                     "body": {
+                      "~": "Block",
+                      "place": "Tags.subject.hpp:52:40",
+                      "parens": 0,
+                      "stmts": [
+                       {
+                        "~": "Ret",
+                        "place": "Tags.subject.hpp:52:42",
+                        "parens": 0,
+                        "value": {
+                         "~": "Truth",
+                         "place": "Tags.subject.hpp:52:49",
+                         "parens": 0,
+                         "value": true
+                        }
+                       }
+                      ]
+                     },
+                     "pre": [],
+                     "tested": false,
+                     "fuel": false,
+                     "post": [],
+                     "rec": false,
+                     "throws": false,
+                     "world": false,
+                     "ends": false,
+                     "words": [
+                      "{",
+                      "return",
+                      "true",
+                      ";",
+                      "}"
+                     ],
+                     "inits": [],
+                     "unread": null,
+                     "usr": "c:@S@Hold@F@holds#1",
+                     "dtor": false,
+                     "throws_said": null
+                    },
+                    {
+                     "~": "Method",
+                     "#": 24,
+                     "name": "ch",
+                     "const": true,
+                     "public": true,
+                     "result": {
+                      "~": "Int",
+                      "width": 32,
+                      "signed": true,
+                      "is_bool": false
+                     },
+                     "place": "Tags.subject.hpp:53:11",
+                     "params": [],
+                     "declared": [],
+                     "lengths": {
+                      "~": "dict",
+                      "items": []
+                     },
+                     "lent": [],
+                     "borrowed": [],
+                     "body": {
+                      "~": "Block",
+                      "place": "Tags.subject.hpp:53:40",
+                      "parens": 0,
+                      "stmts": [
+                       {
+                        "~": "Ret",
+                        "place": "Tags.subject.hpp:53:42",
+                        "parens": 0,
+                        "value": {
+                         "~": "Conv",
+                         "place": "Tags.subject.hpp:53:49",
+                         "parens": 0,
+                         "src": {
+                          "~": "Int",
+                          "width": 32,
+                          "signed": true,
+                          "is_bool": false
+                         },
+                         "dst": {
+                          "~": "Int",
+                          "width": 32,
+                          "signed": true,
+                          "is_bool": false
+                         },
+                         "e": {
+                          "~": "Name",
+                          "place": "Tags.subject.hpp:53:49",
+                          "parens": 0,
+                          "x": "held",
+                          "what": "field",
+                          "decl": "gen/Tags.subject.hpp:3547"
+                         },
+                         "cast": false,
+                         "same": false
+                        }
+                       }
+                      ]
+                     },
+                     "pre": [],
+                     "tested": false,
+                     "fuel": false,
+                     "post": [],
+                     "rec": false,
+                     "throws": false,
+                     "world": false,
+                     "ends": false,
+                     "words": [
+                      "{",
+                      "return",
+                      "held",
+                      ";",
+                      "}"
+                     ],
+                     "inits": [],
+                     "unread": null,
+                     "usr": "c:@S@Hold@F@ch#1",
+                     "dtor": false,
+                     "throws_said": null
+                    },
+                    {
+                     "~": "Method",
+                     "#": 25,
+                     "name": "opens",
+                     "const": true,
+                     "public": true,
+                     "result": {
+                      "~": "Int",
+                      "width": 8,
+                      "signed": false,
+                      "is_bool": true
+                     },
+                     "place": "Tags.subject.hpp:35:16",
+                     "params": [],
+                     "declared": [],
+                     "lengths": {
+                      "~": "dict",
+                      "items": []
+                     },
+                     "lent": [],
+                     "borrowed": [],
+                     "body": {
+                      "~": "Block",
+                      "place": "Tags.subject.hpp:35:39",
+                      "parens": 0,
+                      "stmts": [
+                       {
+                        "~": "Ret",
+                        "place": "Tags.subject.hpp:35:41",
+                        "parens": 0,
+                        "value": {
+                         "~": "Truth",
+                         "place": "Tags.subject.hpp:35:48",
+                         "parens": 0,
+                         "value": false
+                        }
+                       }
+                      ]
+                     },
+                     "pre": [],
+                     "tested": false,
+                     "fuel": false,
+                     "post": [],
+                     "rec": false,
+                     "throws": false,
+                     "world": false,
+                     "ends": false,
+                     "words": [
+                      "{",
+                      "return",
+                      "false",
+                      ";",
+                      "}"
+                     ],
+                     "inits": [],
+                     "unread": null,
+                     "usr": "c:@S@Deed@F@opens#1",
+                     "dtor": false,
+                     "throws_said": null
+                    },
+                    {
+                     "~": "Method",
+                     "#": 26,
+                     "name": "closes",
+                     "const": true,
+                     "public": true,
+                     "result": {
+                      "~": "Int",
+                      "width": 8,
+                      "signed": false,
+                      "is_bool": true
+                     },
+                     "place": "Tags.subject.hpp:37:16",
+                     "params": [],
+                     "declared": [],
+                     "lengths": {
+                      "~": "dict",
+                      "items": []
+                     },
+                     "lent": [],
+                     "borrowed": [],
+                     "body": {
+                      "~": "Block",
+                      "place": "Tags.subject.hpp:37:40",
+                      "parens": 0,
+                      "stmts": [
+                       {
+                        "~": "Ret",
+                        "place": "Tags.subject.hpp:37:42",
+                        "parens": 0,
+                        "value": {
+                         "~": "Truth",
+                         "place": "Tags.subject.hpp:37:49",
+                         "parens": 0,
+                         "value": false
+                        }
+                       }
+                      ]
+                     },
+                     "pre": [],
+                     "tested": false,
+                     "fuel": false,
+                     "post": [],
+                     "rec": false,
+                     "throws": false,
+                     "world": false,
+                     "ends": false,
+                     "words": [
+                      "{",
+                      "return",
+                      "false",
+                      ";",
+                      "}"
+                     ],
+                     "inits": [],
+                     "unread": null,
+                     "usr": "c:@S@Deed@F@closes#1",
+                     "dtor": false,
+                     "throws_said": null
+                    }
+                   ],
+                   "public": [
+                    {
+                     "~": "ref",
+                     "to": 23
+                    },
+                    {
+                     "~": "ref",
+                     "to": 24
+                    },
+                    {
+                     "~": "ref",
+                     "to": 25
+                    },
+                    {
+                     "~": "ref",
+                     "to": 26
+                    }
+                   ],
+                   "gives": {
+                    "~": "dict",
+                    "items": []
+                   },
+                   "uses": {
+                    "~": "dict",
+                    "items": []
+                   },
+                   "ctors": [
+                    {
+                     "~": "Method",
+                     "name": "new",
+                     "const": false,
+                     "public": true,
+                     "result": null,
+                     "place": "Tags.subject.hpp:51:12",
+                     "params": [
+                      {
+                       "~": "tuple",
+                       "items": [
+                        "c",
+                        {
+                         "~": "Int",
+                         "width": 32,
+                         "signed": true,
+                         "is_bool": false
+                        }
+                       ]
+                      }
+                     ],
+                     "declared": [
+                      "c"
+                     ],
+                     "lengths": {
+                      "~": "dict",
+                      "items": []
+                     },
+                     "lent": [],
+                     "borrowed": [],
+                     "body": {
+                      "~": "Block",
+                      "place": "Tags.subject.hpp:51:51",
+                      "parens": 0,
+                      "stmts": []
+                     },
+                     "pre": [],
+                     "tested": false,
+                     "fuel": false,
+                     "post": [],
+                     "rec": false,
+                     "throws": false,
+                     "world": false,
+                     "ends": false,
+                     "words": [
+                      "{",
+                      "}"
+                     ],
+                     "inits": [
+                      {
+                       "~": "Init",
+                       "place": "Tags.subject.hpp:51:41",
+                       "parens": 0,
+                       "field": "held",
+                       "value": {
+                        "~": "Conv",
+                        "place": "Tags.subject.hpp:51:47",
+                        "parens": 0,
+                        "src": {
+                         "~": "Int",
+                         "width": 32,
+                         "signed": true,
+                         "is_bool": false
+                        },
+                        "dst": {
+                         "~": "Int",
+                         "width": 32,
+                         "signed": true,
+                         "is_bool": false
+                        },
+                        "e": {
+                         "~": "Name",
+                         "place": "Tags.subject.hpp:51:47",
+                         "parens": 0,
+                         "x": "c",
+                         "what": "param",
+                         "decl": "gen/Tags.subject.hpp:3387"
+                        },
+                        "cast": false,
+                        "same": true
+                       }
+                      }
+                     ],
+                     "unread": null,
+                     "usr": "c:@S@Hold@F@Hold#W#",
+                     "dtor": false,
+                     "throws_said": null
+                    }
+                   ],
+                   "factories": [],
+                   "only": false,
+                   "handles": {
+                    "~": "set",
+                    "items": []
+                   },
+                   "inv": null,
+                   "inv_words": []
+                  },
+                  "args": [
+                   {
+                    "~": "Name",
+                    "place": "Tags.subject.hpp:90:42",
+                    "parens": 0,
+                    "x": "c",
+                    "what": "param",
+                    "decl": "gen/Tags.subject.hpp:4209"
+                   }
+                  ]
+                 }
+                }
+               ]
+              },
+              "pre": [],
+              "tested": false,
+              "fuel": false,
+              "post": [],
+              "rec": false,
+              "throws": false,
+              "world": false,
+              "ends": false,
+              "words": [
+               "{",
+               "if",
+               "(",
+               "c",
+               "==",
+               "L']'",
+               ")",
+               "return",
+               "std",
+               "::",
+               "make_shared",
+               "<",
+               "const",
+               "Close",
+               ">",
+               "(",
+               ")",
+               ";",
+               "if",
+               "(",
+               "c",
+               "==",
+               "L'['",
+               ")",
+               "return",
+               "std",
+               "::",
+               "make_shared",
+               "<",
+               "const",
+               "Open",
+               ">",
+               "(",
+               ")",
+               ";",
+               "if",
+               "(",
+               "c",
+               "<",
+               "0x20",
+               ")",
+               "return",
+               "std",
+               "::",
+               "make_shared",
+               "<",
+               "const",
+               "Pass",
+               ">",
+               "(",
+               ")",
+               ";",
+               "return",
+               "std",
+               "::",
+               "make_shared",
+               "<",
+               "const",
+               "Hold",
+               ">",
+               "(",
+               "c",
+               ")",
+               ";",
+               "}"
+              ],
+              "inits": [],
+              "unread": null,
+              "usr": "c:@S@Inside@F@rule#W#1",
+              "dtor": false,
+              "throws_said": null
+             }
+            ],
+            "public": [
+             {
+              "~": "ref",
+              "to": 5
+             }
+            ],
+            "gives": {
+             "~": "dict",
+             "items": []
+            },
+            "uses": {
+             "~": "dict",
+             "items": []
+            },
+            "ctors": [],
+            "factories": [],
+            "only": false,
+            "handles": {
+             "~": "set",
+             "items": []
+            },
+            "inv": null,
+            "inv_words": []
+           },
+           "args": []
+          }
+         }
+        ]
+       },
+       "other": null
+      },
+      {
+       "~": "Ite",
+       "place": "Tags.subject.hpp:108:5",
+       "parens": 0,
+       "c": {
+        "~": "Logic",
+        "place": "Tags.subject.hpp:108:10",
+        "parens": 0,
+        "op": "&&",
+        "a": {
+         "~": "NonZero",
+         "place": "Tags.subject.hpp:108:10",
+         "parens": 0,
+         "e": {
+          "~": "Virtual",
+          "place": "Tags.subject.hpp:108:10",
+          "parens": 0,
+          "obj": {
+           "~": "Name",
+           "place": "Tags.subject.hpp:108:10",
+           "parens": 0,
+           "x": "d",
+           "what": "local",
+           "decl": "gen/Tags.subject.hpp:4788"
+          },
+          "closed": "Deed",
+          "method": "holds",
+          "args": []
+         },
+         "width": 8
+        },
+        "b": {
+         "~": "Cmp",
+         "place": "Tags.subject.hpp:108:24",
+         "parens": 0,
+         "op": "<",
+         "a": {
+          "~": "TextSize",
+          "place": "Tags.subject.hpp:108:24",
+          "parens": 0,
+          "field": "tag"
+         },
+         "b": {
+          "~": "Lit",
+          "place": "Tags.subject.hpp:108:37",
+          "parens": 0,
+          "value": 32,
+          "width": 64,
+          "written": null,
+          "converted": null
+         },
+         "signed": false
+        }
+       },
+       "then": {
+        "~": "TextPush",
+        "place": "Tags.subject.hpp:108:44",
+        "parens": 0,
+        "field": "tag",
+        "value": {
+         "~": "Conv",
+         "place": "Tags.subject.hpp:108:59",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": true,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": true,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Virtual",
+          "place": "Tags.subject.hpp:108:59",
+          "parens": 0,
+          "obj": {
+           "~": "Name",
+           "place": "Tags.subject.hpp:108:59",
+           "parens": 0,
+           "x": "d",
+           "what": "local",
+           "decl": "gen/Tags.subject.hpp:4788"
+          },
+          "closed": "Deed",
+          "method": "ch",
+          "args": []
+         },
+         "cast": false,
+         "same": true
+        }
+       },
+       "other": null
+      },
+      {
+       "~": "Ite",
+       "place": "Tags.subject.hpp:109:5",
+       "parens": 0,
+       "c": {
+        "~": "NonZero",
+        "place": "Tags.subject.hpp:109:10",
+        "parens": 0,
+        "e": {
+         "~": "Virtual",
+         "place": "Tags.subject.hpp:109:10",
+         "parens": 0,
+         "obj": {
+          "~": "Name",
+          "place": "Tags.subject.hpp:109:10",
+          "parens": 0,
+          "x": "d",
+          "what": "local",
+          "decl": "gen/Tags.subject.hpp:4788"
+         },
+         "closed": "Deed",
+         "method": "closes",
+         "args": []
+        },
+        "width": 8
+       },
+       "then": {
+        "~": "Block",
+        "place": "Tags.subject.hpp:109:24",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Ite",
+          "place": "Tags.subject.hpp:110:7",
+          "parens": 0,
+          "c": {
+           "~": "Logic",
+           "place": "Tags.subject.hpp:110:12",
+           "parens": 0,
+           "op": "&&",
+           "a": {
+            "~": "Cmp",
+            "place": "Tags.subject.hpp:110:12",
+            "parens": 0,
+            "op": ">",
+            "a": {
+             "~": "TextSize",
+             "place": "Tags.subject.hpp:110:12",
+             "parens": 0,
+             "field": "tag"
+            },
+            "b": {
+             "~": "Lit",
+             "place": "Tags.subject.hpp:110:25",
+             "parens": 0,
+             "value": 0,
+             "width": 64,
+             "written": "0",
+             "converted": {
+              "~": "Int",
+              "width": 64,
+              "signed": false,
+              "is_bool": false
+             }
+            },
+            "signed": false
+           },
+           "b": {
+            "~": "Cmp",
+            "place": "Tags.subject.hpp:110:30",
+            "parens": 0,
+            "op": "==",
+            "a": {
+             "~": "Conv",
+             "place": "Tags.subject.hpp:110:30",
+             "parens": 0,
+             "src": {
+              "~": "Int",
+              "width": 32,
+              "signed": true,
+              "is_bool": false
+             },
+             "dst": {
+              "~": "Int",
+              "width": 32,
+              "signed": true,
+              "is_bool": false
+             },
+             "e": {
+              "~": "Conv",
+              "place": "Tags.subject.hpp:110:30",
+              "parens": 0,
+              "src": {
+               "~": "Int",
+               "width": 32,
+               "signed": true,
+               "is_bool": false
+              },
+              "dst": {
+               "~": "Int",
+               "width": 32,
+               "signed": true,
+               "is_bool": false
+              },
+              "e": {
+               "~": "TextAt",
+               "place": "Tags.subject.hpp:110:30",
+               "parens": 0,
+               "field": "tag",
+               "index": {
+                "~": "Lit",
+                "place": "Tags.subject.hpp:110:34",
+                "parens": 0,
+                "value": 0,
+                "width": 64,
+                "written": "0",
+                "converted": {
+                 "~": "Int",
+                 "width": 64,
+                 "signed": false,
+                 "is_bool": false
+                }
+               }
+              },
+              "cast": false,
+              "same": true
+             },
+             "cast": false,
+             "same": false
+            },
+            "b": {
+             "~": "Lit",
+             "place": "Tags.subject.hpp:110:40",
+             "parens": 0,
+             "value": 33,
+             "width": 32,
+             "written": null,
+             "converted": null
+            },
+            "signed": true
+           }
+          },
+          "then": {
+           "~": "Block",
+           "place": "Tags.subject.hpp:110:47",
+           "parens": 0,
+           "stmts": [
+            {
+             "~": "TextFrom",
+             "place": "Tags.subject.hpp:111:9",
+             "parens": 0,
+             "field": "last",
+             "src": "tag",
+             "at": {
+              "~": "Lit",
+              "place": "Tags.subject.hpp:111:36",
+              "parens": 0,
+              "value": 1,
+              "width": 64,
+              "written": null,
+              "converted": null
+             }
+            }
+           ]
+          },
+          "other": {
+           "~": "Block",
+           "place": "Tags.subject.hpp:112:14",
+           "parens": 0,
+           "stmts": [
+            {
+             "~": "Set",
+             "place": "Tags.subject.hpp:113:9",
+             "parens": 0,
+             "target": {
+              "~": "Name",
+              "place": "Tags.subject.hpp:113:9",
+              "parens": 0,
+              "x": "last",
+              "what": "field",
+              "decl": "gen/Tags.subject.hpp:5949"
+             },
+             "value": {
+              "~": "Name",
+              "place": "Tags.subject.hpp:113:16",
+              "parens": 0,
+              "x": "tag",
+              "what": "field",
+              "decl": "gen/Tags.subject.hpp:5921"
+             }
+            }
+           ]
+          }
+         },
+         {
+          "~": "Set",
+          "place": "Tags.subject.hpp:115:7",
+          "parens": 0,
+          "target": {
+           "~": "Name",
+           "place": "Tags.subject.hpp:115:7",
+           "parens": 0,
+           "x": "mode",
+           "what": "field",
+           "decl": "gen/Tags.subject.hpp:5892"
+          },
+          "value": {
+           "~": "MakeShared",
+           "place": "Tags.subject.hpp:115:14",
+           "parens": 0,
+           "closed": "Mode",
+           "sub": {
+            "~": "Klass",
+            "#": 27,
+            "name": "Outside",
+            "qual": "Outside",
+            "place": "Tags.subject.hpp:73:7",
+            "is_function": false,
+            "fields": [],
+            "field": {
+             "~": "dict",
+             "items": []
+            },
+            "constants": {
+             "~": "dict",
+             "items": []
+            },
+            "constant_usrs": {
+             "~": "dict",
+             "items": []
+            },
+            "methods": [
+             {
+              "~": "Method",
+              "#": 28,
+              "name": "rule",
+              "const": true,
+              "public": true,
+              "result": {
+               "~": "ClosedT",
+               "name": "Deed"
+              },
+              "place": "Tags.subject.hpp:76:31",
+              "params": [
+               {
+                "~": "tuple",
+                "items": [
+                 "c",
+                 {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": true,
+                  "is_bool": false
+                 }
+                ]
+               }
+              ],
+              "declared": [
+               "c"
+              ],
+              "lengths": {
+               "~": "dict",
+               "items": []
+              },
+              "lent": [],
+              "borrowed": [],
+              "body": {
+               "~": "Block",
+               "place": "Tags.subject.hpp:77:3",
+               "parens": 0,
+               "stmts": [
+                {
+                 "~": "Ite",
+                 "place": "Tags.subject.hpp:78:5",
+                 "parens": 0,
+                 "c": {
+                  "~": "Cmp",
+                  "place": "Tags.subject.hpp:78:10",
+                  "parens": 0,
+                  "op": "==",
+                  "a": {
+                   "~": "Conv",
+                   "place": "Tags.subject.hpp:78:10",
+                   "parens": 0,
+                   "src": {
+                    "~": "Int",
+                    "width": 32,
+                    "signed": true,
+                    "is_bool": false
+                   },
+                   "dst": {
+                    "~": "Int",
+                    "width": 32,
+                    "signed": true,
+                    "is_bool": false
+                   },
+                   "e": {
+                    "~": "Conv",
+                    "place": "Tags.subject.hpp:78:10",
+                    "parens": 0,
+                    "src": {
+                     "~": "Int",
+                     "width": 32,
+                     "signed": true,
+                     "is_bool": false
+                    },
+                    "dst": {
+                     "~": "Int",
+                     "width": 32,
+                     "signed": true,
+                     "is_bool": false
+                    },
+                    "e": {
+                     "~": "Name",
+                     "place": "Tags.subject.hpp:78:10",
+                     "parens": 0,
+                     "x": "c",
+                     "what": "param",
+                     "decl": "gen/Tags.subject.hpp:3980"
+                    },
+                    "cast": false,
+                    "same": true
+                   },
+                   "cast": false,
+                   "same": false
+                  },
+                  "b": {
+                   "~": "Lit",
+                   "place": "Tags.subject.hpp:78:15",
+                   "parens": 0,
+                   "value": 91,
+                   "width": 32,
+                   "written": null,
+                   "converted": null
+                  },
+                  "signed": true
+                 },
+                 "then": {
+                  "~": "Ret",
+                  "place": "Tags.subject.hpp:78:22",
+                  "parens": 0,
+                  "value": {
+                   "~": "MakeShared",
+                   "place": "Tags.subject.hpp:78:29",
+                   "parens": 0,
+                   "closed": "Deed",
+                   "sub": {
+                    "~": "ref",
+                    "to": 11
+                   },
+                   "args": []
+                  }
+                 },
+                 "other": null
+                },
+                {
+                 "~": "Ret",
+                 "place": "Tags.subject.hpp:79:5",
+                 "parens": 0,
+                 "value": {
+                  "~": "MakeShared",
+                  "place": "Tags.subject.hpp:79:12",
+                  "parens": 0,
+                  "closed": "Deed",
+                  "sub": {
+                   "~": "ref",
+                   "to": 16
+                  },
+                  "args": []
+                 }
+                }
+               ]
+              },
+              "pre": [],
+              "tested": false,
+              "fuel": false,
+              "post": [],
+              "rec": false,
+              "throws": false,
+              "world": false,
+              "ends": false,
+              "words": [
+               "{",
+               "if",
+               "(",
+               "c",
+               "==",
+               "L'['",
+               ")",
+               "return",
+               "std",
+               "::",
+               "make_shared",
+               "<",
+               "const",
+               "Open",
+               ">",
+               "(",
+               ")",
+               ";",
+               "return",
+               "std",
+               "::",
+               "make_shared",
+               "<",
+               "const",
+               "Pass",
+               ">",
+               "(",
+               ")",
+               ";",
+               "}"
+              ],
+              "inits": [],
+              "unread": null,
+              "usr": "c:@S@Outside@F@rule#W#1",
+              "dtor": false,
+              "throws_said": null
+             }
+            ],
+            "public": [
+             {
+              "~": "ref",
+              "to": 28
+             }
+            ],
+            "gives": {
+             "~": "dict",
+             "items": []
+            },
+            "uses": {
+             "~": "dict",
+             "items": []
+            },
+            "ctors": [],
+            "factories": [],
+            "only": false,
+            "handles": {
+             "~": "set",
+             "items": []
+            },
+            "inv": null,
+            "inv_words": []
+           },
+           "args": []
+          }
+         }
+        ]
+       },
+       "other": null
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "const",
+     "std",
+     "::",
+     "shared_ptr",
+     "<",
+     "const",
+     "Deed",
+     ">",
+     "d",
+     "=",
+     "mode",
+     "->",
+     "rule",
+     "(",
+     "c",
+     ")",
+     ";",
+     "if",
+     "(",
+     "d",
+     "->",
+     "opens",
+     "(",
+     ")",
+     ")",
+     "{",
+     "tag",
+     ".",
+     "clear",
+     "(",
+     ")",
+     ";",
+     "mode",
+     "=",
+     "std",
+     "::",
+     "make_shared",
+     "<",
+     "const",
+     "Inside",
+     ">",
+     "(",
+     ")",
+     ";",
+     "}",
+     "if",
+     "(",
+     "d",
+     "->",
+     "holds",
+     "(",
+     ")",
+     "&&",
+     "tag",
+     ".",
+     "size",
+     "(",
+     ")",
+     "<",
+     "MOST",
+     ")",
+     "tag",
+     ".",
+     "push_back",
+     "(",
+     "d",
+     "->",
+     "ch",
+     "(",
+     ")",
+     ")",
+     ";",
+     "if",
+     "(",
+     "d",
+     "->",
+     "closes",
+     "(",
+     ")",
+     ")",
+     "{",
+     "if",
+     "(",
+     "tag",
+     ".",
+     "size",
+     "(",
+     ")",
+     ">",
+     "0",
+     "&&",
+     "tag",
+     "[",
+     "0",
+     "]",
+     "==",
+     "L'!'",
+     ")",
+     "{",
+     "last",
+     ".",
+     "assign",
+     "(",
+     "tag",
+     ".",
+     "begin",
+     "(",
+     ")",
+     "+",
+     "1",
+     ",",
+     "tag",
+     ".",
+     "end",
+     "(",
+     ")",
+     ")",
+     ";",
+     "}",
+     "else",
+     "{",
+     "last",
+     "=",
+     "tag",
+     ";",
+     "}",
+     "mode",
+     "=",
+     "std",
+     "::",
+     "make_shared",
+     "<",
+     "const",
+     "Outside",
+     ">",
+     "(",
+     ")",
+     ";",
+     "}",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Tags@F@take#W#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 29,
+    "name": "size",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Tags.subject.hpp:120:12",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Tags.subject.hpp:120:34",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Tags.subject.hpp:120:36",
+       "parens": 0,
+       "value": {
+        "~": "TextSize",
+        "place": "Tags.subject.hpp:120:43",
+        "parens": 0,
+        "field": "last"
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "last",
+     ".",
+     "size",
+     "(",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Tags@F@size#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 30,
+    "name": "at",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": true,
+     "is_bool": false
+    },
+    "place": "Tags.subject.hpp:121:11",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "i",
+       {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "i"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Tags.subject.hpp:122:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "Tags.subject.hpp:123:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Tags.subject.hpp:123:10",
+        "parens": 0,
+        "op": "<",
+        "a": {
+         "~": "Conv",
+         "place": "Tags.subject.hpp:123:10",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Tags.subject.hpp:123:10",
+          "parens": 0,
+          "x": "i",
+          "what": "param",
+          "decl": "gen/Tags.subject.hpp:5364"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "TextSize",
+         "place": "Tags.subject.hpp:123:14",
+         "parens": 0,
+         "field": "last"
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Ret",
+        "place": "Tags.subject.hpp:123:28",
+        "parens": 0,
+        "value": {
+         "~": "Conv",
+         "place": "Tags.subject.hpp:123:35",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": true,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": true,
+          "is_bool": false
+         },
+         "e": {
+          "~": "TextAt",
+          "place": "Tags.subject.hpp:123:35",
+          "parens": 0,
+          "field": "last",
+          "index": {
+           "~": "Conv",
+           "place": "Tags.subject.hpp:123:40",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "Tags.subject.hpp:123:40",
+            "parens": 0,
+            "x": "i",
+            "what": "param",
+            "decl": "gen/Tags.subject.hpp:5364"
+           },
+           "cast": false,
+           "same": true
+          }
+         },
+         "cast": false,
+         "same": false
+        }
+       },
+       "other": null
+      },
+      {
+       "~": "Ret",
+       "place": "Tags.subject.hpp:124:5",
+       "parens": 0,
+       "value": {
+        "~": "Lit",
+        "place": "Tags.subject.hpp:124:12",
+        "parens": 0,
+        "value": 0,
+        "width": 32,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 32,
+         "signed": true,
+         "is_bool": false
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "i",
+     "<",
+     "last",
+     ".",
+     "size",
+     "(",
+     ")",
+     ")",
+     "return",
+     "last",
+     "[",
+     "i",
+     "]",
+     ";",
+     "return",
+     "0",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Tags@F@at#l#1",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 3
+   },
+   {
+    "~": "ref",
+    "to": 29
+   },
+   {
+    "~": "ref",
+    "to": 30
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Tags.subject.hpp:98:3",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Tags.subject.hpp:98:78",
+     "parens": 0,
+     "stmts": []
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "}"
+    ],
+    "inits": [
+     {
+      "~": "Init",
+      "place": "Tags.subject.hpp:98:21",
+      "parens": 0,
+      "field": "mode",
+      "value": {
+       "~": "MakeShared",
+       "place": "Tags.subject.hpp:98:21",
+       "parens": 0,
+       "closed": "Mode",
+       "sub": {
+        "~": "ref",
+        "to": 27
+       },
+       "args": []
+      }
+     },
+     {
+      "~": "Init",
+      "place": "Tags.subject.hpp:98:64",
+      "parens": 0,
+      "field": "tag",
+      "value": null
+     },
+     {
+      "~": "Init",
+      "place": "Tags.subject.hpp:98:71",
+      "parens": 0,
+      "field": "last",
+      "value": null
+     }
+    ],
+    "unread": null,
+    "usr": "c:@S@Tags@F@Tags#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Logic",
+   "place": "Tags.subject.hpp:129:13",
+   "parens": 0,
+   "op": "&&",
+   "a": {
+    "~": "Cmp",
+    "place": "Tags.subject.hpp:129:13",
+    "parens": 1,
+    "op": "<=",
+    "a": {
+     "~": "TextSize",
+     "place": "Tags.subject.hpp:129:13",
+     "parens": 0,
+     "field": "tag"
+    },
+    "b": {
+     "~": "Lit",
+     "place": "Tags.subject.hpp:129:27",
+     "parens": 0,
+     "value": 32,
+     "width": 64,
+     "written": null,
+     "converted": null
+    },
+    "signed": false
+   },
+   "b": {
+    "~": "Logic",
+    "place": "Tags.subject.hpp:130:13",
+    "parens": 0,
+    "op": "&&",
+    "a": {
+     "~": "Cmp",
+     "place": "Tags.subject.hpp:130:13",
+     "parens": 1,
+     "op": "<=",
+     "a": {
+      "~": "TextSize",
+      "place": "Tags.subject.hpp:130:13",
+      "parens": 0,
+      "field": "last"
+     },
+     "b": {
+      "~": "Lit",
+      "place": "Tags.subject.hpp:130:28",
+      "parens": 0,
+      "value": 32,
+      "width": 64,
+      "written": null,
+      "converted": null
+     },
+     "signed": false
+    },
+    "b": {
+     "~": "Logic",
+     "place": "Tags.subject.hpp:131:5",
+     "parens": 0,
+     "op": "&&",
+     "a": {
+      "~": "Every",
+      "place": "Tags.subject.hpp:131:5",
+      "parens": 0,
+      "field": "tag",
+      "c": {
+       "~": "Logic",
+       "place": "Tags.subject.hpp:131:57",
+       "parens": 1,
+       "op": "&&",
+       "a": {
+        "~": "Logic",
+        "place": "Tags.subject.hpp:131:57",
+        "parens": 0,
+        "op": "&&",
+        "a": {
+         "~": "Cmp",
+         "place": "Tags.subject.hpp:131:57",
+         "parens": 0,
+         "op": ">=",
+         "a": {
+          "~": "Conv",
+          "place": "Tags.subject.hpp:131:57",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": true,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": true,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Conv",
+           "place": "Tags.subject.hpp:131:57",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 32,
+            "signed": true,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 32,
+            "signed": true,
+            "is_bool": false
+           },
+           "e": {
+            "~": "TextElem",
+            "place": "Tags.subject.hpp:131:57",
+            "parens": 0,
+            "field": "tag"
+           },
+           "cast": false,
+           "same": false
+          },
+          "cast": false,
+          "same": false
+         },
+         "b": {
+          "~": "Lit",
+          "place": "Tags.subject.hpp:131:67",
+          "parens": 0,
+          "value": 32,
+          "width": 32,
+          "written": "0x20",
+          "converted": null
+         },
+         "signed": true
+        },
+        "b": {
+         "~": "Cmp",
+         "place": "Tags.subject.hpp:131:75",
+         "parens": 0,
+         "op": "!=",
+         "a": {
+          "~": "Conv",
+          "place": "Tags.subject.hpp:131:75",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": true,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": true,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Conv",
+           "place": "Tags.subject.hpp:131:75",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 32,
+            "signed": true,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 32,
+            "signed": true,
+            "is_bool": false
+           },
+           "e": {
+            "~": "TextElem",
+            "place": "Tags.subject.hpp:131:75",
+            "parens": 0,
+            "field": "tag"
+           },
+           "cast": false,
+           "same": false
+          },
+          "cast": false,
+          "same": false
+         },
+         "b": {
+          "~": "Lit",
+          "place": "Tags.subject.hpp:131:85",
+          "parens": 0,
+          "value": 91,
+          "width": 32,
+          "written": null,
+          "converted": null
+         },
+         "signed": true
+        }
+       },
+       "b": {
+        "~": "Cmp",
+        "place": "Tags.subject.hpp:131:93",
+        "parens": 0,
+        "op": "!=",
+        "a": {
+         "~": "Conv",
+         "place": "Tags.subject.hpp:131:93",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": true,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": true,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Conv",
+          "place": "Tags.subject.hpp:131:93",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": true,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": true,
+           "is_bool": false
+          },
+          "e": {
+           "~": "TextElem",
+           "place": "Tags.subject.hpp:131:93",
+           "parens": 0,
+           "field": "tag"
+          },
+          "cast": false,
+          "same": false
+         },
+         "cast": false,
+         "same": false
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Tags.subject.hpp:131:103",
+         "parens": 0,
+         "value": 93,
+         "width": 32,
+         "written": null,
+         "converted": null
+        },
+        "signed": true
+       }
+      }
+     },
+     "b": {
+      "~": "Every",
+      "place": "Tags.subject.hpp:132:5",
+      "parens": 0,
+      "field": "last",
+      "c": {
+       "~": "Logic",
+       "place": "Tags.subject.hpp:132:58",
+       "parens": 1,
+       "op": "&&",
+       "a": {
+        "~": "Logic",
+        "place": "Tags.subject.hpp:132:58",
+        "parens": 0,
+        "op": "&&",
+        "a": {
+         "~": "Cmp",
+         "place": "Tags.subject.hpp:132:58",
+         "parens": 0,
+         "op": ">=",
+         "a": {
+          "~": "Conv",
+          "place": "Tags.subject.hpp:132:58",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": true,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": true,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Conv",
+           "place": "Tags.subject.hpp:132:58",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 32,
+            "signed": true,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 32,
+            "signed": true,
+            "is_bool": false
+           },
+           "e": {
+            "~": "TextElem",
+            "place": "Tags.subject.hpp:132:58",
+            "parens": 0,
+            "field": "last"
+           },
+           "cast": false,
+           "same": false
+          },
+          "cast": false,
+          "same": false
+         },
+         "b": {
+          "~": "Lit",
+          "place": "Tags.subject.hpp:132:69",
+          "parens": 0,
+          "value": 32,
+          "width": 32,
+          "written": "0x20",
+          "converted": null
+         },
+         "signed": true
+        },
+        "b": {
+         "~": "Cmp",
+         "place": "Tags.subject.hpp:132:77",
+         "parens": 0,
+         "op": "!=",
+         "a": {
+          "~": "Conv",
+          "place": "Tags.subject.hpp:132:77",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": true,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": true,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Conv",
+           "place": "Tags.subject.hpp:132:77",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 32,
+            "signed": true,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 32,
+            "signed": true,
+            "is_bool": false
+           },
+           "e": {
+            "~": "TextElem",
+            "place": "Tags.subject.hpp:132:77",
+            "parens": 0,
+            "field": "last"
+           },
+           "cast": false,
+           "same": false
+          },
+          "cast": false,
+          "same": false
+         },
+         "b": {
+          "~": "Lit",
+          "place": "Tags.subject.hpp:132:88",
+          "parens": 0,
+          "value": 91,
+          "width": 32,
+          "written": null,
+          "converted": null
+         },
+         "signed": true
+        }
+       },
+       "b": {
+        "~": "Cmp",
+        "place": "Tags.subject.hpp:132:96",
+        "parens": 0,
+        "op": "!=",
+        "a": {
+         "~": "Conv",
+         "place": "Tags.subject.hpp:132:96",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": true,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": true,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Conv",
+          "place": "Tags.subject.hpp:132:96",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": true,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": true,
+           "is_bool": false
+          },
+          "e": {
+           "~": "TextElem",
+           "place": "Tags.subject.hpp:132:96",
+           "parens": 0,
+           "field": "last"
+          },
+          "cast": false,
+          "same": false
+         },
+         "cast": false,
+         "same": false
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Tags.subject.hpp:132:107",
+         "parens": 0,
+         "value": 93,
+         "width": 32,
+         "written": null,
+         "converted": null
+        },
+        "signed": true
+       }
+      }
+     }
+    }
+   }
+  },
+  "inv_words": [
+   "{",
+   "if",
+   "(",
+   "!",
+   "(",
+   "tag",
+   ".",
+   "size",
+   "(",
+   ")",
+   "<=",
+   "MOST",
+   ")",
+   ")",
+   "return",
+   "false",
+   ";",
+   "if",
+   "(",
+   "!",
+   "(",
+   "last",
+   ".",
+   "size",
+   "(",
+   ")",
+   "<=",
+   "MOST",
+   ")",
+   ")",
+   "return",
+   "false",
+   ";",
+   "for",
+   "(",
+   "uint64_t",
+   "i",
+   "=",
+   "0",
+   ";",
+   "i",
+   "<",
+   "tag",
+   ".",
+   "size",
+   "(",
+   ")",
+   ";",
+   "i",
+   "++",
+   ")",
+   "if",
+   "(",
+   "!",
+   "(",
+   "tag",
+   "[",
+   "i",
+   "]",
+   ">=",
+   "0x20",
+   "&&",
+   "tag",
+   "[",
+   "i",
+   "]",
+   "!=",
+   "L'['",
+   "&&",
+   "tag",
+   "[",
+   "i",
+   "]",
+   "!=",
+   "L']'",
+   ")",
+   ")",
+   "return",
+   "false",
+   ";",
+   "for",
+   "(",
+   "uint64_t",
+   "i",
+   "=",
+   "0",
+   ";",
+   "i",
+   "<",
+   "last",
+   ".",
+   "size",
+   "(",
+   ")",
+   ";",
+   "i",
+   "++",
+   ")",
+   "if",
+   "(",
+   "!",
+   "(",
+   "last",
+   "[",
+   "i",
+   "]",
+   ">=",
+   "0x20",
+   "&&",
+   "last",
+   "[",
+   "i",
+   "]",
+   "!=",
+   "L'['",
+   "&&",
+   "last",
+   "[",
+   "i",
+   "]",
+   "!=",
+   "L']'",
+   ")",
+   ")",
+   "return",
+   "false",
+   ";",
+   "return",
+   "true",
+   ";",
+   "}"
+  ],
+  "sets": [
+   {
+    "~": "Closed",
+    "name": "Deed",
+    "place": "Tags.subject.hpp:31:7",
+    "subs": [
+     {
+      "~": "ref",
+      "to": 16
+     },
+     {
+      "~": "ref",
+      "to": 11
+     },
+     {
+      "~": "ref",
+      "to": 21
+     },
+     {
+      "~": "ref",
+      "to": 6
+     }
+    ],
+    "methods": [
+     {
+      "~": "Method",
+      "name": "opens",
+      "const": true,
+      "public": true,
+      "result": {
+       "~": "Int",
+       "width": 8,
+       "signed": false,
+       "is_bool": true
+      },
+      "place": "Tags.subject.hpp:35:16",
+      "params": [],
+      "declared": [],
+      "lengths": {
+       "~": "dict",
+       "items": []
+      },
+      "lent": [],
+      "borrowed": [],
+      "body": null,
+      "pre": [],
+      "tested": false,
+      "fuel": false,
+      "post": [],
+      "rec": false,
+      "throws": false,
+      "world": false,
+      "ends": false,
+      "words": [],
+      "inits": [],
+      "unread": null,
+      "usr": "c:@S@Deed@F@opens#1",
+      "dtor": false,
+      "pure": false
+     },
+     {
+      "~": "Method",
+      "name": "holds",
+      "const": true,
+      "public": true,
+      "result": {
+       "~": "Int",
+       "width": 8,
+       "signed": false,
+       "is_bool": true
+      },
+      "place": "Tags.subject.hpp:36:16",
+      "params": [],
+      "declared": [],
+      "lengths": {
+       "~": "dict",
+       "items": []
+      },
+      "lent": [],
+      "borrowed": [],
+      "body": null,
+      "pre": [],
+      "tested": false,
+      "fuel": false,
+      "post": [],
+      "rec": false,
+      "throws": false,
+      "world": false,
+      "ends": false,
+      "words": [],
+      "inits": [],
+      "unread": null,
+      "usr": "c:@S@Deed@F@holds#1",
+      "dtor": false,
+      "pure": false
+     },
+     {
+      "~": "Method",
+      "name": "closes",
+      "const": true,
+      "public": true,
+      "result": {
+       "~": "Int",
+       "width": 8,
+       "signed": false,
+       "is_bool": true
+      },
+      "place": "Tags.subject.hpp:37:16",
+      "params": [],
+      "declared": [],
+      "lengths": {
+       "~": "dict",
+       "items": []
+      },
+      "lent": [],
+      "borrowed": [],
+      "body": null,
+      "pre": [],
+      "tested": false,
+      "fuel": false,
+      "post": [],
+      "rec": false,
+      "throws": false,
+      "world": false,
+      "ends": false,
+      "words": [],
+      "inits": [],
+      "unread": null,
+      "usr": "c:@S@Deed@F@closes#1",
+      "dtor": false,
+      "pure": false
+     },
+     {
+      "~": "Method",
+      "name": "ch",
+      "const": true,
+      "public": true,
+      "result": {
+       "~": "Int",
+       "width": 32,
+       "signed": true,
+       "is_bool": false
+      },
+      "place": "Tags.subject.hpp:38:19",
+      "params": [],
+      "declared": [],
+      "lengths": {
+       "~": "dict",
+       "items": []
+      },
+      "lent": [],
+      "borrowed": [],
+      "body": null,
+      "pre": [],
+      "tested": false,
+      "fuel": false,
+      "post": [],
+      "rec": false,
+      "throws": false,
+      "world": false,
+      "ends": false,
+      "words": [],
+      "inits": [],
+      "unread": null,
+      "usr": "c:@S@Deed@F@ch#1",
+      "dtor": false,
+      "pure": false
+     }
+    ],
+    "usr": "c:@S@Deed"
+   },
+   {
+    "~": "Closed",
+    "name": "Mode",
+    "place": "Tags.subject.hpp:67:7",
+    "subs": [
+     {
+      "~": "ref",
+      "to": 27
+     },
+     {
+      "~": "ref",
+      "to": 4
+     }
+    ],
+    "methods": [
+     {
+      "~": "Method",
+      "name": "rule",
+      "const": true,
+      "public": true,
+      "result": {
+       "~": "ClosedT",
+       "name": "Deed"
+      },
+      "place": "Tags.subject.hpp:71:39",
+      "params": [
+       {
+        "~": "tuple",
+        "items": [
+         "c",
+         {
+          "~": "Int",
+          "width": 32,
+          "signed": true,
+          "is_bool": false
+         }
+        ]
+       }
+      ],
+      "declared": [],
+      "lengths": {
+       "~": "dict",
+       "items": []
+      },
+      "lent": [],
+      "borrowed": [],
+      "body": null,
+      "pre": [],
+      "tested": false,
+      "fuel": false,
+      "post": [],
+      "rec": false,
+      "throws": false,
+      "world": false,
+      "ends": false,
+      "words": [],
+      "inits": [],
+      "unread": null,
+      "usr": "c:@S@Mode@F@rule#W#1",
+      "dtor": false,
+      "pure": true
+     }
+    ],
+    "usr": "c:@S@Mode"
+   }
+  ],
+  "declared": {
+   "~": "dict",
+   "items": []
+  }
+ }
+}

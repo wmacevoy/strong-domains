@@ -1,0 +1,545 @@
+{
+ "tree": 1,
+ "class": "Water",
+ "klass": {
+  "~": "Klass",
+  "name": "Water",
+  "qual": "Water",
+  "place": "Water.subject.hpp:25:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "ml",
+    "type": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Water.subject.hpp:3057"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "ml",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": [
+    [
+     "FULL",
+     1000
+    ]
+   ]
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": [
+    [
+     "c:@S@Water@FULL",
+     "FULL"
+    ]
+   ]
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 1,
+    "name": "level",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Water.subject.hpp:32:12",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Water.subject.hpp:32:35",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Water.subject.hpp:32:37",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "#": 2,
+        "place": "Water.subject.hpp:32:44",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Water.subject.hpp:32:44",
+         "parens": 0,
+         "x": "ml",
+         "what": "field",
+         "decl": "gen/Water.subject.hpp:3057"
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "ml",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Water@F@level#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 3,
+    "name": "take",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Water.subject.hpp:35:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "n",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "n"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Water.subject.hpp:35:47",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Skip",
+       "place": "Water.subject.hpp:35:49",
+       "parens": 0
+      },
+      {
+       "~": "Set",
+       "place": "Water.subject.hpp:35:76",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Water.subject.hpp:35:76",
+        "parens": 0,
+        "x": "ml",
+        "what": "field",
+        "decl": "gen/Water.subject.hpp:3057"
+       },
+       "value": {
+        "~": "Bin",
+        "place": "Water.subject.hpp:35:81",
+        "parens": 0,
+        "op": "-",
+        "a": {
+         "~": "Conv",
+         "place": "Water.subject.hpp:35:81",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Water.subject.hpp:35:81",
+          "parens": 0,
+          "x": "ml",
+          "what": "field",
+          "decl": "gen/Water.subject.hpp:3057"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Conv",
+         "place": "Water.subject.hpp:35:86",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Water.subject.hpp:35:86",
+          "parens": 0,
+          "x": "n",
+          "what": "param",
+          "decl": "gen/Water.subject.hpp:2880"
+         },
+         "cast": false,
+         "same": true
+        }
+       }
+      }
+     ]
+    },
+    "pre": [
+     {
+      "~": "Cmp",
+      "place": "Water.subject.hpp:35:60",
+      "parens": 0,
+      "op": "<=",
+      "a": {
+       "~": "Conv",
+       "place": "Water.subject.hpp:35:60",
+       "parens": 0,
+       "src": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       },
+       "dst": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       },
+       "e": {
+        "~": "Name",
+        "place": "Water.subject.hpp:35:60",
+        "parens": 0,
+        "x": "n",
+        "what": "param",
+        "decl": "gen/Water.subject.hpp:2880"
+       },
+       "cast": false,
+       "same": true
+      },
+      "b": {
+       "~": "Getter",
+       "place": "Water.subject.hpp:35:65",
+       "parens": 0,
+       "method": "level",
+       "value": {
+        "~": "ref",
+        "to": 2
+       }
+      },
+      "signed": false
+     }
+    ],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "prooc_pre",
+     "(",
+     "n",
+     "<=",
+     "level",
+     "(",
+     ")",
+     ")",
+     ";",
+     "ml",
+     "=",
+     "ml",
+     "-",
+     "n",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Water@F@take#i#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 4,
+    "name": "fill",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Water.subject.hpp:37:8",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Water.subject.hpp:37:24",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Set",
+       "place": "Water.subject.hpp:37:26",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Water.subject.hpp:37:26",
+        "parens": 0,
+        "x": "ml",
+        "what": "field",
+        "decl": "gen/Water.subject.hpp:3057"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Water.subject.hpp:37:31",
+        "parens": 0,
+        "value": 1000,
+        "width": 32,
+        "written": null,
+        "converted": null
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "ml",
+     "=",
+     "FULL",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Water@F@fill#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 1
+   },
+   {
+    "~": "ref",
+    "to": 3
+   },
+   {
+    "~": "ref",
+    "to": 4
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Water.subject.hpp:30:3",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Water.subject.hpp:30:33",
+     "parens": 0,
+     "stmts": []
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "}"
+    ],
+    "inits": [
+     {
+      "~": "Init",
+      "place": "Water.subject.hpp:30:22",
+      "parens": 0,
+      "field": "ml",
+      "value": {
+       "~": "Lit",
+       "place": "Water.subject.hpp:30:26",
+       "parens": 0,
+       "value": 1000,
+       "width": 32,
+       "written": null,
+       "converted": null
+      }
+     }
+    ],
+    "unread": null,
+    "usr": "c:@S@Water@F@Water#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Cmp",
+   "place": "Water.subject.hpp:39:35",
+   "parens": 0,
+   "op": "<=",
+   "a": {
+    "~": "Conv",
+    "place": "Water.subject.hpp:39:35",
+    "parens": 0,
+    "src": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "dst": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "e": {
+     "~": "Name",
+     "place": "Water.subject.hpp:39:35",
+     "parens": 0,
+     "x": "ml",
+     "what": "field",
+     "decl": "gen/Water.subject.hpp:3057"
+    },
+    "cast": false,
+    "same": false
+   },
+   "b": {
+    "~": "Lit",
+    "place": "Water.subject.hpp:39:41",
+    "parens": 0,
+    "value": 1000,
+    "width": 32,
+    "written": null,
+    "converted": null
+   },
+   "signed": false
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "ml",
+   "<=",
+   "FULL",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  }
+ }
+}

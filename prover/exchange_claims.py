@@ -40,6 +40,7 @@ from clang.cindex import CursorKind as K, TypeKind as TK
 
 from clang_edge import configure_libclang, operator_of, probe
 import claims_reader   # noqa: E402
+import treefile
 from claims_reader import HOLDS_USR, no_specializations, of_trusted, strip, trusted, width
 
 TERM_OPS = {"pub": ["bv64"], "key": [], "pair": ["term", "term"], "first": ["term"], "second": ["term"],
@@ -71,8 +72,8 @@ def lean(name):
 class Claim:
     """One CLAIM, read and written at once: the statement, as Lean text."""
 
-    def __init__(self, fn, ends, models):
-        self.fn, self.ends, self.models = fn, ends, models   # ends: {C++ class name: lowercase end name}
+    def __init__(self, fn, ends, trees):
+        self.fn, self.ends, self.trees = fn, ends, trees     # ends: {C++ class name: lowercase end name}; trees: {that name: its cxx.Klass, read from gen/C.tree}
         self.vars = {}      # a declaration's USR: (its Lean name, its type: term, bvN, run, or obj:C)
         self.fresh = 0
         self.runs = set()   # the USRs of the runs' variables
@@ -275,7 +276,9 @@ class Claim:
         return out
 
     def no_fuel(self, e, klass, m):
-        if re.search(r"^def %s \(fuel : Nat\)" % re.escape(m), self.models[klass], re.M):
+        """Refused: a method of an end whose model is given `fuel` (it has a loop, calls itself, or calls a
+        method that does), as the end's tree says (gen/C.tree)."""
+        if any(x.name == m and (x.fuel or x.rec) for x in self.trees[klass].methods):
             refuse(e, "%s.%s has a loop: an end's method called in a claim may not, here" % (klass, m))
 
     # statements -----------------------------------------------------------------------------------
@@ -452,7 +455,7 @@ def main():
             sys.exit("exchange claims: REFUSED: the class %s that %s compiles is not the end as it was read (%s)"
                      % (e, args.source, files.get(e, "no --file %s=FILE said" % e)))
     ends = {a: a[0].lower() + a[1:], b: b[0].lower() + b[1:]}
-    models = {k: open(os.path.join(args.out, "%sModel.lean" % k), encoding="utf-8").read() for k in ends}
+    trees = {k: treefile.read(open(os.path.join(args.out, "%s.tree" % k), encoding="utf-8").read()) for k in ends}
     here = os.path.realpath(args.source)
     claims = []
     try:
@@ -460,7 +463,7 @@ def main():
         for c in tu.cursor.get_children():
             if (c.kind == K.FUNCTION_DECL and c.is_definition() and c.spelling.startswith("claim_")
                     and c.location.file and os.path.realpath(c.location.file.name) == here):
-                claims.append((c.spelling[len("claim_"):], c.location.line, Claim(c, ends, models).read()))
+                claims.append((c.spelling[len("claim_"):], c.location.line, Claim(c, ends, trees).read()))
     except (Refused, claims_reader.Refused) as e:
         sys.exit("exchange claims: REFUSED: %s" % e)
     if not claims:

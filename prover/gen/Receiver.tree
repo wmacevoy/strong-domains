@@ -1,0 +1,3679 @@
+{
+ "tree": 1,
+ "class": "Receiver",
+ "klass": {
+  "~": "Klass",
+  "name": "Receiver",
+  "qual": "Receiver",
+  "place": "Receiver.subject.hpp:150:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "cipher",
+    "type": {
+     "~": "CipherT"
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Receiver.subject.hpp:13437"
+   },
+   {
+    "~": "Field",
+    "#": 1,
+    "name": "next",
+    "type": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Receiver.subject.hpp:13456"
+   },
+   {
+    "~": "Field",
+    "#": 2,
+    "name": "kept",
+    "type": {
+     "~": "TermT"
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Receiver.subject.hpp:13477"
+   },
+   {
+    "~": "Field",
+    "#": 3,
+    "name": "peer",
+    "type": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Receiver.subject.hpp:13494"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "cipher",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ],
+    [
+     "next",
+     {
+      "~": "ref",
+      "to": 1
+     }
+    ],
+    [
+     "kept",
+     {
+      "~": "ref",
+      "to": 2
+     }
+    ],
+    [
+     "peer",
+     {
+      "~": "ref",
+      "to": 3
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 4,
+    "name": "write_head",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Receiver.subject.hpp:163:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "n",
+       {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     },
+     {
+      "~": "tuple",
+      "items": [
+       "out",
+       {
+        "~": "BytesT",
+        "length": null,
+        "readable": true,
+        "ctype": "Strong::subarray<unsigned char *>",
+        "fixed": null,
+        "bounds": null,
+        "written": true
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "n",
+     "out"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [
+     "out"
+    ],
+    "borrowed": [
+     "out"
+    ],
+    "body": {
+     "~": "Block",
+     "place": "Receiver.subject.hpp:164:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "Receiver.subject.hpp:165:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Receiver.subject.hpp:165:10",
+        "parens": 0,
+        "op": "<",
+        "a": {
+         "~": "Size",
+         "place": "Receiver.subject.hpp:165:10",
+         "parens": 0,
+         "view": "out"
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Receiver.subject.hpp:165:23",
+         "parens": 0,
+         "value": 8,
+         "width": 64,
+         "written": "8",
+         "converted": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Block",
+        "place": "Receiver.subject.hpp:165:27",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Ret",
+          "place": "Receiver.subject.hpp:166:7",
+          "parens": 0,
+          "value": null
+         }
+        ]
+       },
+       "other": null
+      },
+      {
+       "~": "WinSet",
+       "place": "Receiver.subject.hpp:168:5",
+       "parens": 0,
+       "view": "out",
+       "index": {
+        "~": "Lit",
+        "place": "Receiver.subject.hpp:168:14",
+        "parens": 0,
+        "value": 0,
+        "width": 64,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        }
+       },
+       "value": {
+        "~": "Conv",
+        "place": "Receiver.subject.hpp:168:17",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Conv",
+         "place": "Receiver.subject.hpp:168:45",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 8,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Shift",
+          "place": "Receiver.subject.hpp:168:45",
+          "parens": 0,
+          "op": ">>",
+          "a": {
+           "~": "Conv",
+           "place": "Receiver.subject.hpp:168:45",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "Receiver.subject.hpp:168:45",
+            "parens": 0,
+            "x": "n",
+            "what": "param",
+            "decl": "gen/Receiver.subject.hpp:10318"
+           },
+           "cast": false,
+           "same": true
+          },
+          "b": null,
+          "amount": 56
+         },
+         "cast": false,
+         "same": false
+        },
+        "cast": true,
+        "same": true
+       }
+      },
+      {
+       "~": "WinSet",
+       "place": "Receiver.subject.hpp:169:5",
+       "parens": 0,
+       "view": "out",
+       "index": {
+        "~": "Lit",
+        "place": "Receiver.subject.hpp:169:14",
+        "parens": 0,
+        "value": 1,
+        "width": 64,
+        "written": "1",
+        "converted": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        }
+       },
+       "value": {
+        "~": "Conv",
+        "place": "Receiver.subject.hpp:169:17",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Conv",
+         "place": "Receiver.subject.hpp:169:45",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 8,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Shift",
+          "place": "Receiver.subject.hpp:169:45",
+          "parens": 0,
+          "op": ">>",
+          "a": {
+           "~": "Conv",
+           "place": "Receiver.subject.hpp:169:45",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "Receiver.subject.hpp:169:45",
+            "parens": 0,
+            "x": "n",
+            "what": "param",
+            "decl": "gen/Receiver.subject.hpp:10318"
+           },
+           "cast": false,
+           "same": true
+          },
+          "b": null,
+          "amount": 48
+         },
+         "cast": false,
+         "same": false
+        },
+        "cast": true,
+        "same": true
+       }
+      },
+      {
+       "~": "WinSet",
+       "place": "Receiver.subject.hpp:170:5",
+       "parens": 0,
+       "view": "out",
+       "index": {
+        "~": "Lit",
+        "place": "Receiver.subject.hpp:170:14",
+        "parens": 0,
+        "value": 2,
+        "width": 64,
+        "written": "2",
+        "converted": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        }
+       },
+       "value": {
+        "~": "Conv",
+        "place": "Receiver.subject.hpp:170:17",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Conv",
+         "place": "Receiver.subject.hpp:170:45",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 8,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Shift",
+          "place": "Receiver.subject.hpp:170:45",
+          "parens": 0,
+          "op": ">>",
+          "a": {
+           "~": "Conv",
+           "place": "Receiver.subject.hpp:170:45",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "Receiver.subject.hpp:170:45",
+            "parens": 0,
+            "x": "n",
+            "what": "param",
+            "decl": "gen/Receiver.subject.hpp:10318"
+           },
+           "cast": false,
+           "same": true
+          },
+          "b": null,
+          "amount": 40
+         },
+         "cast": false,
+         "same": false
+        },
+        "cast": true,
+        "same": true
+       }
+      },
+      {
+       "~": "WinSet",
+       "place": "Receiver.subject.hpp:171:5",
+       "parens": 0,
+       "view": "out",
+       "index": {
+        "~": "Lit",
+        "place": "Receiver.subject.hpp:171:14",
+        "parens": 0,
+        "value": 3,
+        "width": 64,
+        "written": "3",
+        "converted": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        }
+       },
+       "value": {
+        "~": "Conv",
+        "place": "Receiver.subject.hpp:171:17",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Conv",
+         "place": "Receiver.subject.hpp:171:45",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 8,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Shift",
+          "place": "Receiver.subject.hpp:171:45",
+          "parens": 0,
+          "op": ">>",
+          "a": {
+           "~": "Conv",
+           "place": "Receiver.subject.hpp:171:45",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "Receiver.subject.hpp:171:45",
+            "parens": 0,
+            "x": "n",
+            "what": "param",
+            "decl": "gen/Receiver.subject.hpp:10318"
+           },
+           "cast": false,
+           "same": true
+          },
+          "b": null,
+          "amount": 32
+         },
+         "cast": false,
+         "same": false
+        },
+        "cast": true,
+        "same": true
+       }
+      },
+      {
+       "~": "WinSet",
+       "place": "Receiver.subject.hpp:172:5",
+       "parens": 0,
+       "view": "out",
+       "index": {
+        "~": "Lit",
+        "place": "Receiver.subject.hpp:172:14",
+        "parens": 0,
+        "value": 4,
+        "width": 64,
+        "written": "4",
+        "converted": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        }
+       },
+       "value": {
+        "~": "Conv",
+        "place": "Receiver.subject.hpp:172:17",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Conv",
+         "place": "Receiver.subject.hpp:172:45",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 8,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Shift",
+          "place": "Receiver.subject.hpp:172:45",
+          "parens": 0,
+          "op": ">>",
+          "a": {
+           "~": "Conv",
+           "place": "Receiver.subject.hpp:172:45",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "Receiver.subject.hpp:172:45",
+            "parens": 0,
+            "x": "n",
+            "what": "param",
+            "decl": "gen/Receiver.subject.hpp:10318"
+           },
+           "cast": false,
+           "same": true
+          },
+          "b": null,
+          "amount": 24
+         },
+         "cast": false,
+         "same": false
+        },
+        "cast": true,
+        "same": true
+       }
+      },
+      {
+       "~": "WinSet",
+       "place": "Receiver.subject.hpp:173:5",
+       "parens": 0,
+       "view": "out",
+       "index": {
+        "~": "Lit",
+        "place": "Receiver.subject.hpp:173:14",
+        "parens": 0,
+        "value": 5,
+        "width": 64,
+        "written": "5",
+        "converted": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        }
+       },
+       "value": {
+        "~": "Conv",
+        "place": "Receiver.subject.hpp:173:17",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Conv",
+         "place": "Receiver.subject.hpp:173:45",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 8,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Shift",
+          "place": "Receiver.subject.hpp:173:45",
+          "parens": 0,
+          "op": ">>",
+          "a": {
+           "~": "Conv",
+           "place": "Receiver.subject.hpp:173:45",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "Receiver.subject.hpp:173:45",
+            "parens": 0,
+            "x": "n",
+            "what": "param",
+            "decl": "gen/Receiver.subject.hpp:10318"
+           },
+           "cast": false,
+           "same": true
+          },
+          "b": null,
+          "amount": 16
+         },
+         "cast": false,
+         "same": false
+        },
+        "cast": true,
+        "same": true
+       }
+      },
+      {
+       "~": "WinSet",
+       "place": "Receiver.subject.hpp:174:5",
+       "parens": 0,
+       "view": "out",
+       "index": {
+        "~": "Lit",
+        "place": "Receiver.subject.hpp:174:14",
+        "parens": 0,
+        "value": 6,
+        "width": 64,
+        "written": "6",
+        "converted": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        }
+       },
+       "value": {
+        "~": "Conv",
+        "place": "Receiver.subject.hpp:174:17",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Conv",
+         "place": "Receiver.subject.hpp:174:45",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 8,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Shift",
+          "place": "Receiver.subject.hpp:174:45",
+          "parens": 0,
+          "op": ">>",
+          "a": {
+           "~": "Conv",
+           "place": "Receiver.subject.hpp:174:45",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "Receiver.subject.hpp:174:45",
+            "parens": 0,
+            "x": "n",
+            "what": "param",
+            "decl": "gen/Receiver.subject.hpp:10318"
+           },
+           "cast": false,
+           "same": true
+          },
+          "b": null,
+          "amount": 8
+         },
+         "cast": false,
+         "same": false
+        },
+        "cast": true,
+        "same": true
+       }
+      },
+      {
+       "~": "WinSet",
+       "place": "Receiver.subject.hpp:175:5",
+       "parens": 0,
+       "view": "out",
+       "index": {
+        "~": "Lit",
+        "place": "Receiver.subject.hpp:175:14",
+        "parens": 0,
+        "value": 7,
+        "width": 64,
+        "written": "7",
+        "converted": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        }
+       },
+       "value": {
+        "~": "Conv",
+        "place": "Receiver.subject.hpp:175:17",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Conv",
+         "place": "Receiver.subject.hpp:175:45",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 8,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Conv",
+          "place": "Receiver.subject.hpp:175:45",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Receiver.subject.hpp:175:45",
+           "parens": 0,
+           "x": "n",
+           "what": "param",
+           "decl": "gen/Receiver.subject.hpp:10318"
+          },
+          "cast": false,
+          "same": true
+         },
+         "cast": false,
+         "same": false
+        },
+        "cast": true,
+        "same": true
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "out",
+     ".",
+     "size",
+     "(",
+     ")",
+     "<",
+     "8",
+     ")",
+     "{",
+     "return",
+     ";",
+     "}",
+     "out",
+     ".",
+     "set",
+     "(",
+     "0",
+     ",",
+     "static_cast",
+     "<",
+     "unsigned",
+     "char",
+     ">",
+     "(",
+     "n",
+     ">>",
+     "56",
+     ")",
+     ")",
+     ";",
+     "out",
+     ".",
+     "set",
+     "(",
+     "1",
+     ",",
+     "static_cast",
+     "<",
+     "unsigned",
+     "char",
+     ">",
+     "(",
+     "n",
+     ">>",
+     "48",
+     ")",
+     ")",
+     ";",
+     "out",
+     ".",
+     "set",
+     "(",
+     "2",
+     ",",
+     "static_cast",
+     "<",
+     "unsigned",
+     "char",
+     ">",
+     "(",
+     "n",
+     ">>",
+     "40",
+     ")",
+     ")",
+     ";",
+     "out",
+     ".",
+     "set",
+     "(",
+     "3",
+     ",",
+     "static_cast",
+     "<",
+     "unsigned",
+     "char",
+     ">",
+     "(",
+     "n",
+     ">>",
+     "32",
+     ")",
+     ")",
+     ";",
+     "out",
+     ".",
+     "set",
+     "(",
+     "4",
+     ",",
+     "static_cast",
+     "<",
+     "unsigned",
+     "char",
+     ">",
+     "(",
+     "n",
+     ">>",
+     "24",
+     ")",
+     ")",
+     ";",
+     "out",
+     ".",
+     "set",
+     "(",
+     "5",
+     ",",
+     "static_cast",
+     "<",
+     "unsigned",
+     "char",
+     ">",
+     "(",
+     "n",
+     ">>",
+     "16",
+     ")",
+     ")",
+     ";",
+     "out",
+     ".",
+     "set",
+     "(",
+     "6",
+     ",",
+     "static_cast",
+     "<",
+     "unsigned",
+     "char",
+     ">",
+     "(",
+     "n",
+     ">>",
+     "8",
+     ")",
+     ")",
+     ";",
+     "out",
+     ".",
+     "set",
+     "(",
+     "7",
+     ",",
+     "static_cast",
+     "<",
+     "unsigned",
+     "char",
+     ">",
+     "(",
+     "n",
+     ")",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Receiver@F@write_head#l#$@N@Strong@S@subarray>#*c#v#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 5,
+    "name": "receive",
+    "const": false,
+    "public": true,
+    "result": {
+     "~": "TermT"
+    },
+    "place": "Receiver.subject.hpp:178:16",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "from",
+       {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     },
+     {
+      "~": "tuple",
+      "items": [
+       "got",
+       {
+        "~": "TermT"
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "from",
+     "got"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [
+     "got"
+    ],
+    "body": {
+     "~": "Block",
+     "place": "Receiver.subject.hpp:179:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Decl",
+       "place": "Receiver.subject.hpp:180:18",
+       "parens": 0,
+       "x": "nonce",
+       "type": {
+        "~": "TermT"
+       },
+       "value": {
+        "~": "TermOp",
+        "place": "Receiver.subject.hpp:180:26",
+        "parens": 0,
+        "name": "first",
+        "args": [
+         {
+          "~": "Name",
+          "place": "Receiver.subject.hpp:180:41",
+          "parens": 0,
+          "x": "got",
+          "what": "param",
+          "decl": "gen/Receiver.subject.hpp:10934"
+         }
+        ],
+        "gives": "term"
+       },
+       "word": "Strong"
+      },
+      {
+       "~": "Decl",
+       "place": "Receiver.subject.hpp:181:18",
+       "parens": 0,
+       "x": "body",
+       "type": {
+        "~": "TermT"
+       },
+       "value": {
+        "~": "TermOp",
+        "place": "Receiver.subject.hpp:181:25",
+        "parens": 0,
+        "name": "second",
+        "args": [
+         {
+          "~": "Name",
+          "place": "Receiver.subject.hpp:181:41",
+          "parens": 0,
+          "x": "got",
+          "what": "param",
+          "decl": "gen/Receiver.subject.hpp:10934"
+         }
+        ],
+        "gives": "term"
+       },
+       "word": "Strong"
+      },
+      {
+       "~": "Ite",
+       "place": "Receiver.subject.hpp:182:5",
+       "parens": 0,
+       "c": {
+        "~": "TermOp",
+        "place": "Receiver.subject.hpp:182:10",
+        "parens": 0,
+        "name": "is_pub",
+        "args": [
+         {
+          "~": "Name",
+          "place": "Receiver.subject.hpp:182:26",
+          "parens": 0,
+          "x": "nonce",
+          "what": "local",
+          "decl": "gen/Receiver.subject.hpp:10970"
+         }
+        ],
+        "gives": "bool"
+       },
+       "then": {
+        "~": "Block",
+        "place": "Receiver.subject.hpp:182:36",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Decl",
+          "place": "Receiver.subject.hpp:183:16",
+          "parens": 0,
+          "x": "n",
+          "type": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          "value": {
+           "~": "TermOp",
+           "place": "Receiver.subject.hpp:183:20",
+           "parens": 0,
+           "name": "number",
+           "args": [
+            {
+             "~": "Name",
+             "place": "Receiver.subject.hpp:183:36",
+             "parens": 0,
+             "x": "nonce",
+             "what": "local",
+             "decl": "gen/Receiver.subject.hpp:10970"
+            }
+           ],
+           "gives": "u64"
+          },
+          "word": "uint64_t"
+         },
+         {
+          "~": "Ite",
+          "place": "Receiver.subject.hpp:184:7",
+          "parens": 0,
+          "c": {
+           "~": "Logic",
+           "place": "Receiver.subject.hpp:184:12",
+           "parens": 0,
+           "op": "&&",
+           "a": {
+            "~": "Cmp",
+            "place": "Receiver.subject.hpp:184:12",
+            "parens": 0,
+            "op": ">=",
+            "a": {
+             "~": "Conv",
+             "place": "Receiver.subject.hpp:184:12",
+             "parens": 0,
+             "src": {
+              "~": "Int",
+              "width": 64,
+              "signed": false,
+              "is_bool": false
+             },
+             "dst": {
+              "~": "Int",
+              "width": 64,
+              "signed": false,
+              "is_bool": false
+             },
+             "e": {
+              "~": "Name",
+              "place": "Receiver.subject.hpp:184:12",
+              "parens": 0,
+              "x": "n",
+              "what": "local",
+              "decl": "gen/Receiver.subject.hpp:11099"
+             },
+             "cast": false,
+             "same": true
+            },
+            "b": {
+             "~": "Conv",
+             "place": "Receiver.subject.hpp:184:17",
+             "parens": 0,
+             "src": {
+              "~": "Int",
+              "width": 64,
+              "signed": false,
+              "is_bool": false
+             },
+             "dst": {
+              "~": "Int",
+              "width": 64,
+              "signed": false,
+              "is_bool": false
+             },
+             "e": {
+              "~": "Name",
+              "place": "Receiver.subject.hpp:184:17",
+              "parens": 0,
+              "x": "next",
+              "what": "field",
+              "decl": "gen/Receiver.subject.hpp:13456"
+             },
+             "cast": false,
+             "same": true
+            },
+            "signed": false
+           },
+           "b": {
+            "~": "Cmp",
+            "place": "Receiver.subject.hpp:184:25",
+            "parens": 0,
+            "op": "<",
+            "a": {
+             "~": "Conv",
+             "place": "Receiver.subject.hpp:184:25",
+             "parens": 0,
+             "src": {
+              "~": "Int",
+              "width": 64,
+              "signed": false,
+              "is_bool": false
+             },
+             "dst": {
+              "~": "Int",
+              "width": 64,
+              "signed": false,
+              "is_bool": false
+             },
+             "e": {
+              "~": "Name",
+              "place": "Receiver.subject.hpp:184:25",
+              "parens": 0,
+              "x": "n",
+              "what": "local",
+              "decl": "gen/Receiver.subject.hpp:11099"
+             },
+             "cast": false,
+             "same": true
+            },
+            "b": {
+             "~": "Paren",
+             "place": "Receiver.subject.hpp:184:29",
+             "parens": 0,
+             "e": {
+              "~": "Lit",
+              "place": "Receiver.subject.hpp:184:29",
+              "parens": 0,
+              "value": -1,
+              "width": 64,
+              "written": null,
+              "converted": null
+             }
+            },
+            "signed": false
+           }
+          },
+          "then": {
+           "~": "Block",
+           "place": "Receiver.subject.hpp:184:42",
+           "parens": 0,
+           "stmts": [
+            {
+             "~": "Seq",
+             "place": "Receiver.subject.hpp:185:9",
+             "parens": 0,
+             "stmts": [
+              {
+               "~": "Decl",
+               "place": "Receiver.subject.hpp:185:14",
+               "parens": 0,
+               "x": "ok",
+               "type": {
+                "~": "Int",
+                "width": 8,
+                "signed": false,
+                "is_bool": true
+               },
+               "value": {
+                "~": "Value",
+                "place": "Receiver.subject.hpp:185:14",
+                "parens": 0,
+                "c": {
+                 "~": "TermOp",
+                 "place": "Receiver.subject.hpp:185:14",
+                 "parens": 0,
+                 "name": "opens",
+                 "args": [
+                  {
+                   "~": "Name",
+                   "#": 6,
+                   "place": "Receiver.subject.hpp:185:19",
+                   "parens": 0,
+                   "x": "cipher",
+                   "what": "field",
+                   "decl": "gen/Receiver.subject.hpp:13437"
+                  },
+                  {
+                   "~": "TermOp",
+                   "place": "Receiver.subject.hpp:185:14",
+                   "parens": 0,
+                   "name": "pub",
+                   "args": [
+                    {
+                     "~": "Conv",
+                     "#": 7,
+                     "place": "Receiver.subject.hpp:185:32",
+                     "parens": 0,
+                     "src": {
+                      "~": "Int",
+                      "width": 64,
+                      "signed": false,
+                      "is_bool": false
+                     },
+                     "dst": {
+                      "~": "Int",
+                      "width": 64,
+                      "signed": false,
+                      "is_bool": false
+                     },
+                     "e": {
+                      "~": "Name",
+                      "place": "Receiver.subject.hpp:185:32",
+                      "parens": 0,
+                      "x": "n",
+                      "what": "local",
+                      "decl": "gen/Receiver.subject.hpp:11099"
+                     },
+                     "cast": false,
+                     "same": true
+                    }
+                   ],
+                   "gives": "term"
+                  },
+                  {
+                   "~": "Name",
+                   "#": 8,
+                   "place": "Receiver.subject.hpp:185:35",
+                   "parens": 0,
+                   "x": "body",
+                   "what": "local",
+                   "decl": "gen/Receiver.subject.hpp:11017"
+                  }
+                 ],
+                 "gives": "bool"
+                }
+               },
+               "word": "bool"
+              },
+              {
+               "~": "Set",
+               "place": "Receiver.subject.hpp:185:14",
+               "parens": 0,
+               "target": {
+                "~": "ref",
+                "to": 8
+               },
+               "value": {
+                "~": "TermOp",
+                "place": "Receiver.subject.hpp:185:14",
+                "parens": 0,
+                "name": "opened_in",
+                "args": [
+                 {
+                  "~": "ref",
+                  "to": 6
+                 },
+                 {
+                  "~": "TermOp",
+                  "place": "Receiver.subject.hpp:185:14",
+                  "parens": 0,
+                  "name": "pub",
+                  "args": [
+                   {
+                    "~": "ref",
+                    "to": 7
+                   }
+                  ],
+                  "gives": "term"
+                 },
+                 {
+                  "~": "ref",
+                  "to": 8
+                 }
+                ],
+                "gives": "term"
+               }
+              }
+             ]
+            },
+            {
+             "~": "Ite",
+             "place": "Receiver.subject.hpp:186:9",
+             "parens": 0,
+             "c": {
+              "~": "NonZero",
+              "place": "Receiver.subject.hpp:186:14",
+              "parens": 0,
+              "e": {
+               "~": "Name",
+               "place": "Receiver.subject.hpp:186:14",
+               "parens": 0,
+               "x": "ok",
+               "what": "local",
+               "decl": "gen/Receiver.subject.hpp:11184"
+              },
+              "width": 8
+             },
+             "then": {
+              "~": "Block",
+              "place": "Receiver.subject.hpp:186:19",
+              "parens": 0,
+              "stmts": [
+               {
+                "~": "Set",
+                "place": "Receiver.subject.hpp:187:11",
+                "parens": 0,
+                "target": {
+                 "~": "Name",
+                 "place": "Receiver.subject.hpp:187:11",
+                 "parens": 0,
+                 "x": "kept",
+                 "what": "field",
+                 "decl": "gen/Receiver.subject.hpp:13477"
+                },
+                "value": {
+                 "~": "Name",
+                 "place": "Receiver.subject.hpp:187:18",
+                 "parens": 0,
+                 "x": "body",
+                 "what": "local",
+                 "decl": "gen/Receiver.subject.hpp:11017"
+                }
+               },
+               {
+                "~": "Set",
+                "place": "Receiver.subject.hpp:188:11",
+                "parens": 0,
+                "target": {
+                 "~": "Name",
+                 "place": "Receiver.subject.hpp:188:11",
+                 "parens": 0,
+                 "x": "next",
+                 "what": "field",
+                 "decl": "gen/Receiver.subject.hpp:13456"
+                },
+                "value": {
+                 "~": "Bin",
+                 "place": "Receiver.subject.hpp:188:18",
+                 "parens": 0,
+                 "op": "+",
+                 "a": {
+                  "~": "Conv",
+                  "place": "Receiver.subject.hpp:188:18",
+                  "parens": 0,
+                  "src": {
+                   "~": "Int",
+                   "width": 64,
+                   "signed": false,
+                   "is_bool": false
+                  },
+                  "dst": {
+                   "~": "Int",
+                   "width": 64,
+                   "signed": false,
+                   "is_bool": false
+                  },
+                  "e": {
+                   "~": "Name",
+                   "place": "Receiver.subject.hpp:188:18",
+                   "parens": 0,
+                   "x": "n",
+                   "what": "local",
+                   "decl": "gen/Receiver.subject.hpp:11099"
+                  },
+                  "cast": false,
+                  "same": true
+                 },
+                 "b": {
+                  "~": "Lit",
+                  "place": "Receiver.subject.hpp:188:22",
+                  "parens": 0,
+                  "value": 1,
+                  "width": 64,
+                  "written": "1",
+                  "converted": {
+                   "~": "Int",
+                   "width": 64,
+                   "signed": false,
+                   "is_bool": false
+                  }
+                 }
+                }
+               },
+               {
+                "~": "Set",
+                "place": "Receiver.subject.hpp:189:11",
+                "parens": 0,
+                "target": {
+                 "~": "Name",
+                 "place": "Receiver.subject.hpp:189:11",
+                 "parens": 0,
+                 "x": "peer",
+                 "what": "field",
+                 "decl": "gen/Receiver.subject.hpp:13494"
+                },
+                "value": {
+                 "~": "Conv",
+                 "place": "Receiver.subject.hpp:189:18",
+                 "parens": 0,
+                 "src": {
+                  "~": "Int",
+                  "width": 64,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "dst": {
+                  "~": "Int",
+                  "width": 64,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "e": {
+                  "~": "Name",
+                  "place": "Receiver.subject.hpp:189:18",
+                  "parens": 0,
+                  "x": "from",
+                  "what": "param",
+                  "decl": "gen/Receiver.subject.hpp:10908"
+                 },
+                 "cast": false,
+                 "same": true
+                }
+               }
+              ]
+             },
+             "other": null
+            }
+           ]
+          },
+          "other": null
+         }
+        ]
+       },
+       "other": null
+      },
+      {
+       "~": "Ret",
+       "place": "Receiver.subject.hpp:193:5",
+       "parens": 0,
+       "value": {
+        "~": "TermOp",
+        "place": "Receiver.subject.hpp:193:12",
+        "parens": 0,
+        "name": "pair",
+        "args": [
+         {
+          "~": "TermOp",
+          "place": "Receiver.subject.hpp:193:26",
+          "parens": 0,
+          "name": "pub",
+          "args": [
+           {
+            "~": "Lit",
+            "place": "Receiver.subject.hpp:193:39",
+            "parens": 0,
+            "value": 0,
+            "width": 64,
+            "written": "0",
+            "converted": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            }
+           }
+          ],
+          "gives": "term"
+         },
+         {
+          "~": "TermOp",
+          "place": "Receiver.subject.hpp:193:44",
+          "parens": 0,
+          "name": "pub",
+          "args": [
+           {
+            "~": "Lit",
+            "place": "Receiver.subject.hpp:193:57",
+            "parens": 0,
+            "value": 0,
+            "width": 64,
+            "written": "0",
+            "converted": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            }
+           }
+          ],
+          "gives": "term"
+         }
+        ],
+        "gives": "term"
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "Strong",
+     "::",
+     "Term",
+     "nonce",
+     "=",
+     "Strong",
+     "::",
+     "first",
+     "(",
+     "got",
+     ")",
+     ";",
+     "Strong",
+     "::",
+     "Term",
+     "body",
+     "=",
+     "Strong",
+     "::",
+     "second",
+     "(",
+     "got",
+     ")",
+     ";",
+     "if",
+     "(",
+     "Strong",
+     "::",
+     "is_pub",
+     "(",
+     "nonce",
+     ")",
+     ")",
+     "{",
+     "uint64_t",
+     "n",
+     "=",
+     "Strong",
+     "::",
+     "number",
+     "(",
+     "nonce",
+     ")",
+     ";",
+     "if",
+     "(",
+     "n",
+     ">=",
+     "next",
+     "&&",
+     "n",
+     "<",
+     "UINT64_MAX",
+     ")",
+     "{",
+     "bool",
+     "ok",
+     "=",
+     "cipher",
+     ".",
+     "open",
+     "(",
+     "n",
+     ",",
+     "body",
+     ")",
+     ";",
+     "if",
+     "(",
+     "ok",
+     ")",
+     "{",
+     "kept",
+     "=",
+     "body",
+     ";",
+     "next",
+     "=",
+     "n",
+     "+",
+     "1",
+     ";",
+     "peer",
+     "=",
+     "from",
+     ";",
+     "}",
+     "}",
+     "}",
+     "return",
+     "Strong",
+     "::",
+     "pair",
+     "(",
+     "Strong",
+     "::",
+     "pub",
+     "(",
+     "0",
+     ")",
+     ",",
+     "Strong",
+     "::",
+     "pub",
+     "(",
+     "0",
+     ")",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Receiver@F@receive#l#&1$@N@Strong@S@Term#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 9,
+    "name": "take",
+    "const": false,
+    "public": true,
+    "result": {
+     "~": "TermT"
+    },
+    "place": "Receiver.subject.hpp:199:16",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "from",
+       {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     },
+     {
+      "~": "tuple",
+      "items": [
+       "head",
+       {
+        "~": "BytesT",
+        "length": null,
+        "readable": true,
+        "ctype": "Strong::fixed<8>",
+        "fixed": 8,
+        "bounds": null,
+        "written": false
+       }
+      ]
+     },
+     {
+      "~": "tuple",
+      "items": [
+       "body",
+       {
+        "~": "TermT"
+       }
+      ]
+     },
+     {
+      "~": "tuple",
+      "items": [
+       "out",
+       {
+        "~": "BytesT",
+        "length": null,
+        "readable": true,
+        "ctype": "Strong::subarray<unsigned char *>",
+        "fixed": null,
+        "bounds": null,
+        "written": true
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "from",
+     "head",
+     "body",
+     "out"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [
+     "out"
+    ],
+    "borrowed": [
+     "body",
+     "out"
+    ],
+    "body": {
+     "~": "Block",
+     "place": "Receiver.subject.hpp:200:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Decl",
+       "place": "Receiver.subject.hpp:201:14",
+       "parens": 0,
+       "x": "n",
+       "type": {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       },
+       "value": {
+        "~": "Bin",
+        "place": "Receiver.subject.hpp:201:18",
+        "parens": 0,
+        "op": "|",
+        "a": {
+         "~": "Bin",
+         "place": "Receiver.subject.hpp:201:18",
+         "parens": 0,
+         "op": "|",
+         "a": {
+          "~": "Bin",
+          "place": "Receiver.subject.hpp:201:18",
+          "parens": 0,
+          "op": "|",
+          "a": {
+           "~": "Bin",
+           "place": "Receiver.subject.hpp:201:18",
+           "parens": 0,
+           "op": "|",
+           "a": {
+            "~": "Bin",
+            "place": "Receiver.subject.hpp:201:18",
+            "parens": 0,
+            "op": "|",
+            "a": {
+             "~": "Bin",
+             "place": "Receiver.subject.hpp:201:18",
+             "parens": 0,
+             "op": "|",
+             "a": {
+              "~": "Bin",
+              "place": "Receiver.subject.hpp:201:18",
+              "parens": 0,
+              "op": "|",
+              "a": {
+               "~": "Paren",
+               "place": "Receiver.subject.hpp:201:18",
+               "parens": 0,
+               "e": {
+                "~": "Shift",
+                "place": "Receiver.subject.hpp:201:20",
+                "parens": 0,
+                "op": "<<",
+                "a": {
+                 "~": "Conv",
+                 "place": "Receiver.subject.hpp:201:20",
+                 "parens": 0,
+                 "src": {
+                  "~": "Int",
+                  "width": 64,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "dst": {
+                  "~": "Int",
+                  "width": 64,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "e": {
+                  "~": "Conv",
+                  "place": "Receiver.subject.hpp:201:43",
+                  "parens": 0,
+                  "src": {
+                   "~": "Int",
+                   "width": 8,
+                   "signed": false,
+                   "is_bool": false
+                  },
+                  "dst": {
+                   "~": "Int",
+                   "width": 64,
+                   "signed": false,
+                   "is_bool": false
+                  },
+                  "e": {
+                   "~": "Byte",
+                   "place": "Receiver.subject.hpp:201:43",
+                   "parens": 0,
+                   "view": "head",
+                   "index": null,
+                   "lit": 0,
+                   "whole": true
+                  },
+                  "cast": false,
+                  "same": false
+                 },
+                 "cast": true,
+                 "same": true
+                },
+                "b": null,
+                "amount": 56
+               }
+              },
+              "b": {
+               "~": "Paren",
+               "place": "Receiver.subject.hpp:201:68",
+               "parens": 0,
+               "e": {
+                "~": "Shift",
+                "place": "Receiver.subject.hpp:201:70",
+                "parens": 0,
+                "op": "<<",
+                "a": {
+                 "~": "Conv",
+                 "place": "Receiver.subject.hpp:201:70",
+                 "parens": 0,
+                 "src": {
+                  "~": "Int",
+                  "width": 64,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "dst": {
+                  "~": "Int",
+                  "width": 64,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "e": {
+                  "~": "Conv",
+                  "place": "Receiver.subject.hpp:201:93",
+                  "parens": 0,
+                  "src": {
+                   "~": "Int",
+                   "width": 8,
+                   "signed": false,
+                   "is_bool": false
+                  },
+                  "dst": {
+                   "~": "Int",
+                   "width": 64,
+                   "signed": false,
+                   "is_bool": false
+                  },
+                  "e": {
+                   "~": "Byte",
+                   "place": "Receiver.subject.hpp:201:93",
+                   "parens": 0,
+                   "view": "head",
+                   "index": null,
+                   "lit": 1,
+                   "whole": true
+                  },
+                  "cast": false,
+                  "same": false
+                 },
+                 "cast": true,
+                 "same": true
+                },
+                "b": null,
+                "amount": 48
+               }
+              }
+             },
+             "b": {
+              "~": "Paren",
+              "place": "Receiver.subject.hpp:202:20",
+              "parens": 0,
+              "e": {
+               "~": "Shift",
+               "place": "Receiver.subject.hpp:202:22",
+               "parens": 0,
+               "op": "<<",
+               "a": {
+                "~": "Conv",
+                "place": "Receiver.subject.hpp:202:22",
+                "parens": 0,
+                "src": {
+                 "~": "Int",
+                 "width": 64,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "dst": {
+                 "~": "Int",
+                 "width": 64,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "e": {
+                 "~": "Conv",
+                 "place": "Receiver.subject.hpp:202:45",
+                 "parens": 0,
+                 "src": {
+                  "~": "Int",
+                  "width": 8,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "dst": {
+                  "~": "Int",
+                  "width": 64,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "e": {
+                  "~": "Byte",
+                  "place": "Receiver.subject.hpp:202:45",
+                  "parens": 0,
+                  "view": "head",
+                  "index": null,
+                  "lit": 2,
+                  "whole": true
+                 },
+                 "cast": false,
+                 "same": false
+                },
+                "cast": true,
+                "same": true
+               },
+               "b": null,
+               "amount": 40
+              }
+             }
+            },
+            "b": {
+             "~": "Paren",
+             "place": "Receiver.subject.hpp:202:70",
+             "parens": 0,
+             "e": {
+              "~": "Shift",
+              "place": "Receiver.subject.hpp:202:72",
+              "parens": 0,
+              "op": "<<",
+              "a": {
+               "~": "Conv",
+               "place": "Receiver.subject.hpp:202:72",
+               "parens": 0,
+               "src": {
+                "~": "Int",
+                "width": 64,
+                "signed": false,
+                "is_bool": false
+               },
+               "dst": {
+                "~": "Int",
+                "width": 64,
+                "signed": false,
+                "is_bool": false
+               },
+               "e": {
+                "~": "Conv",
+                "place": "Receiver.subject.hpp:202:95",
+                "parens": 0,
+                "src": {
+                 "~": "Int",
+                 "width": 8,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "dst": {
+                 "~": "Int",
+                 "width": 64,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "e": {
+                 "~": "Byte",
+                 "place": "Receiver.subject.hpp:202:95",
+                 "parens": 0,
+                 "view": "head",
+                 "index": null,
+                 "lit": 3,
+                 "whole": true
+                },
+                "cast": false,
+                "same": false
+               },
+               "cast": true,
+               "same": true
+              },
+              "b": null,
+              "amount": 32
+             }
+            }
+           },
+           "b": {
+            "~": "Paren",
+            "place": "Receiver.subject.hpp:203:20",
+            "parens": 0,
+            "e": {
+             "~": "Shift",
+             "place": "Receiver.subject.hpp:203:22",
+             "parens": 0,
+             "op": "<<",
+             "a": {
+              "~": "Conv",
+              "place": "Receiver.subject.hpp:203:22",
+              "parens": 0,
+              "src": {
+               "~": "Int",
+               "width": 64,
+               "signed": false,
+               "is_bool": false
+              },
+              "dst": {
+               "~": "Int",
+               "width": 64,
+               "signed": false,
+               "is_bool": false
+              },
+              "e": {
+               "~": "Conv",
+               "place": "Receiver.subject.hpp:203:45",
+               "parens": 0,
+               "src": {
+                "~": "Int",
+                "width": 8,
+                "signed": false,
+                "is_bool": false
+               },
+               "dst": {
+                "~": "Int",
+                "width": 64,
+                "signed": false,
+                "is_bool": false
+               },
+               "e": {
+                "~": "Byte",
+                "place": "Receiver.subject.hpp:203:45",
+                "parens": 0,
+                "view": "head",
+                "index": null,
+                "lit": 4,
+                "whole": true
+               },
+               "cast": false,
+               "same": false
+              },
+              "cast": true,
+              "same": true
+             },
+             "b": null,
+             "amount": 24
+            }
+           }
+          },
+          "b": {
+           "~": "Paren",
+           "place": "Receiver.subject.hpp:203:70",
+           "parens": 0,
+           "e": {
+            "~": "Shift",
+            "place": "Receiver.subject.hpp:203:72",
+            "parens": 0,
+            "op": "<<",
+            "a": {
+             "~": "Conv",
+             "place": "Receiver.subject.hpp:203:72",
+             "parens": 0,
+             "src": {
+              "~": "Int",
+              "width": 64,
+              "signed": false,
+              "is_bool": false
+             },
+             "dst": {
+              "~": "Int",
+              "width": 64,
+              "signed": false,
+              "is_bool": false
+             },
+             "e": {
+              "~": "Conv",
+              "place": "Receiver.subject.hpp:203:95",
+              "parens": 0,
+              "src": {
+               "~": "Int",
+               "width": 8,
+               "signed": false,
+               "is_bool": false
+              },
+              "dst": {
+               "~": "Int",
+               "width": 64,
+               "signed": false,
+               "is_bool": false
+              },
+              "e": {
+               "~": "Byte",
+               "place": "Receiver.subject.hpp:203:95",
+               "parens": 0,
+               "view": "head",
+               "index": null,
+               "lit": 5,
+               "whole": true
+              },
+              "cast": false,
+              "same": false
+             },
+             "cast": true,
+             "same": true
+            },
+            "b": null,
+            "amount": 16
+           }
+          }
+         },
+         "b": {
+          "~": "Paren",
+          "place": "Receiver.subject.hpp:204:20",
+          "parens": 0,
+          "e": {
+           "~": "Shift",
+           "place": "Receiver.subject.hpp:204:22",
+           "parens": 0,
+           "op": "<<",
+           "a": {
+            "~": "Conv",
+            "place": "Receiver.subject.hpp:204:22",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Conv",
+             "place": "Receiver.subject.hpp:204:45",
+             "parens": 0,
+             "src": {
+              "~": "Int",
+              "width": 8,
+              "signed": false,
+              "is_bool": false
+             },
+             "dst": {
+              "~": "Int",
+              "width": 64,
+              "signed": false,
+              "is_bool": false
+             },
+             "e": {
+              "~": "Byte",
+              "place": "Receiver.subject.hpp:204:45",
+              "parens": 0,
+              "view": "head",
+              "index": null,
+              "lit": 6,
+              "whole": true
+             },
+             "cast": false,
+             "same": false
+            },
+            "cast": true,
+            "same": true
+           },
+           "b": null,
+           "amount": 8
+          }
+         }
+        },
+        "b": {
+         "~": "Conv",
+         "place": "Receiver.subject.hpp:204:69",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Conv",
+          "place": "Receiver.subject.hpp:204:92",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 8,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Byte",
+           "place": "Receiver.subject.hpp:204:92",
+           "parens": 0,
+           "view": "head",
+           "index": null,
+           "lit": 7,
+           "whole": true
+          },
+          "cast": false,
+          "same": false
+         },
+         "cast": true,
+         "same": true
+        }
+       },
+       "word": "uint64_t"
+      },
+      {
+       "~": "Decl",
+       "place": "Receiver.subject.hpp:205:18",
+       "parens": 0,
+       "x": "t",
+       "type": {
+        "~": "TermT"
+       },
+       "value": {
+        "~": "Call",
+        "place": "Receiver.subject.hpp:205:22",
+        "parens": 0,
+        "method": {
+         "~": "ref",
+         "to": 5
+        },
+        "args": [
+         {
+          "~": "Conv",
+          "place": "Receiver.subject.hpp:205:31",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Receiver.subject.hpp:205:31",
+           "parens": 0,
+           "x": "from",
+           "what": "param",
+           "decl": "gen/Receiver.subject.hpp:11689"
+          },
+          "cast": false,
+          "same": true
+         },
+         {
+          "~": "TermOp",
+          "place": "Receiver.subject.hpp:205:37",
+          "parens": 0,
+          "name": "pair",
+          "args": [
+           {
+            "~": "TermOp",
+            "place": "Receiver.subject.hpp:205:51",
+            "parens": 0,
+            "name": "pub",
+            "args": [
+             {
+              "~": "Conv",
+              "place": "Receiver.subject.hpp:205:64",
+              "parens": 0,
+              "src": {
+               "~": "Int",
+               "width": 64,
+               "signed": false,
+               "is_bool": false
+              },
+              "dst": {
+               "~": "Int",
+               "width": 64,
+               "signed": false,
+               "is_bool": false
+              },
+              "e": {
+               "~": "Name",
+               "place": "Receiver.subject.hpp:205:64",
+               "parens": 0,
+               "x": "n",
+               "what": "local",
+               "decl": "gen/Receiver.subject.hpp:11809"
+              },
+              "cast": false,
+              "same": true
+             }
+            ],
+            "gives": "term"
+           },
+           {
+            "~": "Name",
+            "place": "Receiver.subject.hpp:205:69",
+            "parens": 0,
+            "x": "body",
+            "what": "param",
+            "decl": "gen/Receiver.subject.hpp:11738"
+           }
+          ],
+          "gives": "term"
+         }
+        ]
+       },
+       "word": "Strong"
+      },
+      {
+       "~": "CallStmt",
+       "place": "Receiver.subject.hpp:206:5",
+       "parens": 0,
+       "call": {
+        "~": "Call",
+        "place": "Receiver.subject.hpp:206:5",
+        "parens": 0,
+        "method": {
+         "~": "ref",
+         "to": 4
+        },
+        "args": [
+         {
+          "~": "TermOp",
+          "place": "Receiver.subject.hpp:206:17",
+          "parens": 0,
+          "name": "number",
+          "args": [
+           {
+            "~": "TermOp",
+            "place": "Receiver.subject.hpp:206:33",
+            "parens": 0,
+            "name": "first",
+            "args": [
+             {
+              "~": "Name",
+              "place": "Receiver.subject.hpp:206:48",
+              "parens": 0,
+              "x": "t",
+              "what": "local",
+              "decl": "gen/Receiver.subject.hpp:12269"
+             }
+            ],
+            "gives": "term"
+           }
+          ],
+          "gives": "u64"
+         },
+         {
+          "~": "Name",
+          "place": "Receiver.subject.hpp:206:55",
+          "parens": 0,
+          "x": "out",
+          "what": "param",
+          "decl": ""
+         }
+        ]
+       }
+      },
+      {
+       "~": "Ret",
+       "place": "Receiver.subject.hpp:207:5",
+       "parens": 0,
+       "value": {
+        "~": "TermOp",
+        "place": "Receiver.subject.hpp:207:12",
+        "parens": 0,
+        "name": "second",
+        "args": [
+         {
+          "~": "Name",
+          "place": "Receiver.subject.hpp:207:28",
+          "parens": 0,
+          "x": "t",
+          "what": "local",
+          "decl": "gen/Receiver.subject.hpp:12269"
+         }
+        ],
+        "gives": "term"
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "uint64_t",
+     "n",
+     "=",
+     "(",
+     "static_cast",
+     "<",
+     "uint64_t",
+     ">",
+     "(",
+     "head",
+     ".",
+     "at",
+     "(",
+     "0",
+     ")",
+     ")",
+     "<<",
+     "56",
+     ")",
+     "|",
+     "(",
+     "static_cast",
+     "<",
+     "uint64_t",
+     ">",
+     "(",
+     "head",
+     ".",
+     "at",
+     "(",
+     "1",
+     ")",
+     ")",
+     "<<",
+     "48",
+     ")",
+     "|",
+     "(",
+     "static_cast",
+     "<",
+     "uint64_t",
+     ">",
+     "(",
+     "head",
+     ".",
+     "at",
+     "(",
+     "2",
+     ")",
+     ")",
+     "<<",
+     "40",
+     ")",
+     "|",
+     "(",
+     "static_cast",
+     "<",
+     "uint64_t",
+     ">",
+     "(",
+     "head",
+     ".",
+     "at",
+     "(",
+     "3",
+     ")",
+     ")",
+     "<<",
+     "32",
+     ")",
+     "|",
+     "(",
+     "static_cast",
+     "<",
+     "uint64_t",
+     ">",
+     "(",
+     "head",
+     ".",
+     "at",
+     "(",
+     "4",
+     ")",
+     ")",
+     "<<",
+     "24",
+     ")",
+     "|",
+     "(",
+     "static_cast",
+     "<",
+     "uint64_t",
+     ">",
+     "(",
+     "head",
+     ".",
+     "at",
+     "(",
+     "5",
+     ")",
+     ")",
+     "<<",
+     "16",
+     ")",
+     "|",
+     "(",
+     "static_cast",
+     "<",
+     "uint64_t",
+     ">",
+     "(",
+     "head",
+     ".",
+     "at",
+     "(",
+     "6",
+     ")",
+     ")",
+     "<<",
+     "8",
+     ")",
+     "|",
+     "static_cast",
+     "<",
+     "uint64_t",
+     ">",
+     "(",
+     "head",
+     ".",
+     "at",
+     "(",
+     "7",
+     ")",
+     ")",
+     ";",
+     "Strong",
+     "::",
+     "Term",
+     "t",
+     "=",
+     "receive",
+     "(",
+     "from",
+     ",",
+     "Strong",
+     "::",
+     "pair",
+     "(",
+     "Strong",
+     "::",
+     "pub",
+     "(",
+     "n",
+     ")",
+     ",",
+     "body",
+     ")",
+     ")",
+     ";",
+     "write_head",
+     "(",
+     "Strong",
+     "::",
+     "number",
+     "(",
+     "Strong",
+     "::",
+     "first",
+     "(",
+     "t",
+     ")",
+     ")",
+     ",",
+     "out",
+     ")",
+     ";",
+     "return",
+     "Strong",
+     "::",
+     "second",
+     "(",
+     "t",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Receiver@F@take#l#$@N@Strong@S@fixed>#Vl8#v#&1$@N@Strong@S@Term#$@N@Strong@S@subarray>#*c#v#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 10,
+    "name": "act",
+    "const": false,
+    "public": true,
+    "result": {
+     "~": "TermT"
+    },
+    "place": "Receiver.subject.hpp:210:16",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "given",
+       {
+        "~": "TermT"
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "given"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [
+     "given"
+    ],
+    "body": {
+     "~": "Block",
+     "place": "Receiver.subject.hpp:211:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Receiver.subject.hpp:212:5",
+       "parens": 0,
+       "value": {
+        "~": "TermOp",
+        "place": "Receiver.subject.hpp:212:12",
+        "parens": 0,
+        "name": "pair",
+        "args": [
+         {
+          "~": "TermOp",
+          "place": "Receiver.subject.hpp:212:26",
+          "parens": 0,
+          "name": "pub",
+          "args": [
+           {
+            "~": "Lit",
+            "place": "Receiver.subject.hpp:212:39",
+            "parens": 0,
+            "value": 0,
+            "width": 64,
+            "written": "0",
+            "converted": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            }
+           }
+          ],
+          "gives": "term"
+         },
+         {
+          "~": "TermOp",
+          "place": "Receiver.subject.hpp:212:44",
+          "parens": 0,
+          "name": "pub",
+          "args": [
+           {
+            "~": "Lit",
+            "place": "Receiver.subject.hpp:212:57",
+            "parens": 0,
+            "value": 0,
+            "width": 64,
+            "written": "0",
+            "converted": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            }
+           }
+          ],
+          "gives": "term"
+         }
+        ],
+        "gives": "term"
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "Strong",
+     "::",
+     "pair",
+     "(",
+     "Strong",
+     "::",
+     "pub",
+     "(",
+     "0",
+     ")",
+     ",",
+     "Strong",
+     "::",
+     "pub",
+     "(",
+     "0",
+     ")",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Receiver@F@act#&1$@N@Strong@S@Term#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 11,
+    "name": "send",
+    "const": false,
+    "public": true,
+    "result": {
+     "~": "TermT"
+    },
+    "place": "Receiver.subject.hpp:216:16",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "given",
+       {
+        "~": "TermT"
+       }
+      ]
+     },
+     {
+      "~": "tuple",
+      "items": [
+       "out",
+       {
+        "~": "BytesT",
+        "length": null,
+        "readable": true,
+        "ctype": "Strong::subarray<unsigned char *>",
+        "fixed": null,
+        "bounds": null,
+        "written": true
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "given",
+     "out"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [
+     "out"
+    ],
+    "borrowed": [
+     "given",
+     "out"
+    ],
+    "body": {
+     "~": "Block",
+     "place": "Receiver.subject.hpp:217:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Decl",
+       "place": "Receiver.subject.hpp:218:18",
+       "parens": 0,
+       "x": "t",
+       "type": {
+        "~": "TermT"
+       },
+       "value": {
+        "~": "Call",
+        "place": "Receiver.subject.hpp:218:22",
+        "parens": 0,
+        "method": {
+         "~": "ref",
+         "to": 10
+        },
+        "args": [
+         {
+          "~": "Name",
+          "place": "Receiver.subject.hpp:218:27",
+          "parens": 0,
+          "x": "given",
+          "what": "param",
+          "decl": "gen/Receiver.subject.hpp:12654"
+         }
+        ]
+       },
+       "word": "Strong"
+      },
+      {
+       "~": "CallStmt",
+       "place": "Receiver.subject.hpp:219:5",
+       "parens": 0,
+       "call": {
+        "~": "Call",
+        "place": "Receiver.subject.hpp:219:5",
+        "parens": 0,
+        "method": {
+         "~": "ref",
+         "to": 4
+        },
+        "args": [
+         {
+          "~": "TermOp",
+          "place": "Receiver.subject.hpp:219:17",
+          "parens": 0,
+          "name": "number",
+          "args": [
+           {
+            "~": "TermOp",
+            "place": "Receiver.subject.hpp:219:33",
+            "parens": 0,
+            "name": "first",
+            "args": [
+             {
+              "~": "Name",
+              "place": "Receiver.subject.hpp:219:48",
+              "parens": 0,
+              "x": "t",
+              "what": "local",
+              "decl": "gen/Receiver.subject.hpp:12730"
+             }
+            ],
+            "gives": "term"
+           }
+          ],
+          "gives": "u64"
+         },
+         {
+          "~": "Name",
+          "place": "Receiver.subject.hpp:219:55",
+          "parens": 0,
+          "x": "out",
+          "what": "param",
+          "decl": ""
+         }
+        ]
+       }
+      },
+      {
+       "~": "Ret",
+       "place": "Receiver.subject.hpp:220:5",
+       "parens": 0,
+       "value": {
+        "~": "TermOp",
+        "place": "Receiver.subject.hpp:220:12",
+        "parens": 0,
+        "name": "second",
+        "args": [
+         {
+          "~": "Name",
+          "place": "Receiver.subject.hpp:220:28",
+          "parens": 0,
+          "x": "t",
+          "what": "local",
+          "decl": "gen/Receiver.subject.hpp:12730"
+         }
+        ],
+        "gives": "term"
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "Strong",
+     "::",
+     "Term",
+     "t",
+     "=",
+     "act",
+     "(",
+     "given",
+     ")",
+     ";",
+     "write_head",
+     "(",
+     "Strong",
+     "::",
+     "number",
+     "(",
+     "Strong",
+     "::",
+     "first",
+     "(",
+     "t",
+     ")",
+     ")",
+     ",",
+     "out",
+     ")",
+     ";",
+     "return",
+     "Strong",
+     "::",
+     "second",
+     "(",
+     "t",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Receiver@F@send#&1$@N@Strong@S@Term#$@N@Strong@S@subarray>#*c#v#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 12,
+    "name": "last",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "TermT"
+    },
+    "place": "Receiver.subject.hpp:224:16",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Receiver.subject.hpp:225:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Receiver.subject.hpp:226:5",
+       "parens": 0,
+       "value": {
+        "~": "Name",
+        "place": "Receiver.subject.hpp:226:12",
+        "parens": 0,
+        "x": "kept",
+        "what": "field",
+        "decl": "gen/Receiver.subject.hpp:13477"
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "kept",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Receiver@F@last#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 13,
+    "name": "expects",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Receiver.subject.hpp:229:12",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Receiver.subject.hpp:230:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Receiver.subject.hpp:231:5",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Receiver.subject.hpp:231:12",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Receiver.subject.hpp:231:12",
+         "parens": 0,
+         "x": "next",
+         "what": "field",
+         "decl": "gen/Receiver.subject.hpp:13456"
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "next",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Receiver@F@expects#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 14,
+    "name": "replies_to",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Receiver.subject.hpp:235:12",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Receiver.subject.hpp:236:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Receiver.subject.hpp:237:5",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Receiver.subject.hpp:237:12",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Receiver.subject.hpp:237:12",
+         "parens": 0,
+         "x": "peer",
+         "what": "field",
+         "decl": "gen/Receiver.subject.hpp:13494"
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "peer",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Receiver@F@replies_to#1",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 4
+   },
+   {
+    "~": "ref",
+    "to": 5
+   },
+   {
+    "~": "ref",
+    "to": 9
+   },
+   {
+    "~": "ref",
+    "to": 10
+   },
+   {
+    "~": "ref",
+    "to": 11
+   },
+   {
+    "~": "ref",
+    "to": 12
+   },
+   {
+    "~": "ref",
+    "to": 13
+   },
+   {
+    "~": "ref",
+    "to": 14
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Receiver.subject.hpp:153:3",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Receiver.subject.hpp:154:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Set",
+       "place": "Receiver.subject.hpp:155:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Receiver.subject.hpp:155:5",
+        "parens": 0,
+        "x": "cipher",
+        "what": "field",
+        "decl": "gen/Receiver.subject.hpp:13437"
+       },
+       "value": {
+        "~": "TermOp",
+        "place": "Receiver.subject.hpp:155:14",
+        "parens": 0,
+        "name": "key",
+        "args": [],
+        "gives": "term"
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Receiver.subject.hpp:156:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Receiver.subject.hpp:156:5",
+        "parens": 0,
+        "x": "next",
+        "what": "field",
+        "decl": "gen/Receiver.subject.hpp:13456"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Receiver.subject.hpp:156:12",
+        "parens": 0,
+        "value": 0,
+        "width": 64,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Receiver.subject.hpp:157:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Receiver.subject.hpp:157:5",
+        "parens": 0,
+        "x": "kept",
+        "what": "field",
+        "decl": "gen/Receiver.subject.hpp:13477"
+       },
+       "value": {
+        "~": "TermOp",
+        "place": "Receiver.subject.hpp:157:12",
+        "parens": 0,
+        "name": "pub",
+        "args": [
+         {
+          "~": "Lit",
+          "place": "Receiver.subject.hpp:157:25",
+          "parens": 0,
+          "value": 0,
+          "width": 64,
+          "written": "0",
+          "converted": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          }
+         }
+        ],
+        "gives": "term"
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Receiver.subject.hpp:158:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Receiver.subject.hpp:158:5",
+        "parens": 0,
+        "x": "peer",
+        "what": "field",
+        "decl": "gen/Receiver.subject.hpp:13494"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Receiver.subject.hpp:158:12",
+        "parens": 0,
+        "value": 0,
+        "width": 64,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "cipher",
+     "=",
+     "Strong",
+     "::",
+     "Cipher",
+     "(",
+     ")",
+     ";",
+     "next",
+     "=",
+     "0",
+     ";",
+     "kept",
+     "=",
+     "Strong",
+     "::",
+     "pub",
+     "(",
+     "0",
+     ")",
+     ";",
+     "peer",
+     "=",
+     "0",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Receiver@F@Receiver#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Truth",
+   "place": "Receiver.subject.hpp:245:12",
+   "parens": 0,
+   "value": true
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "true",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  }
+ }
+}

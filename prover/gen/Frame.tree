@@ -1,0 +1,884 @@
+{
+ "tree": 1,
+ "class": "Frame",
+ "klass": {
+  "~": "Klass",
+  "name": "Frame",
+  "qual": "Frame",
+  "place": "Frame.hpp:11:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "body",
+    "type": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "model/Frame.hpp:1106"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "body",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 1,
+    "name": "carried",
+    "const": false,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Frame.hpp:16:12",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "n",
+       {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "n"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Frame.hpp:17:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "Frame.hpp:18:5",
+       "parens": 0,
+       "c": {
+        "~": "Logic",
+        "place": "Frame.hpp:18:10",
+        "parens": 0,
+        "op": "||",
+        "a": {
+         "~": "Cmp",
+         "place": "Frame.hpp:18:10",
+         "parens": 0,
+         "op": "<",
+         "a": {
+          "~": "Conv",
+          "place": "Frame.hpp:18:10",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Frame.hpp:18:10",
+           "parens": 0,
+           "x": "n",
+           "what": "param",
+           "decl": "model/Frame.hpp:682"
+          },
+          "cast": false,
+          "same": true
+         },
+         "b": {
+          "~": "Lit",
+          "place": "Frame.hpp:18:14",
+          "parens": 0,
+          "value": 24,
+          "width": 64,
+          "written": "24",
+          "converted": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          }
+         },
+         "signed": false
+        },
+        "b": {
+         "~": "Cmp",
+         "place": "Frame.hpp:18:20",
+         "parens": 0,
+         "op": ">",
+         "a": {
+          "~": "Conv",
+          "place": "Frame.hpp:18:20",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Frame.hpp:18:20",
+           "parens": 0,
+           "x": "n",
+           "what": "param",
+           "decl": "model/Frame.hpp:682"
+          },
+          "cast": false,
+          "same": true
+         },
+         "b": {
+          "~": "Lit",
+          "place": "Frame.hpp:18:24",
+          "parens": 0,
+          "value": 65536,
+          "width": 64,
+          "written": "65536",
+          "converted": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          }
+         },
+         "signed": false
+        }
+       },
+       "then": {
+        "~": "Block",
+        "place": "Frame.hpp:18:32",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Ret",
+          "place": "Frame.hpp:19:7",
+          "parens": 0,
+          "value": {
+           "~": "Lit",
+           "place": "Frame.hpp:19:14",
+           "parens": 0,
+           "value": 0,
+           "width": 64,
+           "written": "0",
+           "converted": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           }
+          }
+         }
+        ]
+       },
+       "other": null
+      },
+      {
+       "~": "Decl",
+       "place": "Frame.hpp:21:9",
+       "parens": 0,
+       "x": "body_len",
+       "type": {
+        "~": "Int",
+        "width": 32,
+        "signed": true,
+        "is_bool": false
+       },
+       "value": {
+        "~": "Conv",
+        "place": "Frame.hpp:21:20",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": true,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Bin",
+         "place": "Frame.hpp:21:20",
+         "parens": 0,
+         "op": "-",
+         "a": {
+          "~": "Conv",
+          "place": "Frame.hpp:21:20",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Frame.hpp:21:20",
+           "parens": 0,
+           "x": "n",
+           "what": "param",
+           "decl": "model/Frame.hpp:682"
+          },
+          "cast": false,
+          "same": true
+         },
+         "b": {
+          "~": "Lit",
+          "place": "Frame.hpp:21:24",
+          "parens": 0,
+          "value": 8,
+          "width": 64,
+          "written": "8",
+          "converted": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          }
+         }
+        },
+        "cast": false,
+        "same": false
+       },
+       "word": "int"
+      },
+      {
+       "~": "Decl",
+       "place": "Frame.hpp:22:9",
+       "parens": 0,
+       "x": "pt_len",
+       "type": {
+        "~": "Int",
+        "width": 32,
+        "signed": true,
+        "is_bool": false
+       },
+       "value": {
+        "~": "SignedBin",
+        "place": "Frame.hpp:22:18",
+        "parens": 0,
+        "op": "-",
+        "a": {
+         "~": "Conv",
+         "place": "Frame.hpp:22:18",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": true,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": true,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Frame.hpp:22:18",
+          "parens": 0,
+          "x": "body_len",
+          "what": "local",
+          "decl": "model/Frame.hpp:762"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Frame.hpp:22:29",
+         "parens": 0,
+         "value": 16,
+         "width": 32,
+         "written": "16",
+         "converted": null
+        }
+       },
+       "word": "int"
+      },
+      {
+       "~": "Ite",
+       "place": "Frame.hpp:23:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Frame.hpp:23:10",
+        "parens": 0,
+        "op": "<",
+        "a": {
+         "~": "Conv",
+         "place": "Frame.hpp:23:10",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": true,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": true,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Frame.hpp:23:10",
+          "parens": 0,
+          "x": "pt_len",
+          "what": "local",
+          "decl": "model/Frame.hpp:788"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Frame.hpp:23:19",
+         "parens": 0,
+         "value": 0,
+         "width": 32,
+         "written": "0",
+         "converted": null
+        },
+        "signed": true
+       },
+       "then": {
+        "~": "Block",
+        "place": "Frame.hpp:23:23",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Ret",
+          "place": "Frame.hpp:24:7",
+          "parens": 0,
+          "value": {
+           "~": "Lit",
+           "place": "Frame.hpp:24:14",
+           "parens": 0,
+           "value": 0,
+           "width": 64,
+           "written": "0",
+           "converted": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           }
+          }
+         }
+        ]
+       },
+       "other": null
+      },
+      {
+       "~": "Set",
+       "place": "Frame.hpp:26:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Frame.hpp:26:5",
+        "parens": 0,
+        "x": "body",
+        "what": "field",
+        "decl": "model/Frame.hpp:1106"
+       },
+       "value": {
+        "~": "Conv",
+        "place": "Frame.hpp:26:12",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Conv",
+         "place": "Frame.hpp:26:22",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": true,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Conv",
+          "place": "Frame.hpp:26:22",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": true,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": true,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Frame.hpp:26:22",
+           "parens": 0,
+           "x": "body_len",
+           "what": "local",
+           "decl": "model/Frame.hpp:762"
+          },
+          "cast": false,
+          "same": true
+         },
+         "cast": false,
+         "same": false
+        },
+        "cast": true,
+        "same": true
+       }
+      },
+      {
+       "~": "Ret",
+       "place": "Frame.hpp:27:5",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Frame.hpp:27:12",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Conv",
+         "place": "Frame.hpp:27:22",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": true,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Conv",
+          "place": "Frame.hpp:27:22",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": true,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": true,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Frame.hpp:27:22",
+           "parens": 0,
+           "x": "pt_len",
+           "what": "local",
+           "decl": "model/Frame.hpp:788"
+          },
+          "cast": false,
+          "same": true
+         },
+         "cast": false,
+         "same": false
+        },
+        "cast": true,
+        "same": true
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "n",
+     "<",
+     "24",
+     "||",
+     "n",
+     ">",
+     "65536",
+     ")",
+     "{",
+     "return",
+     "0",
+     ";",
+     "}",
+     "int",
+     "body_len",
+     "=",
+     "n",
+     "-",
+     "8",
+     ";",
+     "int",
+     "pt_len",
+     "=",
+     "body_len",
+     "-",
+     "16",
+     ";",
+     "if",
+     "(",
+     "pt_len",
+     "<",
+     "0",
+     ")",
+     "{",
+     "return",
+     "0",
+     ";",
+     "}",
+     "body",
+     "=",
+     "(",
+     "uint64_t",
+     ")",
+     "body_len",
+     ";",
+     "return",
+     "(",
+     "uint64_t",
+     ")",
+     "pt_len",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Frame@F@carried#l#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 2,
+    "name": "last_body",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Frame.hpp:30:12",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Frame.hpp:30:39",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Frame.hpp:30:41",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Frame.hpp:30:48",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Frame.hpp:30:48",
+         "parens": 0,
+         "x": "body",
+         "what": "field",
+         "decl": "model/Frame.hpp:1106"
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "body",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Frame@F@last_body#1",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 1
+   },
+   {
+    "~": "ref",
+    "to": 2
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Frame.hpp:13:3",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Frame.hpp:13:32",
+     "parens": 0,
+     "stmts": []
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "}"
+    ],
+    "inits": [
+     {
+      "~": "Init",
+      "place": "Frame.hpp:13:22",
+      "parens": 0,
+      "field": "body",
+      "value": {
+       "~": "Lit",
+       "place": "Frame.hpp:13:28",
+       "parens": 0,
+       "value": 0,
+       "width": 64,
+       "written": "0",
+       "converted": {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       }
+      }
+     }
+    ],
+    "unread": null,
+    "usr": "c:@S@Frame@F@Frame#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Cmp",
+   "place": "Frame.hpp:33:35",
+   "parens": 0,
+   "op": "<=",
+   "a": {
+    "~": "Conv",
+    "place": "Frame.hpp:33:35",
+    "parens": 0,
+    "src": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "dst": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "e": {
+     "~": "Name",
+     "place": "Frame.hpp:33:35",
+     "parens": 0,
+     "x": "body",
+     "what": "field",
+     "decl": "model/Frame.hpp:1106"
+    },
+    "cast": false,
+    "same": false
+   },
+   "b": {
+    "~": "Lit",
+    "place": "Frame.hpp:33:43",
+    "parens": 0,
+    "value": 65528,
+    "width": 64,
+    "written": "65528",
+    "converted": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    }
+   },
+   "signed": false
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "body",
+   "<=",
+   "65528",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  }
+ }
+}

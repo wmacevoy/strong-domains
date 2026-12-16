@@ -57,6 +57,14 @@ def where(cursor):
                          loc.line, loc.column)
 
 
+def declared_at(cursor):
+    """Where a declaration stands, as the tree names it (treefile.py): "FILE:OFFSET", the file relative to
+    the directory the prover runs in and the offset in bytes. Not its USR: a program's own forall.h
+    declaring `all<>` gets the USR of the real one."""
+    loc = cursor.location
+    return "%s:%d" % (os.path.relpath(loc.file.name) if loc.file else "?", loc.offset)
+
+
 def operator_of(cursor):
     """The spelling of a binary or compound-assignment operator, asked of the library: the words are not where the cursor says, inside a macro's argument. "" if the library gives none."""
     lib = ci.conf.lib

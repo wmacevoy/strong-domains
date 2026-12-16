@@ -1,0 +1,679 @@
+{
+ "tree": 1,
+ "class": "Meter",
+ "klass": {
+  "~": "Klass",
+  "name": "Meter",
+  "qual": "Split::Meter",
+  "place": "Meter.subject.hpp:26:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "reading",
+    "type": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Meter.subject.hpp:2721"
+   },
+   {
+    "~": "Field",
+    "#": 1,
+    "name": "most",
+    "type": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Meter.subject.hpp:2741"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "reading",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ],
+    [
+     "most",
+     {
+      "~": "ref",
+      "to": 1
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 2,
+    "name": "add",
+    "const": false,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Meter.subject.hpp:34:12",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "n",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "n"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Meter.subject.hpp:42:1",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "Meter.subject.hpp:43:3",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Meter.subject.hpp:43:8",
+        "parens": 0,
+        "op": ">",
+        "a": {
+         "~": "Conv",
+         "place": "Meter.subject.hpp:43:8",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Meter.subject.hpp:43:8",
+          "parens": 0,
+          "x": "n",
+          "what": "param",
+          "decl": "gen/Meter.subject.hpp:3048"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Bin",
+         "place": "Meter.subject.hpp:43:12",
+         "parens": 0,
+         "op": "-",
+         "a": {
+          "~": "Conv",
+          "place": "Meter.subject.hpp:43:12",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Meter.subject.hpp:43:12",
+           "parens": 0,
+           "x": "most",
+           "what": "field",
+           "decl": "gen/Meter.subject.hpp:2741"
+          },
+          "cast": false,
+          "same": true
+         },
+         "b": {
+          "~": "Conv",
+          "place": "Meter.subject.hpp:43:19",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Meter.subject.hpp:43:19",
+           "parens": 0,
+           "x": "reading",
+           "what": "field",
+           "decl": "gen/Meter.subject.hpp:2721"
+          },
+          "cast": false,
+          "same": true
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Block",
+        "place": "Meter.subject.hpp:43:29",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Set",
+          "place": "Meter.subject.hpp:44:5",
+          "parens": 0,
+          "target": {
+           "~": "Name",
+           "place": "Meter.subject.hpp:44:5",
+           "parens": 0,
+           "x": "reading",
+           "what": "field",
+           "decl": "gen/Meter.subject.hpp:2721"
+          },
+          "value": {
+           "~": "Conv",
+           "place": "Meter.subject.hpp:44:15",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "Meter.subject.hpp:44:15",
+            "parens": 0,
+            "x": "most",
+            "what": "field",
+            "decl": "gen/Meter.subject.hpp:2741"
+           },
+           "cast": false,
+           "same": true
+          }
+         }
+        ]
+       },
+       "other": {
+        "~": "Block",
+        "place": "Meter.subject.hpp:45:10",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Set",
+          "place": "Meter.subject.hpp:46:5",
+          "parens": 0,
+          "target": {
+           "~": "Name",
+           "place": "Meter.subject.hpp:46:5",
+           "parens": 0,
+           "x": "reading",
+           "what": "field",
+           "decl": "gen/Meter.subject.hpp:2721"
+          },
+          "value": {
+           "~": "Bin",
+           "place": "Meter.subject.hpp:46:15",
+           "parens": 0,
+           "op": "+",
+           "a": {
+            "~": "Conv",
+            "place": "Meter.subject.hpp:46:15",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Name",
+             "place": "Meter.subject.hpp:46:15",
+             "parens": 0,
+             "x": "reading",
+             "what": "field",
+             "decl": "gen/Meter.subject.hpp:2721"
+            },
+            "cast": false,
+            "same": true
+           },
+           "b": {
+            "~": "Conv",
+            "place": "Meter.subject.hpp:46:25",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Name",
+             "place": "Meter.subject.hpp:46:25",
+             "parens": 0,
+             "x": "n",
+             "what": "param",
+             "decl": "gen/Meter.subject.hpp:3048"
+            },
+            "cast": false,
+            "same": true
+           }
+          }
+         }
+        ]
+       }
+      },
+      {
+       "~": "Ret",
+       "place": "Meter.subject.hpp:48:3",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Meter.subject.hpp:48:10",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Meter.subject.hpp:48:10",
+         "parens": 0,
+         "x": "reading",
+         "what": "field",
+         "decl": "gen/Meter.subject.hpp:2721"
+        },
+        "cast": false,
+        "same": true
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "n",
+     ">",
+     "most",
+     "-",
+     "reading",
+     ")",
+     "{",
+     "reading",
+     "=",
+     "most",
+     ";",
+     "}",
+     "else",
+     "{",
+     "reading",
+     "=",
+     "reading",
+     "+",
+     "n",
+     ";",
+     "}",
+     "return",
+     "reading",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Split@S@Meter@F@add#i#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 3,
+    "name": "value",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Meter.subject.hpp:35:12",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Meter.subject.hpp:51:1",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Meter.subject.hpp:52:3",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Meter.subject.hpp:52:10",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Meter.subject.hpp:52:10",
+         "parens": 0,
+         "x": "reading",
+         "what": "field",
+         "decl": "gen/Meter.subject.hpp:2721"
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "reading",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Split@S@Meter@F@value#1",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 2
+   },
+   {
+    "~": "ref",
+    "to": 3
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Meter.subject.hpp:33:3",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Meter.subject.hpp:40:54",
+     "parens": 0,
+     "stmts": []
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "}"
+    ],
+    "inits": [
+     {
+      "~": "Init",
+      "place": "Meter.subject.hpp:40:27",
+      "parens": 0,
+      "field": "reading",
+      "value": {
+       "~": "Lit",
+       "place": "Meter.subject.hpp:40:36",
+       "parens": 0,
+       "value": 0,
+       "width": 32,
+       "written": "0",
+       "converted": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      }
+     },
+     {
+      "~": "Init",
+      "place": "Meter.subject.hpp:40:41",
+      "parens": 0,
+      "field": "most",
+      "value": {
+       "~": "Lit",
+       "place": "Meter.subject.hpp:40:47",
+       "parens": 0,
+       "value": 1000,
+       "width": 32,
+       "written": "1000",
+       "converted": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      }
+     }
+    ],
+    "unread": null,
+    "usr": "c:@N@Split@S@Meter@F@Meter#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Cmp",
+   "place": "Meter.subject.hpp:36:35",
+   "parens": 0,
+   "op": "<=",
+   "a": {
+    "~": "Conv",
+    "place": "Meter.subject.hpp:36:35",
+    "parens": 0,
+    "src": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "dst": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "e": {
+     "~": "Name",
+     "place": "Meter.subject.hpp:36:35",
+     "parens": 0,
+     "x": "reading",
+     "what": "field",
+     "decl": "gen/Meter.subject.hpp:2721"
+    },
+    "cast": false,
+    "same": false
+   },
+   "b": {
+    "~": "Conv",
+    "place": "Meter.subject.hpp:36:46",
+    "parens": 0,
+    "src": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "dst": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "e": {
+     "~": "Name",
+     "place": "Meter.subject.hpp:36:46",
+     "parens": 0,
+     "x": "most",
+     "what": "field",
+     "decl": "gen/Meter.subject.hpp:2741"
+    },
+    "cast": false,
+    "same": false
+   },
+   "signed": false
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "reading",
+   "<=",
+   "most",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  }
+ }
+}

@@ -1,0 +1,569 @@
+{
+ "tree": 1,
+ "class": "Clerk",
+ "klass": {
+  "~": "Klass",
+  "name": "Clerk",
+  "qual": "Only::Clerk",
+  "place": "Clerk.subject.hpp:29:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "mark",
+    "type": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": 8,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Clerk.subject.hpp:2925"
+   },
+   {
+    "~": "Field",
+    "#": 1,
+    "name": "notes",
+    "type": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Clerk.subject.hpp:2945"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "mark",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ],
+    [
+     "notes",
+     {
+      "~": "ref",
+      "to": 1
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": [
+    [
+     "ROOM",
+     16
+    ]
+   ]
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": [
+    [
+     "c:@N@Only@S@Clerk@ROOM",
+     "ROOM"
+    ]
+   ]
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 2,
+    "name": "stamp",
+    "const": false,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": true
+    },
+    "place": "Clerk.subject.hpp:52:8",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Clerk.subject.hpp:52:31",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Clerk.subject.hpp:52:33",
+       "parens": 0,
+       "value": {
+        "~": "Value",
+        "place": "Clerk.subject.hpp:52:40",
+        "parens": 0,
+        "c": {
+         "~": "Cmp",
+         "place": "Clerk.subject.hpp:52:40",
+         "parens": 0,
+         "op": ">=",
+         "a": {
+          "~": "OutCall",
+          "place": "Clerk.subject.hpp:52:40",
+          "parens": 0,
+          "name": "ledger_stamp",
+          "args": [
+           {
+            "~": "tuple",
+            "items": [
+             "book",
+             "keeps",
+             null
+            ]
+           },
+           {
+            "~": "tuple",
+            "items": [
+             "out",
+             "write",
+             {
+              "~": "tuple",
+              "items": [
+               "mark",
+               null,
+               null
+              ]
+             }
+            ]
+           },
+           {
+            "~": "tuple",
+            "items": [
+             "n",
+             "int",
+             {
+              "~": "tuple",
+              "items": [
+               {
+                "~": "Lit",
+                "place": "Clerk.subject.hpp:52:66",
+                "parens": 0,
+                "value": 8,
+                "width": 64,
+                "written": "8",
+                "converted": {
+                 "~": "Int",
+                 "width": 64,
+                 "signed": false,
+                 "is_bool": false
+                }
+               },
+               false
+              ]
+             }
+            ]
+           }
+          ],
+          "result": {
+           "~": "tuple",
+           "items": [
+            32,
+            true
+           ]
+          },
+          "lengths": [],
+          "nth": 0,
+          "contract": {
+           "~": "dict",
+           "items": [
+            [
+             "reads",
+             []
+            ],
+            [
+             "writes",
+             [
+              {
+               "~": "tuple",
+               "items": [
+                "out",
+                "n"
+               ]
+              }
+             ]
+            ],
+            [
+             "keeps",
+             [
+              "book"
+             ]
+            ],
+            [
+             "gives",
+             {
+              "~": "tuple",
+              "items": [
+               "-1",
+               "n"
+              ]
+             }
+            ],
+            [
+             "file",
+             "/home/paradox/projects/sd-tree/prover/sample/only/clerk.h"
+            ],
+            [
+             "of",
+             null
+            ],
+            [
+             "throws",
+             false
+            ],
+            [
+             "index",
+             0
+            ],
+            [
+             "usr",
+             "c:@F@ledger_stamp#*v#*c#l#"
+            ],
+            [
+             "sig",
+             {
+              "~": "tuple",
+              "items": [
+               "int",
+               [
+                {
+                 "~": "tuple",
+                 "items": [
+                  "void *",
+                  "book"
+                 ]
+                },
+                {
+                 "~": "tuple",
+                 "items": [
+                  "unsigned char *",
+                  "out"
+                 ]
+                },
+                {
+                 "~": "tuple",
+                 "items": [
+                  "uint64_t",
+                  "n"
+                 ]
+                }
+               ],
+               [],
+               false
+              ]
+             }
+            ]
+           ]
+          }
+         },
+         "b": {
+          "~": "Lit",
+          "place": "Clerk.subject.hpp:52:73",
+          "parens": 0,
+          "value": 0,
+          "width": 32,
+          "written": "0",
+          "converted": null
+         },
+         "signed": true
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": true,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "ledger_stamp",
+     "(",
+     "book",
+     ",",
+     "mark",
+     ",",
+     "8",
+     ")",
+     ">=",
+     "0",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Only@S@Clerk@F@stamp#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 3,
+    "name": "note",
+    "const": false,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Clerk.subject.hpp:55:12",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Clerk.subject.hpp:56:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "Clerk.subject.hpp:57:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Clerk.subject.hpp:57:10",
+        "parens": 0,
+        "op": "<",
+        "a": {
+         "~": "Conv",
+         "place": "Clerk.subject.hpp:57:10",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Clerk.subject.hpp:57:10",
+          "parens": 0,
+          "x": "notes",
+          "what": "field",
+          "decl": "gen/Clerk.subject.hpp:2945"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Clerk.subject.hpp:57:18",
+         "parens": 0,
+         "value": 16,
+         "width": 64,
+         "written": null,
+         "converted": null
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Block",
+        "place": "Clerk.subject.hpp:57:25",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Set",
+          "place": "Clerk.subject.hpp:58:7",
+          "parens": 0,
+          "target": {
+           "~": "Name",
+           "place": "Clerk.subject.hpp:58:7",
+           "parens": 0,
+           "x": "notes",
+           "what": "field",
+           "decl": "gen/Clerk.subject.hpp:2945"
+          },
+          "value": {
+           "~": "Bin",
+           "place": "Clerk.subject.hpp:58:15",
+           "parens": 0,
+           "op": "+",
+           "a": {
+            "~": "Conv",
+            "place": "Clerk.subject.hpp:58:15",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Name",
+             "place": "Clerk.subject.hpp:58:15",
+             "parens": 0,
+             "x": "notes",
+             "what": "field",
+             "decl": "gen/Clerk.subject.hpp:2945"
+            },
+            "cast": false,
+            "same": true
+           },
+           "b": {
+            "~": "Lit",
+            "place": "Clerk.subject.hpp:58:23",
+            "parens": 0,
+            "value": 1,
+            "width": 64,
+            "written": "1",
+            "converted": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            }
+           }
+          }
+         }
+        ]
+       },
+       "other": null
+      },
+      {
+       "~": "Ret",
+       "place": "Clerk.subject.hpp:60:5",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Clerk.subject.hpp:60:12",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Clerk.subject.hpp:60:12",
+         "parens": 0,
+         "x": "notes",
+         "what": "field",
+         "decl": "gen/Clerk.subject.hpp:2945"
+        },
+        "cast": false,
+        "same": true
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "notes",
+     "<",
+     "ROOM",
+     ")",
+     "{",
+     "notes",
+     "=",
+     "notes",
+     "+",
+     "1",
+     ";",
+     "}",
+     "return",
+     "notes",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Only@S@Clerk@F@note#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 2
+   },
+   {
+    "~": "ref",
+    "to": 3
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [],
+  "factories": [],
+  "only": true,
+  "handles": {
+   "~": "set",
+   "items": [
+    "book"
+   ]
+  },
+  "inv": null,
+  "inv_words": [],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  }
+ }
+}

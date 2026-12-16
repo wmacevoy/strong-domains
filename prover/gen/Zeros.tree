@@ -1,0 +1,824 @@
+{
+ "tree": 1,
+ "class": "Zeros",
+ "klass": {
+  "~": "Klass",
+  "name": "Zeros",
+  "qual": "Zeros",
+  "place": "Zeros.hpp:12:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "zeros",
+    "type": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "model/Zeros.hpp:842"
+   },
+   {
+    "~": "Field",
+    "#": 1,
+    "name": "seen",
+    "type": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "model/Zeros.hpp:860"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "zeros",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ],
+    [
+     "seen",
+     {
+      "~": "ref",
+      "to": 1
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 2,
+    "name": "take",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Zeros.hpp:20:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "data",
+       {
+        "~": "BytesT",
+        "length": null,
+        "readable": true,
+        "ctype": "Bytes",
+        "fixed": null,
+        "bounds": null,
+        "written": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "data"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Zeros.hpp:21:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "ForLoop",
+       "place": "Zeros.hpp:22:5",
+       "parens": 0,
+       "init": {
+        "~": "Decl",
+        "place": "Zeros.hpp:22:19",
+        "parens": 0,
+        "x": "i",
+        "type": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "value": {
+         "~": "Lit",
+         "place": "Zeros.hpp:22:23",
+         "parens": 0,
+         "value": 0,
+         "width": 64,
+         "written": "0",
+         "converted": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "word": "uint64_t"
+       },
+       "c": {
+        "~": "Cmp",
+        "place": "Zeros.hpp:22:26",
+        "parens": 0,
+        "op": "<",
+        "a": {
+         "~": "Conv",
+         "place": "Zeros.hpp:22:26",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Zeros.hpp:22:26",
+          "parens": 0,
+          "x": "i",
+          "what": "local",
+          "decl": "model/Zeros.hpp:528"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Size",
+         "place": "Zeros.hpp:22:30",
+         "parens": 0,
+         "view": "data"
+        },
+        "signed": false
+       },
+       "inc": {
+        "~": "Set",
+        "place": "Zeros.hpp:22:43",
+        "parens": 0,
+        "target": {
+         "~": "Name",
+         "place": "Zeros.hpp:22:43",
+         "parens": 0,
+         "x": "i",
+         "what": "local",
+         "decl": "model/Zeros.hpp:528"
+        },
+        "value": {
+         "~": "Bin",
+         "place": "Zeros.hpp:22:47",
+         "parens": 0,
+         "op": "+",
+         "a": {
+          "~": "Conv",
+          "place": "Zeros.hpp:22:47",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Zeros.hpp:22:47",
+           "parens": 0,
+           "x": "i",
+           "what": "local",
+           "decl": "model/Zeros.hpp:528"
+          },
+          "cast": false,
+          "same": true
+         },
+         "b": {
+          "~": "Lit",
+          "place": "Zeros.hpp:22:51",
+          "parens": 0,
+          "value": 1,
+          "width": 64,
+          "written": "1",
+          "converted": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          }
+         }
+        }
+       },
+       "body": {
+        "~": "Block",
+        "place": "Zeros.hpp:22:54",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Ite",
+          "place": "Zeros.hpp:23:7",
+          "parens": 0,
+          "c": {
+           "~": "Cmp",
+           "place": "Zeros.hpp:23:11",
+           "parens": 0,
+           "op": "==",
+           "a": {
+            "~": "Conv",
+            "place": "Zeros.hpp:23:11",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 8,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 32,
+             "signed": true,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Byte",
+             "place": "Zeros.hpp:23:11",
+             "parens": 0,
+             "view": "data",
+             "index": {
+              "~": "Conv",
+              "place": "Zeros.hpp:23:19",
+              "parens": 0,
+              "src": {
+               "~": "Int",
+               "width": 64,
+               "signed": false,
+               "is_bool": false
+              },
+              "dst": {
+               "~": "Int",
+               "width": 64,
+               "signed": false,
+               "is_bool": false
+              },
+              "e": {
+               "~": "Name",
+               "place": "Zeros.hpp:23:19",
+               "parens": 0,
+               "x": "i",
+               "what": "local",
+               "decl": "model/Zeros.hpp:528"
+              },
+              "cast": false,
+              "same": true
+             },
+             "lit": null,
+             "whole": false
+            },
+            "cast": false,
+            "same": false
+           },
+           "b": {
+            "~": "Lit",
+            "place": "Zeros.hpp:23:25",
+            "parens": 0,
+            "value": 0,
+            "width": 32,
+            "written": "0",
+            "converted": null
+           },
+           "signed": true
+          },
+          "then": {
+           "~": "Set",
+           "place": "Zeros.hpp:23:28",
+           "parens": 0,
+           "target": {
+            "~": "Name",
+            "place": "Zeros.hpp:23:28",
+            "parens": 0,
+            "x": "zeros",
+            "what": "field",
+            "decl": "model/Zeros.hpp:842"
+           },
+           "value": {
+            "~": "Bin",
+            "place": "Zeros.hpp:23:36",
+            "parens": 0,
+            "op": "+",
+            "a": {
+             "~": "Conv",
+             "place": "Zeros.hpp:23:36",
+             "parens": 0,
+             "src": {
+              "~": "Int",
+              "width": 64,
+              "signed": false,
+              "is_bool": false
+             },
+             "dst": {
+              "~": "Int",
+              "width": 64,
+              "signed": false,
+              "is_bool": false
+             },
+             "e": {
+              "~": "Name",
+              "place": "Zeros.hpp:23:36",
+              "parens": 0,
+              "x": "zeros",
+              "what": "field",
+              "decl": "model/Zeros.hpp:842"
+             },
+             "cast": false,
+             "same": true
+            },
+            "b": {
+             "~": "Lit",
+             "place": "Zeros.hpp:23:44",
+             "parens": 0,
+             "value": 1,
+             "width": 64,
+             "written": "1",
+             "converted": {
+              "~": "Int",
+              "width": 64,
+              "signed": false,
+              "is_bool": false
+             }
+            }
+           }
+          },
+          "other": null
+         },
+         {
+          "~": "Set",
+          "place": "Zeros.hpp:24:7",
+          "parens": 0,
+          "target": {
+           "~": "Name",
+           "place": "Zeros.hpp:24:7",
+           "parens": 0,
+           "x": "seen",
+           "what": "field",
+           "decl": "model/Zeros.hpp:860"
+          },
+          "value": {
+           "~": "Bin",
+           "place": "Zeros.hpp:24:14",
+           "parens": 0,
+           "op": "+",
+           "a": {
+            "~": "Conv",
+            "place": "Zeros.hpp:24:14",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Name",
+             "place": "Zeros.hpp:24:14",
+             "parens": 0,
+             "x": "seen",
+             "what": "field",
+             "decl": "model/Zeros.hpp:860"
+            },
+            "cast": false,
+            "same": true
+           },
+           "b": {
+            "~": "Lit",
+            "place": "Zeros.hpp:24:21",
+            "parens": 0,
+            "value": 1,
+            "width": 64,
+            "written": "1",
+            "converted": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": true,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "for",
+     "(",
+     "uint64_t",
+     "i",
+     "=",
+     "0",
+     ";",
+     "i",
+     "<",
+     "data",
+     ".",
+     "size",
+     "(",
+     ")",
+     ";",
+     "i",
+     "=",
+     "i",
+     "+",
+     "1",
+     ")",
+     "{",
+     "if",
+     "(",
+     "data",
+     ".",
+     "at",
+     "(",
+     "i",
+     ")",
+     "==",
+     "0",
+     ")",
+     "zeros",
+     "=",
+     "zeros",
+     "+",
+     "1",
+     ";",
+     "seen",
+     "=",
+     "seen",
+     "+",
+     "1",
+     ";",
+     "}",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Zeros@F@take#$@S@Bytes#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 3,
+    "name": "getZeros",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Zeros.hpp:28:12",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Zeros.hpp:29:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Zeros.hpp:30:5",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Zeros.hpp:30:12",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Zeros.hpp:30:12",
+         "parens": 0,
+         "x": "zeros",
+         "what": "field",
+         "decl": "model/Zeros.hpp:842"
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "zeros",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Zeros@F@getZeros#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 4,
+    "name": "getSeen",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Zeros.hpp:33:12",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Zeros.hpp:34:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Zeros.hpp:35:5",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Zeros.hpp:35:12",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Zeros.hpp:35:12",
+         "parens": 0,
+         "x": "seen",
+         "what": "field",
+         "decl": "model/Zeros.hpp:860"
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "seen",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Zeros@F@getSeen#1",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 2
+   },
+   {
+    "~": "ref",
+    "to": 3
+   },
+   {
+    "~": "ref",
+    "to": 4
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Zeros.hpp:14:3",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Zeros.hpp:15:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Set",
+       "place": "Zeros.hpp:16:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Zeros.hpp:16:5",
+        "parens": 0,
+        "x": "zeros",
+        "what": "field",
+        "decl": "model/Zeros.hpp:842"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Zeros.hpp:16:13",
+        "parens": 0,
+        "value": 0,
+        "width": 64,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Zeros.hpp:17:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Zeros.hpp:17:5",
+        "parens": 0,
+        "x": "seen",
+        "what": "field",
+        "decl": "model/Zeros.hpp:860"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Zeros.hpp:17:12",
+        "parens": 0,
+        "value": 0,
+        "width": 64,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "zeros",
+     "=",
+     "0",
+     ";",
+     "seen",
+     "=",
+     "0",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Zeros@F@Zeros#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Truth",
+   "place": "Zeros.hpp:40:12",
+   "parens": 0,
+   "value": true
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "true",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  }
+ }
+}

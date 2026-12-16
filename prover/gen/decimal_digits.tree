@@ -1,0 +1,875 @@
+{
+ "tree": 1,
+ "class": "decimal_digits",
+ "klass": {
+  "~": "Klass",
+  "name": "decimal_digits",
+  "qual": "decimal_digits",
+  "place": "decimal_digits.subject.hpp:25:17",
+  "is_function": true,
+  "fields": [],
+  "field": {
+   "~": "dict",
+   "items": []
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 0,
+    "name": "call",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "decimal_digits.subject.hpp:25:17",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "n",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "n"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "decimal_digits.subject.hpp:26:1",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "decimal_digits.subject.hpp:27:3",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "decimal_digits.subject.hpp:27:8",
+        "parens": 0,
+        "op": ">=",
+        "a": {
+         "~": "Conv",
+         "place": "decimal_digits.subject.hpp:27:8",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "decimal_digits.subject.hpp:27:8",
+          "parens": 0,
+          "x": "n",
+          "what": "param",
+          "decl": "gen/decimal_digits.subject.hpp:2723"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "decimal_digits.subject.hpp:27:13",
+         "parens": 0,
+         "value": 1000000000,
+         "width": 32,
+         "written": "1000000000",
+         "converted": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Ret",
+        "place": "decimal_digits.subject.hpp:27:26",
+        "parens": 0,
+        "value": {
+         "~": "Lit",
+         "place": "decimal_digits.subject.hpp:27:33",
+         "parens": 0,
+         "value": 10,
+         "width": 64,
+         "written": "10",
+         "converted": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         }
+        }
+       },
+       "other": null
+      },
+      {
+       "~": "Ite",
+       "place": "decimal_digits.subject.hpp:28:3",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "decimal_digits.subject.hpp:28:8",
+        "parens": 0,
+        "op": ">=",
+        "a": {
+         "~": "Conv",
+         "place": "decimal_digits.subject.hpp:28:8",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "decimal_digits.subject.hpp:28:8",
+          "parens": 0,
+          "x": "n",
+          "what": "param",
+          "decl": "gen/decimal_digits.subject.hpp:2723"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "decimal_digits.subject.hpp:28:13",
+         "parens": 0,
+         "value": 100000000,
+         "width": 32,
+         "written": "100000000",
+         "converted": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Ret",
+        "place": "decimal_digits.subject.hpp:28:25",
+        "parens": 0,
+        "value": {
+         "~": "Lit",
+         "place": "decimal_digits.subject.hpp:28:32",
+         "parens": 0,
+         "value": 9,
+         "width": 64,
+         "written": "9",
+         "converted": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         }
+        }
+       },
+       "other": null
+      },
+      {
+       "~": "Ite",
+       "place": "decimal_digits.subject.hpp:29:3",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "decimal_digits.subject.hpp:29:8",
+        "parens": 0,
+        "op": ">=",
+        "a": {
+         "~": "Conv",
+         "place": "decimal_digits.subject.hpp:29:8",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "decimal_digits.subject.hpp:29:8",
+          "parens": 0,
+          "x": "n",
+          "what": "param",
+          "decl": "gen/decimal_digits.subject.hpp:2723"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "decimal_digits.subject.hpp:29:13",
+         "parens": 0,
+         "value": 10000000,
+         "width": 32,
+         "written": "10000000",
+         "converted": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Ret",
+        "place": "decimal_digits.subject.hpp:29:24",
+        "parens": 0,
+        "value": {
+         "~": "Lit",
+         "place": "decimal_digits.subject.hpp:29:31",
+         "parens": 0,
+         "value": 8,
+         "width": 64,
+         "written": "8",
+         "converted": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         }
+        }
+       },
+       "other": null
+      },
+      {
+       "~": "Ite",
+       "place": "decimal_digits.subject.hpp:30:3",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "decimal_digits.subject.hpp:30:8",
+        "parens": 0,
+        "op": ">=",
+        "a": {
+         "~": "Conv",
+         "place": "decimal_digits.subject.hpp:30:8",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "decimal_digits.subject.hpp:30:8",
+          "parens": 0,
+          "x": "n",
+          "what": "param",
+          "decl": "gen/decimal_digits.subject.hpp:2723"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "decimal_digits.subject.hpp:30:13",
+         "parens": 0,
+         "value": 1000000,
+         "width": 32,
+         "written": "1000000",
+         "converted": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Ret",
+        "place": "decimal_digits.subject.hpp:30:23",
+        "parens": 0,
+        "value": {
+         "~": "Lit",
+         "place": "decimal_digits.subject.hpp:30:30",
+         "parens": 0,
+         "value": 7,
+         "width": 64,
+         "written": "7",
+         "converted": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         }
+        }
+       },
+       "other": null
+      },
+      {
+       "~": "Ite",
+       "place": "decimal_digits.subject.hpp:31:3",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "decimal_digits.subject.hpp:31:8",
+        "parens": 0,
+        "op": ">=",
+        "a": {
+         "~": "Conv",
+         "place": "decimal_digits.subject.hpp:31:8",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "decimal_digits.subject.hpp:31:8",
+          "parens": 0,
+          "x": "n",
+          "what": "param",
+          "decl": "gen/decimal_digits.subject.hpp:2723"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "decimal_digits.subject.hpp:31:13",
+         "parens": 0,
+         "value": 100000,
+         "width": 32,
+         "written": "100000",
+         "converted": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Ret",
+        "place": "decimal_digits.subject.hpp:31:22",
+        "parens": 0,
+        "value": {
+         "~": "Lit",
+         "place": "decimal_digits.subject.hpp:31:29",
+         "parens": 0,
+         "value": 6,
+         "width": 64,
+         "written": "6",
+         "converted": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         }
+        }
+       },
+       "other": null
+      },
+      {
+       "~": "Ite",
+       "place": "decimal_digits.subject.hpp:32:3",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "decimal_digits.subject.hpp:32:8",
+        "parens": 0,
+        "op": ">=",
+        "a": {
+         "~": "Conv",
+         "place": "decimal_digits.subject.hpp:32:8",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "decimal_digits.subject.hpp:32:8",
+          "parens": 0,
+          "x": "n",
+          "what": "param",
+          "decl": "gen/decimal_digits.subject.hpp:2723"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "decimal_digits.subject.hpp:32:13",
+         "parens": 0,
+         "value": 10000,
+         "width": 32,
+         "written": "10000",
+         "converted": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Ret",
+        "place": "decimal_digits.subject.hpp:32:21",
+        "parens": 0,
+        "value": {
+         "~": "Lit",
+         "place": "decimal_digits.subject.hpp:32:28",
+         "parens": 0,
+         "value": 5,
+         "width": 64,
+         "written": "5",
+         "converted": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         }
+        }
+       },
+       "other": null
+      },
+      {
+       "~": "Ite",
+       "place": "decimal_digits.subject.hpp:33:3",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "decimal_digits.subject.hpp:33:8",
+        "parens": 0,
+        "op": ">=",
+        "a": {
+         "~": "Conv",
+         "place": "decimal_digits.subject.hpp:33:8",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "decimal_digits.subject.hpp:33:8",
+          "parens": 0,
+          "x": "n",
+          "what": "param",
+          "decl": "gen/decimal_digits.subject.hpp:2723"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "decimal_digits.subject.hpp:33:13",
+         "parens": 0,
+         "value": 1000,
+         "width": 32,
+         "written": "1000",
+         "converted": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Ret",
+        "place": "decimal_digits.subject.hpp:33:20",
+        "parens": 0,
+        "value": {
+         "~": "Lit",
+         "place": "decimal_digits.subject.hpp:33:27",
+         "parens": 0,
+         "value": 4,
+         "width": 64,
+         "written": "4",
+         "converted": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         }
+        }
+       },
+       "other": null
+      },
+      {
+       "~": "Ite",
+       "place": "decimal_digits.subject.hpp:34:3",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "decimal_digits.subject.hpp:34:8",
+        "parens": 0,
+        "op": ">=",
+        "a": {
+         "~": "Conv",
+         "place": "decimal_digits.subject.hpp:34:8",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "decimal_digits.subject.hpp:34:8",
+          "parens": 0,
+          "x": "n",
+          "what": "param",
+          "decl": "gen/decimal_digits.subject.hpp:2723"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "decimal_digits.subject.hpp:34:13",
+         "parens": 0,
+         "value": 100,
+         "width": 32,
+         "written": "100",
+         "converted": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Ret",
+        "place": "decimal_digits.subject.hpp:34:19",
+        "parens": 0,
+        "value": {
+         "~": "Lit",
+         "place": "decimal_digits.subject.hpp:34:26",
+         "parens": 0,
+         "value": 3,
+         "width": 64,
+         "written": "3",
+         "converted": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         }
+        }
+       },
+       "other": null
+      },
+      {
+       "~": "Ite",
+       "place": "decimal_digits.subject.hpp:35:3",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "decimal_digits.subject.hpp:35:8",
+        "parens": 0,
+        "op": ">=",
+        "a": {
+         "~": "Conv",
+         "place": "decimal_digits.subject.hpp:35:8",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "decimal_digits.subject.hpp:35:8",
+          "parens": 0,
+          "x": "n",
+          "what": "param",
+          "decl": "gen/decimal_digits.subject.hpp:2723"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "decimal_digits.subject.hpp:35:13",
+         "parens": 0,
+         "value": 10,
+         "width": 32,
+         "written": "10",
+         "converted": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Ret",
+        "place": "decimal_digits.subject.hpp:35:18",
+        "parens": 0,
+        "value": {
+         "~": "Lit",
+         "place": "decimal_digits.subject.hpp:35:25",
+         "parens": 0,
+         "value": 2,
+         "width": 64,
+         "written": "2",
+         "converted": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         }
+        }
+       },
+       "other": null
+      },
+      {
+       "~": "Ret",
+       "place": "decimal_digits.subject.hpp:36:3",
+       "parens": 0,
+       "value": {
+        "~": "Lit",
+        "place": "decimal_digits.subject.hpp:36:10",
+        "parens": 0,
+        "value": 1,
+        "width": 64,
+        "written": "1",
+        "converted": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "n",
+     ">=",
+     "1000000000",
+     ")",
+     "return",
+     "10",
+     ";",
+     "if",
+     "(",
+     "n",
+     ">=",
+     "100000000",
+     ")",
+     "return",
+     "9",
+     ";",
+     "if",
+     "(",
+     "n",
+     ">=",
+     "10000000",
+     ")",
+     "return",
+     "8",
+     ";",
+     "if",
+     "(",
+     "n",
+     ">=",
+     "1000000",
+     ")",
+     "return",
+     "7",
+     ";",
+     "if",
+     "(",
+     "n",
+     ">=",
+     "100000",
+     ")",
+     "return",
+     "6",
+     ";",
+     "if",
+     "(",
+     "n",
+     ">=",
+     "10000",
+     ")",
+     "return",
+     "5",
+     ";",
+     "if",
+     "(",
+     "n",
+     ">=",
+     "1000",
+     ")",
+     "return",
+     "4",
+     ";",
+     "if",
+     "(",
+     "n",
+     ">=",
+     "100",
+     ")",
+     "return",
+     "3",
+     ";",
+     "if",
+     "(",
+     "n",
+     ">=",
+     "10",
+     ")",
+     "return",
+     "2",
+     ";",
+     "return",
+     "1",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@F@decimal_digits#i#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 0
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": null,
+  "inv_words": [],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  }
+ }
+}

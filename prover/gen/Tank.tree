@@ -1,0 +1,1147 @@
+{
+ "tree": 1,
+ "class": "Tank",
+ "klass": {
+  "~": "Klass",
+  "name": "Tank",
+  "qual": "Strong::Tank",
+  "place": "Tank.subject.hpp:72:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "marks",
+    "type": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": 101,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Tank.subject.hpp:3932"
+   },
+   {
+    "~": "Field",
+    "#": 1,
+    "name": "level",
+    "type": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Tank.subject.hpp:3955"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "marks",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ],
+    [
+     "level",
+     {
+      "~": "ref",
+      "to": 1
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 2,
+    "name": "fill",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Tank.subject.hpp:81:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "to",
+       {
+        "~": "ClassT",
+        "#": 3,
+        "k": {
+         "~": "Klass",
+         "#": 4,
+         "name": "bounded_of",
+         "qual": "Strong::bounded_of",
+         "place": "Tank.subject.hpp:35:7",
+         "is_function": false,
+         "fields": [
+          {
+           "~": "Field",
+           "#": 5,
+           "name": "value",
+           "type": {
+            "~": "GenT"
+           },
+           "count": null,
+           "chars": false,
+           "buffer": null,
+           "decl": "gen/Tank.subject.hpp:3068"
+          }
+         ],
+         "field": {
+          "~": "dict",
+          "items": [
+           [
+            "value",
+            {
+             "~": "ref",
+             "to": 5
+            }
+           ]
+          ]
+         },
+         "constants": {
+          "~": "dict",
+          "items": []
+         },
+         "constant_usrs": {
+          "~": "dict",
+          "items": []
+         },
+         "methods": [
+          {
+           "~": "Method",
+           "#": 6,
+           "name": "number",
+           "const": true,
+           "public": true,
+           "result": {
+            "~": "GenT"
+           },
+           "place": "Tank.subject.hpp:54:5",
+           "params": [],
+           "declared": [],
+           "lengths": {
+            "~": "dict",
+            "items": []
+           },
+           "lent": [],
+           "borrowed": [],
+           "body": {
+            "~": "Block",
+            "place": "Tank.subject.hpp:54:35",
+            "parens": 0,
+            "stmts": [
+             {
+              "~": "Ret",
+              "place": "Tank.subject.hpp:54:37",
+              "parens": 0,
+              "value": {
+               "~": "Name",
+               "place": "Tank.subject.hpp:54:44",
+               "parens": 0,
+               "x": "value",
+               "what": "field",
+               "decl": "gen/Tank.subject.hpp:3068"
+              }
+             }
+            ]
+           },
+           "pre": [],
+           "tested": false,
+           "fuel": false,
+           "post": [],
+           "rec": false,
+           "throws": false,
+           "world": false,
+           "ends": false,
+           "words": [
+            "{",
+            "return",
+            "value",
+            ";",
+            "}"
+           ],
+           "inits": [],
+           "unread": null,
+           "usr": "c:@N@Strong@ST>3#T#Nt0.0#NS0_@bounded_of@F@number#1",
+           "dtor": false,
+           "throws_said": null
+          }
+         ],
+         "public": [
+          {
+           "~": "ref",
+           "to": 6
+          }
+         ],
+         "gives": {
+          "~": "dict",
+          "items": []
+         },
+         "uses": {
+          "~": "dict",
+          "items": []
+         },
+         "ctors": [
+          {
+           "~": "Method",
+           "#": 7,
+           "name": "new",
+           "const": false,
+           "public": true,
+           "result": null,
+           "place": "Tank.subject.hpp:43:12",
+           "params": [
+            {
+             "~": "tuple",
+             "items": [
+              "raw",
+              {
+               "~": "GenT"
+              }
+             ]
+            }
+           ],
+           "declared": [
+            "raw"
+           ],
+           "lengths": {
+            "~": "dict",
+            "items": []
+           },
+           "lent": [],
+           "borrowed": [],
+           "body": {
+            "~": "Block",
+            "place": "Tank.subject.hpp:43:75",
+            "parens": 0,
+            "stmts": [
+             {
+              "~": "Skip",
+              "place": "Tank.subject.hpp:43:77",
+              "parens": 0
+             }
+            ]
+           },
+           "pre": [
+            {
+             "~": "Logic",
+             "place": "Tank.subject.hpp:43:88",
+             "parens": 0,
+             "op": "&&",
+             "a": {
+              "~": "Cmp",
+              "place": "Tank.subject.hpp:43:88",
+              "parens": 0,
+              "op": "<=",
+              "a": {
+               "~": "Name",
+               "place": "Tank.subject.hpp:43:88",
+               "parens": 0,
+               "x": "A",
+               "what": "generic",
+               "decl": "gen/Tank.subject.hpp:2943"
+              },
+              "b": {
+               "~": "Name",
+               "place": "Tank.subject.hpp:43:93",
+               "parens": 0,
+               "x": "raw",
+               "what": "param",
+               "decl": "gen/Tank.subject.hpp:3109"
+              },
+              "signed": false
+             },
+             "b": {
+              "~": "Cmp",
+              "place": "Tank.subject.hpp:43:100",
+              "parens": 0,
+              "op": "<=",
+              "a": {
+               "~": "Name",
+               "place": "Tank.subject.hpp:43:100",
+               "parens": 0,
+               "x": "raw",
+               "what": "param",
+               "decl": "gen/Tank.subject.hpp:3109"
+              },
+              "b": {
+               "~": "Name",
+               "place": "Tank.subject.hpp:43:107",
+               "parens": 0,
+               "x": "B",
+               "what": "generic",
+               "decl": "gen/Tank.subject.hpp:2948"
+              },
+              "signed": false
+             }
+            }
+           ],
+           "tested": false,
+           "fuel": false,
+           "post": [],
+           "rec": false,
+           "throws": false,
+           "world": false,
+           "ends": false,
+           "words": [
+            "{",
+            "prooc_pre",
+            "(",
+            "A",
+            "<=",
+            "raw",
+            "&&",
+            "raw",
+            "<=",
+            "B",
+            ")",
+            ";",
+            "}"
+           ],
+           "inits": [
+            {
+             "~": "Init",
+             "place": "Tank.subject.hpp:43:62",
+             "parens": 0,
+             "field": "value",
+             "value": {
+              "~": "Name",
+              "place": "Tank.subject.hpp:43:69",
+              "parens": 0,
+              "x": "raw",
+              "what": "param",
+              "decl": "gen/Tank.subject.hpp:3109"
+             }
+            }
+           ],
+           "unread": null,
+           "usr": "c:@N@Strong@ST>3#T#Nt0.0#NS0_@bounded_of@F@bounded_of#S0_#",
+           "dtor": false,
+           "throws_said": null
+          }
+         ],
+         "factories": [
+          {
+           "~": "Method",
+           "name": "checked",
+           "const": false,
+           "public": true,
+           "result": null,
+           "place": "Tank.subject.hpp:46:21",
+           "params": [
+            {
+             "~": "tuple",
+             "items": [
+              "raw",
+              {
+               "~": "GenT"
+              }
+             ]
+            }
+           ],
+           "declared": [
+            "raw"
+           ],
+           "lengths": {
+            "~": "dict",
+            "items": []
+           },
+           "lent": [],
+           "borrowed": [],
+           "body": {
+            "~": "Block",
+            "place": "",
+            "parens": 0,
+            "stmts": [
+             {
+              "~": "Ite",
+              "place": "Tank.subject.hpp:48:5",
+              "parens": 0,
+              "c": {
+               "~": "LNot",
+               "place": "Tank.subject.hpp:48:10",
+               "parens": 0,
+               "c": {
+                "~": "Logic",
+                "place": "Tank.subject.hpp:48:13",
+                "parens": 1,
+                "op": "&&",
+                "a": {
+                 "~": "Cmp",
+                 "place": "Tank.subject.hpp:48:13",
+                 "parens": 0,
+                 "op": "<=",
+                 "a": {
+                  "~": "Name",
+                  "place": "Tank.subject.hpp:48:13",
+                  "parens": 0,
+                  "x": "A",
+                  "what": "generic",
+                  "decl": "gen/Tank.subject.hpp:2943"
+                 },
+                 "b": {
+                  "~": "Name",
+                  "place": "Tank.subject.hpp:48:18",
+                  "parens": 0,
+                  "x": "raw",
+                  "what": "param",
+                  "decl": "gen/Tank.subject.hpp:3346"
+                 },
+                 "signed": false
+                },
+                "b": {
+                 "~": "Cmp",
+                 "place": "Tank.subject.hpp:48:25",
+                 "parens": 0,
+                 "op": "<=",
+                 "a": {
+                  "~": "Name",
+                  "place": "Tank.subject.hpp:48:25",
+                  "parens": 0,
+                  "x": "raw",
+                  "what": "param",
+                  "decl": "gen/Tank.subject.hpp:3346"
+                 },
+                 "b": {
+                  "~": "Name",
+                  "place": "Tank.subject.hpp:48:32",
+                  "parens": 0,
+                  "x": "B",
+                  "what": "generic",
+                  "decl": "gen/Tank.subject.hpp:2948"
+                 },
+                 "signed": false
+                }
+               }
+              },
+              "then": {
+               "~": "Block",
+               "place": "Tank.subject.hpp:48:38",
+               "parens": 0,
+               "stmts": [
+                {
+                 "~": "Throw",
+                 "place": "Tank.subject.hpp:49:7",
+                 "parens": 0
+                }
+               ]
+              },
+              "other": null
+             }
+            ]
+           },
+           "pre": [],
+           "tested": false,
+           "fuel": false,
+           "post": [],
+           "rec": false,
+           "throws": true,
+           "world": false,
+           "ends": false,
+           "words": [
+            "if",
+            "(",
+            "!",
+            "(",
+            "A",
+            "<=",
+            "raw",
+            "&&",
+            "raw",
+            "<=",
+            "B",
+            ")",
+            ")",
+            "{",
+            "throw",
+            "out_of_bounds",
+            "(",
+            ")",
+            ";",
+            "}"
+           ],
+           "inits": [],
+           "unread": null,
+           "usr": "c:@N@Strong@ST>3#T#Nt0.0#NS0_@bounded_of@F@checked#S0_#S",
+           "dtor": false,
+           "throws_said": [
+            "out_of_bounds"
+           ],
+           "makes": {
+            "~": "ref",
+            "to": 7
+           }
+          }
+         ],
+         "only": false,
+         "handles": {
+          "~": "set",
+          "items": []
+         },
+         "inv": {
+          "~": "Logic",
+          "place": "Tank.subject.hpp:56:35",
+          "parens": 0,
+          "op": "&&",
+          "a": {
+           "~": "Cmp",
+           "place": "Tank.subject.hpp:56:35",
+           "parens": 0,
+           "op": "<=",
+           "a": {
+            "~": "Name",
+            "place": "Tank.subject.hpp:56:35",
+            "parens": 0,
+            "x": "A",
+            "what": "generic",
+            "decl": "gen/Tank.subject.hpp:2943"
+           },
+           "b": {
+            "~": "Name",
+            "place": "Tank.subject.hpp:56:40",
+            "parens": 0,
+            "x": "value",
+            "what": "field",
+            "decl": "gen/Tank.subject.hpp:3068"
+           },
+           "signed": false
+          },
+          "b": {
+           "~": "Cmp",
+           "place": "Tank.subject.hpp:56:49",
+           "parens": 0,
+           "op": "<=",
+           "a": {
+            "~": "Name",
+            "place": "Tank.subject.hpp:56:49",
+            "parens": 0,
+            "x": "value",
+            "what": "field",
+            "decl": "gen/Tank.subject.hpp:3068"
+           },
+           "b": {
+            "~": "Name",
+            "place": "Tank.subject.hpp:56:58",
+            "parens": 0,
+            "x": "B",
+            "what": "generic",
+            "decl": "gen/Tank.subject.hpp:2948"
+           },
+           "signed": false
+          }
+         },
+         "inv_words": [
+          "{",
+          "return",
+          "A",
+          "<=",
+          "value",
+          "&&",
+          "value",
+          "<=",
+          "B",
+          ";",
+          "}"
+         ],
+         "generic": {
+          "~": "tuple",
+          "items": [
+           "T",
+           [
+            "A",
+            "B"
+           ]
+          ]
+         },
+         "usr": "c:@N@Strong@ST>3#T#Nt0.0#NS0_@bounded_of"
+        },
+        "at": {
+         "~": "tuple",
+         "items": [
+          {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          [
+           0,
+           100
+          ]
+         ]
+        },
+        "qual": "Strong::bounded_of<unsigned int, 0, 100>",
+        "ga": " 0#32 100#32"
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "to"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Tank.subject.hpp:82:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Compound",
+       "place": "Tank.subject.hpp:83:5",
+       "parens": 0,
+       "op": "+=",
+       "target": {
+        "~": "Elem",
+        "place": "Tank.subject.hpp:83:5",
+        "parens": 0,
+        "field": "marks",
+        "index": {
+         "~": "OtherCall",
+         "place": "Tank.subject.hpp:83:11",
+         "parens": 0,
+         "obj": "to",
+         "klass": {
+          "~": "ref",
+          "to": 3
+         },
+         "method": {
+          "~": "ref",
+          "to": 6
+         },
+         "args": [],
+         "fn": false,
+         "field": false
+        },
+        "lit": null
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Tank.subject.hpp:83:27",
+        "parens": 0,
+        "value": 1,
+        "width": 32,
+        "written": "1",
+        "converted": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Tank.subject.hpp:84:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Tank.subject.hpp:84:5",
+        "parens": 0,
+        "x": "level",
+        "what": "field",
+        "decl": "gen/Tank.subject.hpp:3955"
+       },
+       "value": {
+        "~": "OtherCall",
+        "place": "Tank.subject.hpp:84:13",
+        "parens": 0,
+        "obj": "to",
+        "klass": {
+         "~": "ref",
+         "to": 3
+        },
+        "method": {
+         "~": "ref",
+         "to": 6
+        },
+        "args": [],
+        "fn": false,
+        "field": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "marks",
+     "[",
+     "to",
+     ".",
+     "number",
+     "(",
+     ")",
+     "]",
+     "+=",
+     "1",
+     ";",
+     "level",
+     "=",
+     "to",
+     ".",
+     "number",
+     "(",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Strong@S@Tank@F@fill#$@N@Strong@S@bounded_of>#i#Vi0#Vi100#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 8,
+    "name": "fill_number",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Tank.subject.hpp:87:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "n",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "n"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Tank.subject.hpp:88:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "ObjDecl",
+       "place": "Tank.subject.hpp:89:11",
+       "parens": 0,
+       "x": "to",
+       "klass": {
+        "~": "ClassT",
+        "k": {
+         "~": "ref",
+         "to": 4
+        },
+        "at": {
+         "~": "tuple",
+         "items": [
+          {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          [
+           0,
+           100
+          ]
+         ]
+        },
+        "qual": "Strong::bounded_of<unsigned int, 0, 100>",
+        "ga": " 0#32 100#32"
+       },
+       "args": [
+        {
+         "~": "Div",
+         "place": "Tank.subject.hpp:89:15",
+         "parens": 0,
+         "op": "%",
+         "a": {
+          "~": "Conv",
+          "place": "Tank.subject.hpp:89:15",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Tank.subject.hpp:89:15",
+           "parens": 0,
+           "x": "n",
+           "what": "param",
+           "decl": "gen/Tank.subject.hpp:4140"
+          },
+          "cast": false,
+          "same": true
+         },
+         "b": {
+          "~": "Lit",
+          "place": "Tank.subject.hpp:89:19",
+          "parens": 0,
+          "value": 101,
+          "width": 32,
+          "written": "101",
+          "converted": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          }
+         },
+         "known": true
+        }
+       ],
+       "ctor": {
+        "~": "ref",
+        "to": 7
+       },
+       "changed": false
+      },
+      {
+       "~": "CallStmt",
+       "place": "Tank.subject.hpp:90:5",
+       "parens": 0,
+       "call": {
+        "~": "Call",
+        "place": "Tank.subject.hpp:90:5",
+        "parens": 0,
+        "method": {
+         "~": "ref",
+         "to": 2
+        },
+        "args": [
+         {
+          "~": "Name",
+          "place": "Tank.subject.hpp:90:11",
+          "parens": 0,
+          "x": "to",
+          "what": "object",
+          "decl": "gen/Tank.subject.hpp:4167"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "Level",
+     "to",
+     "(",
+     "n",
+     "%",
+     "101",
+     ")",
+     ";",
+     "fill",
+     "(",
+     "to",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Strong@S@Tank@F@fill_number#i#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 9,
+    "name": "at",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Tank.subject.hpp:93:12",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Tank.subject.hpp:93:38",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Tank.subject.hpp:93:40",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Tank.subject.hpp:93:47",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Tank.subject.hpp:93:47",
+         "parens": 0,
+         "x": "level",
+         "what": "field",
+         "decl": "gen/Tank.subject.hpp:3955"
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "level",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Strong@S@Tank@F@at#1",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 2
+   },
+   {
+    "~": "ref",
+    "to": 8
+   },
+   {
+    "~": "ref",
+    "to": 9
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": [
+    [
+     "bounded_of",
+     {
+      "~": "ref",
+      "to": 4
+     }
+    ]
+   ]
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Tank.subject.hpp:79:3",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Tank.subject.hpp:79:41",
+     "parens": 0,
+     "stmts": []
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "}"
+    ],
+    "inits": [
+     {
+      "~": "Init",
+      "place": "Tank.subject.hpp:79:21",
+      "parens": 0,
+      "field": "marks",
+      "value": null
+     },
+     {
+      "~": "Init",
+      "place": "Tank.subject.hpp:79:30",
+      "parens": 0,
+      "field": "level",
+      "value": {
+       "~": "Lit",
+       "place": "Tank.subject.hpp:79:37",
+       "parens": 0,
+       "value": 0,
+       "width": 32,
+       "written": "0",
+       "converted": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      }
+     }
+    ],
+    "unread": null,
+    "usr": "c:@N@Strong@S@Tank@F@Tank#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Cmp",
+   "place": "Tank.subject.hpp:95:35",
+   "parens": 0,
+   "op": "<=",
+   "a": {
+    "~": "Conv",
+    "place": "Tank.subject.hpp:95:35",
+    "parens": 0,
+    "src": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "dst": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "e": {
+     "~": "Name",
+     "place": "Tank.subject.hpp:95:35",
+     "parens": 0,
+     "x": "level",
+     "what": "field",
+     "decl": "gen/Tank.subject.hpp:3955"
+    },
+    "cast": false,
+    "same": false
+   },
+   "b": {
+    "~": "Lit",
+    "place": "Tank.subject.hpp:95:44",
+    "parens": 0,
+    "value": 100,
+    "width": 32,
+    "written": null,
+    "converted": null
+   },
+   "signed": false
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "level",
+   "<=",
+   "FULL",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  }
+ }
+}

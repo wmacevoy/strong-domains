@@ -1,0 +1,1545 @@
+{
+ "tree": 1,
+ "class": "Digits",
+ "klass": {
+  "~": "Klass",
+  "name": "Digits",
+  "qual": "Digits",
+  "place": "Digits.subject.hpp:25:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "at",
+    "type": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Digits.subject.hpp:2706"
+   },
+   {
+    "~": "Field",
+    "#": 1,
+    "name": "last",
+    "type": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Digits.subject.hpp:2758"
+   },
+   {
+    "~": "Field",
+    "#": 2,
+    "name": "got",
+    "type": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Digits.subject.hpp:2801"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "at",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ],
+    [
+     "last",
+     {
+      "~": "ref",
+      "to": 1
+     }
+    ],
+    [
+     "got",
+     {
+      "~": "ref",
+      "to": 2
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 3,
+    "name": "one",
+    "const": false,
+    "public": false,
+    "result": null,
+    "place": "Digits.subject.hpp:34:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "text",
+       {
+        "~": "BytesT",
+        "length": "n",
+        "readable": false,
+        "ctype": "char",
+        "fixed": null,
+        "bounds": null,
+        "written": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "text",
+     "n"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": [
+      [
+       "n",
+       "text"
+      ]
+     ]
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Digits.subject.hpp:35:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "ViewDecl",
+       "place": "Digits.subject.hpp:36:26",
+       "parens": 0,
+       "x": "b",
+       "of": "text"
+      },
+      {
+       "~": "Set",
+       "place": "Digits.subject.hpp:37:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Digits.subject.hpp:37:5",
+        "parens": 0,
+        "x": "got",
+        "what": "field",
+        "decl": "gen/Digits.subject.hpp:2801"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Digits.subject.hpp:37:11",
+        "parens": 0,
+        "value": 0,
+        "width": 32,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      },
+      {
+       "~": "Ite",
+       "place": "Digits.subject.hpp:38:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Digits.subject.hpp:38:10",
+        "parens": 0,
+        "op": ">=",
+        "a": {
+         "~": "Conv",
+         "place": "Digits.subject.hpp:38:10",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Digits.subject.hpp:38:10",
+          "parens": 0,
+          "x": "at",
+          "what": "field",
+          "decl": "gen/Digits.subject.hpp:2706"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Conv",
+         "place": "Digits.subject.hpp:38:16",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Size",
+          "place": "Digits.subject.hpp:38:16",
+          "parens": 0,
+          "view": "text"
+         },
+         "cast": false,
+         "same": true
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Block",
+        "place": "Digits.subject.hpp:38:20",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Ret",
+          "place": "Digits.subject.hpp:39:7",
+          "parens": 0,
+          "value": null
+         }
+        ]
+       },
+       "other": null
+      },
+      {
+       "~": "Decl",
+       "place": "Digits.subject.hpp:41:20",
+       "parens": 0,
+       "x": "c",
+       "type": {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       },
+       "value": {
+        "~": "Conv",
+        "place": "Digits.subject.hpp:41:24",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Conv",
+         "place": "Digits.subject.hpp:41:24",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 8,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 8,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Byte",
+          "place": "Digits.subject.hpp:41:24",
+          "parens": 0,
+          "view": "text",
+          "index": {
+           "~": "Conv",
+           "place": "Digits.subject.hpp:41:26",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "Digits.subject.hpp:41:26",
+            "parens": 0,
+            "x": "at",
+            "what": "field",
+            "decl": "gen/Digits.subject.hpp:2706"
+           },
+           "cast": false,
+           "same": true
+          },
+          "lit": null,
+          "whole": false
+         },
+         "cast": false,
+         "same": false
+        },
+        "cast": false,
+        "same": false
+       },
+       "word": "const"
+      },
+      {
+       "~": "Ite",
+       "place": "Digits.subject.hpp:42:5",
+       "parens": 0,
+       "c": {
+        "~": "Logic",
+        "place": "Digits.subject.hpp:42:10",
+        "parens": 0,
+        "op": "||",
+        "a": {
+         "~": "Cmp",
+         "place": "Digits.subject.hpp:42:10",
+         "parens": 0,
+         "op": "<",
+         "a": {
+          "~": "Conv",
+          "place": "Digits.subject.hpp:42:10",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Digits.subject.hpp:42:10",
+           "parens": 0,
+           "x": "c",
+           "what": "local",
+           "decl": "gen/Digits.subject.hpp:3234"
+          },
+          "cast": false,
+          "same": false
+         },
+         "b": {
+          "~": "Lit",
+          "place": "Digits.subject.hpp:42:14",
+          "parens": 0,
+          "value": 48,
+          "width": 64,
+          "written": "48",
+          "converted": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          }
+         },
+         "signed": false
+        },
+        "b": {
+         "~": "Cmp",
+         "place": "Digits.subject.hpp:42:20",
+         "parens": 0,
+         "op": ">",
+         "a": {
+          "~": "Conv",
+          "place": "Digits.subject.hpp:42:20",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Digits.subject.hpp:42:20",
+           "parens": 0,
+           "x": "c",
+           "what": "local",
+           "decl": "gen/Digits.subject.hpp:3234"
+          },
+          "cast": false,
+          "same": false
+         },
+         "b": {
+          "~": "Lit",
+          "place": "Digits.subject.hpp:42:24",
+          "parens": 0,
+          "value": 57,
+          "width": 64,
+          "written": "57",
+          "converted": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          }
+         },
+         "signed": false
+        }
+       },
+       "then": {
+        "~": "Block",
+        "place": "Digits.subject.hpp:42:29",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Ret",
+          "place": "Digits.subject.hpp:43:7",
+          "parens": 0,
+          "value": null
+         }
+        ]
+       },
+       "other": null
+      },
+      {
+       "~": "Set",
+       "place": "Digits.subject.hpp:45:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Digits.subject.hpp:45:5",
+        "parens": 0,
+        "x": "last",
+        "what": "field",
+        "decl": "gen/Digits.subject.hpp:2758"
+       },
+       "value": {
+        "~": "Bin",
+        "place": "Digits.subject.hpp:45:12",
+        "parens": 0,
+        "op": "-",
+        "a": {
+         "~": "Conv",
+         "place": "Digits.subject.hpp:45:12",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Digits.subject.hpp:45:12",
+          "parens": 0,
+          "x": "c",
+          "what": "local",
+          "decl": "gen/Digits.subject.hpp:3234"
+         },
+         "cast": false,
+         "same": false
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Digits.subject.hpp:45:16",
+         "parens": 0,
+         "value": 48,
+         "width": 64,
+         "written": "48",
+         "converted": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         }
+        }
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Digits.subject.hpp:46:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Digits.subject.hpp:46:5",
+        "parens": 0,
+        "x": "at",
+        "what": "field",
+        "decl": "gen/Digits.subject.hpp:2706"
+       },
+       "value": {
+        "~": "Bin",
+        "place": "Digits.subject.hpp:46:10",
+        "parens": 0,
+        "op": "+",
+        "a": {
+         "~": "Conv",
+         "place": "Digits.subject.hpp:46:10",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Digits.subject.hpp:46:10",
+          "parens": 0,
+          "x": "at",
+          "what": "field",
+          "decl": "gen/Digits.subject.hpp:2706"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Digits.subject.hpp:46:15",
+         "parens": 0,
+         "value": 1,
+         "width": 64,
+         "written": "1",
+         "converted": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         }
+        }
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Digits.subject.hpp:47:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Digits.subject.hpp:47:5",
+        "parens": 0,
+        "x": "got",
+        "what": "field",
+        "decl": "gen/Digits.subject.hpp:2801"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Digits.subject.hpp:47:11",
+        "parens": 0,
+        "value": 1,
+        "width": 32,
+        "written": "1",
+        "converted": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "const",
+     "unsigned",
+     "char",
+     "*",
+     "b",
+     "=",
+     "reinterpret_cast",
+     "<",
+     "const",
+     "unsigned",
+     "char",
+     "*",
+     ">",
+     "(",
+     "text",
+     ")",
+     ";",
+     "got",
+     "=",
+     "0",
+     ";",
+     "if",
+     "(",
+     "at",
+     ">=",
+     "n",
+     ")",
+     "{",
+     "return",
+     ";",
+     "}",
+     "const",
+     "uint64_t",
+     "c",
+     "=",
+     "b",
+     "[",
+     "at",
+     "]",
+     ";",
+     "if",
+     "(",
+     "c",
+     "<",
+     "48",
+     "||",
+     "c",
+     ">",
+     "57",
+     ")",
+     "{",
+     "return",
+     ";",
+     "}",
+     "last",
+     "=",
+     "c",
+     "-",
+     "48",
+     ";",
+     "at",
+     "=",
+     "at",
+     "+",
+     "1",
+     ";",
+     "got",
+     "=",
+     "1",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Digits@F@one#*1C#l#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 4,
+    "name": "first",
+    "const": false,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Digits.subject.hpp:56:12",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "text",
+       {
+        "~": "BytesT",
+        "length": "n",
+        "readable": false,
+        "ctype": "char",
+        "fixed": null,
+        "bounds": null,
+        "written": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "text",
+     "n"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": [
+      [
+       "n",
+       "text"
+      ]
+     ]
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Digits.subject.hpp:57:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Set",
+       "place": "Digits.subject.hpp:58:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Digits.subject.hpp:58:5",
+        "parens": 0,
+        "x": "at",
+        "what": "field",
+        "decl": "gen/Digits.subject.hpp:2706"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Digits.subject.hpp:58:10",
+        "parens": 0,
+        "value": 0,
+        "width": 64,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      },
+      {
+       "~": "CallStmt",
+       "place": "Digits.subject.hpp:59:5",
+       "parens": 0,
+       "call": {
+        "~": "Call",
+        "place": "Digits.subject.hpp:59:5",
+        "parens": 0,
+        "method": {
+         "~": "ref",
+         "to": 3
+        },
+        "args": [
+         {
+          "~": "Name",
+          "place": "Digits.subject.hpp:59:10",
+          "parens": 0,
+          "x": "text",
+          "what": "param",
+          "decl": "gen/Digits.subject.hpp:3550"
+         }
+        ]
+       }
+      },
+      {
+       "~": "Ite",
+       "place": "Digits.subject.hpp:60:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Digits.subject.hpp:60:10",
+        "parens": 0,
+        "op": "==",
+        "a": {
+         "~": "Conv",
+         "place": "Digits.subject.hpp:60:10",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Digits.subject.hpp:60:10",
+          "parens": 0,
+          "x": "got",
+          "what": "field",
+          "decl": "gen/Digits.subject.hpp:2801"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Digits.subject.hpp:60:17",
+         "parens": 0,
+         "value": 0,
+         "width": 32,
+         "written": "0",
+         "converted": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Block",
+        "place": "Digits.subject.hpp:60:21",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Ret",
+          "place": "Digits.subject.hpp:61:7",
+          "parens": 0,
+          "value": {
+           "~": "Lit",
+           "place": "Digits.subject.hpp:61:14",
+           "parens": 0,
+           "value": 99,
+           "width": 64,
+           "written": "99",
+           "converted": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           }
+          }
+         }
+        ]
+       },
+       "other": null
+      },
+      {
+       "~": "Ret",
+       "place": "Digits.subject.hpp:63:5",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Digits.subject.hpp:63:12",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Digits.subject.hpp:63:12",
+         "parens": 0,
+         "x": "last",
+         "what": "field",
+         "decl": "gen/Digits.subject.hpp:2758"
+        },
+        "cast": false,
+        "same": true
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "at",
+     "=",
+     "0",
+     ";",
+     "one",
+     "(",
+     "text",
+     ",",
+     "n",
+     ")",
+     ";",
+     "if",
+     "(",
+     "got",
+     "==",
+     "0",
+     ")",
+     "{",
+     "return",
+     "99",
+     ";",
+     "}",
+     "return",
+     "last",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Digits@F@first#*1C#l#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 5,
+    "name": "after",
+    "const": false,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Digits.subject.hpp:67:12",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "text",
+       {
+        "~": "BytesT",
+        "length": "n",
+        "readable": false,
+        "ctype": "char",
+        "fixed": null,
+        "bounds": null,
+        "written": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "text",
+     "n"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": [
+      [
+       "n",
+       "text"
+      ]
+     ]
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Digits.subject.hpp:68:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "Digits.subject.hpp:69:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Digits.subject.hpp:69:10",
+        "parens": 0,
+        "op": "<",
+        "a": {
+         "~": "Conv",
+         "place": "Digits.subject.hpp:69:10",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Size",
+          "place": "Digits.subject.hpp:69:10",
+          "parens": 0,
+          "view": "text"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Digits.subject.hpp:69:14",
+         "parens": 0,
+         "value": 1,
+         "width": 64,
+         "written": "1",
+         "converted": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Block",
+        "place": "Digits.subject.hpp:69:18",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Ret",
+          "place": "Digits.subject.hpp:70:7",
+          "parens": 0,
+          "value": {
+           "~": "Lit",
+           "place": "Digits.subject.hpp:70:14",
+           "parens": 0,
+           "value": 99,
+           "width": 64,
+           "written": "99",
+           "converted": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           }
+          }
+         }
+        ]
+       },
+       "other": null
+      },
+      {
+       "~": "Set",
+       "place": "Digits.subject.hpp:72:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Digits.subject.hpp:72:5",
+        "parens": 0,
+        "x": "at",
+        "what": "field",
+        "decl": "gen/Digits.subject.hpp:2706"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Digits.subject.hpp:72:10",
+        "parens": 0,
+        "value": 0,
+        "width": 64,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      },
+      {
+       "~": "CallStmt",
+       "place": "Digits.subject.hpp:73:5",
+       "parens": 0,
+       "call": {
+        "~": "Call",
+        "place": "Digits.subject.hpp:73:5",
+        "parens": 0,
+        "method": {
+         "~": "ref",
+         "to": 3
+        },
+        "args": [
+         {
+          "~": "Sub",
+          "place": "Digits.subject.hpp:73:10",
+          "parens": 0,
+          "view": "text",
+          "j": {
+           "~": "Lit",
+           "place": "Digits.subject.hpp:73:17",
+           "parens": 0,
+           "value": 1,
+           "width": 32,
+           "written": "1",
+           "converted": null
+          },
+          "n": {
+           "~": "Bin",
+           "place": "Digits.subject.hpp:73:20",
+           "parens": 0,
+           "op": "-",
+           "a": {
+            "~": "Conv",
+            "place": "Digits.subject.hpp:73:20",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Size",
+             "place": "Digits.subject.hpp:73:20",
+             "parens": 0,
+             "view": "text"
+            },
+            "cast": false,
+            "same": true
+           },
+           "b": {
+            "~": "Lit",
+            "place": "Digits.subject.hpp:73:24",
+            "parens": 0,
+            "value": 1,
+            "width": 64,
+            "written": "1",
+            "converted": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            }
+           }
+          },
+          "field": null
+         }
+        ]
+       }
+      },
+      {
+       "~": "Ite",
+       "place": "Digits.subject.hpp:74:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Digits.subject.hpp:74:10",
+        "parens": 0,
+        "op": "==",
+        "a": {
+         "~": "Conv",
+         "place": "Digits.subject.hpp:74:10",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Digits.subject.hpp:74:10",
+          "parens": 0,
+          "x": "got",
+          "what": "field",
+          "decl": "gen/Digits.subject.hpp:2801"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Digits.subject.hpp:74:17",
+         "parens": 0,
+         "value": 0,
+         "width": 32,
+         "written": "0",
+         "converted": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Block",
+        "place": "Digits.subject.hpp:74:21",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Ret",
+          "place": "Digits.subject.hpp:75:7",
+          "parens": 0,
+          "value": {
+           "~": "Lit",
+           "place": "Digits.subject.hpp:75:14",
+           "parens": 0,
+           "value": 99,
+           "width": 64,
+           "written": "99",
+           "converted": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           }
+          }
+         }
+        ]
+       },
+       "other": null
+      },
+      {
+       "~": "Ret",
+       "place": "Digits.subject.hpp:77:5",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Digits.subject.hpp:77:12",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Digits.subject.hpp:77:12",
+         "parens": 0,
+         "x": "last",
+         "what": "field",
+         "decl": "gen/Digits.subject.hpp:2758"
+        },
+        "cast": false,
+        "same": true
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "n",
+     "<",
+     "1",
+     ")",
+     "{",
+     "return",
+     "99",
+     ";",
+     "}",
+     "at",
+     "=",
+     "0",
+     ";",
+     "one",
+     "(",
+     "text",
+     "+",
+     "1",
+     ",",
+     "n",
+     "-",
+     "1",
+     ")",
+     ";",
+     "if",
+     "(",
+     "got",
+     "==",
+     "0",
+     ")",
+     "{",
+     "return",
+     "99",
+     ";",
+     "}",
+     "return",
+     "last",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Digits@F@after#*1C#l#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 4
+   },
+   {
+    "~": "ref",
+    "to": 5
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Digits.subject.hpp:51:3",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Digits.subject.hpp:51:52",
+     "parens": 0,
+     "stmts": []
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "}"
+    ],
+    "inits": [
+     {
+      "~": "Init",
+      "place": "Digits.subject.hpp:51:23",
+      "parens": 0,
+      "field": "at",
+      "value": {
+       "~": "Lit",
+       "place": "Digits.subject.hpp:51:27",
+       "parens": 0,
+       "value": 0,
+       "width": 64,
+       "written": "0",
+       "converted": {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       }
+      }
+     },
+     {
+      "~": "Init",
+      "place": "Digits.subject.hpp:51:32",
+      "parens": 0,
+      "field": "last",
+      "value": {
+       "~": "Lit",
+       "place": "Digits.subject.hpp:51:38",
+       "parens": 0,
+       "value": 0,
+       "width": 64,
+       "written": "0",
+       "converted": {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       }
+      }
+     },
+     {
+      "~": "Init",
+      "place": "Digits.subject.hpp:51:43",
+      "parens": 0,
+      "field": "got",
+      "value": {
+       "~": "Lit",
+       "place": "Digits.subject.hpp:51:48",
+       "parens": 0,
+       "value": 0,
+       "width": 32,
+       "written": "0",
+       "converted": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      }
+     }
+    ],
+    "unread": null,
+    "usr": "c:@S@Digits@F@Digits#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Cmp",
+   "place": "Digits.subject.hpp:53:41",
+   "parens": 0,
+   "op": "<=",
+   "a": {
+    "~": "Conv",
+    "place": "Digits.subject.hpp:53:41",
+    "parens": 0,
+    "src": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "dst": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "e": {
+     "~": "Name",
+     "place": "Digits.subject.hpp:53:41",
+     "parens": 0,
+     "x": "last",
+     "what": "field",
+     "decl": "gen/Digits.subject.hpp:2758"
+    },
+    "cast": false,
+    "same": false
+   },
+   "b": {
+    "~": "Lit",
+    "place": "Digits.subject.hpp:53:49",
+    "parens": 0,
+    "value": 9,
+    "width": 64,
+    "written": "9",
+    "converted": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    }
+   },
+   "signed": false
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "last",
+   "<=",
+   "9",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  }
+ }
+}

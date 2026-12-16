@@ -1,0 +1,846 @@
+{
+ "tree": 1,
+ "class": "FramedSender",
+ "klass": {
+  "~": "Klass",
+  "name": "FramedSender",
+  "qual": "FramedSender",
+  "place": "FramedSender.subject.hpp:150:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "count",
+    "type": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/FramedSender.subject.hpp:10728"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "count",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 1,
+    "name": "act_gives",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "TermT"
+    },
+    "place": "FramedSender.subject.hpp:158:16",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "given",
+       {
+        "~": "TermT"
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "given"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [
+     "given"
+    ],
+    "body": {
+     "~": "Block",
+     "place": "FramedSender.subject.hpp:159:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "FramedSender.subject.hpp:160:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "FramedSender.subject.hpp:160:10",
+        "parens": 0,
+        "op": "==",
+        "a": {
+         "~": "Conv",
+         "place": "FramedSender.subject.hpp:160:10",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "FramedSender.subject.hpp:160:10",
+          "parens": 0,
+          "x": "count",
+          "what": "field",
+          "decl": "gen/FramedSender.subject.hpp:10728"
+         },
+         "cast": false,
+         "same": false
+        },
+        "b": {
+         "~": "Paren",
+         "place": "FramedSender.subject.hpp:160:19",
+         "parens": 0,
+         "e": {
+          "~": "Lit",
+          "place": "FramedSender.subject.hpp:160:19",
+          "parens": 0,
+          "value": -1,
+          "width": 64,
+          "written": null,
+          "converted": null
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Block",
+        "place": "FramedSender.subject.hpp:160:32",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Ret",
+          "place": "FramedSender.subject.hpp:161:7",
+          "parens": 0,
+          "value": {
+           "~": "TermOp",
+           "place": "FramedSender.subject.hpp:161:14",
+           "parens": 0,
+           "name": "pub",
+           "args": [
+            {
+             "~": "Lit",
+             "place": "FramedSender.subject.hpp:161:27",
+             "parens": 0,
+             "value": 0,
+             "width": 64,
+             "written": "0",
+             "converted": {
+              "~": "Int",
+              "width": 64,
+              "signed": false,
+              "is_bool": false
+             }
+            }
+           ],
+           "gives": "term"
+          }
+         }
+        ]
+       },
+       "other": null
+      },
+      {
+       "~": "Ret",
+       "place": "FramedSender.subject.hpp:163:5",
+       "parens": 0,
+       "value": {
+        "~": "TermOp",
+        "place": "FramedSender.subject.hpp:163:12",
+        "parens": 0,
+        "name": "pair",
+        "args": [
+         {
+          "~": "TermOp",
+          "place": "FramedSender.subject.hpp:163:26",
+          "parens": 0,
+          "name": "pub",
+          "args": [
+           {
+            "~": "Conv",
+            "place": "FramedSender.subject.hpp:163:39",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Name",
+             "place": "FramedSender.subject.hpp:163:39",
+             "parens": 0,
+             "x": "count",
+             "what": "field",
+             "decl": "gen/FramedSender.subject.hpp:10728"
+            },
+            "cast": false,
+            "same": false
+           }
+          ],
+          "gives": "term"
+         },
+         {
+          "~": "TermOp",
+          "place": "FramedSender.subject.hpp:163:48",
+          "parens": 0,
+          "name": "pair",
+          "args": [
+           {
+            "~": "TermOp",
+            "place": "FramedSender.subject.hpp:163:62",
+            "parens": 0,
+            "name": "pub",
+            "args": [
+             {
+              "~": "Conv",
+              "place": "FramedSender.subject.hpp:163:75",
+              "parens": 0,
+              "src": {
+               "~": "Int",
+               "width": 64,
+               "signed": false,
+               "is_bool": false
+              },
+              "dst": {
+               "~": "Int",
+               "width": 64,
+               "signed": false,
+               "is_bool": false
+              },
+              "e": {
+               "~": "Name",
+               "place": "FramedSender.subject.hpp:163:75",
+               "parens": 0,
+               "x": "count",
+               "what": "field",
+               "decl": "gen/FramedSender.subject.hpp:10728"
+              },
+              "cast": false,
+              "same": false
+             }
+            ],
+            "gives": "term"
+           },
+           {
+            "~": "TermOp",
+            "place": "FramedSender.subject.hpp:163:84",
+            "parens": 0,
+            "name": "pair",
+            "args": [
+             {
+              "~": "TermOp",
+              "place": "FramedSender.subject.hpp:163:98",
+              "parens": 0,
+              "name": "pub",
+              "args": [
+               {
+                "~": "Lit",
+                "place": "FramedSender.subject.hpp:163:111",
+                "parens": 0,
+                "value": 1,
+                "width": 64,
+                "written": "1",
+                "converted": {
+                 "~": "Int",
+                 "width": 64,
+                 "signed": false,
+                 "is_bool": false
+                }
+               }
+              ],
+              "gives": "term"
+             },
+             {
+              "~": "Name",
+              "place": "FramedSender.subject.hpp:163:116",
+              "parens": 0,
+              "x": "given",
+              "what": "param",
+              "decl": "gen/FramedSender.subject.hpp:10085"
+             }
+            ],
+            "gives": "term"
+           }
+          ],
+          "gives": "term"
+         }
+        ],
+        "gives": "term"
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "count",
+     "==",
+     "UINT64_MAX",
+     ")",
+     "{",
+     "return",
+     "Strong",
+     "::",
+     "pub",
+     "(",
+     "0",
+     ")",
+     ";",
+     "}",
+     "return",
+     "Strong",
+     "::",
+     "pair",
+     "(",
+     "Strong",
+     "::",
+     "pub",
+     "(",
+     "count",
+     ")",
+     ",",
+     "Strong",
+     "::",
+     "pair",
+     "(",
+     "Strong",
+     "::",
+     "pub",
+     "(",
+     "count",
+     ")",
+     ",",
+     "Strong",
+     "::",
+     "pair",
+     "(",
+     "Strong",
+     "::",
+     "pub",
+     "(",
+     "1",
+     ")",
+     ",",
+     "given",
+     ")",
+     ")",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@FramedSender@F@act_gives#&1$@N@Strong@S@Term#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 2,
+    "name": "act",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "FramedSender.subject.hpp:166:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "given",
+       {
+        "~": "TermT"
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "given"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [
+     "given"
+    ],
+    "body": {
+     "~": "Block",
+     "place": "FramedSender.subject.hpp:167:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "FramedSender.subject.hpp:168:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "FramedSender.subject.hpp:168:10",
+        "parens": 0,
+        "op": "!=",
+        "a": {
+         "~": "Conv",
+         "place": "FramedSender.subject.hpp:168:10",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "FramedSender.subject.hpp:168:10",
+          "parens": 0,
+          "x": "count",
+          "what": "field",
+          "decl": "gen/FramedSender.subject.hpp:10728"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Paren",
+         "place": "FramedSender.subject.hpp:168:19",
+         "parens": 0,
+         "e": {
+          "~": "Lit",
+          "place": "FramedSender.subject.hpp:168:19",
+          "parens": 0,
+          "value": -1,
+          "width": 64,
+          "written": null,
+          "converted": null
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Block",
+        "place": "FramedSender.subject.hpp:168:32",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Set",
+          "place": "FramedSender.subject.hpp:169:7",
+          "parens": 0,
+          "target": {
+           "~": "Name",
+           "place": "FramedSender.subject.hpp:169:7",
+           "parens": 0,
+           "x": "count",
+           "what": "field",
+           "decl": "gen/FramedSender.subject.hpp:10728"
+          },
+          "value": {
+           "~": "Bin",
+           "place": "FramedSender.subject.hpp:169:15",
+           "parens": 0,
+           "op": "+",
+           "a": {
+            "~": "Conv",
+            "place": "FramedSender.subject.hpp:169:15",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Name",
+             "place": "FramedSender.subject.hpp:169:15",
+             "parens": 0,
+             "x": "count",
+             "what": "field",
+             "decl": "gen/FramedSender.subject.hpp:10728"
+            },
+            "cast": false,
+            "same": true
+           },
+           "b": {
+            "~": "Lit",
+            "place": "FramedSender.subject.hpp:169:23",
+            "parens": 0,
+            "value": 1,
+            "width": 64,
+            "written": "1",
+            "converted": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            }
+           }
+          }
+         }
+        ]
+       },
+       "other": null
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "count",
+     "!=",
+     "UINT64_MAX",
+     ")",
+     "{",
+     "count",
+     "=",
+     "count",
+     "+",
+     "1",
+     ";",
+     "}",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@FramedSender@F@act#&1$@N@Strong@S@Term#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 3,
+    "name": "receive_gives",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "TermT"
+    },
+    "place": "FramedSender.subject.hpp:173:16",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "got",
+       {
+        "~": "TermT"
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "got"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [
+     "got"
+    ],
+    "body": {
+     "~": "Block",
+     "place": "FramedSender.subject.hpp:174:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "FramedSender.subject.hpp:175:5",
+       "parens": 0,
+       "value": {
+        "~": "TermOp",
+        "place": "FramedSender.subject.hpp:175:12",
+        "parens": 0,
+        "name": "pub",
+        "args": [
+         {
+          "~": "Lit",
+          "place": "FramedSender.subject.hpp:175:25",
+          "parens": 0,
+          "value": 0,
+          "width": 64,
+          "written": "0",
+          "converted": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          }
+         }
+        ],
+        "gives": "term"
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "Strong",
+     "::",
+     "pub",
+     "(",
+     "0",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@FramedSender@F@receive_gives#&1$@N@Strong@S@Term#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 4,
+    "name": "receive",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "FramedSender.subject.hpp:178:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "got",
+       {
+        "~": "TermT"
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "got"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [
+     "got"
+    ],
+    "body": {
+     "~": "Block",
+     "place": "FramedSender.subject.hpp:179:3",
+     "parens": 0,
+     "stmts": []
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@FramedSender@F@receive#&1$@N@Strong@S@Term#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 1
+   },
+   {
+    "~": "ref",
+    "to": 2
+   },
+   {
+    "~": "ref",
+    "to": 3
+   },
+   {
+    "~": "ref",
+    "to": 4
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "FramedSender.subject.hpp:153:3",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "FramedSender.subject.hpp:154:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Set",
+       "place": "FramedSender.subject.hpp:155:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "FramedSender.subject.hpp:155:5",
+        "parens": 0,
+        "x": "count",
+        "what": "field",
+        "decl": "gen/FramedSender.subject.hpp:10728"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "FramedSender.subject.hpp:155:13",
+        "parens": 0,
+        "value": 0,
+        "width": 64,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "count",
+     "=",
+     "0",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@FramedSender@F@FramedSender#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Truth",
+   "place": "FramedSender.subject.hpp:184:12",
+   "parens": 0,
+   "value": true
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "true",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  }
+ }
+}

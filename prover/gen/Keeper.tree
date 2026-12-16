@@ -1,0 +1,2062 @@
+{
+ "tree": 1,
+ "class": "Keeper",
+ "klass": {
+  "~": "Klass",
+  "name": "Keeper",
+  "qual": "Keeper",
+  "place": "Keeper.subject.hpp:66:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "kept",
+    "type": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": 12,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Keeper.subject.hpp:4347"
+   },
+   {
+    "~": "Field",
+    "#": 1,
+    "name": "count",
+    "type": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Keeper.subject.hpp:4368"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "kept",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ],
+    [
+     "count",
+     {
+      "~": "ref",
+      "to": 1
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 2,
+    "name": "keep",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Keeper.subject.hpp:72:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "p",
+       {
+        "~": "BytesT",
+        "length": "n",
+        "readable": false,
+        "ctype": "char",
+        "fixed": null,
+        "bounds": null,
+        "written": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "p",
+     "n"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": [
+      [
+       "n",
+       "p"
+      ]
+     ]
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Keeper.subject.hpp:73:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "Keeper.subject.hpp:74:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Keeper.subject.hpp:74:10",
+        "parens": 0,
+        "op": "<",
+        "a": {
+         "~": "Conv",
+         "place": "Keeper.subject.hpp:74:10",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Size",
+          "place": "Keeper.subject.hpp:74:10",
+          "parens": 0,
+          "view": "p"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Keeper.subject.hpp:74:14",
+         "parens": 0,
+         "value": 8,
+         "width": 64,
+         "written": "8",
+         "converted": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Block",
+        "place": "Keeper.subject.hpp:74:18",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Throw",
+          "place": "Keeper.subject.hpp:75:7",
+          "parens": 0
+         }
+        ]
+       },
+       "other": null
+      },
+      {
+       "~": "ObjDecl",
+       "place": "Keeper.subject.hpp:77:10",
+       "parens": 0,
+       "x": "head",
+       "klass": {
+        "~": "ClassT",
+        "k": {
+         "~": "Klass",
+         "#": 3,
+         "name": "Mark",
+         "qual": "Mark",
+         "place": "Keeper.subject.hpp:25:7",
+         "is_function": false,
+         "fields": [
+          {
+           "~": "Field",
+           "#": 4,
+           "name": "bytes",
+           "type": {
+            "~": "Int",
+            "width": 8,
+            "signed": false,
+            "is_bool": false
+           },
+           "count": 12,
+           "chars": false,
+           "buffer": null,
+           "decl": "gen/Keeper.subject.hpp:3561"
+          }
+         ],
+         "field": {
+          "~": "dict",
+          "items": [
+           [
+            "bytes",
+            {
+             "~": "ref",
+             "to": 4
+            }
+           ]
+          ]
+         },
+         "constants": {
+          "~": "dict",
+          "items": []
+         },
+         "constant_usrs": {
+          "~": "dict",
+          "items": []
+         },
+         "methods": [
+          {
+           "~": "Method",
+           "#": 5,
+           "name": "at",
+           "const": true,
+           "public": true,
+           "result": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "place": "Keeper.subject.hpp:45:12",
+           "params": [
+            {
+             "~": "tuple",
+             "items": [
+              "i",
+              {
+               "~": "Int",
+               "width": 64,
+               "signed": false,
+               "is_bool": false
+              }
+             ]
+            }
+           ],
+           "declared": [
+            "i"
+           ],
+           "lengths": {
+            "~": "dict",
+            "items": []
+           },
+           "lent": [],
+           "borrowed": [],
+           "body": {
+            "~": "Block",
+            "place": "Keeper.subject.hpp:46:3",
+            "parens": 0,
+            "stmts": [
+             {
+              "~": "Ite",
+              "place": "Keeper.subject.hpp:47:5",
+              "parens": 0,
+              "c": {
+               "~": "Cmp",
+               "place": "Keeper.subject.hpp:47:10",
+               "parens": 0,
+               "op": ">=",
+               "a": {
+                "~": "Conv",
+                "place": "Keeper.subject.hpp:47:10",
+                "parens": 0,
+                "src": {
+                 "~": "Int",
+                 "width": 64,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "dst": {
+                 "~": "Int",
+                 "width": 64,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "e": {
+                 "~": "Name",
+                 "place": "Keeper.subject.hpp:47:10",
+                 "parens": 0,
+                 "x": "i",
+                 "what": "param",
+                 "decl": "gen/Keeper.subject.hpp:3243"
+                },
+                "cast": false,
+                "same": true
+               },
+               "b": {
+                "~": "Lit",
+                "place": "Keeper.subject.hpp:47:15",
+                "parens": 0,
+                "value": 12,
+                "width": 64,
+                "written": "12",
+                "converted": {
+                 "~": "Int",
+                 "width": 64,
+                 "signed": false,
+                 "is_bool": false
+                }
+               },
+               "signed": false
+              },
+              "then": {
+               "~": "Block",
+               "place": "Keeper.subject.hpp:47:20",
+               "parens": 0,
+               "stmts": [
+                {
+                 "~": "Ret",
+                 "place": "Keeper.subject.hpp:48:7",
+                 "parens": 0,
+                 "value": {
+                  "~": "Lit",
+                  "place": "Keeper.subject.hpp:48:14",
+                  "parens": 0,
+                  "value": 0,
+                  "width": 32,
+                  "written": "0",
+                  "converted": {
+                   "~": "Int",
+                   "width": 32,
+                   "signed": false,
+                   "is_bool": false
+                  }
+                 }
+                }
+               ]
+              },
+              "other": null
+             },
+             {
+              "~": "Ret",
+              "place": "Keeper.subject.hpp:50:5",
+              "parens": 0,
+              "value": {
+               "~": "Conv",
+               "place": "Keeper.subject.hpp:50:12",
+               "parens": 0,
+               "src": {
+                "~": "Int",
+                "width": 8,
+                "signed": false,
+                "is_bool": false
+               },
+               "dst": {
+                "~": "Int",
+                "width": 32,
+                "signed": false,
+                "is_bool": false
+               },
+               "e": {
+                "~": "Conv",
+                "place": "Keeper.subject.hpp:50:12",
+                "parens": 0,
+                "src": {
+                 "~": "Int",
+                 "width": 8,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "dst": {
+                 "~": "Int",
+                 "width": 8,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "e": {
+                 "~": "Elem",
+                 "place": "Keeper.subject.hpp:50:12",
+                 "parens": 0,
+                 "field": "bytes",
+                 "index": {
+                  "~": "Conv",
+                  "place": "Keeper.subject.hpp:50:18",
+                  "parens": 0,
+                  "src": {
+                   "~": "Int",
+                   "width": 64,
+                   "signed": false,
+                   "is_bool": false
+                  },
+                  "dst": {
+                   "~": "Int",
+                   "width": 64,
+                   "signed": false,
+                   "is_bool": false
+                  },
+                  "e": {
+                   "~": "Name",
+                   "place": "Keeper.subject.hpp:50:18",
+                   "parens": 0,
+                   "x": "i",
+                   "what": "param",
+                   "decl": "gen/Keeper.subject.hpp:3243"
+                  },
+                  "cast": false,
+                  "same": true
+                 },
+                 "lit": null
+                },
+                "cast": false,
+                "same": false
+               },
+               "cast": false,
+               "same": false
+              }
+             }
+            ]
+           },
+           "pre": [],
+           "tested": false,
+           "fuel": false,
+           "post": [],
+           "rec": false,
+           "throws": false,
+           "world": false,
+           "ends": false,
+           "words": [
+            "{",
+            "if",
+            "(",
+            "i",
+            ">=",
+            "12",
+            ")",
+            "{",
+            "return",
+            "0",
+            ";",
+            "}",
+            "return",
+            "bytes",
+            "[",
+            "i",
+            "]",
+            ";",
+            "}"
+           ],
+           "inits": [],
+           "unread": null,
+           "usr": "c:@S@Mark@F@at#l#1",
+           "dtor": false,
+           "throws_said": null
+          }
+         ],
+         "public": [
+          {
+           "~": "ref",
+           "to": 5
+          }
+         ],
+         "gives": {
+          "~": "dict",
+          "items": [
+           [
+            "data",
+            "bytes"
+           ]
+          ]
+         },
+         "uses": {
+          "~": "dict",
+          "items": []
+         },
+         "ctors": [
+          {
+           "~": "Method",
+           "#": 6,
+           "name": "new_s",
+           "const": false,
+           "public": true,
+           "result": null,
+           "place": "Keeper.subject.hpp:28:3",
+           "params": [
+            {
+             "~": "tuple",
+             "items": [
+              "s",
+              {
+               "~": "BytesT",
+               "length": "n",
+               "readable": false,
+               "ctype": "char",
+               "fixed": null,
+               "bounds": null,
+               "written": false
+              }
+             ]
+            }
+           ],
+           "declared": [
+            "s",
+            "n"
+           ],
+           "lengths": {
+            "~": "dict",
+            "items": [
+             [
+              "n",
+              "s"
+             ]
+            ]
+           },
+           "lent": [],
+           "borrowed": [],
+           "body": {
+            "~": "Block",
+            "place": "Keeper.subject.hpp:29:3",
+            "parens": 0,
+            "stmts": [
+             {
+              "~": "Ite",
+              "place": "Keeper.subject.hpp:30:5",
+              "parens": 0,
+              "c": {
+               "~": "Cmp",
+               "place": "Keeper.subject.hpp:30:10",
+               "parens": 0,
+               "op": "!=",
+               "a": {
+                "~": "Conv",
+                "place": "Keeper.subject.hpp:30:10",
+                "parens": 0,
+                "src": {
+                 "~": "Int",
+                 "width": 64,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "dst": {
+                 "~": "Int",
+                 "width": 64,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "e": {
+                 "~": "Size",
+                 "place": "Keeper.subject.hpp:30:10",
+                 "parens": 0,
+                 "view": "s"
+                },
+                "cast": false,
+                "same": true
+               },
+               "b": {
+                "~": "Lit",
+                "place": "Keeper.subject.hpp:30:15",
+                "parens": 0,
+                "value": 8,
+                "width": 64,
+                "written": "8",
+                "converted": {
+                 "~": "Int",
+                 "width": 64,
+                 "signed": false,
+                 "is_bool": false
+                }
+               },
+               "signed": false
+              },
+              "then": {
+               "~": "Block",
+               "place": "Keeper.subject.hpp:30:19",
+               "parens": 0,
+               "stmts": [
+                {
+                 "~": "Throw",
+                 "place": "Keeper.subject.hpp:31:7",
+                 "parens": 0
+                }
+               ]
+              },
+              "other": null
+             },
+             {
+              "~": "Fill",
+              "place": "Keeper.subject.hpp:33:5",
+              "parens": 0,
+              "field": "bytes",
+              "k": null,
+              "byte": 0,
+              "n": {
+               "~": "Lit",
+               "place": "Keeper.subject.hpp:33:23",
+               "parens": 0,
+               "value": 4,
+               "width": 32,
+               "written": "4",
+               "converted": null
+              }
+             },
+             {
+              "~": "Memcpy",
+              "place": "Keeper.subject.hpp:34:5",
+              "parens": 0,
+              "field": "bytes",
+              "k": {
+               "~": "Lit",
+               "place": "Keeper.subject.hpp:34:21",
+               "parens": 0,
+               "value": 4,
+               "width": 32,
+               "written": "4",
+               "converted": null
+              },
+              "src_field": null,
+              "src_view": "s",
+              "j": null,
+              "n": {
+               "~": "Lit",
+               "place": "Keeper.subject.hpp:34:27",
+               "parens": 0,
+               "value": 8,
+               "width": 32,
+               "written": "8",
+               "converted": null
+              },
+              "src_obj": null,
+              "dst_num": null,
+              "src_num": null
+             }
+            ]
+           },
+           "pre": [],
+           "tested": false,
+           "fuel": false,
+           "post": [],
+           "rec": false,
+           "throws": true,
+           "world": false,
+           "ends": false,
+           "words": [
+            "{",
+            "if",
+            "(",
+            "n",
+            "!=",
+            "8",
+            ")",
+            "{",
+            "throw",
+            "std",
+            "::",
+            "length_error",
+            "(",
+            "\"a mark is made of 8 bytes\"",
+            ")",
+            ";",
+            "}",
+            "memset",
+            "(",
+            "bytes",
+            ",",
+            "0",
+            ",",
+            "4",
+            ")",
+            ";",
+            "memcpy",
+            "(",
+            "bytes",
+            "+",
+            "4",
+            ",",
+            "s",
+            ",",
+            "8",
+            ")",
+            ";",
+            "}"
+           ],
+           "inits": [],
+           "unread": null,
+           "usr": "c:@S@Mark@F@Mark#*1C#l#",
+           "dtor": false,
+           "throws_said": [
+            "std::length_error"
+           ]
+          },
+          {
+           "~": "Method",
+           "name": "new_b",
+           "const": false,
+           "public": true,
+           "result": null,
+           "place": "Keeper.subject.hpp:38:3",
+           "params": [
+            {
+             "~": "tuple",
+             "items": [
+              "b",
+              {
+               "~": "Int",
+               "width": 32,
+               "signed": false,
+               "is_bool": false
+              }
+             ]
+            }
+           ],
+           "declared": [
+            "b"
+           ],
+           "lengths": {
+            "~": "dict",
+            "items": []
+           },
+           "lent": [],
+           "borrowed": [],
+           "body": {
+            "~": "Block",
+            "place": "Keeper.subject.hpp:39:3",
+            "parens": 0,
+            "stmts": [
+             {
+              "~": "Memset",
+              "place": "Keeper.subject.hpp:40:5",
+              "parens": 0,
+              "field": "bytes",
+              "byte": 0
+             },
+             {
+              "~": "Set",
+              "place": "Keeper.subject.hpp:41:5",
+              "parens": 0,
+              "target": {
+               "~": "Elem",
+               "place": "Keeper.subject.hpp:41:5",
+               "parens": 0,
+               "field": "bytes",
+               "index": {
+                "~": "Lit",
+                "place": "Keeper.subject.hpp:41:11",
+                "parens": 0,
+                "value": 11,
+                "width": 32,
+                "written": "11",
+                "converted": null
+               },
+               "lit": 11
+              },
+              "value": {
+               "~": "Conv",
+               "place": "Keeper.subject.hpp:41:17",
+               "parens": 0,
+               "src": {
+                "~": "Int",
+                "width": 8,
+                "signed": false,
+                "is_bool": false
+               },
+               "dst": {
+                "~": "Int",
+                "width": 8,
+                "signed": false,
+                "is_bool": false
+               },
+               "e": {
+                "~": "Conv",
+                "place": "Keeper.subject.hpp:41:32",
+                "parens": 0,
+                "src": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "dst": {
+                 "~": "Int",
+                 "width": 8,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "e": {
+                 "~": "Paren",
+                 "place": "Keeper.subject.hpp:41:32",
+                 "parens": 0,
+                 "e": {
+                  "~": "Bin",
+                  "place": "Keeper.subject.hpp:41:34",
+                  "parens": 0,
+                  "op": "&",
+                  "a": {
+                   "~": "Conv",
+                   "place": "Keeper.subject.hpp:41:34",
+                   "parens": 0,
+                   "src": {
+                    "~": "Int",
+                    "width": 32,
+                    "signed": false,
+                    "is_bool": false
+                   },
+                   "dst": {
+                    "~": "Int",
+                    "width": 32,
+                    "signed": false,
+                    "is_bool": false
+                   },
+                   "e": {
+                    "~": "Name",
+                    "place": "Keeper.subject.hpp:41:34",
+                    "parens": 0,
+                    "x": "b",
+                    "what": "param",
+                    "decl": "gen/Keeper.subject.hpp:3077"
+                   },
+                   "cast": false,
+                   "same": true
+                  },
+                  "b": {
+                   "~": "Lit",
+                   "place": "Keeper.subject.hpp:41:38",
+                   "parens": 0,
+                   "value": 255,
+                   "width": 32,
+                   "written": "255",
+                   "converted": {
+                    "~": "Int",
+                    "width": 32,
+                    "signed": false,
+                    "is_bool": false
+                   }
+                  }
+                 }
+                },
+                "cast": false,
+                "same": false
+               },
+               "cast": true,
+               "same": true
+              }
+             }
+            ]
+           },
+           "pre": [],
+           "tested": false,
+           "fuel": false,
+           "post": [],
+           "rec": false,
+           "throws": false,
+           "world": false,
+           "ends": false,
+           "words": [
+            "{",
+            "memset",
+            "(",
+            "bytes",
+            ",",
+            "0",
+            ",",
+            "sizeof",
+            "(",
+            "bytes",
+            ")",
+            ")",
+            ";",
+            "bytes",
+            "[",
+            "11",
+            "]",
+            "=",
+            "(",
+            "unsigned",
+            "char",
+            ")",
+            "(",
+            "b",
+            "&",
+            "255",
+            ")",
+            ";",
+            "}"
+           ],
+           "inits": [],
+           "unread": null,
+           "usr": "c:@S@Mark@F@Mark#i#",
+           "dtor": false,
+           "throws_said": null
+          }
+         ],
+         "factories": [],
+         "only": false,
+         "handles": {
+          "~": "set",
+          "items": []
+         },
+         "inv": {
+          "~": "Logic",
+          "place": "Keeper.subject.hpp:56:35",
+          "parens": 0,
+          "op": "&&",
+          "a": {
+           "~": "Logic",
+           "place": "Keeper.subject.hpp:56:35",
+           "parens": 0,
+           "op": "&&",
+           "a": {
+            "~": "Logic",
+            "place": "Keeper.subject.hpp:56:35",
+            "parens": 0,
+            "op": "&&",
+            "a": {
+             "~": "Cmp",
+             "place": "Keeper.subject.hpp:56:35",
+             "parens": 0,
+             "op": "==",
+             "a": {
+              "~": "Conv",
+              "place": "Keeper.subject.hpp:56:35",
+              "parens": 0,
+              "src": {
+               "~": "Int",
+               "width": 8,
+               "signed": false,
+               "is_bool": false
+              },
+              "dst": {
+               "~": "Int",
+               "width": 32,
+               "signed": true,
+               "is_bool": false
+              },
+              "e": {
+               "~": "Conv",
+               "place": "Keeper.subject.hpp:56:35",
+               "parens": 0,
+               "src": {
+                "~": "Int",
+                "width": 8,
+                "signed": false,
+                "is_bool": false
+               },
+               "dst": {
+                "~": "Int",
+                "width": 8,
+                "signed": false,
+                "is_bool": false
+               },
+               "e": {
+                "~": "Elem",
+                "place": "Keeper.subject.hpp:56:35",
+                "parens": 0,
+                "field": "bytes",
+                "index": {
+                 "~": "Lit",
+                 "place": "Keeper.subject.hpp:56:41",
+                 "parens": 0,
+                 "value": 0,
+                 "width": 32,
+                 "written": "0",
+                 "converted": null
+                },
+                "lit": 0
+               },
+               "cast": false,
+               "same": false
+              },
+              "cast": false,
+              "same": false
+             },
+             "b": {
+              "~": "Lit",
+              "place": "Keeper.subject.hpp:56:47",
+              "parens": 0,
+              "value": 0,
+              "width": 32,
+              "written": "0",
+              "converted": null
+             },
+             "signed": true
+            },
+            "b": {
+             "~": "Cmp",
+             "place": "Keeper.subject.hpp:56:52",
+             "parens": 0,
+             "op": "==",
+             "a": {
+              "~": "Conv",
+              "place": "Keeper.subject.hpp:56:52",
+              "parens": 0,
+              "src": {
+               "~": "Int",
+               "width": 8,
+               "signed": false,
+               "is_bool": false
+              },
+              "dst": {
+               "~": "Int",
+               "width": 32,
+               "signed": true,
+               "is_bool": false
+              },
+              "e": {
+               "~": "Conv",
+               "place": "Keeper.subject.hpp:56:52",
+               "parens": 0,
+               "src": {
+                "~": "Int",
+                "width": 8,
+                "signed": false,
+                "is_bool": false
+               },
+               "dst": {
+                "~": "Int",
+                "width": 8,
+                "signed": false,
+                "is_bool": false
+               },
+               "e": {
+                "~": "Elem",
+                "place": "Keeper.subject.hpp:56:52",
+                "parens": 0,
+                "field": "bytes",
+                "index": {
+                 "~": "Lit",
+                 "place": "Keeper.subject.hpp:56:58",
+                 "parens": 0,
+                 "value": 1,
+                 "width": 32,
+                 "written": "1",
+                 "converted": null
+                },
+                "lit": 1
+               },
+               "cast": false,
+               "same": false
+              },
+              "cast": false,
+              "same": false
+             },
+             "b": {
+              "~": "Lit",
+              "place": "Keeper.subject.hpp:56:64",
+              "parens": 0,
+              "value": 0,
+              "width": 32,
+              "written": "0",
+              "converted": null
+             },
+             "signed": true
+            }
+           },
+           "b": {
+            "~": "Cmp",
+            "place": "Keeper.subject.hpp:56:69",
+            "parens": 0,
+            "op": "==",
+            "a": {
+             "~": "Conv",
+             "place": "Keeper.subject.hpp:56:69",
+             "parens": 0,
+             "src": {
+              "~": "Int",
+              "width": 8,
+              "signed": false,
+              "is_bool": false
+             },
+             "dst": {
+              "~": "Int",
+              "width": 32,
+              "signed": true,
+              "is_bool": false
+             },
+             "e": {
+              "~": "Conv",
+              "place": "Keeper.subject.hpp:56:69",
+              "parens": 0,
+              "src": {
+               "~": "Int",
+               "width": 8,
+               "signed": false,
+               "is_bool": false
+              },
+              "dst": {
+               "~": "Int",
+               "width": 8,
+               "signed": false,
+               "is_bool": false
+              },
+              "e": {
+               "~": "Elem",
+               "place": "Keeper.subject.hpp:56:69",
+               "parens": 0,
+               "field": "bytes",
+               "index": {
+                "~": "Lit",
+                "place": "Keeper.subject.hpp:56:75",
+                "parens": 0,
+                "value": 2,
+                "width": 32,
+                "written": "2",
+                "converted": null
+               },
+               "lit": 2
+              },
+              "cast": false,
+              "same": false
+             },
+             "cast": false,
+             "same": false
+            },
+            "b": {
+             "~": "Lit",
+             "place": "Keeper.subject.hpp:56:81",
+             "parens": 0,
+             "value": 0,
+             "width": 32,
+             "written": "0",
+             "converted": null
+            },
+            "signed": true
+           }
+          },
+          "b": {
+           "~": "Cmp",
+           "place": "Keeper.subject.hpp:56:86",
+           "parens": 0,
+           "op": "==",
+           "a": {
+            "~": "Conv",
+            "place": "Keeper.subject.hpp:56:86",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 8,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 32,
+             "signed": true,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Conv",
+             "place": "Keeper.subject.hpp:56:86",
+             "parens": 0,
+             "src": {
+              "~": "Int",
+              "width": 8,
+              "signed": false,
+              "is_bool": false
+             },
+             "dst": {
+              "~": "Int",
+              "width": 8,
+              "signed": false,
+              "is_bool": false
+             },
+             "e": {
+              "~": "Elem",
+              "place": "Keeper.subject.hpp:56:86",
+              "parens": 0,
+              "field": "bytes",
+              "index": {
+               "~": "Lit",
+               "place": "Keeper.subject.hpp:56:92",
+               "parens": 0,
+               "value": 3,
+               "width": 32,
+               "written": "3",
+               "converted": null
+              },
+              "lit": 3
+             },
+             "cast": false,
+             "same": false
+            },
+            "cast": false,
+            "same": false
+           },
+           "b": {
+            "~": "Lit",
+            "place": "Keeper.subject.hpp:56:98",
+            "parens": 0,
+            "value": 0,
+            "width": 32,
+            "written": "0",
+            "converted": null
+           },
+           "signed": true
+          }
+         },
+         "inv_words": [
+          "{",
+          "return",
+          "bytes",
+          "[",
+          "0",
+          "]",
+          "==",
+          "0",
+          "&&",
+          "bytes",
+          "[",
+          "1",
+          "]",
+          "==",
+          "0",
+          "&&",
+          "bytes",
+          "[",
+          "2",
+          "]",
+          "==",
+          "0",
+          "&&",
+          "bytes",
+          "[",
+          "3",
+          "]",
+          "==",
+          "0",
+          ";",
+          "}"
+         ],
+         "gives_usr": {
+          "~": "set",
+          "items": [
+           "c:@S@Mark@F@data#1"
+          ]
+         },
+         "usr": "c:@S@Mark"
+        },
+        "at": null,
+        "qual": "Mark",
+        "ga": ""
+       },
+       "args": [
+        {
+         "~": "Sub",
+         "place": "Keeper.subject.hpp:77:16",
+         "parens": 0,
+         "view": "p",
+         "j": null,
+         "n": {
+          "~": "Lit",
+          "place": "Keeper.subject.hpp:77:19",
+          "parens": 0,
+          "value": 8,
+          "width": 64,
+          "written": "8",
+          "converted": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          }
+         },
+         "field": null
+        }
+       ],
+       "ctor": {
+        "~": "ref",
+        "to": 6
+       },
+       "changed": false
+      },
+      {
+       "~": "ObjDecl",
+       "place": "Keeper.subject.hpp:78:10",
+       "parens": 0,
+       "x": "rest",
+       "klass": {
+        "~": "ClassT",
+        "k": {
+         "~": "ref",
+         "to": 3
+        },
+        "at": null,
+        "qual": "Mark",
+        "ga": ""
+       },
+       "args": [
+        {
+         "~": "Sub",
+         "place": "Keeper.subject.hpp:78:16",
+         "parens": 0,
+         "view": "p",
+         "j": {
+          "~": "Lit",
+          "place": "Keeper.subject.hpp:78:20",
+          "parens": 0,
+          "value": 8,
+          "width": 32,
+          "written": "8",
+          "converted": null
+         },
+         "n": {
+          "~": "Bin",
+          "place": "Keeper.subject.hpp:78:23",
+          "parens": 0,
+          "op": "-",
+          "a": {
+           "~": "Conv",
+           "place": "Keeper.subject.hpp:78:23",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Size",
+            "place": "Keeper.subject.hpp:78:23",
+            "parens": 0,
+            "view": "p"
+           },
+           "cast": false,
+           "same": true
+          },
+          "b": {
+           "~": "Lit",
+           "place": "Keeper.subject.hpp:78:27",
+           "parens": 0,
+           "value": 8,
+           "width": 64,
+           "written": "8",
+           "converted": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           }
+          }
+         },
+         "field": null
+        }
+       ],
+       "ctor": {
+        "~": "ref",
+        "to": 6
+       },
+       "changed": false
+      },
+      {
+       "~": "Memcpy",
+       "place": "Keeper.subject.hpp:79:5",
+       "parens": 0,
+       "field": "kept",
+       "k": null,
+       "src_field": null,
+       "src_view": null,
+       "j": null,
+       "n": {
+        "~": "Lit",
+        "place": "Keeper.subject.hpp:79:32",
+        "parens": 0,
+        "value": 12,
+        "width": 32,
+        "written": "12",
+        "converted": null
+       },
+       "src_obj": {
+        "~": "tuple",
+        "items": [
+         "head",
+         "bytes",
+         "Mark",
+         "data"
+        ]
+       },
+       "dst_num": null,
+       "src_num": null
+      },
+      {
+       "~": "Set",
+       "place": "Keeper.subject.hpp:80:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Keeper.subject.hpp:80:5",
+        "parens": 0,
+        "x": "count",
+        "what": "field",
+        "decl": "gen/Keeper.subject.hpp:4368"
+       },
+       "value": {
+        "~": "Bin",
+        "place": "Keeper.subject.hpp:80:13",
+        "parens": 0,
+        "op": "+",
+        "a": {
+         "~": "Conv",
+         "place": "Keeper.subject.hpp:80:13",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Keeper.subject.hpp:80:13",
+          "parens": 0,
+          "x": "count",
+          "what": "field",
+          "decl": "gen/Keeper.subject.hpp:4368"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Keeper.subject.hpp:80:21",
+         "parens": 0,
+         "value": 1,
+         "width": 64,
+         "written": "1",
+         "converted": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         }
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": true,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "n",
+     "<",
+     "8",
+     ")",
+     "{",
+     "throw",
+     "std",
+     "::",
+     "length_error",
+     "(",
+     "\"a message begins with 8 bytes\"",
+     ")",
+     ";",
+     "}",
+     "Mark",
+     "head",
+     "(",
+     "p",
+     ",",
+     "8",
+     ")",
+     ";",
+     "Mark",
+     "rest",
+     "(",
+     "p",
+     "+",
+     "8",
+     ",",
+     "n",
+     "-",
+     "8",
+     ")",
+     ";",
+     "memcpy",
+     "(",
+     "kept",
+     ",",
+     "head",
+     ".",
+     "data",
+     "(",
+     ")",
+     ",",
+     "12",
+     ")",
+     ";",
+     "count",
+     "=",
+     "count",
+     "+",
+     "1",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Keeper@F@keep#*1C#l#",
+    "dtor": false,
+    "throws_said": [
+     "std::length_error"
+    ]
+   },
+   {
+    "~": "Method",
+    "#": 7,
+    "name": "kept_count",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Keeper.subject.hpp:83:12",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Keeper.subject.hpp:83:40",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Keeper.subject.hpp:83:42",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Keeper.subject.hpp:83:49",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Keeper.subject.hpp:83:49",
+         "parens": 0,
+         "x": "count",
+         "what": "field",
+         "decl": "gen/Keeper.subject.hpp:4368"
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "count",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Keeper@F@kept_count#1",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 2
+   },
+   {
+    "~": "ref",
+    "to": 7
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": [
+    [
+     "Mark",
+     {
+      "~": "ref",
+      "to": 3
+     }
+    ]
+   ]
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Keeper.subject.hpp:68:3",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Keeper.subject.hpp:68:42",
+     "parens": 0,
+     "stmts": []
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "}"
+    ],
+    "inits": [
+     {
+      "~": "Init",
+      "place": "Keeper.subject.hpp:68:23",
+      "parens": 0,
+      "field": "kept",
+      "value": null
+     },
+     {
+      "~": "Init",
+      "place": "Keeper.subject.hpp:68:31",
+      "parens": 0,
+      "field": "count",
+      "value": {
+       "~": "Lit",
+       "place": "Keeper.subject.hpp:68:38",
+       "parens": 0,
+       "value": 0,
+       "width": 64,
+       "written": "0",
+       "converted": {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       }
+      }
+     }
+    ],
+    "unread": null,
+    "usr": "c:@S@Keeper@F@Keeper#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Logic",
+   "place": "Keeper.subject.hpp:85:35",
+   "parens": 0,
+   "op": "&&",
+   "a": {
+    "~": "Logic",
+    "place": "Keeper.subject.hpp:85:35",
+    "parens": 0,
+    "op": "&&",
+    "a": {
+     "~": "Logic",
+     "place": "Keeper.subject.hpp:85:35",
+     "parens": 0,
+     "op": "&&",
+     "a": {
+      "~": "Cmp",
+      "place": "Keeper.subject.hpp:85:35",
+      "parens": 0,
+      "op": "==",
+      "a": {
+       "~": "Conv",
+       "place": "Keeper.subject.hpp:85:35",
+       "parens": 0,
+       "src": {
+        "~": "Int",
+        "width": 8,
+        "signed": false,
+        "is_bool": false
+       },
+       "dst": {
+        "~": "Int",
+        "width": 32,
+        "signed": true,
+        "is_bool": false
+       },
+       "e": {
+        "~": "Conv",
+        "place": "Keeper.subject.hpp:85:35",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Elem",
+         "place": "Keeper.subject.hpp:85:35",
+         "parens": 0,
+         "field": "kept",
+         "index": {
+          "~": "Lit",
+          "place": "Keeper.subject.hpp:85:40",
+          "parens": 0,
+          "value": 0,
+          "width": 32,
+          "written": "0",
+          "converted": null
+         },
+         "lit": 0
+        },
+        "cast": false,
+        "same": false
+       },
+       "cast": false,
+       "same": false
+      },
+      "b": {
+       "~": "Lit",
+       "place": "Keeper.subject.hpp:85:46",
+       "parens": 0,
+       "value": 0,
+       "width": 32,
+       "written": "0",
+       "converted": null
+      },
+      "signed": true
+     },
+     "b": {
+      "~": "Cmp",
+      "place": "Keeper.subject.hpp:85:51",
+      "parens": 0,
+      "op": "==",
+      "a": {
+       "~": "Conv",
+       "place": "Keeper.subject.hpp:85:51",
+       "parens": 0,
+       "src": {
+        "~": "Int",
+        "width": 8,
+        "signed": false,
+        "is_bool": false
+       },
+       "dst": {
+        "~": "Int",
+        "width": 32,
+        "signed": true,
+        "is_bool": false
+       },
+       "e": {
+        "~": "Conv",
+        "place": "Keeper.subject.hpp:85:51",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Elem",
+         "place": "Keeper.subject.hpp:85:51",
+         "parens": 0,
+         "field": "kept",
+         "index": {
+          "~": "Lit",
+          "place": "Keeper.subject.hpp:85:56",
+          "parens": 0,
+          "value": 1,
+          "width": 32,
+          "written": "1",
+          "converted": null
+         },
+         "lit": 1
+        },
+        "cast": false,
+        "same": false
+       },
+       "cast": false,
+       "same": false
+      },
+      "b": {
+       "~": "Lit",
+       "place": "Keeper.subject.hpp:85:62",
+       "parens": 0,
+       "value": 0,
+       "width": 32,
+       "written": "0",
+       "converted": null
+      },
+      "signed": true
+     }
+    },
+    "b": {
+     "~": "Cmp",
+     "place": "Keeper.subject.hpp:85:67",
+     "parens": 0,
+     "op": "==",
+     "a": {
+      "~": "Conv",
+      "place": "Keeper.subject.hpp:85:67",
+      "parens": 0,
+      "src": {
+       "~": "Int",
+       "width": 8,
+       "signed": false,
+       "is_bool": false
+      },
+      "dst": {
+       "~": "Int",
+       "width": 32,
+       "signed": true,
+       "is_bool": false
+      },
+      "e": {
+       "~": "Conv",
+       "place": "Keeper.subject.hpp:85:67",
+       "parens": 0,
+       "src": {
+        "~": "Int",
+        "width": 8,
+        "signed": false,
+        "is_bool": false
+       },
+       "dst": {
+        "~": "Int",
+        "width": 8,
+        "signed": false,
+        "is_bool": false
+       },
+       "e": {
+        "~": "Elem",
+        "place": "Keeper.subject.hpp:85:67",
+        "parens": 0,
+        "field": "kept",
+        "index": {
+         "~": "Lit",
+         "place": "Keeper.subject.hpp:85:72",
+         "parens": 0,
+         "value": 2,
+         "width": 32,
+         "written": "2",
+         "converted": null
+        },
+        "lit": 2
+       },
+       "cast": false,
+       "same": false
+      },
+      "cast": false,
+      "same": false
+     },
+     "b": {
+      "~": "Lit",
+      "place": "Keeper.subject.hpp:85:78",
+      "parens": 0,
+      "value": 0,
+      "width": 32,
+      "written": "0",
+      "converted": null
+     },
+     "signed": true
+    }
+   },
+   "b": {
+    "~": "Cmp",
+    "place": "Keeper.subject.hpp:85:83",
+    "parens": 0,
+    "op": "==",
+    "a": {
+     "~": "Conv",
+     "place": "Keeper.subject.hpp:85:83",
+     "parens": 0,
+     "src": {
+      "~": "Int",
+      "width": 8,
+      "signed": false,
+      "is_bool": false
+     },
+     "dst": {
+      "~": "Int",
+      "width": 32,
+      "signed": true,
+      "is_bool": false
+     },
+     "e": {
+      "~": "Conv",
+      "place": "Keeper.subject.hpp:85:83",
+      "parens": 0,
+      "src": {
+       "~": "Int",
+       "width": 8,
+       "signed": false,
+       "is_bool": false
+      },
+      "dst": {
+       "~": "Int",
+       "width": 8,
+       "signed": false,
+       "is_bool": false
+      },
+      "e": {
+       "~": "Elem",
+       "place": "Keeper.subject.hpp:85:83",
+       "parens": 0,
+       "field": "kept",
+       "index": {
+        "~": "Lit",
+        "place": "Keeper.subject.hpp:85:88",
+        "parens": 0,
+        "value": 3,
+        "width": 32,
+        "written": "3",
+        "converted": null
+       },
+       "lit": 3
+      },
+      "cast": false,
+      "same": false
+     },
+     "cast": false,
+     "same": false
+    },
+    "b": {
+     "~": "Lit",
+     "place": "Keeper.subject.hpp:85:94",
+     "parens": 0,
+     "value": 0,
+     "width": 32,
+     "written": "0",
+     "converted": null
+    },
+    "signed": true
+   }
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "kept",
+   "[",
+   "0",
+   "]",
+   "==",
+   "0",
+   "&&",
+   "kept",
+   "[",
+   "1",
+   "]",
+   "==",
+   "0",
+   "&&",
+   "kept",
+   "[",
+   "2",
+   "]",
+   "==",
+   "0",
+   "&&",
+   "kept",
+   "[",
+   "3",
+   "]",
+   "==",
+   "0",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": [
+    [
+     "keep",
+     {
+      "~": "set",
+      "items": [
+       "throws"
+      ]
+     }
+    ]
+   ]
+  }
+ }
+}

@@ -1,0 +1,954 @@
+{
+ "tree": 1,
+ "class": "Lowest",
+ "klass": {
+  "~": "Klass",
+  "name": "Lowest",
+  "qual": "Lowest",
+  "place": "Lowest.subject.hpp:52:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "pile",
+    "type": {
+     "~": "ClassT",
+     "#": 1,
+     "k": {
+      "~": "Klass",
+      "#": 2,
+      "name": "Pile",
+      "qual": "Pile",
+      "place": "Lowest.subject.hpp:25:7",
+      "is_function": false,
+      "fields": [
+       {
+        "~": "Field",
+        "#": 3,
+        "name": "given",
+        "type": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": true
+        },
+        "count": null,
+        "chars": false,
+        "buffer": null,
+        "decl": "gen/Lowest.subject.hpp:3100"
+       },
+       {
+        "~": "Field",
+        "#": 4,
+        "name": "lo",
+        "type": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "count": null,
+        "chars": false,
+        "buffer": null,
+        "decl": "gen/Lowest.subject.hpp:3118"
+       }
+      ],
+      "field": {
+       "~": "dict",
+       "items": [
+        [
+         "given",
+         {
+          "~": "ref",
+          "to": 3
+         }
+        ],
+        [
+         "lo",
+         {
+          "~": "ref",
+          "to": 4
+         }
+        ]
+       ]
+      },
+      "constants": {
+       "~": "dict",
+       "items": []
+      },
+      "constant_usrs": {
+       "~": "dict",
+       "items": []
+      },
+      "methods": [
+       {
+        "~": "Method",
+        "#": 5,
+        "name": "add",
+        "const": false,
+        "public": true,
+        "result": null,
+        "place": "Lowest.subject.hpp:30:8",
+        "params": [
+         {
+          "~": "tuple",
+          "items": [
+           "x",
+           {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           }
+          ]
+         }
+        ],
+        "declared": [
+         "x"
+        ],
+        "lengths": {
+         "~": "dict",
+         "items": []
+        },
+        "lent": [],
+        "borrowed": [],
+        "body": {
+         "~": "Block",
+         "place": "Lowest.subject.hpp:31:3",
+         "parens": 0,
+         "stmts": [
+          {
+           "~": "Ite",
+           "place": "Lowest.subject.hpp:32:5",
+           "parens": 0,
+           "c": {
+            "~": "Logic",
+            "place": "Lowest.subject.hpp:32:10",
+            "parens": 0,
+            "op": "||",
+            "a": {
+             "~": "LNot",
+             "place": "Lowest.subject.hpp:32:10",
+             "parens": 0,
+             "c": {
+              "~": "NonZero",
+              "place": "Lowest.subject.hpp:32:11",
+              "parens": 0,
+              "e": {
+               "~": "Name",
+               "place": "Lowest.subject.hpp:32:11",
+               "parens": 0,
+               "x": "given",
+               "what": "field",
+               "decl": "gen/Lowest.subject.hpp:3100"
+              },
+              "width": 8
+             }
+            },
+            "b": {
+             "~": "Cmp",
+             "place": "Lowest.subject.hpp:32:20",
+             "parens": 0,
+             "op": "<",
+             "a": {
+              "~": "Conv",
+              "place": "Lowest.subject.hpp:32:20",
+              "parens": 0,
+              "src": {
+               "~": "Int",
+               "width": 32,
+               "signed": false,
+               "is_bool": false
+              },
+              "dst": {
+               "~": "Int",
+               "width": 32,
+               "signed": false,
+               "is_bool": false
+              },
+              "e": {
+               "~": "Name",
+               "place": "Lowest.subject.hpp:32:20",
+               "parens": 0,
+               "x": "x",
+               "what": "param",
+               "decl": "gen/Lowest.subject.hpp:2782"
+              },
+              "cast": false,
+              "same": true
+             },
+             "b": {
+              "~": "Conv",
+              "place": "Lowest.subject.hpp:32:24",
+              "parens": 0,
+              "src": {
+               "~": "Int",
+               "width": 32,
+               "signed": false,
+               "is_bool": false
+              },
+              "dst": {
+               "~": "Int",
+               "width": 32,
+               "signed": false,
+               "is_bool": false
+              },
+              "e": {
+               "~": "Name",
+               "place": "Lowest.subject.hpp:32:24",
+               "parens": 0,
+               "x": "lo",
+               "what": "field",
+               "decl": "gen/Lowest.subject.hpp:3118"
+              },
+              "cast": false,
+              "same": true
+             },
+             "signed": false
+            }
+           },
+           "then": {
+            "~": "Set",
+            "place": "Lowest.subject.hpp:32:29",
+            "parens": 0,
+            "target": {
+             "~": "Name",
+             "place": "Lowest.subject.hpp:32:29",
+             "parens": 0,
+             "x": "lo",
+             "what": "field",
+             "decl": "gen/Lowest.subject.hpp:3118"
+            },
+            "value": {
+             "~": "Conv",
+             "place": "Lowest.subject.hpp:32:34",
+             "parens": 0,
+             "src": {
+              "~": "Int",
+              "width": 32,
+              "signed": false,
+              "is_bool": false
+             },
+             "dst": {
+              "~": "Int",
+              "width": 32,
+              "signed": false,
+              "is_bool": false
+             },
+             "e": {
+              "~": "Name",
+              "place": "Lowest.subject.hpp:32:34",
+              "parens": 0,
+              "x": "x",
+              "what": "param",
+              "decl": "gen/Lowest.subject.hpp:2782"
+             },
+             "cast": false,
+             "same": true
+            }
+           },
+           "other": null
+          },
+          {
+           "~": "Set",
+           "place": "Lowest.subject.hpp:33:5",
+           "parens": 0,
+           "target": {
+            "~": "Name",
+            "place": "Lowest.subject.hpp:33:5",
+            "parens": 0,
+            "x": "given",
+            "what": "field",
+            "decl": "gen/Lowest.subject.hpp:3100"
+           },
+           "value": {
+            "~": "Truth",
+            "place": "Lowest.subject.hpp:33:13",
+            "parens": 0,
+            "value": true
+           }
+          }
+         ]
+        },
+        "pre": [],
+        "tested": false,
+        "fuel": false,
+        "post": [],
+        "rec": false,
+        "throws": false,
+        "world": false,
+        "ends": false,
+        "words": [
+         "{",
+         "if",
+         "(",
+         "!",
+         "given",
+         "||",
+         "x",
+         "<",
+         "lo",
+         ")",
+         "lo",
+         "=",
+         "x",
+         ";",
+         "given",
+         "=",
+         "true",
+         ";",
+         "}"
+        ],
+        "inits": [],
+        "unread": null,
+        "usr": "c:@S@Pile@F@add#i#",
+        "dtor": false,
+        "throws_said": null
+       },
+       {
+        "~": "Method",
+        "#": 6,
+        "name": "least",
+        "const": true,
+        "public": true,
+        "result": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "place": "Lowest.subject.hpp:36:12",
+        "params": [],
+        "declared": [],
+        "lengths": {
+         "~": "dict",
+         "items": []
+        },
+        "lent": [],
+        "borrowed": [],
+        "body": {
+         "~": "Block",
+         "place": "Lowest.subject.hpp:37:3",
+         "parens": 0,
+         "stmts": [
+          {
+           "~": "Ite",
+           "place": "Lowest.subject.hpp:38:5",
+           "parens": 0,
+           "c": {
+            "~": "LNot",
+            "place": "Lowest.subject.hpp:38:10",
+            "parens": 0,
+            "c": {
+             "~": "NonZero",
+             "place": "Lowest.subject.hpp:38:11",
+             "parens": 0,
+             "e": {
+              "~": "Name",
+              "place": "Lowest.subject.hpp:38:11",
+              "parens": 0,
+              "x": "given",
+              "what": "field",
+              "decl": "gen/Lowest.subject.hpp:3100"
+             },
+             "width": 8
+            }
+           },
+           "then": {
+            "~": "Throw",
+            "place": "Lowest.subject.hpp:38:19",
+            "parens": 0
+           },
+           "other": null
+          },
+          {
+           "~": "Ret",
+           "place": "Lowest.subject.hpp:39:5",
+           "parens": 0,
+           "value": {
+            "~": "Conv",
+            "place": "Lowest.subject.hpp:39:12",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Name",
+             "place": "Lowest.subject.hpp:39:12",
+             "parens": 0,
+             "x": "lo",
+             "what": "field",
+             "decl": "gen/Lowest.subject.hpp:3118"
+            },
+            "cast": false,
+            "same": false
+           }
+          }
+         ]
+        },
+        "pre": [],
+        "tested": false,
+        "fuel": false,
+        "post": [],
+        "rec": false,
+        "throws": true,
+        "world": false,
+        "ends": false,
+        "words": [
+         "{",
+         "if",
+         "(",
+         "!",
+         "given",
+         ")",
+         "throw",
+         "std",
+         "::",
+         "logic_error",
+         "(",
+         "\"asked for the least before any number was given\"",
+         ")",
+         ";",
+         "return",
+         "lo",
+         ";",
+         "}"
+        ],
+        "inits": [],
+        "unread": null,
+        "usr": "c:@S@Pile@F@least#1",
+        "dtor": false,
+        "throws_said": [
+         "std::logic_error"
+        ]
+       }
+      ],
+      "public": [
+       {
+        "~": "ref",
+        "to": 5
+       },
+       {
+        "~": "ref",
+        "to": 6
+       }
+      ],
+      "gives": {
+       "~": "dict",
+       "items": []
+      },
+      "uses": {
+       "~": "dict",
+       "items": []
+      },
+      "ctors": [
+       {
+        "~": "Method",
+        "#": 7,
+        "name": "new",
+        "const": false,
+        "public": true,
+        "result": null,
+        "place": "Lowest.subject.hpp:28:3",
+        "params": [],
+        "declared": [],
+        "lengths": {
+         "~": "dict",
+         "items": []
+        },
+        "lent": [],
+        "borrowed": [],
+        "body": {
+         "~": "Block",
+         "place": "Lowest.subject.hpp:28:45",
+         "parens": 0,
+         "stmts": []
+        },
+        "pre": [],
+        "tested": false,
+        "fuel": false,
+        "post": [],
+        "rec": false,
+        "throws": false,
+        "world": false,
+        "ends": false,
+        "words": [
+         "{",
+         "}"
+        ],
+        "inits": [
+         {
+          "~": "Init",
+          "place": "Lowest.subject.hpp:28:21",
+          "parens": 0,
+          "field": "given",
+          "value": {
+           "~": "Truth",
+           "place": "Lowest.subject.hpp:28:28",
+           "parens": 0,
+           "value": false
+          }
+         },
+         {
+          "~": "Init",
+          "place": "Lowest.subject.hpp:28:37",
+          "parens": 0,
+          "field": "lo",
+          "value": {
+           "~": "Lit",
+           "place": "Lowest.subject.hpp:28:41",
+           "parens": 0,
+           "value": 0,
+           "width": 32,
+           "written": "0",
+           "converted": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           }
+          }
+         }
+        ],
+        "unread": null,
+        "usr": "c:@S@Pile@F@Pile#",
+        "dtor": false,
+        "throws_said": null
+       }
+      ],
+      "factories": [],
+      "only": false,
+      "handles": {
+       "~": "set",
+       "items": []
+      },
+      "inv": {
+       "~": "Logic",
+       "place": "Lowest.subject.hpp:42:35",
+       "parens": 0,
+       "op": "||",
+       "a": {
+        "~": "NonZero",
+        "place": "Lowest.subject.hpp:42:35",
+        "parens": 0,
+        "e": {
+         "~": "Name",
+         "place": "Lowest.subject.hpp:42:35",
+         "parens": 0,
+         "x": "given",
+         "what": "field",
+         "decl": "gen/Lowest.subject.hpp:3100"
+        },
+        "width": 8
+       },
+       "b": {
+        "~": "Cmp",
+        "place": "Lowest.subject.hpp:42:44",
+        "parens": 0,
+        "op": "==",
+        "a": {
+         "~": "Conv",
+         "place": "Lowest.subject.hpp:42:44",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Lowest.subject.hpp:42:44",
+          "parens": 0,
+          "x": "lo",
+          "what": "field",
+          "decl": "gen/Lowest.subject.hpp:3118"
+         },
+         "cast": false,
+         "same": false
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Lowest.subject.hpp:42:50",
+         "parens": 0,
+         "value": 0,
+         "width": 32,
+         "written": "0",
+         "converted": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "signed": false
+       }
+      },
+      "inv_words": [
+       "{",
+       "return",
+       "given",
+       "||",
+       "lo",
+       "==",
+       "0",
+       ";",
+       "}"
+      ],
+      "usr": "c:@S@Pile"
+     },
+     "at": null,
+     "qual": "Pile",
+     "ga": ""
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Lowest.subject.hpp:3434"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "pile",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 8,
+    "name": "add",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Lowest.subject.hpp:57:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "x",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "x"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Lowest.subject.hpp:57:35",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "FieldDo",
+       "place": "Lowest.subject.hpp:57:37",
+       "parens": 0,
+       "field": "pile",
+       "klass": {
+        "~": "ref",
+        "to": 1
+       },
+       "method": {
+        "~": "ref",
+        "to": 5
+       },
+       "args": [
+        {
+         "~": "Conv",
+         "place": "Lowest.subject.hpp:57:47",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Lowest.subject.hpp:57:47",
+          "parens": 0,
+          "x": "x",
+          "what": "param",
+          "decl": "gen/Lowest.subject.hpp:3264"
+         },
+         "cast": false,
+         "same": true
+        }
+       ]
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "pile",
+     ".",
+     "add",
+     "(",
+     "x",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Lowest@F@add#i#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 9,
+    "name": "least",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Lowest.subject.hpp:59:12",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Lowest.subject.hpp:59:53",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Lowest.subject.hpp:59:55",
+       "parens": 0,
+       "value": {
+        "~": "OtherCall",
+        "place": "Lowest.subject.hpp:59:62",
+        "parens": 0,
+        "obj": "pile",
+        "klass": {
+         "~": "ref",
+         "to": 1
+        },
+        "method": {
+         "~": "ref",
+         "to": 6
+        },
+        "args": [],
+        "fn": false,
+        "field": true
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": true,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "pile",
+     ".",
+     "least",
+     "(",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Lowest@F@least#1",
+    "dtor": false,
+    "throws_said": [
+     "std::logic_error"
+    ]
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 8
+   },
+   {
+    "~": "ref",
+    "to": 9
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": [
+    [
+     "Pile",
+     {
+      "~": "ref",
+      "to": 2
+     }
+    ]
+   ]
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Lowest.subject.hpp:55:3",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Lowest.subject.hpp:55:30",
+     "parens": 0,
+     "stmts": []
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "}"
+    ],
+    "inits": [
+     {
+      "~": "Init",
+      "place": "Lowest.subject.hpp:55:23",
+      "parens": 0,
+      "field": "pile",
+      "value": {
+       "~": "Made",
+       "place": "Lowest.subject.hpp:55:23",
+       "parens": 0,
+       "klass": {
+        "~": "ref",
+        "to": 1
+       },
+       "args": [],
+       "ctor": {
+        "~": "ref",
+        "to": 7
+       }
+      }
+     }
+    ],
+    "unread": null,
+    "usr": "c:@S@Lowest@F@Lowest#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Truth",
+   "place": "Lowest.subject.hpp:61:35",
+   "parens": 0,
+   "value": true
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "true",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": [
+    [
+     "least",
+     {
+      "~": "set",
+      "items": [
+       "throws"
+      ]
+     }
+    ]
+   ]
+  }
+ }
+}

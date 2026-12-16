@@ -1,0 +1,3365 @@
+{
+ "tree": 1,
+ "class": "Head",
+ "klass": {
+  "~": "Klass",
+  "name": "Head",
+  "qual": "Head",
+  "place": "Head.subject.hpp:26:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "b0",
+    "type": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Head.subject.hpp:4287"
+   },
+   {
+    "~": "Field",
+    "#": 1,
+    "name": "b1",
+    "type": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Head.subject.hpp:4291"
+   },
+   {
+    "~": "Field",
+    "#": 2,
+    "name": "b2",
+    "type": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Head.subject.hpp:4295"
+   },
+   {
+    "~": "Field",
+    "#": 3,
+    "name": "b3",
+    "type": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Head.subject.hpp:4299"
+   },
+   {
+    "~": "Field",
+    "#": 4,
+    "name": "b4",
+    "type": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Head.subject.hpp:4303"
+   },
+   {
+    "~": "Field",
+    "#": 5,
+    "name": "b5",
+    "type": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Head.subject.hpp:4307"
+   },
+   {
+    "~": "Field",
+    "#": 6,
+    "name": "b6",
+    "type": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Head.subject.hpp:4311"
+   },
+   {
+    "~": "Field",
+    "#": 7,
+    "name": "b7",
+    "type": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Head.subject.hpp:4315"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "b0",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ],
+    [
+     "b1",
+     {
+      "~": "ref",
+      "to": 1
+     }
+    ],
+    [
+     "b2",
+     {
+      "~": "ref",
+      "to": 2
+     }
+    ],
+    [
+     "b3",
+     {
+      "~": "ref",
+      "to": 3
+     }
+    ],
+    [
+     "b4",
+     {
+      "~": "ref",
+      "to": 4
+     }
+    ],
+    [
+     "b5",
+     {
+      "~": "ref",
+      "to": 5
+     }
+    ],
+    [
+     "b6",
+     {
+      "~": "ref",
+      "to": 6
+     }
+    ],
+    [
+     "b7",
+     {
+      "~": "ref",
+      "to": 7
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 8,
+    "name": "set",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Head.subject.hpp:42:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "n",
+       {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "n"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Head.subject.hpp:43:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Set",
+       "place": "Head.subject.hpp:44:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Head.subject.hpp:44:5",
+        "parens": 0,
+        "x": "b0",
+        "what": "field",
+        "decl": "gen/Head.subject.hpp:4287"
+       },
+       "value": {
+        "~": "Conv",
+        "place": "Head.subject.hpp:44:10",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Conv",
+         "place": "Head.subject.hpp:44:32",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 8,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Shift",
+          "place": "Head.subject.hpp:44:32",
+          "parens": 0,
+          "op": ">>",
+          "a": {
+           "~": "Conv",
+           "place": "Head.subject.hpp:44:32",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "Head.subject.hpp:44:32",
+            "parens": 0,
+            "x": "n",
+            "what": "param",
+            "decl": "gen/Head.subject.hpp:2897"
+           },
+           "cast": false,
+           "same": true
+          },
+          "b": null,
+          "amount": 56
+         },
+         "cast": false,
+         "same": false
+        },
+        "cast": true,
+        "same": true
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Head.subject.hpp:45:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Head.subject.hpp:45:5",
+        "parens": 0,
+        "x": "b1",
+        "what": "field",
+        "decl": "gen/Head.subject.hpp:4291"
+       },
+       "value": {
+        "~": "Conv",
+        "place": "Head.subject.hpp:45:10",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Conv",
+         "place": "Head.subject.hpp:45:32",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 8,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Shift",
+          "place": "Head.subject.hpp:45:32",
+          "parens": 0,
+          "op": ">>",
+          "a": {
+           "~": "Conv",
+           "place": "Head.subject.hpp:45:32",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "Head.subject.hpp:45:32",
+            "parens": 0,
+            "x": "n",
+            "what": "param",
+            "decl": "gen/Head.subject.hpp:2897"
+           },
+           "cast": false,
+           "same": true
+          },
+          "b": null,
+          "amount": 48
+         },
+         "cast": false,
+         "same": false
+        },
+        "cast": true,
+        "same": true
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Head.subject.hpp:46:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Head.subject.hpp:46:5",
+        "parens": 0,
+        "x": "b2",
+        "what": "field",
+        "decl": "gen/Head.subject.hpp:4295"
+       },
+       "value": {
+        "~": "Conv",
+        "place": "Head.subject.hpp:46:10",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Conv",
+         "place": "Head.subject.hpp:46:32",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 8,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Shift",
+          "place": "Head.subject.hpp:46:32",
+          "parens": 0,
+          "op": ">>",
+          "a": {
+           "~": "Conv",
+           "place": "Head.subject.hpp:46:32",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "Head.subject.hpp:46:32",
+            "parens": 0,
+            "x": "n",
+            "what": "param",
+            "decl": "gen/Head.subject.hpp:2897"
+           },
+           "cast": false,
+           "same": true
+          },
+          "b": null,
+          "amount": 40
+         },
+         "cast": false,
+         "same": false
+        },
+        "cast": true,
+        "same": true
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Head.subject.hpp:47:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Head.subject.hpp:47:5",
+        "parens": 0,
+        "x": "b3",
+        "what": "field",
+        "decl": "gen/Head.subject.hpp:4299"
+       },
+       "value": {
+        "~": "Conv",
+        "place": "Head.subject.hpp:47:10",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Conv",
+         "place": "Head.subject.hpp:47:32",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 8,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Shift",
+          "place": "Head.subject.hpp:47:32",
+          "parens": 0,
+          "op": ">>",
+          "a": {
+           "~": "Conv",
+           "place": "Head.subject.hpp:47:32",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "Head.subject.hpp:47:32",
+            "parens": 0,
+            "x": "n",
+            "what": "param",
+            "decl": "gen/Head.subject.hpp:2897"
+           },
+           "cast": false,
+           "same": true
+          },
+          "b": null,
+          "amount": 32
+         },
+         "cast": false,
+         "same": false
+        },
+        "cast": true,
+        "same": true
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Head.subject.hpp:48:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Head.subject.hpp:48:5",
+        "parens": 0,
+        "x": "b4",
+        "what": "field",
+        "decl": "gen/Head.subject.hpp:4303"
+       },
+       "value": {
+        "~": "Conv",
+        "place": "Head.subject.hpp:48:10",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Conv",
+         "place": "Head.subject.hpp:48:32",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 8,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Shift",
+          "place": "Head.subject.hpp:48:32",
+          "parens": 0,
+          "op": ">>",
+          "a": {
+           "~": "Conv",
+           "place": "Head.subject.hpp:48:32",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "Head.subject.hpp:48:32",
+            "parens": 0,
+            "x": "n",
+            "what": "param",
+            "decl": "gen/Head.subject.hpp:2897"
+           },
+           "cast": false,
+           "same": true
+          },
+          "b": null,
+          "amount": 24
+         },
+         "cast": false,
+         "same": false
+        },
+        "cast": true,
+        "same": true
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Head.subject.hpp:49:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Head.subject.hpp:49:5",
+        "parens": 0,
+        "x": "b5",
+        "what": "field",
+        "decl": "gen/Head.subject.hpp:4307"
+       },
+       "value": {
+        "~": "Conv",
+        "place": "Head.subject.hpp:49:10",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Conv",
+         "place": "Head.subject.hpp:49:32",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 8,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Shift",
+          "place": "Head.subject.hpp:49:32",
+          "parens": 0,
+          "op": ">>",
+          "a": {
+           "~": "Conv",
+           "place": "Head.subject.hpp:49:32",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "Head.subject.hpp:49:32",
+            "parens": 0,
+            "x": "n",
+            "what": "param",
+            "decl": "gen/Head.subject.hpp:2897"
+           },
+           "cast": false,
+           "same": true
+          },
+          "b": null,
+          "amount": 16
+         },
+         "cast": false,
+         "same": false
+        },
+        "cast": true,
+        "same": true
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Head.subject.hpp:50:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Head.subject.hpp:50:5",
+        "parens": 0,
+        "x": "b6",
+        "what": "field",
+        "decl": "gen/Head.subject.hpp:4311"
+       },
+       "value": {
+        "~": "Conv",
+        "place": "Head.subject.hpp:50:10",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Conv",
+         "place": "Head.subject.hpp:50:32",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 8,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Shift",
+          "place": "Head.subject.hpp:50:32",
+          "parens": 0,
+          "op": ">>",
+          "a": {
+           "~": "Conv",
+           "place": "Head.subject.hpp:50:32",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "Head.subject.hpp:50:32",
+            "parens": 0,
+            "x": "n",
+            "what": "param",
+            "decl": "gen/Head.subject.hpp:2897"
+           },
+           "cast": false,
+           "same": true
+          },
+          "b": null,
+          "amount": 8
+         },
+         "cast": false,
+         "same": false
+        },
+        "cast": true,
+        "same": true
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Head.subject.hpp:51:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Head.subject.hpp:51:5",
+        "parens": 0,
+        "x": "b7",
+        "what": "field",
+        "decl": "gen/Head.subject.hpp:4315"
+       },
+       "value": {
+        "~": "Conv",
+        "place": "Head.subject.hpp:51:10",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Conv",
+         "place": "Head.subject.hpp:51:32",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 8,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Conv",
+          "place": "Head.subject.hpp:51:32",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Head.subject.hpp:51:32",
+           "parens": 0,
+           "x": "n",
+           "what": "param",
+           "decl": "gen/Head.subject.hpp:2897"
+          },
+          "cast": false,
+          "same": true
+         },
+         "cast": false,
+         "same": false
+        },
+        "cast": true,
+        "same": true
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "b0",
+     "=",
+     "static_cast",
+     "<",
+     "uint8_t",
+     ">",
+     "(",
+     "n",
+     ">>",
+     "56",
+     ")",
+     ";",
+     "b1",
+     "=",
+     "static_cast",
+     "<",
+     "uint8_t",
+     ">",
+     "(",
+     "n",
+     ">>",
+     "48",
+     ")",
+     ";",
+     "b2",
+     "=",
+     "static_cast",
+     "<",
+     "uint8_t",
+     ">",
+     "(",
+     "n",
+     ">>",
+     "40",
+     ")",
+     ";",
+     "b3",
+     "=",
+     "static_cast",
+     "<",
+     "uint8_t",
+     ">",
+     "(",
+     "n",
+     ">>",
+     "32",
+     ")",
+     ";",
+     "b4",
+     "=",
+     "static_cast",
+     "<",
+     "uint8_t",
+     ">",
+     "(",
+     "n",
+     ">>",
+     "24",
+     ")",
+     ";",
+     "b5",
+     "=",
+     "static_cast",
+     "<",
+     "uint8_t",
+     ">",
+     "(",
+     "n",
+     ">>",
+     "16",
+     ")",
+     ";",
+     "b6",
+     "=",
+     "static_cast",
+     "<",
+     "uint8_t",
+     ">",
+     "(",
+     "n",
+     ">>",
+     "8",
+     ")",
+     ";",
+     "b7",
+     "=",
+     "static_cast",
+     "<",
+     "uint8_t",
+     ">",
+     "(",
+     "n",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Head@F@set#l#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 9,
+    "name": "load",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Head.subject.hpp:55:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "w",
+       {
+        "~": "BytesT",
+        "length": null,
+        "readable": true,
+        "ctype": "Strong::fixed<8>",
+        "fixed": 8,
+        "bounds": null,
+        "written": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "w"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Head.subject.hpp:56:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Set",
+       "place": "Head.subject.hpp:57:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Head.subject.hpp:57:5",
+        "parens": 0,
+        "x": "b0",
+        "what": "field",
+        "decl": "gen/Head.subject.hpp:4287"
+       },
+       "value": {
+        "~": "Byte",
+        "place": "Head.subject.hpp:57:10",
+        "parens": 0,
+        "view": "w",
+        "index": null,
+        "lit": 0,
+        "whole": true
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Head.subject.hpp:58:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Head.subject.hpp:58:5",
+        "parens": 0,
+        "x": "b1",
+        "what": "field",
+        "decl": "gen/Head.subject.hpp:4291"
+       },
+       "value": {
+        "~": "Byte",
+        "place": "Head.subject.hpp:58:10",
+        "parens": 0,
+        "view": "w",
+        "index": null,
+        "lit": 1,
+        "whole": true
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Head.subject.hpp:59:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Head.subject.hpp:59:5",
+        "parens": 0,
+        "x": "b2",
+        "what": "field",
+        "decl": "gen/Head.subject.hpp:4295"
+       },
+       "value": {
+        "~": "Byte",
+        "place": "Head.subject.hpp:59:10",
+        "parens": 0,
+        "view": "w",
+        "index": null,
+        "lit": 2,
+        "whole": true
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Head.subject.hpp:60:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Head.subject.hpp:60:5",
+        "parens": 0,
+        "x": "b3",
+        "what": "field",
+        "decl": "gen/Head.subject.hpp:4299"
+       },
+       "value": {
+        "~": "Byte",
+        "place": "Head.subject.hpp:60:10",
+        "parens": 0,
+        "view": "w",
+        "index": null,
+        "lit": 3,
+        "whole": true
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Head.subject.hpp:61:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Head.subject.hpp:61:5",
+        "parens": 0,
+        "x": "b4",
+        "what": "field",
+        "decl": "gen/Head.subject.hpp:4303"
+       },
+       "value": {
+        "~": "Byte",
+        "place": "Head.subject.hpp:61:10",
+        "parens": 0,
+        "view": "w",
+        "index": null,
+        "lit": 4,
+        "whole": true
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Head.subject.hpp:62:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Head.subject.hpp:62:5",
+        "parens": 0,
+        "x": "b5",
+        "what": "field",
+        "decl": "gen/Head.subject.hpp:4307"
+       },
+       "value": {
+        "~": "Byte",
+        "place": "Head.subject.hpp:62:10",
+        "parens": 0,
+        "view": "w",
+        "index": null,
+        "lit": 5,
+        "whole": true
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Head.subject.hpp:63:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Head.subject.hpp:63:5",
+        "parens": 0,
+        "x": "b6",
+        "what": "field",
+        "decl": "gen/Head.subject.hpp:4311"
+       },
+       "value": {
+        "~": "Byte",
+        "place": "Head.subject.hpp:63:10",
+        "parens": 0,
+        "view": "w",
+        "index": null,
+        "lit": 6,
+        "whole": true
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Head.subject.hpp:64:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Head.subject.hpp:64:5",
+        "parens": 0,
+        "x": "b7",
+        "what": "field",
+        "decl": "gen/Head.subject.hpp:4315"
+       },
+       "value": {
+        "~": "Byte",
+        "place": "Head.subject.hpp:64:10",
+        "parens": 0,
+        "view": "w",
+        "index": null,
+        "lit": 7,
+        "whole": true
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "b0",
+     "=",
+     "w",
+     ".",
+     "at",
+     "(",
+     "0",
+     ")",
+     ";",
+     "b1",
+     "=",
+     "w",
+     ".",
+     "at",
+     "(",
+     "1",
+     ")",
+     ";",
+     "b2",
+     "=",
+     "w",
+     ".",
+     "at",
+     "(",
+     "2",
+     ")",
+     ";",
+     "b3",
+     "=",
+     "w",
+     ".",
+     "at",
+     "(",
+     "3",
+     ")",
+     ";",
+     "b4",
+     "=",
+     "w",
+     ".",
+     "at",
+     "(",
+     "4",
+     ")",
+     ";",
+     "b5",
+     "=",
+     "w",
+     ".",
+     "at",
+     "(",
+     "5",
+     ")",
+     ";",
+     "b6",
+     "=",
+     "w",
+     ".",
+     "at",
+     "(",
+     "6",
+     ")",
+     ";",
+     "b7",
+     "=",
+     "w",
+     ".",
+     "at",
+     "(",
+     "7",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Head@F@load#$@N@Strong@S@fixed>#Vl8#v#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 10,
+    "name": "number",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Head.subject.hpp:68:12",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Head.subject.hpp:69:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Head.subject.hpp:70:5",
+       "parens": 0,
+       "value": {
+        "~": "Bin",
+        "place": "Head.subject.hpp:70:12",
+        "parens": 0,
+        "op": "|",
+        "a": {
+         "~": "Bin",
+         "place": "Head.subject.hpp:70:12",
+         "parens": 0,
+         "op": "|",
+         "a": {
+          "~": "Bin",
+          "place": "Head.subject.hpp:70:12",
+          "parens": 0,
+          "op": "|",
+          "a": {
+           "~": "Bin",
+           "place": "Head.subject.hpp:70:12",
+           "parens": 0,
+           "op": "|",
+           "a": {
+            "~": "Bin",
+            "place": "Head.subject.hpp:70:12",
+            "parens": 0,
+            "op": "|",
+            "a": {
+             "~": "Bin",
+             "place": "Head.subject.hpp:70:12",
+             "parens": 0,
+             "op": "|",
+             "a": {
+              "~": "Bin",
+              "place": "Head.subject.hpp:70:12",
+              "parens": 0,
+              "op": "|",
+              "a": {
+               "~": "Paren",
+               "place": "Head.subject.hpp:70:12",
+               "parens": 0,
+               "e": {
+                "~": "Shift",
+                "place": "Head.subject.hpp:70:14",
+                "parens": 0,
+                "op": "<<",
+                "a": {
+                 "~": "Conv",
+                 "place": "Head.subject.hpp:70:14",
+                 "parens": 0,
+                 "src": {
+                  "~": "Int",
+                  "width": 64,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "dst": {
+                  "~": "Int",
+                  "width": 64,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "e": {
+                  "~": "Conv",
+                  "place": "Head.subject.hpp:70:37",
+                  "parens": 0,
+                  "src": {
+                   "~": "Int",
+                   "width": 8,
+                   "signed": false,
+                   "is_bool": false
+                  },
+                  "dst": {
+                   "~": "Int",
+                   "width": 64,
+                   "signed": false,
+                   "is_bool": false
+                  },
+                  "e": {
+                   "~": "Conv",
+                   "place": "Head.subject.hpp:70:37",
+                   "parens": 0,
+                   "src": {
+                    "~": "Int",
+                    "width": 8,
+                    "signed": false,
+                    "is_bool": false
+                   },
+                   "dst": {
+                    "~": "Int",
+                    "width": 8,
+                    "signed": false,
+                    "is_bool": false
+                   },
+                   "e": {
+                    "~": "Name",
+                    "place": "Head.subject.hpp:70:37",
+                    "parens": 0,
+                    "x": "b0",
+                    "what": "field",
+                    "decl": "gen/Head.subject.hpp:4287"
+                   },
+                   "cast": false,
+                   "same": false
+                  },
+                  "cast": false,
+                  "same": false
+                 },
+                 "cast": true,
+                 "same": true
+                },
+                "b": null,
+                "amount": 56
+               }
+              },
+              "b": {
+               "~": "Paren",
+               "place": "Head.subject.hpp:70:52",
+               "parens": 0,
+               "e": {
+                "~": "Shift",
+                "place": "Head.subject.hpp:70:54",
+                "parens": 0,
+                "op": "<<",
+                "a": {
+                 "~": "Conv",
+                 "place": "Head.subject.hpp:70:54",
+                 "parens": 0,
+                 "src": {
+                  "~": "Int",
+                  "width": 64,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "dst": {
+                  "~": "Int",
+                  "width": 64,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "e": {
+                  "~": "Conv",
+                  "place": "Head.subject.hpp:70:77",
+                  "parens": 0,
+                  "src": {
+                   "~": "Int",
+                   "width": 8,
+                   "signed": false,
+                   "is_bool": false
+                  },
+                  "dst": {
+                   "~": "Int",
+                   "width": 64,
+                   "signed": false,
+                   "is_bool": false
+                  },
+                  "e": {
+                   "~": "Conv",
+                   "place": "Head.subject.hpp:70:77",
+                   "parens": 0,
+                   "src": {
+                    "~": "Int",
+                    "width": 8,
+                    "signed": false,
+                    "is_bool": false
+                   },
+                   "dst": {
+                    "~": "Int",
+                    "width": 8,
+                    "signed": false,
+                    "is_bool": false
+                   },
+                   "e": {
+                    "~": "Name",
+                    "place": "Head.subject.hpp:70:77",
+                    "parens": 0,
+                    "x": "b1",
+                    "what": "field",
+                    "decl": "gen/Head.subject.hpp:4291"
+                   },
+                   "cast": false,
+                   "same": false
+                  },
+                  "cast": false,
+                  "same": false
+                 },
+                 "cast": true,
+                 "same": true
+                },
+                "b": null,
+                "amount": 48
+               }
+              }
+             },
+             "b": {
+              "~": "Paren",
+              "place": "Head.subject.hpp:70:92",
+              "parens": 0,
+              "e": {
+               "~": "Shift",
+               "place": "Head.subject.hpp:70:94",
+               "parens": 0,
+               "op": "<<",
+               "a": {
+                "~": "Conv",
+                "place": "Head.subject.hpp:70:94",
+                "parens": 0,
+                "src": {
+                 "~": "Int",
+                 "width": 64,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "dst": {
+                 "~": "Int",
+                 "width": 64,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "e": {
+                 "~": "Conv",
+                 "place": "Head.subject.hpp:70:117",
+                 "parens": 0,
+                 "src": {
+                  "~": "Int",
+                  "width": 8,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "dst": {
+                  "~": "Int",
+                  "width": 64,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "e": {
+                  "~": "Conv",
+                  "place": "Head.subject.hpp:70:117",
+                  "parens": 0,
+                  "src": {
+                   "~": "Int",
+                   "width": 8,
+                   "signed": false,
+                   "is_bool": false
+                  },
+                  "dst": {
+                   "~": "Int",
+                   "width": 8,
+                   "signed": false,
+                   "is_bool": false
+                  },
+                  "e": {
+                   "~": "Name",
+                   "place": "Head.subject.hpp:70:117",
+                   "parens": 0,
+                   "x": "b2",
+                   "what": "field",
+                   "decl": "gen/Head.subject.hpp:4295"
+                  },
+                  "cast": false,
+                  "same": false
+                 },
+                 "cast": false,
+                 "same": false
+                },
+                "cast": true,
+                "same": true
+               },
+               "b": null,
+               "amount": 40
+              }
+             }
+            },
+            "b": {
+             "~": "Paren",
+             "place": "Head.subject.hpp:71:14",
+             "parens": 0,
+             "e": {
+              "~": "Shift",
+              "place": "Head.subject.hpp:71:16",
+              "parens": 0,
+              "op": "<<",
+              "a": {
+               "~": "Conv",
+               "place": "Head.subject.hpp:71:16",
+               "parens": 0,
+               "src": {
+                "~": "Int",
+                "width": 64,
+                "signed": false,
+                "is_bool": false
+               },
+               "dst": {
+                "~": "Int",
+                "width": 64,
+                "signed": false,
+                "is_bool": false
+               },
+               "e": {
+                "~": "Conv",
+                "place": "Head.subject.hpp:71:39",
+                "parens": 0,
+                "src": {
+                 "~": "Int",
+                 "width": 8,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "dst": {
+                 "~": "Int",
+                 "width": 64,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "e": {
+                 "~": "Conv",
+                 "place": "Head.subject.hpp:71:39",
+                 "parens": 0,
+                 "src": {
+                  "~": "Int",
+                  "width": 8,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "dst": {
+                  "~": "Int",
+                  "width": 8,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "e": {
+                  "~": "Name",
+                  "place": "Head.subject.hpp:71:39",
+                  "parens": 0,
+                  "x": "b3",
+                  "what": "field",
+                  "decl": "gen/Head.subject.hpp:4299"
+                 },
+                 "cast": false,
+                 "same": false
+                },
+                "cast": false,
+                "same": false
+               },
+               "cast": true,
+               "same": true
+              },
+              "b": null,
+              "amount": 32
+             }
+            }
+           },
+           "b": {
+            "~": "Paren",
+            "place": "Head.subject.hpp:71:54",
+            "parens": 0,
+            "e": {
+             "~": "Shift",
+             "place": "Head.subject.hpp:71:56",
+             "parens": 0,
+             "op": "<<",
+             "a": {
+              "~": "Conv",
+              "place": "Head.subject.hpp:71:56",
+              "parens": 0,
+              "src": {
+               "~": "Int",
+               "width": 64,
+               "signed": false,
+               "is_bool": false
+              },
+              "dst": {
+               "~": "Int",
+               "width": 64,
+               "signed": false,
+               "is_bool": false
+              },
+              "e": {
+               "~": "Conv",
+               "place": "Head.subject.hpp:71:79",
+               "parens": 0,
+               "src": {
+                "~": "Int",
+                "width": 8,
+                "signed": false,
+                "is_bool": false
+               },
+               "dst": {
+                "~": "Int",
+                "width": 64,
+                "signed": false,
+                "is_bool": false
+               },
+               "e": {
+                "~": "Conv",
+                "place": "Head.subject.hpp:71:79",
+                "parens": 0,
+                "src": {
+                 "~": "Int",
+                 "width": 8,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "dst": {
+                 "~": "Int",
+                 "width": 8,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "e": {
+                 "~": "Name",
+                 "place": "Head.subject.hpp:71:79",
+                 "parens": 0,
+                 "x": "b4",
+                 "what": "field",
+                 "decl": "gen/Head.subject.hpp:4303"
+                },
+                "cast": false,
+                "same": false
+               },
+               "cast": false,
+               "same": false
+              },
+              "cast": true,
+              "same": true
+             },
+             "b": null,
+             "amount": 24
+            }
+           }
+          },
+          "b": {
+           "~": "Paren",
+           "place": "Head.subject.hpp:71:94",
+           "parens": 0,
+           "e": {
+            "~": "Shift",
+            "place": "Head.subject.hpp:71:96",
+            "parens": 0,
+            "op": "<<",
+            "a": {
+             "~": "Conv",
+             "place": "Head.subject.hpp:71:96",
+             "parens": 0,
+             "src": {
+              "~": "Int",
+              "width": 64,
+              "signed": false,
+              "is_bool": false
+             },
+             "dst": {
+              "~": "Int",
+              "width": 64,
+              "signed": false,
+              "is_bool": false
+             },
+             "e": {
+              "~": "Conv",
+              "place": "Head.subject.hpp:71:119",
+              "parens": 0,
+              "src": {
+               "~": "Int",
+               "width": 8,
+               "signed": false,
+               "is_bool": false
+              },
+              "dst": {
+               "~": "Int",
+               "width": 64,
+               "signed": false,
+               "is_bool": false
+              },
+              "e": {
+               "~": "Conv",
+               "place": "Head.subject.hpp:71:119",
+               "parens": 0,
+               "src": {
+                "~": "Int",
+                "width": 8,
+                "signed": false,
+                "is_bool": false
+               },
+               "dst": {
+                "~": "Int",
+                "width": 8,
+                "signed": false,
+                "is_bool": false
+               },
+               "e": {
+                "~": "Name",
+                "place": "Head.subject.hpp:71:119",
+                "parens": 0,
+                "x": "b5",
+                "what": "field",
+                "decl": "gen/Head.subject.hpp:4307"
+               },
+               "cast": false,
+               "same": false
+              },
+              "cast": false,
+              "same": false
+             },
+             "cast": true,
+             "same": true
+            },
+            "b": null,
+            "amount": 16
+           }
+          }
+         },
+         "b": {
+          "~": "Paren",
+          "place": "Head.subject.hpp:72:14",
+          "parens": 0,
+          "e": {
+           "~": "Shift",
+           "place": "Head.subject.hpp:72:16",
+           "parens": 0,
+           "op": "<<",
+           "a": {
+            "~": "Conv",
+            "place": "Head.subject.hpp:72:16",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Conv",
+             "place": "Head.subject.hpp:72:39",
+             "parens": 0,
+             "src": {
+              "~": "Int",
+              "width": 8,
+              "signed": false,
+              "is_bool": false
+             },
+             "dst": {
+              "~": "Int",
+              "width": 64,
+              "signed": false,
+              "is_bool": false
+             },
+             "e": {
+              "~": "Conv",
+              "place": "Head.subject.hpp:72:39",
+              "parens": 0,
+              "src": {
+               "~": "Int",
+               "width": 8,
+               "signed": false,
+               "is_bool": false
+              },
+              "dst": {
+               "~": "Int",
+               "width": 8,
+               "signed": false,
+               "is_bool": false
+              },
+              "e": {
+               "~": "Name",
+               "place": "Head.subject.hpp:72:39",
+               "parens": 0,
+               "x": "b6",
+               "what": "field",
+               "decl": "gen/Head.subject.hpp:4311"
+              },
+              "cast": false,
+              "same": false
+             },
+             "cast": false,
+             "same": false
+            },
+            "cast": true,
+            "same": true
+           },
+           "b": null,
+           "amount": 8
+          }
+         }
+        },
+        "b": {
+         "~": "Conv",
+         "place": "Head.subject.hpp:72:53",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Conv",
+          "place": "Head.subject.hpp:72:76",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 8,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Conv",
+           "place": "Head.subject.hpp:72:76",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 8,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 8,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "Head.subject.hpp:72:76",
+            "parens": 0,
+            "x": "b7",
+            "what": "field",
+            "decl": "gen/Head.subject.hpp:4315"
+           },
+           "cast": false,
+           "same": false
+          },
+          "cast": false,
+          "same": false
+         },
+         "cast": true,
+         "same": true
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "(",
+     "static_cast",
+     "<",
+     "uint64_t",
+     ">",
+     "(",
+     "b0",
+     ")",
+     "<<",
+     "56",
+     ")",
+     "|",
+     "(",
+     "static_cast",
+     "<",
+     "uint64_t",
+     ">",
+     "(",
+     "b1",
+     ")",
+     "<<",
+     "48",
+     ")",
+     "|",
+     "(",
+     "static_cast",
+     "<",
+     "uint64_t",
+     ">",
+     "(",
+     "b2",
+     ")",
+     "<<",
+     "40",
+     ")",
+     "|",
+     "(",
+     "static_cast",
+     "<",
+     "uint64_t",
+     ">",
+     "(",
+     "b3",
+     ")",
+     "<<",
+     "32",
+     ")",
+     "|",
+     "(",
+     "static_cast",
+     "<",
+     "uint64_t",
+     ">",
+     "(",
+     "b4",
+     ")",
+     "<<",
+     "24",
+     ")",
+     "|",
+     "(",
+     "static_cast",
+     "<",
+     "uint64_t",
+     ">",
+     "(",
+     "b5",
+     ")",
+     "<<",
+     "16",
+     ")",
+     "|",
+     "(",
+     "static_cast",
+     "<",
+     "uint64_t",
+     ">",
+     "(",
+     "b6",
+     ")",
+     "<<",
+     "8",
+     ")",
+     "|",
+     "static_cast",
+     "<",
+     "uint64_t",
+     ">",
+     "(",
+     "b7",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Head@F@number#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 11,
+    "name": "same",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Head.subject.hpp:76:12",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "w",
+       {
+        "~": "BytesT",
+        "length": null,
+        "readable": true,
+        "ctype": "Strong::fixed<8>",
+        "fixed": 8,
+        "bounds": null,
+        "written": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "w"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Head.subject.hpp:77:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "Head.subject.hpp:78:5",
+       "parens": 0,
+       "c": {
+        "~": "Logic",
+        "place": "Head.subject.hpp:78:10",
+        "parens": 0,
+        "op": "&&",
+        "a": {
+         "~": "Logic",
+         "place": "Head.subject.hpp:78:10",
+         "parens": 0,
+         "op": "&&",
+         "a": {
+          "~": "Logic",
+          "place": "Head.subject.hpp:78:10",
+          "parens": 0,
+          "op": "&&",
+          "a": {
+           "~": "Logic",
+           "place": "Head.subject.hpp:78:10",
+           "parens": 0,
+           "op": "&&",
+           "a": {
+            "~": "Logic",
+            "place": "Head.subject.hpp:78:10",
+            "parens": 0,
+            "op": "&&",
+            "a": {
+             "~": "Logic",
+             "place": "Head.subject.hpp:78:10",
+             "parens": 0,
+             "op": "&&",
+             "a": {
+              "~": "Logic",
+              "place": "Head.subject.hpp:78:10",
+              "parens": 0,
+              "op": "&&",
+              "a": {
+               "~": "Cmp",
+               "place": "Head.subject.hpp:78:10",
+               "parens": 0,
+               "op": "==",
+               "a": {
+                "~": "Conv",
+                "place": "Head.subject.hpp:78:10",
+                "parens": 0,
+                "src": {
+                 "~": "Int",
+                 "width": 8,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "dst": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": true,
+                 "is_bool": false
+                },
+                "e": {
+                 "~": "Byte",
+                 "place": "Head.subject.hpp:78:10",
+                 "parens": 0,
+                 "view": "w",
+                 "index": null,
+                 "lit": 0,
+                 "whole": true
+                },
+                "cast": false,
+                "same": false
+               },
+               "b": {
+                "~": "Conv",
+                "place": "Head.subject.hpp:78:23",
+                "parens": 0,
+                "src": {
+                 "~": "Int",
+                 "width": 8,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "dst": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": true,
+                 "is_bool": false
+                },
+                "e": {
+                 "~": "Conv",
+                 "place": "Head.subject.hpp:78:23",
+                 "parens": 0,
+                 "src": {
+                  "~": "Int",
+                  "width": 8,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "dst": {
+                  "~": "Int",
+                  "width": 8,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "e": {
+                  "~": "Name",
+                  "place": "Head.subject.hpp:78:23",
+                  "parens": 0,
+                  "x": "b0",
+                  "what": "field",
+                  "decl": "gen/Head.subject.hpp:4287"
+                 },
+                 "cast": false,
+                 "same": false
+                },
+                "cast": false,
+                "same": false
+               },
+               "signed": true
+              },
+              "b": {
+               "~": "Cmp",
+               "place": "Head.subject.hpp:78:29",
+               "parens": 0,
+               "op": "==",
+               "a": {
+                "~": "Conv",
+                "place": "Head.subject.hpp:78:29",
+                "parens": 0,
+                "src": {
+                 "~": "Int",
+                 "width": 8,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "dst": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": true,
+                 "is_bool": false
+                },
+                "e": {
+                 "~": "Byte",
+                 "place": "Head.subject.hpp:78:29",
+                 "parens": 0,
+                 "view": "w",
+                 "index": null,
+                 "lit": 1,
+                 "whole": true
+                },
+                "cast": false,
+                "same": false
+               },
+               "b": {
+                "~": "Conv",
+                "place": "Head.subject.hpp:78:42",
+                "parens": 0,
+                "src": {
+                 "~": "Int",
+                 "width": 8,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "dst": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": true,
+                 "is_bool": false
+                },
+                "e": {
+                 "~": "Conv",
+                 "place": "Head.subject.hpp:78:42",
+                 "parens": 0,
+                 "src": {
+                  "~": "Int",
+                  "width": 8,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "dst": {
+                  "~": "Int",
+                  "width": 8,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "e": {
+                  "~": "Name",
+                  "place": "Head.subject.hpp:78:42",
+                  "parens": 0,
+                  "x": "b1",
+                  "what": "field",
+                  "decl": "gen/Head.subject.hpp:4291"
+                 },
+                 "cast": false,
+                 "same": false
+                },
+                "cast": false,
+                "same": false
+               },
+               "signed": true
+              }
+             },
+             "b": {
+              "~": "Cmp",
+              "place": "Head.subject.hpp:78:48",
+              "parens": 0,
+              "op": "==",
+              "a": {
+               "~": "Conv",
+               "place": "Head.subject.hpp:78:48",
+               "parens": 0,
+               "src": {
+                "~": "Int",
+                "width": 8,
+                "signed": false,
+                "is_bool": false
+               },
+               "dst": {
+                "~": "Int",
+                "width": 32,
+                "signed": true,
+                "is_bool": false
+               },
+               "e": {
+                "~": "Byte",
+                "place": "Head.subject.hpp:78:48",
+                "parens": 0,
+                "view": "w",
+                "index": null,
+                "lit": 2,
+                "whole": true
+               },
+               "cast": false,
+               "same": false
+              },
+              "b": {
+               "~": "Conv",
+               "place": "Head.subject.hpp:78:61",
+               "parens": 0,
+               "src": {
+                "~": "Int",
+                "width": 8,
+                "signed": false,
+                "is_bool": false
+               },
+               "dst": {
+                "~": "Int",
+                "width": 32,
+                "signed": true,
+                "is_bool": false
+               },
+               "e": {
+                "~": "Conv",
+                "place": "Head.subject.hpp:78:61",
+                "parens": 0,
+                "src": {
+                 "~": "Int",
+                 "width": 8,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "dst": {
+                 "~": "Int",
+                 "width": 8,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "e": {
+                 "~": "Name",
+                 "place": "Head.subject.hpp:78:61",
+                 "parens": 0,
+                 "x": "b2",
+                 "what": "field",
+                 "decl": "gen/Head.subject.hpp:4295"
+                },
+                "cast": false,
+                "same": false
+               },
+               "cast": false,
+               "same": false
+              },
+              "signed": true
+             }
+            },
+            "b": {
+             "~": "Cmp",
+             "place": "Head.subject.hpp:78:67",
+             "parens": 0,
+             "op": "==",
+             "a": {
+              "~": "Conv",
+              "place": "Head.subject.hpp:78:67",
+              "parens": 0,
+              "src": {
+               "~": "Int",
+               "width": 8,
+               "signed": false,
+               "is_bool": false
+              },
+              "dst": {
+               "~": "Int",
+               "width": 32,
+               "signed": true,
+               "is_bool": false
+              },
+              "e": {
+               "~": "Byte",
+               "place": "Head.subject.hpp:78:67",
+               "parens": 0,
+               "view": "w",
+               "index": null,
+               "lit": 3,
+               "whole": true
+              },
+              "cast": false,
+              "same": false
+             },
+             "b": {
+              "~": "Conv",
+              "place": "Head.subject.hpp:78:80",
+              "parens": 0,
+              "src": {
+               "~": "Int",
+               "width": 8,
+               "signed": false,
+               "is_bool": false
+              },
+              "dst": {
+               "~": "Int",
+               "width": 32,
+               "signed": true,
+               "is_bool": false
+              },
+              "e": {
+               "~": "Conv",
+               "place": "Head.subject.hpp:78:80",
+               "parens": 0,
+               "src": {
+                "~": "Int",
+                "width": 8,
+                "signed": false,
+                "is_bool": false
+               },
+               "dst": {
+                "~": "Int",
+                "width": 8,
+                "signed": false,
+                "is_bool": false
+               },
+               "e": {
+                "~": "Name",
+                "place": "Head.subject.hpp:78:80",
+                "parens": 0,
+                "x": "b3",
+                "what": "field",
+                "decl": "gen/Head.subject.hpp:4299"
+               },
+               "cast": false,
+               "same": false
+              },
+              "cast": false,
+              "same": false
+             },
+             "signed": true
+            }
+           },
+           "b": {
+            "~": "Cmp",
+            "place": "Head.subject.hpp:78:86",
+            "parens": 0,
+            "op": "==",
+            "a": {
+             "~": "Conv",
+             "place": "Head.subject.hpp:78:86",
+             "parens": 0,
+             "src": {
+              "~": "Int",
+              "width": 8,
+              "signed": false,
+              "is_bool": false
+             },
+             "dst": {
+              "~": "Int",
+              "width": 32,
+              "signed": true,
+              "is_bool": false
+             },
+             "e": {
+              "~": "Byte",
+              "place": "Head.subject.hpp:78:86",
+              "parens": 0,
+              "view": "w",
+              "index": null,
+              "lit": 4,
+              "whole": true
+             },
+             "cast": false,
+             "same": false
+            },
+            "b": {
+             "~": "Conv",
+             "place": "Head.subject.hpp:78:99",
+             "parens": 0,
+             "src": {
+              "~": "Int",
+              "width": 8,
+              "signed": false,
+              "is_bool": false
+             },
+             "dst": {
+              "~": "Int",
+              "width": 32,
+              "signed": true,
+              "is_bool": false
+             },
+             "e": {
+              "~": "Conv",
+              "place": "Head.subject.hpp:78:99",
+              "parens": 0,
+              "src": {
+               "~": "Int",
+               "width": 8,
+               "signed": false,
+               "is_bool": false
+              },
+              "dst": {
+               "~": "Int",
+               "width": 8,
+               "signed": false,
+               "is_bool": false
+              },
+              "e": {
+               "~": "Name",
+               "place": "Head.subject.hpp:78:99",
+               "parens": 0,
+               "x": "b4",
+               "what": "field",
+               "decl": "gen/Head.subject.hpp:4303"
+              },
+              "cast": false,
+              "same": false
+             },
+             "cast": false,
+             "same": false
+            },
+            "signed": true
+           }
+          },
+          "b": {
+           "~": "Cmp",
+           "place": "Head.subject.hpp:78:105",
+           "parens": 0,
+           "op": "==",
+           "a": {
+            "~": "Conv",
+            "place": "Head.subject.hpp:78:105",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 8,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 32,
+             "signed": true,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Byte",
+             "place": "Head.subject.hpp:78:105",
+             "parens": 0,
+             "view": "w",
+             "index": null,
+             "lit": 5,
+             "whole": true
+            },
+            "cast": false,
+            "same": false
+           },
+           "b": {
+            "~": "Conv",
+            "place": "Head.subject.hpp:78:118",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 8,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 32,
+             "signed": true,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Conv",
+             "place": "Head.subject.hpp:78:118",
+             "parens": 0,
+             "src": {
+              "~": "Int",
+              "width": 8,
+              "signed": false,
+              "is_bool": false
+             },
+             "dst": {
+              "~": "Int",
+              "width": 8,
+              "signed": false,
+              "is_bool": false
+             },
+             "e": {
+              "~": "Name",
+              "place": "Head.subject.hpp:78:118",
+              "parens": 0,
+              "x": "b5",
+              "what": "field",
+              "decl": "gen/Head.subject.hpp:4307"
+             },
+             "cast": false,
+             "same": false
+            },
+            "cast": false,
+            "same": false
+           },
+           "signed": true
+          }
+         },
+         "b": {
+          "~": "Cmp",
+          "place": "Head.subject.hpp:79:13",
+          "parens": 0,
+          "op": "==",
+          "a": {
+           "~": "Conv",
+           "place": "Head.subject.hpp:79:13",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 8,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 32,
+            "signed": true,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Byte",
+            "place": "Head.subject.hpp:79:13",
+            "parens": 0,
+            "view": "w",
+            "index": null,
+            "lit": 6,
+            "whole": true
+           },
+           "cast": false,
+           "same": false
+          },
+          "b": {
+           "~": "Conv",
+           "place": "Head.subject.hpp:79:26",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 8,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 32,
+            "signed": true,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Conv",
+            "place": "Head.subject.hpp:79:26",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 8,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 8,
+             "signed": false,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Name",
+             "place": "Head.subject.hpp:79:26",
+             "parens": 0,
+             "x": "b6",
+             "what": "field",
+             "decl": "gen/Head.subject.hpp:4311"
+            },
+            "cast": false,
+            "same": false
+           },
+           "cast": false,
+           "same": false
+          },
+          "signed": true
+         }
+        },
+        "b": {
+         "~": "Cmp",
+         "place": "Head.subject.hpp:79:32",
+         "parens": 0,
+         "op": "==",
+         "a": {
+          "~": "Conv",
+          "place": "Head.subject.hpp:79:32",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 8,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": true,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Byte",
+           "place": "Head.subject.hpp:79:32",
+           "parens": 0,
+           "view": "w",
+           "index": null,
+           "lit": 7,
+           "whole": true
+          },
+          "cast": false,
+          "same": false
+         },
+         "b": {
+          "~": "Conv",
+          "place": "Head.subject.hpp:79:45",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 8,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": true,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Conv",
+           "place": "Head.subject.hpp:79:45",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 8,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 8,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "Head.subject.hpp:79:45",
+            "parens": 0,
+            "x": "b7",
+            "what": "field",
+            "decl": "gen/Head.subject.hpp:4315"
+           },
+           "cast": false,
+           "same": false
+          },
+          "cast": false,
+          "same": false
+         },
+         "signed": true
+        }
+       },
+       "then": {
+        "~": "Block",
+        "place": "Head.subject.hpp:79:50",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Ret",
+          "place": "Head.subject.hpp:80:7",
+          "parens": 0,
+          "value": {
+           "~": "Lit",
+           "place": "Head.subject.hpp:80:14",
+           "parens": 0,
+           "value": 1,
+           "width": 64,
+           "written": "1",
+           "converted": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           }
+          }
+         }
+        ]
+       },
+       "other": null
+      },
+      {
+       "~": "Ret",
+       "place": "Head.subject.hpp:82:5",
+       "parens": 0,
+       "value": {
+        "~": "Lit",
+        "place": "Head.subject.hpp:82:12",
+        "parens": 0,
+        "value": 0,
+        "width": 64,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "w",
+     ".",
+     "at",
+     "(",
+     "0",
+     ")",
+     "==",
+     "b0",
+     "&&",
+     "w",
+     ".",
+     "at",
+     "(",
+     "1",
+     ")",
+     "==",
+     "b1",
+     "&&",
+     "w",
+     ".",
+     "at",
+     "(",
+     "2",
+     ")",
+     "==",
+     "b2",
+     "&&",
+     "w",
+     ".",
+     "at",
+     "(",
+     "3",
+     ")",
+     "==",
+     "b3",
+     "&&",
+     "w",
+     ".",
+     "at",
+     "(",
+     "4",
+     ")",
+     "==",
+     "b4",
+     "&&",
+     "w",
+     ".",
+     "at",
+     "(",
+     "5",
+     ")",
+     "==",
+     "b5",
+     "&&",
+     "w",
+     ".",
+     "at",
+     "(",
+     "6",
+     ")",
+     "==",
+     "b6",
+     "&&",
+     "w",
+     ".",
+     "at",
+     "(",
+     "7",
+     ")",
+     "==",
+     "b7",
+     ")",
+     "{",
+     "return",
+     "1",
+     ";",
+     "}",
+     "return",
+     "0",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Head@F@same#$@N@Strong@S@fixed>#Vl8#v#1",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 8
+   },
+   {
+    "~": "ref",
+    "to": 9
+   },
+   {
+    "~": "ref",
+    "to": 10
+   },
+   {
+    "~": "ref",
+    "to": 11
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Head.subject.hpp:29:3",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Head.subject.hpp:30:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Set",
+       "place": "Head.subject.hpp:31:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Head.subject.hpp:31:5",
+        "parens": 0,
+        "x": "b0",
+        "what": "field",
+        "decl": "gen/Head.subject.hpp:4287"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Head.subject.hpp:31:10",
+        "parens": 0,
+        "value": 0,
+        "width": 8,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Head.subject.hpp:32:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Head.subject.hpp:32:5",
+        "parens": 0,
+        "x": "b1",
+        "what": "field",
+        "decl": "gen/Head.subject.hpp:4291"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Head.subject.hpp:32:10",
+        "parens": 0,
+        "value": 0,
+        "width": 8,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Head.subject.hpp:33:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Head.subject.hpp:33:5",
+        "parens": 0,
+        "x": "b2",
+        "what": "field",
+        "decl": "gen/Head.subject.hpp:4295"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Head.subject.hpp:33:10",
+        "parens": 0,
+        "value": 0,
+        "width": 8,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Head.subject.hpp:34:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Head.subject.hpp:34:5",
+        "parens": 0,
+        "x": "b3",
+        "what": "field",
+        "decl": "gen/Head.subject.hpp:4299"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Head.subject.hpp:34:10",
+        "parens": 0,
+        "value": 0,
+        "width": 8,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Head.subject.hpp:35:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Head.subject.hpp:35:5",
+        "parens": 0,
+        "x": "b4",
+        "what": "field",
+        "decl": "gen/Head.subject.hpp:4303"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Head.subject.hpp:35:10",
+        "parens": 0,
+        "value": 0,
+        "width": 8,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Head.subject.hpp:36:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Head.subject.hpp:36:5",
+        "parens": 0,
+        "x": "b5",
+        "what": "field",
+        "decl": "gen/Head.subject.hpp:4307"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Head.subject.hpp:36:10",
+        "parens": 0,
+        "value": 0,
+        "width": 8,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Head.subject.hpp:37:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Head.subject.hpp:37:5",
+        "parens": 0,
+        "x": "b6",
+        "what": "field",
+        "decl": "gen/Head.subject.hpp:4311"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Head.subject.hpp:37:10",
+        "parens": 0,
+        "value": 0,
+        "width": 8,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Head.subject.hpp:38:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Head.subject.hpp:38:5",
+        "parens": 0,
+        "x": "b7",
+        "what": "field",
+        "decl": "gen/Head.subject.hpp:4315"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Head.subject.hpp:38:10",
+        "parens": 0,
+        "value": 0,
+        "width": 8,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "b0",
+     "=",
+     "0",
+     ";",
+     "b1",
+     "=",
+     "0",
+     ";",
+     "b2",
+     "=",
+     "0",
+     ";",
+     "b3",
+     "=",
+     "0",
+     ";",
+     "b4",
+     "=",
+     "0",
+     ";",
+     "b5",
+     "=",
+     "0",
+     ";",
+     "b6",
+     "=",
+     "0",
+     ";",
+     "b7",
+     "=",
+     "0",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Head@F@Head#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Truth",
+   "place": "Head.subject.hpp:87:12",
+   "parens": 0,
+   "value": true
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "true",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  }
+ }
+}

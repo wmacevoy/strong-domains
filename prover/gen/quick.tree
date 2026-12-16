@@ -1,0 +1,1071 @@
+{
+ "tree": 1,
+ "class": "quick",
+ "klass": {
+  "~": "Klass",
+  "name": "quick",
+  "qual": "quick",
+  "place": "quick.subject.hpp:25:13",
+  "is_function": true,
+  "fields": [],
+  "field": {
+   "~": "dict",
+   "items": []
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 0,
+    "name": "call",
+    "const": true,
+    "public": true,
+    "result": null,
+    "place": "quick.subject.hpp:25:13",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "w",
+       {
+        "~": "BytesT",
+        "length": null,
+        "readable": true,
+        "ctype": "Strong::subarray<unsigned char *>",
+        "fixed": null,
+        "bounds": null,
+        "written": true
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "w"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [
+     "w"
+    ],
+    "borrowed": [
+     "w"
+    ],
+    "body": {
+     "~": "Block",
+     "place": "quick.subject.hpp:26:1",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Decl",
+       "place": "quick.subject.hpp:27:12",
+       "parens": 0,
+       "x": "n",
+       "type": {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       },
+       "value": {
+        "~": "Size",
+        "place": "quick.subject.hpp:27:16",
+        "parens": 0,
+        "view": "w"
+       },
+       "word": "uint64_t"
+      },
+      {
+       "~": "Ite",
+       "place": "quick.subject.hpp:28:3",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "quick.subject.hpp:28:8",
+        "parens": 0,
+        "op": "<",
+        "a": {
+         "~": "Conv",
+         "place": "quick.subject.hpp:28:8",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "quick.subject.hpp:28:8",
+          "parens": 0,
+          "x": "n",
+          "what": "local",
+          "decl": "gen/quick.subject.hpp:2775"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "quick.subject.hpp:28:12",
+         "parens": 0,
+         "value": 2,
+         "width": 64,
+         "written": "2",
+         "converted": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Ret",
+        "place": "quick.subject.hpp:28:16",
+        "parens": 0,
+        "value": null
+       },
+       "other": null
+      },
+      {
+       "~": "Decl",
+       "place": "quick.subject.hpp:29:17",
+       "parens": 0,
+       "x": "pivot",
+       "type": {
+        "~": "Int",
+        "width": 8,
+        "signed": false,
+        "is_bool": false
+       },
+       "value": {
+        "~": "Byte",
+        "place": "quick.subject.hpp:29:25",
+        "parens": 0,
+        "view": "w",
+        "index": {
+         "~": "Bin",
+         "place": "quick.subject.hpp:29:31",
+         "parens": 0,
+         "op": "-",
+         "a": {
+          "~": "Conv",
+          "place": "quick.subject.hpp:29:31",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "quick.subject.hpp:29:31",
+           "parens": 0,
+           "x": "n",
+           "what": "local",
+           "decl": "gen/quick.subject.hpp:2775"
+          },
+          "cast": false,
+          "same": true
+         },
+         "b": {
+          "~": "Lit",
+          "place": "quick.subject.hpp:29:35",
+          "parens": 0,
+          "value": 1,
+          "width": 64,
+          "written": "1",
+          "converted": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          }
+         }
+        },
+        "lit": null,
+        "whole": false
+       },
+       "word": "unsigned"
+      },
+      {
+       "~": "Decl",
+       "place": "quick.subject.hpp:30:12",
+       "parens": 0,
+       "x": "store",
+       "type": {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       },
+       "value": {
+        "~": "Lit",
+        "place": "quick.subject.hpp:30:20",
+        "parens": 0,
+        "value": 0,
+        "width": 64,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        }
+       },
+       "word": "uint64_t"
+      },
+      {
+       "~": "ForLoop",
+       "place": "quick.subject.hpp:31:3",
+       "parens": 0,
+       "init": {
+        "~": "Decl",
+        "place": "quick.subject.hpp:31:18",
+        "parens": 0,
+        "x": "i",
+        "type": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "value": {
+         "~": "Lit",
+         "place": "quick.subject.hpp:31:22",
+         "parens": 0,
+         "value": 0,
+         "width": 64,
+         "written": "0",
+         "converted": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "word": "uint64_t"
+       },
+       "c": {
+        "~": "Cmp",
+        "place": "quick.subject.hpp:31:25",
+        "parens": 0,
+        "op": "<",
+        "a": {
+         "~": "Conv",
+         "place": "quick.subject.hpp:31:25",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "quick.subject.hpp:31:25",
+          "parens": 0,
+          "x": "i",
+          "what": "local",
+          "decl": "gen/quick.subject.hpp:2890"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Bin",
+         "place": "quick.subject.hpp:31:29",
+         "parens": 0,
+         "op": "-",
+         "a": {
+          "~": "Conv",
+          "place": "quick.subject.hpp:31:29",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "quick.subject.hpp:31:29",
+           "parens": 0,
+           "x": "n",
+           "what": "local",
+           "decl": "gen/quick.subject.hpp:2775"
+          },
+          "cast": false,
+          "same": true
+         },
+         "b": {
+          "~": "Lit",
+          "place": "quick.subject.hpp:31:33",
+          "parens": 0,
+          "value": 1,
+          "width": 64,
+          "written": "1",
+          "converted": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          }
+         }
+        },
+        "signed": false
+       },
+       "inc": {
+        "~": "Step",
+        "place": "quick.subject.hpp:31:36",
+        "parens": 0,
+        "op": "++",
+        "target": {
+         "~": "Name",
+         "place": "quick.subject.hpp:31:36",
+         "parens": 0,
+         "x": "i",
+         "what": "local",
+         "decl": "gen/quick.subject.hpp:2890"
+        },
+        "width": 64
+       },
+       "body": {
+        "~": "Block",
+        "place": "quick.subject.hpp:31:42",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Ite",
+          "place": "quick.subject.hpp:32:5",
+          "parens": 0,
+          "c": {
+           "~": "Cmp",
+           "place": "quick.subject.hpp:32:10",
+           "parens": 0,
+           "op": "<",
+           "a": {
+            "~": "Conv",
+            "place": "quick.subject.hpp:32:10",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 8,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 32,
+             "signed": true,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Byte",
+             "place": "quick.subject.hpp:32:10",
+             "parens": 0,
+             "view": "w",
+             "index": {
+              "~": "Conv",
+              "place": "quick.subject.hpp:32:16",
+              "parens": 0,
+              "src": {
+               "~": "Int",
+               "width": 64,
+               "signed": false,
+               "is_bool": false
+              },
+              "dst": {
+               "~": "Int",
+               "width": 64,
+               "signed": false,
+               "is_bool": false
+              },
+              "e": {
+               "~": "Name",
+               "place": "quick.subject.hpp:32:16",
+               "parens": 0,
+               "x": "i",
+               "what": "local",
+               "decl": "gen/quick.subject.hpp:2890"
+              },
+              "cast": false,
+              "same": true
+             },
+             "lit": null,
+             "whole": false
+            },
+            "cast": false,
+            "same": false
+           },
+           "b": {
+            "~": "Conv",
+            "place": "quick.subject.hpp:32:22",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 8,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 32,
+             "signed": true,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Conv",
+             "place": "quick.subject.hpp:32:22",
+             "parens": 0,
+             "src": {
+              "~": "Int",
+              "width": 8,
+              "signed": false,
+              "is_bool": false
+             },
+             "dst": {
+              "~": "Int",
+              "width": 8,
+              "signed": false,
+              "is_bool": false
+             },
+             "e": {
+              "~": "Name",
+              "place": "quick.subject.hpp:32:22",
+              "parens": 0,
+              "x": "pivot",
+              "what": "local",
+              "decl": "gen/quick.subject.hpp:2828"
+             },
+             "cast": false,
+             "same": true
+            },
+            "cast": false,
+            "same": false
+           },
+           "signed": true
+          },
+          "then": {
+           "~": "Block",
+           "place": "quick.subject.hpp:32:30",
+           "parens": 0,
+           "stmts": [
+            {
+             "~": "WinSwap",
+             "place": "quick.subject.hpp:33:7",
+             "parens": 0,
+             "view": "w",
+             "i": {
+              "~": "Conv",
+              "place": "quick.subject.hpp:33:15",
+              "parens": 0,
+              "src": {
+               "~": "Int",
+               "width": 64,
+               "signed": false,
+               "is_bool": false
+              },
+              "dst": {
+               "~": "Int",
+               "width": 64,
+               "signed": false,
+               "is_bool": false
+              },
+              "e": {
+               "~": "Name",
+               "place": "quick.subject.hpp:33:15",
+               "parens": 0,
+               "x": "i",
+               "what": "local",
+               "decl": "gen/quick.subject.hpp:2890"
+              },
+              "cast": false,
+              "same": true
+             },
+             "j": {
+              "~": "Conv",
+              "place": "quick.subject.hpp:33:18",
+              "parens": 0,
+              "src": {
+               "~": "Int",
+               "width": 64,
+               "signed": false,
+               "is_bool": false
+              },
+              "dst": {
+               "~": "Int",
+               "width": 64,
+               "signed": false,
+               "is_bool": false
+              },
+              "e": {
+               "~": "Name",
+               "place": "quick.subject.hpp:33:18",
+               "parens": 0,
+               "x": "store",
+               "what": "local",
+               "decl": "gen/quick.subject.hpp:2862"
+              },
+              "cast": false,
+              "same": true
+             }
+            },
+            {
+             "~": "Set",
+             "place": "quick.subject.hpp:34:7",
+             "parens": 0,
+             "target": {
+              "~": "Name",
+              "place": "quick.subject.hpp:34:7",
+              "parens": 0,
+              "x": "store",
+              "what": "local",
+              "decl": "gen/quick.subject.hpp:2862"
+             },
+             "value": {
+              "~": "Bin",
+              "place": "quick.subject.hpp:34:15",
+              "parens": 0,
+              "op": "+",
+              "a": {
+               "~": "Conv",
+               "place": "quick.subject.hpp:34:15",
+               "parens": 0,
+               "src": {
+                "~": "Int",
+                "width": 64,
+                "signed": false,
+                "is_bool": false
+               },
+               "dst": {
+                "~": "Int",
+                "width": 64,
+                "signed": false,
+                "is_bool": false
+               },
+               "e": {
+                "~": "Name",
+                "place": "quick.subject.hpp:34:15",
+                "parens": 0,
+                "x": "store",
+                "what": "local",
+                "decl": "gen/quick.subject.hpp:2862"
+               },
+               "cast": false,
+               "same": true
+              },
+              "b": {
+               "~": "Lit",
+               "place": "quick.subject.hpp:34:23",
+               "parens": 0,
+               "value": 1,
+               "width": 64,
+               "written": "1",
+               "converted": {
+                "~": "Int",
+                "width": 64,
+                "signed": false,
+                "is_bool": false
+               }
+              }
+             }
+            }
+           ]
+          },
+          "other": null
+         }
+        ]
+       }
+      },
+      {
+       "~": "WinSwap",
+       "place": "quick.subject.hpp:37:3",
+       "parens": 0,
+       "view": "w",
+       "i": {
+        "~": "Conv",
+        "place": "quick.subject.hpp:37:11",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "quick.subject.hpp:37:11",
+         "parens": 0,
+         "x": "store",
+         "what": "local",
+         "decl": "gen/quick.subject.hpp:2862"
+        },
+        "cast": false,
+        "same": true
+       },
+       "j": {
+        "~": "Bin",
+        "place": "quick.subject.hpp:37:18",
+        "parens": 0,
+        "op": "-",
+        "a": {
+         "~": "Conv",
+         "place": "quick.subject.hpp:37:18",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "quick.subject.hpp:37:18",
+          "parens": 0,
+          "x": "n",
+          "what": "local",
+          "decl": "gen/quick.subject.hpp:2775"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "quick.subject.hpp:37:22",
+         "parens": 0,
+         "value": 1,
+         "width": 64,
+         "written": "1",
+         "converted": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         }
+        }
+       }
+      },
+      {
+       "~": "CallStmt",
+       "place": "quick.subject.hpp:38:3",
+       "parens": 0,
+       "call": {
+        "~": "Call",
+        "place": "quick.subject.hpp:38:3",
+        "parens": 0,
+        "method": {
+         "~": "ref",
+         "to": 0
+        },
+        "args": [
+         {
+          "~": "Sub",
+          "place": "quick.subject.hpp:38:10",
+          "parens": 0,
+          "view": "w",
+          "j": null,
+          "n": {
+           "~": "Conv",
+           "place": "quick.subject.hpp:38:20",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "quick.subject.hpp:38:20",
+            "parens": 0,
+            "x": "store",
+            "what": "local",
+            "decl": "gen/quick.subject.hpp:2862"
+           },
+           "cast": false,
+           "same": true
+          },
+          "field": null
+         }
+        ]
+       }
+      },
+      {
+       "~": "CallStmt",
+       "place": "quick.subject.hpp:39:3",
+       "parens": 0,
+       "call": {
+        "~": "Call",
+        "place": "quick.subject.hpp:39:3",
+        "parens": 0,
+        "method": {
+         "~": "ref",
+         "to": 0
+        },
+        "args": [
+         {
+          "~": "Sub",
+          "place": "quick.subject.hpp:39:10",
+          "parens": 0,
+          "view": "w",
+          "j": {
+           "~": "Bin",
+           "place": "quick.subject.hpp:39:17",
+           "parens": 0,
+           "op": "+",
+           "a": {
+            "~": "Conv",
+            "place": "quick.subject.hpp:39:17",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Name",
+             "place": "quick.subject.hpp:39:17",
+             "parens": 0,
+             "x": "store",
+             "what": "local",
+             "decl": "gen/quick.subject.hpp:2862"
+            },
+            "cast": false,
+            "same": true
+           },
+           "b": {
+            "~": "Lit",
+            "place": "quick.subject.hpp:39:25",
+            "parens": 0,
+            "value": 1,
+            "width": 64,
+            "written": "1",
+            "converted": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            }
+           }
+          },
+          "n": {
+           "~": "Bin",
+           "place": "quick.subject.hpp:39:28",
+           "parens": 0,
+           "op": "-",
+           "a": {
+            "~": "Bin",
+            "place": "quick.subject.hpp:39:28",
+            "parens": 0,
+            "op": "-",
+            "a": {
+             "~": "Conv",
+             "place": "quick.subject.hpp:39:28",
+             "parens": 0,
+             "src": {
+              "~": "Int",
+              "width": 64,
+              "signed": false,
+              "is_bool": false
+             },
+             "dst": {
+              "~": "Int",
+              "width": 64,
+              "signed": false,
+              "is_bool": false
+             },
+             "e": {
+              "~": "Name",
+              "place": "quick.subject.hpp:39:28",
+              "parens": 0,
+              "x": "n",
+              "what": "local",
+              "decl": "gen/quick.subject.hpp:2775"
+             },
+             "cast": false,
+             "same": true
+            },
+            "b": {
+             "~": "Conv",
+             "place": "quick.subject.hpp:39:32",
+             "parens": 0,
+             "src": {
+              "~": "Int",
+              "width": 64,
+              "signed": false,
+              "is_bool": false
+             },
+             "dst": {
+              "~": "Int",
+              "width": 64,
+              "signed": false,
+              "is_bool": false
+             },
+             "e": {
+              "~": "Name",
+              "place": "quick.subject.hpp:39:32",
+              "parens": 0,
+              "x": "store",
+              "what": "local",
+              "decl": "gen/quick.subject.hpp:2862"
+             },
+             "cast": false,
+             "same": true
+            }
+           },
+           "b": {
+            "~": "Lit",
+            "place": "quick.subject.hpp:39:40",
+            "parens": 0,
+            "value": 1,
+            "width": 64,
+            "written": "1",
+            "converted": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            }
+           }
+          },
+          "field": null
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": true,
+    "post": [
+     "w"
+    ],
+    "rec": true,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "uint64_t",
+     "n",
+     "=",
+     "w",
+     ".",
+     "size",
+     "(",
+     ")",
+     ";",
+     "if",
+     "(",
+     "n",
+     "<",
+     "2",
+     ")",
+     "return",
+     ";",
+     "unsigned",
+     "char",
+     "pivot",
+     "=",
+     "w",
+     ".",
+     "at",
+     "(",
+     "n",
+     "-",
+     "1",
+     ")",
+     ";",
+     "uint64_t",
+     "store",
+     "=",
+     "0",
+     ";",
+     "for",
+     "(",
+     "uint64_t",
+     "i",
+     "=",
+     "0",
+     ";",
+     "i",
+     "<",
+     "n",
+     "-",
+     "1",
+     ";",
+     "i",
+     "++",
+     ")",
+     "{",
+     "if",
+     "(",
+     "w",
+     ".",
+     "at",
+     "(",
+     "i",
+     ")",
+     "<",
+     "pivot",
+     ")",
+     "{",
+     "w",
+     ".",
+     "swap",
+     "(",
+     "i",
+     ",",
+     "store",
+     ")",
+     ";",
+     "store",
+     "=",
+     "store",
+     "+",
+     "1",
+     ";",
+     "}",
+     "}",
+     "w",
+     ".",
+     "swap",
+     "(",
+     "store",
+     ",",
+     "n",
+     "-",
+     "1",
+     ")",
+     ";",
+     "quick",
+     "(",
+     "w",
+     ".",
+     "sub",
+     "(",
+     "0",
+     ",",
+     "store",
+     ")",
+     ")",
+     ";",
+     "quick",
+     "(",
+     "w",
+     ".",
+     "sub",
+     "(",
+     "store",
+     "+",
+     "1",
+     ",",
+     "n",
+     "-",
+     "store",
+     "-",
+     "1",
+     ")",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@F@quick#$@N@Strong@S@subarray>#*c#v#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 0
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": null,
+  "inv_words": [],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  }
+ }
+}

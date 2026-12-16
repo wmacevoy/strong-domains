@@ -1,0 +1,1301 @@
+{
+ "tree": 1,
+ "class": "Twice",
+ "klass": {
+  "~": "Klass",
+  "name": "Twice",
+  "qual": "Outside::Twice",
+  "place": "Twice.subject.hpp:28:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "first",
+    "type": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": 16,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Twice.subject.hpp:2834"
+   },
+   {
+    "~": "Field",
+    "#": 1,
+    "name": "second",
+    "type": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": 16,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Twice.subject.hpp:2861"
+   },
+   {
+    "~": "Field",
+    "#": 2,
+    "name": "got",
+    "type": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Twice.subject.hpp:2884"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "first",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ],
+    [
+     "second",
+     {
+      "~": "ref",
+      "to": 1
+     }
+    ],
+    [
+     "got",
+     {
+      "~": "ref",
+      "to": 2
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 3,
+    "name": "gather",
+    "const": false,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": true
+    },
+    "place": "Twice.subject.hpp:39:8",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Twice.subject.hpp:40:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Decl",
+       "place": "Twice.subject.hpp:41:9",
+       "parens": 0,
+       "x": "a",
+       "type": {
+        "~": "Int",
+        "width": 32,
+        "signed": true,
+        "is_bool": false
+       },
+       "value": {
+        "~": "OutCall",
+        "place": "Twice.subject.hpp:41:13",
+        "parens": 0,
+        "name": "take_in",
+        "args": [
+         {
+          "~": "tuple",
+          "items": [
+           "out",
+           "write",
+           {
+            "~": "tuple",
+            "items": [
+             "first",
+             null,
+             null
+            ]
+           }
+          ]
+         },
+         {
+          "~": "tuple",
+          "items": [
+           "n",
+           "int",
+           {
+            "~": "tuple",
+            "items": [
+             {
+              "~": "Lit",
+              "place": "Twice.subject.hpp:41:29",
+              "parens": 0,
+              "value": 16,
+              "width": 64,
+              "written": "16",
+              "converted": {
+               "~": "Int",
+               "width": 64,
+               "signed": false,
+               "is_bool": false
+              }
+             },
+             false
+            ]
+           }
+          ]
+         }
+        ],
+        "result": {
+         "~": "tuple",
+         "items": [
+          32,
+          true
+         ]
+        },
+        "lengths": [],
+        "nth": 0,
+        "contract": {
+         "~": "dict",
+         "items": [
+          [
+           "reads",
+           []
+          ],
+          [
+           "writes",
+           [
+            {
+             "~": "tuple",
+             "items": [
+              "out",
+              "n"
+             ]
+            }
+           ]
+          ],
+          [
+           "keeps",
+           []
+          ],
+          [
+           "gives",
+           {
+            "~": "tuple",
+            "items": [
+             "-1",
+             "n"
+            ]
+           }
+          ],
+          [
+           "file",
+           "/home/paradox/projects/sd-tree/prover/sample/outside/twice.h"
+          ],
+          [
+           "of",
+           null
+          ],
+          [
+           "throws",
+           false
+          ],
+          [
+           "index",
+           0
+          ],
+          [
+           "usr",
+           "c:@F@take_in#*c#l#"
+          ],
+          [
+           "sig",
+           {
+            "~": "tuple",
+            "items": [
+             "int",
+             [
+              {
+               "~": "tuple",
+               "items": [
+                "unsigned char *",
+                "out"
+               ]
+              },
+              {
+               "~": "tuple",
+               "items": [
+                "uint64_t",
+                "n"
+               ]
+              }
+             ],
+             [],
+             false
+            ]
+           }
+          ]
+         ]
+        }
+       },
+       "word": "int"
+      },
+      {
+       "~": "Decl",
+       "place": "Twice.subject.hpp:42:9",
+       "parens": 0,
+       "x": "b",
+       "type": {
+        "~": "Int",
+        "width": 32,
+        "signed": true,
+        "is_bool": false
+       },
+       "value": {
+        "~": "OutCall",
+        "place": "Twice.subject.hpp:42:13",
+        "parens": 0,
+        "name": "take_in",
+        "args": [
+         {
+          "~": "tuple",
+          "items": [
+           "out",
+           "write",
+           {
+            "~": "tuple",
+            "items": [
+             "second",
+             null,
+             null
+            ]
+           }
+          ]
+         },
+         {
+          "~": "tuple",
+          "items": [
+           "n",
+           "int",
+           {
+            "~": "tuple",
+            "items": [
+             {
+              "~": "Lit",
+              "place": "Twice.subject.hpp:42:30",
+              "parens": 0,
+              "value": 16,
+              "width": 64,
+              "written": "16",
+              "converted": {
+               "~": "Int",
+               "width": 64,
+               "signed": false,
+               "is_bool": false
+              }
+             },
+             false
+            ]
+           }
+          ]
+         }
+        ],
+        "result": {
+         "~": "tuple",
+         "items": [
+          32,
+          true
+         ]
+        },
+        "lengths": [],
+        "nth": 1,
+        "contract": {
+         "~": "dict",
+         "items": [
+          [
+           "reads",
+           []
+          ],
+          [
+           "writes",
+           [
+            {
+             "~": "tuple",
+             "items": [
+              "out",
+              "n"
+             ]
+            }
+           ]
+          ],
+          [
+           "keeps",
+           []
+          ],
+          [
+           "gives",
+           {
+            "~": "tuple",
+            "items": [
+             "-1",
+             "n"
+            ]
+           }
+          ],
+          [
+           "file",
+           "/home/paradox/projects/sd-tree/prover/sample/outside/twice.h"
+          ],
+          [
+           "of",
+           null
+          ],
+          [
+           "throws",
+           false
+          ],
+          [
+           "index",
+           0
+          ],
+          [
+           "usr",
+           "c:@F@take_in#*c#l#"
+          ],
+          [
+           "sig",
+           {
+            "~": "tuple",
+            "items": [
+             "int",
+             [
+              {
+               "~": "tuple",
+               "items": [
+                "unsigned char *",
+                "out"
+               ]
+              },
+              {
+               "~": "tuple",
+               "items": [
+                "uint64_t",
+                "n"
+               ]
+              }
+             ],
+             [],
+             false
+            ]
+           }
+          ]
+         ]
+        }
+       },
+       "word": "int"
+      },
+      {
+       "~": "Ite",
+       "place": "Twice.subject.hpp:43:5",
+       "parens": 0,
+       "c": {
+        "~": "Logic",
+        "place": "Twice.subject.hpp:43:10",
+        "parens": 0,
+        "op": "||",
+        "a": {
+         "~": "Cmp",
+         "place": "Twice.subject.hpp:43:10",
+         "parens": 0,
+         "op": "<",
+         "a": {
+          "~": "Conv",
+          "place": "Twice.subject.hpp:43:10",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": true,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": true,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Twice.subject.hpp:43:10",
+           "parens": 0,
+           "x": "a",
+           "what": "local",
+           "decl": "gen/Twice.subject.hpp:3092"
+          },
+          "cast": false,
+          "same": true
+         },
+         "b": {
+          "~": "Lit",
+          "place": "Twice.subject.hpp:43:14",
+          "parens": 0,
+          "value": 0,
+          "width": 32,
+          "written": "0",
+          "converted": null
+         },
+         "signed": true
+        },
+        "b": {
+         "~": "Cmp",
+         "place": "Twice.subject.hpp:43:19",
+         "parens": 0,
+         "op": "<",
+         "a": {
+          "~": "Conv",
+          "place": "Twice.subject.hpp:43:19",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": true,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": true,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Twice.subject.hpp:43:19",
+           "parens": 0,
+           "x": "b",
+           "what": "local",
+           "decl": "gen/Twice.subject.hpp:3126"
+          },
+          "cast": false,
+          "same": true
+         },
+         "b": {
+          "~": "Lit",
+          "place": "Twice.subject.hpp:43:23",
+          "parens": 0,
+          "value": 0,
+          "width": 32,
+          "written": "0",
+          "converted": null
+         },
+         "signed": true
+        }
+       },
+       "then": {
+        "~": "Block",
+        "place": "Twice.subject.hpp:43:27",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Ret",
+          "place": "Twice.subject.hpp:44:7",
+          "parens": 0,
+          "value": {
+           "~": "Truth",
+           "place": "Twice.subject.hpp:44:14",
+           "parens": 0,
+           "value": false
+          }
+         }
+        ]
+       },
+       "other": null
+      },
+      {
+       "~": "Set",
+       "place": "Twice.subject.hpp:46:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Twice.subject.hpp:46:5",
+        "parens": 0,
+        "x": "got",
+        "what": "field",
+        "decl": "gen/Twice.subject.hpp:2884"
+       },
+       "value": {
+        "~": "Bin",
+        "place": "Twice.subject.hpp:46:11",
+        "parens": 0,
+        "op": "+",
+        "a": {
+         "~": "Conv",
+         "place": "Twice.subject.hpp:46:11",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Conv",
+          "place": "Twice.subject.hpp:46:21",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": true,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Conv",
+           "place": "Twice.subject.hpp:46:21",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 32,
+            "signed": true,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 32,
+            "signed": true,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "Twice.subject.hpp:46:21",
+            "parens": 0,
+            "x": "a",
+            "what": "local",
+            "decl": "gen/Twice.subject.hpp:3092"
+           },
+           "cast": false,
+           "same": true
+          },
+          "cast": false,
+          "same": false
+         },
+         "cast": true,
+         "same": true
+        },
+        "b": {
+         "~": "Conv",
+         "place": "Twice.subject.hpp:46:25",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Conv",
+          "place": "Twice.subject.hpp:46:35",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": true,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Conv",
+           "place": "Twice.subject.hpp:46:35",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 32,
+            "signed": true,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 32,
+            "signed": true,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "Twice.subject.hpp:46:35",
+            "parens": 0,
+            "x": "b",
+            "what": "local",
+            "decl": "gen/Twice.subject.hpp:3126"
+           },
+           "cast": false,
+           "same": true
+          },
+          "cast": false,
+          "same": false
+         },
+         "cast": true,
+         "same": true
+        }
+       }
+      },
+      {
+       "~": "Ret",
+       "place": "Twice.subject.hpp:47:5",
+       "parens": 0,
+       "value": {
+        "~": "Truth",
+        "place": "Twice.subject.hpp:47:12",
+        "parens": 0,
+        "value": true
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": true,
+    "ends": false,
+    "words": [
+     "{",
+     "int",
+     "a",
+     "=",
+     "take_in",
+     "(",
+     "first",
+     ",",
+     "16",
+     ")",
+     ";",
+     "int",
+     "b",
+     "=",
+     "take_in",
+     "(",
+     "second",
+     ",",
+     "16",
+     ")",
+     ";",
+     "if",
+     "(",
+     "a",
+     "<",
+     "0",
+     "||",
+     "b",
+     "<",
+     "0",
+     ")",
+     "{",
+     "return",
+     "false",
+     ";",
+     "}",
+     "got",
+     "=",
+     "(",
+     "uint64_t",
+     ")",
+     "a",
+     "+",
+     "(",
+     "uint64_t",
+     ")",
+     "b",
+     ";",
+     "return",
+     "true",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Outside@S@Twice@F@gather#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 4,
+    "name": "forget",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Twice.subject.hpp:51:8",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Twice.subject.hpp:51:32",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "OutDo",
+       "place": "Twice.subject.hpp:51:34",
+       "parens": 0,
+       "call": {
+        "~": "OutCall",
+        "place": "Twice.subject.hpp:51:34",
+        "parens": 0,
+        "name": "shred",
+        "args": [
+         {
+          "~": "tuple",
+          "items": [
+           "w",
+           "write",
+           {
+            "~": "tuple",
+            "items": [
+             "first",
+             null,
+             null
+            ]
+           }
+          ]
+         }
+        ],
+        "result": null,
+        "lengths": [
+         {
+          "~": "tuple",
+          "items": [
+           "w",
+           {
+            "~": "Lit",
+            "place": "Twice.subject.hpp:51:82",
+            "parens": 0,
+            "value": 16,
+            "width": 64,
+            "written": "16",
+            "converted": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            }
+           }
+          ]
+         }
+        ],
+        "nth": 0,
+        "contract": {
+         "~": "dict",
+         "items": [
+          [
+           "reads",
+           []
+          ],
+          [
+           "writes",
+           [
+            {
+             "~": "tuple",
+             "items": [
+              "w",
+              "size"
+             ]
+            }
+           ]
+          ],
+          [
+           "keeps",
+           []
+          ],
+          [
+           "gives",
+           null
+          ],
+          [
+           "file",
+           "/home/paradox/projects/sd-tree/prover/sample/outside/twice.h"
+          ],
+          [
+           "of",
+           null
+          ],
+          [
+           "throws",
+           false
+          ],
+          [
+           "index",
+           1
+          ],
+          [
+           "usr",
+           "c:@F@shred#$@N@Strong@S@subarray>#*c#v#"
+          ],
+          [
+           "sig",
+           {
+            "~": "tuple",
+            "items": [
+             "void",
+             [
+              {
+               "~": "tuple",
+               "items": [
+                "Strong::subarray<unsigned char *>",
+                "w"
+               ]
+              }
+             ],
+             [],
+             true
+            ]
+           }
+          ]
+         ]
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": true,
+    "ends": false,
+    "words": [
+     "{",
+     "shred",
+     "(",
+     "Strong",
+     "::",
+     "subarray",
+     "<",
+     "unsigned",
+     "char",
+     "*",
+     ">",
+     "(",
+     "first",
+     ",",
+     "16",
+     ")",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Outside@S@Twice@F@forget#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 5,
+    "name": "later",
+    "const": true,
+    "public": true,
+    "result": null,
+    "place": "Twice.subject.hpp:54:42",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Twice.subject.hpp:55:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Gives",
+       "place": "Twice.subject.hpp:56:50",
+       "parens": 0,
+       "x": "w",
+       "spans": [
+        {
+         "~": "tuple",
+         "items": [
+          "second",
+          null,
+          null,
+          {
+           "~": "Lit",
+           "place": "Twice.subject.hpp:56:61",
+           "parens": 0,
+           "value": 16,
+           "width": 64,
+           "written": "16",
+           "converted": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "~": "Ret",
+       "place": "Twice.subject.hpp:57:5",
+       "parens": 0,
+       "value": null
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "const",
+     "Strong",
+     "::",
+     "subarray",
+     "<",
+     "const",
+     "unsigned",
+     "char",
+     "*",
+     ">",
+     "w",
+     "(",
+     "second",
+     ",",
+     "16",
+     ")",
+     ";",
+     "return",
+     "w",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": "Strong::subarray<unsigned char *>",
+    "usr": "c:@N@Outside@S@Twice@F@later#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 6,
+    "name": "size",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Twice.subject.hpp:60:12",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Twice.subject.hpp:60:40",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Twice.subject.hpp:60:42",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Twice.subject.hpp:60:49",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Twice.subject.hpp:60:49",
+         "parens": 0,
+         "x": "got",
+         "what": "field",
+         "decl": "gen/Twice.subject.hpp:2884"
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "got",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Outside@S@Twice@F@size#1",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 3
+   },
+   {
+    "~": "ref",
+    "to": 4
+   },
+   {
+    "~": "ref",
+    "to": 5
+   },
+   {
+    "~": "ref",
+    "to": 6
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Twice.subject.hpp:36:3",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Twice.subject.hpp:36:50",
+     "parens": 0,
+     "stmts": []
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "}"
+    ],
+    "inits": [
+     {
+      "~": "Init",
+      "place": "Twice.subject.hpp:36:22",
+      "parens": 0,
+      "field": "first",
+      "value": null
+     },
+     {
+      "~": "Init",
+      "place": "Twice.subject.hpp:36:31",
+      "parens": 0,
+      "field": "second",
+      "value": null
+     },
+     {
+      "~": "Init",
+      "place": "Twice.subject.hpp:36:41",
+      "parens": 0,
+      "field": "got",
+      "value": {
+       "~": "Lit",
+       "place": "Twice.subject.hpp:36:46",
+       "parens": 0,
+       "value": 0,
+       "width": 64,
+       "written": "0",
+       "converted": {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       }
+      }
+     }
+    ],
+    "unread": null,
+    "usr": "c:@N@Outside@S@Twice@F@Twice#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Cmp",
+   "place": "Twice.subject.hpp:62:35",
+   "parens": 0,
+   "op": "<=",
+   "a": {
+    "~": "Conv",
+    "place": "Twice.subject.hpp:62:35",
+    "parens": 0,
+    "src": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "dst": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "e": {
+     "~": "Name",
+     "place": "Twice.subject.hpp:62:35",
+     "parens": 0,
+     "x": "got",
+     "what": "field",
+     "decl": "gen/Twice.subject.hpp:2884"
+    },
+    "cast": false,
+    "same": false
+   },
+   "b": {
+    "~": "Lit",
+    "place": "Twice.subject.hpp:62:42",
+    "parens": 0,
+    "value": 32,
+    "width": 64,
+    "written": "32",
+    "converted": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    }
+   },
+   "signed": false
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "got",
+   "<=",
+   "32",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  }
+ }
+}

@@ -1,0 +1,1099 @@
+{
+ "tree": 1,
+ "class": "Inbox",
+ "klass": {
+  "~": "Klass",
+  "name": "Inbox",
+  "qual": "Strong::Inbox",
+  "place": "Inbox.subject.hpp:70:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "held",
+    "type": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": 64,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Inbox.subject.hpp:3903"
+   },
+   {
+    "~": "Field",
+    "#": 1,
+    "name": "count",
+    "type": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Inbox.subject.hpp:3924"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "held",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ],
+    [
+     "count",
+     {
+      "~": "ref",
+      "to": 1
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 2,
+    "name": "keep",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Inbox.subject.hpp:80:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "p",
+       {
+        "~": "BytesT",
+        "length": "n",
+        "readable": true,
+        "ctype": "unsigned char",
+        "fixed": null,
+        "bounds": {
+         "~": "tuple",
+         "items": [
+          0,
+          64,
+          "Strong::bounded_of<unsigned long, 0, 64>"
+         ]
+        },
+        "written": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "p",
+     "n"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": [
+      [
+       "n",
+       "p"
+      ]
+     ]
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Inbox.subject.hpp:81:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Memcpy",
+       "place": "Inbox.subject.hpp:82:5",
+       "parens": 0,
+       "field": "held",
+       "k": null,
+       "src_field": null,
+       "src_view": "p",
+       "j": null,
+       "n": {
+        "~": "Size",
+        "place": "Inbox.subject.hpp:82:22",
+        "parens": 0,
+        "view": "p"
+       },
+       "src_obj": null,
+       "dst_num": null,
+       "src_num": null
+      },
+      {
+       "~": "Set",
+       "place": "Inbox.subject.hpp:83:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Inbox.subject.hpp:83:5",
+        "parens": 0,
+        "x": "count",
+        "what": "field",
+        "decl": "gen/Inbox.subject.hpp:3924"
+       },
+       "value": {
+        "~": "Size",
+        "place": "Inbox.subject.hpp:83:13",
+        "parens": 0,
+        "view": "p"
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "memcpy",
+     "(",
+     "held",
+     ",",
+     "p",
+     ",",
+     "n",
+     ".",
+     "number",
+     "(",
+     ")",
+     ")",
+     ";",
+     "count",
+     "=",
+     "n",
+     ".",
+     "number",
+     "(",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Strong@S@Inbox@F@keep#*1c#$@N@Strong@S@bounded_of>#l#Vl0#Vl64#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 3,
+    "name": "at",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Inbox.subject.hpp:87:12",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "i",
+       {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "i"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Inbox.subject.hpp:88:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "Inbox.subject.hpp:89:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Inbox.subject.hpp:89:10",
+        "parens": 0,
+        "op": ">=",
+        "a": {
+         "~": "Conv",
+         "place": "Inbox.subject.hpp:89:10",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Inbox.subject.hpp:89:10",
+          "parens": 0,
+          "x": "i",
+          "what": "param",
+          "decl": "gen/Inbox.subject.hpp:4211"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Conv",
+         "place": "Inbox.subject.hpp:89:15",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Inbox.subject.hpp:89:15",
+          "parens": 0,
+          "x": "count",
+          "what": "field",
+          "decl": "gen/Inbox.subject.hpp:3924"
+         },
+         "cast": false,
+         "same": false
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Block",
+        "place": "Inbox.subject.hpp:89:23",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Ret",
+          "place": "Inbox.subject.hpp:90:7",
+          "parens": 0,
+          "value": {
+           "~": "Lit",
+           "place": "Inbox.subject.hpp:90:14",
+           "parens": 0,
+           "value": 0,
+           "width": 32,
+           "written": "0",
+           "converted": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           }
+          }
+         }
+        ]
+       },
+       "other": null
+      },
+      {
+       "~": "Ret",
+       "place": "Inbox.subject.hpp:92:5",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Inbox.subject.hpp:92:12",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Conv",
+         "place": "Inbox.subject.hpp:92:12",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 8,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 8,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Elem",
+          "place": "Inbox.subject.hpp:92:12",
+          "parens": 0,
+          "field": "held",
+          "index": {
+           "~": "Conv",
+           "place": "Inbox.subject.hpp:92:17",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "Inbox.subject.hpp:92:17",
+            "parens": 0,
+            "x": "i",
+            "what": "param",
+            "decl": "gen/Inbox.subject.hpp:4211"
+           },
+           "cast": false,
+           "same": true
+          },
+          "lit": null
+         },
+         "cast": false,
+         "same": false
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "i",
+     ">=",
+     "count",
+     ")",
+     "{",
+     "return",
+     "0",
+     ";",
+     "}",
+     "return",
+     "held",
+     "[",
+     "i",
+     "]",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Strong@S@Inbox@F@at#l#1",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 2
+   },
+   {
+    "~": "ref",
+    "to": 3
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": [
+    [
+     "bounded_of",
+     {
+      "~": "Klass",
+      "name": "bounded_of",
+      "qual": "Strong::bounded_of",
+      "place": "Inbox.subject.hpp:35:7",
+      "is_function": false,
+      "fields": [
+       {
+        "~": "Field",
+        "#": 4,
+        "name": "value",
+        "type": {
+         "~": "GenT"
+        },
+        "count": null,
+        "chars": false,
+        "buffer": null,
+        "decl": "gen/Inbox.subject.hpp:3070"
+       }
+      ],
+      "field": {
+       "~": "dict",
+       "items": [
+        [
+         "value",
+         {
+          "~": "ref",
+          "to": 4
+         }
+        ]
+       ]
+      },
+      "constants": {
+       "~": "dict",
+       "items": []
+      },
+      "constant_usrs": {
+       "~": "dict",
+       "items": []
+      },
+      "methods": [
+       {
+        "~": "Method",
+        "#": 5,
+        "name": "number",
+        "const": true,
+        "public": true,
+        "result": {
+         "~": "GenT"
+        },
+        "place": "Inbox.subject.hpp:54:5",
+        "params": [],
+        "declared": [],
+        "lengths": {
+         "~": "dict",
+         "items": []
+        },
+        "lent": [],
+        "borrowed": [],
+        "body": {
+         "~": "Block",
+         "place": "Inbox.subject.hpp:54:35",
+         "parens": 0,
+         "stmts": [
+          {
+           "~": "Ret",
+           "place": "Inbox.subject.hpp:54:37",
+           "parens": 0,
+           "value": {
+            "~": "Name",
+            "place": "Inbox.subject.hpp:54:44",
+            "parens": 0,
+            "x": "value",
+            "what": "field",
+            "decl": "gen/Inbox.subject.hpp:3070"
+           }
+          }
+         ]
+        },
+        "pre": [],
+        "tested": false,
+        "fuel": false,
+        "post": [],
+        "rec": false,
+        "throws": false,
+        "world": false,
+        "ends": false,
+        "words": [
+         "{",
+         "return",
+         "value",
+         ";",
+         "}"
+        ],
+        "inits": [],
+        "unread": null,
+        "usr": "c:@N@Strong@ST>3#T#Nt0.0#NS0_@bounded_of@F@number#1",
+        "dtor": false,
+        "throws_said": null
+       }
+      ],
+      "public": [
+       {
+        "~": "ref",
+        "to": 5
+       }
+      ],
+      "gives": {
+       "~": "dict",
+       "items": []
+      },
+      "uses": {
+       "~": "dict",
+       "items": []
+      },
+      "ctors": [
+       {
+        "~": "Method",
+        "#": 6,
+        "name": "new",
+        "const": false,
+        "public": true,
+        "result": null,
+        "place": "Inbox.subject.hpp:43:12",
+        "params": [
+         {
+          "~": "tuple",
+          "items": [
+           "raw",
+           {
+            "~": "GenT"
+           }
+          ]
+         }
+        ],
+        "declared": [
+         "raw"
+        ],
+        "lengths": {
+         "~": "dict",
+         "items": []
+        },
+        "lent": [],
+        "borrowed": [],
+        "body": {
+         "~": "Block",
+         "place": "Inbox.subject.hpp:43:75",
+         "parens": 0,
+         "stmts": [
+          {
+           "~": "Skip",
+           "place": "Inbox.subject.hpp:43:77",
+           "parens": 0
+          }
+         ]
+        },
+        "pre": [
+         {
+          "~": "Logic",
+          "place": "Inbox.subject.hpp:43:88",
+          "parens": 0,
+          "op": "&&",
+          "a": {
+           "~": "Cmp",
+           "place": "Inbox.subject.hpp:43:88",
+           "parens": 0,
+           "op": "<=",
+           "a": {
+            "~": "Name",
+            "place": "Inbox.subject.hpp:43:88",
+            "parens": 0,
+            "x": "A",
+            "what": "generic",
+            "decl": "gen/Inbox.subject.hpp:2945"
+           },
+           "b": {
+            "~": "Name",
+            "place": "Inbox.subject.hpp:43:93",
+            "parens": 0,
+            "x": "raw",
+            "what": "param",
+            "decl": "gen/Inbox.subject.hpp:3111"
+           },
+           "signed": false
+          },
+          "b": {
+           "~": "Cmp",
+           "place": "Inbox.subject.hpp:43:100",
+           "parens": 0,
+           "op": "<=",
+           "a": {
+            "~": "Name",
+            "place": "Inbox.subject.hpp:43:100",
+            "parens": 0,
+            "x": "raw",
+            "what": "param",
+            "decl": "gen/Inbox.subject.hpp:3111"
+           },
+           "b": {
+            "~": "Name",
+            "place": "Inbox.subject.hpp:43:107",
+            "parens": 0,
+            "x": "B",
+            "what": "generic",
+            "decl": "gen/Inbox.subject.hpp:2950"
+           },
+           "signed": false
+          }
+         }
+        ],
+        "tested": false,
+        "fuel": false,
+        "post": [],
+        "rec": false,
+        "throws": false,
+        "world": false,
+        "ends": false,
+        "words": [
+         "{",
+         "prooc_pre",
+         "(",
+         "A",
+         "<=",
+         "raw",
+         "&&",
+         "raw",
+         "<=",
+         "B",
+         ")",
+         ";",
+         "}"
+        ],
+        "inits": [
+         {
+          "~": "Init",
+          "place": "Inbox.subject.hpp:43:62",
+          "parens": 0,
+          "field": "value",
+          "value": {
+           "~": "Name",
+           "place": "Inbox.subject.hpp:43:69",
+           "parens": 0,
+           "x": "raw",
+           "what": "param",
+           "decl": "gen/Inbox.subject.hpp:3111"
+          }
+         }
+        ],
+        "unread": null,
+        "usr": "c:@N@Strong@ST>3#T#Nt0.0#NS0_@bounded_of@F@bounded_of#S0_#",
+        "dtor": false,
+        "throws_said": null
+       }
+      ],
+      "factories": [
+       {
+        "~": "Method",
+        "name": "checked",
+        "const": false,
+        "public": true,
+        "result": null,
+        "place": "Inbox.subject.hpp:46:21",
+        "params": [
+         {
+          "~": "tuple",
+          "items": [
+           "raw",
+           {
+            "~": "GenT"
+           }
+          ]
+         }
+        ],
+        "declared": [
+         "raw"
+        ],
+        "lengths": {
+         "~": "dict",
+         "items": []
+        },
+        "lent": [],
+        "borrowed": [],
+        "body": {
+         "~": "Block",
+         "place": "",
+         "parens": 0,
+         "stmts": [
+          {
+           "~": "Ite",
+           "place": "Inbox.subject.hpp:48:5",
+           "parens": 0,
+           "c": {
+            "~": "LNot",
+            "place": "Inbox.subject.hpp:48:10",
+            "parens": 0,
+            "c": {
+             "~": "Logic",
+             "place": "Inbox.subject.hpp:48:13",
+             "parens": 1,
+             "op": "&&",
+             "a": {
+              "~": "Cmp",
+              "place": "Inbox.subject.hpp:48:13",
+              "parens": 0,
+              "op": "<=",
+              "a": {
+               "~": "Name",
+               "place": "Inbox.subject.hpp:48:13",
+               "parens": 0,
+               "x": "A",
+               "what": "generic",
+               "decl": "gen/Inbox.subject.hpp:2945"
+              },
+              "b": {
+               "~": "Name",
+               "place": "Inbox.subject.hpp:48:18",
+               "parens": 0,
+               "x": "raw",
+               "what": "param",
+               "decl": "gen/Inbox.subject.hpp:3348"
+              },
+              "signed": false
+             },
+             "b": {
+              "~": "Cmp",
+              "place": "Inbox.subject.hpp:48:25",
+              "parens": 0,
+              "op": "<=",
+              "a": {
+               "~": "Name",
+               "place": "Inbox.subject.hpp:48:25",
+               "parens": 0,
+               "x": "raw",
+               "what": "param",
+               "decl": "gen/Inbox.subject.hpp:3348"
+              },
+              "b": {
+               "~": "Name",
+               "place": "Inbox.subject.hpp:48:32",
+               "parens": 0,
+               "x": "B",
+               "what": "generic",
+               "decl": "gen/Inbox.subject.hpp:2950"
+              },
+              "signed": false
+             }
+            }
+           },
+           "then": {
+            "~": "Block",
+            "place": "Inbox.subject.hpp:48:38",
+            "parens": 0,
+            "stmts": [
+             {
+              "~": "Throw",
+              "place": "Inbox.subject.hpp:49:7",
+              "parens": 0
+             }
+            ]
+           },
+           "other": null
+          }
+         ]
+        },
+        "pre": [],
+        "tested": false,
+        "fuel": false,
+        "post": [],
+        "rec": false,
+        "throws": true,
+        "world": false,
+        "ends": false,
+        "words": [
+         "if",
+         "(",
+         "!",
+         "(",
+         "A",
+         "<=",
+         "raw",
+         "&&",
+         "raw",
+         "<=",
+         "B",
+         ")",
+         ")",
+         "{",
+         "throw",
+         "out_of_bounds",
+         "(",
+         ")",
+         ";",
+         "}"
+        ],
+        "inits": [],
+        "unread": null,
+        "usr": "c:@N@Strong@ST>3#T#Nt0.0#NS0_@bounded_of@F@checked#S0_#S",
+        "dtor": false,
+        "throws_said": [
+         "out_of_bounds"
+        ],
+        "makes": {
+         "~": "ref",
+         "to": 6
+        }
+       }
+      ],
+      "only": false,
+      "handles": {
+       "~": "set",
+       "items": []
+      },
+      "inv": {
+       "~": "Logic",
+       "place": "Inbox.subject.hpp:56:35",
+       "parens": 0,
+       "op": "&&",
+       "a": {
+        "~": "Cmp",
+        "place": "Inbox.subject.hpp:56:35",
+        "parens": 0,
+        "op": "<=",
+        "a": {
+         "~": "Name",
+         "place": "Inbox.subject.hpp:56:35",
+         "parens": 0,
+         "x": "A",
+         "what": "generic",
+         "decl": "gen/Inbox.subject.hpp:2945"
+        },
+        "b": {
+         "~": "Name",
+         "place": "Inbox.subject.hpp:56:40",
+         "parens": 0,
+         "x": "value",
+         "what": "field",
+         "decl": "gen/Inbox.subject.hpp:3070"
+        },
+        "signed": false
+       },
+       "b": {
+        "~": "Cmp",
+        "place": "Inbox.subject.hpp:56:49",
+        "parens": 0,
+        "op": "<=",
+        "a": {
+         "~": "Name",
+         "place": "Inbox.subject.hpp:56:49",
+         "parens": 0,
+         "x": "value",
+         "what": "field",
+         "decl": "gen/Inbox.subject.hpp:3070"
+        },
+        "b": {
+         "~": "Name",
+         "place": "Inbox.subject.hpp:56:58",
+         "parens": 0,
+         "x": "B",
+         "what": "generic",
+         "decl": "gen/Inbox.subject.hpp:2950"
+        },
+        "signed": false
+       }
+      },
+      "inv_words": [
+       "{",
+       "return",
+       "A",
+       "<=",
+       "value",
+       "&&",
+       "value",
+       "<=",
+       "B",
+       ";",
+       "}"
+      ],
+      "generic": {
+       "~": "tuple",
+       "items": [
+        "T",
+        [
+         "A",
+         "B"
+        ]
+       ]
+      },
+      "usr": "c:@N@Strong@ST>3#T#Nt0.0#NS0_@bounded_of"
+     }
+    ]
+   ]
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Inbox.subject.hpp:77:3",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Inbox.subject.hpp:77:41",
+     "parens": 0,
+     "stmts": []
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "}"
+    ],
+    "inits": [
+     {
+      "~": "Init",
+      "place": "Inbox.subject.hpp:77:22",
+      "parens": 0,
+      "field": "held",
+      "value": null
+     },
+     {
+      "~": "Init",
+      "place": "Inbox.subject.hpp:77:30",
+      "parens": 0,
+      "field": "count",
+      "value": {
+       "~": "Lit",
+       "place": "Inbox.subject.hpp:77:37",
+       "parens": 0,
+       "value": 0,
+       "width": 64,
+       "written": "0",
+       "converted": {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       }
+      }
+     }
+    ],
+    "unread": null,
+    "usr": "c:@N@Strong@S@Inbox@F@Inbox#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Cmp",
+   "place": "Inbox.subject.hpp:95:35",
+   "parens": 0,
+   "op": "<=",
+   "a": {
+    "~": "Conv",
+    "place": "Inbox.subject.hpp:95:35",
+    "parens": 0,
+    "src": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "dst": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "e": {
+     "~": "Name",
+     "place": "Inbox.subject.hpp:95:35",
+     "parens": 0,
+     "x": "count",
+     "what": "field",
+     "decl": "gen/Inbox.subject.hpp:3924"
+    },
+    "cast": false,
+    "same": false
+   },
+   "b": {
+    "~": "Lit",
+    "place": "Inbox.subject.hpp:95:44",
+    "parens": 0,
+    "value": 64,
+    "width": 64,
+    "written": "64",
+    "converted": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    }
+   },
+   "signed": false
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "count",
+   "<=",
+   "64",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  }
+ }
+}

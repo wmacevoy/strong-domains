@@ -1,0 +1,555 @@
+{
+ "tree": 1,
+ "class": "Checksum",
+ "klass": {
+  "~": "Klass",
+  "name": "Checksum",
+  "qual": "Wire::Checksum",
+  "place": "Checksum.subject.hpp:27:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "sum",
+    "type": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Checksum.subject.hpp:2745"
+   },
+   {
+    "~": "Field",
+    "#": 1,
+    "name": "bytes",
+    "type": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Checksum.subject.hpp:2761"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "sum",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ],
+    [
+     "bytes",
+     {
+      "~": "ref",
+      "to": 1
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 2,
+    "name": "add",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Checksum.subject.hpp:36:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "data",
+       {
+        "~": "BytesT",
+        "length": null,
+        "readable": true,
+        "ctype": "Strong::subarray<const unsigned char *>",
+        "fixed": null,
+        "bounds": null,
+        "written": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "data"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Checksum.subject.hpp:37:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "ForLoop",
+       "place": "Checksum.subject.hpp:38:5",
+       "parens": 0,
+       "init": {
+        "~": "Decl",
+        "place": "Checksum.subject.hpp:38:20",
+        "parens": 0,
+        "x": "i",
+        "type": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "value": {
+         "~": "Lit",
+         "place": "Checksum.subject.hpp:38:24",
+         "parens": 0,
+         "value": 0,
+         "width": 64,
+         "written": "0",
+         "converted": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "word": "uint64_t"
+       },
+       "c": {
+        "~": "Cmp",
+        "place": "Checksum.subject.hpp:38:27",
+        "parens": 0,
+        "op": "<",
+        "a": {
+         "~": "Conv",
+         "place": "Checksum.subject.hpp:38:27",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Checksum.subject.hpp:38:27",
+          "parens": 0,
+          "x": "i",
+          "what": "local",
+          "decl": "gen/Checksum.subject.hpp:2916"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Size",
+         "place": "Checksum.subject.hpp:38:31",
+         "parens": 0,
+         "view": "data"
+        },
+        "signed": false
+       },
+       "inc": {
+        "~": "Step",
+        "place": "Checksum.subject.hpp:38:44",
+        "parens": 0,
+        "op": "++",
+        "target": {
+         "~": "Name",
+         "place": "Checksum.subject.hpp:38:44",
+         "parens": 0,
+         "x": "i",
+         "what": "local",
+         "decl": "gen/Checksum.subject.hpp:2916"
+        },
+        "width": 64
+       },
+       "body": {
+        "~": "Block",
+        "place": "Checksum.subject.hpp:38:50",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Compound",
+          "place": "Checksum.subject.hpp:39:7",
+          "parens": 0,
+          "op": "+=",
+          "target": {
+           "~": "Name",
+           "place": "Checksum.subject.hpp:39:7",
+           "parens": 0,
+           "x": "sum",
+           "what": "field",
+           "decl": "gen/Checksum.subject.hpp:2745"
+          },
+          "value": {
+           "~": "Conv",
+           "place": "Checksum.subject.hpp:39:14",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 8,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Byte",
+            "place": "Checksum.subject.hpp:39:14",
+            "parens": 0,
+            "view": "data",
+            "index": {
+             "~": "Conv",
+             "place": "Checksum.subject.hpp:39:23",
+             "parens": 0,
+             "src": {
+              "~": "Int",
+              "width": 64,
+              "signed": false,
+              "is_bool": false
+             },
+             "dst": {
+              "~": "Int",
+              "width": 64,
+              "signed": false,
+              "is_bool": false
+             },
+             "e": {
+              "~": "Name",
+              "place": "Checksum.subject.hpp:39:23",
+              "parens": 0,
+              "x": "i",
+              "what": "local",
+              "decl": "gen/Checksum.subject.hpp:2916"
+             },
+             "cast": false,
+             "same": true
+            },
+            "lit": null,
+            "whole": false
+           },
+           "cast": false,
+           "same": false
+          }
+         }
+        ]
+       }
+      },
+      {
+       "~": "Compound",
+       "place": "Checksum.subject.hpp:41:5",
+       "parens": 0,
+       "op": "+=",
+       "target": {
+        "~": "Name",
+        "place": "Checksum.subject.hpp:41:5",
+        "parens": 0,
+        "x": "bytes",
+        "what": "field",
+        "decl": "gen/Checksum.subject.hpp:2761"
+       },
+       "value": {
+        "~": "Size",
+        "place": "Checksum.subject.hpp:41:14",
+        "parens": 0,
+        "view": "data"
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": true,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "for",
+     "(",
+     "uint64_t",
+     "i",
+     "=",
+     "0",
+     ";",
+     "i",
+     "<",
+     "data",
+     ".",
+     "size",
+     "(",
+     ")",
+     ";",
+     "i",
+     "++",
+     ")",
+     "{",
+     "sum",
+     "+=",
+     "data",
+     ".",
+     "at",
+     "(",
+     "i",
+     ")",
+     ";",
+     "}",
+     "bytes",
+     "+=",
+     "data",
+     ".",
+     "size",
+     "(",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Wire@S@Checksum@F@add#$@N@Strong@S@subarray>#*1c#v#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 3,
+    "name": "get",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Checksum.subject.hpp:44:12",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Checksum.subject.hpp:44:39",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Checksum.subject.hpp:44:41",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Checksum.subject.hpp:44:48",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Checksum.subject.hpp:44:48",
+         "parens": 0,
+         "x": "sum",
+         "what": "field",
+         "decl": "gen/Checksum.subject.hpp:2745"
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "sum",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Wire@S@Checksum@F@get#1",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 2
+   },
+   {
+    "~": "ref",
+    "to": 3
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Checksum.subject.hpp:34:3",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Checksum.subject.hpp:34:46",
+     "parens": 0,
+     "stmts": []
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "}"
+    ],
+    "inits": [
+     {
+      "~": "Init",
+      "place": "Checksum.subject.hpp:34:25",
+      "parens": 0,
+      "field": "sum",
+      "value": {
+       "~": "Lit",
+       "place": "Checksum.subject.hpp:34:30",
+       "parens": 0,
+       "value": 0,
+       "width": 32,
+       "written": "0",
+       "converted": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      }
+     },
+     {
+      "~": "Init",
+      "place": "Checksum.subject.hpp:34:35",
+      "parens": 0,
+      "field": "bytes",
+      "value": {
+       "~": "Lit",
+       "place": "Checksum.subject.hpp:34:42",
+       "parens": 0,
+       "value": 0,
+       "width": 64,
+       "written": "0",
+       "converted": {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       }
+      }
+     }
+    ],
+    "unread": null,
+    "usr": "c:@N@Wire@S@Checksum@F@Checksum#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Truth",
+   "place": "Checksum.subject.hpp:46:35",
+   "parens": 0,
+   "value": true
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "true",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  }
+ }
+}

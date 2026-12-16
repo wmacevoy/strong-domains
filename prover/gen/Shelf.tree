@@ -1,0 +1,816 @@
+{
+ "tree": 1,
+ "class": "Shelf",
+ "klass": {
+  "~": "Klass",
+  "name": "Shelf",
+  "qual": "Stats::Shelf",
+  "place": "Shelf.subject.hpp:26:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "slots",
+    "type": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": 8,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Shelf.subject.hpp:2721"
+   },
+   {
+    "~": "Field",
+    "#": 1,
+    "name": "used",
+    "type": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Shelf.subject.hpp:2742"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "slots",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ],
+    [
+     "used",
+     {
+      "~": "ref",
+      "to": 1
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 2,
+    "name": "add",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Shelf.subject.hpp:35:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "v",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "v"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Shelf.subject.hpp:36:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Skip",
+       "place": "Shelf.subject.hpp:36:5",
+       "parens": 0
+      },
+      {
+       "~": "Set",
+       "place": "Shelf.subject.hpp:37:5",
+       "parens": 0,
+       "target": {
+        "~": "Elem",
+        "place": "Shelf.subject.hpp:37:5",
+        "parens": 0,
+        "field": "slots",
+        "index": {
+         "~": "Conv",
+         "place": "Shelf.subject.hpp:37:11",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Shelf.subject.hpp:37:11",
+          "parens": 0,
+          "x": "used",
+          "what": "field",
+          "decl": "gen/Shelf.subject.hpp:2742"
+         },
+         "cast": false,
+         "same": true
+        },
+        "lit": null
+       },
+       "value": {
+        "~": "Conv",
+        "place": "Shelf.subject.hpp:37:19",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Shelf.subject.hpp:37:19",
+         "parens": 0,
+         "x": "v",
+         "what": "param",
+         "decl": "gen/Shelf.subject.hpp:2822"
+        },
+        "cast": false,
+        "same": true
+       }
+      },
+      {
+       "~": "Compound",
+       "place": "Shelf.subject.hpp:38:5",
+       "parens": 0,
+       "op": "+=",
+       "target": {
+        "~": "Name",
+        "place": "Shelf.subject.hpp:38:5",
+        "parens": 0,
+        "x": "used",
+        "what": "field",
+        "decl": "gen/Shelf.subject.hpp:2742"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Shelf.subject.hpp:38:13",
+        "parens": 0,
+        "value": 1,
+        "width": 32,
+        "written": "1",
+        "converted": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      }
+     ]
+    },
+    "pre": [
+     {
+      "~": "Cmp",
+      "place": "Shelf.subject.hpp:36:16",
+      "parens": 0,
+      "op": "<",
+      "a": {
+       "~": "Conv",
+       "place": "Shelf.subject.hpp:36:16",
+       "parens": 0,
+       "src": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       },
+       "dst": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       },
+       "e": {
+        "~": "Name",
+        "place": "Shelf.subject.hpp:36:16",
+        "parens": 0,
+        "x": "used",
+        "what": "field",
+        "decl": "gen/Shelf.subject.hpp:2742"
+       },
+       "cast": false,
+       "same": true
+      },
+      "b": {
+       "~": "Lit",
+       "place": "Shelf.subject.hpp:36:23",
+       "parens": 0,
+       "value": 8,
+       "width": 32,
+       "written": "8",
+       "converted": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      },
+      "signed": false
+     }
+    ],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "prooc_pre",
+     "(",
+     "used",
+     "<",
+     "8",
+     ")",
+     ";",
+     "slots",
+     "[",
+     "used",
+     "]",
+     "=",
+     "v",
+     ";",
+     "used",
+     "+=",
+     "1",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Stats@S@Shelf@F@add#i#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 3,
+    "name": "at",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Shelf.subject.hpp:41:12",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "i",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "i"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Shelf.subject.hpp:41:51",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Skip",
+       "place": "Shelf.subject.hpp:41:53",
+       "parens": 0
+      },
+      {
+       "~": "Ret",
+       "place": "Shelf.subject.hpp:41:76",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Shelf.subject.hpp:41:83",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Elem",
+         "place": "Shelf.subject.hpp:41:83",
+         "parens": 0,
+         "field": "slots",
+         "index": {
+          "~": "Conv",
+          "place": "Shelf.subject.hpp:41:89",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Shelf.subject.hpp:41:89",
+           "parens": 0,
+           "x": "i",
+           "what": "param",
+           "decl": "gen/Shelf.subject.hpp:2934"
+          },
+          "cast": false,
+          "same": true
+         },
+         "lit": null
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [
+     {
+      "~": "Cmp",
+      "place": "Shelf.subject.hpp:41:64",
+      "parens": 0,
+      "op": "<",
+      "a": {
+       "~": "Conv",
+       "place": "Shelf.subject.hpp:41:64",
+       "parens": 0,
+       "src": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       },
+       "dst": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       },
+       "e": {
+        "~": "Name",
+        "place": "Shelf.subject.hpp:41:64",
+        "parens": 0,
+        "x": "i",
+        "what": "param",
+        "decl": "gen/Shelf.subject.hpp:2934"
+       },
+       "cast": false,
+       "same": true
+      },
+      "b": {
+       "~": "Conv",
+       "place": "Shelf.subject.hpp:41:68",
+       "parens": 0,
+       "src": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       },
+       "dst": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       },
+       "e": {
+        "~": "Name",
+        "place": "Shelf.subject.hpp:41:68",
+        "parens": 0,
+        "x": "used",
+        "what": "field",
+        "decl": "gen/Shelf.subject.hpp:2742"
+       },
+       "cast": false,
+       "same": false
+      },
+      "signed": false
+     }
+    ],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "prooc_pre",
+     "(",
+     "i",
+     "<",
+     "used",
+     ")",
+     ";",
+     "return",
+     "slots",
+     "[",
+     "i",
+     "]",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Stats@S@Shelf@F@at#i#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 4,
+    "name": "first",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Shelf.subject.hpp:43:12",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Shelf.subject.hpp:44:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "Shelf.subject.hpp:45:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Shelf.subject.hpp:45:10",
+        "parens": 0,
+        "op": "==",
+        "a": {
+         "~": "Conv",
+         "place": "Shelf.subject.hpp:45:10",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Shelf.subject.hpp:45:10",
+          "parens": 0,
+          "x": "used",
+          "what": "field",
+          "decl": "gen/Shelf.subject.hpp:2742"
+         },
+         "cast": false,
+         "same": false
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Shelf.subject.hpp:45:18",
+         "parens": 0,
+         "value": 0,
+         "width": 32,
+         "written": "0",
+         "converted": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Ret",
+        "place": "Shelf.subject.hpp:46:7",
+        "parens": 0,
+        "value": {
+         "~": "Lit",
+         "place": "Shelf.subject.hpp:46:14",
+         "parens": 0,
+         "value": 0,
+         "width": 32,
+         "written": "0",
+         "converted": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         }
+        }
+       },
+       "other": null
+      },
+      {
+       "~": "Ret",
+       "place": "Shelf.subject.hpp:47:5",
+       "parens": 0,
+       "value": {
+        "~": "Call",
+        "place": "Shelf.subject.hpp:47:12",
+        "parens": 0,
+        "method": {
+         "~": "ref",
+         "to": 3
+        },
+        "args": [
+         {
+          "~": "Lit",
+          "place": "Shelf.subject.hpp:47:16",
+          "parens": 0,
+          "value": 0,
+          "width": 32,
+          "written": "0",
+          "converted": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          }
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "used",
+     "==",
+     "0",
+     ")",
+     "return",
+     "0",
+     ";",
+     "return",
+     "at",
+     "(",
+     "0",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Stats@S@Shelf@F@first#1",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 2
+   },
+   {
+    "~": "ref",
+    "to": 3
+   },
+   {
+    "~": "ref",
+    "to": 4
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Shelf.subject.hpp:33:3",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Shelf.subject.hpp:33:41",
+     "parens": 0,
+     "stmts": []
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "}"
+    ],
+    "inits": [
+     {
+      "~": "Init",
+      "place": "Shelf.subject.hpp:33:22",
+      "parens": 0,
+      "field": "slots",
+      "value": null
+     },
+     {
+      "~": "Init",
+      "place": "Shelf.subject.hpp:33:31",
+      "parens": 0,
+      "field": "used",
+      "value": {
+       "~": "Lit",
+       "place": "Shelf.subject.hpp:33:37",
+       "parens": 0,
+       "value": 0,
+       "width": 32,
+       "written": "0",
+       "converted": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      }
+     }
+    ],
+    "unread": null,
+    "usr": "c:@N@Stats@S@Shelf@F@Shelf#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Cmp",
+   "place": "Shelf.subject.hpp:50:35",
+   "parens": 0,
+   "op": "<=",
+   "a": {
+    "~": "Conv",
+    "place": "Shelf.subject.hpp:50:35",
+    "parens": 0,
+    "src": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "dst": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "e": {
+     "~": "Name",
+     "place": "Shelf.subject.hpp:50:35",
+     "parens": 0,
+     "x": "used",
+     "what": "field",
+     "decl": "gen/Shelf.subject.hpp:2742"
+    },
+    "cast": false,
+    "same": false
+   },
+   "b": {
+    "~": "Lit",
+    "place": "Shelf.subject.hpp:50:43",
+    "parens": 0,
+    "value": 8,
+    "width": 32,
+    "written": "8",
+    "converted": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    }
+   },
+   "signed": false
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "used",
+   "<=",
+   "8",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  }
+ }
+}

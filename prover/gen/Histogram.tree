@@ -1,0 +1,2047 @@
+{
+ "tree": 1,
+ "class": "Histogram",
+ "klass": {
+  "~": "Klass",
+  "name": "Histogram",
+  "qual": "Stats::Histogram",
+  "place": "Histogram.subject.hpp:27:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "count",
+    "type": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": 8,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Histogram.subject.hpp:2795"
+   },
+   {
+    "~": "Field",
+    "#": 1,
+    "name": "total",
+    "type": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Histogram.subject.hpp:2819"
+   },
+   {
+    "~": "Field",
+    "#": 2,
+    "name": "wrapped",
+    "type": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": true
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Histogram.subject.hpp:2833"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "count",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ],
+    [
+     "total",
+     {
+      "~": "ref",
+      "to": 1
+     }
+    ],
+    [
+     "wrapped",
+     {
+      "~": "ref",
+      "to": 2
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": [
+    [
+     "BINS",
+     8
+    ]
+   ]
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": [
+    [
+     "c:@N@Stats@S@Histogram@BINS",
+     "BINS"
+    ]
+   ]
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 3,
+    "name": "full",
+    "const": true,
+    "public": false,
+    "result": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": true
+    },
+    "place": "Histogram.subject.hpp:37:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "bin",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "bin"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Histogram.subject.hpp:37:35",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Histogram.subject.hpp:37:37",
+       "parens": 0,
+       "value": {
+        "~": "Value",
+        "place": "Histogram.subject.hpp:37:44",
+        "parens": 0,
+        "c": {
+         "~": "Cmp",
+         "place": "Histogram.subject.hpp:37:44",
+         "parens": 0,
+         "op": "==",
+         "a": {
+          "~": "Conv",
+          "place": "Histogram.subject.hpp:37:44",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Elem",
+           "place": "Histogram.subject.hpp:37:44",
+           "parens": 0,
+           "field": "count",
+           "index": {
+            "~": "Div",
+            "place": "Histogram.subject.hpp:37:50",
+            "parens": 0,
+            "op": "%",
+            "a": {
+             "~": "Conv",
+             "place": "Histogram.subject.hpp:37:50",
+             "parens": 0,
+             "src": {
+              "~": "Int",
+              "width": 32,
+              "signed": false,
+              "is_bool": false
+             },
+             "dst": {
+              "~": "Int",
+              "width": 32,
+              "signed": false,
+              "is_bool": false
+             },
+             "e": {
+              "~": "Name",
+              "place": "Histogram.subject.hpp:37:50",
+              "parens": 0,
+              "x": "bin",
+              "what": "param",
+              "decl": "gen/Histogram.subject.hpp:2865"
+             },
+             "cast": false,
+             "same": true
+            },
+            "b": {
+             "~": "Lit",
+             "place": "Histogram.subject.hpp:37:56",
+             "parens": 0,
+             "value": 8,
+             "width": 32,
+             "written": null,
+             "converted": null
+            },
+            "known": true
+           },
+           "lit": null
+          },
+          "cast": false,
+          "same": false
+         },
+         "b": {
+          "~": "Lit",
+          "place": "Histogram.subject.hpp:37:65",
+          "parens": 0,
+          "value": 4294967295,
+          "width": 32,
+          "written": "0xffffffff",
+          "converted": null
+         },
+         "signed": false
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "count",
+     "[",
+     "bin",
+     "%",
+     "BINS",
+     "]",
+     "==",
+     "0xffffffff",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Stats@S@Histogram@F@full#i#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 4,
+    "name": "bump",
+    "const": false,
+    "public": false,
+    "result": null,
+    "place": "Histogram.subject.hpp:38:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "bin",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "bin"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Histogram.subject.hpp:39:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Compound",
+       "place": "Histogram.subject.hpp:40:5",
+       "parens": 0,
+       "op": "+=",
+       "target": {
+        "~": "Elem",
+        "place": "Histogram.subject.hpp:40:5",
+        "parens": 0,
+        "field": "count",
+        "index": {
+         "~": "Div",
+         "place": "Histogram.subject.hpp:40:11",
+         "parens": 0,
+         "op": "%",
+         "a": {
+          "~": "Conv",
+          "place": "Histogram.subject.hpp:40:11",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Histogram.subject.hpp:40:11",
+           "parens": 0,
+           "x": "bin",
+           "what": "param",
+           "decl": "gen/Histogram.subject.hpp:2943"
+          },
+          "cast": false,
+          "same": true
+         },
+         "b": {
+          "~": "Lit",
+          "place": "Histogram.subject.hpp:40:17",
+          "parens": 0,
+          "value": 8,
+          "width": 32,
+          "written": null,
+          "converted": null
+         },
+         "known": true
+        },
+        "lit": null
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Histogram.subject.hpp:40:26",
+        "parens": 0,
+        "value": 1,
+        "width": 32,
+        "written": "1",
+        "converted": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      },
+      {
+       "~": "Step",
+       "place": "Histogram.subject.hpp:41:5",
+       "parens": 0,
+       "op": "++",
+       "target": {
+        "~": "Name",
+        "place": "Histogram.subject.hpp:41:5",
+        "parens": 0,
+        "x": "total",
+        "what": "field",
+        "decl": "gen/Histogram.subject.hpp:2819"
+       },
+       "width": 32
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "count",
+     "[",
+     "bin",
+     "%",
+     "BINS",
+     "]",
+     "+=",
+     "1",
+     ";",
+     "total",
+     "++",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Stats@S@Histogram@F@bump#i#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 5,
+    "name": "add",
+    "const": false,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": true
+    },
+    "place": "Histogram.subject.hpp:48:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "value",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "value"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Histogram.subject.hpp:49:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "Histogram.subject.hpp:50:5",
+       "parens": 0,
+       "c": {
+        "~": "NonZero",
+        "place": "Histogram.subject.hpp:50:10",
+        "parens": 0,
+        "e": {
+         "~": "Call",
+         "place": "Histogram.subject.hpp:50:10",
+         "parens": 0,
+         "method": {
+          "~": "ref",
+          "to": 3
+         },
+         "args": [
+          {
+           "~": "Conv",
+           "place": "Histogram.subject.hpp:50:16",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "Histogram.subject.hpp:50:16",
+            "parens": 0,
+            "x": "value",
+            "what": "param",
+            "decl": "gen/Histogram.subject.hpp:3184"
+           },
+           "cast": false,
+           "same": true
+          }
+         ]
+        },
+        "width": 8
+       },
+       "then": {
+        "~": "Block",
+        "place": "Histogram.subject.hpp:50:26",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Set",
+          "place": "Histogram.subject.hpp:51:7",
+          "parens": 0,
+          "target": {
+           "~": "Name",
+           "place": "Histogram.subject.hpp:51:7",
+           "parens": 0,
+           "x": "wrapped",
+           "what": "field",
+           "decl": "gen/Histogram.subject.hpp:2833"
+          },
+          "value": {
+           "~": "Truth",
+           "place": "Histogram.subject.hpp:51:17",
+           "parens": 0,
+           "value": true
+          }
+         },
+         {
+          "~": "Ret",
+          "place": "Histogram.subject.hpp:52:7",
+          "parens": 0,
+          "value": {
+           "~": "Truth",
+           "place": "Histogram.subject.hpp:52:14",
+           "parens": 0,
+           "value": false
+          }
+         }
+        ]
+       },
+       "other": null
+      },
+      {
+       "~": "CallStmt",
+       "place": "Histogram.subject.hpp:54:5",
+       "parens": 0,
+       "call": {
+        "~": "Call",
+        "place": "Histogram.subject.hpp:54:5",
+        "parens": 0,
+        "method": {
+         "~": "ref",
+         "to": 4
+        },
+        "args": [
+         {
+          "~": "Conv",
+          "place": "Histogram.subject.hpp:54:11",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Histogram.subject.hpp:54:11",
+           "parens": 0,
+           "x": "value",
+           "what": "param",
+           "decl": "gen/Histogram.subject.hpp:3184"
+          },
+          "cast": false,
+          "same": true
+         }
+        ]
+       }
+      },
+      {
+       "~": "Ret",
+       "place": "Histogram.subject.hpp:55:5",
+       "parens": 0,
+       "value": {
+        "~": "Truth",
+        "place": "Histogram.subject.hpp:55:12",
+        "parens": 0,
+        "value": true
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "full",
+     "(",
+     "value",
+     ")",
+     ")",
+     "{",
+     "wrapped",
+     "=",
+     "true",
+     ";",
+     "return",
+     "false",
+     ";",
+     "}",
+     "bump",
+     "(",
+     "value",
+     ")",
+     ";",
+     "return",
+     "true",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Stats@S@Histogram@F@add#i#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 6,
+    "name": "share",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Histogram.subject.hpp:59:12",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "bin",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     },
+     {
+      "~": "tuple",
+      "items": [
+       "parts",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "bin",
+     "parts"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Histogram.subject.hpp:60:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "Histogram.subject.hpp:61:5",
+       "parens": 0,
+       "c": {
+        "~": "Logic",
+        "place": "Histogram.subject.hpp:61:10",
+        "parens": 0,
+        "op": "||",
+        "a": {
+         "~": "Cmp",
+         "place": "Histogram.subject.hpp:61:10",
+         "parens": 0,
+         "op": "==",
+         "a": {
+          "~": "Conv",
+          "place": "Histogram.subject.hpp:61:10",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Histogram.subject.hpp:61:10",
+           "parens": 0,
+           "x": "total",
+           "what": "field",
+           "decl": "gen/Histogram.subject.hpp:2819"
+          },
+          "cast": false,
+          "same": false
+         },
+         "b": {
+          "~": "Lit",
+          "place": "Histogram.subject.hpp:61:19",
+          "parens": 0,
+          "value": 0,
+          "width": 32,
+          "written": "0",
+          "converted": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          }
+         },
+         "signed": false
+        },
+        "b": {
+         "~": "Cmp",
+         "place": "Histogram.subject.hpp:61:24",
+         "parens": 0,
+         "op": ">=",
+         "a": {
+          "~": "Conv",
+          "place": "Histogram.subject.hpp:61:24",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Histogram.subject.hpp:61:24",
+           "parens": 0,
+           "x": "bin",
+           "what": "param",
+           "decl": "gen/Histogram.subject.hpp:3421"
+          },
+          "cast": false,
+          "same": true
+         },
+         "b": {
+          "~": "Lit",
+          "place": "Histogram.subject.hpp:61:31",
+          "parens": 0,
+          "value": 8,
+          "width": 32,
+          "written": null,
+          "converted": null
+         },
+         "signed": false
+        }
+       },
+       "then": {
+        "~": "Block",
+        "place": "Histogram.subject.hpp:61:38",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Ret",
+          "place": "Histogram.subject.hpp:62:7",
+          "parens": 0,
+          "value": {
+           "~": "Lit",
+           "place": "Histogram.subject.hpp:62:14",
+           "parens": 0,
+           "value": 0,
+           "width": 32,
+           "written": "0",
+           "converted": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           }
+          }
+         }
+        ]
+       },
+       "other": null
+      },
+      {
+       "~": "Ret",
+       "place": "Histogram.subject.hpp:64:5",
+       "parens": 0,
+       "value": {
+        "~": "Div",
+        "place": "Histogram.subject.hpp:64:12",
+        "parens": 0,
+        "op": "/",
+        "a": {
+         "~": "Bin",
+         "place": "Histogram.subject.hpp:64:12",
+         "parens": 0,
+         "op": "*",
+         "a": {
+          "~": "Conv",
+          "place": "Histogram.subject.hpp:64:12",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Elem",
+           "place": "Histogram.subject.hpp:64:12",
+           "parens": 0,
+           "field": "count",
+           "index": {
+            "~": "Conv",
+            "place": "Histogram.subject.hpp:64:18",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Name",
+             "place": "Histogram.subject.hpp:64:18",
+             "parens": 0,
+             "x": "bin",
+             "what": "param",
+             "decl": "gen/Histogram.subject.hpp:3421"
+            },
+            "cast": false,
+            "same": true
+           },
+           "lit": null
+          },
+          "cast": false,
+          "same": false
+         },
+         "b": {
+          "~": "Conv",
+          "place": "Histogram.subject.hpp:64:25",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Histogram.subject.hpp:64:25",
+           "parens": 0,
+           "x": "parts",
+           "what": "param",
+           "decl": "gen/Histogram.subject.hpp:3435"
+          },
+          "cast": false,
+          "same": true
+         }
+        },
+        "b": {
+         "~": "Conv",
+         "place": "Histogram.subject.hpp:64:33",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Histogram.subject.hpp:64:33",
+          "parens": 0,
+          "x": "total",
+          "what": "field",
+          "decl": "gen/Histogram.subject.hpp:2819"
+         },
+         "cast": false,
+         "same": false
+        },
+        "known": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "total",
+     "==",
+     "0",
+     "||",
+     "bin",
+     ">=",
+     "BINS",
+     ")",
+     "{",
+     "return",
+     "0",
+     ";",
+     "}",
+     "return",
+     "count",
+     "[",
+     "bin",
+     "]",
+     "*",
+     "parts",
+     "/",
+     "total",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Stats@S@Histogram@F@share#i#i#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 7,
+    "name": "largest",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Histogram.subject.hpp:67:12",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Histogram.subject.hpp:68:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Decl",
+       "place": "Histogram.subject.hpp:69:14",
+       "parens": 0,
+       "x": "most",
+       "type": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Histogram.subject.hpp:69:21",
+        "parens": 0,
+        "value": 0,
+        "width": 32,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        }
+       },
+       "word": "uint32_t"
+      },
+      {
+       "~": "ForLoop",
+       "place": "Histogram.subject.hpp:70:5",
+       "parens": 0,
+       "init": {
+        "~": "Decl",
+        "place": "Histogram.subject.hpp:70:20",
+        "parens": 0,
+        "x": "i",
+        "type": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "value": {
+         "~": "Lit",
+         "place": "Histogram.subject.hpp:70:24",
+         "parens": 0,
+         "value": 0,
+         "width": 32,
+         "written": "0",
+         "converted": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "word": "uint32_t"
+       },
+       "c": {
+        "~": "Cmp",
+        "place": "Histogram.subject.hpp:70:27",
+        "parens": 0,
+        "op": "<",
+        "a": {
+         "~": "Conv",
+         "place": "Histogram.subject.hpp:70:27",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Histogram.subject.hpp:70:27",
+          "parens": 0,
+          "x": "i",
+          "what": "local",
+          "decl": "gen/Histogram.subject.hpp:3655"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Histogram.subject.hpp:70:31",
+         "parens": 0,
+         "value": 8,
+         "width": 32,
+         "written": null,
+         "converted": null
+        },
+        "signed": false
+       },
+       "inc": {
+        "~": "Step",
+        "place": "Histogram.subject.hpp:70:37",
+        "parens": 0,
+        "op": "++",
+        "target": {
+         "~": "Name",
+         "place": "Histogram.subject.hpp:70:37",
+         "parens": 0,
+         "x": "i",
+         "what": "local",
+         "decl": "gen/Histogram.subject.hpp:3655"
+        },
+        "width": 32
+       },
+       "body": {
+        "~": "Block",
+        "place": "Histogram.subject.hpp:70:43",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Ite",
+          "place": "Histogram.subject.hpp:71:7",
+          "parens": 0,
+          "c": {
+           "~": "Cmp",
+           "place": "Histogram.subject.hpp:71:12",
+           "parens": 0,
+           "op": ">",
+           "a": {
+            "~": "Conv",
+            "place": "Histogram.subject.hpp:71:12",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Elem",
+             "place": "Histogram.subject.hpp:71:12",
+             "parens": 0,
+             "field": "count",
+             "index": {
+              "~": "Conv",
+              "place": "Histogram.subject.hpp:71:18",
+              "parens": 0,
+              "src": {
+               "~": "Int",
+               "width": 32,
+               "signed": false,
+               "is_bool": false
+              },
+              "dst": {
+               "~": "Int",
+               "width": 32,
+               "signed": false,
+               "is_bool": false
+              },
+              "e": {
+               "~": "Name",
+               "place": "Histogram.subject.hpp:71:18",
+               "parens": 0,
+               "x": "i",
+               "what": "local",
+               "decl": "gen/Histogram.subject.hpp:3655"
+              },
+              "cast": false,
+              "same": true
+             },
+             "lit": null
+            },
+            "cast": false,
+            "same": false
+           },
+           "b": {
+            "~": "Conv",
+            "place": "Histogram.subject.hpp:71:23",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Name",
+             "place": "Histogram.subject.hpp:71:23",
+             "parens": 0,
+             "x": "most",
+             "what": "local",
+             "decl": "gen/Histogram.subject.hpp:3626"
+            },
+            "cast": false,
+            "same": true
+           },
+           "signed": false
+          },
+          "then": {
+           "~": "Block",
+           "place": "Histogram.subject.hpp:71:30",
+           "parens": 0,
+           "stmts": [
+            {
+             "~": "Set",
+             "place": "Histogram.subject.hpp:72:9",
+             "parens": 0,
+             "target": {
+              "~": "Name",
+              "place": "Histogram.subject.hpp:72:9",
+              "parens": 0,
+              "x": "most",
+              "what": "local",
+              "decl": "gen/Histogram.subject.hpp:3626"
+             },
+             "value": {
+              "~": "Conv",
+              "place": "Histogram.subject.hpp:72:16",
+              "parens": 0,
+              "src": {
+               "~": "Int",
+               "width": 32,
+               "signed": false,
+               "is_bool": false
+              },
+              "dst": {
+               "~": "Int",
+               "width": 32,
+               "signed": false,
+               "is_bool": false
+              },
+              "e": {
+               "~": "Elem",
+               "place": "Histogram.subject.hpp:72:16",
+               "parens": 0,
+               "field": "count",
+               "index": {
+                "~": "Conv",
+                "place": "Histogram.subject.hpp:72:22",
+                "parens": 0,
+                "src": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "dst": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "e": {
+                 "~": "Name",
+                 "place": "Histogram.subject.hpp:72:22",
+                 "parens": 0,
+                 "x": "i",
+                 "what": "local",
+                 "decl": "gen/Histogram.subject.hpp:3655"
+                },
+                "cast": false,
+                "same": true
+               },
+               "lit": null
+              },
+              "cast": false,
+              "same": false
+             }
+            }
+           ]
+          },
+          "other": null
+         }
+        ]
+       }
+      },
+      {
+       "~": "Ret",
+       "place": "Histogram.subject.hpp:75:5",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Histogram.subject.hpp:75:12",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Histogram.subject.hpp:75:12",
+         "parens": 0,
+         "x": "most",
+         "what": "local",
+         "decl": "gen/Histogram.subject.hpp:3626"
+        },
+        "cast": false,
+        "same": true
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": true,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "uint32_t",
+     "most",
+     "=",
+     "0",
+     ";",
+     "for",
+     "(",
+     "uint32_t",
+     "i",
+     "=",
+     "0",
+     ";",
+     "i",
+     "<",
+     "BINS",
+     ";",
+     "i",
+     "++",
+     ")",
+     "{",
+     "if",
+     "(",
+     "count",
+     "[",
+     "i",
+     "]",
+     ">",
+     "most",
+     ")",
+     "{",
+     "most",
+     "=",
+     "count",
+     "[",
+     "i",
+     "]",
+     ";",
+     "}",
+     "}",
+     "return",
+     "most",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Stats@S@Histogram@F@largest#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 8,
+    "name": "reset",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Histogram.subject.hpp:78:8",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Histogram.subject.hpp:79:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Memset",
+       "place": "Histogram.subject.hpp:80:5",
+       "parens": 0,
+       "field": "count",
+       "byte": 0
+      },
+      {
+       "~": "Set",
+       "place": "Histogram.subject.hpp:81:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Histogram.subject.hpp:81:5",
+        "parens": 0,
+        "x": "total",
+        "what": "field",
+        "decl": "gen/Histogram.subject.hpp:2819"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Histogram.subject.hpp:81:13",
+        "parens": 0,
+        "value": 0,
+        "width": 32,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Histogram.subject.hpp:82:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Histogram.subject.hpp:82:5",
+        "parens": 0,
+        "x": "wrapped",
+        "what": "field",
+        "decl": "gen/Histogram.subject.hpp:2833"
+       },
+       "value": {
+        "~": "Truth",
+        "place": "Histogram.subject.hpp:82:15",
+        "parens": 0,
+        "value": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "memset",
+     "(",
+     "count",
+     ",",
+     "0",
+     ",",
+     "sizeof",
+     "(",
+     "count",
+     ")",
+     ")",
+     ";",
+     "total",
+     "=",
+     "0",
+     ";",
+     "wrapped",
+     "=",
+     "false",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Stats@S@Histogram@F@reset#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 5
+   },
+   {
+    "~": "ref",
+    "to": 6
+   },
+   {
+    "~": "ref",
+    "to": 7
+   },
+   {
+    "~": "ref",
+    "to": 8
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Histogram.subject.hpp:45:3",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Histogram.subject.hpp:45:64",
+     "parens": 0,
+     "stmts": []
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "}"
+    ],
+    "inits": [
+     {
+      "~": "Init",
+      "place": "Histogram.subject.hpp:45:26",
+      "parens": 0,
+      "field": "count",
+      "value": null
+     },
+     {
+      "~": "Init",
+      "place": "Histogram.subject.hpp:45:35",
+      "parens": 0,
+      "field": "total",
+      "value": {
+       "~": "Lit",
+       "place": "Histogram.subject.hpp:45:42",
+       "parens": 0,
+       "value": 0,
+       "width": 32,
+       "written": "0",
+       "converted": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      }
+     },
+     {
+      "~": "Init",
+      "place": "Histogram.subject.hpp:45:47",
+      "parens": 0,
+      "field": "wrapped",
+      "value": {
+       "~": "Truth",
+       "place": "Histogram.subject.hpp:45:56",
+       "parens": 0,
+       "value": false
+      }
+     }
+    ],
+    "unread": null,
+    "usr": "c:@N@Stats@S@Histogram@F@Histogram#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Cmp",
+   "place": "Histogram.subject.hpp:85:35",
+   "parens": 0,
+   "op": "==",
+   "a": {
+    "~": "Conv",
+    "place": "Histogram.subject.hpp:85:35",
+    "parens": 0,
+    "src": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "dst": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "e": {
+     "~": "Name",
+     "place": "Histogram.subject.hpp:85:35",
+     "parens": 0,
+     "x": "total",
+     "what": "field",
+     "decl": "gen/Histogram.subject.hpp:2819"
+    },
+    "cast": false,
+    "same": false
+   },
+   "b": {
+    "~": "Bin",
+    "place": "Histogram.subject.hpp:85:44",
+    "parens": 0,
+    "op": "+",
+    "a": {
+     "~": "Bin",
+     "place": "Histogram.subject.hpp:85:44",
+     "parens": 0,
+     "op": "+",
+     "a": {
+      "~": "Bin",
+      "place": "Histogram.subject.hpp:85:44",
+      "parens": 0,
+      "op": "+",
+      "a": {
+       "~": "Bin",
+       "place": "Histogram.subject.hpp:85:44",
+       "parens": 0,
+       "op": "+",
+       "a": {
+        "~": "Bin",
+        "place": "Histogram.subject.hpp:85:44",
+        "parens": 0,
+        "op": "+",
+        "a": {
+         "~": "Bin",
+         "place": "Histogram.subject.hpp:85:44",
+         "parens": 0,
+         "op": "+",
+         "a": {
+          "~": "Bin",
+          "place": "Histogram.subject.hpp:85:44",
+          "parens": 0,
+          "op": "+",
+          "a": {
+           "~": "Conv",
+           "place": "Histogram.subject.hpp:85:44",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Elem",
+            "place": "Histogram.subject.hpp:85:44",
+            "parens": 0,
+            "field": "count",
+            "index": {
+             "~": "Lit",
+             "place": "Histogram.subject.hpp:85:50",
+             "parens": 0,
+             "value": 0,
+             "width": 32,
+             "written": "0",
+             "converted": null
+            },
+            "lit": 0
+           },
+           "cast": false,
+           "same": false
+          },
+          "b": {
+           "~": "Conv",
+           "place": "Histogram.subject.hpp:85:55",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Elem",
+            "place": "Histogram.subject.hpp:85:55",
+            "parens": 0,
+            "field": "count",
+            "index": {
+             "~": "Lit",
+             "place": "Histogram.subject.hpp:85:61",
+             "parens": 0,
+             "value": 1,
+             "width": 32,
+             "written": "1",
+             "converted": null
+            },
+            "lit": 1
+           },
+           "cast": false,
+           "same": false
+          }
+         },
+         "b": {
+          "~": "Conv",
+          "place": "Histogram.subject.hpp:85:66",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Elem",
+           "place": "Histogram.subject.hpp:85:66",
+           "parens": 0,
+           "field": "count",
+           "index": {
+            "~": "Lit",
+            "place": "Histogram.subject.hpp:85:72",
+            "parens": 0,
+            "value": 2,
+            "width": 32,
+            "written": "2",
+            "converted": null
+           },
+           "lit": 2
+          },
+          "cast": false,
+          "same": false
+         }
+        },
+        "b": {
+         "~": "Conv",
+         "place": "Histogram.subject.hpp:85:77",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Elem",
+          "place": "Histogram.subject.hpp:85:77",
+          "parens": 0,
+          "field": "count",
+          "index": {
+           "~": "Lit",
+           "place": "Histogram.subject.hpp:85:83",
+           "parens": 0,
+           "value": 3,
+           "width": 32,
+           "written": "3",
+           "converted": null
+          },
+          "lit": 3
+         },
+         "cast": false,
+         "same": false
+        }
+       },
+       "b": {
+        "~": "Conv",
+        "place": "Histogram.subject.hpp:85:88",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Elem",
+         "place": "Histogram.subject.hpp:85:88",
+         "parens": 0,
+         "field": "count",
+         "index": {
+          "~": "Lit",
+          "place": "Histogram.subject.hpp:85:94",
+          "parens": 0,
+          "value": 4,
+          "width": 32,
+          "written": "4",
+          "converted": null
+         },
+         "lit": 4
+        },
+        "cast": false,
+        "same": false
+       }
+      },
+      "b": {
+       "~": "Conv",
+       "place": "Histogram.subject.hpp:85:99",
+       "parens": 0,
+       "src": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       },
+       "dst": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       },
+       "e": {
+        "~": "Elem",
+        "place": "Histogram.subject.hpp:85:99",
+        "parens": 0,
+        "field": "count",
+        "index": {
+         "~": "Lit",
+         "place": "Histogram.subject.hpp:85:105",
+         "parens": 0,
+         "value": 5,
+         "width": 32,
+         "written": "5",
+         "converted": null
+        },
+        "lit": 5
+       },
+       "cast": false,
+       "same": false
+      }
+     },
+     "b": {
+      "~": "Conv",
+      "place": "Histogram.subject.hpp:85:110",
+      "parens": 0,
+      "src": {
+       "~": "Int",
+       "width": 32,
+       "signed": false,
+       "is_bool": false
+      },
+      "dst": {
+       "~": "Int",
+       "width": 32,
+       "signed": false,
+       "is_bool": false
+      },
+      "e": {
+       "~": "Elem",
+       "place": "Histogram.subject.hpp:85:110",
+       "parens": 0,
+       "field": "count",
+       "index": {
+        "~": "Lit",
+        "place": "Histogram.subject.hpp:85:116",
+        "parens": 0,
+        "value": 6,
+        "width": 32,
+        "written": "6",
+        "converted": null
+       },
+       "lit": 6
+      },
+      "cast": false,
+      "same": false
+     }
+    },
+    "b": {
+     "~": "Conv",
+     "place": "Histogram.subject.hpp:85:121",
+     "parens": 0,
+     "src": {
+      "~": "Int",
+      "width": 32,
+      "signed": false,
+      "is_bool": false
+     },
+     "dst": {
+      "~": "Int",
+      "width": 32,
+      "signed": false,
+      "is_bool": false
+     },
+     "e": {
+      "~": "Elem",
+      "place": "Histogram.subject.hpp:85:121",
+      "parens": 0,
+      "field": "count",
+      "index": {
+       "~": "Lit",
+       "place": "Histogram.subject.hpp:85:127",
+       "parens": 0,
+       "value": 7,
+       "width": 32,
+       "written": "7",
+       "converted": null
+      },
+      "lit": 7
+     },
+     "cast": false,
+     "same": false
+    }
+   },
+   "signed": false
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "total",
+   "==",
+   "count",
+   "[",
+   "0",
+   "]",
+   "+",
+   "count",
+   "[",
+   "1",
+   "]",
+   "+",
+   "count",
+   "[",
+   "2",
+   "]",
+   "+",
+   "count",
+   "[",
+   "3",
+   "]",
+   "+",
+   "count",
+   "[",
+   "4",
+   "]",
+   "+",
+   "count",
+   "[",
+   "5",
+   "]",
+   "+",
+   "count",
+   "[",
+   "6",
+   "]",
+   "+",
+   "count",
+   "[",
+   "7",
+   "]",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  }
+ }
+}

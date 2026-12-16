@@ -1,0 +1,881 @@
+{
+ "tree": 1,
+ "class": "Latest",
+ "klass": {
+  "~": "Klass",
+  "name": "Latest",
+  "qual": "Strong::Latest",
+  "place": "Latest.subject.hpp:72:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "top",
+    "type": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Latest.subject.hpp:3955"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "top",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 1,
+    "name": "take",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Latest.subject.hpp:80:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "c",
+       {
+        "~": "ClassT",
+        "#": 2,
+        "k": {
+         "~": "Klass",
+         "#": 3,
+         "name": "bounded_of",
+         "qual": "Strong::bounded_of",
+         "place": "Latest.subject.hpp:35:7",
+         "is_function": false,
+         "fields": [
+          {
+           "~": "Field",
+           "#": 4,
+           "name": "value",
+           "type": {
+            "~": "GenT"
+           },
+           "count": null,
+           "chars": false,
+           "buffer": null,
+           "decl": "gen/Latest.subject.hpp:3072"
+          }
+         ],
+         "field": {
+          "~": "dict",
+          "items": [
+           [
+            "value",
+            {
+             "~": "ref",
+             "to": 4
+            }
+           ]
+          ]
+         },
+         "constants": {
+          "~": "dict",
+          "items": []
+         },
+         "constant_usrs": {
+          "~": "dict",
+          "items": []
+         },
+         "methods": [
+          {
+           "~": "Method",
+           "#": 5,
+           "name": "number",
+           "const": true,
+           "public": true,
+           "result": {
+            "~": "GenT"
+           },
+           "place": "Latest.subject.hpp:54:5",
+           "params": [],
+           "declared": [],
+           "lengths": {
+            "~": "dict",
+            "items": []
+           },
+           "lent": [],
+           "borrowed": [],
+           "body": {
+            "~": "Block",
+            "place": "Latest.subject.hpp:54:35",
+            "parens": 0,
+            "stmts": [
+             {
+              "~": "Ret",
+              "place": "Latest.subject.hpp:54:37",
+              "parens": 0,
+              "value": {
+               "~": "Name",
+               "place": "Latest.subject.hpp:54:44",
+               "parens": 0,
+               "x": "value",
+               "what": "field",
+               "decl": "gen/Latest.subject.hpp:3072"
+              }
+             }
+            ]
+           },
+           "pre": [],
+           "tested": false,
+           "fuel": false,
+           "post": [],
+           "rec": false,
+           "throws": false,
+           "world": false,
+           "ends": false,
+           "words": [
+            "{",
+            "return",
+            "value",
+            ";",
+            "}"
+           ],
+           "inits": [],
+           "unread": null,
+           "usr": "c:@N@Strong@ST>3#T#Nt0.0#NS0_@bounded_of@F@number#1",
+           "dtor": false,
+           "throws_said": null
+          }
+         ],
+         "public": [
+          {
+           "~": "ref",
+           "to": 5
+          }
+         ],
+         "gives": {
+          "~": "dict",
+          "items": []
+         },
+         "uses": {
+          "~": "dict",
+          "items": []
+         },
+         "ctors": [
+          {
+           "~": "Method",
+           "#": 6,
+           "name": "new",
+           "const": false,
+           "public": true,
+           "result": null,
+           "place": "Latest.subject.hpp:43:12",
+           "params": [
+            {
+             "~": "tuple",
+             "items": [
+              "raw",
+              {
+               "~": "GenT"
+              }
+             ]
+            }
+           ],
+           "declared": [
+            "raw"
+           ],
+           "lengths": {
+            "~": "dict",
+            "items": []
+           },
+           "lent": [],
+           "borrowed": [],
+           "body": {
+            "~": "Block",
+            "place": "Latest.subject.hpp:43:75",
+            "parens": 0,
+            "stmts": [
+             {
+              "~": "Skip",
+              "place": "Latest.subject.hpp:43:77",
+              "parens": 0
+             }
+            ]
+           },
+           "pre": [
+            {
+             "~": "Logic",
+             "place": "Latest.subject.hpp:43:88",
+             "parens": 0,
+             "op": "&&",
+             "a": {
+              "~": "Cmp",
+              "place": "Latest.subject.hpp:43:88",
+              "parens": 0,
+              "op": "<=",
+              "a": {
+               "~": "Name",
+               "place": "Latest.subject.hpp:43:88",
+               "parens": 0,
+               "x": "A",
+               "what": "generic",
+               "decl": "gen/Latest.subject.hpp:2947"
+              },
+              "b": {
+               "~": "Name",
+               "place": "Latest.subject.hpp:43:93",
+               "parens": 0,
+               "x": "raw",
+               "what": "param",
+               "decl": "gen/Latest.subject.hpp:3113"
+              },
+              "signed": false
+             },
+             "b": {
+              "~": "Cmp",
+              "place": "Latest.subject.hpp:43:100",
+              "parens": 0,
+              "op": "<=",
+              "a": {
+               "~": "Name",
+               "place": "Latest.subject.hpp:43:100",
+               "parens": 0,
+               "x": "raw",
+               "what": "param",
+               "decl": "gen/Latest.subject.hpp:3113"
+              },
+              "b": {
+               "~": "Name",
+               "place": "Latest.subject.hpp:43:107",
+               "parens": 0,
+               "x": "B",
+               "what": "generic",
+               "decl": "gen/Latest.subject.hpp:2952"
+              },
+              "signed": false
+             }
+            }
+           ],
+           "tested": false,
+           "fuel": false,
+           "post": [],
+           "rec": false,
+           "throws": false,
+           "world": false,
+           "ends": false,
+           "words": [
+            "{",
+            "prooc_pre",
+            "(",
+            "A",
+            "<=",
+            "raw",
+            "&&",
+            "raw",
+            "<=",
+            "B",
+            ")",
+            ";",
+            "}"
+           ],
+           "inits": [
+            {
+             "~": "Init",
+             "place": "Latest.subject.hpp:43:62",
+             "parens": 0,
+             "field": "value",
+             "value": {
+              "~": "Name",
+              "place": "Latest.subject.hpp:43:69",
+              "parens": 0,
+              "x": "raw",
+              "what": "param",
+              "decl": "gen/Latest.subject.hpp:3113"
+             }
+            }
+           ],
+           "unread": null,
+           "usr": "c:@N@Strong@ST>3#T#Nt0.0#NS0_@bounded_of@F@bounded_of#S0_#",
+           "dtor": false,
+           "throws_said": null
+          }
+         ],
+         "factories": [
+          {
+           "~": "Method",
+           "name": "checked",
+           "const": false,
+           "public": true,
+           "result": null,
+           "place": "Latest.subject.hpp:46:21",
+           "params": [
+            {
+             "~": "tuple",
+             "items": [
+              "raw",
+              {
+               "~": "GenT"
+              }
+             ]
+            }
+           ],
+           "declared": [
+            "raw"
+           ],
+           "lengths": {
+            "~": "dict",
+            "items": []
+           },
+           "lent": [],
+           "borrowed": [],
+           "body": {
+            "~": "Block",
+            "place": "",
+            "parens": 0,
+            "stmts": [
+             {
+              "~": "Ite",
+              "place": "Latest.subject.hpp:48:5",
+              "parens": 0,
+              "c": {
+               "~": "LNot",
+               "place": "Latest.subject.hpp:48:10",
+               "parens": 0,
+               "c": {
+                "~": "Logic",
+                "place": "Latest.subject.hpp:48:13",
+                "parens": 1,
+                "op": "&&",
+                "a": {
+                 "~": "Cmp",
+                 "place": "Latest.subject.hpp:48:13",
+                 "parens": 0,
+                 "op": "<=",
+                 "a": {
+                  "~": "Name",
+                  "place": "Latest.subject.hpp:48:13",
+                  "parens": 0,
+                  "x": "A",
+                  "what": "generic",
+                  "decl": "gen/Latest.subject.hpp:2947"
+                 },
+                 "b": {
+                  "~": "Name",
+                  "place": "Latest.subject.hpp:48:18",
+                  "parens": 0,
+                  "x": "raw",
+                  "what": "param",
+                  "decl": "gen/Latest.subject.hpp:3350"
+                 },
+                 "signed": false
+                },
+                "b": {
+                 "~": "Cmp",
+                 "place": "Latest.subject.hpp:48:25",
+                 "parens": 0,
+                 "op": "<=",
+                 "a": {
+                  "~": "Name",
+                  "place": "Latest.subject.hpp:48:25",
+                  "parens": 0,
+                  "x": "raw",
+                  "what": "param",
+                  "decl": "gen/Latest.subject.hpp:3350"
+                 },
+                 "b": {
+                  "~": "Name",
+                  "place": "Latest.subject.hpp:48:32",
+                  "parens": 0,
+                  "x": "B",
+                  "what": "generic",
+                  "decl": "gen/Latest.subject.hpp:2952"
+                 },
+                 "signed": false
+                }
+               }
+              },
+              "then": {
+               "~": "Block",
+               "place": "Latest.subject.hpp:48:38",
+               "parens": 0,
+               "stmts": [
+                {
+                 "~": "Throw",
+                 "place": "Latest.subject.hpp:49:7",
+                 "parens": 0
+                }
+               ]
+              },
+              "other": null
+             }
+            ]
+           },
+           "pre": [],
+           "tested": false,
+           "fuel": false,
+           "post": [],
+           "rec": false,
+           "throws": true,
+           "world": false,
+           "ends": false,
+           "words": [
+            "if",
+            "(",
+            "!",
+            "(",
+            "A",
+            "<=",
+            "raw",
+            "&&",
+            "raw",
+            "<=",
+            "B",
+            ")",
+            ")",
+            "{",
+            "throw",
+            "out_of_bounds",
+            "(",
+            ")",
+            ";",
+            "}"
+           ],
+           "inits": [],
+           "unread": null,
+           "usr": "c:@N@Strong@ST>3#T#Nt0.0#NS0_@bounded_of@F@checked#S0_#S",
+           "dtor": false,
+           "throws_said": [
+            "out_of_bounds"
+           ],
+           "makes": {
+            "~": "ref",
+            "to": 6
+           }
+          }
+         ],
+         "only": false,
+         "handles": {
+          "~": "set",
+          "items": []
+         },
+         "inv": {
+          "~": "Logic",
+          "place": "Latest.subject.hpp:56:35",
+          "parens": 0,
+          "op": "&&",
+          "a": {
+           "~": "Cmp",
+           "place": "Latest.subject.hpp:56:35",
+           "parens": 0,
+           "op": "<=",
+           "a": {
+            "~": "Name",
+            "place": "Latest.subject.hpp:56:35",
+            "parens": 0,
+            "x": "A",
+            "what": "generic",
+            "decl": "gen/Latest.subject.hpp:2947"
+           },
+           "b": {
+            "~": "Name",
+            "place": "Latest.subject.hpp:56:40",
+            "parens": 0,
+            "x": "value",
+            "what": "field",
+            "decl": "gen/Latest.subject.hpp:3072"
+           },
+           "signed": false
+          },
+          "b": {
+           "~": "Cmp",
+           "place": "Latest.subject.hpp:56:49",
+           "parens": 0,
+           "op": "<=",
+           "a": {
+            "~": "Name",
+            "place": "Latest.subject.hpp:56:49",
+            "parens": 0,
+            "x": "value",
+            "what": "field",
+            "decl": "gen/Latest.subject.hpp:3072"
+           },
+           "b": {
+            "~": "Name",
+            "place": "Latest.subject.hpp:56:58",
+            "parens": 0,
+            "x": "B",
+            "what": "generic",
+            "decl": "gen/Latest.subject.hpp:2952"
+           },
+           "signed": false
+          }
+         },
+         "inv_words": [
+          "{",
+          "return",
+          "A",
+          "<=",
+          "value",
+          "&&",
+          "value",
+          "<=",
+          "B",
+          ";",
+          "}"
+         ],
+         "generic": {
+          "~": "tuple",
+          "items": [
+           "T",
+           [
+            "A",
+            "B"
+           ]
+          ]
+         },
+         "usr": "c:@N@Strong@ST>3#T#Nt0.0#NS0_@bounded_of"
+        },
+        "at": {
+         "~": "tuple",
+         "items": [
+          {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          [
+           0,
+           4611686018427387903
+          ]
+         ]
+        },
+        "qual": "Strong::bounded_of<unsigned long, 0, 4611686018427387903>",
+        "ga": " 0#64 4611686018427387903#64"
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "c"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Latest.subject.hpp:80:33",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Set",
+       "place": "Latest.subject.hpp:80:35",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Latest.subject.hpp:80:35",
+        "parens": 0,
+        "x": "top",
+        "what": "field",
+        "decl": "gen/Latest.subject.hpp:3955"
+       },
+       "value": {
+        "~": "OtherCall",
+        "place": "Latest.subject.hpp:80:41",
+        "parens": 0,
+        "obj": "c",
+        "klass": {
+         "~": "ref",
+         "to": 2
+        },
+        "method": {
+         "~": "ref",
+         "to": 5
+        },
+        "args": [],
+        "fn": false,
+        "field": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "top",
+     "=",
+     "c",
+     ".",
+     "number",
+     "(",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Strong@S@Latest@F@take#$@N@Strong@S@bounded_of>#l#Vl0#Vl4611686018427387903#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 7,
+    "name": "at",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Latest.subject.hpp:82:12",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Latest.subject.hpp:82:38",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Latest.subject.hpp:82:40",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Latest.subject.hpp:82:47",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Latest.subject.hpp:82:47",
+         "parens": 0,
+         "x": "top",
+         "what": "field",
+         "decl": "gen/Latest.subject.hpp:3955"
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "top",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Strong@S@Latest@F@at#1",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 1
+   },
+   {
+    "~": "ref",
+    "to": 7
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": [
+    [
+     "bounded_of",
+     {
+      "~": "ref",
+      "to": 3
+     }
+    ]
+   ]
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Latest.subject.hpp:78:3",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Latest.subject.hpp:78:32",
+     "parens": 0,
+     "stmts": []
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "}"
+    ],
+    "inits": [
+     {
+      "~": "Init",
+      "place": "Latest.subject.hpp:78:23",
+      "parens": 0,
+      "field": "top",
+      "value": {
+       "~": "Lit",
+       "place": "Latest.subject.hpp:78:28",
+       "parens": 0,
+       "value": 0,
+       "width": 64,
+       "written": "0",
+       "converted": {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       }
+      }
+     }
+    ],
+    "unread": null,
+    "usr": "c:@N@Strong@S@Latest@F@Latest#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Cmp",
+   "place": "Latest.subject.hpp:84:35",
+   "parens": 0,
+   "op": "<=",
+   "a": {
+    "~": "Conv",
+    "place": "Latest.subject.hpp:84:35",
+    "parens": 0,
+    "src": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "dst": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "e": {
+     "~": "Name",
+     "place": "Latest.subject.hpp:84:35",
+     "parens": 0,
+     "x": "top",
+     "what": "field",
+     "decl": "gen/Latest.subject.hpp:3955"
+    },
+    "cast": false,
+    "same": false
+   },
+   "b": {
+    "~": "Lit",
+    "place": "Latest.subject.hpp:84:42",
+    "parens": 0,
+    "value": 4611686018427387903,
+    "width": 64,
+    "written": null,
+    "converted": null
+   },
+   "signed": false
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "top",
+   "<=",
+   "MOST",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  }
+ }
+}

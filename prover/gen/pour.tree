@@ -1,0 +1,1286 @@
+{
+ "tree": 1,
+ "class": "pour",
+ "klass": {
+  "~": "Klass",
+  "name": "pour",
+  "qual": "pour",
+  "place": "pour.subject.hpp:58:17",
+  "is_function": true,
+  "fields": [],
+  "field": {
+   "~": "dict",
+   "items": []
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 0,
+    "name": "call",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "pour.subject.hpp:58:17",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "first",
+       {
+        "~": "ClassT",
+        "#": 1,
+        "k": {
+         "~": "Klass",
+         "#": 2,
+         "name": "Jar",
+         "qual": "Jar",
+         "place": "pour.subject.hpp:25:7",
+         "is_function": false,
+         "fields": [
+          {
+           "~": "Field",
+           "#": 3,
+           "name": "beans",
+           "type": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "count": null,
+           "chars": false,
+           "buffer": null,
+           "decl": "gen/pour.subject.hpp:3243"
+          }
+         ],
+         "field": {
+          "~": "dict",
+          "items": [
+           [
+            "beans",
+            {
+             "~": "ref",
+             "to": 3
+            }
+           ]
+          ]
+         },
+         "constants": {
+          "~": "dict",
+          "items": []
+         },
+         "constant_usrs": {
+          "~": "dict",
+          "items": []
+         },
+         "methods": [
+          {
+           "~": "Method",
+           "#": 4,
+           "name": "add",
+           "const": false,
+           "public": true,
+           "result": null,
+           "place": "pour.subject.hpp:31:8",
+           "params": [
+            {
+             "~": "tuple",
+             "items": [
+              "n",
+              {
+               "~": "Int",
+               "width": 32,
+               "signed": false,
+               "is_bool": false
+              }
+             ]
+            }
+           ],
+           "declared": [
+            "n"
+           ],
+           "lengths": {
+            "~": "dict",
+            "items": []
+           },
+           "lent": [],
+           "borrowed": [],
+           "body": {
+            "~": "Block",
+            "place": "pour.subject.hpp:32:3",
+            "parens": 0,
+            "stmts": [
+             {
+              "~": "Decl",
+              "place": "pour.subject.hpp:33:14",
+              "parens": 0,
+              "x": "room",
+              "type": {
+               "~": "Int",
+               "width": 32,
+               "signed": false,
+               "is_bool": false
+              },
+              "value": {
+               "~": "Bin",
+               "place": "pour.subject.hpp:33:21",
+               "parens": 0,
+               "op": "-",
+               "a": {
+                "~": "Lit",
+                "place": "pour.subject.hpp:33:21",
+                "parens": 0,
+                "value": 100,
+                "width": 32,
+                "written": "100",
+                "converted": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                }
+               },
+               "b": {
+                "~": "Conv",
+                "place": "pour.subject.hpp:33:27",
+                "parens": 0,
+                "src": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "dst": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "e": {
+                 "~": "Name",
+                 "place": "pour.subject.hpp:33:27",
+                 "parens": 0,
+                 "x": "beans",
+                 "what": "field",
+                 "decl": "gen/pour.subject.hpp:3243"
+                },
+                "cast": false,
+                "same": true
+               }
+              },
+              "word": "uint32_t"
+             },
+             {
+              "~": "Ite",
+              "place": "pour.subject.hpp:34:5",
+              "parens": 0,
+              "c": {
+               "~": "Cmp",
+               "place": "pour.subject.hpp:34:10",
+               "parens": 0,
+               "op": ">",
+               "a": {
+                "~": "Conv",
+                "place": "pour.subject.hpp:34:10",
+                "parens": 0,
+                "src": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "dst": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "e": {
+                 "~": "Name",
+                 "place": "pour.subject.hpp:34:10",
+                 "parens": 0,
+                 "x": "n",
+                 "what": "param",
+                 "decl": "gen/pour.subject.hpp:2819"
+                },
+                "cast": false,
+                "same": true
+               },
+               "b": {
+                "~": "Conv",
+                "place": "pour.subject.hpp:34:14",
+                "parens": 0,
+                "src": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "dst": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "e": {
+                 "~": "Name",
+                 "place": "pour.subject.hpp:34:14",
+                 "parens": 0,
+                 "x": "room",
+                 "what": "local",
+                 "decl": "gen/pour.subject.hpp:2849"
+                },
+                "cast": false,
+                "same": true
+               },
+               "signed": false
+              },
+              "then": {
+               "~": "Block",
+               "place": "pour.subject.hpp:34:21",
+               "parens": 0,
+               "stmts": [
+                {
+                 "~": "Set",
+                 "place": "pour.subject.hpp:35:7",
+                 "parens": 0,
+                 "target": {
+                  "~": "Name",
+                  "place": "pour.subject.hpp:35:7",
+                  "parens": 0,
+                  "x": "n",
+                  "what": "param",
+                  "decl": "gen/pour.subject.hpp:2819"
+                 },
+                 "value": {
+                  "~": "Conv",
+                  "place": "pour.subject.hpp:35:11",
+                  "parens": 0,
+                  "src": {
+                   "~": "Int",
+                   "width": 32,
+                   "signed": false,
+                   "is_bool": false
+                  },
+                  "dst": {
+                   "~": "Int",
+                   "width": 32,
+                   "signed": false,
+                   "is_bool": false
+                  },
+                  "e": {
+                   "~": "Name",
+                   "place": "pour.subject.hpp:35:11",
+                   "parens": 0,
+                   "x": "room",
+                   "what": "local",
+                   "decl": "gen/pour.subject.hpp:2849"
+                  },
+                  "cast": false,
+                  "same": true
+                 }
+                }
+               ]
+              },
+              "other": null
+             },
+             {
+              "~": "Set",
+              "place": "pour.subject.hpp:37:5",
+              "parens": 0,
+              "target": {
+               "~": "Name",
+               "place": "pour.subject.hpp:37:5",
+               "parens": 0,
+               "x": "beans",
+               "what": "field",
+               "decl": "gen/pour.subject.hpp:3243"
+              },
+              "value": {
+               "~": "Bin",
+               "place": "pour.subject.hpp:37:13",
+               "parens": 0,
+               "op": "+",
+               "a": {
+                "~": "Conv",
+                "place": "pour.subject.hpp:37:13",
+                "parens": 0,
+                "src": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "dst": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "e": {
+                 "~": "Name",
+                 "place": "pour.subject.hpp:37:13",
+                 "parens": 0,
+                 "x": "beans",
+                 "what": "field",
+                 "decl": "gen/pour.subject.hpp:3243"
+                },
+                "cast": false,
+                "same": true
+               },
+               "b": {
+                "~": "Conv",
+                "place": "pour.subject.hpp:37:21",
+                "parens": 0,
+                "src": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "dst": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "e": {
+                 "~": "Name",
+                 "place": "pour.subject.hpp:37:21",
+                 "parens": 0,
+                 "x": "n",
+                 "what": "param",
+                 "decl": "gen/pour.subject.hpp:2819"
+                },
+                "cast": false,
+                "same": true
+               }
+              }
+             }
+            ]
+           },
+           "pre": [],
+           "tested": false,
+           "fuel": false,
+           "post": [],
+           "rec": false,
+           "throws": false,
+           "world": false,
+           "ends": false,
+           "words": [
+            "{",
+            "uint32_t",
+            "room",
+            "=",
+            "100",
+            "-",
+            "beans",
+            ";",
+            "if",
+            "(",
+            "n",
+            ">",
+            "room",
+            ")",
+            "{",
+            "n",
+            "=",
+            "room",
+            ";",
+            "}",
+            "beans",
+            "=",
+            "beans",
+            "+",
+            "n",
+            ";",
+            "}"
+           ],
+           "inits": [],
+           "unread": null,
+           "usr": "c:@S@Jar@F@add#i#",
+           "dtor": false,
+           "throws_said": null
+          },
+          {
+           "~": "Method",
+           "#": 5,
+           "name": "count",
+           "const": true,
+           "public": true,
+           "result": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "place": "pour.subject.hpp:40:12",
+           "params": [],
+           "declared": [],
+           "lengths": {
+            "~": "dict",
+            "items": []
+           },
+           "lent": [],
+           "borrowed": [],
+           "body": {
+            "~": "Block",
+            "place": "pour.subject.hpp:40:35",
+            "parens": 0,
+            "stmts": [
+             {
+              "~": "Ret",
+              "place": "pour.subject.hpp:40:37",
+              "parens": 0,
+              "value": {
+               "~": "Conv",
+               "place": "pour.subject.hpp:40:44",
+               "parens": 0,
+               "src": {
+                "~": "Int",
+                "width": 32,
+                "signed": false,
+                "is_bool": false
+               },
+               "dst": {
+                "~": "Int",
+                "width": 32,
+                "signed": false,
+                "is_bool": false
+               },
+               "e": {
+                "~": "Name",
+                "place": "pour.subject.hpp:40:44",
+                "parens": 0,
+                "x": "beans",
+                "what": "field",
+                "decl": "gen/pour.subject.hpp:3243"
+               },
+               "cast": false,
+               "same": false
+              }
+             }
+            ]
+           },
+           "pre": [],
+           "tested": false,
+           "fuel": false,
+           "post": [],
+           "rec": false,
+           "throws": false,
+           "world": false,
+           "ends": false,
+           "words": [
+            "{",
+            "return",
+            "beans",
+            ";",
+            "}"
+           ],
+           "inits": [],
+           "unread": null,
+           "usr": "c:@S@Jar@F@count#1",
+           "dtor": false,
+           "throws_said": null
+          },
+          {
+           "~": "Method",
+           "#": 6,
+           "name": "roomFor",
+           "const": true,
+           "public": true,
+           "result": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "place": "pour.subject.hpp:43:12",
+           "params": [
+            {
+             "~": "tuple",
+             "items": [
+              "n",
+              {
+               "~": "Int",
+               "width": 32,
+               "signed": false,
+               "is_bool": false
+              }
+             ]
+            }
+           ],
+           "declared": [
+            "n"
+           ],
+           "lengths": {
+            "~": "dict",
+            "items": []
+           },
+           "lent": [],
+           "borrowed": [],
+           "body": {
+            "~": "Block",
+            "place": "pour.subject.hpp:44:3",
+            "parens": 0,
+            "stmts": [
+             {
+              "~": "Decl",
+              "place": "pour.subject.hpp:45:14",
+              "parens": 0,
+              "x": "room",
+              "type": {
+               "~": "Int",
+               "width": 32,
+               "signed": false,
+               "is_bool": false
+              },
+              "value": {
+               "~": "Bin",
+               "place": "pour.subject.hpp:45:21",
+               "parens": 0,
+               "op": "-",
+               "a": {
+                "~": "Lit",
+                "place": "pour.subject.hpp:45:21",
+                "parens": 0,
+                "value": 100,
+                "width": 32,
+                "written": "100",
+                "converted": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                }
+               },
+               "b": {
+                "~": "Conv",
+                "place": "pour.subject.hpp:45:27",
+                "parens": 0,
+                "src": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "dst": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "e": {
+                 "~": "Name",
+                 "place": "pour.subject.hpp:45:27",
+                 "parens": 0,
+                 "x": "beans",
+                 "what": "field",
+                 "decl": "gen/pour.subject.hpp:3243"
+                },
+                "cast": false,
+                "same": false
+               }
+              },
+              "word": "uint32_t"
+             },
+             {
+              "~": "Ite",
+              "place": "pour.subject.hpp:46:5",
+              "parens": 0,
+              "c": {
+               "~": "Cmp",
+               "place": "pour.subject.hpp:46:10",
+               "parens": 0,
+               "op": ">",
+               "a": {
+                "~": "Conv",
+                "place": "pour.subject.hpp:46:10",
+                "parens": 0,
+                "src": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "dst": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "e": {
+                 "~": "Name",
+                 "place": "pour.subject.hpp:46:10",
+                 "parens": 0,
+                 "x": "n",
+                 "what": "param",
+                 "decl": "gen/pour.subject.hpp:3064"
+                },
+                "cast": false,
+                "same": true
+               },
+               "b": {
+                "~": "Conv",
+                "place": "pour.subject.hpp:46:14",
+                "parens": 0,
+                "src": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "dst": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "e": {
+                 "~": "Name",
+                 "place": "pour.subject.hpp:46:14",
+                 "parens": 0,
+                 "x": "room",
+                 "what": "local",
+                 "decl": "gen/pour.subject.hpp:3100"
+                },
+                "cast": false,
+                "same": true
+               },
+               "signed": false
+              },
+              "then": {
+               "~": "Ret",
+               "place": "pour.subject.hpp:46:21",
+               "parens": 0,
+               "value": {
+                "~": "Conv",
+                "place": "pour.subject.hpp:46:28",
+                "parens": 0,
+                "src": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "dst": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "e": {
+                 "~": "Name",
+                 "place": "pour.subject.hpp:46:28",
+                 "parens": 0,
+                 "x": "room",
+                 "what": "local",
+                 "decl": "gen/pour.subject.hpp:3100"
+                },
+                "cast": false,
+                "same": true
+               }
+              },
+              "other": null
+             },
+             {
+              "~": "Ret",
+              "place": "pour.subject.hpp:47:5",
+              "parens": 0,
+              "value": {
+               "~": "Conv",
+               "place": "pour.subject.hpp:47:12",
+               "parens": 0,
+               "src": {
+                "~": "Int",
+                "width": 32,
+                "signed": false,
+                "is_bool": false
+               },
+               "dst": {
+                "~": "Int",
+                "width": 32,
+                "signed": false,
+                "is_bool": false
+               },
+               "e": {
+                "~": "Name",
+                "place": "pour.subject.hpp:47:12",
+                "parens": 0,
+                "x": "n",
+                "what": "param",
+                "decl": "gen/pour.subject.hpp:3064"
+               },
+               "cast": false,
+               "same": true
+              }
+             }
+            ]
+           },
+           "pre": [],
+           "tested": false,
+           "fuel": false,
+           "post": [],
+           "rec": false,
+           "throws": false,
+           "world": false,
+           "ends": false,
+           "words": [
+            "{",
+            "uint32_t",
+            "room",
+            "=",
+            "100",
+            "-",
+            "beans",
+            ";",
+            "if",
+            "(",
+            "n",
+            ">",
+            "room",
+            ")",
+            "return",
+            "room",
+            ";",
+            "return",
+            "n",
+            ";",
+            "}"
+           ],
+           "inits": [],
+           "unread": null,
+           "usr": "c:@S@Jar@F@roomFor#i#1",
+           "dtor": false,
+           "throws_said": null
+          }
+         ],
+         "public": [
+          {
+           "~": "ref",
+           "to": 4
+          },
+          {
+           "~": "ref",
+           "to": 5
+          },
+          {
+           "~": "ref",
+           "to": 6
+          }
+         ],
+         "gives": {
+          "~": "dict",
+          "items": []
+         },
+         "uses": {
+          "~": "dict",
+          "items": []
+         },
+         "ctors": [
+          {
+           "~": "Method",
+           "name": "new",
+           "const": false,
+           "public": true,
+           "result": null,
+           "place": "pour.subject.hpp:28:3",
+           "params": [],
+           "declared": [],
+           "lengths": {
+            "~": "dict",
+            "items": []
+           },
+           "lent": [],
+           "borrowed": [],
+           "body": {
+            "~": "Block",
+            "place": "pour.subject.hpp:28:18",
+            "parens": 0,
+            "stmts": [
+             {
+              "~": "Set",
+              "place": "pour.subject.hpp:28:20",
+              "parens": 0,
+              "target": {
+               "~": "Name",
+               "place": "pour.subject.hpp:28:20",
+               "parens": 0,
+               "x": "beans",
+               "what": "field",
+               "decl": "gen/pour.subject.hpp:3243"
+              },
+              "value": {
+               "~": "Lit",
+               "place": "pour.subject.hpp:28:28",
+               "parens": 0,
+               "value": 0,
+               "width": 32,
+               "written": "0",
+               "converted": {
+                "~": "Int",
+                "width": 32,
+                "signed": false,
+                "is_bool": false
+               }
+              }
+             }
+            ]
+           },
+           "pre": [],
+           "tested": false,
+           "fuel": false,
+           "post": [],
+           "rec": false,
+           "throws": false,
+           "world": false,
+           "ends": false,
+           "words": [
+            "{",
+            "beans",
+            "=",
+            "0",
+            ";",
+            "}"
+           ],
+           "inits": [],
+           "unread": null,
+           "usr": "c:@S@Jar@F@Jar#",
+           "dtor": false,
+           "throws_said": null
+          }
+         ],
+         "factories": [],
+         "only": false,
+         "handles": {
+          "~": "set",
+          "items": []
+         },
+         "inv": {
+          "~": "Cmp",
+          "place": "pour.subject.hpp:50:35",
+          "parens": 0,
+          "op": "<=",
+          "a": {
+           "~": "Conv",
+           "place": "pour.subject.hpp:50:35",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "pour.subject.hpp:50:35",
+            "parens": 0,
+            "x": "beans",
+            "what": "field",
+            "decl": "gen/pour.subject.hpp:3243"
+           },
+           "cast": false,
+           "same": false
+          },
+          "b": {
+           "~": "Lit",
+           "place": "pour.subject.hpp:50:44",
+           "parens": 0,
+           "value": 100,
+           "width": 32,
+           "written": "100",
+           "converted": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           }
+          },
+          "signed": false
+         },
+         "inv_words": [
+          "{",
+          "return",
+          "beans",
+          "<=",
+          "100",
+          ";",
+          "}"
+         ],
+         "usr": "c:@S@Jar"
+        },
+        "at": null,
+        "qual": "Jar",
+        "ga": ""
+       }
+      ]
+     },
+     {
+      "~": "tuple",
+      "items": [
+       "second",
+       {
+        "~": "ClassT",
+        "#": 7,
+        "k": {
+         "~": "ref",
+         "to": 2
+        },
+        "at": null,
+        "qual": "Jar",
+        "ga": ""
+       }
+      ]
+     },
+     {
+      "~": "tuple",
+      "items": [
+       "want",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "first",
+     "second",
+     "want"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [
+     "first",
+     "second",
+     "want"
+    ],
+    "body": {
+     "~": "Block",
+     "place": "pour.subject.hpp:59:1",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Decl",
+       "place": "pour.subject.hpp:60:12",
+       "parens": 0,
+       "x": "a",
+       "type": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       },
+       "value": {
+        "~": "OtherCall",
+        "place": "pour.subject.hpp:60:16",
+        "parens": 0,
+        "obj": "first",
+        "klass": {
+         "~": "ref",
+         "to": 1
+        },
+        "method": {
+         "~": "ref",
+         "to": 6
+        },
+        "args": [
+         {
+          "~": "Conv",
+          "place": "pour.subject.hpp:60:31",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "pour.subject.hpp:60:31",
+           "parens": 0,
+           "x": "want",
+           "what": "param",
+           "decl": "gen/pour.subject.hpp:3368"
+          },
+          "cast": false,
+          "same": false
+         }
+        ],
+        "fn": false,
+        "field": false
+       },
+       "word": "uint32_t"
+      },
+      {
+       "~": "Decl",
+       "place": "pour.subject.hpp:61:12",
+       "parens": 0,
+       "x": "b",
+       "type": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       },
+       "value": {
+        "~": "OtherCall",
+        "place": "pour.subject.hpp:61:16",
+        "parens": 0,
+        "obj": "second",
+        "klass": {
+         "~": "ref",
+         "to": 7
+        },
+        "method": {
+         "~": "ref",
+         "to": 6
+        },
+        "args": [
+         {
+          "~": "Bin",
+          "place": "pour.subject.hpp:61:32",
+          "parens": 0,
+          "op": "-",
+          "a": {
+           "~": "Conv",
+           "place": "pour.subject.hpp:61:32",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "pour.subject.hpp:61:32",
+            "parens": 0,
+            "x": "want",
+            "what": "param",
+            "decl": "gen/pour.subject.hpp:3368"
+           },
+           "cast": false,
+           "same": false
+          },
+          "b": {
+           "~": "Conv",
+           "place": "pour.subject.hpp:61:39",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "pour.subject.hpp:61:39",
+            "parens": 0,
+            "x": "a",
+            "what": "local",
+            "decl": "gen/pour.subject.hpp:3397"
+           },
+           "cast": false,
+           "same": true
+          }
+         }
+        ],
+        "fn": false,
+        "field": false
+       },
+       "word": "uint32_t"
+      },
+      {
+       "~": "Ret",
+       "place": "pour.subject.hpp:62:3",
+       "parens": 0,
+       "value": {
+        "~": "Bin",
+        "place": "pour.subject.hpp:62:10",
+        "parens": 0,
+        "op": "+",
+        "a": {
+         "~": "Conv",
+         "place": "pour.subject.hpp:62:10",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "pour.subject.hpp:62:10",
+          "parens": 0,
+          "x": "a",
+          "what": "local",
+          "decl": "gen/pour.subject.hpp:3397"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Conv",
+         "place": "pour.subject.hpp:62:14",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "pour.subject.hpp:62:14",
+          "parens": 0,
+          "x": "b",
+          "what": "local",
+          "decl": "gen/pour.subject.hpp:3435"
+         },
+         "cast": false,
+         "same": true
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "uint32_t",
+     "a",
+     "=",
+     "first",
+     ".",
+     "roomFor",
+     "(",
+     "want",
+     ")",
+     ";",
+     "uint32_t",
+     "b",
+     "=",
+     "second",
+     ".",
+     "roomFor",
+     "(",
+     "want",
+     "-",
+     "a",
+     ")",
+     ";",
+     "return",
+     "a",
+     "+",
+     "b",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@F@pour#&1$@S@Jar#S0_#&1i#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 0
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": [
+    [
+     "Jar",
+     {
+      "~": "ref",
+      "to": 2
+     }
+    ]
+   ]
+  },
+  "ctors": [],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": null,
+  "inv_words": [],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  }
+ }
+}

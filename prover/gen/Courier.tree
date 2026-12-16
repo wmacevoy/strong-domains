@@ -1,0 +1,639 @@
+{
+ "tree": 1,
+ "class": "Courier",
+ "klass": {
+  "~": "Klass",
+  "name": "Courier",
+  "qual": "Outside::Courier",
+  "place": "Courier.subject.hpp:39:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "key",
+    "type": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": 4,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Courier.subject.hpp:3025"
+   },
+   {
+    "~": "Field",
+    "#": 1,
+    "name": "box",
+    "type": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": 32,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Courier.subject.hpp:3063"
+   },
+   {
+    "~": "Field",
+    "#": 2,
+    "name": "got",
+    "type": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": 16,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Courier.subject.hpp:3102"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "key",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ],
+    [
+     "box",
+     {
+      "~": "ref",
+      "to": 1
+     }
+    ],
+    [
+     "got",
+     {
+      "~": "ref",
+      "to": 2
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 3,
+    "name": "deliver",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Courier.subject.hpp:52:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "n",
+       {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "n"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Courier.subject.hpp:53:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "Courier.subject.hpp:54:5",
+       "parens": 0,
+       "c": {
+        "~": "Logic",
+        "place": "Courier.subject.hpp:54:10",
+        "parens": 0,
+        "op": "||",
+        "a": {
+         "~": "Cmp",
+         "place": "Courier.subject.hpp:54:10",
+         "parens": 0,
+         "op": "<",
+         "a": {
+          "~": "Conv",
+          "place": "Courier.subject.hpp:54:10",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Courier.subject.hpp:54:10",
+           "parens": 0,
+           "x": "n",
+           "what": "param",
+           "decl": "gen/Courier.subject.hpp:3325"
+          },
+          "cast": false,
+          "same": true
+         },
+         "b": {
+          "~": "Lit",
+          "place": "Courier.subject.hpp:54:14",
+          "parens": 0,
+          "value": 16,
+          "width": 64,
+          "written": "16",
+          "converted": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          }
+         },
+         "signed": false
+        },
+        "b": {
+         "~": "Cmp",
+         "place": "Courier.subject.hpp:54:20",
+         "parens": 0,
+         "op": ">",
+         "a": {
+          "~": "Conv",
+          "place": "Courier.subject.hpp:54:20",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Courier.subject.hpp:54:20",
+           "parens": 0,
+           "x": "n",
+           "what": "param",
+           "decl": "gen/Courier.subject.hpp:3325"
+          },
+          "cast": false,
+          "same": true
+         },
+         "b": {
+          "~": "Lit",
+          "place": "Courier.subject.hpp:54:24",
+          "parens": 0,
+          "value": 32,
+          "width": 64,
+          "written": "32",
+          "converted": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          }
+         },
+         "signed": false
+        }
+       },
+       "then": {
+        "~": "Block",
+        "place": "Courier.subject.hpp:54:29",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Throw",
+          "place": "Courier.subject.hpp:55:7",
+          "parens": 0
+         }
+        ]
+       },
+       "other": null
+      },
+      {
+       "~": "OutDo",
+       "place": "Courier.subject.hpp:57:5",
+       "parens": 0,
+       "call": {
+        "~": "OutCall",
+        "place": "Courier.subject.hpp:57:5",
+        "parens": 0,
+        "name": "open",
+        "args": [
+         {
+          "~": "tuple",
+          "items": [
+           "key",
+           "read",
+           {
+            "~": "tuple",
+            "items": [
+             "key",
+             null,
+             null
+            ]
+           }
+          ]
+         },
+         {
+          "~": "tuple",
+          "items": [
+           "sealed",
+           "read",
+           {
+            "~": "tuple",
+            "items": [
+             "box",
+             null,
+             null
+            ]
+           }
+          ]
+         },
+         {
+          "~": "tuple",
+          "items": [
+           "opened",
+           "write",
+           {
+            "~": "tuple",
+            "items": [
+             "got",
+             null,
+             null
+            ]
+           }
+          ]
+         }
+        ],
+        "result": null,
+        "lengths": [
+         {
+          "~": "tuple",
+          "items": [
+           "key",
+           {
+            "~": "Lit",
+            "place": "Courier.subject.hpp:57:16",
+            "parens": 0,
+            "value": 4,
+            "width": 64,
+            "written": null,
+            "converted": null
+           }
+          ]
+         },
+         {
+          "~": "tuple",
+          "items": [
+           "sealed",
+           {
+            "~": "Conv",
+            "place": "Courier.subject.hpp:58:64",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Name",
+             "place": "Courier.subject.hpp:58:64",
+             "parens": 0,
+             "x": "n",
+             "what": "param",
+             "decl": "gen/Courier.subject.hpp:3325"
+            },
+            "cast": false,
+            "same": true
+           }
+          ]
+         },
+         {
+          "~": "tuple",
+          "items": [
+           "opened",
+           {
+            "~": "Bin",
+            "place": "Courier.subject.hpp:59:58",
+            "parens": 0,
+            "op": "-",
+            "a": {
+             "~": "Conv",
+             "place": "Courier.subject.hpp:59:58",
+             "parens": 0,
+             "src": {
+              "~": "Int",
+              "width": 64,
+              "signed": false,
+              "is_bool": false
+             },
+             "dst": {
+              "~": "Int",
+              "width": 64,
+              "signed": false,
+              "is_bool": false
+             },
+             "e": {
+              "~": "Name",
+              "place": "Courier.subject.hpp:59:58",
+              "parens": 0,
+              "x": "n",
+              "what": "param",
+              "decl": "gen/Courier.subject.hpp:3325"
+             },
+             "cast": false,
+             "same": true
+            },
+            "b": {
+             "~": "Lit",
+             "place": "Courier.subject.hpp:59:62",
+             "parens": 0,
+             "value": 16,
+             "width": 64,
+             "written": "16",
+             "converted": {
+              "~": "Int",
+              "width": 64,
+              "signed": false,
+              "is_bool": false
+             }
+            }
+           }
+          ]
+         }
+        ],
+        "nth": 0,
+        "contract": {
+         "~": "dict",
+         "items": [
+          [
+           "reads",
+           [
+            {
+             "~": "tuple",
+             "items": [
+              "key",
+              "size"
+             ]
+            },
+            {
+             "~": "tuple",
+             "items": [
+              "sealed",
+              "size"
+             ]
+            }
+           ]
+          ],
+          [
+           "writes",
+           [
+            {
+             "~": "tuple",
+             "items": [
+              "opened",
+              "size"
+             ]
+            }
+           ]
+          ],
+          [
+           "keeps",
+           []
+          ],
+          [
+           "gives",
+           null
+          ],
+          [
+           "file",
+           null
+          ],
+          [
+           "of",
+           "lock"
+          ],
+          [
+           "throws",
+           true
+          ],
+          [
+           "index",
+           0
+          ],
+          [
+           "sig",
+           {
+            "~": "tuple",
+            "items": [
+             "void",
+             [
+              {
+               "~": "tuple",
+               "items": [
+                "Strong::fixed<4>",
+                "key"
+               ]
+              },
+              {
+               "~": "tuple",
+               "items": [
+                "Strong::aligned<16, const unsigned char *>",
+                "sealed"
+               ]
+              },
+              {
+               "~": "tuple",
+               "items": [
+                "Strong::aligned<16, unsigned char *>",
+                "opened"
+               ]
+              }
+             ],
+             [],
+             false
+            ]
+           }
+          ]
+         ]
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": true,
+    "world": true,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "n",
+     "<",
+     "16",
+     "||",
+     "n",
+     ">",
+     "32",
+     ")",
+     "{",
+     "throw",
+     "std",
+     "::",
+     "runtime_error",
+     "(",
+     "\"not a sealed length\"",
+     ")",
+     ";",
+     "}",
+     "lock",
+     ".",
+     "open",
+     "(",
+     "Strong",
+     "::",
+     "fixed",
+     "<",
+     "4",
+     ">",
+     "(",
+     "key",
+     ")",
+     ",",
+     "Strong",
+     "::",
+     "aligned",
+     "<",
+     "16",
+     ",",
+     "const",
+     "unsigned",
+     "char",
+     "*",
+     ">",
+     "(",
+     "box",
+     ",",
+     "n",
+     ")",
+     ",",
+     "Strong",
+     "::",
+     "aligned",
+     "<",
+     "16",
+     ",",
+     "unsigned",
+     "char",
+     "*",
+     ">",
+     "(",
+     "got",
+     ",",
+     "n",
+     "-",
+     "16",
+     ")",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Outside@S@Courier@F@deliver#l#",
+    "dtor": false,
+    "throws_said": [
+     "std::runtime_error"
+    ]
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 3
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [],
+  "factories": [],
+  "only": true,
+  "handles": {
+   "~": "set",
+   "items": [
+    "lock"
+   ]
+  },
+  "inv": null,
+  "inv_words": [],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": [
+    [
+     "deliver",
+     {
+      "~": "set",
+      "items": [
+       "throws"
+      ]
+     }
+    ]
+   ]
+  }
+ }
+}

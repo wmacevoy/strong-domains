@@ -1,0 +1,1634 @@
+{
+ "tree": 1,
+ "class": "greater",
+ "klass": {
+  "~": "Klass",
+  "name": "greater",
+  "qual": "Measure::greater",
+  "place": "greater.subject.hpp:69:17",
+  "is_function": true,
+  "fields": [],
+  "field": {
+   "~": "dict",
+   "items": []
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 0,
+    "name": "call",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "greater.subject.hpp:69:17",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "a",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     },
+     {
+      "~": "tuple",
+      "items": [
+       "b",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "a",
+     "b"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "greater.subject.hpp:69:60",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "greater.subject.hpp:69:62",
+       "parens": 0,
+       "value": {
+        "~": "OtherCall",
+        "place": "greater.subject.hpp:69:69",
+        "parens": 0,
+        "obj": "imp_greater",
+        "klass": {
+         "~": "ClassT",
+         "k": {
+          "~": "Klass",
+          "#": 1,
+          "name": "imp_greater",
+          "qual": "Measure::imp::greater",
+          "place": "greater.subject.hpp:56:17",
+          "is_function": true,
+          "fields": [],
+          "field": {
+           "~": "dict",
+           "items": []
+          },
+          "constants": {
+           "~": "dict",
+           "items": []
+          },
+          "constant_usrs": {
+           "~": "dict",
+           "items": []
+          },
+          "methods": [
+           {
+            "~": "Method",
+            "#": 2,
+            "name": "call",
+            "const": true,
+            "public": true,
+            "result": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "place": "greater.subject.hpp:56:17",
+            "params": [
+             {
+              "~": "tuple",
+              "items": [
+               "a",
+               {
+                "~": "Int",
+                "width": 32,
+                "signed": false,
+                "is_bool": false
+               }
+              ]
+             },
+             {
+              "~": "tuple",
+              "items": [
+               "b",
+               {
+                "~": "Int",
+                "width": 32,
+                "signed": false,
+                "is_bool": false
+               }
+              ]
+             }
+            ],
+            "declared": [
+             "a",
+             "b"
+            ],
+            "lengths": {
+             "~": "dict",
+             "items": []
+            },
+            "lent": [],
+            "borrowed": [],
+            "body": {
+             "~": "Block",
+             "place": "greater.subject.hpp:57:1",
+             "parens": 0,
+             "stmts": [
+              {
+               "~": "ObjDecl",
+               "place": "greater.subject.hpp:58:10",
+               "parens": 0,
+               "x": "bounds",
+               "klass": {
+                "~": "ClassT",
+                "#": 3,
+                "k": {
+                 "~": "Klass",
+                 "#": 4,
+                 "name": "Bounds",
+                 "qual": "Bounds",
+                 "place": "greater.subject.hpp:25:7",
+                 "is_function": false,
+                 "fields": [
+                  {
+                   "~": "Field",
+                   "#": 5,
+                   "name": "given",
+                   "type": {
+                    "~": "Int",
+                    "width": 8,
+                    "signed": false,
+                    "is_bool": true
+                   },
+                   "count": null,
+                   "chars": false,
+                   "buffer": null,
+                   "decl": "gen/greater.subject.hpp:3327"
+                  },
+                  {
+                   "~": "Field",
+                   "#": 6,
+                   "name": "lo",
+                   "type": {
+                    "~": "Int",
+                    "width": 32,
+                    "signed": false,
+                    "is_bool": false
+                   },
+                   "count": null,
+                   "chars": false,
+                   "buffer": null,
+                   "decl": "gen/greater.subject.hpp:3345"
+                  },
+                  {
+                   "~": "Field",
+                   "#": 7,
+                   "name": "hi",
+                   "type": {
+                    "~": "Int",
+                    "width": 32,
+                    "signed": false,
+                    "is_bool": false
+                   },
+                   "count": null,
+                   "chars": false,
+                   "buffer": null,
+                   "decl": "gen/greater.subject.hpp:3360"
+                  }
+                 ],
+                 "field": {
+                  "~": "dict",
+                  "items": [
+                   [
+                    "given",
+                    {
+                     "~": "ref",
+                     "to": 5
+                    }
+                   ],
+                   [
+                    "lo",
+                    {
+                     "~": "ref",
+                     "to": 6
+                    }
+                   ],
+                   [
+                    "hi",
+                    {
+                     "~": "ref",
+                     "to": 7
+                    }
+                   ]
+                  ]
+                 },
+                 "constants": {
+                  "~": "dict",
+                  "items": []
+                 },
+                 "constant_usrs": {
+                  "~": "dict",
+                  "items": []
+                 },
+                 "methods": [
+                  {
+                   "~": "Method",
+                   "#": 8,
+                   "name": "add",
+                   "const": false,
+                   "public": true,
+                   "result": null,
+                   "place": "greater.subject.hpp:30:8",
+                   "params": [
+                    {
+                     "~": "tuple",
+                     "items": [
+                      "x",
+                      {
+                       "~": "Int",
+                       "width": 32,
+                       "signed": false,
+                       "is_bool": false
+                      }
+                     ]
+                    }
+                   ],
+                   "declared": [
+                    "x"
+                   ],
+                   "lengths": {
+                    "~": "dict",
+                    "items": []
+                   },
+                   "lent": [],
+                   "borrowed": [],
+                   "body": {
+                    "~": "Block",
+                    "place": "greater.subject.hpp:31:3",
+                    "parens": 0,
+                    "stmts": [
+                     {
+                      "~": "Ite",
+                      "place": "greater.subject.hpp:32:5",
+                      "parens": 0,
+                      "c": {
+                       "~": "Logic",
+                       "place": "greater.subject.hpp:32:10",
+                       "parens": 0,
+                       "op": "||",
+                       "a": {
+                        "~": "LNot",
+                        "place": "greater.subject.hpp:32:10",
+                        "parens": 0,
+                        "c": {
+                         "~": "NonZero",
+                         "place": "greater.subject.hpp:32:11",
+                         "parens": 0,
+                         "e": {
+                          "~": "Name",
+                          "place": "greater.subject.hpp:32:11",
+                          "parens": 0,
+                          "x": "given",
+                          "what": "field",
+                          "decl": "gen/greater.subject.hpp:3327"
+                         },
+                         "width": 8
+                        }
+                       },
+                       "b": {
+                        "~": "Cmp",
+                        "place": "greater.subject.hpp:32:20",
+                        "parens": 0,
+                        "op": "<",
+                        "a": {
+                         "~": "Conv",
+                         "place": "greater.subject.hpp:32:20",
+                         "parens": 0,
+                         "src": {
+                          "~": "Int",
+                          "width": 32,
+                          "signed": false,
+                          "is_bool": false
+                         },
+                         "dst": {
+                          "~": "Int",
+                          "width": 32,
+                          "signed": false,
+                          "is_bool": false
+                         },
+                         "e": {
+                          "~": "Name",
+                          "place": "greater.subject.hpp:32:20",
+                          "parens": 0,
+                          "x": "x",
+                          "what": "param",
+                          "decl": "gen/greater.subject.hpp:2811"
+                         },
+                         "cast": false,
+                         "same": true
+                        },
+                        "b": {
+                         "~": "Conv",
+                         "place": "greater.subject.hpp:32:24",
+                         "parens": 0,
+                         "src": {
+                          "~": "Int",
+                          "width": 32,
+                          "signed": false,
+                          "is_bool": false
+                         },
+                         "dst": {
+                          "~": "Int",
+                          "width": 32,
+                          "signed": false,
+                          "is_bool": false
+                         },
+                         "e": {
+                          "~": "Name",
+                          "place": "greater.subject.hpp:32:24",
+                          "parens": 0,
+                          "x": "lo",
+                          "what": "field",
+                          "decl": "gen/greater.subject.hpp:3345"
+                         },
+                         "cast": false,
+                         "same": true
+                        },
+                        "signed": false
+                       }
+                      },
+                      "then": {
+                       "~": "Set",
+                       "place": "greater.subject.hpp:32:29",
+                       "parens": 0,
+                       "target": {
+                        "~": "Name",
+                        "place": "greater.subject.hpp:32:29",
+                        "parens": 0,
+                        "x": "lo",
+                        "what": "field",
+                        "decl": "gen/greater.subject.hpp:3345"
+                       },
+                       "value": {
+                        "~": "Conv",
+                        "place": "greater.subject.hpp:32:34",
+                        "parens": 0,
+                        "src": {
+                         "~": "Int",
+                         "width": 32,
+                         "signed": false,
+                         "is_bool": false
+                        },
+                        "dst": {
+                         "~": "Int",
+                         "width": 32,
+                         "signed": false,
+                         "is_bool": false
+                        },
+                        "e": {
+                         "~": "Name",
+                         "place": "greater.subject.hpp:32:34",
+                         "parens": 0,
+                         "x": "x",
+                         "what": "param",
+                         "decl": "gen/greater.subject.hpp:2811"
+                        },
+                        "cast": false,
+                        "same": true
+                       }
+                      },
+                      "other": null
+                     },
+                     {
+                      "~": "Ite",
+                      "place": "greater.subject.hpp:33:5",
+                      "parens": 0,
+                      "c": {
+                       "~": "Logic",
+                       "place": "greater.subject.hpp:33:10",
+                       "parens": 0,
+                       "op": "||",
+                       "a": {
+                        "~": "LNot",
+                        "place": "greater.subject.hpp:33:10",
+                        "parens": 0,
+                        "c": {
+                         "~": "NonZero",
+                         "place": "greater.subject.hpp:33:11",
+                         "parens": 0,
+                         "e": {
+                          "~": "Name",
+                          "place": "greater.subject.hpp:33:11",
+                          "parens": 0,
+                          "x": "given",
+                          "what": "field",
+                          "decl": "gen/greater.subject.hpp:3327"
+                         },
+                         "width": 8
+                        }
+                       },
+                       "b": {
+                        "~": "Cmp",
+                        "place": "greater.subject.hpp:33:20",
+                        "parens": 0,
+                        "op": ">",
+                        "a": {
+                         "~": "Conv",
+                         "place": "greater.subject.hpp:33:20",
+                         "parens": 0,
+                         "src": {
+                          "~": "Int",
+                          "width": 32,
+                          "signed": false,
+                          "is_bool": false
+                         },
+                         "dst": {
+                          "~": "Int",
+                          "width": 32,
+                          "signed": false,
+                          "is_bool": false
+                         },
+                         "e": {
+                          "~": "Name",
+                          "place": "greater.subject.hpp:33:20",
+                          "parens": 0,
+                          "x": "x",
+                          "what": "param",
+                          "decl": "gen/greater.subject.hpp:2811"
+                         },
+                         "cast": false,
+                         "same": true
+                        },
+                        "b": {
+                         "~": "Conv",
+                         "place": "greater.subject.hpp:33:24",
+                         "parens": 0,
+                         "src": {
+                          "~": "Int",
+                          "width": 32,
+                          "signed": false,
+                          "is_bool": false
+                         },
+                         "dst": {
+                          "~": "Int",
+                          "width": 32,
+                          "signed": false,
+                          "is_bool": false
+                         },
+                         "e": {
+                          "~": "Name",
+                          "place": "greater.subject.hpp:33:24",
+                          "parens": 0,
+                          "x": "hi",
+                          "what": "field",
+                          "decl": "gen/greater.subject.hpp:3360"
+                         },
+                         "cast": false,
+                         "same": true
+                        },
+                        "signed": false
+                       }
+                      },
+                      "then": {
+                       "~": "Set",
+                       "place": "greater.subject.hpp:33:29",
+                       "parens": 0,
+                       "target": {
+                        "~": "Name",
+                        "place": "greater.subject.hpp:33:29",
+                        "parens": 0,
+                        "x": "hi",
+                        "what": "field",
+                        "decl": "gen/greater.subject.hpp:3360"
+                       },
+                       "value": {
+                        "~": "Conv",
+                        "place": "greater.subject.hpp:33:34",
+                        "parens": 0,
+                        "src": {
+                         "~": "Int",
+                         "width": 32,
+                         "signed": false,
+                         "is_bool": false
+                        },
+                        "dst": {
+                         "~": "Int",
+                         "width": 32,
+                         "signed": false,
+                         "is_bool": false
+                        },
+                        "e": {
+                         "~": "Name",
+                         "place": "greater.subject.hpp:33:34",
+                         "parens": 0,
+                         "x": "x",
+                         "what": "param",
+                         "decl": "gen/greater.subject.hpp:2811"
+                        },
+                        "cast": false,
+                        "same": true
+                       }
+                      },
+                      "other": null
+                     },
+                     {
+                      "~": "Set",
+                      "place": "greater.subject.hpp:34:5",
+                      "parens": 0,
+                      "target": {
+                       "~": "Name",
+                       "place": "greater.subject.hpp:34:5",
+                       "parens": 0,
+                       "x": "given",
+                       "what": "field",
+                       "decl": "gen/greater.subject.hpp:3327"
+                      },
+                      "value": {
+                       "~": "Truth",
+                       "place": "greater.subject.hpp:34:13",
+                       "parens": 0,
+                       "value": true
+                      }
+                     }
+                    ]
+                   },
+                   "pre": [],
+                   "tested": false,
+                   "fuel": false,
+                   "post": [],
+                   "rec": false,
+                   "throws": false,
+                   "world": false,
+                   "ends": false,
+                   "words": [
+                    "{",
+                    "if",
+                    "(",
+                    "!",
+                    "given",
+                    "||",
+                    "x",
+                    "<",
+                    "lo",
+                    ")",
+                    "lo",
+                    "=",
+                    "x",
+                    ";",
+                    "if",
+                    "(",
+                    "!",
+                    "given",
+                    "||",
+                    "x",
+                    ">",
+                    "hi",
+                    ")",
+                    "hi",
+                    "=",
+                    "x",
+                    ";",
+                    "given",
+                    "=",
+                    "true",
+                    ";",
+                    "}"
+                   ],
+                   "inits": [],
+                   "unread": null,
+                   "usr": "c:@S@Bounds@F@add#i#",
+                   "dtor": false,
+                   "throws_said": null
+                  },
+                  {
+                   "~": "Method",
+                   "#": 9,
+                   "name": "any",
+                   "const": true,
+                   "public": true,
+                   "result": {
+                    "~": "Int",
+                    "width": 8,
+                    "signed": false,
+                    "is_bool": true
+                   },
+                   "place": "greater.subject.hpp:38:8",
+                   "params": [],
+                   "declared": [],
+                   "lengths": {
+                    "~": "dict",
+                    "items": []
+                   },
+                   "lent": [],
+                   "borrowed": [],
+                   "body": {
+                    "~": "Block",
+                    "place": "greater.subject.hpp:38:29",
+                    "parens": 0,
+                    "stmts": [
+                     {
+                      "~": "Ret",
+                      "place": "greater.subject.hpp:38:31",
+                      "parens": 0,
+                      "value": {
+                       "~": "Conv",
+                       "#": 10,
+                       "place": "greater.subject.hpp:38:38",
+                       "parens": 0,
+                       "src": {
+                        "~": "Int",
+                        "width": 8,
+                        "signed": false,
+                        "is_bool": true
+                       },
+                       "dst": {
+                        "~": "Int",
+                        "width": 8,
+                        "signed": false,
+                        "is_bool": true
+                       },
+                       "e": {
+                        "~": "Name",
+                        "place": "greater.subject.hpp:38:38",
+                        "parens": 0,
+                        "x": "given",
+                        "what": "field",
+                        "decl": "gen/greater.subject.hpp:3327"
+                       },
+                       "cast": false,
+                       "same": false
+                      }
+                     }
+                    ]
+                   },
+                   "pre": [],
+                   "tested": false,
+                   "fuel": false,
+                   "post": [],
+                   "rec": false,
+                   "throws": false,
+                   "world": false,
+                   "ends": false,
+                   "words": [
+                    "{",
+                    "return",
+                    "given",
+                    ";",
+                    "}"
+                   ],
+                   "inits": [],
+                   "unread": null,
+                   "usr": "c:@S@Bounds@F@any#1",
+                   "dtor": false,
+                   "throws_said": null
+                  },
+                  {
+                   "~": "Method",
+                   "#": 11,
+                   "name": "least",
+                   "const": true,
+                   "public": true,
+                   "result": {
+                    "~": "Int",
+                    "width": 32,
+                    "signed": false,
+                    "is_bool": false
+                   },
+                   "place": "greater.subject.hpp:40:12",
+                   "params": [],
+                   "declared": [],
+                   "lengths": {
+                    "~": "dict",
+                    "items": []
+                   },
+                   "lent": [],
+                   "borrowed": [],
+                   "body": {
+                    "~": "Block",
+                    "place": "greater.subject.hpp:40:39",
+                    "parens": 0,
+                    "stmts": [
+                     {
+                      "~": "Skip",
+                      "place": "greater.subject.hpp:40:41",
+                      "parens": 0
+                     },
+                     {
+                      "~": "Ret",
+                      "place": "greater.subject.hpp:40:61",
+                      "parens": 0,
+                      "value": {
+                       "~": "Conv",
+                       "place": "greater.subject.hpp:40:68",
+                       "parens": 0,
+                       "src": {
+                        "~": "Int",
+                        "width": 32,
+                        "signed": false,
+                        "is_bool": false
+                       },
+                       "dst": {
+                        "~": "Int",
+                        "width": 32,
+                        "signed": false,
+                        "is_bool": false
+                       },
+                       "e": {
+                        "~": "Name",
+                        "place": "greater.subject.hpp:40:68",
+                        "parens": 0,
+                        "x": "lo",
+                        "what": "field",
+                        "decl": "gen/greater.subject.hpp:3345"
+                       },
+                       "cast": false,
+                       "same": false
+                      }
+                     }
+                    ]
+                   },
+                   "pre": [
+                    {
+                     "~": "NonZero",
+                     "place": "greater.subject.hpp:40:52",
+                     "parens": 0,
+                     "e": {
+                      "~": "Getter",
+                      "place": "greater.subject.hpp:40:52",
+                      "parens": 0,
+                      "method": "any",
+                      "value": {
+                       "~": "ref",
+                       "to": 10
+                      }
+                     },
+                     "width": 8
+                    }
+                   ],
+                   "tested": false,
+                   "fuel": false,
+                   "post": [],
+                   "rec": false,
+                   "throws": false,
+                   "world": false,
+                   "ends": false,
+                   "words": [
+                    "{",
+                    "prooc_pre",
+                    "(",
+                    "any",
+                    "(",
+                    ")",
+                    ")",
+                    ";",
+                    "return",
+                    "lo",
+                    ";",
+                    "}"
+                   ],
+                   "inits": [],
+                   "unread": null,
+                   "usr": "c:@S@Bounds@F@least#1",
+                   "dtor": false,
+                   "throws_said": null
+                  },
+                  {
+                   "~": "Method",
+                   "#": 12,
+                   "name": "greatest",
+                   "const": true,
+                   "public": true,
+                   "result": {
+                    "~": "Int",
+                    "width": 32,
+                    "signed": false,
+                    "is_bool": false
+                   },
+                   "place": "greater.subject.hpp:42:12",
+                   "params": [],
+                   "declared": [],
+                   "lengths": {
+                    "~": "dict",
+                    "items": []
+                   },
+                   "lent": [],
+                   "borrowed": [],
+                   "body": {
+                    "~": "Block",
+                    "place": "greater.subject.hpp:42:42",
+                    "parens": 0,
+                    "stmts": [
+                     {
+                      "~": "Skip",
+                      "place": "greater.subject.hpp:42:44",
+                      "parens": 0
+                     },
+                     {
+                      "~": "Ret",
+                      "place": "greater.subject.hpp:42:64",
+                      "parens": 0,
+                      "value": {
+                       "~": "Conv",
+                       "place": "greater.subject.hpp:42:71",
+                       "parens": 0,
+                       "src": {
+                        "~": "Int",
+                        "width": 32,
+                        "signed": false,
+                        "is_bool": false
+                       },
+                       "dst": {
+                        "~": "Int",
+                        "width": 32,
+                        "signed": false,
+                        "is_bool": false
+                       },
+                       "e": {
+                        "~": "Name",
+                        "place": "greater.subject.hpp:42:71",
+                        "parens": 0,
+                        "x": "hi",
+                        "what": "field",
+                        "decl": "gen/greater.subject.hpp:3360"
+                       },
+                       "cast": false,
+                       "same": false
+                      }
+                     }
+                    ]
+                   },
+                   "pre": [
+                    {
+                     "~": "NonZero",
+                     "place": "greater.subject.hpp:42:55",
+                     "parens": 0,
+                     "e": {
+                      "~": "Getter",
+                      "place": "greater.subject.hpp:42:55",
+                      "parens": 0,
+                      "method": "any",
+                      "value": {
+                       "~": "ref",
+                       "to": 10
+                      }
+                     },
+                     "width": 8
+                    }
+                   ],
+                   "tested": false,
+                   "fuel": false,
+                   "post": [],
+                   "rec": false,
+                   "throws": false,
+                   "world": false,
+                   "ends": false,
+                   "words": [
+                    "{",
+                    "prooc_pre",
+                    "(",
+                    "any",
+                    "(",
+                    ")",
+                    ")",
+                    ";",
+                    "return",
+                    "hi",
+                    ";",
+                    "}"
+                   ],
+                   "inits": [],
+                   "unread": null,
+                   "usr": "c:@S@Bounds@F@greatest#1",
+                   "dtor": false,
+                   "throws_said": null
+                  }
+                 ],
+                 "public": [
+                  {
+                   "~": "ref",
+                   "to": 8
+                  },
+                  {
+                   "~": "ref",
+                   "to": 9
+                  },
+                  {
+                   "~": "ref",
+                   "to": 11
+                  },
+                  {
+                   "~": "ref",
+                   "to": 12
+                  }
+                 ],
+                 "gives": {
+                  "~": "dict",
+                  "items": []
+                 },
+                 "uses": {
+                  "~": "dict",
+                  "items": []
+                 },
+                 "ctors": [
+                  {
+                   "~": "Method",
+                   "#": 13,
+                   "name": "new",
+                   "const": false,
+                   "public": true,
+                   "result": null,
+                   "place": "greater.subject.hpp:28:3",
+                   "params": [],
+                   "declared": [],
+                   "lengths": {
+                    "~": "dict",
+                    "items": []
+                   },
+                   "lent": [],
+                   "borrowed": [],
+                   "body": {
+                    "~": "Block",
+                    "place": "greater.subject.hpp:28:56",
+                    "parens": 0,
+                    "stmts": []
+                   },
+                   "pre": [],
+                   "tested": false,
+                   "fuel": false,
+                   "post": [],
+                   "rec": false,
+                   "throws": false,
+                   "world": false,
+                   "ends": false,
+                   "words": [
+                    "{",
+                    "}"
+                   ],
+                   "inits": [
+                    {
+                     "~": "Init",
+                     "place": "greater.subject.hpp:28:23",
+                     "parens": 0,
+                     "field": "given",
+                     "value": {
+                      "~": "Truth",
+                      "place": "greater.subject.hpp:28:30",
+                      "parens": 0,
+                      "value": false
+                     }
+                    },
+                    {
+                     "~": "Init",
+                     "place": "greater.subject.hpp:28:39",
+                     "parens": 0,
+                     "field": "lo",
+                     "value": {
+                      "~": "Lit",
+                      "place": "greater.subject.hpp:28:43",
+                      "parens": 0,
+                      "value": 0,
+                      "width": 32,
+                      "written": "0",
+                      "converted": {
+                       "~": "Int",
+                       "width": 32,
+                       "signed": false,
+                       "is_bool": false
+                      }
+                     }
+                    },
+                    {
+                     "~": "Init",
+                     "place": "greater.subject.hpp:28:48",
+                     "parens": 0,
+                     "field": "hi",
+                     "value": {
+                      "~": "Lit",
+                      "place": "greater.subject.hpp:28:52",
+                      "parens": 0,
+                      "value": 0,
+                      "width": 32,
+                      "written": "0",
+                      "converted": {
+                       "~": "Int",
+                       "width": 32,
+                       "signed": false,
+                       "is_bool": false
+                      }
+                     }
+                    }
+                   ],
+                   "unread": null,
+                   "usr": "c:@S@Bounds@F@Bounds#",
+                   "dtor": false,
+                   "throws_said": null
+                  }
+                 ],
+                 "factories": [],
+                 "only": false,
+                 "handles": {
+                  "~": "set",
+                  "items": []
+                 },
+                 "inv": {
+                  "~": "Logic",
+                  "place": "greater.subject.hpp:44:35",
+                  "parens": 0,
+                  "op": "||",
+                  "a": {
+                   "~": "Logic",
+                   "place": "greater.subject.hpp:44:37",
+                   "parens": 1,
+                   "op": "&&",
+                   "a": {
+                    "~": "NonZero",
+                    "place": "greater.subject.hpp:44:37",
+                    "parens": 0,
+                    "e": {
+                     "~": "Name",
+                     "place": "greater.subject.hpp:44:37",
+                     "parens": 0,
+                     "x": "given",
+                     "what": "field",
+                     "decl": "gen/greater.subject.hpp:3327"
+                    },
+                    "width": 8
+                   },
+                   "b": {
+                    "~": "Cmp",
+                    "place": "greater.subject.hpp:44:46",
+                    "parens": 0,
+                    "op": "<=",
+                    "a": {
+                     "~": "Conv",
+                     "place": "greater.subject.hpp:44:46",
+                     "parens": 0,
+                     "src": {
+                      "~": "Int",
+                      "width": 32,
+                      "signed": false,
+                      "is_bool": false
+                     },
+                     "dst": {
+                      "~": "Int",
+                      "width": 32,
+                      "signed": false,
+                      "is_bool": false
+                     },
+                     "e": {
+                      "~": "Name",
+                      "place": "greater.subject.hpp:44:46",
+                      "parens": 0,
+                      "x": "lo",
+                      "what": "field",
+                      "decl": "gen/greater.subject.hpp:3345"
+                     },
+                     "cast": false,
+                     "same": false
+                    },
+                    "b": {
+                     "~": "Conv",
+                     "place": "greater.subject.hpp:44:52",
+                     "parens": 0,
+                     "src": {
+                      "~": "Int",
+                      "width": 32,
+                      "signed": false,
+                      "is_bool": false
+                     },
+                     "dst": {
+                      "~": "Int",
+                      "width": 32,
+                      "signed": false,
+                      "is_bool": false
+                     },
+                     "e": {
+                      "~": "Name",
+                      "place": "greater.subject.hpp:44:52",
+                      "parens": 0,
+                      "x": "hi",
+                      "what": "field",
+                      "decl": "gen/greater.subject.hpp:3360"
+                     },
+                     "cast": false,
+                     "same": false
+                    },
+                    "signed": false
+                   }
+                  },
+                  "b": {
+                   "~": "Logic",
+                   "place": "greater.subject.hpp:44:62",
+                   "parens": 1,
+                   "op": "&&",
+                   "a": {
+                    "~": "Logic",
+                    "place": "greater.subject.hpp:44:62",
+                    "parens": 0,
+                    "op": "&&",
+                    "a": {
+                     "~": "LNot",
+                     "place": "greater.subject.hpp:44:62",
+                     "parens": 0,
+                     "c": {
+                      "~": "NonZero",
+                      "place": "greater.subject.hpp:44:63",
+                      "parens": 0,
+                      "e": {
+                       "~": "Name",
+                       "place": "greater.subject.hpp:44:63",
+                       "parens": 0,
+                       "x": "given",
+                       "what": "field",
+                       "decl": "gen/greater.subject.hpp:3327"
+                      },
+                      "width": 8
+                     }
+                    },
+                    "b": {
+                     "~": "Cmp",
+                     "place": "greater.subject.hpp:44:72",
+                     "parens": 0,
+                     "op": "==",
+                     "a": {
+                      "~": "Conv",
+                      "place": "greater.subject.hpp:44:72",
+                      "parens": 0,
+                      "src": {
+                       "~": "Int",
+                       "width": 32,
+                       "signed": false,
+                       "is_bool": false
+                      },
+                      "dst": {
+                       "~": "Int",
+                       "width": 32,
+                       "signed": false,
+                       "is_bool": false
+                      },
+                      "e": {
+                       "~": "Name",
+                       "place": "greater.subject.hpp:44:72",
+                       "parens": 0,
+                       "x": "lo",
+                       "what": "field",
+                       "decl": "gen/greater.subject.hpp:3345"
+                      },
+                      "cast": false,
+                      "same": false
+                     },
+                     "b": {
+                      "~": "Lit",
+                      "place": "greater.subject.hpp:44:78",
+                      "parens": 0,
+                      "value": 0,
+                      "width": 32,
+                      "written": "0",
+                      "converted": {
+                       "~": "Int",
+                       "width": 32,
+                       "signed": false,
+                       "is_bool": false
+                      }
+                     },
+                     "signed": false
+                    }
+                   },
+                   "b": {
+                    "~": "Cmp",
+                    "place": "greater.subject.hpp:44:83",
+                    "parens": 0,
+                    "op": "==",
+                    "a": {
+                     "~": "Conv",
+                     "place": "greater.subject.hpp:44:83",
+                     "parens": 0,
+                     "src": {
+                      "~": "Int",
+                      "width": 32,
+                      "signed": false,
+                      "is_bool": false
+                     },
+                     "dst": {
+                      "~": "Int",
+                      "width": 32,
+                      "signed": false,
+                      "is_bool": false
+                     },
+                     "e": {
+                      "~": "Name",
+                      "place": "greater.subject.hpp:44:83",
+                      "parens": 0,
+                      "x": "hi",
+                      "what": "field",
+                      "decl": "gen/greater.subject.hpp:3360"
+                     },
+                     "cast": false,
+                     "same": false
+                    },
+                    "b": {
+                     "~": "Lit",
+                     "place": "greater.subject.hpp:44:89",
+                     "parens": 0,
+                     "value": 0,
+                     "width": 32,
+                     "written": "0",
+                     "converted": {
+                      "~": "Int",
+                      "width": 32,
+                      "signed": false,
+                      "is_bool": false
+                     }
+                    },
+                    "signed": false
+                   }
+                  }
+                 },
+                 "inv_words": [
+                  "{",
+                  "return",
+                  "(",
+                  "given",
+                  "&&",
+                  "lo",
+                  "<=",
+                  "hi",
+                  ")",
+                  "||",
+                  "(",
+                  "!",
+                  "given",
+                  "&&",
+                  "lo",
+                  "==",
+                  "0",
+                  "&&",
+                  "hi",
+                  "==",
+                  "0",
+                  ")",
+                  ";",
+                  "}"
+                 ],
+                 "usr": "c:@S@Bounds"
+                },
+                "at": null,
+                "qual": "Bounds",
+                "ga": ""
+               },
+               "args": [],
+               "ctor": {
+                "~": "ref",
+                "to": 13
+               },
+               "changed": true
+              },
+              {
+               "~": "LocalDo",
+               "place": "greater.subject.hpp:59:3",
+               "parens": 0,
+               "x": "bounds",
+               "klass": {
+                "~": "ref",
+                "to": 3
+               },
+               "method": {
+                "~": "ref",
+                "to": 8
+               },
+               "args": [
+                {
+                 "~": "Conv",
+                 "place": "greater.subject.hpp:59:15",
+                 "parens": 0,
+                 "src": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "dst": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "e": {
+                  "~": "Name",
+                  "place": "greater.subject.hpp:59:15",
+                  "parens": 0,
+                  "x": "a",
+                  "what": "param",
+                  "decl": "gen/greater.subject.hpp:3508"
+                 },
+                 "cast": false,
+                 "same": true
+                }
+               ]
+              },
+              {
+               "~": "LocalDo",
+               "place": "greater.subject.hpp:60:3",
+               "parens": 0,
+               "x": "bounds",
+               "klass": {
+                "~": "ref",
+                "to": 3
+               },
+               "method": {
+                "~": "ref",
+                "to": 8
+               },
+               "args": [
+                {
+                 "~": "Conv",
+                 "place": "greater.subject.hpp:60:15",
+                 "parens": 0,
+                 "src": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "dst": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "e": {
+                  "~": "Name",
+                  "place": "greater.subject.hpp:60:15",
+                  "parens": 0,
+                  "x": "b",
+                  "what": "param",
+                  "decl": "gen/greater.subject.hpp:3520"
+                 },
+                 "cast": false,
+                 "same": true
+                }
+               ]
+              },
+              {
+               "~": "Ret",
+               "place": "greater.subject.hpp:61:3",
+               "parens": 0,
+               "value": {
+                "~": "OtherCall",
+                "place": "greater.subject.hpp:61:10",
+                "parens": 0,
+                "obj": "bounds",
+                "klass": {
+                 "~": "ref",
+                 "to": 3
+                },
+                "method": {
+                 "~": "ref",
+                 "to": 12
+                },
+                "args": [],
+                "fn": false,
+                "field": false
+               }
+              }
+             ]
+            },
+            "pre": [],
+            "tested": false,
+            "fuel": false,
+            "post": [],
+            "rec": false,
+            "throws": false,
+            "world": false,
+            "ends": false,
+            "words": [
+             "{",
+             "Bounds",
+             "bounds",
+             ";",
+             "bounds",
+             ".",
+             "add",
+             "(",
+             "a",
+             ")",
+             ";",
+             "bounds",
+             ".",
+             "add",
+             "(",
+             "b",
+             ")",
+             ";",
+             "return",
+             "bounds",
+             ".",
+             "greatest",
+             "(",
+             ")",
+             ";",
+             "}"
+            ],
+            "inits": [],
+            "unread": null,
+            "usr": "c:@N@Measure@N@imp@F@greater#i#i#",
+            "dtor": false,
+            "throws_said": null
+           }
+          ],
+          "public": [
+           {
+            "~": "ref",
+            "to": 2
+           }
+          ],
+          "gives": {
+           "~": "dict",
+           "items": []
+          },
+          "uses": {
+           "~": "dict",
+           "items": [
+            [
+             "Bounds",
+             {
+              "~": "ref",
+              "to": 4
+             }
+            ]
+           ]
+          },
+          "ctors": [],
+          "factories": [],
+          "only": false,
+          "handles": {
+           "~": "set",
+           "items": []
+          },
+          "inv": null,
+          "inv_words": []
+         },
+         "at": null,
+         "qual": "Measure::imp::greater",
+         "ga": ""
+        },
+        "method": {
+         "~": "ref",
+         "to": 2
+        },
+        "args": [
+         {
+          "~": "Conv",
+          "place": "greater.subject.hpp:69:83",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "greater.subject.hpp:69:83",
+           "parens": 0,
+           "x": "a",
+           "what": "param",
+           "decl": "gen/greater.subject.hpp:3717"
+          },
+          "cast": false,
+          "same": true
+         },
+         {
+          "~": "Conv",
+          "place": "greater.subject.hpp:69:86",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "greater.subject.hpp:69:86",
+           "parens": 0,
+           "x": "b",
+           "what": "param",
+           "decl": "gen/greater.subject.hpp:3729"
+          },
+          "cast": false,
+          "same": true
+         }
+        ],
+        "fn": true,
+        "field": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "imp",
+     "::",
+     "greater",
+     "(",
+     "a",
+     ",",
+     "b",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Measure@F@greater#i#i#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 0
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": [
+    [
+     "imp_greater",
+     {
+      "~": "ref",
+      "to": 1
+     }
+    ]
+   ]
+  },
+  "ctors": [],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": null,
+  "inv_words": [],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  }
+ }
+}

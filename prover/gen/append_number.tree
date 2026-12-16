@@ -1,0 +1,1859 @@
+{
+ "tree": 1,
+ "class": "append_number",
+ "klass": {
+  "~": "Klass",
+  "name": "append_number",
+  "qual": "append_number",
+  "place": "append_number.subject.hpp:41:13",
+  "is_function": true,
+  "fields": [],
+  "field": {
+   "~": "dict",
+   "items": []
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 0,
+    "name": "call",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": true
+    },
+    "place": "append_number.subject.hpp:41:13",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "n",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     },
+     {
+      "~": "tuple",
+      "items": [
+       "to",
+       {
+        "~": "BytesT",
+        "length": null,
+        "readable": true,
+        "ctype": "Strong::subarray<unsigned char *>",
+        "fixed": null,
+        "bounds": null,
+        "written": true
+       }
+      ]
+     },
+     {
+      "~": "tuple",
+      "items": [
+       "at",
+       {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "n",
+     "to",
+     "at"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [
+     "to",
+     "at"
+    ],
+    "borrowed": [
+     "to",
+     "at"
+    ],
+    "body": {
+     "~": "Block",
+     "place": "append_number.subject.hpp:42:1",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Decl",
+       "place": "append_number.subject.hpp:43:12",
+       "parens": 0,
+       "x": "digits",
+       "type": {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       },
+       "value": {
+        "~": "OtherCall",
+        "place": "append_number.subject.hpp:43:21",
+        "parens": 0,
+        "obj": "decimal_digits",
+        "klass": {
+         "~": "ClassT",
+         "k": {
+          "~": "Klass",
+          "#": 1,
+          "name": "decimal_digits",
+          "qual": "decimal_digits",
+          "place": "append_number.subject.hpp:25:17",
+          "is_function": true,
+          "fields": [],
+          "field": {
+           "~": "dict",
+           "items": []
+          },
+          "constants": {
+           "~": "dict",
+           "items": []
+          },
+          "constant_usrs": {
+           "~": "dict",
+           "items": []
+          },
+          "methods": [
+           {
+            "~": "Method",
+            "#": 2,
+            "name": "call",
+            "const": true,
+            "public": true,
+            "result": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            },
+            "place": "append_number.subject.hpp:25:17",
+            "params": [
+             {
+              "~": "tuple",
+              "items": [
+               "n",
+               {
+                "~": "Int",
+                "width": 32,
+                "signed": false,
+                "is_bool": false
+               }
+              ]
+             }
+            ],
+            "declared": [
+             "n"
+            ],
+            "lengths": {
+             "~": "dict",
+             "items": []
+            },
+            "lent": [],
+            "borrowed": [],
+            "body": {
+             "~": "Block",
+             "place": "append_number.subject.hpp:26:1",
+             "parens": 0,
+             "stmts": [
+              {
+               "~": "Ite",
+               "place": "append_number.subject.hpp:27:3",
+               "parens": 0,
+               "c": {
+                "~": "Cmp",
+                "place": "append_number.subject.hpp:27:8",
+                "parens": 0,
+                "op": ">=",
+                "a": {
+                 "~": "Conv",
+                 "place": "append_number.subject.hpp:27:8",
+                 "parens": 0,
+                 "src": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "dst": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "e": {
+                  "~": "Name",
+                  "place": "append_number.subject.hpp:27:8",
+                  "parens": 0,
+                  "x": "n",
+                  "what": "param",
+                  "decl": "gen/append_number.subject.hpp:2753"
+                 },
+                 "cast": false,
+                 "same": true
+                },
+                "b": {
+                 "~": "Lit",
+                 "place": "append_number.subject.hpp:27:13",
+                 "parens": 0,
+                 "value": 1000000000,
+                 "width": 32,
+                 "written": "1000000000",
+                 "converted": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 }
+                },
+                "signed": false
+               },
+               "then": {
+                "~": "Ret",
+                "place": "append_number.subject.hpp:27:26",
+                "parens": 0,
+                "value": {
+                 "~": "Lit",
+                 "place": "append_number.subject.hpp:27:33",
+                 "parens": 0,
+                 "value": 10,
+                 "width": 64,
+                 "written": "10",
+                 "converted": {
+                  "~": "Int",
+                  "width": 64,
+                  "signed": false,
+                  "is_bool": false
+                 }
+                }
+               },
+               "other": null
+              },
+              {
+               "~": "Ite",
+               "place": "append_number.subject.hpp:28:3",
+               "parens": 0,
+               "c": {
+                "~": "Cmp",
+                "place": "append_number.subject.hpp:28:8",
+                "parens": 0,
+                "op": ">=",
+                "a": {
+                 "~": "Conv",
+                 "place": "append_number.subject.hpp:28:8",
+                 "parens": 0,
+                 "src": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "dst": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "e": {
+                  "~": "Name",
+                  "place": "append_number.subject.hpp:28:8",
+                  "parens": 0,
+                  "x": "n",
+                  "what": "param",
+                  "decl": "gen/append_number.subject.hpp:2753"
+                 },
+                 "cast": false,
+                 "same": true
+                },
+                "b": {
+                 "~": "Lit",
+                 "place": "append_number.subject.hpp:28:13",
+                 "parens": 0,
+                 "value": 100000000,
+                 "width": 32,
+                 "written": "100000000",
+                 "converted": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 }
+                },
+                "signed": false
+               },
+               "then": {
+                "~": "Ret",
+                "place": "append_number.subject.hpp:28:25",
+                "parens": 0,
+                "value": {
+                 "~": "Lit",
+                 "place": "append_number.subject.hpp:28:32",
+                 "parens": 0,
+                 "value": 9,
+                 "width": 64,
+                 "written": "9",
+                 "converted": {
+                  "~": "Int",
+                  "width": 64,
+                  "signed": false,
+                  "is_bool": false
+                 }
+                }
+               },
+               "other": null
+              },
+              {
+               "~": "Ite",
+               "place": "append_number.subject.hpp:29:3",
+               "parens": 0,
+               "c": {
+                "~": "Cmp",
+                "place": "append_number.subject.hpp:29:8",
+                "parens": 0,
+                "op": ">=",
+                "a": {
+                 "~": "Conv",
+                 "place": "append_number.subject.hpp:29:8",
+                 "parens": 0,
+                 "src": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "dst": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "e": {
+                  "~": "Name",
+                  "place": "append_number.subject.hpp:29:8",
+                  "parens": 0,
+                  "x": "n",
+                  "what": "param",
+                  "decl": "gen/append_number.subject.hpp:2753"
+                 },
+                 "cast": false,
+                 "same": true
+                },
+                "b": {
+                 "~": "Lit",
+                 "place": "append_number.subject.hpp:29:13",
+                 "parens": 0,
+                 "value": 10000000,
+                 "width": 32,
+                 "written": "10000000",
+                 "converted": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 }
+                },
+                "signed": false
+               },
+               "then": {
+                "~": "Ret",
+                "place": "append_number.subject.hpp:29:24",
+                "parens": 0,
+                "value": {
+                 "~": "Lit",
+                 "place": "append_number.subject.hpp:29:31",
+                 "parens": 0,
+                 "value": 8,
+                 "width": 64,
+                 "written": "8",
+                 "converted": {
+                  "~": "Int",
+                  "width": 64,
+                  "signed": false,
+                  "is_bool": false
+                 }
+                }
+               },
+               "other": null
+              },
+              {
+               "~": "Ite",
+               "place": "append_number.subject.hpp:30:3",
+               "parens": 0,
+               "c": {
+                "~": "Cmp",
+                "place": "append_number.subject.hpp:30:8",
+                "parens": 0,
+                "op": ">=",
+                "a": {
+                 "~": "Conv",
+                 "place": "append_number.subject.hpp:30:8",
+                 "parens": 0,
+                 "src": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "dst": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "e": {
+                  "~": "Name",
+                  "place": "append_number.subject.hpp:30:8",
+                  "parens": 0,
+                  "x": "n",
+                  "what": "param",
+                  "decl": "gen/append_number.subject.hpp:2753"
+                 },
+                 "cast": false,
+                 "same": true
+                },
+                "b": {
+                 "~": "Lit",
+                 "place": "append_number.subject.hpp:30:13",
+                 "parens": 0,
+                 "value": 1000000,
+                 "width": 32,
+                 "written": "1000000",
+                 "converted": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 }
+                },
+                "signed": false
+               },
+               "then": {
+                "~": "Ret",
+                "place": "append_number.subject.hpp:30:23",
+                "parens": 0,
+                "value": {
+                 "~": "Lit",
+                 "place": "append_number.subject.hpp:30:30",
+                 "parens": 0,
+                 "value": 7,
+                 "width": 64,
+                 "written": "7",
+                 "converted": {
+                  "~": "Int",
+                  "width": 64,
+                  "signed": false,
+                  "is_bool": false
+                 }
+                }
+               },
+               "other": null
+              },
+              {
+               "~": "Ite",
+               "place": "append_number.subject.hpp:31:3",
+               "parens": 0,
+               "c": {
+                "~": "Cmp",
+                "place": "append_number.subject.hpp:31:8",
+                "parens": 0,
+                "op": ">=",
+                "a": {
+                 "~": "Conv",
+                 "place": "append_number.subject.hpp:31:8",
+                 "parens": 0,
+                 "src": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "dst": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "e": {
+                  "~": "Name",
+                  "place": "append_number.subject.hpp:31:8",
+                  "parens": 0,
+                  "x": "n",
+                  "what": "param",
+                  "decl": "gen/append_number.subject.hpp:2753"
+                 },
+                 "cast": false,
+                 "same": true
+                },
+                "b": {
+                 "~": "Lit",
+                 "place": "append_number.subject.hpp:31:13",
+                 "parens": 0,
+                 "value": 100000,
+                 "width": 32,
+                 "written": "100000",
+                 "converted": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 }
+                },
+                "signed": false
+               },
+               "then": {
+                "~": "Ret",
+                "place": "append_number.subject.hpp:31:22",
+                "parens": 0,
+                "value": {
+                 "~": "Lit",
+                 "place": "append_number.subject.hpp:31:29",
+                 "parens": 0,
+                 "value": 6,
+                 "width": 64,
+                 "written": "6",
+                 "converted": {
+                  "~": "Int",
+                  "width": 64,
+                  "signed": false,
+                  "is_bool": false
+                 }
+                }
+               },
+               "other": null
+              },
+              {
+               "~": "Ite",
+               "place": "append_number.subject.hpp:32:3",
+               "parens": 0,
+               "c": {
+                "~": "Cmp",
+                "place": "append_number.subject.hpp:32:8",
+                "parens": 0,
+                "op": ">=",
+                "a": {
+                 "~": "Conv",
+                 "place": "append_number.subject.hpp:32:8",
+                 "parens": 0,
+                 "src": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "dst": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "e": {
+                  "~": "Name",
+                  "place": "append_number.subject.hpp:32:8",
+                  "parens": 0,
+                  "x": "n",
+                  "what": "param",
+                  "decl": "gen/append_number.subject.hpp:2753"
+                 },
+                 "cast": false,
+                 "same": true
+                },
+                "b": {
+                 "~": "Lit",
+                 "place": "append_number.subject.hpp:32:13",
+                 "parens": 0,
+                 "value": 10000,
+                 "width": 32,
+                 "written": "10000",
+                 "converted": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 }
+                },
+                "signed": false
+               },
+               "then": {
+                "~": "Ret",
+                "place": "append_number.subject.hpp:32:21",
+                "parens": 0,
+                "value": {
+                 "~": "Lit",
+                 "place": "append_number.subject.hpp:32:28",
+                 "parens": 0,
+                 "value": 5,
+                 "width": 64,
+                 "written": "5",
+                 "converted": {
+                  "~": "Int",
+                  "width": 64,
+                  "signed": false,
+                  "is_bool": false
+                 }
+                }
+               },
+               "other": null
+              },
+              {
+               "~": "Ite",
+               "place": "append_number.subject.hpp:33:3",
+               "parens": 0,
+               "c": {
+                "~": "Cmp",
+                "place": "append_number.subject.hpp:33:8",
+                "parens": 0,
+                "op": ">=",
+                "a": {
+                 "~": "Conv",
+                 "place": "append_number.subject.hpp:33:8",
+                 "parens": 0,
+                 "src": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "dst": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "e": {
+                  "~": "Name",
+                  "place": "append_number.subject.hpp:33:8",
+                  "parens": 0,
+                  "x": "n",
+                  "what": "param",
+                  "decl": "gen/append_number.subject.hpp:2753"
+                 },
+                 "cast": false,
+                 "same": true
+                },
+                "b": {
+                 "~": "Lit",
+                 "place": "append_number.subject.hpp:33:13",
+                 "parens": 0,
+                 "value": 1000,
+                 "width": 32,
+                 "written": "1000",
+                 "converted": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 }
+                },
+                "signed": false
+               },
+               "then": {
+                "~": "Ret",
+                "place": "append_number.subject.hpp:33:20",
+                "parens": 0,
+                "value": {
+                 "~": "Lit",
+                 "place": "append_number.subject.hpp:33:27",
+                 "parens": 0,
+                 "value": 4,
+                 "width": 64,
+                 "written": "4",
+                 "converted": {
+                  "~": "Int",
+                  "width": 64,
+                  "signed": false,
+                  "is_bool": false
+                 }
+                }
+               },
+               "other": null
+              },
+              {
+               "~": "Ite",
+               "place": "append_number.subject.hpp:34:3",
+               "parens": 0,
+               "c": {
+                "~": "Cmp",
+                "place": "append_number.subject.hpp:34:8",
+                "parens": 0,
+                "op": ">=",
+                "a": {
+                 "~": "Conv",
+                 "place": "append_number.subject.hpp:34:8",
+                 "parens": 0,
+                 "src": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "dst": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "e": {
+                  "~": "Name",
+                  "place": "append_number.subject.hpp:34:8",
+                  "parens": 0,
+                  "x": "n",
+                  "what": "param",
+                  "decl": "gen/append_number.subject.hpp:2753"
+                 },
+                 "cast": false,
+                 "same": true
+                },
+                "b": {
+                 "~": "Lit",
+                 "place": "append_number.subject.hpp:34:13",
+                 "parens": 0,
+                 "value": 100,
+                 "width": 32,
+                 "written": "100",
+                 "converted": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 }
+                },
+                "signed": false
+               },
+               "then": {
+                "~": "Ret",
+                "place": "append_number.subject.hpp:34:19",
+                "parens": 0,
+                "value": {
+                 "~": "Lit",
+                 "place": "append_number.subject.hpp:34:26",
+                 "parens": 0,
+                 "value": 3,
+                 "width": 64,
+                 "written": "3",
+                 "converted": {
+                  "~": "Int",
+                  "width": 64,
+                  "signed": false,
+                  "is_bool": false
+                 }
+                }
+               },
+               "other": null
+              },
+              {
+               "~": "Ite",
+               "place": "append_number.subject.hpp:35:3",
+               "parens": 0,
+               "c": {
+                "~": "Cmp",
+                "place": "append_number.subject.hpp:35:8",
+                "parens": 0,
+                "op": ">=",
+                "a": {
+                 "~": "Conv",
+                 "place": "append_number.subject.hpp:35:8",
+                 "parens": 0,
+                 "src": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "dst": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "e": {
+                  "~": "Name",
+                  "place": "append_number.subject.hpp:35:8",
+                  "parens": 0,
+                  "x": "n",
+                  "what": "param",
+                  "decl": "gen/append_number.subject.hpp:2753"
+                 },
+                 "cast": false,
+                 "same": true
+                },
+                "b": {
+                 "~": "Lit",
+                 "place": "append_number.subject.hpp:35:13",
+                 "parens": 0,
+                 "value": 10,
+                 "width": 32,
+                 "written": "10",
+                 "converted": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 }
+                },
+                "signed": false
+               },
+               "then": {
+                "~": "Ret",
+                "place": "append_number.subject.hpp:35:18",
+                "parens": 0,
+                "value": {
+                 "~": "Lit",
+                 "place": "append_number.subject.hpp:35:25",
+                 "parens": 0,
+                 "value": 2,
+                 "width": 64,
+                 "written": "2",
+                 "converted": {
+                  "~": "Int",
+                  "width": 64,
+                  "signed": false,
+                  "is_bool": false
+                 }
+                }
+               },
+               "other": null
+              },
+              {
+               "~": "Ret",
+               "place": "append_number.subject.hpp:36:3",
+               "parens": 0,
+               "value": {
+                "~": "Lit",
+                "place": "append_number.subject.hpp:36:10",
+                "parens": 0,
+                "value": 1,
+                "width": 64,
+                "written": "1",
+                "converted": {
+                 "~": "Int",
+                 "width": 64,
+                 "signed": false,
+                 "is_bool": false
+                }
+               }
+              }
+             ]
+            },
+            "pre": [],
+            "tested": false,
+            "fuel": false,
+            "post": [],
+            "rec": false,
+            "throws": false,
+            "world": false,
+            "ends": false,
+            "words": [
+             "{",
+             "if",
+             "(",
+             "n",
+             ">=",
+             "1000000000",
+             ")",
+             "return",
+             "10",
+             ";",
+             "if",
+             "(",
+             "n",
+             ">=",
+             "100000000",
+             ")",
+             "return",
+             "9",
+             ";",
+             "if",
+             "(",
+             "n",
+             ">=",
+             "10000000",
+             ")",
+             "return",
+             "8",
+             ";",
+             "if",
+             "(",
+             "n",
+             ">=",
+             "1000000",
+             ")",
+             "return",
+             "7",
+             ";",
+             "if",
+             "(",
+             "n",
+             ">=",
+             "100000",
+             ")",
+             "return",
+             "6",
+             ";",
+             "if",
+             "(",
+             "n",
+             ">=",
+             "10000",
+             ")",
+             "return",
+             "5",
+             ";",
+             "if",
+             "(",
+             "n",
+             ">=",
+             "1000",
+             ")",
+             "return",
+             "4",
+             ";",
+             "if",
+             "(",
+             "n",
+             ">=",
+             "100",
+             ")",
+             "return",
+             "3",
+             ";",
+             "if",
+             "(",
+             "n",
+             ">=",
+             "10",
+             ")",
+             "return",
+             "2",
+             ";",
+             "return",
+             "1",
+             ";",
+             "}"
+            ],
+            "inits": [],
+            "unread": null,
+            "usr": "c:@F@decimal_digits#i#",
+            "dtor": false,
+            "throws_said": null
+           }
+          ],
+          "public": [
+           {
+            "~": "ref",
+            "to": 2
+           }
+          ],
+          "gives": {
+           "~": "dict",
+           "items": []
+          },
+          "uses": {
+           "~": "dict",
+           "items": []
+          },
+          "ctors": [],
+          "factories": [],
+          "only": false,
+          "handles": {
+           "~": "set",
+           "items": []
+          },
+          "inv": null,
+          "inv_words": []
+         },
+         "at": null,
+         "qual": "decimal_digits",
+         "ga": ""
+        },
+        "method": {
+         "~": "ref",
+         "to": 2
+        },
+        "args": [
+         {
+          "~": "Conv",
+          "place": "append_number.subject.hpp:43:37",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "append_number.subject.hpp:43:37",
+           "parens": 0,
+           "x": "n",
+           "what": "param",
+           "decl": "gen/append_number.subject.hpp:3149"
+          },
+          "cast": false,
+          "same": true
+         }
+        ],
+        "fn": true,
+        "field": false
+       },
+       "word": "uint64_t"
+      },
+      {
+       "~": "Ite",
+       "place": "append_number.subject.hpp:44:3",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "append_number.subject.hpp:44:8",
+        "parens": 0,
+        "op": ">",
+        "a": {
+         "~": "Conv",
+         "place": "append_number.subject.hpp:44:8",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "append_number.subject.hpp:44:8",
+          "parens": 0,
+          "x": "at",
+          "what": "param",
+          "decl": "gen/append_number.subject.hpp:3199"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Size",
+         "place": "append_number.subject.hpp:44:13",
+         "parens": 0,
+         "view": "to"
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Ret",
+        "place": "append_number.subject.hpp:44:25",
+        "parens": 0,
+        "value": {
+         "~": "Truth",
+         "place": "append_number.subject.hpp:44:32",
+         "parens": 0,
+         "value": false
+        }
+       },
+       "other": null
+      },
+      {
+       "~": "Ite",
+       "place": "append_number.subject.hpp:45:3",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "append_number.subject.hpp:45:8",
+        "parens": 0,
+        "op": ">",
+        "a": {
+         "~": "Conv",
+         "place": "append_number.subject.hpp:45:8",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "append_number.subject.hpp:45:8",
+          "parens": 0,
+          "x": "digits",
+          "what": "local",
+          "decl": "gen/append_number.subject.hpp:3226"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Bin",
+         "place": "append_number.subject.hpp:45:17",
+         "parens": 0,
+         "op": "-",
+         "a": {
+          "~": "Size",
+          "place": "append_number.subject.hpp:45:17",
+          "parens": 0,
+          "view": "to"
+         },
+         "b": {
+          "~": "Conv",
+          "place": "append_number.subject.hpp:45:29",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "append_number.subject.hpp:45:29",
+           "parens": 0,
+           "x": "at",
+           "what": "param",
+           "decl": "gen/append_number.subject.hpp:3199"
+          },
+          "cast": false,
+          "same": true
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Ret",
+        "place": "append_number.subject.hpp:45:34",
+        "parens": 0,
+        "value": {
+         "~": "Truth",
+         "place": "append_number.subject.hpp:45:41",
+         "parens": 0,
+         "value": false
+        }
+       },
+       "other": null
+      },
+      {
+       "~": "Decl",
+       "place": "append_number.subject.hpp:46:12",
+       "parens": 0,
+       "x": "rest",
+       "type": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       },
+       "value": {
+        "~": "Conv",
+        "place": "append_number.subject.hpp:46:19",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "append_number.subject.hpp:46:19",
+         "parens": 0,
+         "x": "n",
+         "what": "param",
+         "decl": "gen/append_number.subject.hpp:3149"
+        },
+        "cast": false,
+        "same": true
+       },
+       "word": "uint32_t"
+      },
+      {
+       "~": "ForLoop",
+       "place": "append_number.subject.hpp:47:3",
+       "parens": 0,
+       "init": {
+        "~": "Decl",
+        "place": "append_number.subject.hpp:47:18",
+        "parens": 0,
+        "x": "i",
+        "type": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "value": {
+         "~": "Lit",
+         "place": "append_number.subject.hpp:47:22",
+         "parens": 0,
+         "value": 0,
+         "width": 64,
+         "written": "0",
+         "converted": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "word": "uint64_t"
+       },
+       "c": {
+        "~": "Cmp",
+        "place": "append_number.subject.hpp:47:25",
+        "parens": 0,
+        "op": "<",
+        "a": {
+         "~": "Conv",
+         "place": "append_number.subject.hpp:47:25",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "append_number.subject.hpp:47:25",
+          "parens": 0,
+          "x": "i",
+          "what": "local",
+          "decl": "gen/append_number.subject.hpp:3379"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Conv",
+         "place": "append_number.subject.hpp:47:29",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "append_number.subject.hpp:47:29",
+          "parens": 0,
+          "x": "digits",
+          "what": "local",
+          "decl": "gen/append_number.subject.hpp:3226"
+         },
+         "cast": false,
+         "same": true
+        },
+        "signed": false
+       },
+       "inc": {
+        "~": "Step",
+        "place": "append_number.subject.hpp:47:37",
+        "parens": 0,
+        "op": "++",
+        "target": {
+         "~": "Name",
+         "place": "append_number.subject.hpp:47:37",
+         "parens": 0,
+         "x": "i",
+         "what": "local",
+         "decl": "gen/append_number.subject.hpp:3379"
+        },
+        "width": 64
+       },
+       "body": {
+        "~": "Block",
+        "place": "append_number.subject.hpp:47:43",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "WinSet",
+          "place": "append_number.subject.hpp:48:5",
+          "parens": 0,
+          "view": "to",
+          "index": {
+           "~": "Bin",
+           "place": "append_number.subject.hpp:48:13",
+           "parens": 0,
+           "op": "-",
+           "a": {
+            "~": "Bin",
+            "place": "append_number.subject.hpp:48:13",
+            "parens": 0,
+            "op": "-",
+            "a": {
+             "~": "Bin",
+             "place": "append_number.subject.hpp:48:13",
+             "parens": 0,
+             "op": "+",
+             "a": {
+              "~": "Conv",
+              "place": "append_number.subject.hpp:48:13",
+              "parens": 0,
+              "src": {
+               "~": "Int",
+               "width": 64,
+               "signed": false,
+               "is_bool": false
+              },
+              "dst": {
+               "~": "Int",
+               "width": 64,
+               "signed": false,
+               "is_bool": false
+              },
+              "e": {
+               "~": "Name",
+               "place": "append_number.subject.hpp:48:13",
+               "parens": 0,
+               "x": "at",
+               "what": "param",
+               "decl": "gen/append_number.subject.hpp:3199"
+              },
+              "cast": false,
+              "same": true
+             },
+             "b": {
+              "~": "Conv",
+              "place": "append_number.subject.hpp:48:18",
+              "parens": 0,
+              "src": {
+               "~": "Int",
+               "width": 64,
+               "signed": false,
+               "is_bool": false
+              },
+              "dst": {
+               "~": "Int",
+               "width": 64,
+               "signed": false,
+               "is_bool": false
+              },
+              "e": {
+               "~": "Name",
+               "place": "append_number.subject.hpp:48:18",
+               "parens": 0,
+               "x": "digits",
+               "what": "local",
+               "decl": "gen/append_number.subject.hpp:3226"
+              },
+              "cast": false,
+              "same": true
+             }
+            },
+            "b": {
+             "~": "Lit",
+             "place": "append_number.subject.hpp:48:27",
+             "parens": 0,
+             "value": 1,
+             "width": 64,
+             "written": "1",
+             "converted": {
+              "~": "Int",
+              "width": 64,
+              "signed": false,
+              "is_bool": false
+             }
+            }
+           },
+           "b": {
+            "~": "Conv",
+            "place": "append_number.subject.hpp:48:31",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Name",
+             "place": "append_number.subject.hpp:48:31",
+             "parens": 0,
+             "x": "i",
+             "what": "local",
+             "decl": "gen/append_number.subject.hpp:3379"
+            },
+            "cast": false,
+            "same": true
+           }
+          },
+          "value": {
+           "~": "Conv",
+           "place": "append_number.subject.hpp:48:34",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 8,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 8,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Conv",
+            "place": "append_number.subject.hpp:48:49",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 8,
+             "signed": false,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Paren",
+             "place": "append_number.subject.hpp:48:49",
+             "parens": 0,
+             "e": {
+              "~": "Bin",
+              "place": "append_number.subject.hpp:48:51",
+              "parens": 0,
+              "op": "+",
+              "a": {
+               "~": "Lit",
+               "place": "append_number.subject.hpp:48:51",
+               "parens": 0,
+               "value": 48,
+               "width": 32,
+               "written": "48",
+               "converted": {
+                "~": "Int",
+                "width": 32,
+                "signed": false,
+                "is_bool": false
+               }
+              },
+              "b": {
+               "~": "Div",
+               "place": "append_number.subject.hpp:48:56",
+               "parens": 0,
+               "op": "%",
+               "a": {
+                "~": "Conv",
+                "place": "append_number.subject.hpp:48:56",
+                "parens": 0,
+                "src": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "dst": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "e": {
+                 "~": "Name",
+                 "place": "append_number.subject.hpp:48:56",
+                 "parens": 0,
+                 "x": "rest",
+                 "what": "local",
+                 "decl": "gen/append_number.subject.hpp:3352"
+                },
+                "cast": false,
+                "same": true
+               },
+               "b": {
+                "~": "Lit",
+                "place": "append_number.subject.hpp:48:63",
+                "parens": 0,
+                "value": 10,
+                "width": 32,
+                "written": "10",
+                "converted": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                }
+               },
+               "known": true
+              }
+             }
+            },
+            "cast": false,
+            "same": false
+           },
+           "cast": true,
+           "same": true
+          }
+         },
+         {
+          "~": "Set",
+          "place": "append_number.subject.hpp:49:5",
+          "parens": 0,
+          "target": {
+           "~": "Name",
+           "place": "append_number.subject.hpp:49:5",
+           "parens": 0,
+           "x": "rest",
+           "what": "local",
+           "decl": "gen/append_number.subject.hpp:3352"
+          },
+          "value": {
+           "~": "Div",
+           "place": "append_number.subject.hpp:49:12",
+           "parens": 0,
+           "op": "/",
+           "a": {
+            "~": "Conv",
+            "place": "append_number.subject.hpp:49:12",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Name",
+             "place": "append_number.subject.hpp:49:12",
+             "parens": 0,
+             "x": "rest",
+             "what": "local",
+             "decl": "gen/append_number.subject.hpp:3352"
+            },
+            "cast": false,
+            "same": true
+           },
+           "b": {
+            "~": "Lit",
+            "place": "append_number.subject.hpp:49:19",
+            "parens": 0,
+            "value": 10,
+            "width": 32,
+            "written": "10",
+            "converted": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            }
+           },
+           "known": true
+          }
+         }
+        ]
+       }
+      },
+      {
+       "~": "Set",
+       "place": "append_number.subject.hpp:51:3",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "append_number.subject.hpp:51:3",
+        "parens": 0,
+        "x": "at",
+        "what": "param",
+        "decl": "gen/append_number.subject.hpp:3199"
+       },
+       "value": {
+        "~": "Bin",
+        "place": "append_number.subject.hpp:51:8",
+        "parens": 0,
+        "op": "+",
+        "a": {
+         "~": "Conv",
+         "place": "append_number.subject.hpp:51:8",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "append_number.subject.hpp:51:8",
+          "parens": 0,
+          "x": "at",
+          "what": "param",
+          "decl": "gen/append_number.subject.hpp:3199"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Conv",
+         "place": "append_number.subject.hpp:51:13",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "append_number.subject.hpp:51:13",
+          "parens": 0,
+          "x": "digits",
+          "what": "local",
+          "decl": "gen/append_number.subject.hpp:3226"
+         },
+         "cast": false,
+         "same": true
+        }
+       }
+      },
+      {
+       "~": "Ret",
+       "place": "append_number.subject.hpp:52:3",
+       "parens": 0,
+       "value": {
+        "~": "Truth",
+        "place": "append_number.subject.hpp:52:10",
+        "parens": 0,
+        "value": true
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": true,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "uint64_t",
+     "digits",
+     "=",
+     "decimal_digits",
+     "(",
+     "n",
+     ")",
+     ";",
+     "if",
+     "(",
+     "at",
+     ">",
+     "to",
+     ".",
+     "size",
+     "(",
+     ")",
+     ")",
+     "return",
+     "false",
+     ";",
+     "if",
+     "(",
+     "digits",
+     ">",
+     "to",
+     ".",
+     "size",
+     "(",
+     ")",
+     "-",
+     "at",
+     ")",
+     "return",
+     "false",
+     ";",
+     "uint32_t",
+     "rest",
+     "=",
+     "n",
+     ";",
+     "for",
+     "(",
+     "uint64_t",
+     "i",
+     "=",
+     "0",
+     ";",
+     "i",
+     "<",
+     "digits",
+     ";",
+     "i",
+     "++",
+     ")",
+     "{",
+     "to",
+     ".",
+     "set",
+     "(",
+     "at",
+     "+",
+     "digits",
+     "-",
+     "1",
+     "-",
+     "i",
+     ",",
+     "(",
+     "unsigned",
+     "char",
+     ")",
+     "(",
+     "48",
+     "+",
+     "rest",
+     "%",
+     "10",
+     ")",
+     ")",
+     ";",
+     "rest",
+     "=",
+     "rest",
+     "/",
+     "10",
+     ";",
+     "}",
+     "at",
+     "=",
+     "at",
+     "+",
+     "digits",
+     ";",
+     "return",
+     "true",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@F@append_number#i#$@N@Strong@S@subarray>#*c#v#&l#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 0
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": [
+    [
+     "decimal_digits",
+     {
+      "~": "ref",
+      "to": 1
+     }
+    ]
+   ]
+  },
+  "ctors": [],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": null,
+  "inv_words": [],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  }
+ }
+}

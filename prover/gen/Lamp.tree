@@ -1,0 +1,473 @@
+{
+ "tree": 1,
+ "class": "Lamp",
+ "klass": {
+  "~": "Klass",
+  "name": "Lamp",
+  "qual": "Lamp",
+  "place": "Lamp.subject.hpp:24:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "lit",
+    "type": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": true
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Lamp.subject.hpp:2983"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "lit",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 1,
+    "name": "on",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": true
+    },
+    "place": "Lamp.subject.hpp:29:8",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Lamp.subject.hpp:29:28",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Lamp.subject.hpp:29:30",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Lamp.subject.hpp:29:37",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": true
+        },
+        "dst": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": true
+        },
+        "e": {
+         "~": "Name",
+         "place": "Lamp.subject.hpp:29:37",
+         "parens": 0,
+         "x": "lit",
+         "what": "field",
+         "decl": "gen/Lamp.subject.hpp:2983"
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "lit",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Lamp@F@on#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 2,
+    "name": "flip",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Lamp.subject.hpp:31:8",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Lamp.subject.hpp:31:24",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Set",
+       "place": "Lamp.subject.hpp:31:26",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Lamp.subject.hpp:31:26",
+        "parens": 0,
+        "x": "lit",
+        "what": "field",
+        "decl": "gen/Lamp.subject.hpp:2983"
+       },
+       "value": {
+        "~": "Value",
+        "place": "Lamp.subject.hpp:31:32",
+        "parens": 0,
+        "c": {
+         "~": "LNot",
+         "place": "Lamp.subject.hpp:31:32",
+         "parens": 0,
+         "c": {
+          "~": "NonZero",
+          "place": "Lamp.subject.hpp:31:33",
+          "parens": 0,
+          "e": {
+           "~": "Name",
+           "place": "Lamp.subject.hpp:31:33",
+           "parens": 0,
+           "x": "lit",
+           "what": "field",
+           "decl": "gen/Lamp.subject.hpp:2983"
+          },
+          "width": 8
+         }
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "lit",
+     "=",
+     "!",
+     "lit",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Lamp@F@flip#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 3,
+    "name": "toggle",
+    "const": false,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": true
+    },
+    "place": "Lamp.subject.hpp:34:8",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Lamp.subject.hpp:35:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Set",
+       "place": "Lamp.subject.hpp:36:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Lamp.subject.hpp:36:5",
+        "parens": 0,
+        "x": "lit",
+        "what": "field",
+        "decl": "gen/Lamp.subject.hpp:2983"
+       },
+       "value": {
+        "~": "Value",
+        "place": "Lamp.subject.hpp:36:11",
+        "parens": 0,
+        "c": {
+         "~": "LNot",
+         "place": "Lamp.subject.hpp:36:11",
+         "parens": 0,
+         "c": {
+          "~": "NonZero",
+          "place": "Lamp.subject.hpp:36:12",
+          "parens": 0,
+          "e": {
+           "~": "Name",
+           "place": "Lamp.subject.hpp:36:12",
+           "parens": 0,
+           "x": "lit",
+           "what": "field",
+           "decl": "gen/Lamp.subject.hpp:2983"
+          },
+          "width": 8
+         }
+        }
+       }
+      },
+      {
+       "~": "Ret",
+       "place": "Lamp.subject.hpp:37:5",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Lamp.subject.hpp:37:12",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": true
+        },
+        "dst": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": true
+        },
+        "e": {
+         "~": "Name",
+         "place": "Lamp.subject.hpp:37:12",
+         "parens": 0,
+         "x": "lit",
+         "what": "field",
+         "decl": "gen/Lamp.subject.hpp:2983"
+        },
+        "cast": false,
+        "same": true
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "lit",
+     "=",
+     "!",
+     "lit",
+     ";",
+     "return",
+     "lit",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Lamp@F@toggle#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 1
+   },
+   {
+    "~": "ref",
+    "to": 2
+   },
+   {
+    "~": "ref",
+    "to": 3
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Lamp.subject.hpp:27:12",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "on",
+       {
+        "~": "Int",
+        "width": 8,
+        "signed": false,
+        "is_bool": true
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "on"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Lamp.subject.hpp:27:49",
+     "parens": 0,
+     "stmts": []
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "}"
+    ],
+    "inits": [
+     {
+      "~": "Init",
+      "place": "Lamp.subject.hpp:27:39",
+      "parens": 0,
+      "field": "lit",
+      "value": {
+       "~": "Conv",
+       "place": "Lamp.subject.hpp:27:44",
+       "parens": 0,
+       "src": {
+        "~": "Int",
+        "width": 8,
+        "signed": false,
+        "is_bool": true
+       },
+       "dst": {
+        "~": "Int",
+        "width": 8,
+        "signed": false,
+        "is_bool": true
+       },
+       "e": {
+        "~": "Name",
+        "place": "Lamp.subject.hpp:27:44",
+        "parens": 0,
+        "x": "on",
+        "what": "param",
+        "decl": "gen/Lamp.subject.hpp:2690"
+       },
+       "cast": false,
+       "same": true
+      }
+     }
+    ],
+    "unread": null,
+    "usr": "c:@S@Lamp@F@Lamp#b#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Truth",
+   "place": "Lamp.subject.hpp:40:35",
+   "parens": 0,
+   "value": true
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "true",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  }
+ }
+}

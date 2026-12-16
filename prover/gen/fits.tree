@@ -1,0 +1,271 @@
+{
+ "tree": 1,
+ "class": "fits",
+ "klass": {
+  "~": "Klass",
+  "name": "fits",
+  "qual": "fits",
+  "place": "fits.subject.hpp:25:17",
+  "is_function": true,
+  "fields": [],
+  "field": {
+   "~": "dict",
+   "items": []
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 0,
+    "name": "call",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "fits.subject.hpp:25:17",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "n",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     },
+     {
+      "~": "tuple",
+      "items": [
+       "room",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "n",
+     "room"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "fits.subject.hpp:26:1",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "fits.subject.hpp:27:3",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "fits.subject.hpp:27:8",
+        "parens": 0,
+        "op": ">",
+        "a": {
+         "~": "Conv",
+         "place": "fits.subject.hpp:27:8",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "fits.subject.hpp:27:8",
+          "parens": 0,
+          "x": "n",
+          "what": "param",
+          "decl": "gen/fits.subject.hpp:2700"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Conv",
+         "place": "fits.subject.hpp:27:12",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "fits.subject.hpp:27:12",
+          "parens": 0,
+          "x": "room",
+          "what": "param",
+          "decl": "gen/fits.subject.hpp:2712"
+         },
+         "cast": false,
+         "same": true
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Ret",
+        "place": "fits.subject.hpp:27:19",
+        "parens": 0,
+        "value": {
+         "~": "Conv",
+         "place": "fits.subject.hpp:27:26",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "fits.subject.hpp:27:26",
+          "parens": 0,
+          "x": "room",
+          "what": "param",
+          "decl": "gen/fits.subject.hpp:2712"
+         },
+         "cast": false,
+         "same": true
+        }
+       },
+       "other": null
+      },
+      {
+       "~": "Ret",
+       "place": "fits.subject.hpp:28:3",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "fits.subject.hpp:28:10",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "fits.subject.hpp:28:10",
+         "parens": 0,
+         "x": "n",
+         "what": "param",
+         "decl": "gen/fits.subject.hpp:2700"
+        },
+        "cast": false,
+        "same": true
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "n",
+     ">",
+     "room",
+     ")",
+     "return",
+     "room",
+     ";",
+     "return",
+     "n",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@F@fits#i#i#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 0
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": null,
+  "inv_words": [],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  }
+ }
+}

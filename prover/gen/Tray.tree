@@ -1,0 +1,657 @@
+{
+ "tree": 1,
+ "class": "Tray",
+ "klass": {
+  "~": "Klass",
+  "name": "Tray",
+  "qual": "Tray",
+  "place": "Tray.subject.hpp:25:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "ml",
+    "type": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Tray.subject.hpp:3106"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "ml",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": [
+    [
+     "FULL",
+     40
+    ]
+   ]
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": [
+    [
+     "c:@S@Tray@FULL",
+     "FULL"
+    ]
+   ]
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 1,
+    "name": "held",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Tray.subject.hpp:32:12",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Tray.subject.hpp:32:34",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Tray.subject.hpp:32:36",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Tray.subject.hpp:32:43",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Tray.subject.hpp:32:43",
+         "parens": 0,
+         "x": "ml",
+         "what": "field",
+         "decl": "gen/Tray.subject.hpp:3106"
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "ml",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Tray@F@held#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 2,
+    "name": "room",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Tray.subject.hpp:34:12",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Tray.subject.hpp:34:34",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Tray.subject.hpp:34:36",
+       "parens": 0,
+       "value": {
+        "~": "Bin",
+        "#": 3,
+        "place": "Tray.subject.hpp:34:43",
+        "parens": 0,
+        "op": "-",
+        "a": {
+         "~": "Lit",
+         "place": "Tray.subject.hpp:34:43",
+         "parens": 0,
+         "value": 40,
+         "width": 32,
+         "written": null,
+         "converted": null
+        },
+        "b": {
+         "~": "Conv",
+         "place": "Tray.subject.hpp:34:50",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Tray.subject.hpp:34:50",
+          "parens": 0,
+          "x": "ml",
+          "what": "field",
+          "decl": "gen/Tray.subject.hpp:3106"
+         },
+         "cast": false,
+         "same": false
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "FULL",
+     "-",
+     "ml",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Tray@F@room#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 4,
+    "name": "add",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Tray.subject.hpp:37:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "n",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "n"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Tray.subject.hpp:37:45",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Skip",
+       "place": "Tray.subject.hpp:37:47",
+       "parens": 0
+      },
+      {
+       "~": "Set",
+       "place": "Tray.subject.hpp:37:73",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Tray.subject.hpp:37:73",
+        "parens": 0,
+        "x": "ml",
+        "what": "field",
+        "decl": "gen/Tray.subject.hpp:3106"
+       },
+       "value": {
+        "~": "Bin",
+        "place": "Tray.subject.hpp:37:78",
+        "parens": 0,
+        "op": "+",
+        "a": {
+         "~": "Conv",
+         "place": "Tray.subject.hpp:37:78",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Tray.subject.hpp:37:78",
+          "parens": 0,
+          "x": "ml",
+          "what": "field",
+          "decl": "gen/Tray.subject.hpp:3106"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Conv",
+         "place": "Tray.subject.hpp:37:83",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Tray.subject.hpp:37:83",
+          "parens": 0,
+          "x": "n",
+          "what": "param",
+          "decl": "gen/Tray.subject.hpp:2933"
+         },
+         "cast": false,
+         "same": true
+        }
+       }
+      }
+     ]
+    },
+    "pre": [
+     {
+      "~": "Cmp",
+      "place": "Tray.subject.hpp:37:58",
+      "parens": 0,
+      "op": "<=",
+      "a": {
+       "~": "Conv",
+       "place": "Tray.subject.hpp:37:58",
+       "parens": 0,
+       "src": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       },
+       "dst": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       },
+       "e": {
+        "~": "Name",
+        "place": "Tray.subject.hpp:37:58",
+        "parens": 0,
+        "x": "n",
+        "what": "param",
+        "decl": "gen/Tray.subject.hpp:2933"
+       },
+       "cast": false,
+       "same": true
+      },
+      "b": {
+       "~": "Getter",
+       "place": "Tray.subject.hpp:37:63",
+       "parens": 0,
+       "method": "room",
+       "value": {
+        "~": "ref",
+        "to": 3
+       }
+      },
+      "signed": false
+     }
+    ],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "prooc_pre",
+     "(",
+     "n",
+     "<=",
+     "room",
+     "(",
+     ")",
+     ")",
+     ";",
+     "ml",
+     "=",
+     "ml",
+     "+",
+     "n",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Tray@F@add#i#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 5,
+    "name": "empty",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Tray.subject.hpp:39:8",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Tray.subject.hpp:39:25",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Set",
+       "place": "Tray.subject.hpp:39:27",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Tray.subject.hpp:39:27",
+        "parens": 0,
+        "x": "ml",
+        "what": "field",
+        "decl": "gen/Tray.subject.hpp:3106"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Tray.subject.hpp:39:32",
+        "parens": 0,
+        "value": 0,
+        "width": 32,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "ml",
+     "=",
+     "0",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Tray@F@empty#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 1
+   },
+   {
+    "~": "ref",
+    "to": 2
+   },
+   {
+    "~": "ref",
+    "to": 4
+   },
+   {
+    "~": "ref",
+    "to": 5
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Tray.subject.hpp:30:3",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Tray.subject.hpp:30:29",
+     "parens": 0,
+     "stmts": []
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "}"
+    ],
+    "inits": [
+     {
+      "~": "Init",
+      "place": "Tray.subject.hpp:30:21",
+      "parens": 0,
+      "field": "ml",
+      "value": {
+       "~": "Lit",
+       "place": "Tray.subject.hpp:30:25",
+       "parens": 0,
+       "value": 0,
+       "width": 32,
+       "written": "0",
+       "converted": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      }
+     }
+    ],
+    "unread": null,
+    "usr": "c:@S@Tray@F@Tray#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Cmp",
+   "place": "Tray.subject.hpp:41:35",
+   "parens": 0,
+   "op": "<=",
+   "a": {
+    "~": "Conv",
+    "place": "Tray.subject.hpp:41:35",
+    "parens": 0,
+    "src": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "dst": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "e": {
+     "~": "Name",
+     "place": "Tray.subject.hpp:41:35",
+     "parens": 0,
+     "x": "ml",
+     "what": "field",
+     "decl": "gen/Tray.subject.hpp:3106"
+    },
+    "cast": false,
+    "same": false
+   },
+   "b": {
+    "~": "Lit",
+    "place": "Tray.subject.hpp:41:41",
+    "parens": 0,
+    "value": 40,
+    "width": 32,
+    "written": null,
+    "converted": null
+   },
+   "signed": false
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "ml",
+   "<=",
+   "FULL",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  }
+ }
+}

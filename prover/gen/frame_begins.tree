@@ -1,0 +1,646 @@
+{
+ "tree": 1,
+ "class": "frame_begins",
+ "klass": {
+  "~": "Klass",
+  "name": "frame_begins",
+  "qual": "Wire::frame_begins",
+  "place": "frame_begins.subject.hpp:27:13",
+  "is_function": true,
+  "fields": [],
+  "field": {
+   "~": "dict",
+   "items": []
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 0,
+    "name": "call",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": true
+    },
+    "place": "frame_begins.subject.hpp:27:13",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "data",
+       {
+        "~": "BytesT",
+        "length": "n",
+        "readable": false,
+        "ctype": "char",
+        "fixed": null,
+        "bounds": null,
+        "written": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "data",
+     "n"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": [
+      [
+       "n",
+       "data"
+      ]
+     ]
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "frame_begins.subject.hpp:28:1",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "ViewDecl",
+       "place": "frame_begins.subject.hpp:29:24",
+       "parens": 0,
+       "x": "p",
+       "of": "data"
+      },
+      {
+       "~": "Ite",
+       "place": "frame_begins.subject.hpp:30:3",
+       "parens": 0,
+       "c": {
+        "~": "Logic",
+        "place": "frame_begins.subject.hpp:30:8",
+        "parens": 0,
+        "op": "||",
+        "a": {
+         "~": "Logic",
+         "place": "frame_begins.subject.hpp:30:8",
+         "parens": 0,
+         "op": "||",
+         "a": {
+          "~": "Cmp",
+          "place": "frame_begins.subject.hpp:30:8",
+          "parens": 0,
+          "op": "<",
+          "a": {
+           "~": "Conv",
+           "place": "frame_begins.subject.hpp:30:8",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Size",
+            "place": "frame_begins.subject.hpp:30:8",
+            "parens": 0,
+            "view": "data"
+           },
+           "cast": false,
+           "same": true
+          },
+          "b": {
+           "~": "Lit",
+           "place": "frame_begins.subject.hpp:30:12",
+           "parens": 0,
+           "value": 4,
+           "width": 64,
+           "written": "4",
+           "converted": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           }
+          },
+          "signed": false
+         },
+         "b": {
+          "~": "Cmp",
+          "place": "frame_begins.subject.hpp:30:17",
+          "parens": 0,
+          "op": "!=",
+          "a": {
+           "~": "Conv",
+           "place": "frame_begins.subject.hpp:30:17",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 8,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 32,
+            "signed": true,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Conv",
+            "place": "frame_begins.subject.hpp:30:17",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 8,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 8,
+             "signed": false,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Byte",
+             "place": "frame_begins.subject.hpp:30:17",
+             "parens": 0,
+             "view": "data",
+             "index": null,
+             "lit": 0,
+             "whole": false
+            },
+            "cast": false,
+            "same": false
+           },
+           "cast": false,
+           "same": false
+          },
+          "b": {
+           "~": "Lit",
+           "place": "frame_begins.subject.hpp:30:25",
+           "parens": 0,
+           "value": 247,
+           "width": 32,
+           "written": "0xF7",
+           "converted": null
+          },
+          "signed": true
+         }
+        },
+        "b": {
+         "~": "Cmp",
+         "place": "frame_begins.subject.hpp:30:33",
+         "parens": 0,
+         "op": ">",
+         "a": {
+          "~": "Conv",
+          "place": "frame_begins.subject.hpp:30:33",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 8,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": true,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Conv",
+           "place": "frame_begins.subject.hpp:30:33",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 8,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 8,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Byte",
+            "place": "frame_begins.subject.hpp:30:33",
+            "parens": 0,
+            "view": "data",
+            "index": null,
+            "lit": 1,
+            "whole": false
+           },
+           "cast": false,
+           "same": false
+          },
+          "cast": false,
+          "same": false
+         },
+         "b": {
+          "~": "Lit",
+          "place": "frame_begins.subject.hpp:30:40",
+          "parens": 0,
+          "value": 2,
+          "width": 32,
+          "written": "2",
+          "converted": null
+         },
+         "signed": true
+        }
+       },
+       "then": {
+        "~": "Block",
+        "place": "frame_begins.subject.hpp:30:44",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Ret",
+          "place": "frame_begins.subject.hpp:31:5",
+          "parens": 0,
+          "value": {
+           "~": "Truth",
+           "place": "frame_begins.subject.hpp:31:12",
+           "parens": 0,
+           "value": false
+          }
+         }
+        ]
+       },
+       "other": null
+      },
+      {
+       "~": "Decl",
+       "place": "frame_begins.subject.hpp:33:16",
+       "parens": 0,
+       "x": "body",
+       "type": {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       },
+       "value": {
+        "~": "Bin",
+        "place": "frame_begins.subject.hpp:33:23",
+        "parens": 0,
+        "op": "|",
+        "a": {
+         "~": "Paren",
+         "place": "frame_begins.subject.hpp:33:23",
+         "parens": 0,
+         "e": {
+          "~": "Shift",
+          "place": "frame_begins.subject.hpp:33:25",
+          "parens": 0,
+          "op": "<<",
+          "a": {
+           "~": "Conv",
+           "place": "frame_begins.subject.hpp:33:25",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Conv",
+            "place": "frame_begins.subject.hpp:33:46",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 8,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Conv",
+             "place": "frame_begins.subject.hpp:33:46",
+             "parens": 0,
+             "src": {
+              "~": "Int",
+              "width": 8,
+              "signed": false,
+              "is_bool": false
+             },
+             "dst": {
+              "~": "Int",
+              "width": 8,
+              "signed": false,
+              "is_bool": false
+             },
+             "e": {
+              "~": "Byte",
+              "place": "frame_begins.subject.hpp:33:46",
+              "parens": 0,
+              "view": "data",
+              "index": null,
+              "lit": 2,
+              "whole": false
+             },
+             "cast": false,
+             "same": false
+            },
+            "cast": false,
+            "same": false
+           },
+           "cast": true,
+           "same": true
+          },
+          "b": null,
+          "amount": 8
+         }
+        },
+        "b": {
+         "~": "Conv",
+         "place": "frame_begins.subject.hpp:33:62",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 8,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Conv",
+          "place": "frame_begins.subject.hpp:33:62",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 8,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 8,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Byte",
+           "place": "frame_begins.subject.hpp:33:62",
+           "parens": 0,
+           "view": "data",
+           "index": null,
+           "lit": 3,
+           "whole": false
+          },
+          "cast": false,
+          "same": false
+         },
+         "cast": false,
+         "same": false
+        }
+       },
+       "word": "const"
+      },
+      {
+       "~": "Ret",
+       "place": "frame_begins.subject.hpp:34:3",
+       "parens": 0,
+       "value": {
+        "~": "Value",
+        "place": "frame_begins.subject.hpp:34:10",
+        "parens": 0,
+        "c": {
+         "~": "Cmp",
+         "place": "frame_begins.subject.hpp:34:10",
+         "parens": 0,
+         "op": "<=",
+         "a": {
+          "~": "Conv",
+          "place": "frame_begins.subject.hpp:34:10",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "frame_begins.subject.hpp:34:10",
+           "parens": 0,
+           "x": "body",
+           "what": "local",
+           "decl": "gen/frame_begins.subject.hpp:2938"
+          },
+          "cast": false,
+          "same": false
+         },
+         "b": {
+          "~": "Bin",
+          "place": "frame_begins.subject.hpp:34:18",
+          "parens": 0,
+          "op": "-",
+          "a": {
+           "~": "Conv",
+           "place": "frame_begins.subject.hpp:34:18",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Size",
+            "place": "frame_begins.subject.hpp:34:18",
+            "parens": 0,
+            "view": "data"
+           },
+           "cast": false,
+           "same": true
+          },
+          "b": {
+           "~": "Lit",
+           "place": "frame_begins.subject.hpp:34:22",
+           "parens": 0,
+           "value": 4,
+           "width": 64,
+           "written": "4",
+           "converted": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           }
+          }
+         },
+         "signed": false
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "const",
+     "unsigned",
+     "char",
+     "*",
+     "p",
+     "=",
+     "reinterpret_cast",
+     "<",
+     "const",
+     "unsigned",
+     "char",
+     "*",
+     ">",
+     "(",
+     "data",
+     ")",
+     ";",
+     "if",
+     "(",
+     "n",
+     "<",
+     "4",
+     "||",
+     "p",
+     "[",
+     "0",
+     "]",
+     "!=",
+     "0xF7",
+     "||",
+     "p",
+     "[",
+     "1",
+     "]",
+     ">",
+     "2",
+     ")",
+     "{",
+     "return",
+     "false",
+     ";",
+     "}",
+     "const",
+     "size_t",
+     "body",
+     "=",
+     "(",
+     "static_cast",
+     "<",
+     "size_t",
+     ">",
+     "(",
+     "p",
+     "[",
+     "2",
+     "]",
+     ")",
+     "<<",
+     "8",
+     ")",
+     "|",
+     "p",
+     "[",
+     "3",
+     "]",
+     ";",
+     "return",
+     "body",
+     "<=",
+     "n",
+     "-",
+     "4",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Wire@F@frame_begins#*1C#l#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 0
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": null,
+  "inv_words": [],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  }
+ }
+}

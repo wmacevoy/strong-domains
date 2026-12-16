@@ -1,0 +1,1129 @@
+{
+ "tree": 1,
+ "class": "Ration",
+ "klass": {
+  "~": "Klass",
+  "name": "Ration",
+  "qual": "Ration",
+  "place": "Ration.hpp:14:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "stock",
+    "type": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "model/Ration.hpp:1515"
+   },
+   {
+    "~": "Field",
+    "#": 1,
+    "name": "taken",
+    "type": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "model/Ration.hpp:1533"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "stock",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ],
+    [
+     "taken",
+     {
+      "~": "ref",
+      "to": 1
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 2,
+    "name": "take",
+    "const": false,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Ration.hpp:19:12",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "n",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "n"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Ration.hpp:20:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "Ration.hpp:21:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Ration.hpp:21:10",
+        "parens": 0,
+        "op": ">",
+        "a": {
+         "~": "Conv",
+         "place": "Ration.hpp:21:10",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Ration.hpp:21:10",
+          "parens": 0,
+          "x": "n",
+          "what": "param",
+          "decl": "model/Ration.hpp:769"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Conv",
+         "place": "Ration.hpp:21:14",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Ration.hpp:21:14",
+          "parens": 0,
+          "x": "stock",
+          "what": "field",
+          "decl": "model/Ration.hpp:1515"
+         },
+         "cast": false,
+         "same": true
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Block",
+        "place": "Ration.hpp:21:22",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Throw",
+          "place": "Ration.hpp:22:7",
+          "parens": 0
+         }
+        ]
+       },
+       "other": null
+      },
+      {
+       "~": "Set",
+       "place": "Ration.hpp:24:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Ration.hpp:24:5",
+        "parens": 0,
+        "x": "stock",
+        "what": "field",
+        "decl": "model/Ration.hpp:1515"
+       },
+       "value": {
+        "~": "Bin",
+        "place": "Ration.hpp:24:13",
+        "parens": 0,
+        "op": "-",
+        "a": {
+         "~": "Conv",
+         "place": "Ration.hpp:24:13",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Ration.hpp:24:13",
+          "parens": 0,
+          "x": "stock",
+          "what": "field",
+          "decl": "model/Ration.hpp:1515"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Conv",
+         "place": "Ration.hpp:24:21",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Ration.hpp:24:21",
+          "parens": 0,
+          "x": "n",
+          "what": "param",
+          "decl": "model/Ration.hpp:769"
+         },
+         "cast": false,
+         "same": true
+        }
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Ration.hpp:25:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Ration.hpp:25:5",
+        "parens": 0,
+        "x": "taken",
+        "what": "field",
+        "decl": "model/Ration.hpp:1533"
+       },
+       "value": {
+        "~": "Bin",
+        "place": "Ration.hpp:25:13",
+        "parens": 0,
+        "op": "+",
+        "a": {
+         "~": "Conv",
+         "place": "Ration.hpp:25:13",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Ration.hpp:25:13",
+          "parens": 0,
+          "x": "taken",
+          "what": "field",
+          "decl": "model/Ration.hpp:1533"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Conv",
+         "place": "Ration.hpp:25:21",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Ration.hpp:25:21",
+          "parens": 0,
+          "x": "n",
+          "what": "param",
+          "decl": "model/Ration.hpp:769"
+         },
+         "cast": false,
+         "same": true
+        }
+       }
+      },
+      {
+       "~": "End",
+       "place": "Ration.hpp:26:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Ration.hpp:26:5",
+        "parens": 0,
+        "op": "==",
+        "a": {
+         "~": "Bin",
+         "place": "Ration.hpp:26:5",
+         "parens": 0,
+         "op": "+",
+         "a": {
+          "~": "Conv",
+          "place": "Ration.hpp:26:5",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Ration.hpp:26:5",
+           "parens": 0,
+           "x": "stock",
+           "what": "field",
+           "decl": "model/Ration.hpp:1515"
+          },
+          "cast": false,
+          "same": true
+         },
+         "b": {
+          "~": "Conv",
+          "place": "Ration.hpp:26:5",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Ration.hpp:26:5",
+           "parens": 0,
+           "x": "taken",
+           "what": "field",
+           "decl": "model/Ration.hpp:1533"
+          },
+          "cast": false,
+          "same": true
+         }
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Ration.hpp:26:5",
+         "parens": 0,
+         "value": 100,
+         "width": 32,
+         "written": "100",
+         "converted": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "signed": false
+       },
+       "how": "assert"
+      },
+      {
+       "~": "Ret",
+       "place": "Ration.hpp:27:5",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Ration.hpp:27:12",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Ration.hpp:27:12",
+         "parens": 0,
+         "x": "stock",
+         "what": "field",
+         "decl": "model/Ration.hpp:1515"
+        },
+        "cast": false,
+        "same": true
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": true,
+    "world": false,
+    "ends": true,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "n",
+     ">",
+     "stock",
+     ")",
+     "{",
+     "throw",
+     "std",
+     "::",
+     "length_error",
+     "(",
+     "\"not that much left\"",
+     ")",
+     ";",
+     "}",
+     "stock",
+     "=",
+     "stock",
+     "-",
+     "n",
+     ";",
+     "taken",
+     "=",
+     "taken",
+     "+",
+     "n",
+     ";",
+     "assert",
+     "(",
+     "stock",
+     "+",
+     "taken",
+     "==",
+     "100",
+     ")",
+     ";",
+     "return",
+     "stock",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Ration@F@take#i#",
+    "dtor": false,
+    "throws_said": [
+     "std::length_error"
+    ]
+   },
+   {
+    "~": "Method",
+    "#": 3,
+    "name": "refill",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Ration.hpp:31:8",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Ration.hpp:32:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "Ration.hpp:33:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Ration.hpp:33:10",
+        "parens": 0,
+        "op": "==",
+        "a": {
+         "~": "Conv",
+         "place": "Ration.hpp:33:10",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Ration.hpp:33:10",
+          "parens": 0,
+          "x": "taken",
+          "what": "field",
+          "decl": "model/Ration.hpp:1533"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Ration.hpp:33:19",
+         "parens": 0,
+         "value": 0,
+         "width": 32,
+         "written": "0",
+         "converted": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Block",
+        "place": "Ration.hpp:33:23",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Throw",
+          "place": "Ration.hpp:34:7",
+          "parens": 0
+         }
+        ]
+       },
+       "other": null
+      },
+      {
+       "~": "Set",
+       "place": "Ration.hpp:36:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Ration.hpp:36:5",
+        "parens": 0,
+        "x": "stock",
+        "what": "field",
+        "decl": "model/Ration.hpp:1515"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Ration.hpp:36:13",
+        "parens": 0,
+        "value": 100,
+        "width": 32,
+        "written": "100",
+        "converted": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Ration.hpp:37:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Ration.hpp:37:5",
+        "parens": 0,
+        "x": "taken",
+        "what": "field",
+        "decl": "model/Ration.hpp:1533"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Ration.hpp:37:13",
+        "parens": 0,
+        "value": 0,
+        "width": 32,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": true,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "taken",
+     "==",
+     "0",
+     ")",
+     "{",
+     "throw",
+     "std",
+     "::",
+     "logic_error",
+     "(",
+     "\"nothing to give back\"",
+     ")",
+     ";",
+     "}",
+     "stock",
+     "=",
+     "100",
+     ";",
+     "taken",
+     "=",
+     "0",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Ration@F@refill#",
+    "dtor": false,
+    "throws_said": [
+     "std::logic_error"
+    ]
+   },
+   {
+    "~": "Method",
+    "#": 4,
+    "name": "remaining",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Ration.hpp:40:12",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Ration.hpp:40:39",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Ration.hpp:40:41",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Ration.hpp:40:48",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Ration.hpp:40:48",
+         "parens": 0,
+         "x": "stock",
+         "what": "field",
+         "decl": "model/Ration.hpp:1515"
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "stock",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Ration@F@remaining#1",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 2
+   },
+   {
+    "~": "ref",
+    "to": 3
+   },
+   {
+    "~": "ref",
+    "to": 4
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Ration.hpp:16:3",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Ration.hpp:16:48",
+     "parens": 0,
+     "stmts": []
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "}"
+    ],
+    "inits": [
+     {
+      "~": "Init",
+      "place": "Ration.hpp:16:23",
+      "parens": 0,
+      "field": "stock",
+      "value": {
+       "~": "Lit",
+       "place": "Ration.hpp:16:30",
+       "parens": 0,
+       "value": 100,
+       "width": 32,
+       "written": "100",
+       "converted": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      }
+     },
+     {
+      "~": "Init",
+      "place": "Ration.hpp:16:37",
+      "parens": 0,
+      "field": "taken",
+      "value": {
+       "~": "Lit",
+       "place": "Ration.hpp:16:44",
+       "parens": 0,
+       "value": 0,
+       "width": 32,
+       "written": "0",
+       "converted": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      }
+     }
+    ],
+    "unread": null,
+    "usr": "c:@S@Ration@F@Ration#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Logic",
+   "place": "Ration.hpp:43:35",
+   "parens": 0,
+   "op": "&&",
+   "a": {
+    "~": "Logic",
+    "place": "Ration.hpp:43:35",
+    "parens": 0,
+    "op": "&&",
+    "a": {
+     "~": "Cmp",
+     "place": "Ration.hpp:43:35",
+     "parens": 0,
+     "op": "<=",
+     "a": {
+      "~": "Conv",
+      "place": "Ration.hpp:43:35",
+      "parens": 0,
+      "src": {
+       "~": "Int",
+       "width": 32,
+       "signed": false,
+       "is_bool": false
+      },
+      "dst": {
+       "~": "Int",
+       "width": 32,
+       "signed": false,
+       "is_bool": false
+      },
+      "e": {
+       "~": "Name",
+       "place": "Ration.hpp:43:35",
+       "parens": 0,
+       "x": "stock",
+       "what": "field",
+       "decl": "model/Ration.hpp:1515"
+      },
+      "cast": false,
+      "same": false
+     },
+     "b": {
+      "~": "Lit",
+      "place": "Ration.hpp:43:44",
+      "parens": 0,
+      "value": 100,
+      "width": 32,
+      "written": "100",
+      "converted": {
+       "~": "Int",
+       "width": 32,
+       "signed": false,
+       "is_bool": false
+      }
+     },
+     "signed": false
+    },
+    "b": {
+     "~": "Cmp",
+     "place": "Ration.hpp:43:51",
+     "parens": 0,
+     "op": "<=",
+     "a": {
+      "~": "Conv",
+      "place": "Ration.hpp:43:51",
+      "parens": 0,
+      "src": {
+       "~": "Int",
+       "width": 32,
+       "signed": false,
+       "is_bool": false
+      },
+      "dst": {
+       "~": "Int",
+       "width": 32,
+       "signed": false,
+       "is_bool": false
+      },
+      "e": {
+       "~": "Name",
+       "place": "Ration.hpp:43:51",
+       "parens": 0,
+       "x": "taken",
+       "what": "field",
+       "decl": "model/Ration.hpp:1533"
+      },
+      "cast": false,
+      "same": false
+     },
+     "b": {
+      "~": "Lit",
+      "place": "Ration.hpp:43:60",
+      "parens": 0,
+      "value": 100,
+      "width": 32,
+      "written": "100",
+      "converted": {
+       "~": "Int",
+       "width": 32,
+       "signed": false,
+       "is_bool": false
+      }
+     },
+     "signed": false
+    }
+   },
+   "b": {
+    "~": "Cmp",
+    "place": "Ration.hpp:43:67",
+    "parens": 0,
+    "op": "==",
+    "a": {
+     "~": "Bin",
+     "place": "Ration.hpp:43:67",
+     "parens": 0,
+     "op": "+",
+     "a": {
+      "~": "Conv",
+      "place": "Ration.hpp:43:67",
+      "parens": 0,
+      "src": {
+       "~": "Int",
+       "width": 32,
+       "signed": false,
+       "is_bool": false
+      },
+      "dst": {
+       "~": "Int",
+       "width": 32,
+       "signed": false,
+       "is_bool": false
+      },
+      "e": {
+       "~": "Name",
+       "place": "Ration.hpp:43:67",
+       "parens": 0,
+       "x": "stock",
+       "what": "field",
+       "decl": "model/Ration.hpp:1515"
+      },
+      "cast": false,
+      "same": false
+     },
+     "b": {
+      "~": "Conv",
+      "place": "Ration.hpp:43:75",
+      "parens": 0,
+      "src": {
+       "~": "Int",
+       "width": 32,
+       "signed": false,
+       "is_bool": false
+      },
+      "dst": {
+       "~": "Int",
+       "width": 32,
+       "signed": false,
+       "is_bool": false
+      },
+      "e": {
+       "~": "Name",
+       "place": "Ration.hpp:43:75",
+       "parens": 0,
+       "x": "taken",
+       "what": "field",
+       "decl": "model/Ration.hpp:1533"
+      },
+      "cast": false,
+      "same": false
+     }
+    },
+    "b": {
+     "~": "Lit",
+     "place": "Ration.hpp:43:84",
+     "parens": 0,
+     "value": 100,
+     "width": 32,
+     "written": "100",
+     "converted": {
+      "~": "Int",
+      "width": 32,
+      "signed": false,
+      "is_bool": false
+     }
+    },
+    "signed": false
+   }
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "stock",
+   "<=",
+   "100",
+   "&&",
+   "taken",
+   "<=",
+   "100",
+   "&&",
+   "stock",
+   "+",
+   "taken",
+   "==",
+   "100",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": [
+    [
+     "refill",
+     {
+      "~": "set",
+      "items": [
+       "throws"
+      ]
+     }
+    ],
+    [
+     "take",
+     {
+      "~": "set",
+      "items": [
+       "throws"
+      ]
+     }
+    ]
+   ]
+  }
+ }
+}

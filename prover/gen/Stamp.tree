@@ -1,0 +1,1263 @@
+{
+ "tree": 1,
+ "class": "Stamp",
+ "klass": {
+  "~": "Klass",
+  "name": "Stamp",
+  "qual": "Stamp",
+  "place": "Stamp.hpp:11:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "head",
+    "type": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": 8,
+    "chars": false,
+    "buffer": null,
+    "decl": "model/Stamp.hpp:1445"
+   },
+   {
+    "~": "Field",
+    "#": 1,
+    "name": "tail",
+    "type": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": 4,
+    "chars": true,
+    "buffer": null,
+    "decl": "model/Stamp.hpp:1461"
+   },
+   {
+    "~": "Field",
+    "#": 2,
+    "name": "kept",
+    "type": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "model/Stamp.hpp:1481"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "head",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ],
+    [
+     "tail",
+     {
+      "~": "ref",
+      "to": 1
+     }
+    ],
+    [
+     "kept",
+     {
+      "~": "ref",
+      "to": 2
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 3,
+    "name": "keep",
+    "const": false,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": true
+    },
+    "place": "Stamp.hpp:16:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "p",
+       {
+        "~": "BytesT",
+        "length": "n",
+        "readable": true,
+        "ctype": "unsigned char",
+        "fixed": null,
+        "bounds": null,
+        "written": false
+       }
+      ]
+     },
+     {
+      "~": "tuple",
+      "items": [
+       "at",
+       {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "p",
+     "n",
+     "at"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": [
+      [
+       "n",
+       "p"
+      ]
+     ]
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Stamp.hpp:17:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "Stamp.hpp:18:5",
+       "parens": 0,
+       "c": {
+        "~": "Logic",
+        "place": "Stamp.hpp:18:10",
+        "parens": 0,
+        "op": "||",
+        "a": {
+         "~": "Cmp",
+         "place": "Stamp.hpp:18:10",
+         "parens": 0,
+         "op": ">",
+         "a": {
+          "~": "Conv",
+          "place": "Stamp.hpp:18:10",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Stamp.hpp:18:10",
+           "parens": 0,
+           "x": "at",
+           "what": "param",
+           "decl": "model/Stamp.hpp:614"
+          },
+          "cast": false,
+          "same": true
+         },
+         "b": {
+          "~": "Conv",
+          "place": "Stamp.hpp:18:15",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Size",
+           "place": "Stamp.hpp:18:15",
+           "parens": 0,
+           "view": "p"
+          },
+          "cast": false,
+          "same": true
+         },
+         "signed": false
+        },
+        "b": {
+         "~": "Cmp",
+         "place": "Stamp.hpp:18:20",
+         "parens": 0,
+         "op": "<",
+         "a": {
+          "~": "Bin",
+          "place": "Stamp.hpp:18:20",
+          "parens": 0,
+          "op": "-",
+          "a": {
+           "~": "Conv",
+           "place": "Stamp.hpp:18:20",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Size",
+            "place": "Stamp.hpp:18:20",
+            "parens": 0,
+            "view": "p"
+           },
+           "cast": false,
+           "same": true
+          },
+          "b": {
+           "~": "Conv",
+           "place": "Stamp.hpp:18:24",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "Stamp.hpp:18:24",
+            "parens": 0,
+            "x": "at",
+            "what": "param",
+            "decl": "model/Stamp.hpp:614"
+           },
+           "cast": false,
+           "same": true
+          }
+         },
+         "b": {
+          "~": "Lit",
+          "place": "Stamp.hpp:18:29",
+          "parens": 0,
+          "value": 8,
+          "width": 64,
+          "written": "8",
+          "converted": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          }
+         },
+         "signed": false
+        }
+       },
+       "then": {
+        "~": "Block",
+        "place": "Stamp.hpp:18:33",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Ret",
+          "place": "Stamp.hpp:19:7",
+          "parens": 0,
+          "value": {
+           "~": "Truth",
+           "place": "Stamp.hpp:19:14",
+           "parens": 0,
+           "value": false
+          }
+         }
+        ]
+       },
+       "other": null
+      },
+      {
+       "~": "Memcpy",
+       "place": "Stamp.hpp:21:5",
+       "parens": 0,
+       "field": "head",
+       "k": null,
+       "src_field": null,
+       "src_view": "p",
+       "j": {
+        "~": "Conv",
+        "place": "Stamp.hpp:21:23",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Stamp.hpp:21:23",
+         "parens": 0,
+         "x": "at",
+         "what": "param",
+         "decl": "model/Stamp.hpp:614"
+        },
+        "cast": false,
+        "same": true
+       },
+       "n": {
+        "~": "Lit",
+        "place": "Stamp.hpp:21:27",
+        "parens": 0,
+        "value": 8,
+        "width": 32,
+        "written": "8",
+        "converted": null
+       },
+       "src_obj": null,
+       "dst_num": null,
+       "src_num": null
+      },
+      {
+       "~": "Set",
+       "place": "Stamp.hpp:22:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Stamp.hpp:22:5",
+        "parens": 0,
+        "x": "kept",
+        "what": "field",
+        "decl": "model/Stamp.hpp:1481"
+       },
+       "value": {
+        "~": "Bin",
+        "place": "Stamp.hpp:22:12",
+        "parens": 0,
+        "op": "+",
+        "a": {
+         "~": "Conv",
+         "place": "Stamp.hpp:22:12",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Stamp.hpp:22:12",
+          "parens": 0,
+          "x": "kept",
+          "what": "field",
+          "decl": "model/Stamp.hpp:1481"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Stamp.hpp:22:19",
+         "parens": 0,
+         "value": 1,
+         "width": 64,
+         "written": "1",
+         "converted": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         }
+        }
+       }
+      },
+      {
+       "~": "Ret",
+       "place": "Stamp.hpp:23:5",
+       "parens": 0,
+       "value": {
+        "~": "Truth",
+        "place": "Stamp.hpp:23:12",
+        "parens": 0,
+        "value": true
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "at",
+     ">",
+     "n",
+     "||",
+     "n",
+     "-",
+     "at",
+     "<",
+     "8",
+     ")",
+     "{",
+     "return",
+     "false",
+     ";",
+     "}",
+     "memcpy",
+     "(",
+     "head",
+     ",",
+     "p",
+     "+",
+     "at",
+     ",",
+     "8",
+     ")",
+     ";",
+     "kept",
+     "=",
+     "kept",
+     "+",
+     "1",
+     ";",
+     "return",
+     "true",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Stamp@F@keep#*1c#l#l#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 4,
+    "name": "keep_tail",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Stamp.hpp:27:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "s",
+       {
+        "~": "BytesT",
+        "length": "n",
+        "readable": false,
+        "ctype": "char",
+        "fixed": null,
+        "bounds": null,
+        "written": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "s",
+     "n"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": [
+      [
+       "n",
+       "s"
+      ]
+     ]
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Stamp.hpp:28:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "Stamp.hpp:29:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Stamp.hpp:29:10",
+        "parens": 0,
+        "op": "<",
+        "a": {
+         "~": "Conv",
+         "place": "Stamp.hpp:29:10",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Size",
+          "place": "Stamp.hpp:29:10",
+          "parens": 0,
+          "view": "s"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Stamp.hpp:29:14",
+         "parens": 0,
+         "value": 4,
+         "width": 64,
+         "written": "4",
+         "converted": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Block",
+        "place": "Stamp.hpp:29:18",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Ret",
+          "place": "Stamp.hpp:30:7",
+          "parens": 0,
+          "value": null
+         }
+        ]
+       },
+       "other": null
+      },
+      {
+       "~": "Memcpy",
+       "place": "Stamp.hpp:32:5",
+       "parens": 0,
+       "field": "tail",
+       "k": null,
+       "src_field": null,
+       "src_view": "s",
+       "j": null,
+       "n": {
+        "~": "Lit",
+        "place": "Stamp.hpp:32:22",
+        "parens": 0,
+        "value": 4,
+        "width": 32,
+        "written": "4",
+        "converted": null
+       },
+       "src_obj": null,
+       "dst_num": null,
+       "src_num": null
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "n",
+     "<",
+     "4",
+     ")",
+     "{",
+     "return",
+     ";",
+     "}",
+     "memcpy",
+     "(",
+     "tail",
+     ",",
+     "s",
+     ",",
+     "4",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Stamp@F@keep_tail#*1C#l#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 5,
+    "name": "clear",
+    "const": false,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": true
+    },
+    "place": "Stamp.hpp:36:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "n",
+       {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "n"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Stamp.hpp:37:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "Stamp.hpp:38:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Stamp.hpp:38:10",
+        "parens": 0,
+        "op": ">",
+        "a": {
+         "~": "Conv",
+         "place": "Stamp.hpp:38:10",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Stamp.hpp:38:10",
+          "parens": 0,
+          "x": "n",
+          "what": "param",
+          "decl": "model/Stamp.hpp:1054"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Stamp.hpp:38:14",
+         "parens": 0,
+         "value": 8,
+         "width": 64,
+         "written": "8",
+         "converted": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Block",
+        "place": "Stamp.hpp:38:18",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Ret",
+          "place": "Stamp.hpp:39:7",
+          "parens": 0,
+          "value": {
+           "~": "Truth",
+           "place": "Stamp.hpp:39:14",
+           "parens": 0,
+           "value": false
+          }
+         }
+        ]
+       },
+       "other": null
+      },
+      {
+       "~": "Fill",
+       "place": "Stamp.hpp:41:5",
+       "parens": 0,
+       "field": "head",
+       "k": null,
+       "byte": 0,
+       "n": {
+        "~": "Name",
+        "place": "Stamp.hpp:41:22",
+        "parens": 0,
+        "x": "n",
+        "what": "param",
+        "decl": "model/Stamp.hpp:1054"
+       }
+      },
+      {
+       "~": "Ret",
+       "place": "Stamp.hpp:42:5",
+       "parens": 0,
+       "value": {
+        "~": "Truth",
+        "place": "Stamp.hpp:42:12",
+        "parens": 0,
+        "value": true
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "n",
+     ">",
+     "8",
+     ")",
+     "{",
+     "return",
+     "false",
+     ";",
+     "}",
+     "memset",
+     "(",
+     "head",
+     ",",
+     "0",
+     ",",
+     "n",
+     ")",
+     ";",
+     "return",
+     "true",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Stamp@F@clear#l#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 6,
+    "name": "fold",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Stamp.hpp:46:8",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Stamp.hpp:46:24",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Memcpy",
+       "place": "Stamp.hpp:46:26",
+       "parens": 0,
+       "field": "head",
+       "k": {
+        "~": "Lit",
+        "place": "Stamp.hpp:46:41",
+        "parens": 0,
+        "value": 4,
+        "width": 32,
+        "written": "4",
+        "converted": null
+       },
+       "src_field": "tail",
+       "src_view": null,
+       "j": null,
+       "n": {
+        "~": "Lit",
+        "place": "Stamp.hpp:46:50",
+        "parens": 0,
+        "value": 4,
+        "width": 32,
+        "written": "4",
+        "converted": null
+       },
+       "src_obj": null,
+       "dst_num": null,
+       "src_num": null
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "memcpy",
+     "(",
+     "head",
+     "+",
+     "4",
+     ",",
+     "tail",
+     ",",
+     "4",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Stamp@F@fold#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 7,
+    "name": "first",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Stamp.hpp:48:12",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Stamp.hpp:48:35",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Stamp.hpp:48:37",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Stamp.hpp:48:44",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Conv",
+         "place": "Stamp.hpp:48:44",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 8,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 8,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Elem",
+          "place": "Stamp.hpp:48:44",
+          "parens": 0,
+          "field": "head",
+          "index": {
+           "~": "Lit",
+           "place": "Stamp.hpp:48:49",
+           "parens": 0,
+           "value": 0,
+           "width": 32,
+           "written": "0",
+           "converted": null
+          },
+          "lit": 0
+         },
+         "cast": false,
+         "same": false
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "head",
+     "[",
+     "0",
+     "]",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Stamp@F@first#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 8,
+    "name": "count",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Stamp.hpp:50:12",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Stamp.hpp:50:35",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Stamp.hpp:50:37",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Stamp.hpp:50:44",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Stamp.hpp:50:44",
+         "parens": 0,
+         "x": "kept",
+         "what": "field",
+         "decl": "model/Stamp.hpp:1481"
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "kept",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Stamp@F@count#1",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 3
+   },
+   {
+    "~": "ref",
+    "to": 4
+   },
+   {
+    "~": "ref",
+    "to": 5
+   },
+   {
+    "~": "ref",
+    "to": 6
+   },
+   {
+    "~": "ref",
+    "to": 7
+   },
+   {
+    "~": "ref",
+    "to": 8
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Stamp.hpp:13:3",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Stamp.hpp:13:48",
+     "parens": 0,
+     "stmts": []
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "}"
+    ],
+    "inits": [
+     {
+      "~": "Init",
+      "place": "Stamp.hpp:13:22",
+      "parens": 0,
+      "field": "head",
+      "value": null
+     },
+     {
+      "~": "Init",
+      "place": "Stamp.hpp:13:30",
+      "parens": 0,
+      "field": "tail",
+      "value": null
+     },
+     {
+      "~": "Init",
+      "place": "Stamp.hpp:13:38",
+      "parens": 0,
+      "field": "kept",
+      "value": {
+       "~": "Lit",
+       "place": "Stamp.hpp:13:44",
+       "parens": 0,
+       "value": 0,
+       "width": 64,
+       "written": "0",
+       "converted": {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       }
+      }
+     }
+    ],
+    "unread": null,
+    "usr": "c:@S@Stamp@F@Stamp#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Truth",
+   "place": "Stamp.hpp:52:35",
+   "parens": 0,
+   "value": true
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "true",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  }
+ }
+}

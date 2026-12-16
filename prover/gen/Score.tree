@@ -1,0 +1,365 @@
+{
+ "tree": 1,
+ "class": "Score",
+ "klass": {
+  "~": "Klass",
+  "name": "Score",
+  "qual": "Stats::Score",
+  "place": "Score.subject.hpp:26:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "value",
+    "type": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Score.subject.hpp:2766"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "value",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": [
+    [
+     "MOST",
+     100
+    ]
+   ]
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": [
+    [
+     "c:@N@Stats@S@Score@MOST",
+     "MOST"
+    ]
+   ]
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 1,
+    "name": "number",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Score.subject.hpp:37:12",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Score.subject.hpp:37:42",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Score.subject.hpp:37:44",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Score.subject.hpp:37:51",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Score.subject.hpp:37:51",
+         "parens": 0,
+         "x": "value",
+         "what": "field",
+         "decl": "gen/Score.subject.hpp:2766"
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "value",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Stats@S@Score@F@number#1",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 1
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Score.subject.hpp:35:12",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "raw",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "raw"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Score.subject.hpp:35:68",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Skip",
+       "place": "Score.subject.hpp:35:70",
+       "parens": 0
+      }
+     ]
+    },
+    "pre": [
+     {
+      "~": "Cmp",
+      "place": "Score.subject.hpp:35:81",
+      "parens": 0,
+      "op": "<=",
+      "a": {
+       "~": "Conv",
+       "place": "Score.subject.hpp:35:81",
+       "parens": 0,
+       "src": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       },
+       "dst": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       },
+       "e": {
+        "~": "Name",
+        "place": "Score.subject.hpp:35:81",
+        "parens": 0,
+        "x": "raw",
+        "what": "param",
+        "decl": "gen/Score.subject.hpp:2809"
+       },
+       "cast": false,
+       "same": true
+      },
+      "b": {
+       "~": "Lit",
+       "place": "Score.subject.hpp:35:88",
+       "parens": 0,
+       "value": 100,
+       "width": 32,
+       "written": null,
+       "converted": null
+      },
+      "signed": false
+     }
+    ],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "prooc_pre",
+     "(",
+     "raw",
+     "<=",
+     "MOST",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [
+     {
+      "~": "Init",
+      "place": "Score.subject.hpp:35:55",
+      "parens": 0,
+      "field": "value",
+      "value": {
+       "~": "Conv",
+       "place": "Score.subject.hpp:35:62",
+       "parens": 0,
+       "src": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       },
+       "dst": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       },
+       "e": {
+        "~": "Name",
+        "place": "Score.subject.hpp:35:62",
+        "parens": 0,
+        "x": "raw",
+        "what": "param",
+        "decl": "gen/Score.subject.hpp:2809"
+       },
+       "cast": false,
+       "same": true
+      }
+     }
+    ],
+    "unread": null,
+    "usr": "c:@N@Stats@S@Score@F@Score#i#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Cmp",
+   "place": "Score.subject.hpp:39:35",
+   "parens": 0,
+   "op": "<=",
+   "a": {
+    "~": "Conv",
+    "place": "Score.subject.hpp:39:35",
+    "parens": 0,
+    "src": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "dst": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "e": {
+     "~": "Name",
+     "place": "Score.subject.hpp:39:35",
+     "parens": 0,
+     "x": "value",
+     "what": "field",
+     "decl": "gen/Score.subject.hpp:2766"
+    },
+    "cast": false,
+    "same": false
+   },
+   "b": {
+    "~": "Lit",
+    "place": "Score.subject.hpp:39:44",
+    "parens": 0,
+    "value": 100,
+    "width": 32,
+    "written": null,
+    "converted": null
+   },
+   "signed": false
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "value",
+   "<=",
+   "MOST",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  }
+ }
+}

@@ -1,0 +1,1136 @@
+{
+ "tree": 1,
+ "class": "Bounds",
+ "klass": {
+  "~": "Klass",
+  "name": "Bounds",
+  "qual": "Bounds",
+  "place": "Bounds.subject.hpp:25:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "given",
+    "type": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": true
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Bounds.subject.hpp:3290"
+   },
+   {
+    "~": "Field",
+    "#": 1,
+    "name": "lo",
+    "type": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Bounds.subject.hpp:3308"
+   },
+   {
+    "~": "Field",
+    "#": 2,
+    "name": "hi",
+    "type": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Bounds.subject.hpp:3323"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "given",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ],
+    [
+     "lo",
+     {
+      "~": "ref",
+      "to": 1
+     }
+    ],
+    [
+     "hi",
+     {
+      "~": "ref",
+      "to": 2
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 3,
+    "name": "add",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Bounds.subject.hpp:30:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "x",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "x"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Bounds.subject.hpp:31:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "Bounds.subject.hpp:32:5",
+       "parens": 0,
+       "c": {
+        "~": "Logic",
+        "place": "Bounds.subject.hpp:32:10",
+        "parens": 0,
+        "op": "||",
+        "a": {
+         "~": "LNot",
+         "place": "Bounds.subject.hpp:32:10",
+         "parens": 0,
+         "c": {
+          "~": "NonZero",
+          "place": "Bounds.subject.hpp:32:11",
+          "parens": 0,
+          "e": {
+           "~": "Name",
+           "place": "Bounds.subject.hpp:32:11",
+           "parens": 0,
+           "x": "given",
+           "what": "field",
+           "decl": "gen/Bounds.subject.hpp:3290"
+          },
+          "width": 8
+         }
+        },
+        "b": {
+         "~": "Cmp",
+         "place": "Bounds.subject.hpp:32:20",
+         "parens": 0,
+         "op": "<",
+         "a": {
+          "~": "Conv",
+          "place": "Bounds.subject.hpp:32:20",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Bounds.subject.hpp:32:20",
+           "parens": 0,
+           "x": "x",
+           "what": "param",
+           "decl": "gen/Bounds.subject.hpp:2774"
+          },
+          "cast": false,
+          "same": true
+         },
+         "b": {
+          "~": "Conv",
+          "place": "Bounds.subject.hpp:32:24",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Bounds.subject.hpp:32:24",
+           "parens": 0,
+           "x": "lo",
+           "what": "field",
+           "decl": "gen/Bounds.subject.hpp:3308"
+          },
+          "cast": false,
+          "same": true
+         },
+         "signed": false
+        }
+       },
+       "then": {
+        "~": "Set",
+        "place": "Bounds.subject.hpp:32:29",
+        "parens": 0,
+        "target": {
+         "~": "Name",
+         "place": "Bounds.subject.hpp:32:29",
+         "parens": 0,
+         "x": "lo",
+         "what": "field",
+         "decl": "gen/Bounds.subject.hpp:3308"
+        },
+        "value": {
+         "~": "Conv",
+         "place": "Bounds.subject.hpp:32:34",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Bounds.subject.hpp:32:34",
+          "parens": 0,
+          "x": "x",
+          "what": "param",
+          "decl": "gen/Bounds.subject.hpp:2774"
+         },
+         "cast": false,
+         "same": true
+        }
+       },
+       "other": null
+      },
+      {
+       "~": "Ite",
+       "place": "Bounds.subject.hpp:33:5",
+       "parens": 0,
+       "c": {
+        "~": "Logic",
+        "place": "Bounds.subject.hpp:33:10",
+        "parens": 0,
+        "op": "||",
+        "a": {
+         "~": "LNot",
+         "place": "Bounds.subject.hpp:33:10",
+         "parens": 0,
+         "c": {
+          "~": "NonZero",
+          "place": "Bounds.subject.hpp:33:11",
+          "parens": 0,
+          "e": {
+           "~": "Name",
+           "place": "Bounds.subject.hpp:33:11",
+           "parens": 0,
+           "x": "given",
+           "what": "field",
+           "decl": "gen/Bounds.subject.hpp:3290"
+          },
+          "width": 8
+         }
+        },
+        "b": {
+         "~": "Cmp",
+         "place": "Bounds.subject.hpp:33:20",
+         "parens": 0,
+         "op": ">",
+         "a": {
+          "~": "Conv",
+          "place": "Bounds.subject.hpp:33:20",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Bounds.subject.hpp:33:20",
+           "parens": 0,
+           "x": "x",
+           "what": "param",
+           "decl": "gen/Bounds.subject.hpp:2774"
+          },
+          "cast": false,
+          "same": true
+         },
+         "b": {
+          "~": "Conv",
+          "place": "Bounds.subject.hpp:33:24",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Bounds.subject.hpp:33:24",
+           "parens": 0,
+           "x": "hi",
+           "what": "field",
+           "decl": "gen/Bounds.subject.hpp:3323"
+          },
+          "cast": false,
+          "same": true
+         },
+         "signed": false
+        }
+       },
+       "then": {
+        "~": "Set",
+        "place": "Bounds.subject.hpp:33:29",
+        "parens": 0,
+        "target": {
+         "~": "Name",
+         "place": "Bounds.subject.hpp:33:29",
+         "parens": 0,
+         "x": "hi",
+         "what": "field",
+         "decl": "gen/Bounds.subject.hpp:3323"
+        },
+        "value": {
+         "~": "Conv",
+         "place": "Bounds.subject.hpp:33:34",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Bounds.subject.hpp:33:34",
+          "parens": 0,
+          "x": "x",
+          "what": "param",
+          "decl": "gen/Bounds.subject.hpp:2774"
+         },
+         "cast": false,
+         "same": true
+        }
+       },
+       "other": null
+      },
+      {
+       "~": "Set",
+       "place": "Bounds.subject.hpp:34:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Bounds.subject.hpp:34:5",
+        "parens": 0,
+        "x": "given",
+        "what": "field",
+        "decl": "gen/Bounds.subject.hpp:3290"
+       },
+       "value": {
+        "~": "Truth",
+        "place": "Bounds.subject.hpp:34:13",
+        "parens": 0,
+        "value": true
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "!",
+     "given",
+     "||",
+     "x",
+     "<",
+     "lo",
+     ")",
+     "lo",
+     "=",
+     "x",
+     ";",
+     "if",
+     "(",
+     "!",
+     "given",
+     "||",
+     "x",
+     ">",
+     "hi",
+     ")",
+     "hi",
+     "=",
+     "x",
+     ";",
+     "given",
+     "=",
+     "true",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Bounds@F@add#i#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 4,
+    "name": "any",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": true
+    },
+    "place": "Bounds.subject.hpp:38:8",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Bounds.subject.hpp:38:29",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Bounds.subject.hpp:38:31",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "#": 5,
+        "place": "Bounds.subject.hpp:38:38",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": true
+        },
+        "dst": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": true
+        },
+        "e": {
+         "~": "Name",
+         "place": "Bounds.subject.hpp:38:38",
+         "parens": 0,
+         "x": "given",
+         "what": "field",
+         "decl": "gen/Bounds.subject.hpp:3290"
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "given",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Bounds@F@any#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 6,
+    "name": "least",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Bounds.subject.hpp:40:12",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Bounds.subject.hpp:40:39",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Skip",
+       "place": "Bounds.subject.hpp:40:41",
+       "parens": 0
+      },
+      {
+       "~": "Ret",
+       "place": "Bounds.subject.hpp:40:61",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Bounds.subject.hpp:40:68",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Bounds.subject.hpp:40:68",
+         "parens": 0,
+         "x": "lo",
+         "what": "field",
+         "decl": "gen/Bounds.subject.hpp:3308"
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [
+     {
+      "~": "NonZero",
+      "place": "Bounds.subject.hpp:40:52",
+      "parens": 0,
+      "e": {
+       "~": "Getter",
+       "place": "Bounds.subject.hpp:40:52",
+       "parens": 0,
+       "method": "any",
+       "value": {
+        "~": "ref",
+        "to": 5
+       }
+      },
+      "width": 8
+     }
+    ],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "prooc_pre",
+     "(",
+     "any",
+     "(",
+     ")",
+     ")",
+     ";",
+     "return",
+     "lo",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Bounds@F@least#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 7,
+    "name": "greatest",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Bounds.subject.hpp:42:12",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Bounds.subject.hpp:42:42",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Skip",
+       "place": "Bounds.subject.hpp:42:44",
+       "parens": 0
+      },
+      {
+       "~": "Ret",
+       "place": "Bounds.subject.hpp:42:64",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Bounds.subject.hpp:42:71",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Bounds.subject.hpp:42:71",
+         "parens": 0,
+         "x": "hi",
+         "what": "field",
+         "decl": "gen/Bounds.subject.hpp:3323"
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [
+     {
+      "~": "NonZero",
+      "place": "Bounds.subject.hpp:42:55",
+      "parens": 0,
+      "e": {
+       "~": "Getter",
+       "place": "Bounds.subject.hpp:42:55",
+       "parens": 0,
+       "method": "any",
+       "value": {
+        "~": "ref",
+        "to": 5
+       }
+      },
+      "width": 8
+     }
+    ],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "prooc_pre",
+     "(",
+     "any",
+     "(",
+     ")",
+     ")",
+     ";",
+     "return",
+     "hi",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Bounds@F@greatest#1",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 3
+   },
+   {
+    "~": "ref",
+    "to": 4
+   },
+   {
+    "~": "ref",
+    "to": 6
+   },
+   {
+    "~": "ref",
+    "to": 7
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Bounds.subject.hpp:28:3",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Bounds.subject.hpp:28:56",
+     "parens": 0,
+     "stmts": []
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "}"
+    ],
+    "inits": [
+     {
+      "~": "Init",
+      "place": "Bounds.subject.hpp:28:23",
+      "parens": 0,
+      "field": "given",
+      "value": {
+       "~": "Truth",
+       "place": "Bounds.subject.hpp:28:30",
+       "parens": 0,
+       "value": false
+      }
+     },
+     {
+      "~": "Init",
+      "place": "Bounds.subject.hpp:28:39",
+      "parens": 0,
+      "field": "lo",
+      "value": {
+       "~": "Lit",
+       "place": "Bounds.subject.hpp:28:43",
+       "parens": 0,
+       "value": 0,
+       "width": 32,
+       "written": "0",
+       "converted": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      }
+     },
+     {
+      "~": "Init",
+      "place": "Bounds.subject.hpp:28:48",
+      "parens": 0,
+      "field": "hi",
+      "value": {
+       "~": "Lit",
+       "place": "Bounds.subject.hpp:28:52",
+       "parens": 0,
+       "value": 0,
+       "width": 32,
+       "written": "0",
+       "converted": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      }
+     }
+    ],
+    "unread": null,
+    "usr": "c:@S@Bounds@F@Bounds#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Logic",
+   "place": "Bounds.subject.hpp:44:35",
+   "parens": 0,
+   "op": "||",
+   "a": {
+    "~": "Logic",
+    "place": "Bounds.subject.hpp:44:37",
+    "parens": 1,
+    "op": "&&",
+    "a": {
+     "~": "NonZero",
+     "place": "Bounds.subject.hpp:44:37",
+     "parens": 0,
+     "e": {
+      "~": "Name",
+      "place": "Bounds.subject.hpp:44:37",
+      "parens": 0,
+      "x": "given",
+      "what": "field",
+      "decl": "gen/Bounds.subject.hpp:3290"
+     },
+     "width": 8
+    },
+    "b": {
+     "~": "Cmp",
+     "place": "Bounds.subject.hpp:44:46",
+     "parens": 0,
+     "op": "<=",
+     "a": {
+      "~": "Conv",
+      "place": "Bounds.subject.hpp:44:46",
+      "parens": 0,
+      "src": {
+       "~": "Int",
+       "width": 32,
+       "signed": false,
+       "is_bool": false
+      },
+      "dst": {
+       "~": "Int",
+       "width": 32,
+       "signed": false,
+       "is_bool": false
+      },
+      "e": {
+       "~": "Name",
+       "place": "Bounds.subject.hpp:44:46",
+       "parens": 0,
+       "x": "lo",
+       "what": "field",
+       "decl": "gen/Bounds.subject.hpp:3308"
+      },
+      "cast": false,
+      "same": false
+     },
+     "b": {
+      "~": "Conv",
+      "place": "Bounds.subject.hpp:44:52",
+      "parens": 0,
+      "src": {
+       "~": "Int",
+       "width": 32,
+       "signed": false,
+       "is_bool": false
+      },
+      "dst": {
+       "~": "Int",
+       "width": 32,
+       "signed": false,
+       "is_bool": false
+      },
+      "e": {
+       "~": "Name",
+       "place": "Bounds.subject.hpp:44:52",
+       "parens": 0,
+       "x": "hi",
+       "what": "field",
+       "decl": "gen/Bounds.subject.hpp:3323"
+      },
+      "cast": false,
+      "same": false
+     },
+     "signed": false
+    }
+   },
+   "b": {
+    "~": "Logic",
+    "place": "Bounds.subject.hpp:44:62",
+    "parens": 1,
+    "op": "&&",
+    "a": {
+     "~": "Logic",
+     "place": "Bounds.subject.hpp:44:62",
+     "parens": 0,
+     "op": "&&",
+     "a": {
+      "~": "LNot",
+      "place": "Bounds.subject.hpp:44:62",
+      "parens": 0,
+      "c": {
+       "~": "NonZero",
+       "place": "Bounds.subject.hpp:44:63",
+       "parens": 0,
+       "e": {
+        "~": "Name",
+        "place": "Bounds.subject.hpp:44:63",
+        "parens": 0,
+        "x": "given",
+        "what": "field",
+        "decl": "gen/Bounds.subject.hpp:3290"
+       },
+       "width": 8
+      }
+     },
+     "b": {
+      "~": "Cmp",
+      "place": "Bounds.subject.hpp:44:72",
+      "parens": 0,
+      "op": "==",
+      "a": {
+       "~": "Conv",
+       "place": "Bounds.subject.hpp:44:72",
+       "parens": 0,
+       "src": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       },
+       "dst": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       },
+       "e": {
+        "~": "Name",
+        "place": "Bounds.subject.hpp:44:72",
+        "parens": 0,
+        "x": "lo",
+        "what": "field",
+        "decl": "gen/Bounds.subject.hpp:3308"
+       },
+       "cast": false,
+       "same": false
+      },
+      "b": {
+       "~": "Lit",
+       "place": "Bounds.subject.hpp:44:78",
+       "parens": 0,
+       "value": 0,
+       "width": 32,
+       "written": "0",
+       "converted": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      },
+      "signed": false
+     }
+    },
+    "b": {
+     "~": "Cmp",
+     "place": "Bounds.subject.hpp:44:83",
+     "parens": 0,
+     "op": "==",
+     "a": {
+      "~": "Conv",
+      "place": "Bounds.subject.hpp:44:83",
+      "parens": 0,
+      "src": {
+       "~": "Int",
+       "width": 32,
+       "signed": false,
+       "is_bool": false
+      },
+      "dst": {
+       "~": "Int",
+       "width": 32,
+       "signed": false,
+       "is_bool": false
+      },
+      "e": {
+       "~": "Name",
+       "place": "Bounds.subject.hpp:44:83",
+       "parens": 0,
+       "x": "hi",
+       "what": "field",
+       "decl": "gen/Bounds.subject.hpp:3323"
+      },
+      "cast": false,
+      "same": false
+     },
+     "b": {
+      "~": "Lit",
+      "place": "Bounds.subject.hpp:44:89",
+      "parens": 0,
+      "value": 0,
+      "width": 32,
+      "written": "0",
+      "converted": {
+       "~": "Int",
+       "width": 32,
+       "signed": false,
+       "is_bool": false
+      }
+     },
+     "signed": false
+    }
+   }
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "(",
+   "given",
+   "&&",
+   "lo",
+   "<=",
+   "hi",
+   ")",
+   "||",
+   "(",
+   "!",
+   "given",
+   "&&",
+   "lo",
+   "==",
+   "0",
+   "&&",
+   "hi",
+   "==",
+   "0",
+   ")",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  }
+ }
+}

@@ -1,0 +1,869 @@
+{
+ "tree": 1,
+ "class": "Latch",
+ "klass": {
+  "~": "Klass",
+  "name": "Latch",
+  "qual": "Latch",
+  "place": "Latch.subject.hpp:26:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "seen",
+    "type": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": 16,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Latch.subject.hpp:2712"
+   },
+   {
+    "~": "Field",
+    "#": 1,
+    "name": "count",
+    "type": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Latch.subject.hpp:2733"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "seen",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ],
+    [
+     "count",
+     {
+      "~": "ref",
+      "to": 1
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 2,
+    "name": "see",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Latch.subject.hpp:35:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "at",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "at"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Latch.subject.hpp:36:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "End",
+       "place": "Latch.subject.hpp:37:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Latch.subject.hpp:37:5",
+        "parens": 0,
+        "op": "<",
+        "a": {
+         "~": "Conv",
+         "place": "Latch.subject.hpp:37:5",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Latch.subject.hpp:37:5",
+          "parens": 0,
+          "x": "at",
+          "what": "param",
+          "decl": "gen/Latch.subject.hpp:2884"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Latch.subject.hpp:37:5",
+         "parens": 0,
+         "value": 16,
+         "width": 32,
+         "written": "16",
+         "converted": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "signed": false
+       },
+       "how": "assert"
+      },
+      {
+       "~": "Set",
+       "place": "Latch.subject.hpp:38:5",
+       "parens": 0,
+       "target": {
+        "~": "Elem",
+        "place": "Latch.subject.hpp:38:5",
+        "parens": 0,
+        "field": "seen",
+        "index": {
+         "~": "Conv",
+         "place": "Latch.subject.hpp:38:10",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Latch.subject.hpp:38:10",
+          "parens": 0,
+          "x": "at",
+          "what": "param",
+          "decl": "gen/Latch.subject.hpp:2884"
+         },
+         "cast": false,
+         "same": true
+        },
+        "lit": null
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Latch.subject.hpp:38:16",
+        "parens": 0,
+        "value": 1,
+        "width": 8,
+        "written": "1",
+        "converted": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      },
+      {
+       "~": "Step",
+       "place": "Latch.subject.hpp:39:5",
+       "parens": 0,
+       "op": "++",
+       "target": {
+        "~": "Name",
+        "place": "Latch.subject.hpp:39:5",
+        "parens": 0,
+        "x": "count",
+        "what": "field",
+        "decl": "gen/Latch.subject.hpp:2733"
+       },
+       "width": 32
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": true,
+    "words": [
+     "{",
+     "assert",
+     "(",
+     "at",
+     "<",
+     "16",
+     ")",
+     ";",
+     "seen",
+     "[",
+     "at",
+     "]",
+     "=",
+     "1",
+     ";",
+     "count",
+     "++",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Latch@F@see#i#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 3,
+    "name": "mark",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Latch.subject.hpp:43:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "at",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "at"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Latch.subject.hpp:44:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Decl",
+       "place": "Latch.subject.hpp:45:14",
+       "parens": 0,
+       "x": "i",
+       "type": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       },
+       "value": {
+        "~": "Div",
+        "place": "Latch.subject.hpp:45:18",
+        "parens": 0,
+        "op": "%",
+        "a": {
+         "~": "Conv",
+         "place": "Latch.subject.hpp:45:18",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Latch.subject.hpp:45:18",
+          "parens": 0,
+          "x": "at",
+          "what": "param",
+          "decl": "gen/Latch.subject.hpp:3033"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Latch.subject.hpp:45:23",
+         "parens": 0,
+         "value": 16,
+         "width": 32,
+         "written": "16",
+         "converted": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "known": true
+       },
+       "word": "uint32_t"
+      },
+      {
+       "~": "End",
+       "place": "Latch.subject.hpp:46:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Latch.subject.hpp:46:5",
+        "parens": 0,
+        "op": "<",
+        "a": {
+         "~": "Conv",
+         "place": "Latch.subject.hpp:46:5",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Latch.subject.hpp:46:5",
+          "parens": 0,
+          "x": "i",
+          "what": "local",
+          "decl": "gen/Latch.subject.hpp:3064"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Latch.subject.hpp:46:5",
+         "parens": 0,
+         "value": 16,
+         "width": 32,
+         "written": "16",
+         "converted": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "signed": false
+       },
+       "how": "assert"
+      },
+      {
+       "~": "Set",
+       "place": "Latch.subject.hpp:47:5",
+       "parens": 0,
+       "target": {
+        "~": "Elem",
+        "place": "Latch.subject.hpp:47:5",
+        "parens": 0,
+        "field": "seen",
+        "index": {
+         "~": "Conv",
+         "place": "Latch.subject.hpp:47:10",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Latch.subject.hpp:47:10",
+          "parens": 0,
+          "x": "i",
+          "what": "local",
+          "decl": "gen/Latch.subject.hpp:3064"
+         },
+         "cast": false,
+         "same": true
+        },
+        "lit": null
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Latch.subject.hpp:47:15",
+        "parens": 0,
+        "value": 1,
+        "width": 8,
+        "written": "1",
+        "converted": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      },
+      {
+       "~": "Step",
+       "place": "Latch.subject.hpp:48:5",
+       "parens": 0,
+       "op": "++",
+       "target": {
+        "~": "Name",
+        "place": "Latch.subject.hpp:48:5",
+        "parens": 0,
+        "x": "count",
+        "what": "field",
+        "decl": "gen/Latch.subject.hpp:2733"
+       },
+       "width": 32
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": true,
+    "words": [
+     "{",
+     "uint32_t",
+     "i",
+     "=",
+     "at",
+     "%",
+     "16",
+     ";",
+     "assert",
+     "(",
+     "i",
+     "<",
+     "16",
+     ")",
+     ";",
+     "seen",
+     "[",
+     "i",
+     "]",
+     "=",
+     "1",
+     ";",
+     "count",
+     "++",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Latch@F@mark#i#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 4,
+    "name": "saw",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": true
+    },
+    "place": "Latch.subject.hpp:51:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "at",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "at"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Latch.subject.hpp:51:42",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Latch.subject.hpp:51:44",
+       "parens": 0,
+       "value": {
+        "~": "Value",
+        "place": "Latch.subject.hpp:51:51",
+        "parens": 0,
+        "c": {
+         "~": "Logic",
+         "place": "Latch.subject.hpp:51:51",
+         "parens": 0,
+         "op": "&&",
+         "a": {
+          "~": "Cmp",
+          "place": "Latch.subject.hpp:51:51",
+          "parens": 0,
+          "op": "<",
+          "a": {
+           "~": "Conv",
+           "place": "Latch.subject.hpp:51:51",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "Latch.subject.hpp:51:51",
+            "parens": 0,
+            "x": "at",
+            "what": "param",
+            "decl": "gen/Latch.subject.hpp:3155"
+           },
+           "cast": false,
+           "same": true
+          },
+          "b": {
+           "~": "Lit",
+           "place": "Latch.subject.hpp:51:56",
+           "parens": 0,
+           "value": 16,
+           "width": 32,
+           "written": "16",
+           "converted": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           }
+          },
+          "signed": false
+         },
+         "b": {
+          "~": "Cmp",
+          "place": "Latch.subject.hpp:51:62",
+          "parens": 0,
+          "op": "==",
+          "a": {
+           "~": "Conv",
+           "place": "Latch.subject.hpp:51:62",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 8,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 32,
+            "signed": true,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Conv",
+            "place": "Latch.subject.hpp:51:62",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 8,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 8,
+             "signed": false,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Elem",
+             "place": "Latch.subject.hpp:51:62",
+             "parens": 0,
+             "field": "seen",
+             "index": {
+              "~": "Conv",
+              "place": "Latch.subject.hpp:51:67",
+              "parens": 0,
+              "src": {
+               "~": "Int",
+               "width": 32,
+               "signed": false,
+               "is_bool": false
+              },
+              "dst": {
+               "~": "Int",
+               "width": 32,
+               "signed": false,
+               "is_bool": false
+              },
+              "e": {
+               "~": "Name",
+               "place": "Latch.subject.hpp:51:67",
+               "parens": 0,
+               "x": "at",
+               "what": "param",
+               "decl": "gen/Latch.subject.hpp:3155"
+              },
+              "cast": false,
+              "same": true
+             },
+             "lit": null
+            },
+            "cast": false,
+            "same": false
+           },
+           "cast": false,
+           "same": false
+          },
+          "b": {
+           "~": "Lit",
+           "place": "Latch.subject.hpp:51:74",
+           "parens": 0,
+           "value": 1,
+           "width": 32,
+           "written": "1",
+           "converted": null
+          },
+          "signed": true
+         }
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "at",
+     "<",
+     "16",
+     "&&",
+     "seen",
+     "[",
+     "at",
+     "]",
+     "==",
+     "1",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Latch@F@saw#i#1",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 2
+   },
+   {
+    "~": "ref",
+    "to": 3
+   },
+   {
+    "~": "ref",
+    "to": 4
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Latch.subject.hpp:32:3",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Latch.subject.hpp:32:41",
+     "parens": 0,
+     "stmts": []
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "}"
+    ],
+    "inits": [
+     {
+      "~": "Init",
+      "place": "Latch.subject.hpp:32:22",
+      "parens": 0,
+      "field": "seen",
+      "value": null
+     },
+     {
+      "~": "Init",
+      "place": "Latch.subject.hpp:32:30",
+      "parens": 0,
+      "field": "count",
+      "value": {
+       "~": "Lit",
+       "place": "Latch.subject.hpp:32:37",
+       "parens": 0,
+       "value": 0,
+       "width": 32,
+       "written": "0",
+       "converted": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      }
+     }
+    ],
+    "unread": null,
+    "usr": "c:@S@Latch@F@Latch#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": null,
+  "inv_words": [],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": [
+    [
+     "see",
+     {
+      "~": "set",
+      "items": [
+       "ends"
+      ]
+     }
+    ]
+   ]
+  }
+ }
+}

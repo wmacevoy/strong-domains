@@ -1,0 +1,557 @@
+{
+ "tree": 1,
+ "class": "Holder",
+ "klass": {
+  "~": "Klass",
+  "name": "Holder",
+  "qual": "Held::Holder",
+  "place": "Holder.subject.hpp:48:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "held",
+    "type": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": 64,
+    "chars": false,
+    "buffer": {
+     "~": "tuple",
+     "items": [
+      "data",
+      "len"
+     ]
+    },
+    "decl": "gen/Holder.subject.hpp:3241"
+   },
+   {
+    "~": "Field",
+    "#": 1,
+    "name": "kept",
+    "type": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Holder.subject.hpp:3258"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "held",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ],
+    [
+     "kept",
+     {
+      "~": "ref",
+      "to": 1
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": [
+    [
+     "ROOM",
+     64
+    ]
+   ]
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": [
+    [
+     "c:@N@Held@S@Holder@ROOM",
+     "ROOM"
+    ]
+   ]
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 2,
+    "name": "hold",
+    "const": false,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": true
+    },
+    "place": "Holder.subject.hpp:61:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "p",
+       {
+        "~": "BytesT",
+        "length": "n",
+        "readable": true,
+        "ctype": "unsigned char",
+        "fixed": null,
+        "bounds": null,
+        "written": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "p",
+     "n"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": [
+      [
+       "n",
+       "p"
+      ]
+     ]
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Holder.subject.hpp:62:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "Holder.subject.hpp:63:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Holder.subject.hpp:63:10",
+        "parens": 0,
+        "op": ">",
+        "a": {
+         "~": "Conv",
+         "place": "Holder.subject.hpp:63:10",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Size",
+          "place": "Holder.subject.hpp:63:10",
+          "parens": 0,
+          "view": "p"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Holder.subject.hpp:63:14",
+         "parens": 0,
+         "value": 64,
+         "width": 64,
+         "written": null,
+         "converted": null
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Block",
+        "place": "Holder.subject.hpp:63:27",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Ret",
+          "place": "Holder.subject.hpp:64:7",
+          "parens": 0,
+          "value": {
+           "~": "Truth",
+           "place": "Holder.subject.hpp:64:14",
+           "parens": 0,
+           "value": false
+          }
+         }
+        ]
+       },
+       "other": null
+      },
+      {
+       "~": "Memcpy",
+       "place": "Holder.subject.hpp:66:5",
+       "parens": 0,
+       "field": "held",
+       "k": null,
+       "src_field": null,
+       "src_view": "p",
+       "j": null,
+       "n": {
+        "~": "Size",
+        "place": "Holder.subject.hpp:66:29",
+        "parens": 0,
+        "view": "p"
+       },
+       "src_obj": null,
+       "dst_num": null,
+       "src_num": null
+      },
+      {
+       "~": "Set",
+       "place": "Holder.subject.hpp:67:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Holder.subject.hpp:67:5",
+        "parens": 0,
+        "x": "kept",
+        "what": "field",
+        "decl": "gen/Holder.subject.hpp:3258"
+       },
+       "value": {
+        "~": "Conv",
+        "place": "Holder.subject.hpp:67:12",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Size",
+         "place": "Holder.subject.hpp:67:12",
+         "parens": 0,
+         "view": "p"
+        },
+        "cast": false,
+        "same": true
+       }
+      },
+      {
+       "~": "Ret",
+       "place": "Holder.subject.hpp:68:5",
+       "parens": 0,
+       "value": {
+        "~": "Truth",
+        "place": "Holder.subject.hpp:68:12",
+        "parens": 0,
+        "value": true
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "n",
+     ">",
+     "held",
+     ".",
+     "len",
+     "(",
+     ")",
+     ")",
+     "{",
+     "return",
+     "false",
+     ";",
+     "}",
+     "memcpy",
+     "(",
+     "held",
+     ".",
+     "data",
+     "(",
+     ")",
+     ",",
+     "p",
+     ",",
+     "n",
+     ")",
+     ";",
+     "kept",
+     "=",
+     "n",
+     ";",
+     "return",
+     "true",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Held@S@Holder@F@hold#*1c#l#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 3,
+    "name": "size",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Holder.subject.hpp:71:12",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Holder.subject.hpp:71:40",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Holder.subject.hpp:71:42",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Holder.subject.hpp:71:49",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Holder.subject.hpp:71:49",
+         "parens": 0,
+         "x": "kept",
+         "what": "field",
+         "decl": "gen/Holder.subject.hpp:3258"
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "kept",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Held@S@Holder@F@size#1",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 2
+   },
+   {
+    "~": "ref",
+    "to": 3
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Holder.subject.hpp:58:3",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Holder.subject.hpp:58:47",
+     "parens": 0,
+     "stmts": []
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "}"
+    ],
+    "inits": [
+     {
+      "~": "Init",
+      "place": "Holder.subject.hpp:58:23",
+      "parens": 0,
+      "field": "held",
+      "value": null
+     },
+     {
+      "~": "Init",
+      "place": "Holder.subject.hpp:58:37",
+      "parens": 0,
+      "field": "kept",
+      "value": {
+       "~": "Lit",
+       "place": "Holder.subject.hpp:58:43",
+       "parens": 0,
+       "value": 0,
+       "width": 64,
+       "written": "0",
+       "converted": {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       }
+      }
+     }
+    ],
+    "unread": null,
+    "usr": "c:@N@Held@S@Holder@F@Holder#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Cmp",
+   "place": "Holder.subject.hpp:73:35",
+   "parens": 0,
+   "op": "<=",
+   "a": {
+    "~": "Conv",
+    "place": "Holder.subject.hpp:73:35",
+    "parens": 0,
+    "src": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "dst": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "e": {
+     "~": "Name",
+     "place": "Holder.subject.hpp:73:35",
+     "parens": 0,
+     "x": "kept",
+     "what": "field",
+     "decl": "gen/Holder.subject.hpp:3258"
+    },
+    "cast": false,
+    "same": false
+   },
+   "b": {
+    "~": "Lit",
+    "place": "Holder.subject.hpp:73:43",
+    "parens": 0,
+    "value": 64,
+    "width": 64,
+    "written": null,
+    "converted": null
+   },
+   "signed": false
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "kept",
+   "<=",
+   "ROOM",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  }
+ }
+}

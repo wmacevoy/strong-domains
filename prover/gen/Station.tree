@@ -1,0 +1,2164 @@
+{
+ "tree": 1,
+ "class": "Station",
+ "klass": {
+  "~": "Klass",
+  "name": "Station",
+  "qual": "Station",
+  "place": "Station.subject.hpp:71:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "water",
+    "type": {
+     "~": "ClassT",
+     "#": 1,
+     "k": {
+      "~": "Klass",
+      "#": 2,
+      "name": "Water",
+      "qual": "Water",
+      "place": "Station.subject.hpp:25:7",
+      "is_function": false,
+      "fields": [
+       {
+        "~": "Field",
+        "#": 3,
+        "name": "ml",
+        "type": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "count": null,
+        "chars": false,
+        "buffer": null,
+        "decl": "gen/Station.subject.hpp:3084"
+       }
+      ],
+      "field": {
+       "~": "dict",
+       "items": [
+        [
+         "ml",
+         {
+          "~": "ref",
+          "to": 3
+         }
+        ]
+       ]
+      },
+      "constants": {
+       "~": "dict",
+       "items": [
+        [
+         "FULL",
+         1000
+        ]
+       ]
+      },
+      "constant_usrs": {
+       "~": "dict",
+       "items": [
+        [
+         "c:@S@Water@FULL",
+         "FULL"
+        ]
+       ]
+      },
+      "methods": [
+       {
+        "~": "Method",
+        "#": 4,
+        "name": "level",
+        "const": true,
+        "public": true,
+        "result": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "place": "Station.subject.hpp:32:12",
+        "params": [],
+        "declared": [],
+        "lengths": {
+         "~": "dict",
+         "items": []
+        },
+        "lent": [],
+        "borrowed": [],
+        "body": {
+         "~": "Block",
+         "place": "Station.subject.hpp:32:35",
+         "parens": 0,
+         "stmts": [
+          {
+           "~": "Ret",
+           "place": "Station.subject.hpp:32:37",
+           "parens": 0,
+           "value": {
+            "~": "Conv",
+            "#": 5,
+            "place": "Station.subject.hpp:32:44",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Name",
+             "place": "Station.subject.hpp:32:44",
+             "parens": 0,
+             "x": "ml",
+             "what": "field",
+             "decl": "gen/Station.subject.hpp:3084"
+            },
+            "cast": false,
+            "same": false
+           }
+          }
+         ]
+        },
+        "pre": [],
+        "tested": false,
+        "fuel": false,
+        "post": [],
+        "rec": false,
+        "throws": false,
+        "world": false,
+        "ends": false,
+        "words": [
+         "{",
+         "return",
+         "ml",
+         ";",
+         "}"
+        ],
+        "inits": [],
+        "unread": null,
+        "usr": "c:@S@Water@F@level#1",
+        "dtor": false,
+        "throws_said": null
+       },
+       {
+        "~": "Method",
+        "#": 6,
+        "name": "take",
+        "const": false,
+        "public": true,
+        "result": null,
+        "place": "Station.subject.hpp:35:8",
+        "params": [
+         {
+          "~": "tuple",
+          "items": [
+           "n",
+           {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           }
+          ]
+         }
+        ],
+        "declared": [
+         "n"
+        ],
+        "lengths": {
+         "~": "dict",
+         "items": []
+        },
+        "lent": [],
+        "borrowed": [],
+        "body": {
+         "~": "Block",
+         "place": "Station.subject.hpp:35:47",
+         "parens": 0,
+         "stmts": [
+          {
+           "~": "Skip",
+           "place": "Station.subject.hpp:35:49",
+           "parens": 0
+          },
+          {
+           "~": "Set",
+           "place": "Station.subject.hpp:35:76",
+           "parens": 0,
+           "target": {
+            "~": "Name",
+            "place": "Station.subject.hpp:35:76",
+            "parens": 0,
+            "x": "ml",
+            "what": "field",
+            "decl": "gen/Station.subject.hpp:3084"
+           },
+           "value": {
+            "~": "Bin",
+            "place": "Station.subject.hpp:35:81",
+            "parens": 0,
+            "op": "-",
+            "a": {
+             "~": "Conv",
+             "place": "Station.subject.hpp:35:81",
+             "parens": 0,
+             "src": {
+              "~": "Int",
+              "width": 32,
+              "signed": false,
+              "is_bool": false
+             },
+             "dst": {
+              "~": "Int",
+              "width": 32,
+              "signed": false,
+              "is_bool": false
+             },
+             "e": {
+              "~": "Name",
+              "place": "Station.subject.hpp:35:81",
+              "parens": 0,
+              "x": "ml",
+              "what": "field",
+              "decl": "gen/Station.subject.hpp:3084"
+             },
+             "cast": false,
+             "same": true
+            },
+            "b": {
+             "~": "Conv",
+             "place": "Station.subject.hpp:35:86",
+             "parens": 0,
+             "src": {
+              "~": "Int",
+              "width": 32,
+              "signed": false,
+              "is_bool": false
+             },
+             "dst": {
+              "~": "Int",
+              "width": 32,
+              "signed": false,
+              "is_bool": false
+             },
+             "e": {
+              "~": "Name",
+              "place": "Station.subject.hpp:35:86",
+              "parens": 0,
+              "x": "n",
+              "what": "param",
+              "decl": "gen/Station.subject.hpp:2907"
+             },
+             "cast": false,
+             "same": true
+            }
+           }
+          }
+         ]
+        },
+        "pre": [
+         {
+          "~": "Cmp",
+          "place": "Station.subject.hpp:35:60",
+          "parens": 0,
+          "op": "<=",
+          "a": {
+           "~": "Conv",
+           "place": "Station.subject.hpp:35:60",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "Station.subject.hpp:35:60",
+            "parens": 0,
+            "x": "n",
+            "what": "param",
+            "decl": "gen/Station.subject.hpp:2907"
+           },
+           "cast": false,
+           "same": true
+          },
+          "b": {
+           "~": "Getter",
+           "place": "Station.subject.hpp:35:65",
+           "parens": 0,
+           "method": "level",
+           "value": {
+            "~": "ref",
+            "to": 5
+           }
+          },
+          "signed": false
+         }
+        ],
+        "tested": false,
+        "fuel": false,
+        "post": [],
+        "rec": false,
+        "throws": false,
+        "world": false,
+        "ends": false,
+        "words": [
+         "{",
+         "prooc_pre",
+         "(",
+         "n",
+         "<=",
+         "level",
+         "(",
+         ")",
+         ")",
+         ";",
+         "ml",
+         "=",
+         "ml",
+         "-",
+         "n",
+         ";",
+         "}"
+        ],
+        "inits": [],
+        "unread": null,
+        "usr": "c:@S@Water@F@take#i#",
+        "dtor": false,
+        "throws_said": null
+       },
+       {
+        "~": "Method",
+        "#": 7,
+        "name": "fill",
+        "const": false,
+        "public": true,
+        "result": null,
+        "place": "Station.subject.hpp:37:8",
+        "params": [],
+        "declared": [],
+        "lengths": {
+         "~": "dict",
+         "items": []
+        },
+        "lent": [],
+        "borrowed": [],
+        "body": {
+         "~": "Block",
+         "place": "Station.subject.hpp:37:24",
+         "parens": 0,
+         "stmts": [
+          {
+           "~": "Set",
+           "place": "Station.subject.hpp:37:26",
+           "parens": 0,
+           "target": {
+            "~": "Name",
+            "place": "Station.subject.hpp:37:26",
+            "parens": 0,
+            "x": "ml",
+            "what": "field",
+            "decl": "gen/Station.subject.hpp:3084"
+           },
+           "value": {
+            "~": "Lit",
+            "place": "Station.subject.hpp:37:31",
+            "parens": 0,
+            "value": 1000,
+            "width": 32,
+            "written": null,
+            "converted": null
+           }
+          }
+         ]
+        },
+        "pre": [],
+        "tested": false,
+        "fuel": false,
+        "post": [],
+        "rec": false,
+        "throws": false,
+        "world": false,
+        "ends": false,
+        "words": [
+         "{",
+         "ml",
+         "=",
+         "FULL",
+         ";",
+         "}"
+        ],
+        "inits": [],
+        "unread": null,
+        "usr": "c:@S@Water@F@fill#",
+        "dtor": false,
+        "throws_said": null
+       }
+      ],
+      "public": [
+       {
+        "~": "ref",
+        "to": 4
+       },
+       {
+        "~": "ref",
+        "to": 6
+       },
+       {
+        "~": "ref",
+        "to": 7
+       }
+      ],
+      "gives": {
+       "~": "dict",
+       "items": []
+      },
+      "uses": {
+       "~": "dict",
+       "items": []
+      },
+      "ctors": [
+       {
+        "~": "Method",
+        "#": 8,
+        "name": "new",
+        "const": false,
+        "public": true,
+        "result": null,
+        "place": "Station.subject.hpp:30:3",
+        "params": [],
+        "declared": [],
+        "lengths": {
+         "~": "dict",
+         "items": []
+        },
+        "lent": [],
+        "borrowed": [],
+        "body": {
+         "~": "Block",
+         "place": "Station.subject.hpp:30:33",
+         "parens": 0,
+         "stmts": []
+        },
+        "pre": [],
+        "tested": false,
+        "fuel": false,
+        "post": [],
+        "rec": false,
+        "throws": false,
+        "world": false,
+        "ends": false,
+        "words": [
+         "{",
+         "}"
+        ],
+        "inits": [
+         {
+          "~": "Init",
+          "place": "Station.subject.hpp:30:22",
+          "parens": 0,
+          "field": "ml",
+          "value": {
+           "~": "Lit",
+           "place": "Station.subject.hpp:30:26",
+           "parens": 0,
+           "value": 1000,
+           "width": 32,
+           "written": null,
+           "converted": null
+          }
+         }
+        ],
+        "unread": null,
+        "usr": "c:@S@Water@F@Water#",
+        "dtor": false,
+        "throws_said": null
+       }
+      ],
+      "factories": [],
+      "only": false,
+      "handles": {
+       "~": "set",
+       "items": []
+      },
+      "inv": {
+       "~": "Cmp",
+       "place": "Station.subject.hpp:39:35",
+       "parens": 0,
+       "op": "<=",
+       "a": {
+        "~": "Conv",
+        "place": "Station.subject.hpp:39:35",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Station.subject.hpp:39:35",
+         "parens": 0,
+         "x": "ml",
+         "what": "field",
+         "decl": "gen/Station.subject.hpp:3084"
+        },
+        "cast": false,
+        "same": false
+       },
+       "b": {
+        "~": "Lit",
+        "place": "Station.subject.hpp:39:41",
+        "parens": 0,
+        "value": 1000,
+        "width": 32,
+        "written": null,
+        "converted": null
+       },
+       "signed": false
+      },
+      "inv_words": [
+       "{",
+       "return",
+       "ml",
+       "<=",
+       "FULL",
+       ";",
+       "}"
+      ],
+      "usr": "c:@S@Water"
+     },
+     "at": null,
+     "qual": "Water",
+     "ga": ""
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Station.subject.hpp:4415"
+   },
+   {
+    "~": "Field",
+    "#": 9,
+    "name": "tray",
+    "type": {
+     "~": "ClassT",
+     "#": 10,
+     "k": {
+      "~": "Klass",
+      "#": 11,
+      "name": "Tray",
+      "qual": "Tray",
+      "place": "Station.subject.hpp:47:7",
+      "is_function": false,
+      "fields": [
+       {
+        "~": "Field",
+        "#": 12,
+        "name": "ml",
+        "type": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "count": null,
+        "chars": false,
+        "buffer": null,
+        "decl": "gen/Station.subject.hpp:3594"
+       }
+      ],
+      "field": {
+       "~": "dict",
+       "items": [
+        [
+         "ml",
+         {
+          "~": "ref",
+          "to": 12
+         }
+        ]
+       ]
+      },
+      "constants": {
+       "~": "dict",
+       "items": [
+        [
+         "FULL",
+         40
+        ]
+       ]
+      },
+      "constant_usrs": {
+       "~": "dict",
+       "items": [
+        [
+         "c:@S@Tray@FULL",
+         "FULL"
+        ]
+       ]
+      },
+      "methods": [
+       {
+        "~": "Method",
+        "#": 13,
+        "name": "held",
+        "const": true,
+        "public": true,
+        "result": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "place": "Station.subject.hpp:54:12",
+        "params": [],
+        "declared": [],
+        "lengths": {
+         "~": "dict",
+         "items": []
+        },
+        "lent": [],
+        "borrowed": [],
+        "body": {
+         "~": "Block",
+         "place": "Station.subject.hpp:54:34",
+         "parens": 0,
+         "stmts": [
+          {
+           "~": "Ret",
+           "place": "Station.subject.hpp:54:36",
+           "parens": 0,
+           "value": {
+            "~": "Conv",
+            "place": "Station.subject.hpp:54:43",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Name",
+             "place": "Station.subject.hpp:54:43",
+             "parens": 0,
+             "x": "ml",
+             "what": "field",
+             "decl": "gen/Station.subject.hpp:3594"
+            },
+            "cast": false,
+            "same": false
+           }
+          }
+         ]
+        },
+        "pre": [],
+        "tested": false,
+        "fuel": false,
+        "post": [],
+        "rec": false,
+        "throws": false,
+        "world": false,
+        "ends": false,
+        "words": [
+         "{",
+         "return",
+         "ml",
+         ";",
+         "}"
+        ],
+        "inits": [],
+        "unread": null,
+        "usr": "c:@S@Tray@F@held#1",
+        "dtor": false,
+        "throws_said": null
+       },
+       {
+        "~": "Method",
+        "#": 14,
+        "name": "room",
+        "const": true,
+        "public": true,
+        "result": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "place": "Station.subject.hpp:56:12",
+        "params": [],
+        "declared": [],
+        "lengths": {
+         "~": "dict",
+         "items": []
+        },
+        "lent": [],
+        "borrowed": [],
+        "body": {
+         "~": "Block",
+         "place": "Station.subject.hpp:56:34",
+         "parens": 0,
+         "stmts": [
+          {
+           "~": "Ret",
+           "place": "Station.subject.hpp:56:36",
+           "parens": 0,
+           "value": {
+            "~": "Bin",
+            "#": 15,
+            "place": "Station.subject.hpp:56:43",
+            "parens": 0,
+            "op": "-",
+            "a": {
+             "~": "Lit",
+             "place": "Station.subject.hpp:56:43",
+             "parens": 0,
+             "value": 40,
+             "width": 32,
+             "written": null,
+             "converted": null
+            },
+            "b": {
+             "~": "Conv",
+             "place": "Station.subject.hpp:56:50",
+             "parens": 0,
+             "src": {
+              "~": "Int",
+              "width": 32,
+              "signed": false,
+              "is_bool": false
+             },
+             "dst": {
+              "~": "Int",
+              "width": 32,
+              "signed": false,
+              "is_bool": false
+             },
+             "e": {
+              "~": "Name",
+              "place": "Station.subject.hpp:56:50",
+              "parens": 0,
+              "x": "ml",
+              "what": "field",
+              "decl": "gen/Station.subject.hpp:3594"
+             },
+             "cast": false,
+             "same": false
+            }
+           }
+          }
+         ]
+        },
+        "pre": [],
+        "tested": false,
+        "fuel": false,
+        "post": [],
+        "rec": false,
+        "throws": false,
+        "world": false,
+        "ends": false,
+        "words": [
+         "{",
+         "return",
+         "FULL",
+         "-",
+         "ml",
+         ";",
+         "}"
+        ],
+        "inits": [],
+        "unread": null,
+        "usr": "c:@S@Tray@F@room#1",
+        "dtor": false,
+        "throws_said": null
+       },
+       {
+        "~": "Method",
+        "#": 16,
+        "name": "add",
+        "const": false,
+        "public": true,
+        "result": null,
+        "place": "Station.subject.hpp:59:8",
+        "params": [
+         {
+          "~": "tuple",
+          "items": [
+           "n",
+           {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           }
+          ]
+         }
+        ],
+        "declared": [
+         "n"
+        ],
+        "lengths": {
+         "~": "dict",
+         "items": []
+        },
+        "lent": [],
+        "borrowed": [],
+        "body": {
+         "~": "Block",
+         "place": "Station.subject.hpp:59:45",
+         "parens": 0,
+         "stmts": [
+          {
+           "~": "Skip",
+           "place": "Station.subject.hpp:59:47",
+           "parens": 0
+          },
+          {
+           "~": "Set",
+           "place": "Station.subject.hpp:59:73",
+           "parens": 0,
+           "target": {
+            "~": "Name",
+            "place": "Station.subject.hpp:59:73",
+            "parens": 0,
+            "x": "ml",
+            "what": "field",
+            "decl": "gen/Station.subject.hpp:3594"
+           },
+           "value": {
+            "~": "Bin",
+            "place": "Station.subject.hpp:59:78",
+            "parens": 0,
+            "op": "+",
+            "a": {
+             "~": "Conv",
+             "place": "Station.subject.hpp:59:78",
+             "parens": 0,
+             "src": {
+              "~": "Int",
+              "width": 32,
+              "signed": false,
+              "is_bool": false
+             },
+             "dst": {
+              "~": "Int",
+              "width": 32,
+              "signed": false,
+              "is_bool": false
+             },
+             "e": {
+              "~": "Name",
+              "place": "Station.subject.hpp:59:78",
+              "parens": 0,
+              "x": "ml",
+              "what": "field",
+              "decl": "gen/Station.subject.hpp:3594"
+             },
+             "cast": false,
+             "same": true
+            },
+            "b": {
+             "~": "Conv",
+             "place": "Station.subject.hpp:59:83",
+             "parens": 0,
+             "src": {
+              "~": "Int",
+              "width": 32,
+              "signed": false,
+              "is_bool": false
+             },
+             "dst": {
+              "~": "Int",
+              "width": 32,
+              "signed": false,
+              "is_bool": false
+             },
+             "e": {
+              "~": "Name",
+              "place": "Station.subject.hpp:59:83",
+              "parens": 0,
+              "x": "n",
+              "what": "param",
+              "decl": "gen/Station.subject.hpp:3421"
+             },
+             "cast": false,
+             "same": true
+            }
+           }
+          }
+         ]
+        },
+        "pre": [
+         {
+          "~": "Cmp",
+          "place": "Station.subject.hpp:59:58",
+          "parens": 0,
+          "op": "<=",
+          "a": {
+           "~": "Conv",
+           "place": "Station.subject.hpp:59:58",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "Station.subject.hpp:59:58",
+            "parens": 0,
+            "x": "n",
+            "what": "param",
+            "decl": "gen/Station.subject.hpp:3421"
+           },
+           "cast": false,
+           "same": true
+          },
+          "b": {
+           "~": "Getter",
+           "place": "Station.subject.hpp:59:63",
+           "parens": 0,
+           "method": "room",
+           "value": {
+            "~": "ref",
+            "to": 15
+           }
+          },
+          "signed": false
+         }
+        ],
+        "tested": false,
+        "fuel": false,
+        "post": [],
+        "rec": false,
+        "throws": false,
+        "world": false,
+        "ends": false,
+        "words": [
+         "{",
+         "prooc_pre",
+         "(",
+         "n",
+         "<=",
+         "room",
+         "(",
+         ")",
+         ")",
+         ";",
+         "ml",
+         "=",
+         "ml",
+         "+",
+         "n",
+         ";",
+         "}"
+        ],
+        "inits": [],
+        "unread": null,
+        "usr": "c:@S@Tray@F@add#i#",
+        "dtor": false,
+        "throws_said": null
+       },
+       {
+        "~": "Method",
+        "#": 17,
+        "name": "empty",
+        "const": false,
+        "public": true,
+        "result": null,
+        "place": "Station.subject.hpp:61:8",
+        "params": [],
+        "declared": [],
+        "lengths": {
+         "~": "dict",
+         "items": []
+        },
+        "lent": [],
+        "borrowed": [],
+        "body": {
+         "~": "Block",
+         "place": "Station.subject.hpp:61:25",
+         "parens": 0,
+         "stmts": [
+          {
+           "~": "Set",
+           "place": "Station.subject.hpp:61:27",
+           "parens": 0,
+           "target": {
+            "~": "Name",
+            "place": "Station.subject.hpp:61:27",
+            "parens": 0,
+            "x": "ml",
+            "what": "field",
+            "decl": "gen/Station.subject.hpp:3594"
+           },
+           "value": {
+            "~": "Lit",
+            "place": "Station.subject.hpp:61:32",
+            "parens": 0,
+            "value": 0,
+            "width": 32,
+            "written": "0",
+            "converted": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            }
+           }
+          }
+         ]
+        },
+        "pre": [],
+        "tested": false,
+        "fuel": false,
+        "post": [],
+        "rec": false,
+        "throws": false,
+        "world": false,
+        "ends": false,
+        "words": [
+         "{",
+         "ml",
+         "=",
+         "0",
+         ";",
+         "}"
+        ],
+        "inits": [],
+        "unread": null,
+        "usr": "c:@S@Tray@F@empty#",
+        "dtor": false,
+        "throws_said": null
+       }
+      ],
+      "public": [
+       {
+        "~": "ref",
+        "to": 13
+       },
+       {
+        "~": "ref",
+        "to": 14
+       },
+       {
+        "~": "ref",
+        "to": 16
+       },
+       {
+        "~": "ref",
+        "to": 17
+       }
+      ],
+      "gives": {
+       "~": "dict",
+       "items": []
+      },
+      "uses": {
+       "~": "dict",
+       "items": []
+      },
+      "ctors": [
+       {
+        "~": "Method",
+        "#": 18,
+        "name": "new",
+        "const": false,
+        "public": true,
+        "result": null,
+        "place": "Station.subject.hpp:52:3",
+        "params": [],
+        "declared": [],
+        "lengths": {
+         "~": "dict",
+         "items": []
+        },
+        "lent": [],
+        "borrowed": [],
+        "body": {
+         "~": "Block",
+         "place": "Station.subject.hpp:52:29",
+         "parens": 0,
+         "stmts": []
+        },
+        "pre": [],
+        "tested": false,
+        "fuel": false,
+        "post": [],
+        "rec": false,
+        "throws": false,
+        "world": false,
+        "ends": false,
+        "words": [
+         "{",
+         "}"
+        ],
+        "inits": [
+         {
+          "~": "Init",
+          "place": "Station.subject.hpp:52:21",
+          "parens": 0,
+          "field": "ml",
+          "value": {
+           "~": "Lit",
+           "place": "Station.subject.hpp:52:25",
+           "parens": 0,
+           "value": 0,
+           "width": 32,
+           "written": "0",
+           "converted": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           }
+          }
+         }
+        ],
+        "unread": null,
+        "usr": "c:@S@Tray@F@Tray#",
+        "dtor": false,
+        "throws_said": null
+       }
+      ],
+      "factories": [],
+      "only": false,
+      "handles": {
+       "~": "set",
+       "items": []
+      },
+      "inv": {
+       "~": "Cmp",
+       "place": "Station.subject.hpp:63:35",
+       "parens": 0,
+       "op": "<=",
+       "a": {
+        "~": "Conv",
+        "place": "Station.subject.hpp:63:35",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Station.subject.hpp:63:35",
+         "parens": 0,
+         "x": "ml",
+         "what": "field",
+         "decl": "gen/Station.subject.hpp:3594"
+        },
+        "cast": false,
+        "same": false
+       },
+       "b": {
+        "~": "Lit",
+        "place": "Station.subject.hpp:63:41",
+        "parens": 0,
+        "value": 40,
+        "width": 32,
+        "written": null,
+        "converted": null
+       },
+       "signed": false
+      },
+      "inv_words": [
+       "{",
+       "return",
+       "ml",
+       "<=",
+       "FULL",
+       ";",
+       "}"
+      ],
+      "usr": "c:@S@Tray"
+     },
+     "at": null,
+     "qual": "Tray",
+     "ga": ""
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Station.subject.hpp:4429"
+   },
+   {
+    "~": "Field",
+    "#": 19,
+    "name": "shots",
+    "type": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Station.subject.hpp:4446"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "water",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ],
+    [
+     "tray",
+     {
+      "~": "ref",
+      "to": 9
+     }
+    ],
+    [
+     "shots",
+     {
+      "~": "ref",
+      "to": 19
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": [
+    [
+     "SHOT",
+     30
+    ],
+    [
+     "DRIP",
+     10
+    ]
+   ]
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": [
+    [
+     "c:@S@Station@SHOT",
+     "SHOT"
+    ],
+    [
+     "c:@S@Station@DRIP",
+     "DRIP"
+    ]
+   ]
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 20,
+    "name": "pull",
+    "const": false,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Station.subject.hpp:80:12",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Station.subject.hpp:81:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "Station.subject.hpp:82:5",
+       "parens": 0,
+       "c": {
+        "~": "Logic",
+        "place": "Station.subject.hpp:82:10",
+        "parens": 0,
+        "op": "||",
+        "a": {
+         "~": "Cmp",
+         "place": "Station.subject.hpp:82:10",
+         "parens": 0,
+         "op": "<",
+         "a": {
+          "~": "OtherCall",
+          "place": "Station.subject.hpp:82:10",
+          "parens": 0,
+          "obj": "water",
+          "klass": {
+           "~": "ref",
+           "to": 1
+          },
+          "method": {
+           "~": "ref",
+           "to": 4
+          },
+          "args": [],
+          "fn": false,
+          "field": true
+         },
+         "b": {
+          "~": "Lit",
+          "place": "Station.subject.hpp:82:26",
+          "parens": 0,
+          "value": 30,
+          "width": 32,
+          "written": null,
+          "converted": null
+         },
+         "signed": false
+        },
+        "b": {
+         "~": "Cmp",
+         "place": "Station.subject.hpp:82:34",
+         "parens": 0,
+         "op": "<",
+         "a": {
+          "~": "OtherCall",
+          "place": "Station.subject.hpp:82:34",
+          "parens": 0,
+          "obj": "tray",
+          "klass": {
+           "~": "ref",
+           "to": 10
+          },
+          "method": {
+           "~": "ref",
+           "to": 14
+          },
+          "args": [],
+          "fn": false,
+          "field": true
+         },
+         "b": {
+          "~": "Lit",
+          "place": "Station.subject.hpp:82:48",
+          "parens": 0,
+          "value": 10,
+          "width": 32,
+          "written": null,
+          "converted": null
+         },
+         "signed": false
+        }
+       },
+       "then": {
+        "~": "Ret",
+        "place": "Station.subject.hpp:82:55",
+        "parens": 0,
+        "value": {
+         "~": "Lit",
+         "place": "Station.subject.hpp:82:62",
+         "parens": 0,
+         "value": 0,
+         "width": 32,
+         "written": "0",
+         "converted": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         }
+        }
+       },
+       "other": null
+      },
+      {
+       "~": "FieldDo",
+       "place": "Station.subject.hpp:83:5",
+       "parens": 0,
+       "field": "water",
+       "klass": {
+        "~": "ref",
+        "to": 1
+       },
+       "method": {
+        "~": "ref",
+        "to": 6
+       },
+       "args": [
+        {
+         "~": "Lit",
+         "place": "Station.subject.hpp:83:17",
+         "parens": 0,
+         "value": 30,
+         "width": 32,
+         "written": null,
+         "converted": null
+        }
+       ]
+      },
+      {
+       "~": "FieldDo",
+       "place": "Station.subject.hpp:84:5",
+       "parens": 0,
+       "field": "tray",
+       "klass": {
+        "~": "ref",
+        "to": 10
+       },
+       "method": {
+        "~": "ref",
+        "to": 16
+       },
+       "args": [
+        {
+         "~": "Lit",
+         "place": "Station.subject.hpp:84:15",
+         "parens": 0,
+         "value": 10,
+         "width": 32,
+         "written": null,
+         "converted": null
+        }
+       ]
+      },
+      {
+       "~": "Set",
+       "place": "Station.subject.hpp:85:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Station.subject.hpp:85:5",
+        "parens": 0,
+        "x": "shots",
+        "what": "field",
+        "decl": "gen/Station.subject.hpp:4446"
+       },
+       "value": {
+        "~": "Bin",
+        "place": "Station.subject.hpp:85:13",
+        "parens": 0,
+        "op": "+",
+        "a": {
+         "~": "Conv",
+         "place": "Station.subject.hpp:85:13",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Station.subject.hpp:85:13",
+          "parens": 0,
+          "x": "shots",
+          "what": "field",
+          "decl": "gen/Station.subject.hpp:4446"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Station.subject.hpp:85:21",
+         "parens": 0,
+         "value": 1,
+         "width": 32,
+         "written": "1",
+         "converted": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         }
+        }
+       }
+      },
+      {
+       "~": "Ret",
+       "place": "Station.subject.hpp:86:5",
+       "parens": 0,
+       "value": {
+        "~": "Lit",
+        "place": "Station.subject.hpp:86:12",
+        "parens": 0,
+        "value": 1,
+        "width": 32,
+        "written": "1",
+        "converted": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "water",
+     ".",
+     "level",
+     "(",
+     ")",
+     "<",
+     "SHOT",
+     "||",
+     "tray",
+     ".",
+     "room",
+     "(",
+     ")",
+     "<",
+     "DRIP",
+     ")",
+     "return",
+     "0",
+     ";",
+     "water",
+     ".",
+     "take",
+     "(",
+     "SHOT",
+     ")",
+     ";",
+     "tray",
+     ".",
+     "add",
+     "(",
+     "DRIP",
+     ")",
+     ";",
+     "shots",
+     "=",
+     "shots",
+     "+",
+     "1",
+     ";",
+     "return",
+     "1",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Station@F@pull#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 21,
+    "name": "emptyTray",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Station.subject.hpp:89:8",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Station.subject.hpp:90:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "FieldDo",
+       "place": "Station.subject.hpp:91:5",
+       "parens": 0,
+       "field": "tray",
+       "klass": {
+        "~": "ref",
+        "to": 10
+       },
+       "method": {
+        "~": "ref",
+        "to": 17
+       },
+       "args": []
+      },
+      {
+       "~": "Set",
+       "place": "Station.subject.hpp:92:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Station.subject.hpp:92:5",
+        "parens": 0,
+        "x": "shots",
+        "what": "field",
+        "decl": "gen/Station.subject.hpp:4446"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Station.subject.hpp:92:13",
+        "parens": 0,
+        "value": 0,
+        "width": 32,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "tray",
+     ".",
+     "empty",
+     "(",
+     ")",
+     ";",
+     "shots",
+     "=",
+     "0",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Station@F@emptyTray#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 22,
+    "name": "refill",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Station.subject.hpp:95:8",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Station.subject.hpp:95:26",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "FieldDo",
+       "place": "Station.subject.hpp:95:28",
+       "parens": 0,
+       "field": "water",
+       "klass": {
+        "~": "ref",
+        "to": 1
+       },
+       "method": {
+        "~": "ref",
+        "to": 7
+       },
+       "args": []
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "water",
+     ".",
+     "fill",
+     "(",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Station@F@refill#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 23,
+    "name": "pulled",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Station.subject.hpp:97:12",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Station.subject.hpp:97:36",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Station.subject.hpp:97:38",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Station.subject.hpp:97:45",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Station.subject.hpp:97:45",
+         "parens": 0,
+         "x": "shots",
+         "what": "field",
+         "decl": "gen/Station.subject.hpp:4446"
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "shots",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Station@F@pulled#1",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 20
+   },
+   {
+    "~": "ref",
+    "to": 21
+   },
+   {
+    "~": "ref",
+    "to": 22
+   },
+   {
+    "~": "ref",
+    "to": 23
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": [
+    [
+     "Water",
+     {
+      "~": "ref",
+      "to": 2
+     }
+    ],
+    [
+     "Tray",
+     {
+      "~": "ref",
+      "to": 11
+     }
+    ]
+   ]
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Station.subject.hpp:77:3",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Station.subject.hpp:77:52",
+     "parens": 0,
+     "stmts": []
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "}"
+    ],
+    "inits": [
+     {
+      "~": "Init",
+      "place": "Station.subject.hpp:77:24",
+      "parens": 0,
+      "field": "water",
+      "value": {
+       "~": "Made",
+       "place": "Station.subject.hpp:77:24",
+       "parens": 0,
+       "klass": {
+        "~": "ref",
+        "to": 1
+       },
+       "args": [],
+       "ctor": {
+        "~": "ref",
+        "to": 8
+       }
+      }
+     },
+     {
+      "~": "Init",
+      "place": "Station.subject.hpp:77:33",
+      "parens": 0,
+      "field": "tray",
+      "value": {
+       "~": "Made",
+       "place": "Station.subject.hpp:77:33",
+       "parens": 0,
+       "klass": {
+        "~": "ref",
+        "to": 10
+       },
+       "args": [],
+       "ctor": {
+        "~": "ref",
+        "to": 18
+       }
+      }
+     },
+     {
+      "~": "Init",
+      "place": "Station.subject.hpp:77:41",
+      "parens": 0,
+      "field": "shots",
+      "value": {
+       "~": "Lit",
+       "place": "Station.subject.hpp:77:48",
+       "parens": 0,
+       "value": 0,
+       "width": 32,
+       "written": "0",
+       "converted": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      }
+     }
+    ],
+    "unread": null,
+    "usr": "c:@S@Station@F@Station#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Logic",
+   "place": "Station.subject.hpp:99:35",
+   "parens": 0,
+   "op": "&&",
+   "a": {
+    "~": "Cmp",
+    "place": "Station.subject.hpp:99:35",
+    "parens": 0,
+    "op": "<=",
+    "a": {
+     "~": "Conv",
+     "place": "Station.subject.hpp:99:35",
+     "parens": 0,
+     "src": {
+      "~": "Int",
+      "width": 32,
+      "signed": false,
+      "is_bool": false
+     },
+     "dst": {
+      "~": "Int",
+      "width": 32,
+      "signed": false,
+      "is_bool": false
+     },
+     "e": {
+      "~": "Name",
+      "place": "Station.subject.hpp:99:35",
+      "parens": 0,
+      "x": "shots",
+      "what": "field",
+      "decl": "gen/Station.subject.hpp:4446"
+     },
+     "cast": false,
+     "same": false
+    },
+    "b": {
+     "~": "Div",
+     "place": "Station.subject.hpp:99:44",
+     "parens": 0,
+     "op": "/",
+     "a": {
+      "~": "Lit",
+      "place": "Station.subject.hpp:99:50",
+      "parens": 0,
+      "value": 40,
+      "width": 32,
+      "written": null,
+      "converted": null
+     },
+     "b": {
+      "~": "Lit",
+      "place": "Station.subject.hpp:99:57",
+      "parens": 0,
+      "value": 10,
+      "width": 32,
+      "written": null,
+      "converted": null
+     },
+     "known": true
+    },
+    "signed": false
+   },
+   "b": {
+    "~": "Cmp",
+    "place": "Station.subject.hpp:99:65",
+    "parens": 0,
+    "op": "==",
+    "a": {
+     "~": "OtherCall",
+     "place": "Station.subject.hpp:99:65",
+     "parens": 0,
+     "obj": "tray",
+     "klass": {
+      "~": "ref",
+      "to": 10
+     },
+     "method": {
+      "~": "ref",
+      "to": 13
+     },
+     "args": [],
+     "fn": false,
+     "field": true
+    },
+    "b": {
+     "~": "Bin",
+     "place": "Station.subject.hpp:99:80",
+     "parens": 0,
+     "op": "*",
+     "a": {
+      "~": "Conv",
+      "place": "Station.subject.hpp:99:80",
+      "parens": 0,
+      "src": {
+       "~": "Int",
+       "width": 32,
+       "signed": false,
+       "is_bool": false
+      },
+      "dst": {
+       "~": "Int",
+       "width": 32,
+       "signed": false,
+       "is_bool": false
+      },
+      "e": {
+       "~": "Name",
+       "place": "Station.subject.hpp:99:80",
+       "parens": 0,
+       "x": "shots",
+       "what": "field",
+       "decl": "gen/Station.subject.hpp:4446"
+      },
+      "cast": false,
+      "same": false
+     },
+     "b": {
+      "~": "Lit",
+      "place": "Station.subject.hpp:99:88",
+      "parens": 0,
+      "value": 10,
+      "width": 32,
+      "written": null,
+      "converted": null
+     }
+    },
+    "signed": false
+   }
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "shots",
+   "<=",
+   "Tray",
+   "::",
+   "FULL",
+   "/",
+   "DRIP",
+   "&&",
+   "tray",
+   ".",
+   "held",
+   "(",
+   ")",
+   "==",
+   "shots",
+   "*",
+   "DRIP",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  }
+ }
+}

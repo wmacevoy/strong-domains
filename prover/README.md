@@ -39,6 +39,7 @@ LEAN=/path/to/lean pixi run python prover/test_prooc.py                # 49 refu
 | `prooc.py` | the generator |
 | `ProocCore.lean` | the neutral core of the primitives, of no language: failure as `none`, how a loop says what happened, what a loop and a recursion rest on, what a method gives, a collection and the bridge; written by hand, once |
 | `Prooc.lean` | C++'s primitives over the core (it imports `ProocCore`): its numbers, its views of bytes, its copies; what a model imports; written by hand, once |
+| `gen/C.tree` | generated: what the reader read of the class, as JSON (`treefile.py`); each name with the declaration Clang bound it to, as file and offset. The model, what is owed and the comparison are written from the tree read back from this text, and an exchange's claims read their ends' trees (docs/QUEUE.md item 62) |
 | `gen/CModel.lean` | generated: each method as a function, or `none` for a memory error; and the invariant, from `invariant()` |
 | `gen/COwed.lean` | generated: **what is owed**, one statement, `C.Owed`. It imports the model and nothing written by hand |
 | `proofs/CProof.lean` | by hand (or an agent): the proof, ending in `C.Proof.owed`, a proof of `C.Owed`. Trusted for nothing |
@@ -58,6 +59,7 @@ prover ... it will get too big to reason about too"). One boundary matters more 
 | `clang_edge.py` | finding Clang's library, and the one question its binding does not answer | yes | no |
 | `reader.py` | a class of the subset, read into `cxx`: every rule of the subset is here | yes | yes |
 | `cxx.py` | the tree, as plain data; where `spike-tree/Cxx.lean` names a node, the same name | no | no |
+| `treefile.py` | the tree as a file, `gen/C.tree`, and read back: the seam between the reader and every writer after it | no | refuses to write what is not of `cxx` or `cxxtypes` |
 | `model.py` | the tree, as the model in Lean | no | no |
 | `owed.py` | the tree, as what must be proved | no | no |
 | `compare.py` | the tree, as the two programs and the script that compare model and C++ | no | no |

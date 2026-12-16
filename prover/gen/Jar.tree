@@ -1,0 +1,893 @@
+{
+ "tree": 1,
+ "class": "Jar",
+ "klass": {
+  "~": "Klass",
+  "name": "Jar",
+  "qual": "Jar",
+  "place": "Jar.subject.hpp:25:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "beans",
+    "type": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Jar.subject.hpp:3217"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "beans",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 1,
+    "name": "add",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Jar.subject.hpp:31:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "n",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "n"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Jar.subject.hpp:32:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Decl",
+       "place": "Jar.subject.hpp:33:14",
+       "parens": 0,
+       "x": "room",
+       "type": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       },
+       "value": {
+        "~": "Bin",
+        "place": "Jar.subject.hpp:33:21",
+        "parens": 0,
+        "op": "-",
+        "a": {
+         "~": "Lit",
+         "place": "Jar.subject.hpp:33:21",
+         "parens": 0,
+         "value": 100,
+         "width": 32,
+         "written": "100",
+         "converted": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "b": {
+         "~": "Conv",
+         "place": "Jar.subject.hpp:33:27",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Jar.subject.hpp:33:27",
+          "parens": 0,
+          "x": "beans",
+          "what": "field",
+          "decl": "gen/Jar.subject.hpp:3217"
+         },
+         "cast": false,
+         "same": true
+        }
+       },
+       "word": "uint32_t"
+      },
+      {
+       "~": "Ite",
+       "place": "Jar.subject.hpp:34:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Jar.subject.hpp:34:10",
+        "parens": 0,
+        "op": ">",
+        "a": {
+         "~": "Conv",
+         "place": "Jar.subject.hpp:34:10",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Jar.subject.hpp:34:10",
+          "parens": 0,
+          "x": "n",
+          "what": "param",
+          "decl": "gen/Jar.subject.hpp:2793"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Conv",
+         "place": "Jar.subject.hpp:34:14",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Jar.subject.hpp:34:14",
+          "parens": 0,
+          "x": "room",
+          "what": "local",
+          "decl": "gen/Jar.subject.hpp:2823"
+         },
+         "cast": false,
+         "same": true
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Block",
+        "place": "Jar.subject.hpp:34:21",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Set",
+          "place": "Jar.subject.hpp:35:7",
+          "parens": 0,
+          "target": {
+           "~": "Name",
+           "place": "Jar.subject.hpp:35:7",
+           "parens": 0,
+           "x": "n",
+           "what": "param",
+           "decl": "gen/Jar.subject.hpp:2793"
+          },
+          "value": {
+           "~": "Conv",
+           "place": "Jar.subject.hpp:35:11",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "Jar.subject.hpp:35:11",
+            "parens": 0,
+            "x": "room",
+            "what": "local",
+            "decl": "gen/Jar.subject.hpp:2823"
+           },
+           "cast": false,
+           "same": true
+          }
+         }
+        ]
+       },
+       "other": null
+      },
+      {
+       "~": "Set",
+       "place": "Jar.subject.hpp:37:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Jar.subject.hpp:37:5",
+        "parens": 0,
+        "x": "beans",
+        "what": "field",
+        "decl": "gen/Jar.subject.hpp:3217"
+       },
+       "value": {
+        "~": "Bin",
+        "place": "Jar.subject.hpp:37:13",
+        "parens": 0,
+        "op": "+",
+        "a": {
+         "~": "Conv",
+         "place": "Jar.subject.hpp:37:13",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Jar.subject.hpp:37:13",
+          "parens": 0,
+          "x": "beans",
+          "what": "field",
+          "decl": "gen/Jar.subject.hpp:3217"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Conv",
+         "place": "Jar.subject.hpp:37:21",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Jar.subject.hpp:37:21",
+          "parens": 0,
+          "x": "n",
+          "what": "param",
+          "decl": "gen/Jar.subject.hpp:2793"
+         },
+         "cast": false,
+         "same": true
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "uint32_t",
+     "room",
+     "=",
+     "100",
+     "-",
+     "beans",
+     ";",
+     "if",
+     "(",
+     "n",
+     ">",
+     "room",
+     ")",
+     "{",
+     "n",
+     "=",
+     "room",
+     ";",
+     "}",
+     "beans",
+     "=",
+     "beans",
+     "+",
+     "n",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Jar@F@add#i#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 2,
+    "name": "count",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Jar.subject.hpp:40:12",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Jar.subject.hpp:40:35",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Jar.subject.hpp:40:37",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Jar.subject.hpp:40:44",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Jar.subject.hpp:40:44",
+         "parens": 0,
+         "x": "beans",
+         "what": "field",
+         "decl": "gen/Jar.subject.hpp:3217"
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "beans",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Jar@F@count#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 3,
+    "name": "roomFor",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Jar.subject.hpp:43:12",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "n",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "n"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Jar.subject.hpp:44:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Decl",
+       "place": "Jar.subject.hpp:45:14",
+       "parens": 0,
+       "x": "room",
+       "type": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       },
+       "value": {
+        "~": "Bin",
+        "place": "Jar.subject.hpp:45:21",
+        "parens": 0,
+        "op": "-",
+        "a": {
+         "~": "Lit",
+         "place": "Jar.subject.hpp:45:21",
+         "parens": 0,
+         "value": 100,
+         "width": 32,
+         "written": "100",
+         "converted": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "b": {
+         "~": "Conv",
+         "place": "Jar.subject.hpp:45:27",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Jar.subject.hpp:45:27",
+          "parens": 0,
+          "x": "beans",
+          "what": "field",
+          "decl": "gen/Jar.subject.hpp:3217"
+         },
+         "cast": false,
+         "same": false
+        }
+       },
+       "word": "uint32_t"
+      },
+      {
+       "~": "Ite",
+       "place": "Jar.subject.hpp:46:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Jar.subject.hpp:46:10",
+        "parens": 0,
+        "op": ">",
+        "a": {
+         "~": "Conv",
+         "place": "Jar.subject.hpp:46:10",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Jar.subject.hpp:46:10",
+          "parens": 0,
+          "x": "n",
+          "what": "param",
+          "decl": "gen/Jar.subject.hpp:3038"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Conv",
+         "place": "Jar.subject.hpp:46:14",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Jar.subject.hpp:46:14",
+          "parens": 0,
+          "x": "room",
+          "what": "local",
+          "decl": "gen/Jar.subject.hpp:3074"
+         },
+         "cast": false,
+         "same": true
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Ret",
+        "place": "Jar.subject.hpp:46:21",
+        "parens": 0,
+        "value": {
+         "~": "Conv",
+         "place": "Jar.subject.hpp:46:28",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Jar.subject.hpp:46:28",
+          "parens": 0,
+          "x": "room",
+          "what": "local",
+          "decl": "gen/Jar.subject.hpp:3074"
+         },
+         "cast": false,
+         "same": true
+        }
+       },
+       "other": null
+      },
+      {
+       "~": "Ret",
+       "place": "Jar.subject.hpp:47:5",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Jar.subject.hpp:47:12",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Jar.subject.hpp:47:12",
+         "parens": 0,
+         "x": "n",
+         "what": "param",
+         "decl": "gen/Jar.subject.hpp:3038"
+        },
+        "cast": false,
+        "same": true
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "uint32_t",
+     "room",
+     "=",
+     "100",
+     "-",
+     "beans",
+     ";",
+     "if",
+     "(",
+     "n",
+     ">",
+     "room",
+     ")",
+     "return",
+     "room",
+     ";",
+     "return",
+     "n",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Jar@F@roomFor#i#1",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 1
+   },
+   {
+    "~": "ref",
+    "to": 2
+   },
+   {
+    "~": "ref",
+    "to": 3
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Jar.subject.hpp:28:3",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Jar.subject.hpp:28:18",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Set",
+       "place": "Jar.subject.hpp:28:20",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Jar.subject.hpp:28:20",
+        "parens": 0,
+        "x": "beans",
+        "what": "field",
+        "decl": "gen/Jar.subject.hpp:3217"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Jar.subject.hpp:28:28",
+        "parens": 0,
+        "value": 0,
+        "width": 32,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "beans",
+     "=",
+     "0",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Jar@F@Jar#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Cmp",
+   "place": "Jar.subject.hpp:50:35",
+   "parens": 0,
+   "op": "<=",
+   "a": {
+    "~": "Conv",
+    "place": "Jar.subject.hpp:50:35",
+    "parens": 0,
+    "src": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "dst": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "e": {
+     "~": "Name",
+     "place": "Jar.subject.hpp:50:35",
+     "parens": 0,
+     "x": "beans",
+     "what": "field",
+     "decl": "gen/Jar.subject.hpp:3217"
+    },
+    "cast": false,
+    "same": false
+   },
+   "b": {
+    "~": "Lit",
+    "place": "Jar.subject.hpp:50:44",
+    "parens": 0,
+    "value": 100,
+    "width": 32,
+    "written": "100",
+    "converted": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    }
+   },
+   "signed": false
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "beans",
+   "<=",
+   "100",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  }
+ }
+}

@@ -1,0 +1,695 @@
+{
+ "tree": 1,
+ "class": "Gather",
+ "klass": {
+  "~": "Klass",
+  "name": "Gather",
+  "qual": "Outside::Gather",
+  "place": "Gather.subject.hpp:27:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "room",
+    "type": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": 32,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Gather.subject.hpp:2778"
+   },
+   {
+    "~": "Field",
+    "#": 1,
+    "name": "got",
+    "type": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Gather.subject.hpp:2799"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "room",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ],
+    [
+     "got",
+     {
+      "~": "ref",
+      "to": 1
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 2,
+    "name": "gather",
+    "const": false,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": true
+    },
+    "place": "Gather.subject.hpp:37:8",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Gather.subject.hpp:38:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Decl",
+       "place": "Gather.subject.hpp:39:9",
+       "parens": 0,
+       "x": "n",
+       "type": {
+        "~": "Int",
+        "width": 32,
+        "signed": true,
+        "is_bool": false
+       },
+       "value": {
+        "~": "OutCall",
+        "place": "Gather.subject.hpp:39:13",
+        "parens": 0,
+        "name": "take_in",
+        "args": [
+         {
+          "~": "tuple",
+          "items": [
+           "out",
+           "write",
+           {
+            "~": "tuple",
+            "items": [
+             "room",
+             null,
+             null
+            ]
+           }
+          ]
+         },
+         {
+          "~": "tuple",
+          "items": [
+           "n",
+           "int",
+           {
+            "~": "tuple",
+            "items": [
+             {
+              "~": "Lit",
+              "place": "Gather.subject.hpp:39:28",
+              "parens": 0,
+              "value": 32,
+              "width": 64,
+              "written": "32",
+              "converted": {
+               "~": "Int",
+               "width": 64,
+               "signed": false,
+               "is_bool": false
+              }
+             },
+             false
+            ]
+           }
+          ]
+         }
+        ],
+        "result": {
+         "~": "tuple",
+         "items": [
+          32,
+          true
+         ]
+        },
+        "lengths": [],
+        "nth": 0,
+        "contract": {
+         "~": "dict",
+         "items": [
+          [
+           "reads",
+           []
+          ],
+          [
+           "writes",
+           [
+            {
+             "~": "tuple",
+             "items": [
+              "out",
+              "n"
+             ]
+            }
+           ]
+          ],
+          [
+           "keeps",
+           []
+          ],
+          [
+           "gives",
+           {
+            "~": "tuple",
+            "items": [
+             "-1",
+             "n"
+            ]
+           }
+          ],
+          [
+           "file",
+           "/home/paradox/projects/sd-tree/prover/sample/outside/gather.h"
+          ],
+          [
+           "of",
+           null
+          ],
+          [
+           "throws",
+           false
+          ],
+          [
+           "index",
+           0
+          ],
+          [
+           "usr",
+           "c:@F@take_in#*c#l#"
+          ],
+          [
+           "sig",
+           {
+            "~": "tuple",
+            "items": [
+             "int",
+             [
+              {
+               "~": "tuple",
+               "items": [
+                "unsigned char *",
+                "out"
+               ]
+              },
+              {
+               "~": "tuple",
+               "items": [
+                "uint64_t",
+                "n"
+               ]
+              }
+             ],
+             [],
+             false
+            ]
+           }
+          ]
+         ]
+        }
+       },
+       "word": "int"
+      },
+      {
+       "~": "Ite",
+       "place": "Gather.subject.hpp:40:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Gather.subject.hpp:40:10",
+        "parens": 0,
+        "op": "<",
+        "a": {
+         "~": "Conv",
+         "place": "Gather.subject.hpp:40:10",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": true,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": true,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Gather.subject.hpp:40:10",
+          "parens": 0,
+          "x": "n",
+          "what": "local",
+          "decl": "gen/Gather.subject.hpp:2973"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Gather.subject.hpp:40:14",
+         "parens": 0,
+         "value": 0,
+         "width": 32,
+         "written": "0",
+         "converted": null
+        },
+        "signed": true
+       },
+       "then": {
+        "~": "Block",
+        "place": "Gather.subject.hpp:40:18",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Ret",
+          "place": "Gather.subject.hpp:41:7",
+          "parens": 0,
+          "value": {
+           "~": "Truth",
+           "place": "Gather.subject.hpp:41:14",
+           "parens": 0,
+           "value": false
+          }
+         }
+        ]
+       },
+       "other": null
+      },
+      {
+       "~": "Set",
+       "place": "Gather.subject.hpp:43:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Gather.subject.hpp:43:5",
+        "parens": 0,
+        "x": "got",
+        "what": "field",
+        "decl": "gen/Gather.subject.hpp:2799"
+       },
+       "value": {
+        "~": "Conv",
+        "place": "Gather.subject.hpp:43:11",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Conv",
+         "place": "Gather.subject.hpp:43:21",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": true,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Conv",
+          "place": "Gather.subject.hpp:43:21",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": true,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": true,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Gather.subject.hpp:43:21",
+           "parens": 0,
+           "x": "n",
+           "what": "local",
+           "decl": "gen/Gather.subject.hpp:2973"
+          },
+          "cast": false,
+          "same": true
+         },
+         "cast": false,
+         "same": false
+        },
+        "cast": true,
+        "same": true
+       }
+      },
+      {
+       "~": "Ret",
+       "place": "Gather.subject.hpp:44:5",
+       "parens": 0,
+       "value": {
+        "~": "Truth",
+        "place": "Gather.subject.hpp:44:12",
+        "parens": 0,
+        "value": true
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": true,
+    "ends": false,
+    "words": [
+     "{",
+     "int",
+     "n",
+     "=",
+     "take_in",
+     "(",
+     "room",
+     ",",
+     "32",
+     ")",
+     ";",
+     "if",
+     "(",
+     "n",
+     "<",
+     "0",
+     ")",
+     "{",
+     "return",
+     "false",
+     ";",
+     "}",
+     "got",
+     "=",
+     "(",
+     "uint64_t",
+     ")",
+     "n",
+     ";",
+     "return",
+     "true",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Outside@S@Gather@F@gather#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 3,
+    "name": "size",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Gather.subject.hpp:47:12",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Gather.subject.hpp:47:40",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Gather.subject.hpp:47:42",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Gather.subject.hpp:47:49",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Gather.subject.hpp:47:49",
+         "parens": 0,
+         "x": "got",
+         "what": "field",
+         "decl": "gen/Gather.subject.hpp:2799"
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "got",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Outside@S@Gather@F@size#1",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 2
+   },
+   {
+    "~": "ref",
+    "to": 3
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Gather.subject.hpp:34:3",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Gather.subject.hpp:34:40",
+     "parens": 0,
+     "stmts": []
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "}"
+    ],
+    "inits": [
+     {
+      "~": "Init",
+      "place": "Gather.subject.hpp:34:23",
+      "parens": 0,
+      "field": "room",
+      "value": null
+     },
+     {
+      "~": "Init",
+      "place": "Gather.subject.hpp:34:31",
+      "parens": 0,
+      "field": "got",
+      "value": {
+       "~": "Lit",
+       "place": "Gather.subject.hpp:34:36",
+       "parens": 0,
+       "value": 0,
+       "width": 64,
+       "written": "0",
+       "converted": {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       }
+      }
+     }
+    ],
+    "unread": null,
+    "usr": "c:@N@Outside@S@Gather@F@Gather#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Cmp",
+   "place": "Gather.subject.hpp:49:35",
+   "parens": 0,
+   "op": "<=",
+   "a": {
+    "~": "Conv",
+    "place": "Gather.subject.hpp:49:35",
+    "parens": 0,
+    "src": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "dst": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "e": {
+     "~": "Name",
+     "place": "Gather.subject.hpp:49:35",
+     "parens": 0,
+     "x": "got",
+     "what": "field",
+     "decl": "gen/Gather.subject.hpp:2799"
+    },
+    "cast": false,
+    "same": false
+   },
+   "b": {
+    "~": "Lit",
+    "place": "Gather.subject.hpp:49:42",
+    "parens": 0,
+    "value": 32,
+    "width": 64,
+    "written": "32",
+    "converted": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    }
+   },
+   "signed": false
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "got",
+   "<=",
+   "32",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  }
+ }
+}

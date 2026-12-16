@@ -1,0 +1,1199 @@
+{
+ "tree": 1,
+ "class": "Tally",
+ "klass": {
+  "~": "Klass",
+  "name": "Tally",
+  "qual": "Tally",
+  "place": "Tally.hpp:9:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "count",
+    "type": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": 4,
+    "chars": false,
+    "buffer": null,
+    "decl": "model/Tally.hpp:913"
+   },
+   {
+    "~": "Field",
+    "#": 1,
+    "name": "total",
+    "type": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "model/Tally.hpp:934"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "count",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ],
+    [
+     "total",
+     {
+      "~": "ref",
+      "to": 1
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 2,
+    "name": "see",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Tally.hpp:20:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "byte",
+       {
+        "~": "Int",
+        "width": 8,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "byte"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Tally.hpp:21:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Decl",
+       "place": "Tally.hpp:22:14",
+       "parens": 0,
+       "x": "kind",
+       "type": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       },
+       "value": {
+        "~": "Conv",
+        "place": "Tally.hpp:22:21",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": true,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Bin",
+         "place": "Tally.hpp:22:21",
+         "parens": 0,
+         "op": "&",
+         "a": {
+          "~": "Conv",
+          "place": "Tally.hpp:22:21",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 8,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": true,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Conv",
+           "place": "Tally.hpp:22:21",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 8,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 8,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "Tally.hpp:22:21",
+            "parens": 0,
+            "x": "byte",
+            "what": "param",
+            "decl": "model/Tally.hpp:436"
+           },
+           "cast": false,
+           "same": true
+          },
+          "cast": false,
+          "same": false
+         },
+         "b": {
+          "~": "Lit",
+          "place": "Tally.hpp:22:28",
+          "parens": 0,
+          "value": 3,
+          "width": 32,
+          "written": "3",
+          "converted": null
+         }
+        },
+        "cast": false,
+        "same": false
+       },
+       "word": "uint32_t"
+      },
+      {
+       "~": "Set",
+       "place": "Tally.hpp:23:5",
+       "parens": 0,
+       "target": {
+        "~": "Elem",
+        "place": "Tally.hpp:23:5",
+        "parens": 0,
+        "field": "count",
+        "index": {
+         "~": "Conv",
+         "place": "Tally.hpp:23:11",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Tally.hpp:23:11",
+          "parens": 0,
+          "x": "kind",
+          "what": "local",
+          "decl": "model/Tally.hpp:468"
+         },
+         "cast": false,
+         "same": true
+        },
+        "lit": null
+       },
+       "value": {
+        "~": "Bin",
+        "place": "Tally.hpp:23:19",
+        "parens": 0,
+        "op": "+",
+        "a": {
+         "~": "Conv",
+         "place": "Tally.hpp:23:19",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Elem",
+          "place": "Tally.hpp:23:19",
+          "parens": 0,
+          "field": "count",
+          "index": {
+           "~": "Conv",
+           "place": "Tally.hpp:23:25",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "Tally.hpp:23:25",
+            "parens": 0,
+            "x": "kind",
+            "what": "local",
+            "decl": "model/Tally.hpp:468"
+           },
+           "cast": false,
+           "same": true
+          },
+          "lit": null
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Tally.hpp:23:33",
+         "parens": 0,
+         "value": 1,
+         "width": 32,
+         "written": "1",
+         "converted": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         }
+        }
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Tally.hpp:24:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Tally.hpp:24:5",
+        "parens": 0,
+        "x": "total",
+        "what": "field",
+        "decl": "model/Tally.hpp:934"
+       },
+       "value": {
+        "~": "Bin",
+        "place": "Tally.hpp:24:13",
+        "parens": 0,
+        "op": "+",
+        "a": {
+         "~": "Conv",
+         "place": "Tally.hpp:24:13",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Tally.hpp:24:13",
+          "parens": 0,
+          "x": "total",
+          "what": "field",
+          "decl": "model/Tally.hpp:934"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Tally.hpp:24:21",
+         "parens": 0,
+         "value": 1,
+         "width": 32,
+         "written": "1",
+         "converted": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         }
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "uint32_t",
+     "kind",
+     "=",
+     "byte",
+     "&",
+     "3",
+     ";",
+     "count",
+     "[",
+     "kind",
+     "]",
+     "=",
+     "count",
+     "[",
+     "kind",
+     "]",
+     "+",
+     "1",
+     ";",
+     "total",
+     "=",
+     "total",
+     "+",
+     "1",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Tally@F@see#c#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 3,
+    "name": "of",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Tally.hpp:27:12",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "kind",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "kind"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Tally.hpp:28:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "Tally.hpp:29:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Tally.hpp:29:9",
+        "parens": 0,
+        "op": ">=",
+        "a": {
+         "~": "Conv",
+         "place": "Tally.hpp:29:9",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Tally.hpp:29:9",
+          "parens": 0,
+          "x": "kind",
+          "what": "param",
+          "decl": "model/Tally.hpp:571"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Tally.hpp:29:17",
+         "parens": 0,
+         "value": 4,
+         "width": 32,
+         "written": "4",
+         "converted": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Ret",
+        "place": "Tally.hpp:29:20",
+        "parens": 0,
+        "value": {
+         "~": "Lit",
+         "place": "Tally.hpp:29:27",
+         "parens": 0,
+         "value": 0,
+         "width": 32,
+         "written": "0",
+         "converted": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         }
+        }
+       },
+       "other": null
+      },
+      {
+       "~": "Ret",
+       "place": "Tally.hpp:30:5",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Tally.hpp:30:12",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Elem",
+         "place": "Tally.hpp:30:12",
+         "parens": 0,
+         "field": "count",
+         "index": {
+          "~": "Conv",
+          "place": "Tally.hpp:30:18",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Tally.hpp:30:18",
+           "parens": 0,
+           "x": "kind",
+           "what": "param",
+           "decl": "model/Tally.hpp:571"
+          },
+          "cast": false,
+          "same": true
+         },
+         "lit": null
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "kind",
+     ">=",
+     "4",
+     ")",
+     "return",
+     "0",
+     ";",
+     "return",
+     "count",
+     "[",
+     "kind",
+     "]",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Tally@F@of#i#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 4,
+    "name": "getTotal",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Tally.hpp:33:12",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Tally.hpp:34:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Tally.hpp:35:5",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Tally.hpp:35:12",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Tally.hpp:35:12",
+         "parens": 0,
+         "x": "total",
+         "what": "field",
+         "decl": "model/Tally.hpp:934"
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "total",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Tally@F@getTotal#1",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 2
+   },
+   {
+    "~": "ref",
+    "to": 3
+   },
+   {
+    "~": "ref",
+    "to": 4
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Tally.hpp:11:3",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Tally.hpp:12:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Set",
+       "place": "Tally.hpp:13:5",
+       "parens": 0,
+       "target": {
+        "~": "Elem",
+        "place": "Tally.hpp:13:5",
+        "parens": 0,
+        "field": "count",
+        "index": {
+         "~": "Lit",
+         "place": "Tally.hpp:13:11",
+         "parens": 0,
+         "value": 0,
+         "width": 32,
+         "written": "0",
+         "converted": null
+        },
+        "lit": 0
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Tally.hpp:13:16",
+        "parens": 0,
+        "value": 0,
+        "width": 32,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Tally.hpp:14:5",
+       "parens": 0,
+       "target": {
+        "~": "Elem",
+        "place": "Tally.hpp:14:5",
+        "parens": 0,
+        "field": "count",
+        "index": {
+         "~": "Lit",
+         "place": "Tally.hpp:14:11",
+         "parens": 0,
+         "value": 1,
+         "width": 32,
+         "written": "1",
+         "converted": null
+        },
+        "lit": 1
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Tally.hpp:14:16",
+        "parens": 0,
+        "value": 0,
+        "width": 32,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Tally.hpp:15:5",
+       "parens": 0,
+       "target": {
+        "~": "Elem",
+        "place": "Tally.hpp:15:5",
+        "parens": 0,
+        "field": "count",
+        "index": {
+         "~": "Lit",
+         "place": "Tally.hpp:15:11",
+         "parens": 0,
+         "value": 2,
+         "width": 32,
+         "written": "2",
+         "converted": null
+        },
+        "lit": 2
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Tally.hpp:15:16",
+        "parens": 0,
+        "value": 0,
+        "width": 32,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Tally.hpp:16:5",
+       "parens": 0,
+       "target": {
+        "~": "Elem",
+        "place": "Tally.hpp:16:5",
+        "parens": 0,
+        "field": "count",
+        "index": {
+         "~": "Lit",
+         "place": "Tally.hpp:16:11",
+         "parens": 0,
+         "value": 3,
+         "width": 32,
+         "written": "3",
+         "converted": null
+        },
+        "lit": 3
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Tally.hpp:16:16",
+        "parens": 0,
+        "value": 0,
+        "width": 32,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Tally.hpp:17:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Tally.hpp:17:5",
+        "parens": 0,
+        "x": "total",
+        "what": "field",
+        "decl": "model/Tally.hpp:934"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Tally.hpp:17:13",
+        "parens": 0,
+        "value": 0,
+        "width": 32,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "count",
+     "[",
+     "0",
+     "]",
+     "=",
+     "0",
+     ";",
+     "count",
+     "[",
+     "1",
+     "]",
+     "=",
+     "0",
+     ";",
+     "count",
+     "[",
+     "2",
+     "]",
+     "=",
+     "0",
+     ";",
+     "count",
+     "[",
+     "3",
+     "]",
+     "=",
+     "0",
+     ";",
+     "total",
+     "=",
+     "0",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Tally@F@Tally#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Cmp",
+   "place": "Tally.hpp:41:12",
+   "parens": 0,
+   "op": "==",
+   "a": {
+    "~": "Conv",
+    "place": "Tally.hpp:41:12",
+    "parens": 0,
+    "src": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "dst": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "e": {
+     "~": "Name",
+     "place": "Tally.hpp:41:12",
+     "parens": 0,
+     "x": "total",
+     "what": "field",
+     "decl": "model/Tally.hpp:934"
+    },
+    "cast": false,
+    "same": false
+   },
+   "b": {
+    "~": "Bin",
+    "place": "Tally.hpp:41:21",
+    "parens": 0,
+    "op": "+",
+    "a": {
+     "~": "Bin",
+     "place": "Tally.hpp:41:21",
+     "parens": 0,
+     "op": "+",
+     "a": {
+      "~": "Bin",
+      "place": "Tally.hpp:41:21",
+      "parens": 0,
+      "op": "+",
+      "a": {
+       "~": "Conv",
+       "place": "Tally.hpp:41:21",
+       "parens": 0,
+       "src": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       },
+       "dst": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       },
+       "e": {
+        "~": "Elem",
+        "place": "Tally.hpp:41:21",
+        "parens": 0,
+        "field": "count",
+        "index": {
+         "~": "Lit",
+         "place": "Tally.hpp:41:27",
+         "parens": 0,
+         "value": 0,
+         "width": 32,
+         "written": "0",
+         "converted": null
+        },
+        "lit": 0
+       },
+       "cast": false,
+       "same": false
+      },
+      "b": {
+       "~": "Conv",
+       "place": "Tally.hpp:41:32",
+       "parens": 0,
+       "src": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       },
+       "dst": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       },
+       "e": {
+        "~": "Elem",
+        "place": "Tally.hpp:41:32",
+        "parens": 0,
+        "field": "count",
+        "index": {
+         "~": "Lit",
+         "place": "Tally.hpp:41:38",
+         "parens": 0,
+         "value": 1,
+         "width": 32,
+         "written": "1",
+         "converted": null
+        },
+        "lit": 1
+       },
+       "cast": false,
+       "same": false
+      }
+     },
+     "b": {
+      "~": "Conv",
+      "place": "Tally.hpp:41:43",
+      "parens": 0,
+      "src": {
+       "~": "Int",
+       "width": 32,
+       "signed": false,
+       "is_bool": false
+      },
+      "dst": {
+       "~": "Int",
+       "width": 32,
+       "signed": false,
+       "is_bool": false
+      },
+      "e": {
+       "~": "Elem",
+       "place": "Tally.hpp:41:43",
+       "parens": 0,
+       "field": "count",
+       "index": {
+        "~": "Lit",
+        "place": "Tally.hpp:41:49",
+        "parens": 0,
+        "value": 2,
+        "width": 32,
+        "written": "2",
+        "converted": null
+       },
+       "lit": 2
+      },
+      "cast": false,
+      "same": false
+     }
+    },
+    "b": {
+     "~": "Conv",
+     "place": "Tally.hpp:41:54",
+     "parens": 0,
+     "src": {
+      "~": "Int",
+      "width": 32,
+      "signed": false,
+      "is_bool": false
+     },
+     "dst": {
+      "~": "Int",
+      "width": 32,
+      "signed": false,
+      "is_bool": false
+     },
+     "e": {
+      "~": "Elem",
+      "place": "Tally.hpp:41:54",
+      "parens": 0,
+      "field": "count",
+      "index": {
+       "~": "Lit",
+       "place": "Tally.hpp:41:60",
+       "parens": 0,
+       "value": 3,
+       "width": 32,
+       "written": "3",
+       "converted": null
+      },
+      "lit": 3
+     },
+     "cast": false,
+     "same": false
+    }
+   },
+   "signed": false
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "total",
+   "==",
+   "count",
+   "[",
+   "0",
+   "]",
+   "+",
+   "count",
+   "[",
+   "1",
+   "]",
+   "+",
+   "count",
+   "[",
+   "2",
+   "]",
+   "+",
+   "count",
+   "[",
+   "3",
+   "]",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  }
+ }
+}

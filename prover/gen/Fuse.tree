@@ -1,0 +1,529 @@
+{
+ "tree": 1,
+ "class": "Fuse",
+ "klass": {
+  "~": "Klass",
+  "name": "Fuse",
+  "qual": "Fuse",
+  "place": "Fuse.hpp:12:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "blows",
+    "type": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "model/Fuse.hpp:816"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "blows",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 1,
+    "name": "blow",
+    "const": false,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Fuse.hpp:17:12",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Fuse.hpp:18:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "Fuse.hpp:19:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Fuse.hpp:19:10",
+        "parens": 0,
+        "op": "==",
+        "a": {
+         "~": "Conv",
+         "place": "Fuse.hpp:19:10",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Fuse.hpp:19:10",
+          "parens": 0,
+          "x": "blows",
+          "what": "field",
+          "decl": "model/Fuse.hpp:816"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Fuse.hpp:19:19",
+         "parens": 0,
+         "value": 3,
+         "width": 32,
+         "written": "3",
+         "converted": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Block",
+        "place": "Fuse.hpp:19:23",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Skip",
+          "place": "Fuse.hpp:20:7",
+          "parens": 0
+         },
+         {
+          "~": "End",
+          "place": "Fuse.hpp:21:7",
+          "parens": 0,
+          "c": null,
+          "how": "exit"
+         }
+        ]
+       },
+       "other": null
+      },
+      {
+       "~": "Set",
+       "place": "Fuse.hpp:23:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Fuse.hpp:23:5",
+        "parens": 0,
+        "x": "blows",
+        "what": "field",
+        "decl": "model/Fuse.hpp:816"
+       },
+       "value": {
+        "~": "Bin",
+        "place": "Fuse.hpp:23:13",
+        "parens": 0,
+        "op": "+",
+        "a": {
+         "~": "Conv",
+         "place": "Fuse.hpp:23:13",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Fuse.hpp:23:13",
+          "parens": 0,
+          "x": "blows",
+          "what": "field",
+          "decl": "model/Fuse.hpp:816"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Fuse.hpp:23:21",
+         "parens": 0,
+         "value": 1,
+         "width": 32,
+         "written": "1",
+         "converted": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         }
+        }
+       }
+      },
+      {
+       "~": "Ret",
+       "place": "Fuse.hpp:24:5",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Fuse.hpp:24:12",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Fuse.hpp:24:12",
+         "parens": 0,
+         "x": "blows",
+         "what": "field",
+         "decl": "model/Fuse.hpp:816"
+        },
+        "cast": false,
+        "same": true
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": true,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "blows",
+     "==",
+     "3",
+     ")",
+     "{",
+     "fprintf",
+     "(",
+     "stderr",
+     ",",
+     "\"the fuse is blown\\n\"",
+     ")",
+     ";",
+     "exit",
+     "(",
+     "1",
+     ")",
+     ";",
+     "}",
+     "blows",
+     "=",
+     "blows",
+     "+",
+     "1",
+     ";",
+     "return",
+     "blows",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Fuse@F@blow#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 2,
+    "name": "count",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Fuse.hpp:27:12",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Fuse.hpp:27:35",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Fuse.hpp:27:37",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Fuse.hpp:27:44",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Fuse.hpp:27:44",
+         "parens": 0,
+         "x": "blows",
+         "what": "field",
+         "decl": "model/Fuse.hpp:816"
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "blows",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Fuse@F@count#1",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 1
+   },
+   {
+    "~": "ref",
+    "to": 2
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Fuse.hpp:14:3",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Fuse.hpp:14:32",
+     "parens": 0,
+     "stmts": []
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "}"
+    ],
+    "inits": [
+     {
+      "~": "Init",
+      "place": "Fuse.hpp:14:21",
+      "parens": 0,
+      "field": "blows",
+      "value": {
+       "~": "Lit",
+       "place": "Fuse.hpp:14:28",
+       "parens": 0,
+       "value": 0,
+       "width": 32,
+       "written": "0",
+       "converted": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      }
+     }
+    ],
+    "unread": null,
+    "usr": "c:@S@Fuse@F@Fuse#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Cmp",
+   "place": "Fuse.hpp:29:35",
+   "parens": 0,
+   "op": "<=",
+   "a": {
+    "~": "Conv",
+    "place": "Fuse.hpp:29:35",
+    "parens": 0,
+    "src": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "dst": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "e": {
+     "~": "Name",
+     "place": "Fuse.hpp:29:35",
+     "parens": 0,
+     "x": "blows",
+     "what": "field",
+     "decl": "model/Fuse.hpp:816"
+    },
+    "cast": false,
+    "same": false
+   },
+   "b": {
+    "~": "Lit",
+    "place": "Fuse.hpp:29:44",
+    "parens": 0,
+    "value": 3,
+    "width": 32,
+    "written": "3",
+    "converted": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    }
+   },
+   "signed": false
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "blows",
+   "<=",
+   "3",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": [
+    [
+     "blow",
+     {
+      "~": "set",
+      "items": [
+       "ends"
+      ]
+     }
+    ]
+   ]
+  }
+ }
+}

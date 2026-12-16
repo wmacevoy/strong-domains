@@ -9,7 +9,7 @@ from cxx import (Byte, Call, Getter, Cmp, Compl, Conv, Count, Div, Elem, Lit, LN
                  Block, Break, CallStmt, Compound, Continue, Decl, ForLoop, Ite, Fill, Memcpy, Memset, ObjDecl, OutCall, OutDo, Ret, walk,
                  Seq, Set, Skip, Sorted, Step, Sub, Bswap, Gives, Throw, End, ViewDecl, WhileLoop, WinSet, WinPut, WinSwap, walk,
                  Every, MakeShared, TextAt, TextClear, TextElem, TextFrom, TextPush, TextSize, Virtual)
-from cxxtypes import OPTIONS, CipherT, ClassT, ClosedT, GenT, TermT, TextT, binders, convert, dom_op, lean_name, part_states, result_type, seen_by_laws, laws_var
+from cxxtypes import CipherT, ClassT, ClosedT, GenT, TermT, TextT, binders, convert, dom_op, lean_name, part_states, result_type, seen_by_laws, laws_var
 
 
 class Writer:
@@ -258,7 +258,7 @@ class Writer:
                 if isinstance(x, Call):     # what it is lent for writing is written back (own_call: each a name, or a sub())
                     names.update(a.view if isinstance(a, Sub) else a.x for (n, _), a in zip(x.method.params, x.args) if n in x.method.lent)
                 if isinstance(x, (Memset, Memcpy, Fill, FieldDo, TextPush, TextClear, TextFrom)) or (isinstance(x, Call) and not x.method.const) or \
-                        (isinstance(x, OutCall) and OPTIONS["outside"][x.name]["writes"]):
+                        (isinstance(x, OutCall) and x.contract["writes"]):
                     me = True
         return me, names
 
@@ -382,7 +382,7 @@ class Writer:
         then what it writes, and its answer, are the world's."""
         calls = [x for top in nodes if top is not None for x in walk(top) if isinstance(x, OutCall)]
         for call in calls:
-            contract = OPTIONS["outside"][call.name]
+            contract = call.contract
             sizes = {}
             for p, kind, place in call.args:
                 if kind in ("read", "write"):

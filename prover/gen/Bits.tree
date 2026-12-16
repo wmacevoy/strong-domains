@@ -1,0 +1,594 @@
+{
+ "tree": 1,
+ "class": "Bits",
+ "klass": {
+  "~": "Klass",
+  "name": "Bits",
+  "qual": "Bits",
+  "place": "Bits.hpp:11:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "word",
+    "type": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "model/Bits.hpp:664"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "word",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 1,
+    "name": "put",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Bits.hpp:18:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "n",
+       {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "n"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Bits.hpp:19:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Decl",
+       "place": "Bits.hpp:20:14",
+       "parens": 0,
+       "x": "one",
+       "type": {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Bits.hpp:20:20",
+        "parens": 0,
+        "value": 1,
+        "width": 64,
+        "written": "1",
+        "converted": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        }
+       },
+       "word": "uint64_t"
+      },
+      {
+       "~": "Set",
+       "place": "Bits.hpp:21:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Bits.hpp:21:5",
+        "parens": 0,
+        "x": "word",
+        "what": "field",
+        "decl": "model/Bits.hpp:664"
+       },
+       "value": {
+        "~": "Bin",
+        "place": "Bits.hpp:21:12",
+        "parens": 0,
+        "op": "|",
+        "a": {
+         "~": "Conv",
+         "place": "Bits.hpp:21:12",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Bits.hpp:21:12",
+          "parens": 0,
+          "x": "word",
+          "what": "field",
+          "decl": "model/Bits.hpp:664"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Paren",
+         "place": "Bits.hpp:21:19",
+         "parens": 0,
+         "e": {
+          "~": "Shift",
+          "place": "Bits.hpp:21:20",
+          "parens": 0,
+          "op": "<<",
+          "a": {
+           "~": "Conv",
+           "place": "Bits.hpp:21:20",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "Bits.hpp:21:20",
+            "parens": 0,
+            "x": "one",
+            "what": "local",
+            "decl": "model/Bits.hpp:456"
+           },
+           "cast": false,
+           "same": true
+          },
+          "b": {
+           "~": "Paren",
+           "place": "Bits.hpp:21:27",
+           "parens": 0,
+           "e": {
+            "~": "Bin",
+            "place": "Bits.hpp:21:28",
+            "parens": 0,
+            "op": "&",
+            "a": {
+             "~": "Conv",
+             "place": "Bits.hpp:21:28",
+             "parens": 0,
+             "src": {
+              "~": "Int",
+              "width": 64,
+              "signed": false,
+              "is_bool": false
+             },
+             "dst": {
+              "~": "Int",
+              "width": 64,
+              "signed": false,
+              "is_bool": false
+             },
+             "e": {
+              "~": "Name",
+              "place": "Bits.hpp:21:28",
+              "parens": 0,
+              "x": "n",
+              "what": "param",
+              "decl": "model/Bits.hpp:427"
+             },
+             "cast": false,
+             "same": true
+            },
+            "b": {
+             "~": "Lit",
+             "place": "Bits.hpp:21:32",
+             "parens": 0,
+             "value": 63,
+             "width": 64,
+             "written": "63",
+             "converted": {
+              "~": "Int",
+              "width": 64,
+              "signed": false,
+              "is_bool": false
+             }
+            }
+           }
+          },
+          "amount": null
+         }
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "uint64_t",
+     "one",
+     "=",
+     "1",
+     ";",
+     "word",
+     "=",
+     "word",
+     "|",
+     "(",
+     "one",
+     "<<",
+     "(",
+     "n",
+     "&",
+     "63",
+     ")",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Bits@F@put#l#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 2,
+    "name": "has",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Bits.hpp:24:12",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "n",
+       {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "n"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Bits.hpp:25:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Bits.hpp:26:5",
+       "parens": 0,
+       "value": {
+        "~": "Bin",
+        "place": "Bits.hpp:26:12",
+        "parens": 0,
+        "op": "&",
+        "a": {
+         "~": "Paren",
+         "place": "Bits.hpp:26:12",
+         "parens": 0,
+         "e": {
+          "~": "Shift",
+          "place": "Bits.hpp:26:13",
+          "parens": 0,
+          "op": ">>",
+          "a": {
+           "~": "Conv",
+           "place": "Bits.hpp:26:13",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "Bits.hpp:26:13",
+            "parens": 0,
+            "x": "word",
+            "what": "field",
+            "decl": "model/Bits.hpp:664"
+           },
+           "cast": false,
+           "same": false
+          },
+          "b": {
+           "~": "Paren",
+           "place": "Bits.hpp:26:21",
+           "parens": 0,
+           "e": {
+            "~": "Bin",
+            "place": "Bits.hpp:26:22",
+            "parens": 0,
+            "op": "&",
+            "a": {
+             "~": "Conv",
+             "place": "Bits.hpp:26:22",
+             "parens": 0,
+             "src": {
+              "~": "Int",
+              "width": 64,
+              "signed": false,
+              "is_bool": false
+             },
+             "dst": {
+              "~": "Int",
+              "width": 64,
+              "signed": false,
+              "is_bool": false
+             },
+             "e": {
+              "~": "Name",
+              "place": "Bits.hpp:26:22",
+              "parens": 0,
+              "x": "n",
+              "what": "param",
+              "decl": "model/Bits.hpp:531"
+             },
+             "cast": false,
+             "same": true
+            },
+            "b": {
+             "~": "Lit",
+             "place": "Bits.hpp:26:26",
+             "parens": 0,
+             "value": 63,
+             "width": 64,
+             "written": "63",
+             "converted": {
+              "~": "Int",
+              "width": 64,
+              "signed": false,
+              "is_bool": false
+             }
+            }
+           }
+          },
+          "amount": null
+         }
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Bits.hpp:26:33",
+         "parens": 0,
+         "value": 1,
+         "width": 64,
+         "written": "1",
+         "converted": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         }
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "(",
+     "word",
+     ">>",
+     "(",
+     "n",
+     "&",
+     "63",
+     ")",
+     ")",
+     "&",
+     "1",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Bits@F@has#l#1",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 1
+   },
+   {
+    "~": "ref",
+    "to": 2
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Bits.hpp:13:3",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Bits.hpp:14:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Set",
+       "place": "Bits.hpp:15:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Bits.hpp:15:5",
+        "parens": 0,
+        "x": "word",
+        "what": "field",
+        "decl": "model/Bits.hpp:664"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Bits.hpp:15:12",
+        "parens": 0,
+        "value": 0,
+        "width": 64,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "word",
+     "=",
+     "0",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Bits@F@Bits#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Truth",
+   "place": "Bits.hpp:31:12",
+   "parens": 0,
+   "value": true
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "true",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  }
+ }
+}

@@ -1,0 +1,659 @@
+{
+ "tree": 1,
+ "class": "Label",
+ "klass": {
+  "~": "Klass",
+  "name": "Label",
+  "qual": "Label",
+  "place": "Label.subject.hpp:29:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "bytes",
+    "type": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": 12,
+    "chars": true,
+    "buffer": null,
+    "decl": "gen/Label.subject.hpp:3640"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "bytes",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 1,
+    "name": "number",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Label.subject.hpp:56:12",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Label.subject.hpp:57:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Decl",
+       "place": "Label.subject.hpp:58:14",
+       "parens": 0,
+       "x": "v",
+       "type": {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Label.subject.hpp:58:14",
+        "parens": 0,
+        "value": 0,
+        "width": 64,
+        "written": null,
+        "converted": null
+       },
+       "word": "uint64_t"
+      },
+      {
+       "~": "Memcpy",
+       "place": "Label.subject.hpp:59:5",
+       "parens": 0,
+       "field": null,
+       "k": null,
+       "src_field": "bytes",
+       "src_view": null,
+       "j": {
+        "~": "Lit",
+        "place": "Label.subject.hpp:59:25",
+        "parens": 0,
+        "value": 4,
+        "width": 32,
+        "written": "4",
+        "converted": null
+       },
+       "n": {
+        "~": "Lit",
+        "place": "Label.subject.hpp:59:28",
+        "parens": 0,
+        "value": 8,
+        "width": 32,
+        "written": "8",
+        "converted": null
+       },
+       "src_obj": null,
+       "dst_num": {
+        "~": "tuple",
+        "items": [
+         "v",
+         64
+        ]
+       },
+       "src_num": null
+      },
+      {
+       "~": "Ret",
+       "place": "Label.subject.hpp:60:5",
+       "parens": 0,
+       "value": {
+        "~": "Bswap",
+        "place": "Label.subject.hpp:60:12",
+        "parens": 0,
+        "width": 64,
+        "e": {
+         "~": "Conv",
+         "place": "Label.subject.hpp:60:12",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Label.subject.hpp:60:12",
+          "parens": 0,
+          "x": "v",
+          "what": "local",
+          "decl": "gen/Label.subject.hpp:3559"
+         },
+         "cast": false,
+         "same": true
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "uint64_t",
+     "v",
+     ";",
+     "memcpy",
+     "(",
+     "&",
+     "v",
+     ",",
+     "bytes",
+     "+",
+     "4",
+     ",",
+     "8",
+     ")",
+     ";",
+     "return",
+     "be64toh",
+     "(",
+     "v",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Label@F@number#1",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 1
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": [
+    [
+     "data",
+     "bytes"
+    ]
+   ]
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new_v",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Label.subject.hpp:32:3",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "v",
+       {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "v"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Label.subject.hpp:33:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Decl",
+       "place": "Label.subject.hpp:34:14",
+       "parens": 0,
+       "x": "big",
+       "type": {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       },
+       "value": {
+        "~": "Bswap",
+        "place": "Label.subject.hpp:34:20",
+        "parens": 0,
+        "width": 64,
+        "e": {
+         "~": "Conv",
+         "place": "Label.subject.hpp:34:20",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Label.subject.hpp:34:20",
+          "parens": 0,
+          "x": "v",
+          "what": "param",
+          "decl": "gen/Label.subject.hpp:2841"
+         },
+         "cast": false,
+         "same": true
+        }
+       },
+       "word": "uint64_t"
+      },
+      {
+       "~": "Fill",
+       "place": "Label.subject.hpp:35:5",
+       "parens": 0,
+       "field": "bytes",
+       "k": null,
+       "byte": 0,
+       "n": {
+        "~": "Lit",
+        "place": "Label.subject.hpp:35:23",
+        "parens": 0,
+        "value": 4,
+        "width": 32,
+        "written": "4",
+        "converted": null
+       }
+      },
+      {
+       "~": "Memcpy",
+       "place": "Label.subject.hpp:36:5",
+       "parens": 0,
+       "field": "bytes",
+       "k": {
+        "~": "Lit",
+        "place": "Label.subject.hpp:36:21",
+        "parens": 0,
+        "value": 4,
+        "width": 32,
+        "written": "4",
+        "converted": null
+       },
+       "src_field": null,
+       "src_view": null,
+       "j": null,
+       "n": {
+        "~": "Lit",
+        "place": "Label.subject.hpp:36:30",
+        "parens": 0,
+        "value": 8,
+        "width": 32,
+        "written": "8",
+        "converted": null
+       },
+       "src_obj": null,
+       "dst_num": null,
+       "src_num": {
+        "~": "tuple",
+        "items": [
+         "big",
+         64
+        ]
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "uint64_t",
+     "big",
+     "=",
+     "htobe64",
+     "(",
+     "v",
+     ")",
+     ";",
+     "memset",
+     "(",
+     "bytes",
+     ",",
+     "0",
+     ",",
+     "4",
+     ")",
+     ";",
+     "memcpy",
+     "(",
+     "bytes",
+     "+",
+     "4",
+     ",",
+     "&",
+     "big",
+     ",",
+     "8",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Label@F@Label#l#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "name": "new_s",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Label.subject.hpp:40:3",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "s",
+       {
+        "~": "BytesT",
+        "length": "n",
+        "readable": false,
+        "ctype": "char",
+        "fixed": null,
+        "bounds": null,
+        "written": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "s",
+     "n"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": [
+      [
+       "n",
+       "s"
+      ]
+     ]
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Label.subject.hpp:41:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "Label.subject.hpp:42:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Label.subject.hpp:42:10",
+        "parens": 0,
+        "op": "!=",
+        "a": {
+         "~": "Conv",
+         "place": "Label.subject.hpp:42:10",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Size",
+          "place": "Label.subject.hpp:42:10",
+          "parens": 0,
+          "view": "s"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Label.subject.hpp:42:15",
+         "parens": 0,
+         "value": 8,
+         "width": 64,
+         "written": "8",
+         "converted": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Block",
+        "place": "Label.subject.hpp:42:19",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Throw",
+          "place": "Label.subject.hpp:43:7",
+          "parens": 0
+         }
+        ]
+       },
+       "other": null
+      },
+      {
+       "~": "Fill",
+       "place": "Label.subject.hpp:45:5",
+       "parens": 0,
+       "field": "bytes",
+       "k": null,
+       "byte": 0,
+       "n": {
+        "~": "Lit",
+        "place": "Label.subject.hpp:45:23",
+        "parens": 0,
+        "value": 4,
+        "width": 32,
+        "written": "4",
+        "converted": null
+       }
+      },
+      {
+       "~": "Memcpy",
+       "place": "Label.subject.hpp:46:5",
+       "parens": 0,
+       "field": "bytes",
+       "k": {
+        "~": "Lit",
+        "place": "Label.subject.hpp:46:21",
+        "parens": 0,
+        "value": 4,
+        "width": 32,
+        "written": "4",
+        "converted": null
+       },
+       "src_field": null,
+       "src_view": "s",
+       "j": null,
+       "n": {
+        "~": "Lit",
+        "place": "Label.subject.hpp:46:27",
+        "parens": 0,
+        "value": 8,
+        "width": 32,
+        "written": "8",
+        "converted": null
+       },
+       "src_obj": null,
+       "dst_num": null,
+       "src_num": null
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": true,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "n",
+     "!=",
+     "8",
+     ")",
+     "{",
+     "throw",
+     "std",
+     "::",
+     "length_error",
+     "(",
+     "\"a label is made of 8 bytes\"",
+     ")",
+     ";",
+     "}",
+     "memset",
+     "(",
+     "bytes",
+     ",",
+     "0",
+     ",",
+     "4",
+     ")",
+     ";",
+     "memcpy",
+     "(",
+     "bytes",
+     "+",
+     "4",
+     ",",
+     "s",
+     ",",
+     "8",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Label@F@Label#*1C#l#",
+    "dtor": false,
+    "throws_said": [
+     "std::length_error"
+    ]
+   }
+  ],
+  "factories": [],
+  "only": true,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": null,
+  "inv_words": [],
+  "gives_usr": {
+   "~": "set",
+   "items": [
+    "c:@S@Label@F@data#1"
+   ]
+  },
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": [
+    [
+     "new_s",
+     {
+      "~": "set",
+      "items": [
+       "throws"
+      ]
+     }
+    ]
+   ]
+  }
+ }
+}

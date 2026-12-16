@@ -1,0 +1,1289 @@
+{
+ "tree": 1,
+ "class": "Seats",
+ "klass": {
+  "~": "Klass",
+  "name": "Seats",
+  "qual": "Seats",
+  "place": "Seats.subject.hpp:28:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "sat",
+    "type": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": 16,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Seats.subject.hpp:2752"
+   },
+   {
+    "~": "Field",
+    "#": 1,
+    "name": "used",
+    "type": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Seats.subject.hpp:2804"
+   },
+   {
+    "~": "Field",
+    "#": 2,
+    "name": "taken",
+    "type": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Seats.subject.hpp:2861"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "sat",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ],
+    [
+     "used",
+     {
+      "~": "ref",
+      "to": 1
+     }
+    ],
+    [
+     "taken",
+     {
+      "~": "ref",
+      "to": 2
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 3,
+    "name": "take",
+    "const": false,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": true
+    },
+    "place": "Seats.subject.hpp:38:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "at",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "at"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Seats.subject.hpp:39:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "Seats.subject.hpp:40:5",
+       "parens": 0,
+       "c": {
+        "~": "Logic",
+        "place": "Seats.subject.hpp:40:10",
+        "parens": 0,
+        "op": "||",
+        "a": {
+         "~": "Cmp",
+         "place": "Seats.subject.hpp:40:10",
+         "parens": 0,
+         "op": ">=",
+         "a": {
+          "~": "Conv",
+          "place": "Seats.subject.hpp:40:10",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Seats.subject.hpp:40:10",
+           "parens": 0,
+           "x": "at",
+           "what": "param",
+           "decl": "gen/Seats.subject.hpp:3076"
+          },
+          "cast": false,
+          "same": true
+         },
+         "b": {
+          "~": "Lit",
+          "place": "Seats.subject.hpp:40:16",
+          "parens": 0,
+          "value": 16,
+          "width": 32,
+          "written": "16",
+          "converted": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          }
+         },
+         "signed": false
+        },
+        "b": {
+         "~": "Cmp",
+         "place": "Seats.subject.hpp:40:22",
+         "parens": 0,
+         "op": "==",
+         "a": {
+          "~": "Conv",
+          "place": "Seats.subject.hpp:40:22",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 8,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": true,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Conv",
+           "place": "Seats.subject.hpp:40:22",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 8,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 8,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Elem",
+            "place": "Seats.subject.hpp:40:22",
+            "parens": 0,
+            "field": "sat",
+            "index": {
+             "~": "Conv",
+             "place": "Seats.subject.hpp:40:26",
+             "parens": 0,
+             "src": {
+              "~": "Int",
+              "width": 32,
+              "signed": false,
+              "is_bool": false
+             },
+             "dst": {
+              "~": "Int",
+              "width": 32,
+              "signed": false,
+              "is_bool": false
+             },
+             "e": {
+              "~": "Name",
+              "place": "Seats.subject.hpp:40:26",
+              "parens": 0,
+              "x": "at",
+              "what": "param",
+              "decl": "gen/Seats.subject.hpp:3076"
+             },
+             "cast": false,
+             "same": true
+            },
+            "lit": null
+           },
+           "cast": false,
+           "same": true
+          },
+          "cast": false,
+          "same": false
+         },
+         "b": {
+          "~": "Lit",
+          "place": "Seats.subject.hpp:40:33",
+          "parens": 0,
+          "value": 1,
+          "width": 32,
+          "written": "1",
+          "converted": null
+         },
+         "signed": true
+        }
+       },
+       "then": {
+        "~": "Block",
+        "place": "Seats.subject.hpp:40:37",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Ret",
+          "place": "Seats.subject.hpp:41:7",
+          "parens": 0,
+          "value": {
+           "~": "Truth",
+           "place": "Seats.subject.hpp:41:14",
+           "parens": 0,
+           "value": false
+          }
+         }
+        ]
+       },
+       "other": null
+      },
+      {
+       "~": "Set",
+       "place": "Seats.subject.hpp:43:5",
+       "parens": 0,
+       "target": {
+        "~": "Elem",
+        "place": "Seats.subject.hpp:43:5",
+        "parens": 0,
+        "field": "sat",
+        "index": {
+         "~": "Conv",
+         "place": "Seats.subject.hpp:43:9",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Seats.subject.hpp:43:9",
+          "parens": 0,
+          "x": "at",
+          "what": "param",
+          "decl": "gen/Seats.subject.hpp:3076"
+         },
+         "cast": false,
+         "same": true
+        },
+        "lit": null
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Seats.subject.hpp:43:15",
+        "parens": 0,
+        "value": 1,
+        "width": 8,
+        "written": "1",
+        "converted": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      },
+      {
+       "~": "Step",
+       "place": "Seats.subject.hpp:44:5",
+       "parens": 0,
+       "op": "++",
+       "target": {
+        "~": "Name",
+        "place": "Seats.subject.hpp:44:5",
+        "parens": 0,
+        "x": "taken",
+        "what": "field",
+        "decl": "gen/Seats.subject.hpp:2861"
+       },
+       "width": 32
+      },
+      {
+       "~": "Ite",
+       "place": "Seats.subject.hpp:45:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Seats.subject.hpp:45:10",
+        "parens": 0,
+        "op": "<",
+        "a": {
+         "~": "Conv",
+         "place": "Seats.subject.hpp:45:10",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Seats.subject.hpp:45:10",
+          "parens": 0,
+          "x": "used",
+          "what": "field",
+          "decl": "gen/Seats.subject.hpp:2804"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Bin",
+         "place": "Seats.subject.hpp:45:17",
+         "parens": 0,
+         "op": "+",
+         "a": {
+          "~": "Conv",
+          "place": "Seats.subject.hpp:45:17",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Seats.subject.hpp:45:17",
+           "parens": 0,
+           "x": "at",
+           "what": "param",
+           "decl": "gen/Seats.subject.hpp:3076"
+          },
+          "cast": false,
+          "same": true
+         },
+         "b": {
+          "~": "Lit",
+          "place": "Seats.subject.hpp:45:22",
+          "parens": 0,
+          "value": 1,
+          "width": 32,
+          "written": "1",
+          "converted": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          }
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Block",
+        "place": "Seats.subject.hpp:45:26",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Set",
+          "place": "Seats.subject.hpp:46:7",
+          "parens": 0,
+          "target": {
+           "~": "Name",
+           "place": "Seats.subject.hpp:46:7",
+           "parens": 0,
+           "x": "used",
+           "what": "field",
+           "decl": "gen/Seats.subject.hpp:2804"
+          },
+          "value": {
+           "~": "Bin",
+           "place": "Seats.subject.hpp:46:14",
+           "parens": 0,
+           "op": "+",
+           "a": {
+            "~": "Conv",
+            "place": "Seats.subject.hpp:46:14",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Name",
+             "place": "Seats.subject.hpp:46:14",
+             "parens": 0,
+             "x": "at",
+             "what": "param",
+             "decl": "gen/Seats.subject.hpp:3076"
+            },
+            "cast": false,
+            "same": true
+           },
+           "b": {
+            "~": "Lit",
+            "place": "Seats.subject.hpp:46:19",
+            "parens": 0,
+            "value": 1,
+            "width": 32,
+            "written": "1",
+            "converted": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            }
+           }
+          }
+         }
+        ]
+       },
+       "other": null
+      },
+      {
+       "~": "Ret",
+       "place": "Seats.subject.hpp:48:5",
+       "parens": 0,
+       "value": {
+        "~": "Truth",
+        "place": "Seats.subject.hpp:48:12",
+        "parens": 0,
+        "value": true
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "at",
+     ">=",
+     "16",
+     "||",
+     "sat",
+     "[",
+     "at",
+     "]",
+     "==",
+     "1",
+     ")",
+     "{",
+     "return",
+     "false",
+     ";",
+     "}",
+     "sat",
+     "[",
+     "at",
+     "]",
+     "=",
+     "1",
+     ";",
+     "taken",
+     "++",
+     ";",
+     "if",
+     "(",
+     "used",
+     "<",
+     "at",
+     "+",
+     "1",
+     ")",
+     "{",
+     "used",
+     "=",
+     "at",
+     "+",
+     "1",
+     ";",
+     "}",
+     "return",
+     "true",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Seats@F@take#i#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 4,
+    "name": "full",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": true
+    },
+    "place": "Seats.subject.hpp:52:8",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Seats.subject.hpp:53:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "End",
+       "place": "Seats.subject.hpp:54:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Seats.subject.hpp:54:5",
+        "parens": 0,
+        "op": "<=",
+        "a": {
+         "~": "Conv",
+         "place": "Seats.subject.hpp:54:5",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Seats.subject.hpp:54:5",
+          "parens": 0,
+          "x": "taken",
+          "what": "field",
+          "decl": "gen/Seats.subject.hpp:2861"
+         },
+         "cast": false,
+         "same": false
+        },
+        "b": {
+         "~": "Conv",
+         "place": "Seats.subject.hpp:54:5",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Seats.subject.hpp:54:5",
+          "parens": 0,
+          "x": "used",
+          "what": "field",
+          "decl": "gen/Seats.subject.hpp:2804"
+         },
+         "cast": false,
+         "same": false
+        },
+        "signed": false
+       },
+       "how": "assert"
+      },
+      {
+       "~": "Ret",
+       "place": "Seats.subject.hpp:55:5",
+       "parens": 0,
+       "value": {
+        "~": "Value",
+        "place": "Seats.subject.hpp:55:12",
+        "parens": 0,
+        "c": {
+         "~": "Cmp",
+         "place": "Seats.subject.hpp:55:12",
+         "parens": 0,
+         "op": "==",
+         "a": {
+          "~": "Conv",
+          "place": "Seats.subject.hpp:55:12",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Seats.subject.hpp:55:12",
+           "parens": 0,
+           "x": "taken",
+           "what": "field",
+           "decl": "gen/Seats.subject.hpp:2861"
+          },
+          "cast": false,
+          "same": false
+         },
+         "b": {
+          "~": "Lit",
+          "place": "Seats.subject.hpp:55:21",
+          "parens": 0,
+          "value": 16,
+          "width": 32,
+          "written": "16",
+          "converted": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          }
+         },
+         "signed": false
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": true,
+    "words": [
+     "{",
+     "assert",
+     "(",
+     "taken",
+     "<=",
+     "used",
+     ")",
+     ";",
+     "return",
+     "taken",
+     "==",
+     "16",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Seats@F@full#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 5,
+    "name": "clear",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Seats.subject.hpp:59:8",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Seats.subject.hpp:60:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Memset",
+       "place": "Seats.subject.hpp:61:5",
+       "parens": 0,
+       "field": "sat",
+       "byte": 0
+      },
+      {
+       "~": "Set",
+       "place": "Seats.subject.hpp:62:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Seats.subject.hpp:62:5",
+        "parens": 0,
+        "x": "used",
+        "what": "field",
+        "decl": "gen/Seats.subject.hpp:2804"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Seats.subject.hpp:62:12",
+        "parens": 0,
+        "value": 0,
+        "width": 32,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Seats.subject.hpp:63:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Seats.subject.hpp:63:5",
+        "parens": 0,
+        "x": "taken",
+        "what": "field",
+        "decl": "gen/Seats.subject.hpp:2861"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Seats.subject.hpp:63:13",
+        "parens": 0,
+        "value": 0,
+        "width": 32,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "memset",
+     "(",
+     "sat",
+     ",",
+     "0",
+     ",",
+     "sizeof",
+     "(",
+     "sat",
+     ")",
+     ")",
+     ";",
+     "used",
+     "=",
+     "0",
+     ";",
+     "taken",
+     "=",
+     "0",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Seats@F@clear#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 3
+   },
+   {
+    "~": "ref",
+    "to": 4
+   },
+   {
+    "~": "ref",
+    "to": 5
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Seats.subject.hpp:35:3",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Seats.subject.hpp:35:51",
+     "parens": 0,
+     "stmts": []
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "}"
+    ],
+    "inits": [
+     {
+      "~": "Init",
+      "place": "Seats.subject.hpp:35:22",
+      "parens": 0,
+      "field": "sat",
+      "value": null
+     },
+     {
+      "~": "Init",
+      "place": "Seats.subject.hpp:35:29",
+      "parens": 0,
+      "field": "used",
+      "value": {
+       "~": "Lit",
+       "place": "Seats.subject.hpp:35:35",
+       "parens": 0,
+       "value": 0,
+       "width": 32,
+       "written": "0",
+       "converted": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      }
+     },
+     {
+      "~": "Init",
+      "place": "Seats.subject.hpp:35:40",
+      "parens": 0,
+      "field": "taken",
+      "value": {
+       "~": "Lit",
+       "place": "Seats.subject.hpp:35:47",
+       "parens": 0,
+       "value": 0,
+       "width": 32,
+       "written": "0",
+       "converted": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      }
+     }
+    ],
+    "unread": null,
+    "usr": "c:@S@Seats@F@Seats#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Logic",
+   "place": "Seats.subject.hpp:68:12",
+   "parens": 0,
+   "op": "&&",
+   "a": {
+    "~": "Logic",
+    "place": "Seats.subject.hpp:68:12",
+    "parens": 0,
+    "op": "&&",
+    "a": {
+     "~": "Cmp",
+     "place": "Seats.subject.hpp:68:12",
+     "parens": 0,
+     "op": "<=",
+     "a": {
+      "~": "Conv",
+      "place": "Seats.subject.hpp:68:12",
+      "parens": 0,
+      "src": {
+       "~": "Int",
+       "width": 32,
+       "signed": false,
+       "is_bool": false
+      },
+      "dst": {
+       "~": "Int",
+       "width": 32,
+       "signed": false,
+       "is_bool": false
+      },
+      "e": {
+       "~": "Name",
+       "place": "Seats.subject.hpp:68:12",
+       "parens": 0,
+       "x": "used",
+       "what": "field",
+       "decl": "gen/Seats.subject.hpp:2804"
+      },
+      "cast": false,
+      "same": false
+     },
+     "b": {
+      "~": "Lit",
+      "place": "Seats.subject.hpp:68:20",
+      "parens": 0,
+      "value": 16,
+      "width": 32,
+      "written": "16",
+      "converted": {
+       "~": "Int",
+       "width": 32,
+       "signed": false,
+       "is_bool": false
+      }
+     },
+     "signed": false
+    },
+    "b": {
+     "~": "Cmp",
+     "place": "Seats.subject.hpp:68:26",
+     "parens": 0,
+     "op": "==",
+     "a": {
+      "~": "Conv",
+      "place": "Seats.subject.hpp:68:26",
+      "parens": 0,
+      "src": {
+       "~": "Int",
+       "width": 32,
+       "signed": false,
+       "is_bool": false
+      },
+      "dst": {
+       "~": "Int",
+       "width": 64,
+       "signed": true,
+       "is_bool": false
+      },
+      "e": {
+       "~": "Conv",
+       "place": "Seats.subject.hpp:68:26",
+       "parens": 0,
+       "src": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       },
+       "dst": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       },
+       "e": {
+        "~": "Name",
+        "place": "Seats.subject.hpp:68:26",
+        "parens": 0,
+        "x": "taken",
+        "what": "field",
+        "decl": "gen/Seats.subject.hpp:2861"
+       },
+       "cast": false,
+       "same": false
+      },
+      "cast": false,
+      "same": false
+     },
+     "b": {
+      "~": "Count",
+      "place": "Seats.subject.hpp:68:35",
+      "parens": 0,
+      "field": "sat",
+      "lo": {
+       "~": "Lit",
+       "place": "Seats.subject.hpp:68:47",
+       "parens": 0,
+       "value": 0,
+       "width": 64,
+       "written": null,
+       "converted": null
+      },
+      "hi": {
+       "~": "Lit",
+       "place": "Seats.subject.hpp:68:58",
+       "parens": 0,
+       "value": 16,
+       "width": 64,
+       "written": null,
+       "converted": null
+      },
+      "value": {
+       "~": "Lit",
+       "place": "Seats.subject.hpp:68:62",
+       "parens": 0,
+       "value": 1,
+       "width": 8,
+       "written": null,
+       "converted": null
+      },
+      "width": 64
+     },
+     "signed": true
+    }
+   },
+   "b": {
+    "~": "Cmp",
+    "place": "Seats.subject.hpp:68:69",
+    "parens": 0,
+    "op": "==",
+    "a": {
+     "~": "Count",
+     "place": "Seats.subject.hpp:68:69",
+     "parens": 0,
+     "field": "sat",
+     "lo": {
+      "~": "Conv",
+      "place": "Seats.subject.hpp:68:87",
+      "parens": 0,
+      "src": {
+       "~": "Int",
+       "width": 32,
+       "signed": false,
+       "is_bool": false
+      },
+      "dst": {
+       "~": "Int",
+       "width": 32,
+       "signed": false,
+       "is_bool": false
+      },
+      "e": {
+       "~": "Name",
+       "place": "Seats.subject.hpp:68:87",
+       "parens": 0,
+       "x": "used",
+       "what": "field",
+       "decl": "gen/Seats.subject.hpp:2804"
+      },
+      "cast": false,
+      "same": false
+     },
+     "hi": {
+      "~": "Lit",
+      "place": "Seats.subject.hpp:68:99",
+      "parens": 0,
+      "value": 16,
+      "width": 64,
+      "written": null,
+      "converted": null
+     },
+     "value": {
+      "~": "Lit",
+      "place": "Seats.subject.hpp:68:103",
+      "parens": 0,
+      "value": 1,
+      "width": 8,
+      "written": null,
+      "converted": null
+     },
+     "width": 64
+    },
+    "b": {
+     "~": "Lit",
+     "place": "Seats.subject.hpp:68:110",
+     "parens": 0,
+     "value": 0,
+     "width": 64,
+     "written": "0",
+     "converted": {
+      "~": "Int",
+      "width": 64,
+      "signed": true,
+      "is_bool": false
+     }
+    },
+    "signed": true
+   }
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "used",
+   "<=",
+   "16",
+   "&&",
+   "taken",
+   "==",
+   "std",
+   "::",
+   "count",
+   "(",
+   "sat",
+   ",",
+   "sat",
+   "+",
+   "16",
+   ",",
+   "1",
+   ")",
+   "&&",
+   "std",
+   "::",
+   "count",
+   "(",
+   "sat",
+   "+",
+   "used",
+   ",",
+   "sat",
+   "+",
+   "16",
+   ",",
+   "1",
+   ")",
+   "==",
+   "0",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  }
+ }
+}

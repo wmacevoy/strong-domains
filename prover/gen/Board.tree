@@ -1,0 +1,986 @@
+{
+ "tree": 1,
+ "class": "Board",
+ "klass": {
+  "~": "Klass",
+  "name": "Board",
+  "qual": "Stats::Board",
+  "place": "Board.subject.hpp:46:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "seen",
+    "type": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": 101,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Board.subject.hpp:3111"
+   },
+   {
+    "~": "Field",
+    "#": 1,
+    "name": "marks",
+    "type": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Board.subject.hpp:3133"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "seen",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ],
+    [
+     "marks",
+     {
+      "~": "ref",
+      "to": 1
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 2,
+    "name": "mark",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Board.subject.hpp:55:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "s",
+       {
+        "~": "ClassT",
+        "#": 3,
+        "k": {
+         "~": "Klass",
+         "#": 4,
+         "name": "Score",
+         "qual": "Stats::Score",
+         "place": "Board.subject.hpp:26:7",
+         "is_function": false,
+         "fields": [
+          {
+           "~": "Field",
+           "#": 5,
+           "name": "value",
+           "type": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "count": null,
+           "chars": false,
+           "buffer": null,
+           "decl": "gen/Board.subject.hpp:2788"
+          }
+         ],
+         "field": {
+          "~": "dict",
+          "items": [
+           [
+            "value",
+            {
+             "~": "ref",
+             "to": 5
+            }
+           ]
+          ]
+         },
+         "constants": {
+          "~": "dict",
+          "items": [
+           [
+            "MOST",
+            100
+           ]
+          ]
+         },
+         "constant_usrs": {
+          "~": "dict",
+          "items": [
+           [
+            "c:@N@Stats@S@Score@MOST",
+            "MOST"
+           ]
+          ]
+         },
+         "methods": [
+          {
+           "~": "Method",
+           "#": 6,
+           "name": "number",
+           "const": true,
+           "public": true,
+           "result": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "place": "Board.subject.hpp:37:12",
+           "params": [],
+           "declared": [],
+           "lengths": {
+            "~": "dict",
+            "items": []
+           },
+           "lent": [],
+           "borrowed": [],
+           "body": {
+            "~": "Block",
+            "place": "Board.subject.hpp:37:42",
+            "parens": 0,
+            "stmts": [
+             {
+              "~": "Ret",
+              "place": "Board.subject.hpp:37:44",
+              "parens": 0,
+              "value": {
+               "~": "Conv",
+               "place": "Board.subject.hpp:37:51",
+               "parens": 0,
+               "src": {
+                "~": "Int",
+                "width": 32,
+                "signed": false,
+                "is_bool": false
+               },
+               "dst": {
+                "~": "Int",
+                "width": 32,
+                "signed": false,
+                "is_bool": false
+               },
+               "e": {
+                "~": "Name",
+                "place": "Board.subject.hpp:37:51",
+                "parens": 0,
+                "x": "value",
+                "what": "field",
+                "decl": "gen/Board.subject.hpp:2788"
+               },
+               "cast": false,
+               "same": false
+              }
+             }
+            ]
+           },
+           "pre": [],
+           "tested": false,
+           "fuel": false,
+           "post": [],
+           "rec": false,
+           "throws": false,
+           "world": false,
+           "ends": false,
+           "words": [
+            "{",
+            "return",
+            "value",
+            ";",
+            "}"
+           ],
+           "inits": [],
+           "unread": null,
+           "usr": "c:@N@Stats@S@Score@F@number#1",
+           "dtor": false,
+           "throws_said": null
+          }
+         ],
+         "public": [
+          {
+           "~": "ref",
+           "to": 6
+          }
+         ],
+         "gives": {
+          "~": "dict",
+          "items": []
+         },
+         "uses": {
+          "~": "dict",
+          "items": []
+         },
+         "ctors": [
+          {
+           "~": "Method",
+           "#": 7,
+           "name": "new",
+           "const": false,
+           "public": true,
+           "result": null,
+           "place": "Board.subject.hpp:35:12",
+           "params": [
+            {
+             "~": "tuple",
+             "items": [
+              "raw",
+              {
+               "~": "Int",
+               "width": 32,
+               "signed": false,
+               "is_bool": false
+              }
+             ]
+            }
+           ],
+           "declared": [
+            "raw"
+           ],
+           "lengths": {
+            "~": "dict",
+            "items": []
+           },
+           "lent": [],
+           "borrowed": [],
+           "body": {
+            "~": "Block",
+            "place": "Board.subject.hpp:35:68",
+            "parens": 0,
+            "stmts": [
+             {
+              "~": "Skip",
+              "place": "Board.subject.hpp:35:70",
+              "parens": 0
+             }
+            ]
+           },
+           "pre": [
+            {
+             "~": "Cmp",
+             "place": "Board.subject.hpp:35:81",
+             "parens": 0,
+             "op": "<=",
+             "a": {
+              "~": "Conv",
+              "place": "Board.subject.hpp:35:81",
+              "parens": 0,
+              "src": {
+               "~": "Int",
+               "width": 32,
+               "signed": false,
+               "is_bool": false
+              },
+              "dst": {
+               "~": "Int",
+               "width": 32,
+               "signed": false,
+               "is_bool": false
+              },
+              "e": {
+               "~": "Name",
+               "place": "Board.subject.hpp:35:81",
+               "parens": 0,
+               "x": "raw",
+               "what": "param",
+               "decl": "gen/Board.subject.hpp:2831"
+              },
+              "cast": false,
+              "same": true
+             },
+             "b": {
+              "~": "Lit",
+              "place": "Board.subject.hpp:35:88",
+              "parens": 0,
+              "value": 100,
+              "width": 32,
+              "written": null,
+              "converted": null
+             },
+             "signed": false
+            }
+           ],
+           "tested": false,
+           "fuel": false,
+           "post": [],
+           "rec": false,
+           "throws": false,
+           "world": false,
+           "ends": false,
+           "words": [
+            "{",
+            "prooc_pre",
+            "(",
+            "raw",
+            "<=",
+            "MOST",
+            ")",
+            ";",
+            "}"
+           ],
+           "inits": [
+            {
+             "~": "Init",
+             "place": "Board.subject.hpp:35:55",
+             "parens": 0,
+             "field": "value",
+             "value": {
+              "~": "Conv",
+              "place": "Board.subject.hpp:35:62",
+              "parens": 0,
+              "src": {
+               "~": "Int",
+               "width": 32,
+               "signed": false,
+               "is_bool": false
+              },
+              "dst": {
+               "~": "Int",
+               "width": 32,
+               "signed": false,
+               "is_bool": false
+              },
+              "e": {
+               "~": "Name",
+               "place": "Board.subject.hpp:35:62",
+               "parens": 0,
+               "x": "raw",
+               "what": "param",
+               "decl": "gen/Board.subject.hpp:2831"
+              },
+              "cast": false,
+              "same": true
+             }
+            }
+           ],
+           "unread": null,
+           "usr": "c:@N@Stats@S@Score@F@Score#i#",
+           "dtor": false,
+           "throws_said": null
+          }
+         ],
+         "factories": [],
+         "only": false,
+         "handles": {
+          "~": "set",
+          "items": []
+         },
+         "inv": {
+          "~": "Cmp",
+          "place": "Board.subject.hpp:39:35",
+          "parens": 0,
+          "op": "<=",
+          "a": {
+           "~": "Conv",
+           "place": "Board.subject.hpp:39:35",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "Board.subject.hpp:39:35",
+            "parens": 0,
+            "x": "value",
+            "what": "field",
+            "decl": "gen/Board.subject.hpp:2788"
+           },
+           "cast": false,
+           "same": false
+          },
+          "b": {
+           "~": "Lit",
+           "place": "Board.subject.hpp:39:44",
+           "parens": 0,
+           "value": 100,
+           "width": 32,
+           "written": null,
+           "converted": null
+          },
+          "signed": false
+         },
+         "inv_words": [
+          "{",
+          "return",
+          "value",
+          "<=",
+          "MOST",
+          ";",
+          "}"
+         ],
+         "usr": "c:@N@Stats@S@Score"
+        },
+        "at": null,
+        "qual": "Stats::Score",
+        "ga": ""
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "s"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Board.subject.hpp:56:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Compound",
+       "place": "Board.subject.hpp:57:5",
+       "parens": 0,
+       "op": "+=",
+       "target": {
+        "~": "Elem",
+        "place": "Board.subject.hpp:57:5",
+        "parens": 0,
+        "field": "seen",
+        "index": {
+         "~": "OtherCall",
+         "place": "Board.subject.hpp:57:10",
+         "parens": 0,
+         "obj": "s",
+         "klass": {
+          "~": "ref",
+          "to": 3
+         },
+         "method": {
+          "~": "ref",
+          "to": 6
+         },
+         "args": [],
+         "fn": false,
+         "field": false
+        },
+        "lit": null
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Board.subject.hpp:57:25",
+        "parens": 0,
+        "value": 1,
+        "width": 32,
+        "written": "1",
+        "converted": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      },
+      {
+       "~": "Compound",
+       "place": "Board.subject.hpp:58:5",
+       "parens": 0,
+       "op": "+=",
+       "target": {
+        "~": "Name",
+        "place": "Board.subject.hpp:58:5",
+        "parens": 0,
+        "x": "marks",
+        "what": "field",
+        "decl": "gen/Board.subject.hpp:3133"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Board.subject.hpp:58:14",
+        "parens": 0,
+        "value": 1,
+        "width": 32,
+        "written": "1",
+        "converted": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "seen",
+     "[",
+     "s",
+     ".",
+     "number",
+     "(",
+     ")",
+     "]",
+     "+=",
+     "1",
+     ";",
+     "marks",
+     "+=",
+     "1",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Stats@S@Board@F@mark#$@N@Stats@S@Score#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 8,
+    "name": "mark_number",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Board.subject.hpp:61:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "n",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "n"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Board.subject.hpp:62:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "ObjDecl",
+       "place": "Board.subject.hpp:63:11",
+       "parens": 0,
+       "x": "s",
+       "klass": {
+        "~": "ClassT",
+        "k": {
+         "~": "ref",
+         "to": 4
+        },
+        "at": null,
+        "qual": "Stats::Score",
+        "ga": ""
+       },
+       "args": [
+        {
+         "~": "Div",
+         "place": "Board.subject.hpp:63:14",
+         "parens": 0,
+         "op": "%",
+         "a": {
+          "~": "Conv",
+          "place": "Board.subject.hpp:63:14",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Board.subject.hpp:63:14",
+           "parens": 0,
+           "x": "n",
+           "what": "param",
+           "decl": "gen/Board.subject.hpp:3306"
+          },
+          "cast": false,
+          "same": true
+         },
+         "b": {
+          "~": "Lit",
+          "place": "Board.subject.hpp:63:18",
+          "parens": 0,
+          "value": 101,
+          "width": 32,
+          "written": "101",
+          "converted": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          }
+         },
+         "known": true
+        }
+       ],
+       "ctor": {
+        "~": "ref",
+        "to": 7
+       },
+       "changed": false
+      },
+      {
+       "~": "CallStmt",
+       "place": "Board.subject.hpp:64:5",
+       "parens": 0,
+       "call": {
+        "~": "Call",
+        "place": "Board.subject.hpp:64:5",
+        "parens": 0,
+        "method": {
+         "~": "ref",
+         "to": 2
+        },
+        "args": [
+         {
+          "~": "Name",
+          "place": "Board.subject.hpp:64:11",
+          "parens": 0,
+          "x": "s",
+          "what": "object",
+          "decl": "gen/Board.subject.hpp:3333"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "Score",
+     "s",
+     "(",
+     "n",
+     "%",
+     "101",
+     ")",
+     ";",
+     "mark",
+     "(",
+     "s",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Stats@S@Board@F@mark_number#i#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 9,
+    "name": "times",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Board.subject.hpp:67:12",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "s",
+       {
+        "~": "ClassT",
+        "#": 10,
+        "k": {
+         "~": "ref",
+         "to": 4
+        },
+        "at": null,
+        "qual": "Stats::Score",
+        "ga": ""
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "s"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Board.subject.hpp:67:44",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Board.subject.hpp:67:46",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Board.subject.hpp:67:53",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Elem",
+         "place": "Board.subject.hpp:67:53",
+         "parens": 0,
+         "field": "seen",
+         "index": {
+          "~": "OtherCall",
+          "place": "Board.subject.hpp:67:58",
+          "parens": 0,
+          "obj": "s",
+          "klass": {
+           "~": "ref",
+           "to": 10
+          },
+          "method": {
+           "~": "ref",
+           "to": 6
+          },
+          "args": [],
+          "fn": false,
+          "field": false
+         },
+         "lit": null
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "seen",
+     "[",
+     "s",
+     ".",
+     "number",
+     "(",
+     ")",
+     "]",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Stats@S@Board@F@times#$@N@Stats@S@Score#1",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 2
+   },
+   {
+    "~": "ref",
+    "to": 8
+   },
+   {
+    "~": "ref",
+    "to": 9
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": [
+    [
+     "Score",
+     {
+      "~": "ref",
+      "to": 4
+     }
+    ]
+   ]
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Board.subject.hpp:53:3",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Board.subject.hpp:53:41",
+     "parens": 0,
+     "stmts": []
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "}"
+    ],
+    "inits": [
+     {
+      "~": "Init",
+      "place": "Board.subject.hpp:53:22",
+      "parens": 0,
+      "field": "seen",
+      "value": null
+     },
+     {
+      "~": "Init",
+      "place": "Board.subject.hpp:53:30",
+      "parens": 0,
+      "field": "marks",
+      "value": {
+       "~": "Lit",
+       "place": "Board.subject.hpp:53:37",
+       "parens": 0,
+       "value": 0,
+       "width": 32,
+       "written": "0",
+       "converted": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      }
+     }
+    ],
+    "unread": null,
+    "usr": "c:@N@Stats@S@Board@F@Board#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Truth",
+   "place": "Board.subject.hpp:69:35",
+   "parens": 0,
+   "value": true
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "true",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  }
+ }
+}

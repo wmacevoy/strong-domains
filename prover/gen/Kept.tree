@@ -1,0 +1,1653 @@
+{
+ "tree": 1,
+ "class": "Kept",
+ "klass": {
+  "~": "Klass",
+  "name": "Kept",
+  "qual": "Kept",
+  "place": "Kept.subject.hpp:26:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "got",
+    "type": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Kept.subject.hpp:2721"
+   },
+   {
+    "~": "Field",
+    "#": 1,
+    "name": "bytes",
+    "type": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": 8,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Kept.subject.hpp:2775"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "got",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ],
+    [
+     "bytes",
+     {
+      "~": "ref",
+      "to": 1
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 2,
+    "name": "take",
+    "const": false,
+    "public": false,
+    "result": null,
+    "place": "Kept.subject.hpp:33:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "part",
+       {
+        "~": "BytesT",
+        "length": null,
+        "readable": true,
+        "ctype": "Strong::subarray<const unsigned char *>",
+        "fixed": null,
+        "bounds": null,
+        "written": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "part"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Kept.subject.hpp:34:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "Kept.subject.hpp:35:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Kept.subject.hpp:35:10",
+        "parens": 0,
+        "op": "<",
+        "a": {
+         "~": "Size",
+         "place": "Kept.subject.hpp:35:10",
+         "parens": 0,
+         "view": "part"
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Kept.subject.hpp:35:24",
+         "parens": 0,
+         "value": 8,
+         "width": 64,
+         "written": "8",
+         "converted": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Block",
+        "place": "Kept.subject.hpp:35:28",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Ret",
+          "place": "Kept.subject.hpp:36:7",
+          "parens": 0,
+          "value": null
+         }
+        ]
+       },
+       "other": null
+      },
+      {
+       "~": "Memcpy",
+       "place": "Kept.subject.hpp:38:5",
+       "parens": 0,
+       "field": "bytes",
+       "k": null,
+       "src_field": null,
+       "src_view": "part",
+       "j": {
+        "~": "Lit",
+        "place": "Kept.subject.hpp:38:23",
+        "parens": 0,
+        "value": 0,
+        "width": 64,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        }
+       },
+       "n": {
+        "~": "Lit",
+        "place": "Kept.subject.hpp:38:26",
+        "parens": 0,
+        "value": 8,
+        "width": 64,
+        "written": "8",
+        "converted": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        }
+       },
+       "src_obj": null,
+       "dst_num": null,
+       "src_num": null
+      },
+      {
+       "~": "Set",
+       "place": "Kept.subject.hpp:39:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Kept.subject.hpp:39:5",
+        "parens": 0,
+        "x": "got",
+        "what": "field",
+        "decl": "gen/Kept.subject.hpp:2721"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Kept.subject.hpp:39:11",
+        "parens": 0,
+        "value": 1,
+        "width": 32,
+        "written": "1",
+        "converted": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "part",
+     ".",
+     "size",
+     "(",
+     ")",
+     "<",
+     "8",
+     ")",
+     "{",
+     "return",
+     ";",
+     "}",
+     "part",
+     ".",
+     "copy",
+     "(",
+     "bytes",
+     ",",
+     "0",
+     ",",
+     "8",
+     ")",
+     ";",
+     "got",
+     "=",
+     "1",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Kept@F@take#$@N@Strong@S@subarray>#*1c#v#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 3,
+    "name": "keep",
+    "const": false,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Kept.subject.hpp:57:12",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "data",
+       {
+        "~": "BytesT",
+        "length": null,
+        "readable": true,
+        "ctype": "Strong::subarray<const unsigned char *>",
+        "fixed": null,
+        "bounds": null,
+        "written": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "data"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Kept.subject.hpp:58:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "Kept.subject.hpp:59:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Kept.subject.hpp:59:10",
+        "parens": 0,
+        "op": "<",
+        "a": {
+         "~": "Size",
+         "place": "Kept.subject.hpp:59:10",
+         "parens": 0,
+         "view": "data"
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Kept.subject.hpp:59:24",
+         "parens": 0,
+         "value": 9,
+         "width": 64,
+         "written": "9",
+         "converted": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Block",
+        "place": "Kept.subject.hpp:59:28",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Ret",
+          "place": "Kept.subject.hpp:60:7",
+          "parens": 0,
+          "value": {
+           "~": "Lit",
+           "place": "Kept.subject.hpp:60:14",
+           "parens": 0,
+           "value": 0,
+           "width": 32,
+           "written": "0",
+           "converted": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           }
+          }
+         }
+        ]
+       },
+       "other": null
+      },
+      {
+       "~": "Memcpy",
+       "place": "Kept.subject.hpp:62:5",
+       "parens": 0,
+       "field": "bytes",
+       "k": null,
+       "src_field": null,
+       "src_view": "data",
+       "j": {
+        "~": "Lit",
+        "place": "Kept.subject.hpp:62:23",
+        "parens": 0,
+        "value": 1,
+        "width": 64,
+        "written": "1",
+        "converted": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        }
+       },
+       "n": {
+        "~": "Lit",
+        "place": "Kept.subject.hpp:62:26",
+        "parens": 0,
+        "value": 8,
+        "width": 64,
+        "written": "8",
+        "converted": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        }
+       },
+       "src_obj": null,
+       "dst_num": null,
+       "src_num": null
+      },
+      {
+       "~": "Set",
+       "place": "Kept.subject.hpp:63:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Kept.subject.hpp:63:5",
+        "parens": 0,
+        "x": "got",
+        "what": "field",
+        "decl": "gen/Kept.subject.hpp:2721"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Kept.subject.hpp:63:11",
+        "parens": 0,
+        "value": 1,
+        "width": 32,
+        "written": "1",
+        "converted": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      },
+      {
+       "~": "Ret",
+       "place": "Kept.subject.hpp:64:5",
+       "parens": 0,
+       "value": {
+        "~": "Lit",
+        "place": "Kept.subject.hpp:64:12",
+        "parens": 0,
+        "value": 1,
+        "width": 32,
+        "written": "1",
+        "converted": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "data",
+     ".",
+     "size",
+     "(",
+     ")",
+     "<",
+     "9",
+     ")",
+     "{",
+     "return",
+     "0",
+     ";",
+     "}",
+     "data",
+     ".",
+     "copy",
+     "(",
+     "bytes",
+     ",",
+     "1",
+     ",",
+     "8",
+     ")",
+     ";",
+     "got",
+     "=",
+     "1",
+     ";",
+     "return",
+     "1",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Kept@F@keep#$@N@Strong@S@subarray>#*1c#v#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 4,
+    "name": "keep_from",
+    "const": false,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Kept.subject.hpp:68:12",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "data",
+       {
+        "~": "BytesT",
+        "length": null,
+        "readable": true,
+        "ctype": "Strong::subarray<const unsigned char *>",
+        "fixed": null,
+        "bounds": null,
+        "written": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "data"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Kept.subject.hpp:69:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "Kept.subject.hpp:70:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Kept.subject.hpp:70:10",
+        "parens": 0,
+        "op": "<",
+        "a": {
+         "~": "Size",
+         "place": "Kept.subject.hpp:70:10",
+         "parens": 0,
+         "view": "data"
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Kept.subject.hpp:70:24",
+         "parens": 0,
+         "value": 9,
+         "width": 64,
+         "written": "9",
+         "converted": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Block",
+        "place": "Kept.subject.hpp:70:28",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Ret",
+          "place": "Kept.subject.hpp:71:7",
+          "parens": 0,
+          "value": {
+           "~": "Lit",
+           "place": "Kept.subject.hpp:71:14",
+           "parens": 0,
+           "value": 0,
+           "width": 32,
+           "written": "0",
+           "converted": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           }
+          }
+         }
+        ]
+       },
+       "other": null
+      },
+      {
+       "~": "CallStmt",
+       "place": "Kept.subject.hpp:73:5",
+       "parens": 0,
+       "call": {
+        "~": "Call",
+        "place": "Kept.subject.hpp:73:5",
+        "parens": 0,
+        "method": {
+         "~": "ref",
+         "to": 2
+        },
+        "args": [
+         {
+          "~": "Sub",
+          "place": "Kept.subject.hpp:73:11",
+          "parens": 0,
+          "view": "data",
+          "j": {
+           "~": "Lit",
+           "place": "Kept.subject.hpp:73:21",
+           "parens": 0,
+           "value": 1,
+           "width": 64,
+           "written": "1",
+           "converted": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           }
+          },
+          "n": {
+           "~": "Lit",
+           "place": "Kept.subject.hpp:73:24",
+           "parens": 0,
+           "value": 8,
+           "width": 64,
+           "written": "8",
+           "converted": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           }
+          },
+          "field": null
+         }
+        ]
+       }
+      },
+      {
+       "~": "Ret",
+       "place": "Kept.subject.hpp:74:5",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Kept.subject.hpp:74:12",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Kept.subject.hpp:74:12",
+         "parens": 0,
+         "x": "got",
+         "what": "field",
+         "decl": "gen/Kept.subject.hpp:2721"
+        },
+        "cast": false,
+        "same": true
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "data",
+     ".",
+     "size",
+     "(",
+     ")",
+     "<",
+     "9",
+     ")",
+     "{",
+     "return",
+     "0",
+     ";",
+     "}",
+     "take",
+     "(",
+     "data",
+     ".",
+     "sub",
+     "(",
+     "1",
+     ",",
+     "8",
+     ")",
+     ")",
+     ";",
+     "return",
+     "got",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Kept@F@keep_from#$@N@Strong@S@subarray>#*1c#v#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 5,
+    "name": "keep_all",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Kept.subject.hpp:78:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "data",
+       {
+        "~": "BytesT",
+        "length": null,
+        "readable": true,
+        "ctype": "Strong::subarray<const unsigned char *>",
+        "fixed": null,
+        "bounds": null,
+        "written": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "data"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Kept.subject.hpp:78:73",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "CallStmt",
+       "place": "Kept.subject.hpp:78:75",
+       "parens": 0,
+       "call": {
+        "~": "Call",
+        "place": "Kept.subject.hpp:78:75",
+        "parens": 0,
+        "method": {
+         "~": "ref",
+         "to": 2
+        },
+        "args": [
+         {
+          "~": "Name",
+          "place": "Kept.subject.hpp:78:81",
+          "parens": 0,
+          "x": "data",
+          "what": "param",
+          "decl": ""
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "take",
+     "(",
+     "data",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Kept@F@keep_all#$@N@Strong@S@subarray>#*1c#v#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 6,
+    "name": "forget",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Kept.subject.hpp:82:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "forget",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "forget"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Kept.subject.hpp:83:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "Kept.subject.hpp:84:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Kept.subject.hpp:84:10",
+        "parens": 0,
+        "op": "!=",
+        "a": {
+         "~": "Conv",
+         "place": "Kept.subject.hpp:84:10",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Kept.subject.hpp:84:10",
+          "parens": 0,
+          "x": "forget",
+          "what": "param",
+          "decl": "gen/Kept.subject.hpp:4411"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Kept.subject.hpp:84:20",
+         "parens": 0,
+         "value": 0,
+         "width": 32,
+         "written": "0",
+         "converted": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Block",
+        "place": "Kept.subject.hpp:84:24",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Set",
+          "place": "Kept.subject.hpp:85:7",
+          "parens": 0,
+          "target": {
+           "~": "Name",
+           "place": "Kept.subject.hpp:85:7",
+           "parens": 0,
+           "x": "got",
+           "what": "field",
+           "decl": "gen/Kept.subject.hpp:2721"
+          },
+          "value": {
+           "~": "Lit",
+           "place": "Kept.subject.hpp:85:13",
+           "parens": 0,
+           "value": 0,
+           "width": 32,
+           "written": "0",
+           "converted": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           }
+          }
+         },
+         {
+          "~": "Set",
+          "place": "Kept.subject.hpp:86:7",
+          "parens": 0,
+          "target": {
+           "~": "Elem",
+           "place": "Kept.subject.hpp:86:7",
+           "parens": 0,
+           "field": "bytes",
+           "index": {
+            "~": "Lit",
+            "place": "Kept.subject.hpp:86:13",
+            "parens": 0,
+            "value": 0,
+            "width": 32,
+            "written": "0",
+            "converted": null
+           },
+           "lit": 0
+          },
+          "value": {
+           "~": "Lit",
+           "place": "Kept.subject.hpp:86:18",
+           "parens": 0,
+           "value": 0,
+           "width": 8,
+           "written": "0",
+           "converted": {
+            "~": "Int",
+            "width": 8,
+            "signed": false,
+            "is_bool": false
+           }
+          }
+         }
+        ]
+       },
+       "other": null
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "forget",
+     "!=",
+     "0",
+     ")",
+     "{",
+     "got",
+     "=",
+     "0",
+     ";",
+     "bytes",
+     "[",
+     "0",
+     "]",
+     "=",
+     "0",
+     ";",
+     "}",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Kept@F@forget#i#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 7,
+    "name": "byte",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Kept.subject.hpp:91:12",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "i",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "i"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Kept.subject.hpp:92:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "Kept.subject.hpp:93:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Kept.subject.hpp:93:10",
+        "parens": 0,
+        "op": ">=",
+        "a": {
+         "~": "Conv",
+         "place": "Kept.subject.hpp:93:10",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Kept.subject.hpp:93:10",
+          "parens": 0,
+          "x": "i",
+          "what": "param",
+          "decl": "gen/Kept.subject.hpp:4580"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Kept.subject.hpp:93:15",
+         "parens": 0,
+         "value": 8,
+         "width": 32,
+         "written": "8",
+         "converted": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Block",
+        "place": "Kept.subject.hpp:93:19",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Ret",
+          "place": "Kept.subject.hpp:94:7",
+          "parens": 0,
+          "value": {
+           "~": "Lit",
+           "place": "Kept.subject.hpp:94:14",
+           "parens": 0,
+           "value": 0,
+           "width": 32,
+           "written": "0",
+           "converted": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           }
+          }
+         }
+        ]
+       },
+       "other": null
+      },
+      {
+       "~": "Ret",
+       "place": "Kept.subject.hpp:96:5",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Kept.subject.hpp:96:12",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Conv",
+         "place": "Kept.subject.hpp:96:12",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 8,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 8,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Elem",
+          "place": "Kept.subject.hpp:96:12",
+          "parens": 0,
+          "field": "bytes",
+          "index": {
+           "~": "Conv",
+           "place": "Kept.subject.hpp:96:18",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "Kept.subject.hpp:96:18",
+            "parens": 0,
+            "x": "i",
+            "what": "param",
+            "decl": "gen/Kept.subject.hpp:4580"
+           },
+           "cast": false,
+           "same": true
+          },
+          "lit": null
+         },
+         "cast": false,
+         "same": false
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "i",
+     ">=",
+     "8",
+     ")",
+     "{",
+     "return",
+     "0",
+     ";",
+     "}",
+     "return",
+     "bytes",
+     "[",
+     "i",
+     "]",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Kept@F@byte#i#1",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 3
+   },
+   {
+    "~": "ref",
+    "to": 4
+   },
+   {
+    "~": "ref",
+    "to": 5
+   },
+   {
+    "~": "ref",
+    "to": 6
+   },
+   {
+    "~": "ref",
+    "to": 7
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Kept.subject.hpp:43:3",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Kept.subject.hpp:43:39",
+     "parens": 0,
+     "stmts": []
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "}"
+    ],
+    "inits": [
+     {
+      "~": "Init",
+      "place": "Kept.subject.hpp:43:21",
+      "parens": 0,
+      "field": "got",
+      "value": {
+       "~": "Lit",
+       "place": "Kept.subject.hpp:43:26",
+       "parens": 0,
+       "value": 0,
+       "width": 32,
+       "written": "0",
+       "converted": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      }
+     },
+     {
+      "~": "Init",
+      "place": "Kept.subject.hpp:43:31",
+      "parens": 0,
+      "field": "bytes",
+      "value": null
+     }
+    ],
+    "unread": null,
+    "usr": "c:@S@Kept@F@Kept#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "name": "new_data",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Kept.subject.hpp:46:12",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "data",
+       {
+        "~": "BytesT",
+        "length": null,
+        "readable": true,
+        "ctype": "Strong::subarray<const unsigned char *>",
+        "fixed": null,
+        "bounds": null,
+        "written": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "data"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Kept.subject.hpp:47:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "Kept.subject.hpp:48:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Kept.subject.hpp:48:10",
+        "parens": 0,
+        "op": "<",
+        "a": {
+         "~": "Size",
+         "place": "Kept.subject.hpp:48:10",
+         "parens": 0,
+         "view": "data"
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Kept.subject.hpp:48:24",
+         "parens": 0,
+         "value": 8,
+         "width": 64,
+         "written": "8",
+         "converted": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Block",
+        "place": "Kept.subject.hpp:48:28",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Throw",
+          "place": "Kept.subject.hpp:49:7",
+          "parens": 0
+         }
+        ]
+       },
+       "other": null
+      },
+      {
+       "~": "Memcpy",
+       "place": "Kept.subject.hpp:51:5",
+       "parens": 0,
+       "field": "bytes",
+       "k": null,
+       "src_field": null,
+       "src_view": "data",
+       "j": {
+        "~": "Lit",
+        "place": "Kept.subject.hpp:51:23",
+        "parens": 0,
+        "value": 0,
+        "width": 64,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        }
+       },
+       "n": {
+        "~": "Lit",
+        "place": "Kept.subject.hpp:51:26",
+        "parens": 0,
+        "value": 8,
+        "width": 64,
+        "written": "8",
+        "converted": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        }
+       },
+       "src_obj": null,
+       "dst_num": null,
+       "src_num": null
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": true,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "data",
+     ".",
+     "size",
+     "(",
+     ")",
+     "<",
+     "8",
+     ")",
+     "{",
+     "throw",
+     "std",
+     "::",
+     "length_error",
+     "(",
+     "\"Kept: fewer than eight bytes\"",
+     ")",
+     ";",
+     "}",
+     "data",
+     ".",
+     "copy",
+     "(",
+     "bytes",
+     ",",
+     "0",
+     ",",
+     "8",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [
+     {
+      "~": "Init",
+      "place": "Kept.subject.hpp:46:94",
+      "parens": 0,
+      "field": "got",
+      "value": {
+       "~": "Lit",
+       "place": "Kept.subject.hpp:46:99",
+       "parens": 0,
+       "value": 1,
+       "width": 32,
+       "written": "1",
+       "converted": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      }
+     },
+     {
+      "~": "Init",
+      "place": "Kept.subject.hpp:46:104",
+      "parens": 0,
+      "field": "bytes",
+      "value": null
+     }
+    ],
+    "unread": null,
+    "usr": "c:@S@Kept@F@Kept#$@N@Strong@S@subarray>#*1c#v#",
+    "dtor": false,
+    "throws_said": [
+     "std::length_error"
+    ]
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Cmp",
+   "place": "Kept.subject.hpp:54:41",
+   "parens": 0,
+   "op": "<=",
+   "a": {
+    "~": "Conv",
+    "place": "Kept.subject.hpp:54:41",
+    "parens": 0,
+    "src": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "dst": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "e": {
+     "~": "Name",
+     "place": "Kept.subject.hpp:54:41",
+     "parens": 0,
+     "x": "got",
+     "what": "field",
+     "decl": "gen/Kept.subject.hpp:2721"
+    },
+    "cast": false,
+    "same": false
+   },
+   "b": {
+    "~": "Lit",
+    "place": "Kept.subject.hpp:54:48",
+    "parens": 0,
+    "value": 1,
+    "width": 32,
+    "written": "1",
+    "converted": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    }
+   },
+   "signed": false
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "got",
+   "<=",
+   "1",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": [
+    [
+     "new_data",
+     {
+      "~": "set",
+      "items": [
+       "throws"
+      ]
+     }
+    ]
+   ]
+  }
+ }
+}

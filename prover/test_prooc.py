@@ -2151,7 +2151,7 @@ def exchange_claims_cases():
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "Sender_Receiver.claims.cpp")
             open(path, "w").write(real.replace(old, new))
-            for m in ("SenderModel.lean", "ReceiverModel.lean"):
+            for m in ("Sender.tree", "Receiver.tree"):     # what it reads of its ends: their trees alone
                 shutil.copy(os.path.join(HERE, "gen", m), d)
             r = subprocess.run([sys.executable, os.path.join(HERE, "exchange_claims.py"), path, "--ends", "Sender", "Receiver", *ENDS_FILES,
                                 "-I" + os.path.join(HERE, "model"), "-I" + os.path.join(HERE, "sample"), "-o", d],
@@ -2160,13 +2160,32 @@ def exchange_claims_cases():
                   r.returncode != 0 and "REFUSED" in r.stderr and expect in r.stderr
                   and not os.path.exists(os.path.join(d, "Sender_ReceiverClaimsOwed.lean")),
                   "(exit %d) %s" % (r.returncode, r.stderr.strip()[-200:]))
+    # An end's method whose model is given fuel (a loop), called in a claim, is refused: as the end's tree
+    # says (gen/C.tree, queue item 62), not its generated Lean, which here is not even present.
     with tempfile.TemporaryDirectory() as d:
-        for m in ("SenderModel.lean", "ReceiverModel.lean"):
-            shutil.copy(os.path.join(HERE, "gen", m), d)
+        shutil.copy(os.path.join(HERE, "gen", "Sender.tree"), d)
+        tree = open(os.path.join(HERE, "gen", "Receiver.tree")).read()
+        at = tree.index('"name": "last"')
+        open(os.path.join(d, "Receiver.tree"), "w").write(tree[:at] + tree[at:].replace('"fuel": false', '"fuel": true', 1))
         r = subprocess.run([sys.executable, os.path.join(HERE, "exchange_claims.py"), os.path.join(HERE, "claims", "Sender_Receiver.claims.cpp"),
                             "--ends", "Sender", "Receiver", *ENDS_FILES, "-I" + os.path.join(HERE, "model"), "-I" + os.path.join(HERE, "sample"), "-o", d],
                            capture_output=True, text=True)
+        check("exchange claims: refused: an end's method with a loop, as its tree says (QUEUE item 62)",
+              r.returncode != 0 and "Receiver.last has a loop" in r.stderr
+              and not os.path.exists(os.path.join(d, "Sender_ReceiverClaimsOwed.lean")),
+              "(exit %d) %s" % (r.returncode, r.stderr.strip()[-200:]))
+    # Run alone, from its ends' saved trees and nothing else of gen/, it writes what gen/ holds, byte for
+    # byte (as prove.sh runs it: from/Sender_Receiver says `codec Head`).
+    with tempfile.TemporaryDirectory() as d:
+        for m in ("Sender.tree", "Receiver.tree"):
+            shutil.copy(os.path.join(HERE, "gen", m), d)
+        r = subprocess.run([sys.executable, os.path.join(HERE, "exchange_claims.py"), os.path.join(HERE, "claims", "Sender_Receiver.claims.cpp"),
+                            "--ends", "Sender", "Receiver", "--codec", "Head", *ENDS_FILES, "-I" + os.path.join(HERE, "model"), "-I" + os.path.join(HERE, "sample"), "-o", d],
+                           capture_output=True, text=True)
         said = open(os.path.join(d, "Sender_ReceiverClaimsOwed.lean")).read() if r.returncode == 0 else ""
+        check("exchange claims: run alone from its ends' trees, what gen/ holds (QUEUE item 62)",
+              said == open(os.path.join(HERE, "gen", "Sender_ReceiverClaimsOwed.lean")).read(),
+              "(exit %d) %s" % (r.returncode, r.stderr.strip()[-200:]))
         check("exchange claims: the sample's file read, each claim of every run Network.Reach makes",
               said.count("Network.Reach Sender_Receiver.sender Sender_Receiver.receiver") == 5 and "«what_is_sent_is_kept»" in said
               and "∀ «t» : Network.Term, Network.Knows «w».seen «t» →" in said,

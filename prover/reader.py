@@ -12,7 +12,7 @@ import re
 import sys
 
 import cxx
-from clang_edge import where, Unsupported, in_system, operator_of
+from clang_edge import declared_at, where, Unsupported, in_system, operator_of
 from cxxtypes import ABI_V4, OPTIONS, OWN, READ, USED, BytesT, CipherT, ClassT, ClosedT, GenT, Int, TermT, TextT
 from cxx import (Byte, Call, Getter, Cmp, Compl, Conv, Count, Div, Elem, Lit, LNot, Logic, Name, NonZero,
                  OtherCall, Made, FieldDo, LocalDo, Paren, Bin, SignedBin, Shift, Size, TermOp, Truth, Value,
@@ -619,7 +619,7 @@ class BodyReader:
         if d is None:
             refuse(c, "a name that is not a local or a parameter of this function, as C++ binds it (a global, "
                       "or another variable of the spelling of one, is state outside the class)")
-        return Name(named(self.bound[d][0]), self.bound[d][1], place=where(c))
+        return Name(named(self.bound[d][0]), self.bound[d][1], place=where(c), decl=declared_at(d))
 
     # ---- a closed set, and text with a bound (since 2026-12-14; docs/QUEUE.md item 45, gap k)
 
@@ -688,7 +688,7 @@ class BodyReader:
                 refuse(x, "text assigned other than another text field of its own type, whole")
             named(f.name)
             named(g.name)
-            return Set(Name(f.name, "field", place=where(parts[0])), Name(g.name, "field", place=where(parts[2])), place=at)
+            return Set(Name(f.name, "field", place=where(parts[0]), decl=f.decl), Name(g.name, "field", place=where(parts[2]), decl=g.decl), place=at)
         called = self.text_call(x)
         if called is None:
             return None
@@ -747,7 +747,7 @@ class BodyReader:
                 self.own_field(c)
                 if self.in_ctor:
                     refuse(c, "a field read in the constructor (it may not have a value yet)")
-                return Name(named(f.name), "field", place=where(c)), f.type.name
+                return Name(named(f.name), "field", place=where(c), decl=f.decl), f.type.name
         if self.decl_of(c) in self.closed_locals:
             return self.local(c), self.closed_locals[self.decl_of(c)]
         return None
@@ -969,7 +969,7 @@ class BodyReader:
                 # the view itself (of bytes read as they are, or of chars), with its own length: handed on as it is
                 whole = self.name_of(pa) if self.decl_of(pa) in self.views or self.decl_of(pa) in self.raw else None
                 if whole is not None and t.length and self.m.lengths.get(self.param_of(ln)) == whole:
-                    given.append(Name(named(whole), "param", place=where(a)))
+                    given.append(Name(named(whole), "param", place=where(a), decl=declared_at(self.decl_of(pa))))
                 else:
                     given.append(self.sub_view(a, n, t))
                 continue
@@ -982,7 +982,7 @@ class BodyReader:
                     o = unparen(list(o.get_children())[0])
                 if not t.same(self.objects.get(self.decl_of(o))):
                     refuse(a, "an argument of a class's type that is not the name of a value of that class")
-                given.append(Name(named(self.name_of(o)), "object", place=where(o)))
+                given.append(Name(named(self.name_of(o)), "object", place=where(o), decl=declared_at(self.decl_of(o))))
                 continue
             if int_of(a.type, a).width != t.width:
                 refuse(a, "an argument that is not the parameter's own type")
@@ -1213,14 +1213,14 @@ class BodyReader:
         keep it, hand it back, and compare it."""
         if (g.kind == CK.DECL_REF_EXPR and g.referenced is not None and g.referenced.kind == CK.TEMPLATE_NON_TYPE_PARAMETER
                 and self.kc is not None and g.referenced.semantic_parent == self.kc):
-            return Name(named(g.spelling), "generic", place=where(g))      # the class template's own parameter, as C++ binds it
+            return Name(named(g.spelling), "generic", place=where(g), decl=declared_at(g.referenced))      # the class template's own parameter, as C++ binds it
         if self.decl_of(g) is not None:
             return self.local(g)
         if g.kind == CK.MEMBER_REF_EXPR:
             f = self.own_field(g)
             if self.in_ctor:
                 refuse(g, "the constructor reads a field")
-            return Name(named(f.name), "field", place=where(g))
+            return Name(named(f.name), "field", place=where(g), decl=f.decl)
         refuse(g, "of a class template's type %s, only a name for a value: nothing is known of the "
                   "type but that two of it compare by `<=`" % self.k.generic[0])
 
@@ -1272,7 +1272,7 @@ class BodyReader:
                 refuse(c, "a field that is not a Strong::Term where one is wanted")
             if self.in_ctor:
                 refuse(c, "a field read in the constructor (it may not have a value yet)")
-            return Name(named(f.name), "field", place=at)
+            return Name(named(f.name), "field", place=at, decl=f.decl)
         op = self.term_op(c)
         if op is not None and op.gives == "term":
             return op
@@ -1295,7 +1295,7 @@ class BodyReader:
         lhs, value = unparen(parts[0]), parts[-1]
         if lhs.kind == CK.MEMBER_REF_EXPR:
             f = self.own_field(lhs)
-            target = Name(named(f.name), "field", place=where(lhs))
+            target = Name(named(f.name), "field", place=where(lhs), decl=f.decl)
             if isinstance(f.type, CipherT):
                 # A handle of the cipher (G4) is made once, by the constructor, and is then only sealed
                 # and opened with: it holds the key the two ends share (Network.Ops.key).
@@ -1339,7 +1339,7 @@ class BodyReader:
         if self.decl_of(body) is None or term_of(body.type, body) is None:
             refuse(body, "a term lent to the cipher that is not a term local or parameter of this method's")
         lent = self.local(body)
-        return ref.spelling, Name(named(f.name), "field", place=where(base[0])), self.expr(n), lent
+        return ref.spelling, Name(named(f.name), "field", place=where(base[0]), decl=f.decl), self.expr(n), lent
 
     def expr(self, c):
         """An integer expression: a number of c.type's width."""
@@ -1420,7 +1420,7 @@ class BodyReader:
                 refuse(c, "an array used whole: only its elements are read")
             if self.in_ctor:
                 refuse(c, "a field read in the constructor (it may not have a value yet)")
-            return Name(named(f.name), "field", place=at)
+            return Name(named(f.name), "field", place=at, decl=f.decl)
         if k == CK.ARRAY_SUBSCRIPT_EXPR and unparen(list(c.get_children())[0]).kind == CK.DECL_REF_EXPR:
             base, index = list(c.get_children())
             view = self.view_of(base)
@@ -1954,7 +1954,7 @@ class BodyReader:
             if f.count is not None:
                 refuse(lhs, "an array assigned whole")
             self.assigned.add(f.name)
-            return Name(named(f.name), "field", place=where(lhs))
+            return Name(named(f.name), "field", place=where(lhs), decl=f.decl)
         if lhs.kind == CK.ARRAY_SUBSCRIPT_EXPR:
             e = self.array_place(lhs)
             if self.in_ctor:
@@ -2080,7 +2080,7 @@ class BodyReader:
                            ref.exception_specification_kind == ci.ExceptionSpecificationKind.BASIC_NOEXCEPT)
         rt = ref.result_type.get_canonical()
         result = None if rt.kind == TK.VOID else (int_of(rt, c).width, int_of(rt, c).signed)
-        return OutCall(ref.spelling, args, result, lengths=lengths, nth=nth, place=where(c))
+        return OutCall(ref.spelling, args, result, lengths=lengths, nth=nth, place=where(c), contract=contract)
 
     def buffer_call(self, c, which):
         """The buffer field whose data method (which 0) or length method (1) this calls; else None."""
@@ -3508,6 +3508,7 @@ def read_whole(cursor, closed=None):
             if c.is_mutable_field():
                 refuse(c, "a mutable field: a const method could change the state")
             k.fields.append(read_field(c, k))
+            k.fields[-1].decl = declared_at(c)
         elif kind == CK.CONSTRUCTOR:
             if ctor_copy(c):
                 if any(t.spelling in ("delete", "default") for t in c.get_tokens()):
@@ -3615,6 +3616,7 @@ def read_whole(cursor, closed=None):
                 if c.access_specifier != ci.AccessSpecifier.PRIVATE:
                     refuse(c, "the field '%s' is not private" % c.spelling)
                 k.fields.append(read_field(c, k))
+                k.fields[-1].decl = declared_at(c)
         k.only = True
     elif closed:
         for x, text in zip(closed[1].methods, closed[2]):      # what it does not override, its base's

@@ -1,0 +1,831 @@
+{
+ "tree": 1,
+ "class": "Dial",
+ "klass": {
+  "~": "Klass",
+  "name": "Dial",
+  "qual": "Stats::Dial",
+  "place": "Dial.subject.hpp:46:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "seen",
+    "type": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": 101,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Dial.subject.hpp:3086"
+   },
+   {
+    "~": "Field",
+    "#": 1,
+    "name": "last",
+    "type": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Dial.subject.hpp:3108"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "seen",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ],
+    [
+     "last",
+     {
+      "~": "ref",
+      "to": 1
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 2,
+    "name": "mark",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Dial.subject.hpp:55:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "p",
+       {
+        "~": "ClassT",
+        "#": 3,
+        "k": {
+         "~": "Klass",
+         "#": 4,
+         "name": "Percent",
+         "qual": "Stats::Percent",
+         "place": "Dial.subject.hpp:26:7",
+         "is_function": false,
+         "fields": [
+          {
+           "~": "Field",
+           "#": 5,
+           "name": "value",
+           "type": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "count": null,
+           "chars": false,
+           "buffer": null,
+           "decl": "gen/Dial.subject.hpp:2790"
+          }
+         ],
+         "field": {
+          "~": "dict",
+          "items": [
+           [
+            "value",
+            {
+             "~": "ref",
+             "to": 5
+            }
+           ]
+          ]
+         },
+         "constants": {
+          "~": "dict",
+          "items": [
+           [
+            "MOST",
+            100
+           ]
+          ]
+         },
+         "constant_usrs": {
+          "~": "dict",
+          "items": [
+           [
+            "c:@N@Stats@S@Percent@MOST",
+            "MOST"
+           ]
+          ]
+         },
+         "methods": [
+          {
+           "~": "Method",
+           "#": 6,
+           "name": "number",
+           "const": true,
+           "public": true,
+           "result": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "place": "Dial.subject.hpp:37:12",
+           "params": [],
+           "declared": [],
+           "lengths": {
+            "~": "dict",
+            "items": []
+           },
+           "lent": [],
+           "borrowed": [],
+           "body": {
+            "~": "Block",
+            "place": "Dial.subject.hpp:37:42",
+            "parens": 0,
+            "stmts": [
+             {
+              "~": "Ret",
+              "place": "Dial.subject.hpp:37:44",
+              "parens": 0,
+              "value": {
+               "~": "Conv",
+               "place": "Dial.subject.hpp:37:51",
+               "parens": 0,
+               "src": {
+                "~": "Int",
+                "width": 32,
+                "signed": false,
+                "is_bool": false
+               },
+               "dst": {
+                "~": "Int",
+                "width": 32,
+                "signed": false,
+                "is_bool": false
+               },
+               "e": {
+                "~": "Name",
+                "place": "Dial.subject.hpp:37:51",
+                "parens": 0,
+                "x": "value",
+                "what": "field",
+                "decl": "gen/Dial.subject.hpp:2790"
+               },
+               "cast": false,
+               "same": false
+              }
+             }
+            ]
+           },
+           "pre": [],
+           "tested": false,
+           "fuel": false,
+           "post": [],
+           "rec": false,
+           "throws": false,
+           "world": false,
+           "ends": false,
+           "words": [
+            "{",
+            "return",
+            "value",
+            ";",
+            "}"
+           ],
+           "inits": [],
+           "unread": null,
+           "usr": "c:@N@Stats@S@Percent@F@number#1",
+           "dtor": false,
+           "throws_said": null
+          }
+         ],
+         "public": [
+          {
+           "~": "ref",
+           "to": 6
+          }
+         ],
+         "gives": {
+          "~": "dict",
+          "items": []
+         },
+         "uses": {
+          "~": "dict",
+          "items": []
+         },
+         "ctors": [
+          {
+           "~": "Method",
+           "name": "new",
+           "const": false,
+           "public": true,
+           "result": null,
+           "place": "Dial.subject.hpp:35:12",
+           "params": [
+            {
+             "~": "tuple",
+             "items": [
+              "raw",
+              {
+               "~": "Int",
+               "width": 32,
+               "signed": false,
+               "is_bool": false
+              }
+             ]
+            }
+           ],
+           "declared": [
+            "raw"
+           ],
+           "lengths": {
+            "~": "dict",
+            "items": []
+           },
+           "lent": [],
+           "borrowed": [],
+           "body": {
+            "~": "Block",
+            "place": "Dial.subject.hpp:35:66",
+            "parens": 0,
+            "stmts": []
+           },
+           "pre": [],
+           "tested": false,
+           "fuel": false,
+           "post": [],
+           "rec": false,
+           "throws": false,
+           "world": false,
+           "ends": false,
+           "words": [
+            "{",
+            "}"
+           ],
+           "inits": [
+            {
+             "~": "Init",
+             "place": "Dial.subject.hpp:35:47",
+             "parens": 0,
+             "field": "value",
+             "value": {
+              "~": "Div",
+              "place": "Dial.subject.hpp:35:54",
+              "parens": 0,
+              "op": "%",
+              "a": {
+               "~": "Conv",
+               "place": "Dial.subject.hpp:35:54",
+               "parens": 0,
+               "src": {
+                "~": "Int",
+                "width": 32,
+                "signed": false,
+                "is_bool": false
+               },
+               "dst": {
+                "~": "Int",
+                "width": 32,
+                "signed": false,
+                "is_bool": false
+               },
+               "e": {
+                "~": "Name",
+                "place": "Dial.subject.hpp:35:54",
+                "parens": 0,
+                "x": "raw",
+                "what": "param",
+                "decl": "gen/Dial.subject.hpp:2835"
+               },
+               "cast": false,
+               "same": true
+              },
+              "b": {
+               "~": "Lit",
+               "place": "Dial.subject.hpp:35:60",
+               "parens": 0,
+               "value": 101,
+               "width": 32,
+               "written": "101",
+               "converted": {
+                "~": "Int",
+                "width": 32,
+                "signed": false,
+                "is_bool": false
+               }
+              },
+              "known": true
+             }
+            }
+           ],
+           "unread": null,
+           "usr": "c:@N@Stats@S@Percent@F@Percent#i#",
+           "dtor": false,
+           "throws_said": null
+          }
+         ],
+         "factories": [],
+         "only": false,
+         "handles": {
+          "~": "set",
+          "items": []
+         },
+         "inv": {
+          "~": "Cmp",
+          "place": "Dial.subject.hpp:39:35",
+          "parens": 0,
+          "op": "<=",
+          "a": {
+           "~": "Conv",
+           "place": "Dial.subject.hpp:39:35",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "Dial.subject.hpp:39:35",
+            "parens": 0,
+            "x": "value",
+            "what": "field",
+            "decl": "gen/Dial.subject.hpp:2790"
+           },
+           "cast": false,
+           "same": false
+          },
+          "b": {
+           "~": "Lit",
+           "place": "Dial.subject.hpp:39:44",
+           "parens": 0,
+           "value": 100,
+           "width": 32,
+           "written": null,
+           "converted": null
+          },
+          "signed": false
+         },
+         "inv_words": [
+          "{",
+          "return",
+          "value",
+          "<=",
+          "MOST",
+          ";",
+          "}"
+         ],
+         "usr": "c:@N@Stats@S@Percent"
+        },
+        "at": null,
+        "qual": "Stats::Percent",
+        "ga": ""
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "p"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Dial.subject.hpp:56:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Compound",
+       "place": "Dial.subject.hpp:57:5",
+       "parens": 0,
+       "op": "+=",
+       "target": {
+        "~": "Elem",
+        "place": "Dial.subject.hpp:57:5",
+        "parens": 0,
+        "field": "seen",
+        "index": {
+         "~": "OtherCall",
+         "place": "Dial.subject.hpp:57:10",
+         "parens": 0,
+         "obj": "p",
+         "klass": {
+          "~": "ref",
+          "to": 3
+         },
+         "method": {
+          "~": "ref",
+          "to": 6
+         },
+         "args": [],
+         "fn": false,
+         "field": false
+        },
+        "lit": null
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Dial.subject.hpp:57:25",
+        "parens": 0,
+        "value": 1,
+        "width": 32,
+        "written": "1",
+        "converted": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Dial.subject.hpp:58:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Dial.subject.hpp:58:5",
+        "parens": 0,
+        "x": "last",
+        "what": "field",
+        "decl": "gen/Dial.subject.hpp:3108"
+       },
+       "value": {
+        "~": "OtherCall",
+        "place": "Dial.subject.hpp:58:12",
+        "parens": 0,
+        "obj": "p",
+        "klass": {
+         "~": "ref",
+         "to": 3
+        },
+        "method": {
+         "~": "ref",
+         "to": 6
+        },
+        "args": [],
+        "fn": false,
+        "field": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "seen",
+     "[",
+     "p",
+     ".",
+     "number",
+     "(",
+     ")",
+     "]",
+     "+=",
+     "1",
+     ";",
+     "last",
+     "=",
+     "p",
+     ".",
+     "number",
+     "(",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Stats@S@Dial@F@mark#$@N@Stats@S@Percent#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 7,
+    "name": "times",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Dial.subject.hpp:61:12",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "p",
+       {
+        "~": "ClassT",
+        "#": 8,
+        "k": {
+         "~": "ref",
+         "to": 4
+        },
+        "at": null,
+        "qual": "Stats::Percent",
+        "ga": ""
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "p"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Dial.subject.hpp:61:46",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Dial.subject.hpp:61:48",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Dial.subject.hpp:61:55",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Elem",
+         "place": "Dial.subject.hpp:61:55",
+         "parens": 0,
+         "field": "seen",
+         "index": {
+          "~": "OtherCall",
+          "place": "Dial.subject.hpp:61:60",
+          "parens": 0,
+          "obj": "p",
+          "klass": {
+           "~": "ref",
+           "to": 8
+          },
+          "method": {
+           "~": "ref",
+           "to": 6
+          },
+          "args": [],
+          "fn": false,
+          "field": false
+         },
+         "lit": null
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "seen",
+     "[",
+     "p",
+     ".",
+     "number",
+     "(",
+     ")",
+     "]",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Stats@S@Dial@F@times#$@N@Stats@S@Percent#1",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 2
+   },
+   {
+    "~": "ref",
+    "to": 7
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": [
+    [
+     "Percent",
+     {
+      "~": "ref",
+      "to": 4
+     }
+    ]
+   ]
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Dial.subject.hpp:53:3",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Dial.subject.hpp:53:39",
+     "parens": 0,
+     "stmts": []
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "}"
+    ],
+    "inits": [
+     {
+      "~": "Init",
+      "place": "Dial.subject.hpp:53:21",
+      "parens": 0,
+      "field": "seen",
+      "value": null
+     },
+     {
+      "~": "Init",
+      "place": "Dial.subject.hpp:53:29",
+      "parens": 0,
+      "field": "last",
+      "value": {
+       "~": "Lit",
+       "place": "Dial.subject.hpp:53:35",
+       "parens": 0,
+       "value": 0,
+       "width": 32,
+       "written": "0",
+       "converted": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      }
+     }
+    ],
+    "unread": null,
+    "usr": "c:@N@Stats@S@Dial@F@Dial#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Cmp",
+   "place": "Dial.subject.hpp:63:35",
+   "parens": 0,
+   "op": "<=",
+   "a": {
+    "~": "Conv",
+    "place": "Dial.subject.hpp:63:35",
+    "parens": 0,
+    "src": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "dst": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "e": {
+     "~": "Name",
+     "place": "Dial.subject.hpp:63:35",
+     "parens": 0,
+     "x": "last",
+     "what": "field",
+     "decl": "gen/Dial.subject.hpp:3108"
+    },
+    "cast": false,
+    "same": false
+   },
+   "b": {
+    "~": "Lit",
+    "place": "Dial.subject.hpp:63:43",
+    "parens": 0,
+    "value": 100,
+    "width": 32,
+    "written": "100",
+    "converted": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    }
+   },
+   "signed": false
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "last",
+   "<=",
+   "100",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  }
+ }
+}

@@ -1,0 +1,1077 @@
+{
+ "tree": 1,
+ "class": "Mark",
+ "klass": {
+  "~": "Klass",
+  "name": "Mark",
+  "qual": "Mark",
+  "place": "Mark.subject.hpp:27:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "bytes",
+    "type": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": 12,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Mark.subject.hpp:3576"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "bytes",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 1,
+    "name": "at",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Mark.subject.hpp:47:12",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "i",
+       {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "i"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Mark.subject.hpp:48:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "Mark.subject.hpp:49:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Mark.subject.hpp:49:10",
+        "parens": 0,
+        "op": ">=",
+        "a": {
+         "~": "Conv",
+         "place": "Mark.subject.hpp:49:10",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Mark.subject.hpp:49:10",
+          "parens": 0,
+          "x": "i",
+          "what": "param",
+          "decl": "gen/Mark.subject.hpp:3258"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Mark.subject.hpp:49:15",
+         "parens": 0,
+         "value": 12,
+         "width": 64,
+         "written": "12",
+         "converted": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Block",
+        "place": "Mark.subject.hpp:49:20",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Ret",
+          "place": "Mark.subject.hpp:50:7",
+          "parens": 0,
+          "value": {
+           "~": "Lit",
+           "place": "Mark.subject.hpp:50:14",
+           "parens": 0,
+           "value": 0,
+           "width": 32,
+           "written": "0",
+           "converted": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           }
+          }
+         }
+        ]
+       },
+       "other": null
+      },
+      {
+       "~": "Ret",
+       "place": "Mark.subject.hpp:52:5",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Mark.subject.hpp:52:12",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Conv",
+         "place": "Mark.subject.hpp:52:12",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 8,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 8,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Elem",
+          "place": "Mark.subject.hpp:52:12",
+          "parens": 0,
+          "field": "bytes",
+          "index": {
+           "~": "Conv",
+           "place": "Mark.subject.hpp:52:18",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "Mark.subject.hpp:52:18",
+            "parens": 0,
+            "x": "i",
+            "what": "param",
+            "decl": "gen/Mark.subject.hpp:3258"
+           },
+           "cast": false,
+           "same": true
+          },
+          "lit": null
+         },
+         "cast": false,
+         "same": false
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "i",
+     ">=",
+     "12",
+     ")",
+     "{",
+     "return",
+     "0",
+     ";",
+     "}",
+     "return",
+     "bytes",
+     "[",
+     "i",
+     "]",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Mark@F@at#l#1",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 1
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": [
+    [
+     "data",
+     "bytes"
+    ]
+   ]
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new_s",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Mark.subject.hpp:30:3",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "s",
+       {
+        "~": "BytesT",
+        "length": "n",
+        "readable": false,
+        "ctype": "char",
+        "fixed": null,
+        "bounds": null,
+        "written": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "s",
+     "n"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": [
+      [
+       "n",
+       "s"
+      ]
+     ]
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Mark.subject.hpp:31:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "Mark.subject.hpp:32:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Mark.subject.hpp:32:10",
+        "parens": 0,
+        "op": "!=",
+        "a": {
+         "~": "Conv",
+         "place": "Mark.subject.hpp:32:10",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Size",
+          "place": "Mark.subject.hpp:32:10",
+          "parens": 0,
+          "view": "s"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Mark.subject.hpp:32:15",
+         "parens": 0,
+         "value": 8,
+         "width": 64,
+         "written": "8",
+         "converted": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Block",
+        "place": "Mark.subject.hpp:32:19",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Throw",
+          "place": "Mark.subject.hpp:33:7",
+          "parens": 0
+         }
+        ]
+       },
+       "other": null
+      },
+      {
+       "~": "Fill",
+       "place": "Mark.subject.hpp:35:5",
+       "parens": 0,
+       "field": "bytes",
+       "k": null,
+       "byte": 0,
+       "n": {
+        "~": "Lit",
+        "place": "Mark.subject.hpp:35:23",
+        "parens": 0,
+        "value": 4,
+        "width": 32,
+        "written": "4",
+        "converted": null
+       }
+      },
+      {
+       "~": "Memcpy",
+       "place": "Mark.subject.hpp:36:5",
+       "parens": 0,
+       "field": "bytes",
+       "k": {
+        "~": "Lit",
+        "place": "Mark.subject.hpp:36:21",
+        "parens": 0,
+        "value": 4,
+        "width": 32,
+        "written": "4",
+        "converted": null
+       },
+       "src_field": null,
+       "src_view": "s",
+       "j": null,
+       "n": {
+        "~": "Lit",
+        "place": "Mark.subject.hpp:36:27",
+        "parens": 0,
+        "value": 8,
+        "width": 32,
+        "written": "8",
+        "converted": null
+       },
+       "src_obj": null,
+       "dst_num": null,
+       "src_num": null
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": true,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "n",
+     "!=",
+     "8",
+     ")",
+     "{",
+     "throw",
+     "std",
+     "::",
+     "length_error",
+     "(",
+     "\"a mark is made of 8 bytes\"",
+     ")",
+     ";",
+     "}",
+     "memset",
+     "(",
+     "bytes",
+     ",",
+     "0",
+     ",",
+     "4",
+     ")",
+     ";",
+     "memcpy",
+     "(",
+     "bytes",
+     "+",
+     "4",
+     ",",
+     "s",
+     ",",
+     "8",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Mark@F@Mark#*1C#l#",
+    "dtor": false,
+    "throws_said": [
+     "std::length_error"
+    ]
+   },
+   {
+    "~": "Method",
+    "name": "new_b",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Mark.subject.hpp:40:3",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "b",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "b"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Mark.subject.hpp:41:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Memset",
+       "place": "Mark.subject.hpp:42:5",
+       "parens": 0,
+       "field": "bytes",
+       "byte": 0
+      },
+      {
+       "~": "Set",
+       "place": "Mark.subject.hpp:43:5",
+       "parens": 0,
+       "target": {
+        "~": "Elem",
+        "place": "Mark.subject.hpp:43:5",
+        "parens": 0,
+        "field": "bytes",
+        "index": {
+         "~": "Lit",
+         "place": "Mark.subject.hpp:43:11",
+         "parens": 0,
+         "value": 11,
+         "width": 32,
+         "written": "11",
+         "converted": null
+        },
+        "lit": 11
+       },
+       "value": {
+        "~": "Conv",
+        "place": "Mark.subject.hpp:43:17",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Conv",
+         "place": "Mark.subject.hpp:43:32",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 8,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Paren",
+          "place": "Mark.subject.hpp:43:32",
+          "parens": 0,
+          "e": {
+           "~": "Bin",
+           "place": "Mark.subject.hpp:43:34",
+           "parens": 0,
+           "op": "&",
+           "a": {
+            "~": "Conv",
+            "place": "Mark.subject.hpp:43:34",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Name",
+             "place": "Mark.subject.hpp:43:34",
+             "parens": 0,
+             "x": "b",
+             "what": "param",
+             "decl": "gen/Mark.subject.hpp:3092"
+            },
+            "cast": false,
+            "same": true
+           },
+           "b": {
+            "~": "Lit",
+            "place": "Mark.subject.hpp:43:38",
+            "parens": 0,
+            "value": 255,
+            "width": 32,
+            "written": "255",
+            "converted": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            }
+           }
+          }
+         },
+         "cast": false,
+         "same": false
+        },
+        "cast": true,
+        "same": true
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "memset",
+     "(",
+     "bytes",
+     ",",
+     "0",
+     ",",
+     "sizeof",
+     "(",
+     "bytes",
+     ")",
+     ")",
+     ";",
+     "bytes",
+     "[",
+     "11",
+     "]",
+     "=",
+     "(",
+     "unsigned",
+     "char",
+     ")",
+     "(",
+     "b",
+     "&",
+     "255",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Mark@F@Mark#i#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Logic",
+   "place": "Mark.subject.hpp:58:35",
+   "parens": 0,
+   "op": "&&",
+   "a": {
+    "~": "Logic",
+    "place": "Mark.subject.hpp:58:35",
+    "parens": 0,
+    "op": "&&",
+    "a": {
+     "~": "Logic",
+     "place": "Mark.subject.hpp:58:35",
+     "parens": 0,
+     "op": "&&",
+     "a": {
+      "~": "Cmp",
+      "place": "Mark.subject.hpp:58:35",
+      "parens": 0,
+      "op": "==",
+      "a": {
+       "~": "Conv",
+       "place": "Mark.subject.hpp:58:35",
+       "parens": 0,
+       "src": {
+        "~": "Int",
+        "width": 8,
+        "signed": false,
+        "is_bool": false
+       },
+       "dst": {
+        "~": "Int",
+        "width": 32,
+        "signed": true,
+        "is_bool": false
+       },
+       "e": {
+        "~": "Conv",
+        "place": "Mark.subject.hpp:58:35",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Elem",
+         "place": "Mark.subject.hpp:58:35",
+         "parens": 0,
+         "field": "bytes",
+         "index": {
+          "~": "Lit",
+          "place": "Mark.subject.hpp:58:41",
+          "parens": 0,
+          "value": 0,
+          "width": 32,
+          "written": "0",
+          "converted": null
+         },
+         "lit": 0
+        },
+        "cast": false,
+        "same": false
+       },
+       "cast": false,
+       "same": false
+      },
+      "b": {
+       "~": "Lit",
+       "place": "Mark.subject.hpp:58:47",
+       "parens": 0,
+       "value": 0,
+       "width": 32,
+       "written": "0",
+       "converted": null
+      },
+      "signed": true
+     },
+     "b": {
+      "~": "Cmp",
+      "place": "Mark.subject.hpp:58:52",
+      "parens": 0,
+      "op": "==",
+      "a": {
+       "~": "Conv",
+       "place": "Mark.subject.hpp:58:52",
+       "parens": 0,
+       "src": {
+        "~": "Int",
+        "width": 8,
+        "signed": false,
+        "is_bool": false
+       },
+       "dst": {
+        "~": "Int",
+        "width": 32,
+        "signed": true,
+        "is_bool": false
+       },
+       "e": {
+        "~": "Conv",
+        "place": "Mark.subject.hpp:58:52",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Elem",
+         "place": "Mark.subject.hpp:58:52",
+         "parens": 0,
+         "field": "bytes",
+         "index": {
+          "~": "Lit",
+          "place": "Mark.subject.hpp:58:58",
+          "parens": 0,
+          "value": 1,
+          "width": 32,
+          "written": "1",
+          "converted": null
+         },
+         "lit": 1
+        },
+        "cast": false,
+        "same": false
+       },
+       "cast": false,
+       "same": false
+      },
+      "b": {
+       "~": "Lit",
+       "place": "Mark.subject.hpp:58:64",
+       "parens": 0,
+       "value": 0,
+       "width": 32,
+       "written": "0",
+       "converted": null
+      },
+      "signed": true
+     }
+    },
+    "b": {
+     "~": "Cmp",
+     "place": "Mark.subject.hpp:58:69",
+     "parens": 0,
+     "op": "==",
+     "a": {
+      "~": "Conv",
+      "place": "Mark.subject.hpp:58:69",
+      "parens": 0,
+      "src": {
+       "~": "Int",
+       "width": 8,
+       "signed": false,
+       "is_bool": false
+      },
+      "dst": {
+       "~": "Int",
+       "width": 32,
+       "signed": true,
+       "is_bool": false
+      },
+      "e": {
+       "~": "Conv",
+       "place": "Mark.subject.hpp:58:69",
+       "parens": 0,
+       "src": {
+        "~": "Int",
+        "width": 8,
+        "signed": false,
+        "is_bool": false
+       },
+       "dst": {
+        "~": "Int",
+        "width": 8,
+        "signed": false,
+        "is_bool": false
+       },
+       "e": {
+        "~": "Elem",
+        "place": "Mark.subject.hpp:58:69",
+        "parens": 0,
+        "field": "bytes",
+        "index": {
+         "~": "Lit",
+         "place": "Mark.subject.hpp:58:75",
+         "parens": 0,
+         "value": 2,
+         "width": 32,
+         "written": "2",
+         "converted": null
+        },
+        "lit": 2
+       },
+       "cast": false,
+       "same": false
+      },
+      "cast": false,
+      "same": false
+     },
+     "b": {
+      "~": "Lit",
+      "place": "Mark.subject.hpp:58:81",
+      "parens": 0,
+      "value": 0,
+      "width": 32,
+      "written": "0",
+      "converted": null
+     },
+     "signed": true
+    }
+   },
+   "b": {
+    "~": "Cmp",
+    "place": "Mark.subject.hpp:58:86",
+    "parens": 0,
+    "op": "==",
+    "a": {
+     "~": "Conv",
+     "place": "Mark.subject.hpp:58:86",
+     "parens": 0,
+     "src": {
+      "~": "Int",
+      "width": 8,
+      "signed": false,
+      "is_bool": false
+     },
+     "dst": {
+      "~": "Int",
+      "width": 32,
+      "signed": true,
+      "is_bool": false
+     },
+     "e": {
+      "~": "Conv",
+      "place": "Mark.subject.hpp:58:86",
+      "parens": 0,
+      "src": {
+       "~": "Int",
+       "width": 8,
+       "signed": false,
+       "is_bool": false
+      },
+      "dst": {
+       "~": "Int",
+       "width": 8,
+       "signed": false,
+       "is_bool": false
+      },
+      "e": {
+       "~": "Elem",
+       "place": "Mark.subject.hpp:58:86",
+       "parens": 0,
+       "field": "bytes",
+       "index": {
+        "~": "Lit",
+        "place": "Mark.subject.hpp:58:92",
+        "parens": 0,
+        "value": 3,
+        "width": 32,
+        "written": "3",
+        "converted": null
+       },
+       "lit": 3
+      },
+      "cast": false,
+      "same": false
+     },
+     "cast": false,
+     "same": false
+    },
+    "b": {
+     "~": "Lit",
+     "place": "Mark.subject.hpp:58:98",
+     "parens": 0,
+     "value": 0,
+     "width": 32,
+     "written": "0",
+     "converted": null
+    },
+    "signed": true
+   }
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "bytes",
+   "[",
+   "0",
+   "]",
+   "==",
+   "0",
+   "&&",
+   "bytes",
+   "[",
+   "1",
+   "]",
+   "==",
+   "0",
+   "&&",
+   "bytes",
+   "[",
+   "2",
+   "]",
+   "==",
+   "0",
+   "&&",
+   "bytes",
+   "[",
+   "3",
+   "]",
+   "==",
+   "0",
+   ";",
+   "}"
+  ],
+  "gives_usr": {
+   "~": "set",
+   "items": [
+    "c:@S@Mark@F@data#1"
+   ]
+  },
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": [
+    [
+     "new_s",
+     {
+      "~": "set",
+      "items": [
+       "throws"
+      ]
+     }
+    ]
+   ]
+  }
+ }
+}

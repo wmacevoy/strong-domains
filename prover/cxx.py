@@ -61,6 +61,7 @@ class Name(Node):
     (a variable of a proof file: a loop's). (spike: name)"""
     x: str
     what: str
+    decl: str = field(default="", kw_only=True, compare=False)     # the declaration C++ binds it to (clang_edge.declared_at); "" where not yet recorded
 
 
 @dataclass
@@ -477,6 +478,7 @@ class OutCall(Node):
     result: object      # (width, signed) of what it gives back, or None
     lengths: list = field(default_factory=list)     # (param, its window's length): a window handed it, by param
     nth: int = 0        # which of the method's calls outside it is, from 0: its world is its own (Prooc.nth)
+    contract: dict = field(default_factory=dict, kw_only=True, compare=False)   # its contract, as the class was read with it (prooc.py --outside): what it reads, writes, keeps and gives
 
 
 @dataclass
@@ -604,6 +606,7 @@ class Field:
         self.name, self.type, self.count = name, type, count
         self.chars = chars          # an array of char: bytes only copied, never read as numbers
         self.buffer = None          # a buffer of the program's type: (its data method, its length method); count from its constructor
+        self.decl = ""              # its declaration (clang_edge.declared_at), set by the reader
 
 
 class Method:

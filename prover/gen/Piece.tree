@@ -1,0 +1,1065 @@
+{
+ "tree": 1,
+ "class": "Piece",
+ "klass": {
+  "~": "Klass",
+  "name": "Piece",
+  "qual": "Piece",
+  "place": "Piece.subject.hpp:25:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "offset",
+    "type": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Piece.subject.hpp:3526"
+   },
+   {
+    "~": "Field",
+    "#": 1,
+    "name": "length",
+    "type": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Piece.subject.hpp:3545"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "offset",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ],
+    [
+     "length",
+     {
+      "~": "ref",
+      "to": 1
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": [
+    [
+     "WHOLE",
+     1200
+    ]
+   ]
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": [
+    [
+     "c:@S@Piece@WHOLE",
+     "WHOLE"
+    ]
+   ]
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 2,
+    "name": "move",
+    "const": false,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": true
+    },
+    "place": "Piece.subject.hpp:37:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "at",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     },
+     {
+      "~": "tuple",
+      "items": [
+       "n",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "at",
+     "n"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Piece.subject.hpp:38:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "Piece.subject.hpp:39:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Piece.subject.hpp:39:10",
+        "parens": 0,
+        "op": ">",
+        "a": {
+         "~": "Conv",
+         "place": "Piece.subject.hpp:39:10",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Piece.subject.hpp:39:10",
+          "parens": 0,
+          "x": "at",
+          "what": "param",
+          "decl": "gen/Piece.subject.hpp:2897"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Piece.subject.hpp:39:15",
+         "parens": 0,
+         "value": 1200,
+         "width": 32,
+         "written": null,
+         "converted": null
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Ret",
+        "place": "Piece.subject.hpp:39:23",
+        "parens": 0,
+        "value": {
+         "~": "Truth",
+         "place": "Piece.subject.hpp:39:30",
+         "parens": 0,
+         "value": false
+        }
+       },
+       "other": null
+      },
+      {
+       "~": "Ite",
+       "place": "Piece.subject.hpp:40:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Piece.subject.hpp:40:10",
+        "parens": 0,
+        "op": ">",
+        "a": {
+         "~": "Conv",
+         "place": "Piece.subject.hpp:40:10",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Piece.subject.hpp:40:10",
+          "parens": 0,
+          "x": "n",
+          "what": "param",
+          "decl": "gen/Piece.subject.hpp:2910"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Bin",
+         "place": "Piece.subject.hpp:40:14",
+         "parens": 0,
+         "op": "-",
+         "a": {
+          "~": "Lit",
+          "place": "Piece.subject.hpp:40:14",
+          "parens": 0,
+          "value": 1200,
+          "width": 32,
+          "written": null,
+          "converted": null
+         },
+         "b": {
+          "~": "Conv",
+          "place": "Piece.subject.hpp:40:22",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Piece.subject.hpp:40:22",
+           "parens": 0,
+           "x": "at",
+           "what": "param",
+           "decl": "gen/Piece.subject.hpp:2897"
+          },
+          "cast": false,
+          "same": true
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Ret",
+        "place": "Piece.subject.hpp:40:27",
+        "parens": 0,
+        "value": {
+         "~": "Truth",
+         "place": "Piece.subject.hpp:40:34",
+         "parens": 0,
+         "value": false
+        }
+       },
+       "other": null
+      },
+      {
+       "~": "Set",
+       "place": "Piece.subject.hpp:41:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Piece.subject.hpp:41:5",
+        "parens": 0,
+        "x": "offset",
+        "what": "field",
+        "decl": "gen/Piece.subject.hpp:3526"
+       },
+       "value": {
+        "~": "Conv",
+        "place": "Piece.subject.hpp:41:14",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Piece.subject.hpp:41:14",
+         "parens": 0,
+         "x": "at",
+         "what": "param",
+         "decl": "gen/Piece.subject.hpp:2897"
+        },
+        "cast": false,
+        "same": true
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Piece.subject.hpp:42:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Piece.subject.hpp:42:5",
+        "parens": 0,
+        "x": "length",
+        "what": "field",
+        "decl": "gen/Piece.subject.hpp:3545"
+       },
+       "value": {
+        "~": "Conv",
+        "place": "Piece.subject.hpp:42:14",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Piece.subject.hpp:42:14",
+         "parens": 0,
+         "x": "n",
+         "what": "param",
+         "decl": "gen/Piece.subject.hpp:2910"
+        },
+        "cast": false,
+        "same": true
+       }
+      },
+      {
+       "~": "Ret",
+       "place": "Piece.subject.hpp:43:5",
+       "parens": 0,
+       "value": {
+        "~": "Truth",
+        "place": "Piece.subject.hpp:43:12",
+        "parens": 0,
+        "value": true
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "at",
+     ">",
+     "WHOLE",
+     ")",
+     "return",
+     "false",
+     ";",
+     "if",
+     "(",
+     "n",
+     ">",
+     "WHOLE",
+     "-",
+     "at",
+     ")",
+     "return",
+     "false",
+     ";",
+     "offset",
+     "=",
+     "at",
+     ";",
+     "length",
+     "=",
+     "n",
+     ";",
+     "return",
+     "true",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Piece@F@move#i#i#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 3,
+    "name": "place",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": true
+    },
+    "place": "Piece.subject.hpp:47:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "from",
+       {
+        "~": "BytesT",
+        "length": null,
+        "readable": true,
+        "ctype": "Strong::subarray<const unsigned char *>",
+        "fixed": null,
+        "bounds": null,
+        "written": false
+       }
+      ]
+     },
+     {
+      "~": "tuple",
+      "items": [
+       "to",
+       {
+        "~": "BytesT",
+        "length": null,
+        "readable": true,
+        "ctype": "Strong::subarray<unsigned char *>",
+        "fixed": null,
+        "bounds": null,
+        "written": true
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "from",
+     "to"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [
+     "to"
+    ],
+    "borrowed": [
+     "to"
+    ],
+    "body": {
+     "~": "Block",
+     "place": "Piece.subject.hpp:48:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "Piece.subject.hpp:49:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Piece.subject.hpp:49:10",
+        "parens": 0,
+        "op": "<",
+        "a": {
+         "~": "Size",
+         "place": "Piece.subject.hpp:49:10",
+         "parens": 0,
+         "view": "to"
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Piece.subject.hpp:49:22",
+         "parens": 0,
+         "value": 1200,
+         "width": 64,
+         "written": null,
+         "converted": null
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Ret",
+        "place": "Piece.subject.hpp:49:30",
+        "parens": 0,
+        "value": {
+         "~": "Truth",
+         "place": "Piece.subject.hpp:49:37",
+         "parens": 0,
+         "value": false
+        }
+       },
+       "other": null
+      },
+      {
+       "~": "Ite",
+       "place": "Piece.subject.hpp:50:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Piece.subject.hpp:50:10",
+        "parens": 0,
+        "op": "<",
+        "a": {
+         "~": "Size",
+         "place": "Piece.subject.hpp:50:10",
+         "parens": 0,
+         "view": "from"
+        },
+        "b": {
+         "~": "Conv",
+         "place": "Piece.subject.hpp:50:24",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Conv",
+          "place": "Piece.subject.hpp:50:24",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Piece.subject.hpp:50:24",
+           "parens": 0,
+           "x": "length",
+           "what": "field",
+           "decl": "gen/Piece.subject.hpp:3545"
+          },
+          "cast": false,
+          "same": false
+         },
+         "cast": false,
+         "same": false
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Ret",
+        "place": "Piece.subject.hpp:50:33",
+        "parens": 0,
+        "value": {
+         "~": "Truth",
+         "place": "Piece.subject.hpp:50:40",
+         "parens": 0,
+         "value": false
+        }
+       },
+       "other": null
+      },
+      {
+       "~": "WinPut",
+       "place": "Piece.subject.hpp:51:5",
+       "parens": 0,
+       "view": "to",
+       "at": {
+        "~": "Conv",
+        "place": "Piece.subject.hpp:51:13",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Conv",
+         "place": "Piece.subject.hpp:51:13",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Piece.subject.hpp:51:13",
+          "parens": 0,
+          "x": "offset",
+          "what": "field",
+          "decl": "gen/Piece.subject.hpp:3526"
+         },
+         "cast": false,
+         "same": false
+        },
+        "cast": false,
+        "same": false
+       },
+       "src": {
+        "~": "Sub",
+        "place": "Piece.subject.hpp:51:21",
+        "parens": 0,
+        "view": "from",
+        "j": null,
+        "n": {
+         "~": "Conv",
+         "place": "Piece.subject.hpp:51:34",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Conv",
+          "place": "Piece.subject.hpp:51:34",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Piece.subject.hpp:51:34",
+           "parens": 0,
+           "x": "length",
+           "what": "field",
+           "decl": "gen/Piece.subject.hpp:3545"
+          },
+          "cast": false,
+          "same": false
+         },
+         "cast": false,
+         "same": false
+        },
+        "field": null
+       }
+      },
+      {
+       "~": "Ret",
+       "place": "Piece.subject.hpp:52:5",
+       "parens": 0,
+       "value": {
+        "~": "Truth",
+        "place": "Piece.subject.hpp:52:12",
+        "parens": 0,
+        "value": true
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "to",
+     ".",
+     "size",
+     "(",
+     ")",
+     "<",
+     "WHOLE",
+     ")",
+     "return",
+     "false",
+     ";",
+     "if",
+     "(",
+     "from",
+     ".",
+     "size",
+     "(",
+     ")",
+     "<",
+     "length",
+     ")",
+     "return",
+     "false",
+     ";",
+     "to",
+     ".",
+     "put",
+     "(",
+     "offset",
+     ",",
+     "from",
+     ".",
+     "sub",
+     "(",
+     "0",
+     ",",
+     "length",
+     ")",
+     ")",
+     ";",
+     "return",
+     "true",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Piece@F@place#$@N@Strong@S@subarray>#*1c#v#$@N@Strong@S@subarray>#*c#v#1",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 2
+   },
+   {
+    "~": "ref",
+    "to": 3
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Piece.subject.hpp:30:3",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Piece.subject.hpp:31:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Set",
+       "place": "Piece.subject.hpp:32:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Piece.subject.hpp:32:5",
+        "parens": 0,
+        "x": "offset",
+        "what": "field",
+        "decl": "gen/Piece.subject.hpp:3526"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Piece.subject.hpp:32:14",
+        "parens": 0,
+        "value": 0,
+        "width": 32,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Piece.subject.hpp:33:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Piece.subject.hpp:33:5",
+        "parens": 0,
+        "x": "length",
+        "what": "field",
+        "decl": "gen/Piece.subject.hpp:3545"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Piece.subject.hpp:33:14",
+        "parens": 0,
+        "value": 0,
+        "width": 32,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "offset",
+     "=",
+     "0",
+     ";",
+     "length",
+     "=",
+     "0",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Piece@F@Piece#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Logic",
+   "place": "Piece.subject.hpp:55:35",
+   "parens": 0,
+   "op": "&&",
+   "a": {
+    "~": "Cmp",
+    "place": "Piece.subject.hpp:55:35",
+    "parens": 0,
+    "op": "<=",
+    "a": {
+     "~": "Conv",
+     "place": "Piece.subject.hpp:55:35",
+     "parens": 0,
+     "src": {
+      "~": "Int",
+      "width": 32,
+      "signed": false,
+      "is_bool": false
+     },
+     "dst": {
+      "~": "Int",
+      "width": 32,
+      "signed": false,
+      "is_bool": false
+     },
+     "e": {
+      "~": "Name",
+      "place": "Piece.subject.hpp:55:35",
+      "parens": 0,
+      "x": "offset",
+      "what": "field",
+      "decl": "gen/Piece.subject.hpp:3526"
+     },
+     "cast": false,
+     "same": false
+    },
+    "b": {
+     "~": "Lit",
+     "place": "Piece.subject.hpp:55:45",
+     "parens": 0,
+     "value": 1200,
+     "width": 32,
+     "written": null,
+     "converted": null
+    },
+    "signed": false
+   },
+   "b": {
+    "~": "Cmp",
+    "place": "Piece.subject.hpp:55:54",
+    "parens": 0,
+    "op": "<=",
+    "a": {
+     "~": "Conv",
+     "place": "Piece.subject.hpp:55:54",
+     "parens": 0,
+     "src": {
+      "~": "Int",
+      "width": 32,
+      "signed": false,
+      "is_bool": false
+     },
+     "dst": {
+      "~": "Int",
+      "width": 32,
+      "signed": false,
+      "is_bool": false
+     },
+     "e": {
+      "~": "Name",
+      "place": "Piece.subject.hpp:55:54",
+      "parens": 0,
+      "x": "length",
+      "what": "field",
+      "decl": "gen/Piece.subject.hpp:3545"
+     },
+     "cast": false,
+     "same": false
+    },
+    "b": {
+     "~": "Bin",
+     "place": "Piece.subject.hpp:55:64",
+     "parens": 0,
+     "op": "-",
+     "a": {
+      "~": "Lit",
+      "place": "Piece.subject.hpp:55:64",
+      "parens": 0,
+      "value": 1200,
+      "width": 32,
+      "written": null,
+      "converted": null
+     },
+     "b": {
+      "~": "Conv",
+      "place": "Piece.subject.hpp:55:72",
+      "parens": 0,
+      "src": {
+       "~": "Int",
+       "width": 32,
+       "signed": false,
+       "is_bool": false
+      },
+      "dst": {
+       "~": "Int",
+       "width": 32,
+       "signed": false,
+       "is_bool": false
+      },
+      "e": {
+       "~": "Name",
+       "place": "Piece.subject.hpp:55:72",
+       "parens": 0,
+       "x": "offset",
+       "what": "field",
+       "decl": "gen/Piece.subject.hpp:3526"
+      },
+      "cast": false,
+      "same": false
+     }
+    },
+    "signed": false
+   }
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "offset",
+   "<=",
+   "WHOLE",
+   "&&",
+   "length",
+   "<=",
+   "WHOLE",
+   "-",
+   "offset",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  }
+ }
+}

@@ -1,0 +1,879 @@
+{
+ "tree": 1,
+ "class": "Gauge",
+ "klass": {
+  "~": "Klass",
+  "name": "Gauge",
+  "qual": "Gauge",
+  "place": "Gauge.hpp:8:7",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "level",
+    "type": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "model/Gauge.hpp:804"
+   },
+   {
+    "~": "Field",
+    "#": 1,
+    "name": "limit",
+    "type": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "model/Gauge.hpp:822"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "level",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ],
+    [
+     "limit",
+     {
+      "~": "ref",
+      "to": 1
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 2,
+    "name": "get",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Gauge.hpp:16:12",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Gauge.hpp:17:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Gauge.hpp:18:5",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Gauge.hpp:18:12",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Gauge.hpp:18:12",
+         "parens": 0,
+         "x": "level",
+         "what": "field",
+         "decl": "model/Gauge.hpp:804"
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "level",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Gauge@F@get#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 3,
+    "name": "getLimit",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Gauge.hpp:21:12",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Gauge.hpp:22:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Gauge.hpp:23:5",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Gauge.hpp:23:12",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Gauge.hpp:23:12",
+         "parens": 0,
+         "x": "limit",
+         "what": "field",
+         "decl": "model/Gauge.hpp:822"
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "limit",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Gauge@F@getLimit#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 4,
+    "name": "set",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Gauge.hpp:26:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "value",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "value"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Gauge.hpp:27:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "Gauge.hpp:28:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Gauge.hpp:28:9",
+        "parens": 0,
+        "op": ">",
+        "a": {
+         "~": "Conv",
+         "place": "Gauge.hpp:28:9",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Gauge.hpp:28:9",
+          "parens": 0,
+          "x": "value",
+          "what": "param",
+          "decl": "model/Gauge.hpp:462"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Conv",
+         "place": "Gauge.hpp:28:17",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Gauge.hpp:28:17",
+          "parens": 0,
+          "x": "limit",
+          "what": "field",
+          "decl": "model/Gauge.hpp:822"
+         },
+         "cast": false,
+         "same": true
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Set",
+        "place": "Gauge.hpp:28:24",
+        "parens": 0,
+        "target": {
+         "~": "Name",
+         "place": "Gauge.hpp:28:24",
+         "parens": 0,
+         "x": "value",
+         "what": "param",
+         "decl": "model/Gauge.hpp:462"
+        },
+        "value": {
+         "~": "Conv",
+         "place": "Gauge.hpp:28:32",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Gauge.hpp:28:32",
+          "parens": 0,
+          "x": "limit",
+          "what": "field",
+          "decl": "model/Gauge.hpp:822"
+         },
+         "cast": false,
+         "same": true
+        }
+       },
+       "other": null
+      },
+      {
+       "~": "Set",
+       "place": "Gauge.hpp:29:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Gauge.hpp:29:5",
+        "parens": 0,
+        "x": "level",
+        "what": "field",
+        "decl": "model/Gauge.hpp:804"
+       },
+       "value": {
+        "~": "Conv",
+        "place": "Gauge.hpp:29:13",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Gauge.hpp:29:13",
+         "parens": 0,
+         "x": "value",
+         "what": "param",
+         "decl": "model/Gauge.hpp:462"
+        },
+        "cast": false,
+        "same": true
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "value",
+     ">",
+     "limit",
+     ")",
+     "value",
+     "=",
+     "limit",
+     ";",
+     "level",
+     "=",
+     "value",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Gauge@F@set#i#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 5,
+    "name": "setLimit",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Gauge.hpp:32:8",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "value",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "value"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Gauge.hpp:33:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Set",
+       "place": "Gauge.hpp:34:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Gauge.hpp:34:5",
+        "parens": 0,
+        "x": "limit",
+        "what": "field",
+        "decl": "model/Gauge.hpp:822"
+       },
+       "value": {
+        "~": "Conv",
+        "place": "Gauge.hpp:34:13",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Gauge.hpp:34:13",
+         "parens": 0,
+         "x": "value",
+         "what": "param",
+         "decl": "model/Gauge.hpp:569"
+        },
+        "cast": false,
+        "same": true
+       }
+      },
+      {
+       "~": "Ite",
+       "place": "Gauge.hpp:35:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Gauge.hpp:35:9",
+        "parens": 0,
+        "op": ">",
+        "a": {
+         "~": "Conv",
+         "place": "Gauge.hpp:35:9",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Gauge.hpp:35:9",
+          "parens": 0,
+          "x": "level",
+          "what": "field",
+          "decl": "model/Gauge.hpp:804"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Conv",
+         "place": "Gauge.hpp:35:17",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Gauge.hpp:35:17",
+          "parens": 0,
+          "x": "value",
+          "what": "param",
+          "decl": "model/Gauge.hpp:569"
+         },
+         "cast": false,
+         "same": true
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Set",
+        "place": "Gauge.hpp:35:24",
+        "parens": 0,
+        "target": {
+         "~": "Name",
+         "place": "Gauge.hpp:35:24",
+         "parens": 0,
+         "x": "level",
+         "what": "field",
+         "decl": "model/Gauge.hpp:804"
+        },
+        "value": {
+         "~": "Conv",
+         "place": "Gauge.hpp:35:32",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Gauge.hpp:35:32",
+          "parens": 0,
+          "x": "value",
+          "what": "param",
+          "decl": "model/Gauge.hpp:569"
+         },
+         "cast": false,
+         "same": true
+        }
+       },
+       "other": null
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "limit",
+     "=",
+     "value",
+     ";",
+     "if",
+     "(",
+     "level",
+     ">",
+     "value",
+     ")",
+     "level",
+     "=",
+     "value",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Gauge@F@setLimit#i#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 2
+   },
+   {
+    "~": "ref",
+    "to": 3
+   },
+   {
+    "~": "ref",
+    "to": 4
+   },
+   {
+    "~": "ref",
+    "to": 5
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Gauge.hpp:10:3",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Gauge.hpp:11:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Set",
+       "place": "Gauge.hpp:12:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Gauge.hpp:12:5",
+        "parens": 0,
+        "x": "level",
+        "what": "field",
+        "decl": "model/Gauge.hpp:804"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Gauge.hpp:12:13",
+        "parens": 0,
+        "value": 0,
+        "width": 32,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Gauge.hpp:13:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Gauge.hpp:13:5",
+        "parens": 0,
+        "x": "limit",
+        "what": "field",
+        "decl": "model/Gauge.hpp:822"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Gauge.hpp:13:13",
+        "parens": 0,
+        "value": 1,
+        "width": 32,
+        "written": "1",
+        "converted": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "level",
+     "=",
+     "0",
+     ";",
+     "limit",
+     "=",
+     "1",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Gauge@F@Gauge#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Cmp",
+   "place": "Gauge.hpp:41:12",
+   "parens": 0,
+   "op": "<=",
+   "a": {
+    "~": "Conv",
+    "place": "Gauge.hpp:41:12",
+    "parens": 0,
+    "src": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "dst": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "e": {
+     "~": "Name",
+     "place": "Gauge.hpp:41:12",
+     "parens": 0,
+     "x": "level",
+     "what": "field",
+     "decl": "model/Gauge.hpp:804"
+    },
+    "cast": false,
+    "same": false
+   },
+   "b": {
+    "~": "Conv",
+    "place": "Gauge.hpp:41:21",
+    "parens": 0,
+    "src": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "dst": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "e": {
+     "~": "Name",
+     "place": "Gauge.hpp:41:21",
+     "parens": 0,
+     "x": "limit",
+     "what": "field",
+     "decl": "model/Gauge.hpp:822"
+    },
+    "cast": false,
+    "same": false
+   },
+   "signed": false
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "level",
+   "<=",
+   "limit",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  }
+ }
+}

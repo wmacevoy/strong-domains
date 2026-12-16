@@ -35,6 +35,7 @@ import reader
 from model import emit_model
 from owed import emit_owed, owed_fields
 import laws
+import treefile
 from compare import (emit_diff_cpp, emit_diff_cpp_generic, emit_diff_lean, emit_diff_lean_generic,
                      emit_script)
 from subject import PRE_FLAGS, file_scope, named_as, spaces_of, subject_text, with_pre
@@ -169,6 +170,9 @@ def main():
             k.qual = qual or k.name
             if wanted and args.as_name:
                 k.name = args.as_name       # the Lean names and the files; the C++ is written with k.qual
+            tree = treefile.write(k)
+            written.append((k.name + ".tree", tree))
+            k = treefile.read(tree)     # what follows writes from the tree as the file holds it
             OPTIONS["templates"] = {u for u, uk in k.uses.items() if uk.generic}
             OPTIONS["seen"] = {k.name: args.laws}
             OPTIONS["parts"] = {k.name: [u for u in args.laws if any(isinstance(f.type, ClassT) and f.type.k.name == u for f in k.fields)]}    # each of its definitions is given their states (cxxtypes.given_binders)
