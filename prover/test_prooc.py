@@ -1361,7 +1361,18 @@ RED += [("names: __LINE__ in a `defined` file's body, valued where the text is c
          fits_with("CLAIM( decoy ), *other( uint32_t n );\n"), 1, "function decl `other` at file scope"),
         ("names: a `needs` name, and a declaration of its spelling after the class in its header, which the `defined` bodies "
          "read: was PROVED (n / 1; C++ n / 0); now refused", "Meter", with_env(step_after_class, READ_ONLY="1"), 2,
-         "brings a STEP that is not the one the bodies in meter.cc read where they stand")]
+         "brings a STEP that is not the one the bodies in meter.cc read where they stand"),
+        ("names: an #ifdef in a `defined` body of a macro the text read defines and the program does not: was PROVED; now refused", "Meter",
+         with_env(replace("sample/split/meter.cc", "    reading = most;\n", "#ifdef PROOC_INSIDE\n    reading = most;\n#else\n    reading = most + 1;\n#endif\n"),
+                  READ_ONLY="1"), 2, "a preprocessor line in the text read"),
+        ("names: an #ifndef in the class's own text: was read; now refused", "Meter",
+         with_env(replace("sample/split/meter.h", "  uint32_t most;\n", "#ifndef THROWS\n  uint32_t most;\n#else\n  uint32_t most;\n#endif\n"),
+                  READ_ONLY="1"), 2, "a preprocessor line in the text read"),
+        ("names: a macro the `defined` file defines before it includes the class's header, which changes the class there: was read; now refused",
+         "Meter", with_env(both(replace("sample/split/meter.h", "  uint32_t reading;\n  uint32_t most;\n", "  count reading;\n  count most;\n"),
+                                replace("sample/split/meter.h", "class Meter\n{\n", "class Meter\n{\npublic:\n  using count = uint32_t;\n"),
+                                replace("sample/split/meter.cc", '#include "split/meter.h"\n', '#include <cstdint>\n#define uint32_t int8_t\n#include "split/meter.h"\n#undef uint32_t\n')),
+                           READ_ONLY="1"), 2, "the macro uint32_t, the program's own")]
 
 
 def macro_share(work):

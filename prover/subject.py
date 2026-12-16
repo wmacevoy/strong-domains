@@ -232,6 +232,7 @@ def subject_text(index, path, name, std, builtin, function=False, uses=(), needs
     c, spaces = found[0]
     USR_FOUND.append(c.get_usr())
     no_program_macros(tu, here, [c.extent])
+    no_directives(tu, here, [c.extent])
     # what each name the class reads from outside it binds to in its own file, as C++ binds it there: a
     # `needs` name must bring that declaration, not another of its spelling (fresh review, 2026-12-16)
     outer = {}
@@ -366,6 +367,20 @@ def no_program_macros(tu, here, extents):
                                                  else "the compiler's, whose value depends on where it stands, or given on the command line"))
 
 
+def no_directives(tu, here, extents):
+    """Refused: a preprocessor line (a # or %: first on its line, by Clang's lexing) within `extents` of
+    the file `here`, the text carried: it is preprocessed again where the text is read, beside what
+    stands before it there (PRELUDE's macros, another directory), and may choose otherwise than where
+    the program compiles it (fresh review, 2026-12-16: `#ifdef PROOC_INSIDE` in a body)."""
+    for e in extents:
+        line = None
+        for t in tu.get_tokens(extent=tu.get_extent(here, (e.start.offset, e.end.offset))):
+            first, line = t.location.line != line, t.location.line
+            if first and t.spelling in ("#", "%:"):
+                raise Unsupported("%s:%d: a preprocessor line in the text read: it is preprocessed again where the text is "
+                                  "read, where it may choose otherwise" % (os.path.basename(here), t.location.line))
+
+
 def defined_text(index, path, name, std, builtin, only=False, usr=None, outer=None):
     """The definitions, in a source file, of the methods and constructors of class `name` (the class
     whose USR is `usr`: never another of its spelling) that are read (all of them, or those `only`
@@ -398,6 +413,14 @@ def defined_text(index, path, name, std, builtin, only=False, usr=None, outer=No
             out.append(data[c.extent.start.offset:c.extent.end.offset].decode("utf-8"))
     no_program_macros(tu, here, [c.extent for c in tu.cursor.walk_preorder() if ours(c) and c.location.file
                                  and os.path.abspath(c.location.file.name) == here])
+    no_directives(tu, here, [c.extent for c in read])
+    # and the class as it stands where these bodies are compiled: a macro this file defines before it
+    # includes the class's header expands in the class there, not where the class is read (fresh review,
+    # 2026-12-16: `#define uint32_t int8_t` before the #include)
+    for k in tu.cursor.walk_preorder():
+        if k.kind in (CK.CLASS_DECL, CK.STRUCT_DECL, CK.CLASS_TEMPLATE) and k.is_definition() and k.get_usr() == usr and k.location.file:
+            no_program_macros(tu, os.path.abspath(k.location.file.name), [k.extent])
+            break
     bound_here(tu, here, read, usr, name, {} if outer is None else outer)
     return out
 
