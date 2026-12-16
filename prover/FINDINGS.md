@@ -1,37 +1,49 @@
 ## 2026-12-16 — a `needs` of a typedef refused for its USR; the check said yes where the class did not compile
 
-**What happened.** A consumer's run (at 058f0d1) was refused for ten classes: `needs FILE Out`, where
+**What happened.** A consumer's run (at 058f0d1) was refused for ten classes: `needs FILE Span`, where
 FILE, beside the class and found by the build through CPLUS_INCLUDE_PATH, says
-`typedef Strong::subarray<unsigned char*> Out;`. subject.py compared Clang's name (USR) for the
+`typedef Strong::subarray<unsigned char*> Span;`. subject.py compared Clang's name (USR) for the
 declaration the class binds with the one `needed_text` found; for a declaration with no linkage (a
 typedef, a const) Clang's USR names the file unless it is a system header, and a header found through
-CPLUS_INCLUDE_PATH is one: `c:@N@ns@T@Out` where the class stands, `c:put.h@N@ns@T@Out` where the
+CPLUS_INCLUDE_PATH is one: `c:@N@ns@T@Span` where the class stands, `c:FILE@N@ns@T@Span` where the
 file is read alone. The same for a const so found. And with CPLUS_INCLUDE_PATH unset the class did not
-compile where it stands, `Out` bound to nothing, and the check compared nothing and passed: a `needs`
-bringing another file's `Out`, of another type, was read (caught later only by a compile error). Found
-on the way: a `using Out = Strong::subarray<...>` whose `Strong` is the program's own `ns::Strong`
+compile where it stands, `Span` bound to nothing, and the check compared nothing and passed: a `needs`
+bringing another file's `Span`, of another type, was read (caught later only by a compile error). Found
+on the way: a `using Span = Strong::subarray<...>` whose `Strong` is the program's own `ns::Strong`
 where it stands, and the prelude's `::Strong` where the text is read, was read (the same declaration,
-naming another type). Each seen red on 058f0d1 (test_prooc, `window_needs`, `constant_beside`).
+naming another type). Each seen red on 058f0d1 (test_prooc, `window_needs`, `constant_beside`,
+`uses_brought`).
 
-**What "the same declaration" now means.** Both: the declaration itself, by its file (real path) and
-the offset of its name, found in the class's own unit and required to be of the very entity each use
-binds to there (Clang's canonical declaration, compared within one unit: no cross-unit name); and, for
-a name for a type, the type it names, as Clang has it with every name bound (canonical spelling and
-the USR of its declaration, which for a template instance says which template and what arguments),
-the same where the class stands and in the text read up to that `needs` (`typed_in`). Why both: the
-file and offset make the text carried the text the class binds (docs/PROPOSAL_names-by-declaration.md:
-by declaration, not by a name for it), but that text is compiled again beside PRELUDE, where the names
-inside it may bind elsewhere (the shape of false PROVED rows 18 and 26-31); the type closes that for a
-typedef. A const's value is not compared (open, below). A class (or `defined` file) checked against
-a `needs` must compile where it stands (`compiles`), with its own message; the prover's trusted/ is
-searched after every other include there (`-idirafter`), as its claims are compiled, so a sample's
-`#include "throws.h"` compiles. A class with no `needs` may still not compile where it stands (Score's
-sample, by design).
+**What "the same declaration" now means.** Use by use, the declaration itself, by place: the text
+read carries the class, the bodies of its `defined` file and each declaration `needs` brings byte for
+byte, so each use in those texts is paired with the same use where it stands (same file, same offset,
+same kind), and the two must bind to the same declaration (subject.py `bound_as_it_stands`): a use that
+binds, in the text read, into a text carried must bind where it stands to the declaration at the same
+place of that file (or a redeclaration of it); one that binds anywhere else (PRELUDE, a used class, a
+standard header) must bind to a declaration whose USR has no file in it, the same on both sides (a
+class, function or template with linkage: the prover's `Strong::subarray` and the trusted header's are
+one; a program's `ns::Strong::subarray`, or one in an inline namespace, is not). Not the USR of the
+declaration alone (it names the file for a declaration with no linkage), and not the canonical type
+(first tried: its spelling hides inline and anonymous namespaces; a fresh review showed both equal for
+different types). Since the uses inside a declaration `needs` brings are paired too, a typedef's target,
+a constant's type and the names in its value are checked by the same rule. Why by place: the text
+carried is the program's text (docs/PROPOSAL_names-by-declaration.md: by declaration, not by a name for
+it), and only where each use lands decides what it means; the shapes of false PROVED rows 18 and 26-31
+are all a use landing elsewhere. A class whose text read carries a declaration of the program's beside
+the class and the classes it uses (a `needs`, a used class's `needs`, a `defined` file) must compile
+where it stands (`compiles`), with its own message, or the pairing would have nothing to compare; the
+prover's trusted/ is searched after every other include there (`-idirafter`), as its claims are
+compiled, so a sample's `#include "throws.h"` compiles.
 
-**What it changed.** subject.py (`declared`, `typed_in`, `type_key`, `not_bound`, `compiles`); six
-cases in test_prooc. Open: a const's value (`const uint64_t K = J + 1;`, J bound otherwise in the text
-read) and an alias template's target are compared by declaration only; a typedef declared in two files,
-`needs` naming the later, is refused (safe, not read).
+**What it changed.** subject.py (`refs_in`, `bound_as_it_stands`, `compiles`, `declaration_in`;
+the USR comparison of `needs` and `bound_here`'s `outer` deleted); nine cases in test_prooc, each seen
+red on 058f0d1 or on this fix's first version (the fresh review's two routes: a name a used class's
+`needs` brought, unchecked for the class; and a name in the class binding, in the text read, to a
+declaration other than the one its `needs` was checked for). Open: a class that carries nothing beside
+itself and its used classes may still not compile where it stands, and is then not paired (Score's and
+Board's samples are so on purpose; the owner's call whether every class must compile where it stands);
+a used class's `defined` bodies, a closed set's classes and a buffer's text are not paired (each is
+matched by USR where the reader reads it).
 
 ## 2026-12-16 — the comparison's gaps closed by kind: meaning reds, the outcome's word, edge values, Mix, sanitizers, volatile
 
@@ -107,7 +119,7 @@ longer proved, by what the last column says.
 | 29-31 | 2026-12-16 allow-list round 2 | `#ifdef PROOC_INSIDE` in carried text; `#define uint32_t int8_t` before the header; a system macro redefined in what `needs` brings | every carried text through `carried` |
 | 32 | 2026-12-15 Frames review, 1 | `secret_number` let an end publish its user's value: every secrecy claim provable | confined to a codec (exchange.py refuses an end calling it) |
 | 33 | 2026-12-15 Frames soundness review | equality of users' values reached the clear | Frames round 7: the bytes opaque, only a pub a nonce; Sound.lean |
-| 34 | 2026-12-16 a consumer's `needs` of a typedef | a `needs` name whose type is another where the class stands (`ns::Strong::subarray`), or checked against nothing where the class did not compile: read, not run to PROVED; could have been (the class's real `size()` is not the model's) | a `needs` by declaration and type, and the class compiled where it stands (subject.py `not_bound`, `compiles`) |
+| 34 | 2026-12-16 a consumer's `needs` of a typedef | a `needs` name whose type is another where the class stands (`ns::Strong::subarray`), a name a used class brought, or a check of nothing where the class did not compile: read, not run to PROVED; could have been (the class's real `size()`, or its 8-bit `Span`, is not the model's) | every use carried paired with the same use where it stands, and the class compiled there (subject.py `bound_as_it_stands`, `compiles`) |
 
 None was found by this batch: the measurement's worst cases are mutants, meanings not on main.
 
