@@ -206,6 +206,7 @@ def find_decl(cursor, spaces, name, here):
 
 # Around the text of each class a subject uses: a user's cache key leaves out the text of one seen by
 # its laws (prove.sh; queue item 49), whose own proof and comparison stand for it.
+USR_FOUND = []      # Clang's name for each class or function subject_text found, in the order found
 USES_BEGIN = "/* uses %s: its text, as it stands */"
 USES_END = "/* uses %s: end */"
 
@@ -226,6 +227,7 @@ def subject_text(index, path, name, std, builtin, function=False, uses=(), needs
     if len(found) != 1:
         raise Unsupported("%s: %d definitions of a %s %s (one is wanted)" % (path, len(found), "function" if function else "class", name))
     c, spaces = found[0]
+    USR_FOUND.append(c.get_usr())
     data = open(path, "rb").read()
     text = data[c.extent.start.offset:c.extent.end.offset].decode("utf-8")
     lines = "lines %d to %d of %s" % (c.extent.start.line, c.extent.end.line, os.path.basename(path))
@@ -244,6 +246,9 @@ def subject_text(index, path, name, std, builtin, function=False, uses=(), needs
         uneeds = [n for n in OPTIONS.get("of", {}).get(uname, {}).get("needs", []) if n not in brought]
         brought |= set(uneeds)
         utext = subject_text(index, upath, ufn or uname, std, builtin, function=bool(ufn), alone=True, needs=uneeds)[0]     # (its own text: what the class read adds is added once, below)
+        # the very class (or function) `uses` names, by Clang's name for it: one of its spelling in another
+        # namespace, or an overload of it, is not it (reader.used_class, reader.used_function)
+        OPTIONS.setdefault("used_usr", {})[uname] = USR_FOUND[-1]
         out += [USES_BEGIN % uname] + utext.split("\n")[1 + len(PRELUDE):] + [USES_END % uname]
     for npath, nname in [n for n in dict.fromkeys(needs) if n not in brought]:     # and the names it is written with, each as it stands, once (a class it uses brought its own)
         out += needed_text(index, npath, nname, std, builtin)

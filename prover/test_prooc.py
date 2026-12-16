@@ -70,6 +70,16 @@ REFUSED = [
     ("a for with a part left out", gauge(extra="  void f() { for (; level > 0;) level = level - 1; }"), "a part left out"),
     ("a shift by a signed amount", gauge(extra="  uint32_t f(uint8_t n) { return level << n; }"), "a shift by a signed amount"),
     ("a shift in the invariant by an amount that is not a literal", gauge(inv="  bool invariant() const { return (level >> limit) == 0; }"), "a shift in the invariant"),
+    ("a parameter named otherwise where the method is defined (its body's b, the declaration's a)",
+     "#pragma once\n#include <cstdint>\nclass Gauge {\npublic:\n  Gauge() noexcept : level( 0 ) {}\n"
+     "  uint32_t f( uint32_t a, uint32_t b ) const noexcept;\n  bool invariant() const { return true; }\nprivate:\n  uint32_t level;\n};\n"
+     "inline uint32_t Gauge::f( uint32_t b, uint32_t a ) const noexcept { return a - b + level; }\n",
+     "named otherwise where it is defined"),
+    ("a memset of a field by the sizeof of a parameter of its spelling",
+     "#pragma once\n#include <cstdint>\n#include <cstring>\nclass Gauge {\npublic:\n  Gauge() noexcept { memset( pad, 0, sizeof( pad ) ); }\n"
+     "  void f( uint32_t pad ) noexcept { memset( this->pad, 1, sizeof( pad ) ); }\n  bool invariant() const { return true; }\n"
+     "private:\n  uint8_t pad[8];\n};\n",
+     "a memset that is not memset( FIELD, BYTE, sizeof( FIELD ) )"),
     ("a name declared twice in one method", gauge(extra="  uint32_t f() { uint32_t x = 1; if (level > 0) { uint32_t x = 2; return x; } return x; }"), "declared twice"),
     ("a view kept in a field", "#pragma once\n#include <cstdint>\n#include \"Bytes.hpp\"\nclass A { public: A() : kept(0, 0) { n = 0; }\n  void f(Bytes d) { n = d.size(); }\nprivate: uint64_t n; Bytes kept; };\n", "not one the model knows"),
     ("a view handed to something else", "#pragma once\n#include <cstdint>\n#include \"Bytes.hpp\"\nuint64_t other(Bytes d);\nclass A { public: A() { n = 0; }\n  void f(Bytes d) { n = other(d); }\nprivate: uint64_t n; };\n", "at file scope"),
@@ -1074,6 +1084,50 @@ def outside_overload(work):
 
 RED += [("names: an overload of a method outside: was PROVED; now refused", "Courier", outside_overload, 2,
          "a method outside with more than one of that name")]
+
+
+# Names bound by Clang's declaration, not their spelling (the owner, 2026-12-16; docs/PROPOSAL_names-by-
+# declaration.md). (larger) the fifth fresh review of the name hygiene, 2026-12-15, 1: `q::bounds` read as
+# the local `bounds`, PROVED at 4af92b9 with this very proof, and as plain C++ divides by zero on call
+# 100002. Two more of the same cause, found by the spike, each read (exit 0) on 88ebf8b: a namespace's
+# object changed by a statement where a local of its spelling is; a class of a used class's spelling in
+# another namespace, read as the class proved. And a using-declaration's object (refused on 88ebf8b too,
+# as a call of nothing read), now refused by its binding.
+LARGER = """  Bounds bounds;
+  bounds.add( a );
+  bounds.add( b );
+  return bounds.greatest();
+}"""
+GQ = ("#pragma once\n#include <cstdint>\nnamespace q { struct B { uint64_t c = 0; uint32_t greatest() noexcept "
+      "{ c++; return c <= 100000 ? 0xFFFFFFFFu : 0u; } void add( uint32_t ) noexcept { c = 0; } }; inline B bounds; }\n"
+      "namespace r { class Bounds { public: Bounds() noexcept : n( 0 ) {} void add( uint32_t x ) noexcept { n = x; }\n"
+      "  uint32_t greatest() const noexcept { return n; } bool invariant() const { return true; } private: uint32_t n; }; }\n"
+      "using RB = r::Bounds;\nusing q::bounds;\n")
+
+
+def larger_as(body, proof=None):
+    def edit(work):
+        open(os.path.join(work, "sample", "local", "gq.h"), "w").write(GQ)
+        open(os.path.join(work, "from", "larger"), "a").write("includes local/gq.h\n")
+        replace("sample/local/bounds.h", "#include <cstdint>\n", '#include <cstdint>\n#include "gq.h"\n')(work)
+        replace("sample/local/bounds.h", LARGER, body)(work)
+        if proof is not None:
+            replace("proofs/largerProof.lean", "  simp [larger.call, ht1, ht2, ht3, hg8]", proof)(work)
+    return edit
+
+
+RED += [("names: a namespace's object read as a local of its spelling (larger): was PROVED, divides by zero; now refused",
+         "Bounds larger", larger_as(LARGER.replace("  return bounds.greatest();", "  uint32_t d = 1;\n"
+                                                   "  if ( q::bounds.greatest() < bounds.greatest() ) d = 0;\n  return bounds.greatest() / d;"),
+                                    "  simp [larger.call, ht1, ht2, ht3, hg8, Prooc.div]"), 2, "as C++ binds it"),
+        ("names: a namespace's object changed where a local of its spelling is: was read; now refused", "Bounds larger",
+         with_env(larger_as(LARGER.replace("  bounds.add( b );", "  q::bounds.add( b );")), READ_ONLY="1"), 2, "as C++ binds it"),
+        ("names: a namespace's object named by a using-declaration: refused as C++ binds it (was, by another path)", "Bounds larger",
+         with_env(larger_as("  Bounds mine;\n  mine.add( a );\n  mine.add( b );\n"
+                            "  return bounds.greatest() + mine.greatest();\n}"), READ_ONLY="1"), 2, "as C++ binds it"),
+        ("names: a class of a used class's spelling, in another namespace: was read as the one proved; now refused", "Bounds larger",
+         with_env(larger_as(LARGER.replace("  Bounds bounds;", "  RB bounds;")), READ_ONLY="1"), 2,
+         "not the class `uses Bounds` names")]
 REFUSED_AS = {"nested": "a name that shadows another is not read", "global": "`x`, a number not declared in the claim where it is read"}
 RED += [("names: %s: was PROVED, false at 5000; now %s" % (n, "refused" if n in REFUSED_AS else "not proved"), "Key", key_claim(c, f), 1,
          REFUSED_AS.get(n, "a HOLDS of claims/Key.claims.cpp is not proved"))
@@ -2105,12 +2159,35 @@ def claims_scope_cases():
               r.returncode == 0 and "≤ a" not in line["leaked_loop2"] and "(x < 1000#64)" in line["leaked_loop2"], line["leaked_loop2"] or r.stdout[-300:])
 
 
+# A use of a local, a parameter or a method is bound by Clang's declaration (BodyReader.local, decl_of,
+# method_of), never its spelling (the owner, 2026-12-16). Seen failing on 88ebf8b's reader.py (26 lines).
+SPELLED = [re.compile(r"self\.(objects|made|views|raw|closed_locals|unread|filled)\b[^\n]*\.spelling\b"),
+           re.compile(r"\b(ready|ready_of\([^)]*\))\.get\([^)]*spelling"),
+           re.compile(r"Name\(named\(\w+(\[0\])?\.spelling\), *(\"param\"|\"local\"|\"object\"|what)")]
+
+
+def binding_guard(path=os.path.join(HERE, "reader.py")):
+    lines = [(i + 1, l) for i, l in enumerate(open(path).read().split("\n")) if any(p.search(l) for p in SPELLED)]
+    check("names: reader.py binds no local, parameter or method by its spelling (%d lines do)" % len(lines), not lines,
+          "; ".join("%d: %s" % (i, l.strip()[:80]) for i, l in lines[:3]))
+
+
 def name_hunt():
     """hunt_names.py: claims made to confuse the translation of names and loops, each false, none of
     which may be read and proved (each refused, or what it owes shown false by Lean)."""
     r = subprocess.run([sys.executable, os.path.join(HERE, "hunt_names.py")], capture_output=True, text=True,
                        env=dict(os.environ, LEAN=LEAN, PYTHON=sys.executable))
     check("names: hunt_names.py: %s" % ((r.stdout.strip().splitlines() or ["(no output)"])[-1][len("hunt: "):]),
+          r.returncode == 0, (r.stdout + r.stderr)[-600:])
+
+
+def code_hunt():
+    """hunt_code.py: C++ written to confuse the reader's binding of names (namespaces, statics, using-
+    declarations, a class of a used class's spelling, fields, nested scopes), each refused or read as
+    C++ binds it. No Lean. Seen failing on 88ebf8b's reader."""
+    r = subprocess.run([sys.executable, os.path.join(HERE, "hunt_code.py"), "--count", "60"], capture_output=True, text=True,
+                       env=dict(os.environ, PYTHON=sys.executable))
+    check("names: hunt_code.py: %s" % ((r.stdout.strip().splitlines() or ["(no output)"])[-1][len("hunt_code: "):]),
           r.returncode == 0, (r.stdout + r.stderr)[-600:])
 
 
@@ -2125,6 +2202,7 @@ elif sys.argv[1:2] == ["--frames"]:     # frames/check.sh: the rule's cases alon
     RED = []
 elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every case that needs no Lean, and the red cases of NAME...
     names = set(sys.argv[2:])
+    binding_guard()
     refusals()
     fixed_windows()
     terms()
@@ -2143,6 +2221,7 @@ elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every c
 elif len(sys.argv) > 1:      # only the red cases whose names have one of these words
     RED = [c for c in RED if any(w in c[0] for w in sys.argv[1:])]
 else:
+    binding_guard()
     refusals()
     lean_words()
     fixed_windows()
@@ -2152,6 +2231,7 @@ else:
     exchange_claims_cases()
     claims_scope_cases()
     name_hunt()
+    code_hunt()
     looping_asks()
     window_asks()
     ingress_cases()

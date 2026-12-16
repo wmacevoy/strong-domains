@@ -47,6 +47,22 @@ def own_local(ref):
                                 or ref.kind == CK.VAR_DECL and ref.semantic_parent is not None and ref.semantic_parent.kind in FUNCTIONS)
 
 
+def usr_of(ref):
+    """Clang's name for a function or a method: of a class template's instance, the template's own
+    method's (which is what the reader recorded, reading the template)."""
+    made_from = ci.conf.lib.clang_getSpecializedCursorTemplate(ref)
+    return (made_from if made_from is not None and made_from.kind in FUNCTIONS else ref).get_usr()
+
+
+def method_of(methods, ref):
+    """The method of these (cxx.Method) that a call names, as C++ binds it: by Clang's name for it, never
+    its spelling (an overload of it, or a method of another class of its spelling, is not it); or None."""
+    if ref is None or ref.kind not in FUNCTIONS:
+        return None
+    usr = usr_of(ref)
+    return next((m for m in methods if m.usr is not None and m.usr == usr), None)
+
+
 def named(name):
     """A name the model will be written with: refused if it is one of the model's own. Asked where
     the generator, when it wrote as it read, first wrote the name, so that the same name is refused
@@ -426,6 +442,8 @@ def read_closed(base, at):
     is not (a closed set is not a parameter of the ABI): so the set is closed by construction, and
     the model's inductive is every value there can be."""
     name = base.spelling
+    if name in CLOSED and CLOSED[name].usr != base.get_usr():
+        refuse(at, "two closed sets of one name, '%s' (the model names a set by its base's name)" % name)
     if name in CLOSED:
         return CLOSED[name]
     if name in CLOSED_READING:
@@ -435,6 +453,7 @@ def read_closed(base, at):
     if not base.is_definition() or base.kind != CK.CLASS_DECL:
         refuse(at, "a closed set whose base '%s' is not a class defined in the text read" % name)
     z = cxx.Closed(name, place=where(base))
+    z.usr = base.get_usr()
     texts = []
     for c in base.get_children():
         if c.kind == CK.CXX_ACCESS_SPEC_DECL:
@@ -449,6 +468,7 @@ def read_closed(base, at):
                 refuse(c, "a method of a closed set's base that is not public, `virtual` and `const` (a value of a closed "
                           "set is const: what its methods give is all it does)")
             m = cxx.Method(c.spelling, True, True, None, place=where(c))
+            m.usr = c.get_usr()         # a call through `->` is matched to it by this (method_of)
             rt = c.result_type
             if rt.get_canonical().kind == TK.VOID:
                 refuse(c, "a method of a closed set that gives nothing: it is const, so it would do nothing")
@@ -509,7 +529,7 @@ def read_closed_sub(cursor, base, z, base_texts):
 class BodyReader:
     """A method's body, the constructor's, or the invariant, read into the tree."""
 
-    def __init__(self, klass, kc, ready, in_ctor=False, method=None, plain=False):
+    def __init__(self, klass, kc, ready, in_ctor=False, method=None, plain=False, fn=None):
         self.k = klass
         self.kc = kc                # the class's cursor, or None for a function
         self.ready = ready          # the methods read before this one, by name: what a call may name
@@ -522,17 +542,61 @@ class BodyReader:
         self.count = 0              # the loops read
         self.in_block = 0           # inside a branch the model writes as a function of its own
         self.calls_fuel = False     # it calls a method that has a loop
-        self.objects = {n: t for n, t in method.params if isinstance(t, ClassT)} if method else {}
-        self.made = {}          # the locals of a class's type made in this body, by name: their ObjDecl
+        # Every name of a local or a parameter is bound by the declaration C++ binds it to, never by its
+        # spelling (the owner, 2026-12-16; docs/PROPOSAL_names-by-declaration.md): `bound` is each
+        # declaration read in this body, its name in the model and what it is. It is filled here and at
+        # `declare` alone; a use is read by `decl_of` and `local`, and every table below of locals is keyed
+        # by the declaration.
+        self.bound = {}
+        self.visible = []           # the names declared and in scope: a name is declared again only where none is
+        params = [x for x in fn.get_children() if x.kind == CK.PARM_DECL and not is_caller(x.type)] if fn is not None else []
+        if method is not None and fn is not None and [x.spelling for x in params] != method.declared:
+            refuse(fn, "a function whose parameters are named otherwise where its body is than where it is declared: "
+                       "the model names them as declared")
+        for x in params:
+            self.bound[x] = (x.spelling, "param")
+            self.visible.append(x.spelling)
+        assert fn is not None or method is None or not method.params, "a body with parameters read with no cursor to bind them by"
+        decl = {x.spelling: x for x in params}
+        self.objects = {decl[n]: t for n, t in method.params if isinstance(t, ClassT)} if method else {}
+        self.made = {}          # the locals of a class's type made in this body, by declaration: their ObjDecl
         self.throw_ok = set()   # the calls that stand where a throw can be passed on (allow_throw)
-        self.unread = set()         # locals of the type given back, not read: made to be given back
-        self.filled = set()         # locals declared with no value, every byte of which the next statement copies in
+        self.unread = set()         # locals of the type given back, not read: made to be given back (their declarations)
+        self.filled = set()         # locals declared with no value, every byte of which the next statement copies in (their declarations)
         self.outcalls = 0           # calls of a function outside the program read in this method
-        self.views = {n: n for n, t in method.params if isinstance(t, BytesT) and t.length and t.readable} if method else {}
-        self.raw = {n for n, t in method.params if isinstance(t, BytesT) and t.length} if method else set()
+        self.views = {decl[n]: n for n, t in method.params if isinstance(t, BytesT) and t.length and t.readable} if method else {}
+        self.raw = {decl[n] for n, t in method.params if isinstance(t, BytesT) and t.length} if method else set()
         self.fixed = {n: t.fixed for n, t in method.params if isinstance(t, BytesT) and t.fixed} if method else {}
-        self.closed_locals = {}     # the locals that are values of a closed set, by name: the set's
-        self.every = None           # in the invariant's loop over every element of a text field: (the field, the loop's variable)
+        self.closed_locals = {}     # the locals that are values of a closed set, by declaration: the set's
+        self.every = None           # in the invariant's loop over every element of a text field: (the field, the loop's variable's declaration)
+
+    # ---- names: by the declaration C++ binds each to
+
+    def decl_of(self, c):
+        """The declaration a name of a local or a parameter of this body is, as C++ binds it; None if c
+        is not such a name (another variable of its spelling is not it)."""
+        c = unparen(c)
+        if c.kind != CK.DECL_REF_EXPR or c.referenced is None or c.referenced not in self.bound:
+            return None
+        return c.referenced
+
+    def name_of(self, c):
+        """The model's name of the local or parameter c names, or None."""
+        d = self.decl_of(c)
+        return self.bound[d][0] if d is not None else None
+
+    def param_of(self, c):
+        """The name of the parameter of this body c names, or None."""
+        d = self.decl_of(c)
+        return self.bound[d][0] if d is not None and self.bound[d][1] == "param" else None
+
+    def local(self, c):
+        """Name, of a use of a local or a parameter of this body; refused if C++ binds c to anything else."""
+        d = self.decl_of(c)
+        if d is None:
+            refuse(c, "a name that is not a local or a parameter of this function, as C++ binds it (a global, "
+                      "or another variable of the spelling of one, is state outside the class)")
+        return Name(named(self.bound[d][0]), self.bound[d][1], place=where(c))
 
     # ---- a closed set, and text with a bound (since 2026-12-14; docs/QUEUE.md item 45, gap k)
 
@@ -541,7 +605,7 @@ class BodyReader:
         c = unparen(c)
         if c.kind != CK.MEMBER_REF_EXPR or c.referenced is None or c.referenced.kind != CK.FIELD_DECL:
             return None
-        f = self.k.field.get(c.referenced.spelling)
+        f = self.own_member(c)
         if f is None or not isinstance(f.type, TextT):
             return None
         self.own_field(c)
@@ -574,7 +638,7 @@ class BodyReader:
             return TextSize(f.name, place=at)
         if op == "[]":
             i = unparen(args[0])
-            if self.every is not None and self.every[0] == f.name and i.kind == CK.DECL_REF_EXPR and i.spelling == self.every[1]:
+            if self.every is not None and self.every[0] == f.name and i.kind == CK.DECL_REF_EXPR and i.referenced == self.every[1]:
                 return TextElem(f.name, place=at)
             if self.plain:
                 refuse(c, "an element of text in the invariant, but in a loop over every element of it, "
@@ -655,14 +719,14 @@ class BodyReader:
         local, through C++'s casts; else None."""
         c = unparen(c)
         if c.kind == CK.MEMBER_REF_EXPR and c.referenced is not None and c.referenced.kind == CK.FIELD_DECL:
-            f = self.k.field.get(c.referenced.spelling)
+            f = self.own_member(c)
             if f is not None and isinstance(f.type, ClosedT):
                 self.own_field(c)
                 if self.in_ctor:
                     refuse(c, "a field read in the constructor (it may not have a value yet)")
                 return Name(named(f.name), "field", place=where(c)), f.type.name
-        if c.kind == CK.DECL_REF_EXPR and c.spelling in self.closed_locals:
-            return Name(named(c.spelling), "local", place=where(c)), self.closed_locals[c.spelling]
+        if self.decl_of(c) in self.closed_locals:
+            return self.local(c), self.closed_locals[self.decl_of(c)]
         return None
 
     def virtual_call(self, c):
@@ -681,7 +745,7 @@ class BodyReader:
             refuse(c, "a call through `->` of what is not the name of a value of a closed set (a field or a local "
                       "`std::shared_ptr<const B>`)")
         obj, name = h
-        m = next((x for x in CLOSED[name].methods if x.name == c.spelling), None)
+        m = method_of(CLOSED[name].methods, c.referenced)
         if m is None:
             refuse(c, "a call of '%s', which is not a method of the closed set %s" % (c.spelling, name))
         if self.plain:
@@ -748,9 +812,20 @@ class BodyReader:
 
     # ---- expressions
 
+    def this_member(self, c):
+        """Whether c names a field declared in this class, as C++ binds it (a field of another class of its
+        spelling is not one). What it is reached through is asked by the caller."""
+        ref = c.referenced if c is not None else None
+        return (c is not None and c.kind == CK.MEMBER_REF_EXPR and ref is not None and ref.kind == CK.FIELD_DECL
+                and self.kc is not None and ref.semantic_parent is not None and ref.semantic_parent.canonical == self.kc.canonical)
+
+    def own_member(self, c):
+        """The field (cxx.Field) of this class c names, as C++ binds it; or None."""
+        return self.k.field.get(c.referenced.spelling) if self.this_member(c) else None
+
     def own_field(self, c):
         ref = c.referenced
-        if ref is None or ref.kind != CK.FIELD_DECL or ref.spelling not in self.k.field:
+        if self.own_member(c) is None:
             refuse(c, "a member that is not a field of this class")
         for child in c.get_children():
             if child.kind != CK.CXX_THIS_EXPR:
@@ -837,14 +912,14 @@ class BodyReader:
             if any(x.kind != CK.CXX_THIS_EXPR for x in parts[0].get_children()):
                 refuse(c, "a method called on something other than this object")
             if self.plain and not self.in_ctor and self.m is not None and len(parts) == 1:
-                g = getter_value(self.ready.get(ref.spelling))      # a precondition said by the ABI: by a getter
+                g = getter_value(method_of(self.ready.values(), ref))      # a precondition said by the ABI: by a getter
                 if g is not None:
                     return Getter(ref.spelling, g, place=where(c))
             if self.in_ctor or self.plain:
                 refuse(c, "a call in the constructor or the invariant (in a precondition, a call of a const "
                           "method that takes nothing and is `return value;` alone is read as that value)")
             not_checked(c, self.m.name if self.m else "the constructor", ref.spelling)
-            m = self.ready.get(ref.spelling)
+            m = method_of(self.ready.values(), ref)
             if m is None:
                 refuse(c, "a call to '%s', which is not written before this method (and is not this method "
                           "calling itself): the model of a call is the model of what is called" % ref.spelling)
@@ -869,8 +944,8 @@ class BodyReader:
                 n = args.pop(0)
                 pa, ln = read_of(a), read_of(n)
                 # the view itself (of bytes read as they are, or of chars), with its own length: handed on as it is
-                whole = pa.spelling if pa.kind == CK.DECL_REF_EXPR and (pa.spelling in self.views or pa.spelling in self.raw) else None
-                if whole is not None and t.length and ln.kind == CK.DECL_REF_EXPR and self.m.lengths.get(ln.spelling) == whole:
+                whole = self.name_of(pa) if self.decl_of(pa) in self.views or self.decl_of(pa) in self.raw else None
+                if whole is not None and t.length and self.m.lengths.get(self.param_of(ln)) == whole:
                     given.append(Name(named(whole), "param", place=where(a)))
                 else:
                     given.append(self.sub_view(a, n, t))
@@ -882,9 +957,9 @@ class BodyReader:
                 o = unparen(a)
                 while o.kind == CK.CALL_EXPR and len(list(o.get_children())) == 1:     # the copy C++ makes of it
                     o = unparen(list(o.get_children())[0])
-                if o.kind != CK.DECL_REF_EXPR or not t.same(self.objects.get(o.spelling)):
+                if not t.same(self.objects.get(self.decl_of(o))):
                     refuse(a, "an argument of a class's type that is not the name of a value of that class")
-                given.append(Name(named(o.spelling), "object", place=where(o)))
+                given.append(Name(named(self.name_of(o)), "object", place=where(o)))
                 continue
             if int_of(a.type, a).width != t.width:
                 refuse(a, "an argument that is not the parameter's own type")
@@ -913,10 +988,7 @@ class BodyReader:
 
     def view_of(self, c):
         """The view a pointer's name stands for (a parameter, or a local made from one), or None."""
-        c = unparen(c)
-        if c.kind == CK.DECL_REF_EXPR and c.referenced is not None and c.referenced.kind in (CK.PARM_DECL, CK.VAR_DECL):
-            return self.views.get(c.spelling)
-        return None
+        return self.views.get(self.decl_of(c))
 
     def other_call(self, c):
         """OtherCall, for a call to a const method of a parameter that is another class; or None."""
@@ -930,12 +1002,14 @@ class BodyReader:
             ct = part.type
         else:
             base = [unparen(x) for x in parts[0].get_children()]
-            if len(base) != 1 or base[0].kind != CK.DECL_REF_EXPR or base[0].spelling not in self.objects:
+            if len(base) == 1 and base[0].kind == CK.DECL_REF_EXPR:
+                self.local(base[0])         # refused, if C++ binds it to other than a local or parameter of this body
+            if len(base) != 1 or self.decl_of(base[0]) not in self.objects:
                 return None
-            ct = self.objects[base[0].spelling]
+            ct = self.objects[self.decl_of(base[0])]
         k = ct.k
         ref = parts[0].referenced
-        m = ready_of(k).get(ref.spelling) if ref is not None and ref.kind == CK.CXX_METHOD else None
+        m = method_of(k.methods, ref) if ref is not None and ref.kind == CK.CXX_METHOD else None
         if m is None or not m.const or not m.public or m.result is None or len(parts) - 1 != len(m.params):
             refuse(c, "a call on a %s that is not to a public const method of its class that gives a number"
                       % ("part" if part is not None else "parameter") + (" (one that changes the part is a statement "
@@ -956,7 +1030,7 @@ class BodyReader:
         named(m.name)
         if part is not None:
             return OtherCall(named(part.name), ct, m, given, field=True, place=where(c))
-        return OtherCall(named(base[0].spelling), ct, m, given, place=where(c))
+        return OtherCall(named(self.name_of(base[0])), ct, m, given, place=where(c))
 
     def part_of(self, callee):
         """The field a method is called on, if it is a part: a field of this class that is a value
@@ -964,12 +1038,11 @@ class BodyReader:
         base = [unparen(x) for x in callee.get_children()]
         if len(base) != 1 or base[0].kind != CK.MEMBER_REF_EXPR:
             return None
-        ref = base[0].referenced
-        if ref is None or ref.kind != CK.FIELD_DECL or ref.spelling not in self.k.field:
+        f = self.own_member(base[0])
+        if f is None:
             return None
         if any(x.kind != CK.CXX_THIS_EXPR for x in base[0].get_children()):
             refuse(callee, "a part reached through something other than this object")
-        f = self.k.field[ref.spelling]
         return f if isinstance(f.type, ClassT) else None
 
     def allow_throw(self, c):
@@ -1039,11 +1112,13 @@ class BodyReader:
         if not parts or parts[0].kind != CK.MEMBER_REF_EXPR:
             return None
         base = [unparen(x) for x in parts[0].get_children()]
-        if len(base) != 1 or base[0].kind != CK.DECL_REF_EXPR or base[0].spelling not in self.made:
+        if len(base) == 1 and base[0].kind == CK.DECL_REF_EXPR:
+            self.local(base[0])         # refused, if C++ binds it to other than a local or parameter of this body
+        if len(base) != 1 or self.decl_of(base[0]) not in self.made:
             return None
         ref = parts[0].referenced
-        u = self.objects[base[0].spelling]
-        m = ready_of(u.k).get(ref.spelling) if ref is not None and ref.kind == CK.CXX_METHOD else None
+        u = self.objects[self.decl_of(base[0])]
+        m = method_of(u.k.methods, ref) if ref is not None and ref.kind == CK.CXX_METHOD else None
         if m is None or m.const:
             return None         # a const one is read as an expression (other_call)
         if self.in_ctor or self.plain or self.loops or self.in_block:
@@ -1066,8 +1141,8 @@ class BodyReader:
         if m.fuel:
             self.calls_fuel = True
         named(m.name)
-        self.made[base[0].spelling].changed = True
-        return LocalDo(named(base[0].spelling), u, m, given, place=where(c))
+        self.made[self.decl_of(base[0])].changed = True
+        return LocalDo(named(self.name_of(base[0])), u, m, given, place=where(c))
 
     def part_do(self, c):
         """FieldDo, if a CALL_EXPR calls a method that is not const of a part; else None."""
@@ -1078,7 +1153,7 @@ class BodyReader:
         ref = parts[0].referenced
         if part is None or ref is None or ref.kind != CK.CXX_METHOD:
             return None
-        m = ready_of(part.type.k).get(ref.spelling)
+        m = method_of(part.type.k.methods, ref)
         if m is None or m.const:
             return None         # a const one is read as an expression (other_call), and refused as a statement there
         if self.in_ctor or self.plain:
@@ -1113,10 +1188,11 @@ class BodyReader:
     def gexpr(self, g):
         """A value of the type T: a name for one, and nothing else. Nothing is done to a T but to
         keep it, hand it back, and compare it."""
-        if g.kind == CK.DECL_REF_EXPR and g.referenced is not None and g.referenced.kind in (
-                CK.TEMPLATE_NON_TYPE_PARAMETER, CK.PARM_DECL, CK.VAR_DECL):
-            what = {CK.TEMPLATE_NON_TYPE_PARAMETER: "generic", CK.PARM_DECL: "param", CK.VAR_DECL: "local"}[g.referenced.kind]
-            return Name(named(g.spelling), what, place=where(g))
+        if (g.kind == CK.DECL_REF_EXPR and g.referenced is not None and g.referenced.kind == CK.TEMPLATE_NON_TYPE_PARAMETER
+                and self.kc is not None and g.referenced.semantic_parent == self.kc):
+            return Name(named(g.spelling), "generic", place=where(g))      # the class template's own parameter, as C++ binds it
+        if self.decl_of(g) is not None:
+            return self.local(g)
         if g.kind == CK.MEMBER_REF_EXPR:
             f = self.own_field(g)
             if self.in_ctor:
@@ -1165,8 +1241,8 @@ class BodyReader:
             break
         at = where(c)
         ref = c.referenced
-        if c.kind == CK.DECL_REF_EXPR and own_local(ref):
-            return Name(named(c.spelling), "param" if ref.kind == CK.PARM_DECL else "local", place=at)
+        if c.kind == CK.DECL_REF_EXPR:
+            return self.local(c)
         if c.kind == CK.MEMBER_REF_EXPR:
             f = self.own_field(c)
             if not isinstance(f.type, TermT):
@@ -1207,8 +1283,8 @@ class BodyReader:
                 return Set(target, TermOp("key", [], "term", place=where(value)), place=where(c))
             if self.in_ctor:
                 self.assigned.add(f.name)
-        elif lhs.kind == CK.DECL_REF_EXPR and lhs.referenced is not None and lhs.referenced.kind in (CK.VAR_DECL, CK.PARM_DECL):
-            target = Name(named(lhs.spelling), "param" if lhs.referenced.kind == CK.PARM_DECL else "local", place=where(lhs))
+        elif lhs.kind == CK.DECL_REF_EXPR:
+            target = self.local(lhs)
         else:
             refuse(c, "an assignment to something that is not a local, a parameter or a field")
         return Set(target, self.texpr(value), place=where(c))
@@ -1237,10 +1313,9 @@ class BodyReader:
         it = int_of(n.type, n)
         if it.signed or it.width != 64:
             refuse(n, "a nonce that is not an unsigned 64-bit number")
-        if body.kind != CK.DECL_REF_EXPR or body.referenced is None or body.referenced.kind not in (CK.VAR_DECL, CK.PARM_DECL) \
-                or term_of(body.type, body) is None:
+        if self.decl_of(body) is None or term_of(body.type, body) is None:
             refuse(body, "a term lent to the cipher that is not a term local or parameter of this method's")
-        lent = Name(named(body.spelling), "param" if body.referenced.kind == CK.PARM_DECL else "local", place=where(body))
+        lent = self.local(body)
         return ref.spelling, Name(named(f.name), "field", place=where(base[0])), self.expr(n), lent
 
     def expr(self, c):
@@ -1308,15 +1383,12 @@ class BodyReader:
             return Lit(f.count, int_of(c.type, c).width, place=at)
         if k == CK.DECL_REF_EXPR and self.constant(c) is not None:
             return Lit(self.constant(c), int_of(c.type, c).width, place=at)
-        if (k == CK.DECL_REF_EXPR and self.m is not None and c.spelling in self.m.lengths
-                and c.referenced is not None and c.referenced.kind == CK.PARM_DECL):
-            return Size(named(self.m.lengths[c.spelling]), place=at)     # a view's length, by its name
+        if k == CK.DECL_REF_EXPR and self.m is not None and self.param_of(c) in self.m.lengths:
+            return Size(named(self.m.lengths[self.param_of(c)]), place=at)     # a view's length, by its name
         if k == CK.DECL_REF_EXPR:
-            ref = c.referenced
-            if not own_local(ref):
-                refuse(c, "a name that is not a local or a parameter (a global is state outside the class)")
+            name = self.local(c)
             int_of(c.type, c)
-            return Name(named(c.spelling), "param" if ref.kind == CK.PARM_DECL else "local", place=at)
+            return name
         if k == CK.MEMBER_REF_EXPR:
             f = self.own_field(c)
             if isinstance(f.type, (TextT, ClosedT)):
@@ -1370,10 +1442,9 @@ class BodyReader:
             view = list(callee.get_children())
             while view and view[0].kind in (CK.UNEXPOSED_EXPR, CK.PAREN_EXPR):
                 view = list(view[0].get_children())
-            if (len(view) != 1 or view[0].kind != CK.DECL_REF_EXPR or view[0].referenced.kind != CK.PARM_DECL
-                    or not is_bytes(view[0].type)):
+            if len(view) != 1 or self.param_of(view[0]) is None or not is_bytes(view[0].type):
                 refuse(c, "at() or size() of something that is not a Bytes parameter")
-            name = named(view[0].spelling)
+            name = named(self.param_of(view[0]))
             if callee.spelling == "size":
                 if len(parts) != 1 or int_of(c.type, c).width != 64:
                     refuse(c, "size() takes nothing and gives 64 bits")
@@ -1501,10 +1572,17 @@ class BodyReader:
 
     # ---- statements
 
-    def declare(self, cursor, name):
-        if name in self.scope:
+    def declare(self, cursor, name, carried=True):
+        """A local's declaration: bound (see `bound`), and refused where a name of its spelling is in scope, so
+        that a name of the model is one declaration's wherever it is read. `carried`: a number or a term,
+        which a loop or a branch written as a function of its own is handed (an object, a view or a value made to
+        be given back is not)."""
+        if name in self.visible:
             refuse(cursor, "the name '%s' is declared twice in one method: give the inner one its own name" % name)
-        self.scope.append(name)
+        self.visible.append(name)
+        self.bound[cursor] = (name, "local")
+        if carried:
+            self.scope.append(name)
 
     def function_names(self, cursors):
         """The names the model writes a loop's or a branch's own function with, asked in the order
@@ -1530,7 +1608,7 @@ class BodyReader:
                        or (x.kind == CK.CALL_EXPR and self.calls_itself(x)) for x in c.walk_preorder())
 
     def branch(self, c):
-        mark = len(self.scope)
+        mark, seen = len(self.scope), len(self.visible)
         if self.outlined(c):
             self.function_names([c])
             loops, self.loops = self.loops, []
@@ -1541,21 +1619,24 @@ class BodyReader:
         else:
             node = self.stmt(c)
         del self.scope[mark:]
+        del self.visible[seen:]
         return node
 
     def loop(self, c, init, cond, inc, body):
-        mark = len(self.scope)
+        mark, seen = len(self.scope), len(self.visible)
         first = self.stmt(init) if init is not None else None
-        carried = len(self.scope)
+        carried, seen_first = len(self.scope), len(self.visible)
         self.function_names([cond, body, inc])
         self.count += 1
         test = self.cond(cond)
         self.loops.append(inc)
         inside = self.stmt(body)
         del self.scope[carried:]
+        del self.visible[seen_first:]
         step = self.stmt(inc) if inc is not None else None
         self.loops.pop()
         del self.scope[mark:]
+        del self.visible[seen:]
         if c.kind == CK.FOR_STMT:
             return ForLoop(first, test, step, inside, place=where(c))
         return WhileLoop(test, inside, place=where(c))
@@ -1676,11 +1757,12 @@ class BodyReader:
                         src = inner[0] if len(inner) == 1 else None
                     src = unparen(src) if src is not None else None
                     to = vt.get_pointee()
-                    if (src is None or src.kind != CK.DECL_REF_EXPR or src.spelling not in self.raw
-                            or src.referenced.kind != CK.PARM_DECL or to.kind != TK.UCHAR or not to.is_const_qualified()):
+                    if (src is None or self.decl_of(src) not in self.raw or self.param_of(src) is None
+                            or to.kind != TK.UCHAR or not to.is_const_qualified()):
                         refuse(v, "a local pointer that is not `const unsigned char*`, made once from a view's own pointer")
-                    self.views[v.spelling] = src.spelling
-                    decls.append(ViewDecl(v.spelling, src.spelling, place=where(v)))
+                    self.declare(v, v.spelling, carried=False)
+                    self.views[v] = self.param_of(src)
+                    decls.append(ViewDecl(v.spelling, self.param_of(src), place=where(v)))
                     continue
                 opened = self.cipher_call(init[0]) if len(init) == 1 and v.type.get_canonical().kind == TK.BOOL else None
                 if opened is not None and opened[0] == "open":
@@ -1722,7 +1804,7 @@ class BodyReader:
                         refuse(v, "the local '%s' has no first value: a value of a closed set is never null" % v.spelling)
                     value = self.closed_value(init[0], ct.name)
                     self.declare(v, v.spelling)
-                    self.closed_locals[v.spelling] = ct.name
+                    self.closed_locals[v] = ct.name
                     decls.append(Decl(named(v.spelling), ct, value, word=next((w.spelling for w in v.get_tokens()), ""), place=where(v)))
                     continue
                 if std_held(v.type):
@@ -1754,11 +1836,12 @@ class BodyReader:
                         if int_of(a.type, a).width != t.width:
                             refuse(a, "an argument that is not the parameter's own type")
                         args.append(self.expr(a))
-                    self.objects[v.spelling] = u
+                    self.declare(v, v.spelling, carried=False)
+                    self.objects[v] = u
                     decls.append(ObjDecl(named(v.spelling), u, args, ctor=by, place=where(v)))
-                    self.made[v.spelling] = decls[-1]
+                    self.made[v] = decls[-1]
                     continue
-                if len(init) != 1 and v.spelling not in self.filled:
+                if len(init) != 1 and v not in self.filled:
                     refuse(v, "the local '%s' has no first value: it would begin as anything" % v.spelling)
                 t = typ(self.k, v.type, v)
                 if len(init) == 1:
@@ -1776,7 +1859,7 @@ class BodyReader:
             value = [unparen(x) for x in c.get_children()]
             while value and value[0].kind in (CK.CALL_EXPR, CK.UNEXPOSED_EXPR) and len(list(value[0].get_children())) == 1:
                 value = [unparen(list(value[0].get_children())[0])]     # the copy C++ makes of it
-            if len(value) != 1 or value[0].kind != CK.DECL_REF_EXPR or value[0].spelling not in self.unread:
+            if len(value) != 1 or self.decl_of(value[0]) not in self.unread:
                 refuse(c, "a return, of a value that is not read, of other than a local made to be given back")
             return Ret(None, place=at)
         if k == CK.RETURN_STMT:
@@ -1834,11 +1917,11 @@ class BodyReader:
 
     def assign(self, lhs):
         """What an assignment assigns: a Name (a local, a parameter, a field) or an Elem."""
-        if lhs.kind == CK.DECL_REF_EXPR and self.m is not None and lhs.spelling in self.m.lengths:
+        if lhs.kind == CK.DECL_REF_EXPR and self.m is not None and self.param_of(lhs) in self.m.lengths:
             refuse(lhs, "an assignment to a view's length: it says how many bytes may be read")
         if lhs.kind == CK.DECL_REF_EXPR:
             self.expr(lhs)
-            return Name(named(lhs.spelling), "param" if lhs.referenced.kind == CK.PARM_DECL else "local", place=where(lhs))
+            return self.local(lhs)
         if lhs.kind == CK.MEMBER_REF_EXPR:
             f = self.own_field(lhs)
             if f.count is not None:
@@ -1878,8 +1961,7 @@ class BodyReader:
             obj = [unparen(x) for x in head.get_children()] if head is not None and head.kind == CK.MEMBER_REF_EXPR else []
             if len(obj) != 1 or obj[0].kind != CK.MEMBER_REF_EXPR or obj[0].spelling != of or of not in self.k.handles:
                 refuse(c, "'%s' is called of what is not the field its contract names (%s)" % (ref.spelling, of))
-            if obj[0].referenced is None or obj[0].referenced.kind != CK.FIELD_DECL \
-                    or any(x.kind != CK.CXX_THIS_EXPR for x in obj[0].get_children()):
+            if not self.this_member(obj[0]) or any(x.kind != CK.CXX_THIS_EXPR for x in obj[0].get_children()):
                 refuse(c, "'%s' is called of a %s that is not this object's own" % (ref.spelling, of))
             if len([x for x in ref.semantic_parent.get_children() if x.kind == CK.CXX_METHOD and x.spelling == ref.spelling]) != 1:
                 # its contract names it by its spelling alone: an overload would be taken for it
@@ -1935,7 +2017,7 @@ class BodyReader:
                 h = unparen(a)
                 while h.kind in (CK.CSTYLE_CAST_EXPR, CK.CXX_STATIC_CAST_EXPR, CK.UNEXPOSED_EXPR) and len(list(h.get_children())) == 1:
                     h = unparen(list(h.get_children())[0])
-                if h.kind != CK.MEMBER_REF_EXPR or h.spelling not in self.k.handles:
+                if not self.this_member(h) or h.spelling not in self.k.handles or any(x.kind != CK.CXX_THIS_EXPR for x in h.get_children()):
                     refuse(a, "what '%s' keeps is not a field of this class that holds the function's own state" % ref.spelling)
                 args.append((p.spelling, "keeps", None))
                 continue
@@ -1984,7 +2066,8 @@ class BodyReader:
         obj = [x for x in parts[0].get_children()]
         if len(obj) != 1 or unparen(obj[0]).kind != CK.MEMBER_REF_EXPR:
             return None
-        f = self.k.field.get(unparen(obj[0]).spelling)
+        held = unparen(obj[0])
+        f = self.own_member(held) if all(x.kind == CK.CXX_THIS_EXPR for x in held.get_children()) else None
         if f is None or not f.buffer or parts[0].spelling != f.buffer[which]:
             return None
         return f
@@ -2014,8 +2097,8 @@ class BodyReader:
                 refuse(c, "a memcpy of a field that is not an array of bytes")
             return (f.name, None, k)
         view = self.view_of(c)
-        if view is None and c.kind == CK.DECL_REF_EXPR and c.spelling in self.raw:
-            view = c.spelling       # a view of signed bytes: copied as bytes, which is all memcpy does
+        if view is None and self.decl_of(c) in self.raw:
+            view = self.name_of(c)       # a view of signed bytes: copied as bytes, which is all memcpy does
         if view is not None:
             return (None, view, k)
         return None
@@ -2028,9 +2111,9 @@ class BodyReader:
         obj = [unparen(x) for x in parts[0].get_children()]
         while len(obj) == 1 and obj[0].kind == CK.UNEXPOSED_EXPR and len(list(obj[0].get_children())) == 1:
             obj = [unparen(list(obj[0].get_children())[0])]
-        if len(obj) != 1 or obj[0].kind != CK.DECL_REF_EXPR or obj[0].spelling not in self.m.lengths:
+        if len(obj) != 1 or self.param_of(obj[0]) not in self.m.lengths:
             return None
-        return Size(named(self.m.lengths[obj[0].spelling]), place=where(c))
+        return Size(named(self.m.lengths[self.param_of(obj[0])]), place=where(c))
 
     def window_arg(self, a):
         """A window handed on: one of this method's window parameters, whole (`U x( text );`), or
@@ -2044,7 +2127,7 @@ class BodyReader:
             w = self.window_of(a, "sub") if len(parts) == 3 else None
             if w is None:
                 refuse(a, "sub() of something that is not one of this method's window parameters, or not of ( i, n )")
-            name = named(w.spelling)
+            name = named(self.param_of(w))
             if name in self.fixed:
                 refuse(a, "sub() of a fixed window (read it at indices written out)")
             for x in parts[1:]:
@@ -2052,10 +2135,9 @@ class BodyReader:
                     refuse(x, "a window's sub() takes unsigned numbers")
             j = None if self.literal(parts[1]) == 0 else self.expr(parts[1])     # from 0: as a pointer with nothing added
             return Sub(name, j, self.expr(parts[2]), place=where(a))
-        if a.kind != CK.DECL_REF_EXPR or a.referenced is None or a.referenced.kind != CK.PARM_DECL \
-                or not is_bytes(a.type):
+        if self.param_of(a) is None or not is_bytes(a.type):
             refuse(a, "a window handed on that is not one of this method's window parameters, whole or by sub()")
-        name = named(a.spelling)
+        name = named(self.param_of(a))
         return Sub(name, None, Size(name, place=where(a)), place=where(a))
 
     def sub_view(self, p, n, t):
@@ -2101,7 +2183,8 @@ class BodyReader:
                 if int_of(n.type, n).signed and self.literal(n) is None:
                     refuse(n, "a window's length that is a signed number (it could be negative)")
                 count = self.expr(n)
-            self.unread.add(v.spelling)
+            self.declare(v, v.spelling, carried=False)
+            self.unread.add(v)
             return Gives(v.spelling, [(named(place[0]) if place[1] is None else None,
                                        named(place[1]) if place[1] is not None else None, place[2], count)], place=where(v))
         spans = []
@@ -2114,14 +2197,15 @@ class BodyReader:
             o = unparen(a)
             while o.kind == CK.UNEXPOSED_EXPR and len(list(o.get_children())) == 1:
                 o = unparen(list(o.get_children())[0])
-            if o.kind == CK.DECL_REF_EXPR and o.spelling in self.objects:
+            if self.decl_of(o) in self.objects:
                 continue        # a value of a proved class, copied: it keeps its invariant
             if a.type.get_canonical().kind in UNSIGNED:
                 self.expr(a)
                 continue
             refuse(a, "what a value to be given back is made of: a value of a proved class, a number, or "
                       "`std::string( p, n )`")
-        self.unread.add(v.spelling)
+        self.declare(v, v.spelling, carried=False)
+        self.unread.add(v)
         return Gives(v.spelling, spans, place=where(v))
 
     def object_bytes(self, c):
@@ -2143,14 +2227,14 @@ class BodyReader:
         if len(parts) != 1 or parts[0].kind != CK.MEMBER_REF_EXPR:
             return None
         obj = [unparen(x) for x in parts[0].get_children()]
-        if len(obj) != 1 or obj[0].kind != CK.DECL_REF_EXPR or obj[0].spelling not in self.objects:
+        if len(obj) != 1 or self.decl_of(obj[0]) not in self.objects:
             return None
-        u = self.objects[obj[0].spelling]
+        u = self.objects[self.decl_of(obj[0])]
         if parts[0].spelling not in u.k.gives:
             return None
         if self.loops or self.in_block:
             refuse(c, "the bytes of a value of another class read in a loop or a branch of its own (not yet)")
-        return (named(obj[0].spelling), u.k.gives[parts[0].spelling], self.expr(k) if k is not None else None,
+        return (named(self.name_of(obj[0])), u.k.gives[parts[0].spelling], self.expr(k) if k is not None else None,
                 u.k.name, parts[0].spelling)
 
     def memcpy(self, c):
@@ -2198,8 +2282,7 @@ class BodyReader:
         view = list(parts[0].get_children())
         while view and view[0].kind in (CK.UNEXPOSED_EXPR, CK.PAREN_EXPR):
             view = list(view[0].get_children())
-        if (len(view) != 1 or view[0].kind != CK.DECL_REF_EXPR or view[0].referenced is None
-                or view[0].referenced.kind != CK.PARM_DECL or not is_bytes(view[0].type)):
+        if len(view) != 1 or self.param_of(view[0]) is None or not is_bytes(view[0].type):
             return None
         return view[0]
 
@@ -2211,7 +2294,7 @@ class BodyReader:
         parts = list(c.get_children())
         if len(parts) != 4:
             refuse(c, "a window's copy() takes where to, from which element, and how many")
-        name = named(self.window_of(c).spelling)
+        name = named(self.param_of(self.window_of(c)))
         if name in self.fixed:
             refuse(c, "copy() of a fixed window (read it at indices written out)")
         dst = self.byte_place(parts[1])
@@ -2235,8 +2318,8 @@ class BodyReader:
         not lent for writing, and not from W itself (the model would read W as it was)."""
         parts = list(c.get_children())
         w = self.window_of(c, c.spelling)
-        name = named(w.spelling)
-        if self.in_ctor or self.plain or self.m is None or w.spelling not in self.m.lent:
+        name = named(self.param_of(w))
+        if self.in_ctor or self.plain or self.m is None or name not in self.m.lent:
             refuse(c, "a write through a window that is not one of this method's parameters lent for writing "
                       "(a `Strong::subarray<unsigned char*>`)")
         if len(parts) != 3:
@@ -2267,14 +2350,14 @@ class BodyReader:
         if c.kind != CK.UNARY_OPERATOR or first_token(c) != "&":
             return None
         x = unparen(list(c.get_children())[0])
-        if x.kind != CK.DECL_REF_EXPR or not own_local(x.referenced):
+        if self.decl_of(x) is None:
             refuse(c, "the address of something that is not a local number or a parameter")
         t = int_of(x.type, x)
         if t.signed or t.is_bool:
             refuse(c, "the bytes of a signed number, or a bool")
-        if self.m is not None and x.spelling in self.m.lengths:
+        if self.m is not None and self.param_of(x) in self.m.lengths:
             refuse(c, "the bytes of a view's length")
-        return (named(x.spelling), t.width)
+        return (named(self.name_of(x)), t.width)
 
     def memset(self, c):
         """memset( FIELD, BYTE, sizeof( FIELD ) ), of one of the class's own arrays, whole: every
@@ -2286,11 +2369,17 @@ class BodyReader:
         target, size = unparen(parts[1]), unparen(parts[3])
         byte = plain_literal(parts[2])
         words = [t.spelling for t in size.get_tokens()]
-        whole = size.kind == CK.CXX_UNARY_EXPR and [w for w in words if w not in "()"] == ["sizeof", target.spelling]
+        # sizeof of that very field, as C++ binds the name in it (a parameter or local of its spelling is not it)
+        sized = [x.referenced for x in size.walk_preorder() if x.kind in (CK.MEMBER_REF_EXPR, CK.DECL_REF_EXPR)]
+        whole = (size.kind == CK.CXX_UNARY_EXPR and [w for w in words if w not in "()"] == ["sizeof", target.spelling]
+                 and sized == [target.referenced])
         base = target
         if base.kind == CK.BINARY_OPERATOR and tokens_after(base, list(base.get_children())[0]) == "+":
             base = unparen(list(base.get_children())[0])
-        f = self.k.field.get(base.spelling) if base.kind == CK.MEMBER_REF_EXPR else None
+        f = self.own_member(base) if all(x.kind == CK.CXX_THIS_EXPR for x in base.get_children()) else None
+        if size.kind == CK.CXX_UNARY_EXPR and not whole:
+            refuse(c, "a memset that is not memset( FIELD, BYTE, sizeof( FIELD ) ) of an array of this class (a sizeof "
+                      "of other than that very field, as C++ binds the name in it)")
         part = not whole and f is not None and f.count is not None and f.type.width == 8
         place = self.byte_place(parts[1]) if part else None     # (a whole array may be of any width; a part, of bytes only)
         if place is not None and place[0] is not None and not whole and byte is not None and 0 <= byte <= 255:
@@ -2301,7 +2390,7 @@ class BodyReader:
             self.cover(place[0], parts[1], size)
             return Fill(named(place[0]), place[2], byte, self.expr(size), place=where(c))
         if (target.kind != CK.MEMBER_REF_EXPR or byte is None or not 0 <= byte <= 255 or size.kind != CK.CXX_UNARY_EXPR
-                or [w for w in words if w not in "()"] != ["sizeof", target.spelling]):
+                or not whole):
             refuse(c, "a memset that is not memset( FIELD, BYTE, sizeof( FIELD ) ) of an array of this class")
         f = self.own_field(target)
         if f.count is None:
@@ -2416,8 +2505,8 @@ KEEPS = ("__uint16_identity", "__uint32_identity", "__uint64_identity")
 
 
 def filled_next(decl, nxt):
-    """The local's name, where `decl` declares one number with no value and `nxt` is
-    `memcpy( &x, ..., N )` of all its N bytes; else None."""
+    """The local's declaration, where `decl` declares one number with no value and `nxt` is
+    `memcpy( &x, ..., N )` of all its N bytes, x that very local; else None."""
     vs = list(decl.get_children()) if decl.kind == CK.DECL_STMT else []
     if len(vs) != 1 or vs[0].kind != CK.VAR_DECL or [x for x in vs[0].get_children() if x.kind != CK.TYPE_REF]:
         return None
@@ -2433,7 +2522,7 @@ def filled_next(decl, nxt):
     if to.kind != CK.UNARY_OPERATOR or n != UNSIGNED[t.kind] // 8:
         return None
     x = unparen(list(to.get_children())[0])
-    return vs[0].spelling if x.kind == CK.DECL_REF_EXPR and x.spelling == vs[0].spelling else None
+    return vs[0] if x.kind == CK.DECL_REF_EXPR and x.referenced == vs[0] else None
 
 
 def plain_type(t):
@@ -2572,11 +2661,6 @@ def assigned_names(cursors):
     return names
 
 
-def ready_of(k):
-    """The methods of a class read whole, by name: what a call on a value of it may name."""
-    return {m.name: m for m in k.methods}
-
-
 def bare(n):
     """A node without the parentheses and the conversions around it."""
     while isinstance(n, (Paren, Conv)):
@@ -2636,7 +2720,8 @@ def used_function(ref):
     as a class with one method, `call`, under its domain's name; or None."""
     for u, theirs in OPTIONS.get("of", {}).items():
         q = theirs.get("function")
-        if q and named_as(spaces_of(ref), ref.spelling, q):
+        said = OPTIONS.get("used_usr", {}).get(u)
+        if q and named_as(spaces_of(ref), ref.spelling, q) and (said is None or said == ref.get_usr()):
             if u not in USED_FN:
                 k = read_function(ref.get_definition() or ref)
                 k.name, k.qual = u, "::".join(spaces_of(ref) + (ref.spelling,))
@@ -2664,6 +2749,12 @@ def used_class(cursor, t):
         decl = made_from
     if decl.kind not in (CK.CLASS_DECL, CK.CLASS_TEMPLATE) or not decl.is_definition():
         refuse(cursor, "a parameter of a type that is not a class read here")
+    said = OPTIONS.get("used_usr", {}).get(decl.spelling)
+    if said is not None and said != decl.get_usr():
+        refuse(cursor, "a class '%s' that is not the class `uses %s` names (another of its spelling, in another "
+                       "namespace): what is proved of that one is not of this" % (decl.spelling, decl.spelling))
+    if decl.spelling in USED and USED[decl.spelling].usr != decl.get_usr():
+        refuse(cursor, "two classes of one name, '%s', used (the model names a class by its name)" % decl.spelling)
     if decl.spelling not in USED:
         # whole, bodies too: what its methods are, and that it is in the subset; or what its own `only` says
         theirs = OPTIONS.get("of", {}).get(decl.spelling, {})
@@ -2671,6 +2762,7 @@ def used_class(cursor, t):
         OPTIONS["only"], OPTIONS["used"] = theirs.get("only"), True
         try:
             USED[decl.spelling] = read_class(decl)
+            USED[decl.spelling].usr = decl.get_usr()
         finally:
             OPTIONS["only"], OPTIONS["no_invariant"], OPTIONS["used"] = mine
     k = USED[decl.spelling]
@@ -2860,6 +2952,7 @@ def bounded_length(n, klass, m):
 def read_params(cursor, klass, m):
     """A method's parameters, or a constructor's, into m.params (and a view's length into m.lengths)."""
     parms = [c for c in cursor.get_children() if c.kind == CK.PARM_DECL and not is_caller(c.type)]
+    m.declared = [c.spelling for c in parms]       # every one, a view's length too, in order (BodyReader binds the body's to these)
     while parms:
         c = parms.pop(0)
         if not c.spelling:
@@ -2910,21 +3003,20 @@ def read_params(cursor, klass, m):
         refuse(cursor, "a constructor lent something for writing (a `T&`, a written window): not yet")
 
 
-def lent_uses(body, m):
+def lent_uses(body, m, fn):
     """Refuses, in a body, what would let a borrow outlive its call or be reached by another name:
     a lambda (what it captures by reference could outlive the call), a const_cast, a cast of a lent
     name to a pointer or a reference, and its address. Asked before the body is read, so that what
     is refused says why. (A reference kept in a field, a local or a result is refused where its type
     is read: int_of. No dynamic_cast is read: no class here has a base.)"""
-    lent = set(m.borrowed)
+    lent = {p for p in fn.get_children() if p.kind == CK.PARM_DECL and p.spelling in m.borrowed}     # their declarations
     for x in body.walk_preorder():
         if x.kind == CK.LAMBDA_EXPR:
             refuse(x, "a lambda: what it captures by reference could outlive the call it was lent for")
         if x.kind == CK.CXX_CONST_CAST_EXPR:
             refuse(x, "a const_cast: what is lent as const is read, never written")
         kids = [unparen(y) for y in x.get_children() if y.kind != CK.TYPE_REF]
-        named_lent = [y for y in kids if y.kind == CK.DECL_REF_EXPR and y.spelling in lent and y.referenced is not None
-                      and y.referenced.kind == CK.PARM_DECL]
+        named_lent = [y for y in kids if y.kind == CK.DECL_REF_EXPR and y.referenced in lent]
         if not named_lent:
             continue
         if x.kind == CK.UNARY_OPERATOR and first_token(x) == "&":
@@ -3052,14 +3144,18 @@ def read_method(cursor, klass):
     read_params(cursor, klass, m)
     body = None
     if not any(c.kind == CK.COMPOUND_STMT for c in cursor.get_children()) and cursor.get_definition() is not None:
+        declared = [c.spelling for c in cursor.get_children() if c.kind == CK.PARM_DECL]
         cursor = cursor.get_definition()        # defined outside the class (`defined FILE`), after it in the text read
+        if [c.spelling for c in cursor.get_children() if c.kind == CK.PARM_DECL] != declared:
+            # the model names them as declared; the body reads them as defined (BodyReader binds them by the definition's)
+            refuse(cursor, "a method whose parameters are named otherwise where it is defined than where it is declared")
     for c in cursor.get_children():
         if c.kind == CK.COMPOUND_STMT:
             body = c
     if body is None:
         refuse(cursor, "a method with no body here: the model is the body")
     term_uses(body, cursor.semantic_parent)
-    lent_uses(body, m)
+    lent_uses(body, m, cursor)
     pre, m.tested = pre_of(cursor, body, m.name)
     if not pre and (m.public or cursor.kind == CK.FUNCTION_DECL):
         abi_entry(cursor)
@@ -3076,10 +3172,11 @@ def read_method(cursor, klass):
     m.ends = any(system_call(v, ENDS + ("__assert_fail", "__assert_rtn", "_assert")) is not None for v in body.walk_preorder())
     if m.post and (m.throws or m.ends):
         refuse(cursor, "a post on a method that may throw or end the process (not yet: what it gives back is then an Outcome)")
+    lent_decls = {p for p in cursor.get_children() if p.kind == CK.PARM_DECL and p.spelling in m.lent}
     for v in body.walk_preorder():        # a local that is another class's value: that class is used
         # (a local window of the class's own bytes, made and given back, is not this: Twice's `later`)
         if v.kind == CK.VAR_DECL and subarray_of(v.type) is not None and \
-                any(x.kind == CK.DECL_REF_EXPR and x.spelling in m.lent for x in v.walk_preorder()):
+                any(x.kind == CK.DECL_REF_EXPR and x.referenced in lent_decls for x in v.walk_preorder()):
             refuse(v, "a window lent for writing, or a part of one, kept in a local: it is lent for one call, as a parameter; "
                       "a part is handed on where it is made (`f( w.sub( j, n ) )`)")
         if v.kind == CK.VAR_DECL and v.type.get_canonical().kind == TK.RECORD and plain_type(v.type) != m.unread and not is_term(v.type) \
@@ -3105,9 +3202,11 @@ def read_method(cursor, klass):
                 continue
             if ref.semantic_parent.spelling in CLOSED or any(ref.semantic_parent.spelling in [x.name for x in z.subs] for z in CLOSED.values()):
                 continue        # a method of a closed set: noexcept, every one (read_closed)
-            of = None if owner == klass.name else klass.uses.get(owner) or part_class(v)   # a class it takes or makes, or a part's
-            table = ready_of(klass) if owner == klass.name else ready_of(of) if of is not None else {}
-            called = table.get(ref.spelling)
+            # the method called, as C++ binds the call: of this class, a class it takes or makes, or a part's
+            called = method_of(klass.methods + [x for u in klass.uses.values() for x in u.methods], ref)
+            if called is None and owner != klass.name and owner not in klass.uses:
+                of = part_class(v)
+                called = method_of(of.methods, ref) if of is not None else None
             if called is not None and called.throws:
                 m.throws = True
         elif ref is not None and ref.kind == CK.FUNCTION_DECL and used_function(ref) is not None:
@@ -3186,7 +3285,7 @@ def bare_words(s):
 
 
 def every_of(loop):
-    """("every", the field, the loop's variable, the condition, the loop), of a loop over every element of
+    """("every", the field, the loop's variable's declaration, the condition, the loop), of a loop over every element of
     a text field in the invariant (since 2026-12-14), `for ( T i = 0; i < f.size(); i++ ) if ( !( c ) )
     return false;`, read by its cursors; or None, where it does not begin `T i = 0`."""
     parts = list(loop.get_children())
@@ -3208,7 +3307,7 @@ def every_of(loop):
     held = list(callee[0].get_children()) if len(callee) == 1 and callee[0].kind == CK.MEMBER_REF_EXPR else []
     field = unparen(held[0]) if len(held) == 1 else None
     if (len(sides) != 2 or tokens_after(test, sides[0]) != "<" or unparen(sides[0]).kind != CK.DECL_REF_EXPR
-            or unparen(sides[0]).spelling != v or field is None or field.kind != CK.MEMBER_REF_EXPR
+            or unparen(sides[0]).referenced != var[0] or field is None or field.kind != CK.MEMBER_REF_EXPR
             or words(inc) not in ([v, "++"], ["++", v]) or body.kind != CK.IF_STMT
             or bare_words(body)[-2:] != ["return", "false"]):
         refuse(loop, shape)
@@ -3219,7 +3318,7 @@ def every_of(loop):
     neg = unparen(ifs[0]) if len(ifs) == 2 else None
     if neg is None or neg.kind != CK.UNARY_OPERATOR or first_token(neg) != "!":
         refuse(loop, shape)
-    return ("every", field.spelling, v, list(neg.get_children())[0], loop)
+    return ("every", field.spelling, var[0], list(neg.get_children())[0], loop)
 
 
 def neighbours(loop, shape):
@@ -3496,8 +3595,8 @@ def read_whole(cursor, closed=None):
         texts.append(text)
     k.public = [m for m in k.methods if m.public]
     read_bodies(k, cursor, ctors, inv, texts, buffer_ctor=ctor)
-    for m, tests in factories:
-        read_factory_body(k, cursor, m, tests)
+    for m, (fn, tests) in factories:
+        read_factory_body(k, cursor, m, tests, fn)
     return k, texts
 
 
@@ -3535,10 +3634,10 @@ def read_factory(c, k, kc):
         if x.kind != CK.IF_STMT or len(parts) != 2 or not any(v.kind == CK.CXX_THROW_EXPR for v in parts[1].walk_preorder()):
             refuse(x, "in a `checked`, what is not a test `if ( condition ) { throw E(); }`")
     m.throws = bool(stmts[:-1])
-    return m, stmts[:-1]
+    return m, (c, stmts[:-1])
 
 
-def read_factory_body(k, kc, m, tests):
+def read_factory_body(k, kc, m, tests, fn):
     """The tests of a `checked`, read as a constructor's body is (they read its parameters, and no
     field); and the constructor its last line makes one by."""
     if len(k.ctors) != 1:
@@ -3550,7 +3649,7 @@ def read_factory_body(k, kc, m, tests):
         named(v)
     for n, _ in m.params:
         named(n)
-    body = BodyReader(k, kc, {}, in_ctor=True, method=m)
+    body = BodyReader(k, kc, {}, in_ctor=True, method=m, fn=fn)
     m.body = cxx.Block([body.stmt(x) for x in tests])
     m.words = [w for x in tests for w in words(x)]
     k.factories.append(m)
@@ -3588,11 +3687,14 @@ def read_bodies(k, kc, ctors, inv, texts, buffer_ctor=None):
         conds, fits = [], set()
         for item in inv:
             if item[0] == "every":
-                _, fname, v, cc, loop = item
+                _, fname, vd, cc, loop = item
+                v = vd.spelling
                 if fname not in k.field or not isinstance(k.field[fname].type, TextT):
                     refuse(loop, "a loop over every element of what is not a text field of this class")
-                reader.every = (fname, v)
+                reader.every = (fname, vd)
+                reader.bound[vd] = (v, "local")     # (read but as `f[v]`, refused below in its own words)
                 c = reader.cond(cc)
+                del reader.bound[vd]
                 reader.every = None
                 if any(isinstance(x, Name) and x.x == v for x in cxx.walk(c)):
                     refuse(loop, "the loop's variable '%s' read but as `%s[%s]`" % (v, fname, v))
@@ -3639,7 +3741,7 @@ def read_bodies(k, kc, ctors, inv, texts, buffer_ctor=None):
     for m, (ctor, ctor_pre) in zip(k.ctors, ctors):
         read_ctor(k, kc, ready, m, ctor, ctor_pre)
     for m, text in zip(k.methods, texts):
-        body = BodyReader(k, kc, ready, method=m)
+        body = BodyReader(k, kc, ready, method=m, fn=text.cursor)
         m.body = body.stmt(text.body)
         m.fuel = body.count > 0 or body.calls_fuel or m.rec       # (a call of itself is given one less)
         if m.rec and m.world:
@@ -3652,7 +3754,7 @@ def read_bodies(k, kc, ctors, inv, texts, buffer_ctor=None):
                 named(v)
             for n, _ in m.params:
                 named(n)
-            m.pre = [BodyReader(k, kc, ready, method=m, plain=True).cond(c) for c in text.pre]
+            m.pre = [BodyReader(k, kc, ready, method=m, plain=True, fn=text.cursor).cond(c) for c in text.pre]
             if any(can_fail(c, True) for c in m.pre):
                 refuse(text.pre[0], "a pre( condition ) that could fail to have a value (it reads an array, or calls)")
         named(m.name)
@@ -3664,7 +3766,7 @@ def read_bodies(k, kc, ctors, inv, texts, buffer_ctor=None):
 
 def read_ctor(k, kc, ready, m, ctor, ctor_pre):
     """A constructor's initializer list, its body, and what it expects of its caller."""
-    body = BodyReader(k, kc, ready, in_ctor=True, method=m)
+    body = BodyReader(k, kc, ready, in_ctor=True, method=m, fn=ctor)
     ctor_body = [c for c in ctor.get_children() if c.kind == CK.COMPOUND_STMT]
     if len(ctor_body) != 1:
         refuse(ctor, "a constructor with no body here")
@@ -3739,7 +3841,7 @@ def read_ctor(k, kc, ready, m, ctor, ctor_pre):
     for n, _ in m.params:
         named(n)
     if ctor_pre:
-        m.pre = [BodyReader(k, kc, ready, in_ctor=True, method=m).cond(c) for c in ctor_pre]
+        m.pre = [BodyReader(k, kc, ready, in_ctor=True, method=m, fn=ctor).cond(c) for c in ctor_pre]
         if any(can_fail(c, False) for c in m.pre):
             refuse(ctor_pre[0], "a pre( condition ) that could fail to have a value (it reads an array, or calls)")
 
