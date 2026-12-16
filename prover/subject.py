@@ -343,6 +343,9 @@ def no_program_macros(tu, here, extents):
         f = d.location.file if d is not None else None
         if f is None or d.location.is_in_system_header or claims_reader.trusted(f.name):
             continue
+        toks = [t.spelling for t in d.get_tokens()]
+        if m.spelling in ("pre", "post") and ")" in toks and toks.index(")") == len(toks) - 1:
+            continue        # (the contracts' shim before C++26, `#define pre( c )` of nothing: read as the prover reads pre and post)
         raise Unsupported("%s:%d: the macro %s, the program's own (%s:%d), in the text read: it is read as written, and its "
                           "definition is not carried (not yet)" % (os.path.basename(here), m.location.line, m.spelling,
                                                                    os.path.basename(f.name), d.location.line))
