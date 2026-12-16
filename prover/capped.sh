@@ -8,6 +8,7 @@
 # systemd answers, it refuses to start (SE1/T2), unless LEAN_CAP=none says to run uncapped.
 [ $# -gt 0 ] || { echo "capped: cannot start: no program given" >&2; exit 2; }
 if [ "$LEAN_CAP" = none ]; then exec "$@"; fi
-[ -S "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/bus" ] \
+# systemd-run missing gives the same refusal: else the shell's own "not found", exit 127, says less.
+{ [ -S "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/bus" ] && command -v systemd-run > /dev/null; } \
     || { echo "capped: cannot start: no user systemd to cap $1 at 2 GB (set LEAN_CAP=none to run it uncapped)" >&2; exit 2; }
 exec systemd-run --user --scope --quiet -p MemoryMax=2G -p MemorySwapMax=0 "$@"

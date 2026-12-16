@@ -3108,24 +3108,30 @@ def capped_lean():
     """Every Lean the prover starts runs under a 2 GB cap of its own (capped.sh; the owner, 2026-12-14):
     a run that would pass it is killed; draft.py's runs (its `*.try.lean`, seen 2026-12-16 running
     uncapped) are in a scope whose memory.max is 2 GB; and prove.sh, judge.sh and the checks of the
-    network, the exchange and Frames start none but through it."""
-    with tempfile.TemporaryDirectory() as d:
-        big = os.path.join(d, "Big.lean")
-        open(big, "w").write("#eval (Array.replicate 350000000 (0 : Nat)).size\n")      # 2.8 GB of pointers, at once
-        r = subprocess.run(["sh", os.path.join(HERE, "capped.sh"), LEAN, big], capture_output=True, text=True, cwd=d)
-        check("capped: a Lean that would take 2.8 GB is killed at the cap (exit %d)" % r.returncode,
-              r.returncode != 0 and "350000000" not in r.stdout, (r.stdout + r.stderr)[-200:])
-        fake = os.path.join(d, "lean")         # a "Lean" that says the cap of the cgroup it runs in
-        open(fake, "w").write("#!/bin/sh\ncat /sys/fs/cgroup$(sed -n 's/^0:://p' /proc/self/cgroup)/memory.max\n")
-        os.chmod(fake, 0o755)
-        import draft
-        cwd = os.getcwd()
-        os.chdir(d)
-        try:
-            said = draft.failing(fake, big, [])[1].stdout.strip()      # (as `alone` runs each try)
-        finally:
-            os.chdir(cwd)
-        check("capped: draft.py runs Lean under a cap of 2 GB (memory.max %s)" % said, said == str(2 << 30), said)
+    network, the exchange and Frames start none but through it. Where LEAN_CAP=none (a CI runner,
+    which needs no cap) it says so, and checks instead that capped.sh passes the program through."""
+    if os.environ.get("LEAN_CAP") == "none":
+        r = subprocess.run(["sh", os.path.join(HERE, "capped.sh"), "sh", "-c", "echo through; exit 7"], capture_output=True, text=True)
+        check("capped: uncapped by choice (LEAN_CAP=none): capped.sh passes the program through, its exit code (%d) and output" % r.returncode,
+              r.returncode == 7 and r.stdout == "through\n", (r.stdout + r.stderr)[-200:])
+    else:
+        with tempfile.TemporaryDirectory() as d:
+            big = os.path.join(d, "Big.lean")
+            open(big, "w").write("#eval (Array.replicate 350000000 (0 : Nat)).size\n")      # 2.8 GB of pointers, at once
+            r = subprocess.run(["sh", os.path.join(HERE, "capped.sh"), LEAN, big], capture_output=True, text=True, cwd=d)
+            check("capped: a Lean that would take 2.8 GB is killed at the cap (exit %d)" % r.returncode,
+                  r.returncode != 0 and "350000000" not in r.stdout, (r.stdout + r.stderr)[-200:])
+            fake = os.path.join(d, "lean")         # a "Lean" that says the cap of the cgroup it runs in
+            open(fake, "w").write("#!/bin/sh\ncat /sys/fs/cgroup$(sed -n 's/^0:://p' /proc/self/cgroup)/memory.max\n")
+            os.chmod(fake, 0o755)
+            import draft
+            cwd = os.getcwd()
+            os.chdir(d)
+            try:
+                said = draft.failing(fake, big, [])[1].stdout.strip()      # (as `alone` runs each try)
+            finally:
+                os.chdir(cwd)
+            check("capped: draft.py runs Lean under a cap of 2 GB (memory.max %s)" % said, said == str(2 << 30), said)
     loose = []
     for f in ("prove.sh", "judge.sh", "network-spike/check.sh", "exchange/check.sh", "frames/check.sh"):
         for i, l in enumerate(open(os.path.join(HERE, f)).read().split("\n"), 1):
