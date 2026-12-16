@@ -8,6 +8,13 @@ the same method giving a uint64_t works.
 
 **What it changed.** Nothing yet: noted by the principal's word (2026-12-16), for a later batch.
 
+Also open, found running lesson 12 (`tools/check.sh --narrow Alice_Bob`): since the prover knows its
+headers by their bytes (round 2 of the names reviews), course/network's `strong/term.h`, a copy from
+before Frames round 7, is not the prover's, and `Strong::key()` in Alice_Bob.claims.cpp is refused ("a
+call this does not read"). Made the exact copy, Alice_Bob is PROVED, but red/nonce no longer shows its
+fault (round 7's `seal` takes only a public nonce, so Alice's secret nonce seals nothing). The lesson is
+the owner's to change; the copy is left as it was.
+
 ## 2026-12-16 — a `defined` file read as it stands, and a claims file's grammar
 
 **What happened.** Round 1's rule for a `defined` file ("it declares nothing but the class's methods")
