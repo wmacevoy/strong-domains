@@ -20,6 +20,7 @@ static uint64_t prooc_calls = 0;     /* calls outside made in the method driven:
 
 [[maybe_unused]] static std::vector<uint8_t> unhex(const std::string &h) {
   std::vector<uint8_t> out;
+  out.reserve(h.size() / 2 + 1);   // never a null data(): memcpy( to, nullptr, 0 ) is undefined (UBSan)
   for (size_t i = 0; i + 1 < h.size(); i += 2) out.push_back((uint8_t)std::stoul(h.substr(i, 2), 0, 16));
   return out;
 }

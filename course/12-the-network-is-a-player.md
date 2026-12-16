@@ -173,7 +173,7 @@ each: false every time, so `course/prove.sh` would stop there, before any proof.
 
 | Design | The reason given for it | What the network does |
 |---|---|---|
-| (a) `red/nonce`: Alice uses each message as its own nonce | a nonce must never repeat; her messages never do, and she need keep no count | reads the nonce, which the cipher does not hide: it has the message without opening anything |
+| (a) `red/nonce`: Alice uses one nonce, 0, for every message | the nonce is sent in the clear anyway, so a count of them is one more thing to keep for nothing | sees two different messages of hers go by sealed under one key and nonce: it has the key, and every secret sealed under it |
 | (b) `red/replay`: Bob answers every message he can open, fresh or not | the answer is only a count, nothing secret, so answering twice is harmless | hands Bob Alice's first message twice: two different answers sealed under the same nonce, and so the key |
 | (c) `red/echo`: Bob takes any message he can open, not only even nonces | only Alice and Bob have the key, so whatever opens came from Alice | hands Bob his own answer back: he takes it as Alice's, and answers under Alice's next nonce; when she sends again, two terms under one nonce, and the key |
 | (d) `red/guess`: Alice's key is a 32-bit number, set when the ends were paired | the cipher is perfect, so the key need only be the ends' own | guesses it: a number is what the network may always write (`Knows.pub`), with no limit on its guesses, and opens every message |
