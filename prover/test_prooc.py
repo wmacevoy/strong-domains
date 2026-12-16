@@ -1153,6 +1153,18 @@ R_PERCENT = ("namespace r { class Percent { uint32_t value; public: explicit Per
 R_LEAVES = "namespace r { inline bool leaves_nothing( const Key& k ) { return k.mix( 0 ) != 100001u; } }\n"
 
 
+def mock_meter(work):
+    """meter.cc moved to meter2.cc (the program's, not read), and meter.cc holding a Mock::Meter of the
+    same methods, defined to give 7: on 88ebf8b read as Split::Meter's (fresh review B, 4)."""
+    cc = os.path.join(work, "sample", "split", "meter.cc")
+    os.rename(cc, os.path.join(work, "sample", "split", "meter2.cc"))
+    open(cc, "w").write('#include "split/meter.h"\nnamespace Mock {\nclass Meter { public: Meter() noexcept; '
+                        'uint32_t add( uint32_t n ) noexcept; uint32_t value( void ) const noexcept; private: uint32_t reading; uint32_t most; };\n'
+                        'Meter::Meter() noexcept : reading( 0 ), most( 1000 ) {}\n'
+                        'uint32_t Meter::add( uint32_t n ) noexcept { reading = 7; return reading; }\n'
+                        'uint32_t Meter::value( void ) const noexcept { return 7; }\n}\n')
+
+
 def both(*edits):
     def edit(work):
         for e in edits:
@@ -1167,24 +1179,24 @@ RED += [("names: a claim's call of a function of the set's spelling, its own: wa
          1, "not a function of the set proved before this file (fits), as C++ binds it"),
         ("names: a claim's object of a class of the set's spelling, its own: was PROVED; now refused", "Percent",
          with_env(both(replace("claims/Percent.claims.cpp", '#include "forall.h"\n', '#include "forall.h"\n' + R_PERCENT),
-                       replace("claims/Percent.claims.cpp", "    Stats::Percent p( n );", "    r::Percent p( n );")), READ_ONLY="claims"),
+                       replace("claims/Percent.claims.cpp", "    Stats::Percent p( n );\n    HOLDS( p.number() == n % 101 );",
+                               "    r::Percent p( n );\n    HOLDS( p.number() == n % 101 );")), READ_ONLY="claims"),
          1, "not one object of a class of the set"),
         ("names: a claim's leaves_nothing of its own: was PROVED; now refused", "Key",
          with_env(both(replace("claims/Key.claims.cpp", '#include "forall.h"\n', '#include "forall.h"\n' + R_LEAVES),
-                       replace("claims/Key.claims.cpp", "HOLDS( leaves_nothing( k ) );", "HOLDS( r::leaves_nothing( k ) );")),
+                       replace("claims/Key.claims.cpp", "Key k( a, b );\n      HOLDS( leaves_nothing( k ) );",
+                               "Key k( a, b );\n      HOLDS( r::leaves_nothing( k ) );")),
                   READ_ONLY="claims"), 1, "leaves_nothing"),
         ("names: methods defined in the file `defined` names, of another class of the spelling: was read as the class's; now refused", "Meter",
-         with_env(replace("sample/split/meter.cc", "using namespace Split;\n",
-                          "using namespace Split;\nnamespace Mock { class Meter { public: uint32_t value( void ) const noexcept; }; "
-                          "uint32_t Meter::value( void ) const noexcept { return 7; } }\n"), READ_ONLY="1"),
+         with_env(mock_meter, READ_ONLY="1"),
          2, "beside the definitions of Meter's methods"),
         ("names: a name the `defined` file declares, which its bodies read: was PROVED as the header's; now refused", "Meter",
          with_env(replace("sample/split/meter.cc", "using namespace Split;\n",
                           "using namespace Split;\nnamespace Split { const uint32_t STEP = 2; }\n"), READ_ONLY="1"),
          2, "beside the definitions of Meter's methods"),
-        ("names: two methods of a class read of one name (an overload by ref-qualifier): was PROVED, the other's bytes; now refused", "Mark",
+        ("names: two methods of a class read of one name (an overload by ref-qualifier; with another field, PROVED its bytes): was read; now refused", "Mark",
          with_env(replace("sample/made/mark.h", "  const unsigned char* data() const noexcept { return bytes; }",
-                          "  const unsigned char* data() const & noexcept { return bytes + 1; }\n"
+                          "  const unsigned char* data() const & noexcept { return bytes; }\n"
                           "  const unsigned char* data() const && noexcept { return bytes; }"), READ_ONLY="1"),
          2, "two methods named 'data' read")]
 
