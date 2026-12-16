@@ -20,8 +20,11 @@ partial def run {T : Type} [LE T] [DecidableLE T] [Inhabited T] (A : T) (B : T) 
     | some (.gave me) =>
       IO.println s!"new inv={if bounded_of.Inv A B me then 1 else 0}"
       run A B rd wr (some me) rest
-    | some _ =>
+    | some .thrown =>
       IO.println "new thrown"
+      run A B rd wr me? rest
+    | some _ =>
+      IO.println "new ended"
       run A B rd wr me? rest
     | none =>
       IO.println "new MEMORY ERROR"

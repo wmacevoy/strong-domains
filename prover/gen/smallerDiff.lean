@@ -10,7 +10,7 @@ partial def run (me : smaller) (stdin : IO.FS.Stream) : IO Unit := do
   | ["0", a0, a1] =>
     match smaller.call (Pile_S := Pile) me (BitVec.ofNat 32 a0.toNat!) (BitVec.ofNat 32 a1.toNat!) with
     | some (me, r) =>
-      let said : String := match r with | Prooc.Outcome.gave r => toString r.toNat | _ => "thrown"
+      let said : String := match r with | Prooc.Outcome.gave r => toString r.toNat | Prooc.Outcome.thrown => "thrown" | Prooc.Outcome.ended => "ended"
       IO.println s!"call {said} inv={if smaller.Inv (Pile_S := Pile) me then 1 else 0}"
       run me stdin
     | none => IO.println "call MEMORY ERROR"

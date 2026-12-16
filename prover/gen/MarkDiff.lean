@@ -17,8 +17,11 @@ partial def run (me : Mark) (stdin : IO.FS.Stream) : IO Unit := do
     | some (.gave me) =>
       IO.println s!"new inv={if Mark.Inv me then 1 else 0}"
       run me stdin
-    | some _ =>
+    | some .thrown =>
       IO.println "new thrown"
+      run me stdin
+    | some _ =>
+      IO.println "new ended"
       run me stdin
     | none => IO.println "new MEMORY ERROR"
   | ["2", c0] =>
@@ -38,8 +41,11 @@ partial def start (stdin : IO.FS.Stream) : IO Unit := do
     | some (.gave me) =>
       IO.println s!"new inv={if Mark.Inv me then 1 else 0}"
       run me stdin
-    | some _ =>
+    | some .thrown =>
       IO.println "new thrown"
+      start stdin
+    | some _ =>
+      IO.println "new ended"
       start stdin
     | none => IO.println "new MEMORY ERROR"
   | ["2", c0] =>

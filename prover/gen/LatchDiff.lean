@@ -12,7 +12,7 @@ partial def run (me : Latch) (stdin : IO.FS.Stream) : IO Unit := do
       if r matches Prooc.Outcome.ended then
         IO.println "see ended"
         return
-      let said : String := match r with | Prooc.Outcome.gave _ => "-" | _ => "thrown"
+      let said : String := match r with | Prooc.Outcome.gave _ => "-" | Prooc.Outcome.thrown => "thrown" | Prooc.Outcome.ended => "ended"
       IO.println s!"see {said} inv={if Latch.Inv me then 1 else 0}"
       run me stdin
     | none => IO.println "see MEMORY ERROR"
@@ -22,7 +22,7 @@ partial def run (me : Latch) (stdin : IO.FS.Stream) : IO Unit := do
       if r matches Prooc.Outcome.ended then
         IO.println "mark ended"
         return
-      let said : String := match r with | Prooc.Outcome.gave _ => "-" | _ => "thrown"
+      let said : String := match r with | Prooc.Outcome.gave _ => "-" | Prooc.Outcome.thrown => "thrown" | Prooc.Outcome.ended => "ended"
       IO.println s!"mark {said} inv={if Latch.Inv me then 1 else 0}"
       run me stdin
     | none => IO.println "mark MEMORY ERROR"

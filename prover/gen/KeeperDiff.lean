@@ -10,7 +10,7 @@ partial def run (me : Keeper) (stdin : IO.FS.Stream) : IO Unit := do
   | ["0", a0] =>
     match Keeper.keep (Mark_S := Mark) me (Prooc.Bytes.ofHex a0) with
     | some (me, r) =>
-      let said : String := match r with | Prooc.Outcome.gave _ => "-" | _ => "thrown"
+      let said : String := match r with | Prooc.Outcome.gave _ => "-" | Prooc.Outcome.thrown => "thrown" | Prooc.Outcome.ended => "ended"
       IO.println s!"keep {said} inv={if Keeper.Inv (Mark_S := Mark) me then 1 else 0}"
       run me stdin
     | none => IO.println "keep MEMORY ERROR"

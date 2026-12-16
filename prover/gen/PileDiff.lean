@@ -15,7 +15,7 @@ partial def run (me : Pile) (stdin : IO.FS.Stream) : IO Unit := do
   | ["1"] =>
     match Pile.least me with
     | some (me, r) =>
-      let said : String := match r with | Prooc.Outcome.gave r => toString r.toNat | _ => "thrown"
+      let said : String := match r with | Prooc.Outcome.gave r => toString r.toNat | Prooc.Outcome.thrown => "thrown" | Prooc.Outcome.ended => "ended"
       IO.println s!"least {said} inv={if Pile.Inv me then 1 else 0}"
       run me stdin
     | none => IO.println "least MEMORY ERROR"

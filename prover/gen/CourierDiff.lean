@@ -9,7 +9,7 @@ partial def run (me : Courier) (stdin : IO.FS.Stream) : IO Unit := do
   | ["0", a0] =>
     match Courier.deliver me Prooc.seeded (BitVec.ofNat 64 a0.toNat!) with
     | some (me, r) =>
-      let said : String := match r with | Prooc.Outcome.gave _ => "-" | _ => "thrown"
+      let said : String := match r with | Prooc.Outcome.gave _ => "-" | Prooc.Outcome.thrown => "thrown" | Prooc.Outcome.ended => "ended"
       IO.println s!"deliver {said} inv={if Courier.Inv me then 1 else 0}"
       run me stdin
     | none => IO.println "deliver MEMORY ERROR"

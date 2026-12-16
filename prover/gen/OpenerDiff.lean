@@ -10,14 +10,14 @@ partial def run (me : Opener) (stdin : IO.FS.Stream) : IO Unit := do
   | ["0", a0] =>
     match Opener.«open» (Mark_S := Mark) me (Prooc.Bytes.ofHex a0) with
     | some (me, r) =>
-      let said : String := match r with | Prooc.Outcome.gave _ => "-" | _ => "thrown"
+      let said : String := match r with | Prooc.Outcome.gave _ => "-" | Prooc.Outcome.thrown => "thrown" | Prooc.Outcome.ended => "ended"
       IO.println s!"open {said} inv={if Opener.Inv (Mark_S := Mark) me then 1 else 0}"
       run me stdin
     | none => IO.println "open MEMORY ERROR"
   | ["1", a0] =>
     match Opener.again (Mark_S := Mark) me (BitVec.ofNat 64 a0.toNat!) with
     | some (me, r) =>
-      let said : String := match r with | Prooc.Outcome.gave _ => "-" | _ => "thrown"
+      let said : String := match r with | Prooc.Outcome.gave _ => "-" | Prooc.Outcome.thrown => "thrown" | Prooc.Outcome.ended => "ended"
       IO.println s!"again {said} inv={if Opener.Inv (Mark_S := Mark) me then 1 else 0}"
       run me stdin
     | none => IO.println "again MEMORY ERROR"

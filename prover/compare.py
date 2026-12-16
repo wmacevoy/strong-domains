@@ -99,7 +99,8 @@ def new_line(k, c, which, made, again):
          "    match %s.%s%s with" % (n, c.name, args),
          "    | some %s =>" % ("(.gave me)" if c.throws else "me"), "      IO.println %s" % made, "      run me stdin"]
     if c.throws:
-        L += ["    | some _ =>", "      IO.println \"new thrown\"", "      " + again]
+        L += ["    | some .thrown =>", "      IO.println \"new thrown\"", "      " + again,
+              "    | some _ =>", "      IO.println \"new ended\"", "      " + again]
     L += (["    | none =>", "      IO.println \"new pre\"", "      " + again] if c.pre else
           ["    | none => IO.println \"new MEMORY ERROR\""])
     return L
@@ -180,7 +181,8 @@ def emit_diff_lean(k):
             L += ["%s  if r matches Prooc.Outcome.ended then" % pad, "%s    IO.println \"%s ended\"" % (pad, m.name),
                   "%s    return" % pad]
         if m.throws or m.ends:
-            L += ['%s  let said : String := match r with | Prooc.Outcome.gave %s | _ => "thrown"'
+            # each kind of outcome its own word: an end read as a throw, or a throw as an end, is seen
+            L += ['%s  let said : String := match r with | Prooc.Outcome.gave %s | Prooc.Outcome.thrown => "thrown" | Prooc.Outcome.ended => "ended"'
                   % (pad, '_ => "-"' if m.result is None else "r => termWord r" if isinstance(m.result, TermT) else "r => toString r.toNat")]
         L += ["%s  IO.println %s" % (pad, show), "%s  run me stdin" % pad,
               "%s| none => IO.println \"%s MEMORY ERROR\"" % (pad, m.name)]
@@ -415,7 +417,8 @@ def emit_diff_lean_generic(k):
         L += ["  | [%s], _ =>" % ", ".join(['"%d"' % (len(k.public) + 1)] + words),
               "    match %s.checked%s%s with" % (n, k.ga, "".join(" " + value(t, w) for (_, t), w in zip(c.params, words))),
               "    | some (.gave me) =>", "      IO.println s!\"new inv=%s\"" % inv, "      " + again % "(some me)",
-              "    | some _ =>", "      IO.println \"new thrown\"", "      " + again % "me?",
+              "    | some .thrown =>", "      IO.println \"new thrown\"", "      " + again % "me?",
+              "    | some _ =>", "      IO.println \"new ended\"", "      " + again % "me?",
               "    | none =>", "      IO.println \"new MEMORY ERROR\"", "      " + again % "me?"]
     for i, m in enumerate(k.public):
         pats = ["a%d" % j for j in range(len(m.params))]
@@ -559,4 +562,38 @@ def emit_script(k, steps):
             else:
                 words.append(number(t))
         lines.append(" ".join(words))
-    return "\n".join(lines) + "\n"
+    return "\n".join(lines + edge_lines(k, made)) + "\n"
+
+
+# Numbers at an edge (docs/MEASURE_comparison.md, "values never hit the edge"): every bit set (-1 of
+# a signed type), only the top bit (a signed type's least), and 256 (not 0, its low byte 0). A
+# random number of 32 bits or more is almost never one of them, and a meaning wrong only there (a
+# literal's top bit, a widening, a shift of a top bit, a number tested on its low byte, a wrap)
+# was not seen. Each is a line per method and constructor, every number it takes at that edge and its
+# bytes the edge's low byte, after the seeded lines (which are as they were).
+EDGES = ("all", "top", "256")
+
+
+def edge_lines(k, made):
+    if k.generic:       # a template's numbers are its four types' bits, edges among them already (SPECIAL)
+        return []
+
+    def at(edge, width):
+        return {"all": (1 << width) - 1, "top": 1 << (width - 1), "256": 256 % (1 << width)}[edge]
+
+    def word(edge, t):
+        if isinstance(t, BytesT):
+            n = t.fixed if t.fixed else t.bounds[0] if t.bounds and t.bounds[0] > 0 else min(8, t.bounds[1]) if t.bounds else 8
+            return (bytes([at(edge, 8) or 0x80]) * n).hex() or "-"
+        return "1" if t.is_bool else str(at(edge, t.width))
+
+    lines = []
+    for i, f in enumerate(list(k.public) + list(made)):
+        if any(isinstance(t, (TermT, GenT)) for _, t in f.params):
+            continue
+        for edge in EDGES:
+            words = [str(i)]
+            for _, t in f.params:
+                words += [word(edge, ct) for _, ct in t.params()] if isinstance(t, ClassT) else [word(edge, t)]
+            lines.append(" ".join(words))
+    return lines

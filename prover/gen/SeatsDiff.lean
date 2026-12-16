@@ -18,7 +18,7 @@ partial def run (me : Seats) (stdin : IO.FS.Stream) : IO Unit := do
       if r matches Prooc.Outcome.ended then
         IO.println "full ended"
         return
-      let said : String := match r with | Prooc.Outcome.gave r => toString r.toNat | _ => "thrown"
+      let said : String := match r with | Prooc.Outcome.gave r => toString r.toNat | Prooc.Outcome.thrown => "thrown" | Prooc.Outcome.ended => "ended"
       IO.println s!"full {said} inv={if Seats.Inv me then 1 else 0}"
       run me stdin
     | none => IO.println "full MEMORY ERROR"

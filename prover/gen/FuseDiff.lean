@@ -12,7 +12,7 @@ partial def run (me : Fuse) (stdin : IO.FS.Stream) : IO Unit := do
       if r matches Prooc.Outcome.ended then
         IO.println "blow ended"
         return
-      let said : String := match r with | Prooc.Outcome.gave r => toString r.toNat | _ => "thrown"
+      let said : String := match r with | Prooc.Outcome.gave r => toString r.toNat | Prooc.Outcome.thrown => "thrown" | Prooc.Outcome.ended => "ended"
       IO.println s!"blow {said} inv={if Fuse.Inv me then 1 else 0}"
       run me stdin
     | none => IO.println "blow MEMORY ERROR"
