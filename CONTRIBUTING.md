@@ -38,7 +38,13 @@ change that makes a line here untrue updates it in the same change.
   the change touched: every class of the prover's own read again with no Lean and gen/ as committed
   (so a change to the reader, lint or model is seen on every sample), the suite's cases with no
   Lean, and the proofs and red cases of each NAME (80 s with none, 162 s with `quick`, measured
-  2026-12-13). The owner, 2026-12-13: "yes, narrow check per merge, full at pin moves". Why: 160 lands on main since 2026-11-18, about 5 a day since 12-01; the checks before a merge are recorded catching 3 things (627616c, 8f48cff, 9d6463d), each cheap to patch after; main reaches nothing until gosh moves its pin.
+  2026-12-13). The owner, 2026-12-13: "yes, narrow check per merge, full at pin moves"; since
+  2026-12-16 a merge that changes `prover/` is held to more (next line). Why: 160 lands on main since 2026-11-18, about 5 a day since 12-01; the checks before a merge are recorded catching 3 things (627616c, 8f48cff, 9d6463d), each cheap to patch after; main reaches nothing until gosh moves its pin.
+- **A merge that changes `prover/`** (REQ13/CON-2, the owner, 2026-12-16): the narrow check and
+  every consumer's lane at its pin: `tools/check.sh --gosh` (gosh's proofs at `tools/gosh.commit`;
+  its time not yet measured) today; goshlib's and lwext4's lanes when they land (`docs/QUEUE.md`).
+  Why: gosh's lane was red from `566e504` until `5c3ac32` and no one saw, and a refusal of
+  `volatile` passed gosh's lane and would have broken goshlib, which had no lane.
 - **When gosh moves its prover pin:** the full check: `tools/check.sh --lite` (979 s, 660 MB) and
   `tools/check.sh --gosh-lint` (gosh read and linted by this prover, nothing proved: 210 s cold,
   710 MB), or gosh's own proofs by it, in gosh's own check.
@@ -75,6 +81,38 @@ change that makes a line here untrue updates it in the same change.
 - **Training setting:** any — the owner, 2026-12-03
 - Nothing is pushed, and no repository is made on GitHub, until the owner says.
 
+## Two or more contributors
+
+The prover serves more than one program, each a *consumer* (REQ13, glossary): gosh, goshlib; lwext4
+when it pins. Adopted from `docs/PROPOSAL_two-contributors.md` (the owner, 2026-12-16: "yes to all
+three questions in the two-contributors proposal").
+
+- **The queue is the only way in.** A consumer's gap is a row in `docs/QUEUE.md`; a consumer's
+  principal changes no file under `prover/`; a row's status "in progress" is the lock; one prover
+  batch merges at a time. Why: two workers must not take one task, and a batch is one change for a
+  set of gaps (REQ13/CON-3).
+- **Every consumer's lane on a merge that changes `prover/`** (*Check it*). Why: a break is found by
+  the prover's merge, not later by the consumer's pin move (REQ13/CON-2).
+- **A refusal is announced.** A prover change that refuses something a consumer uses gets a line in
+  the prover's changelog (`prover/CHANGELOG.md`, once it exists; until then `prover/FINDINGS.md`)
+  and a queue item in that consumer's repository. Why: a refusal found at a pin move is found by
+  the wrong person, late (REQ13/CON-2).
+- **No consumer's names, parts or reasons in the prover.** A general construct is named for what it
+  is, not for the program that met it first. Why: each consumer's specifics raise every other
+  consumer's carry (REQ13/CON-1).
+- **Pins both ways.** Each consumer pins the prover (its own `tools/prover.commit`) and moves it on its
+  own day; this repository pins each consumer it has a lane for (`tools/<consumer>.commit`, today
+  `tools/gosh.commit`). Why: each side changes when it is ready, and a lane tests a named commit
+  (REQ13/CON-2).
+- **One rented machine, shared.** One burst server at a time. A worker that did not bring it up uses
+  only `burst run --isolated`, and never runs `burst extend` or `burst down` on it; the worker that
+  brought it up runs `burst down` before its deadline. Why: a server deleted at its deadline is not
+  saved, so the build cache is lost, and an extend spends the owner's monthly limit for everyone
+  (chore: the owner's limits, not a requirement).
+- **No consumer's code into the prover.** The prover is MIT (`LICENSE`); gosh is GPL-3.0-or-later,
+  goshlib MIT, lwext4 said to be BSD (not checked). A sample the prover needs is written for it, not
+  copied from a consumer. Why: the licences differ (REQ13/CON-1).
+
 ## What AGENTS.md's words mean here
 
 | AGENTS.md says | In this repository |
@@ -84,7 +122,7 @@ change that makes a line here untrue updates it in the same change.
 | findings | `docs/FINDINGS.md` (and, for the prover until 2026-11-19, `prover/FINDINGS.md`) |
 | the check command | `tools/check.sh`; success prints `check: PASS` |
 | the handoff check | none yet: *After a gap* in AGENTS.md, loaded at every start, and `se --post` |
-| `Non-goals`, `Scope decisions` | sections of `docs/REQUIREMENTS_v5.md` |
+| `Non-goals`, `Scope decisions` | sections of the newest `docs/REQUIREMENTS_vN.md` (v13) |
 
 ## Done
 
@@ -94,6 +132,6 @@ to fail, and the map says what is and is not shown.
 
 ## Where things are
 
-- **Working set:** `docs/` — `REQUIREMENTS_v12` (v1 to v11 kept), `DESIGN_v1`, `QUEUE`, `FINDINGS`
+- **Working set:** `docs/` — `REQUIREMENTS_v13` (v1 to v12 kept; v13's words are the agent's, from the owner's answers of 2026-12-16, for him to accept or correct), `DESIGN_v1`, `QUEUE`, `FINDINGS`
 - **How to develop this way:** `docs/STRONG_DOMAINS.md` — the shape, and 41 guidelines (a draft).
 - **Agents:** read `AGENTS.md` (a copy of the guide's, v1.8, unedited) and this file before acting.

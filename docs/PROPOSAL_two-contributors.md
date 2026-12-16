@@ -1,15 +1,29 @@
 # Proposal: ground rules for two contributors to the prover
 
-*(A proposal, 2026-12-16, drafted by an agent for the owner; nothing here is built or decided. The
+*(A proposal, 2026-12-16, drafted by an agent for the owner; **decided the same day**, below. The
 owner, 2026-12-16: "i think lwext4 is next, which means there may be two contributors to the
 strong-domain code base. is there some ground-rules to cover first? and i imagine a refactor wait
 unless that is done." Each rule says whether the repository already has it, cited, or whether it is
 new.)*
 
+## Decided
+
+The owner, 2026-12-16, verbatim: "yes to all three questions in the two-contributors proposal".
+
+| Question | Answer | Where it is written |
+| -------- | ------ | ------------------- |
+| 1. Scope: the prover serves other programs, with gosh still the mission's subject | yes: goshlib and lwext4 are *consumers*, not subjects | `docs/REQUIREMENTS_v13.md`: the glossary's *consumer*, REQ13/CON-1 (no consumer's names, parts, reasons or code in the prover), *Scope decisions* |
+| 2. The gate: every consumer's lane at its pin for a merge that changes `prover/`, superseding "narrow check per merge, full at pin moves" (2026-12-13) for those merges only | yes | REQ13/CON-2; `CONTRIBUTING.md`, *Check it* |
+| 3. lwext4's principal: queue items only, or a part of the prover's shape | queue items only; the owner holds the shape | REQ13/CON-3 |
+
+The rules below are adopted as lines in `CONTRIBUTING.md`, *Two or more contributors*, each with its
+requirement. What is still to build is queued (`docs/QUEUE.md`): goshlib's lane, prover versions,
+lwext4's lane, and row 63 brought current. The rest of this text is the proposal as written.
+
 ## First, a collision with the requirements
 
 `docs/REQUIREMENTS_v12.md`, *Scope decisions*: "The subject is gosh alone — the mission names it";
-MISSION-1: "the goal is to learn from proving the boundaries of gosh". goshlib already proves its
+REQ1/MISSION-1: "the goal is to learn from proving the boundaries of gosh". goshlib already proves its
 classes by this prover (its `tools/prover.commit`, at `a32a461`), and lwext4 would be a third
 program, with a principal of its own. Until a new version says so, a consumer other than gosh is
 outside the requirements (SE1/R9, SE1/W14). Question 1 below.
