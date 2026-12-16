@@ -1,3 +1,43 @@
+## 2026-12-16 — run small's four steps missed a rollback that needed six (noted, not fixed)
+
+**What happened.** In a play on strong-coffee (its branch `play-checkpoint`,
+docs/play/2026-12-16-checkpoint.md there), an exchange's run small (model/runs.h, `PROOC_STEPS = 4`:
+every run of up to four steps) did not reach a rollback that needs six steps before the claim's own;
+at seven the runs did not fit in memory (every run is kept). Run small is a test, and says so ("it proves nothing"): what it misses the proof must
+still prove, so nothing false is PROVED by it; but a claim false only past four steps is found by Lean
+alone, late and without a counterexample.
+
+**What it changed.** Nothing yet (a note, by the principal's word, 2026-12-16). Open: a bound chosen per
+exchange (from/A_B), or runs pruned of states already seen, so that six steps fit.
+
+## 2026-12-16 — names bound by Clang's declaration, not their spelling
+
+**What happened.** The family of the entry below (nine shapes, each found by a review and fixed alone)
+had one cause: the reader took a C++ name by its spelling where C++ binds it to another declaration.
+The last, open, was `larger` with `q::bounds` (review 5, 1): PROVED, and as plain C++ divides by zero on
+call 100002. The owner (2026-12-16): resolve names by the compiler's declarations. A spike of
+reader.py found more of the same cause, each read (or PROVED) on 88ebf8b: a namespace's object changed
+by a statement where a local of its spelling is; a class of a used class's spelling in another
+namespace, read as the class proved; a method defined outside its class with its parameters named
+otherwise (`f( a, b )` declared, `f( b, a )` defined: the body's `a` read as the declaration's `a`);
+`memset( this->pad, 1, sizeof( pad ) )` with `pad` a parameter, read as the whole field; an overload of
+`Strong::wipe` in the program's own file, read as the trusted wipe.
+
+**What it changed.** reader.py binds every name by `referenced` (docs/PROPOSAL_names-by-declaration.md):
+a body's locals and parameters in one table keyed by declaration (`BodyReader.bound`, filled at a
+declaration alone; every use through `decl_of`/`local`; every table of locals keyed by declaration);
+fields by their class (`this_member`); methods by USR (`method_of`; of a template's instance, the
+template's own); a used class and a function of the set by the USR subject.py found where `uses` says;
+Strong::wipe by its USR; the invariant's loop and memset's sizeof by declaration. A name is declared
+again only where none of its spelling is in scope (now of objects, views and values given back too).
+Red, each seen failing on 88ebf8b: the six above in `test_prooc.py`; `binding_guard`, which fails if
+reader.py indexes a table of locals or methods by a spelling (26 lines on 88ebf8b); `hunt_code.py`, a
+generator of the C++ around the names (namespaces, statics, using-declarations, a class of a used
+class's spelling, fields, nested scopes), checked by what the generator knows each use names, and by a
+renamed copy read the same (HUNT_BASE on 88ebf8b). Nothing the prover's own classes or
+strong-coffee's main proved changed (gen/ as committed; strong-coffee's five domains PROVED by the
+prover before and after).
+
 ## 2026-12-15 — OPEN: the translation of names and loops could prove false claims
 
 **What happened.** Two fresh reviews of the batch G14 to G16 (docs/reviews/2026-12-15-fresh-review-batch-

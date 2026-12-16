@@ -162,6 +162,7 @@ def main():
         else:               # a closed set's classes are read where a class holds a value of it, not alone
             members = reader.closed_members(classes)
             classes = [c for c in classes if c.get_usr() not in members]
+        OPTIONS["as"] = args.as_name        # (the name the model gives the domain: no local may have it, reader.apart)
         for c in classes:
             k = reader.read(c)      # all that is refused is refused here: what follows writes
             k.declared = declared(k, args.declares) if (not wanted or c.spelling == wanted) else {}

@@ -349,6 +349,34 @@ class Owed:
         return out
 
 
+def the_one(tu, files, name, cxx, function):
+    """Clang's name (USR) for the domain `name` of the set: the one definition of `cxx` (of a function,
+    perhaps with its namespaces: Stats::imp::max) in the file it was read from; None where the claims
+    file does not include that file (it cannot use it). A claim names it by what it is, never by its
+    spelling (fresh review, 2026-12-16)."""
+    if name not in files:
+        raise claims_reader.Refused("%s: no file is said for it (--file %s=FILE)" % (name, name))
+    here = os.path.realpath(files[name])
+    want = cxx.split("::")
+    kinds = (ci.CursorKind.FUNCTION_DECL, ci.CursorKind.FUNCTION_TEMPLATE) if function else \
+        (ci.CursorKind.CLASS_DECL, ci.CursorKind.STRUCT_DECL, ci.CursorKind.CLASS_TEMPLATE)
+    found = []
+    def walk(c, spaces):
+        for x in c.get_children():
+            if x.kind == ci.CursorKind.NAMESPACE:
+                walk(x, spaces + (x.spelling,))
+            elif x.kind in kinds and x.is_definition() and x.spelling == want[-1] and x.location.file \
+                    and os.path.realpath(x.location.file.name) == here and tuple(want[:-1]) == spaces[len(spaces) - len(want) + 1:]:
+                found.append(x.get_usr())
+    walk(tu.cursor, ())
+    if not found:
+        return None
+    if len(found) != 1:
+        raise claims_reader.Refused("%s: %d definitions of %s in %s, as the claims file includes it (one is wanted)"
+                                    % (name, len(found), cxx, files[name]))
+    return found[0]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("source")
@@ -366,6 +394,9 @@ def main():
     ap.add_argument("--with", dest="also", action="append", default=[], metavar="NAME[:CXXNAME[:function]]",
                     help="a domain proved before this one, which the proof may use: a class it may make objects of, "
                          "or (`:function`) a function it may call; CXXNAME, its name in the C++ if not NAME; its model is OUT/NAMEModel.lean")
+    ap.add_argument("--file", action="append", default=[], metavar="NAME=FILE",
+                    help="the file a domain of the set (this one, or one of --with) was read from: the claims bind its "
+                         "name to the one definition of it there, by Clang's name for it (its USR), never by its spelling")
     args = ap.parse_args()
     configure_libclang()
     # a C++ name spelled as a domain of the set would be read, unqualified, as that domain's namespace
@@ -384,14 +415,23 @@ def main():
     own = args.model or os.path.join(args.out, "%sModel.lean" % args.klass)
     fuelled = {args.klass: fuelled_of(args.klass, own)}
     thrown = {args.klass: thrown_of(args.klass, own)}
+    files = dict(f.split("=", 1) for f in args.file)
     classes, functions = {}, {}
-    for w in args.also:
-        name, cxx, kind = (w.split(":") + ["", ""])[:3]
-        (functions if kind == "function" else classes)[cxx or name] = name
-        fuelled[name] = fuelled_of(name, os.path.join(args.out, "%sModel.lean" % name))
-        thrown[name] = thrown_of(name, os.path.join(args.out, "%sModel.lean" % name))
     try:
-        read = claims_reader.read(tu, args.source, (args.klass, args.named or args.klass), classes, functions)
+        own = [(args.klass, args.named or args.klass, "function" if any(w.split(":")[0] == args.klass for w in args.also) else "class")]
+        for w in args.also:
+            parts = w.split(":")        # NAME[:CXXNAME[:KIND]], CXXNAME perhaps Stats::imp::max
+            kind = parts[-1] if len(parts) > 1 and parts[-1] in ("class", "function") else ""
+            name, cxx = parts[0], "::".join(p for p in (parts[1:-1] if kind else parts[1:]) if p) or parts[0]
+            own.append((name, cxx, kind))
+            if name != args.klass:
+                fuelled[name] = fuelled_of(name, os.path.join(args.out, "%sModel.lean" % name))
+                thrown[name] = thrown_of(name, os.path.join(args.out, "%sModel.lean" % name))
+        for name, cxx, kind in own:
+            usr = the_one(tu, files, name, cxx, kind == "function")
+            if usr is not None:
+                (functions if kind == "function" else classes)[usr] = name
+        read = claims_reader.read(tu, args.source, args.klass, classes, functions)
     except claims_reader.Refused as e:
         sys.exit("proofs: REFUSED: %s" % e)
     owed, proofs = [], len(read)

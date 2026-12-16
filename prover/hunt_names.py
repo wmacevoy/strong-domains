@@ -247,7 +247,7 @@ def hunt(args, d, made, shadowing, plain, start):
     def read(text):
         open(claims_file, "w").write(head + text)
         return subprocess.run([python, os.path.join(work, "claims.py"), claims_file, "--class", "Key", "--named", "Key",
-                               "-I" + os.path.join(work, "model"), "-I" + env["SUBJECT"], "-o", os.path.join(work, "gen")],
+                               "--file", "Key=" + os.path.join(env["SUBJECT"], "made", "key.h"), "-I" + os.path.join(work, "model"), "-I" + env["SUBJECT"], "-o", os.path.join(work, "gen")],
                               capture_output=True, text=True, cwd=work)
 
     # Key, proved as it stands: its model compiled, for what is owed to import

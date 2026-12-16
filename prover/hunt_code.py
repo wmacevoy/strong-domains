@@ -131,10 +131,13 @@ class Prog:
                 return "this->%s%s" % (n, l)        # (bare, it would be the parameter or local of its spelling)
             return "%s%s" % (n, l)
         kinds = ("obj",) if want == "obj" else ("var", "const", "static", "sconst")
+        if self.refused:        # (one reason to refuse a program at most: a second would hide a first read wrongly)
+            kinds = tuple(k for k in kinds if k == "const")
         theirs = [(n, k) for n, k in self.outside.items() if k in kinds]
         if not theirs:
             return "%s%s" % (mine[0][0], l) if mine and mine[0][1] != "field" else ("7" if want == "num" else None)
-        n, k = r.choice(theirs)
+        clash = [(n, k) for n, k in theirs if n in self.visible() or n in self.fields]
+        n, k = r.choice(clash if clash and r.random() < 0.7 else theirs)     # (most often of a spelling the program's own has)
         if k not in ("const",):
             self.refused = True
             self.why.append("%s names %s outside" % (n, k))
@@ -162,7 +165,7 @@ class Prog:
             if not free:
                 break
             n = r.choice(free)          # (one of the function's own scope again would not compile)
-            if self.decoy and not any(w == "decoy" for s in self.scopes for _, w in s):
+            if self.decoy and not self.refused and not any(w == "decoy" for s in self.scopes for _, w in s):
                 self.declare(n, "decoy", r)
                 self.refused = True
                 self.why.append("%s is of q::U" % n)
@@ -189,7 +192,8 @@ class Prog:
             else:
                 test = "%s < %s" % (self.expr(r), self.expr(r))
                 self.scopes.append([])
-                n = r.choice(POOL)
+                quiet = [x for x in POOL if x not in self.visible() or self.visible()[x] == "field"]
+                n = r.choice(quiet if self.refused and quiet else POOL)
                 self.avoid = n
                 e = self.expr(r)
                 self.avoid = None

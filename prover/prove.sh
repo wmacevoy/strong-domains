@@ -91,7 +91,7 @@ prove_exchange() {
     fi
     "$CXX" -std=c++20 -fsyntax-only -Wall -Wextra -Werror $inc "claims/$x.claims.cpp" || { echo "FAIL: $x: claims/$x.claims.cpp does not compile"; exit 1; }
     "$PYTHON" "$home/exchange.py" "$ea" "$eb" $withcodec -o gen >/dev/null || { echo "FAIL: $x: $ea and $eb are not the two ends of an exchange"; exit 1; }
-    "$PYTHON" "$home/exchange_claims.py" "claims/$x.claims.cpp" --ends "$ea" "$eb" $withcodec $inc -o gen >/dev/null || { echo "FAIL: $x: claims/$x.claims.cpp is not read"; exit 1; }
+    "$PYTHON" "$home/exchange_claims.py" "claims/$x.claims.cpp" --ends "$ea" "$eb" $files $withcodec $inc -o gen >/dev/null || { echo "FAIL: $x: claims/$x.claims.cpp is not read"; exit 1; }
     key=$( { "$LEAN" --version
              (cd "$home" && cat prove.sh exchange.py exchange_claims.py ProocCore.lean Prooc.lean Network.lean NetworkFacts.lean Audit.lean model/forall.h model/runs.h trusted/term.h Frames.lean trusted/frames.h)
              for f in "gen/${x}Exchange.lean" "gen/${x}ClaimsOwed.lean" "proofs/${x}ClaimsProof.lean" "claims/$x.claims.cpp"; do echo "== $f"; cat "$f" 2>/dev/null; done
@@ -126,6 +126,7 @@ prove_exchange() {
     echo "PROVED $x, as claims/$x.claims.cpp says it: $(grep -c -E 'HOLDS\(' "claims/$x.claims.cpp") HOLDS in $(grep -c -E '^CLAIM\(' "claims/$x.claims.cpp") claims, in every run the network can make of $ea and $eb"
     echo "$key" > "build/$x.key"
 }
+files=""       # --file NAME=FILE of each domain read so far in this run (claims.py)
 before=""      # each domain proved so far in this run, NAME:CXXNAME:KIND: a proof file of a later one may use it
 # The flags a class's claims are compiled and read with (both where they are proved and in the read
 # step of the narrow check), stubbing as empty each file its header includes that is not there.
@@ -202,13 +203,14 @@ for c in "$@"; do
         stands=$( [ -f "declares/$c" ] && sed -n 's/^stands //p' "declares/$c" || true)
         with_stands "$PYTHON" "$home/prooc.py" "$source" $decl -o gen >/dev/null
     fi
+    files="$files --file $c=$source"     # where each domain was read from: a claims file binds its name to the one definition there (claims.py)
     if [ -n "$READ_ONLY" ]; then
         # READ_ONLY=claims: its claims file read too (claims.py, no Lean), for the narrow check (tools/check.sh --narrow)
         if [ "$READ_ONLY" = claims ] && [ -f "claims/$c.claims.cpp" ]; then
             withs=""; for w in $before; do withs="$withs --with $w"; done
             [ "$kind" != function ] || withs="$withs --with $c:${cname:-$c}:function"
             cflags=$(claims_flags "$c")      # (read as where it is proved: a missing include stubbed, its laws named)
-            "$PYTHON" "$home/claims.py" "claims/$c.claims.cpp" --class "$c" --named "${cname:-$c}" $withs $lawflags $cflags -Imodel -I"$home/model" ${SUBJECT:+-I"$SUBJECT"} -o gen >/dev/null || { echo "FAIL: $c: claims/$c.claims.cpp is not read"; exit 1; }
+            "$PYTHON" "$home/claims.py" "claims/$c.claims.cpp" --class "$c" --named "${cname:-$c}" $withs $files $lawflags $cflags -Imodel -I"$home/model" ${SUBJECT:+-I"$SUBJECT"} -o gen >/dev/null || { echo "FAIL: $c: claims/$c.claims.cpp is not read"; exit 1; }
         fi
         echo "READ $c"; before="$before $c:${cname:-$c}:${kind:-class}"; continue
     fi
@@ -304,7 +306,7 @@ for c in "$@"; do
         "$CXX" -std=c++17 -fsyntax-only -Wall -Wextra -Werror $cflags -Imodel -I"$home/model" ${SUBJECT:+-I"$SUBJECT"} "claims/$c.claims.cpp" || { echo "FAIL: $c: claims/$c.claims.cpp does not compile"; exit 1; }
         withs=""; for w in $before; do withs="$withs --with $w"; done
         [ "$kind" != function ] || withs="$withs --with $c:${cname:-$c}:function"    # a function's own file calls it
-        "$PYTHON" "$home/claims.py" "claims/$c.claims.cpp" --class "$c" --named "${cname:-$c}" $withs $lawflags $cflags -Imodel -I"$home/model" ${SUBJECT:+-I"$SUBJECT"} -o gen >/dev/null || { echo "FAIL: $c: claims/$c.claims.cpp is not read"; exit 1; }
+        "$PYTHON" "$home/claims.py" "claims/$c.claims.cpp" --class "$c" --named "${cname:-$c}" $withs $files $lawflags $cflags -Imodel -I"$home/model" ${SUBJECT:+-I"$SUBJECT"} -o gen >/dev/null || { echo "FAIL: $c: claims/$c.claims.cpp is not read"; exit 1; }
         # the models of the domains beside it that the file uses, which the proof may not change either
         beside=$(sed -n 's/^import \(.*\)\(Model\|Laws\)$/build\/\1\2.olean/p' "gen/${c}ClaimsOwed.lean" | grep -v "^build/${c}Model.olean$" || true)
         # Run small (model/forall.h, PROOC_RUN), once claims.py has read it (what it does not know is

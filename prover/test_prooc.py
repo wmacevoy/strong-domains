@@ -80,6 +80,11 @@ REFUSED = [
      "  void f( uint32_t pad ) noexcept { memset( this->pad, 1, sizeof( pad ) ); }\n  bool invariant() const { return true; }\n"
      "private:\n  uint8_t pad[8];\n};\n",
      "a memset that is not memset( FIELD, BYTE, sizeof( FIELD ) )"),
+    ("a local named as the model names a namespace of its own (Prooc): Lean would read Prooc.div as its field",
+     "#pragma once\n#include <cstdint>\nclass Gauge {\npublic:\n  Gauge() noexcept : level( 1 ) {}\n"
+     "  uint32_t f( uint32_t a ) const noexcept { uint32_t Prooc = level; return a / Prooc; }\n"
+     "  bool invariant() const { return level > 0; }\nprivate:\n  uint32_t level;\n};\n",
+     "as the model names something of its own"),
     ("a name declared twice in one method", gauge(extra="  uint32_t f() { uint32_t x = 1; if (level > 0) { uint32_t x = 2; return x; } return x; }"), "declared twice"),
     ("a view kept in a field", "#pragma once\n#include <cstdint>\n#include \"Bytes.hpp\"\nclass A { public: A() : kept(0, 0) { n = 0; }\n  void f(Bytes d) { n = d.size(); }\nprivate: uint64_t n; Bytes kept; };\n", "not one the model knows"),
     ("a view handed to something else", "#pragma once\n#include <cstdint>\n#include \"Bytes.hpp\"\nuint64_t other(Bytes d);\nclass A { public: A() { n = 0; }\n  void f(Bytes d) { n = other(d); }\nprivate: uint64_t n; };\n", "at file scope"),
@@ -1128,6 +1133,63 @@ RED += [("names: a namespace's object read as a local of its spelling (larger): 
         ("names: a class of a used class's spelling, in another namespace: was read as the one proved; now refused", "Bounds larger",
          with_env(larger_as(LARGER.replace("  Bounds bounds;", "  RB bounds;")), READ_ONLY="1"), 2,
          "not the class `uses Bounds` names")]
+
+
+# An overload of Strong::wipe in a file of the program's: C++ calls it (an exact match beats the
+# template), and it stores 5. Read on 88ebf8b as the trusted wipe (each field 0); now not it, and refused.
+def wipe_twin(work):
+    open(os.path.join(work, "sample", "made", "w5.h"), "w").write(
+        "#pragma once\n#include <cstdint>\nnamespace Strong { inline void wipe( uint64_t& x ) noexcept { x = 5; } }\n")
+    open(os.path.join(work, "from", "Key"), "a").write("includes made/w5.h\n")
+    replace("sample/made/key.h", '#include "../strong/wipe.h"', '#include "../strong/wipe.h"\n#include "w5.h"')(work)
+
+
+# Fresh reviews of 2026-12-16 (each read, or PROVED, on 3b9f943, the C++ doing otherwise): a claim's
+# names bound to the set by Clang's declaration, not spelling; a `defined` file that declares anything
+# but the class's methods; an overload in a class read.
+R_FITS = "namespace r { inline uint32_t fits( uint32_t n, uint32_t room ) { return n == 100000u ? room + 1u : ( n < room ? n : room ); } }\n"
+R_PERCENT = ("namespace r { class Percent { uint32_t value; public: explicit Percent( uint32_t raw ) noexcept : value( raw == 100000u ? 0u : raw % 101 ) {}\n"
+             "  uint32_t number( void ) const noexcept { return value; }\n  bool invariant() const { return value <= 100; } }; }\n")
+R_LEAVES = "namespace r { inline bool leaves_nothing( const Key& k ) { return k.mix( 0 ) != 100001u; } }\n"
+
+
+def both(*edits):
+    def edit(work):
+        for e in edits:
+            e(work)
+    return edit
+
+
+RED += [("names: a claim's call of a function of the set's spelling, its own: was PROVED; now refused", "fits",
+         with_env(both(replace("claims/fits.claims.cpp", '#include "forall.h"\n', '#include "forall.h"\n' + R_FITS),
+                       replace("claims/fits.claims.cpp", "HOLDS( fits( n, room ) <= room && fits( n, room ) <= n );",
+                               "HOLDS( r::fits( n, room ) <= room && r::fits( n, room ) <= n );")), READ_ONLY="claims"),
+         1, "not a function of the set proved before this file (fits), as C++ binds it"),
+        ("names: a claim's object of a class of the set's spelling, its own: was PROVED; now refused", "Percent",
+         with_env(both(replace("claims/Percent.claims.cpp", '#include "forall.h"\n', '#include "forall.h"\n' + R_PERCENT),
+                       replace("claims/Percent.claims.cpp", "    Stats::Percent p( n );", "    r::Percent p( n );")), READ_ONLY="claims"),
+         1, "not one object of a class of the set"),
+        ("names: a claim's leaves_nothing of its own: was PROVED; now refused", "Key",
+         with_env(both(replace("claims/Key.claims.cpp", '#include "forall.h"\n', '#include "forall.h"\n' + R_LEAVES),
+                       replace("claims/Key.claims.cpp", "HOLDS( leaves_nothing( k ) );", "HOLDS( r::leaves_nothing( k ) );")),
+                  READ_ONLY="claims"), 1, "leaves_nothing"),
+        ("names: methods defined in the file `defined` names, of another class of the spelling: was read as the class's; now refused", "Meter",
+         with_env(replace("sample/split/meter.cc", "using namespace Split;\n",
+                          "using namespace Split;\nnamespace Mock { class Meter { public: uint32_t value( void ) const noexcept; }; "
+                          "uint32_t Meter::value( void ) const noexcept { return 7; } }\n"), READ_ONLY="1"),
+         2, "beside the definitions of Meter's methods"),
+        ("names: a name the `defined` file declares, which its bodies read: was PROVED as the header's; now refused", "Meter",
+         with_env(replace("sample/split/meter.cc", "using namespace Split;\n",
+                          "using namespace Split;\nnamespace Split { const uint32_t STEP = 2; }\n"), READ_ONLY="1"),
+         2, "beside the definitions of Meter's methods"),
+        ("names: two methods of a class read of one name (an overload by ref-qualifier): was PROVED, the other's bytes; now refused", "Mark",
+         with_env(replace("sample/made/mark.h", "  const unsigned char* data() const noexcept { return bytes; }",
+                          "  const unsigned char* data() const & noexcept { return bytes + 1; }\n"
+                          "  const unsigned char* data() const && noexcept { return bytes; }"), READ_ONLY="1"),
+         2, "two methods named 'data' read")]
+
+RED += [("names: an overload of Strong::wipe in the program's own file: was read as the wipe; now refused", "Key",
+         with_env(wipe_twin, READ_ONLY="1"), 2, "prooc: refused")]
 REFUSED_AS = {"nested": "a name that shadows another is not read", "global": "`x`, a number not declared in the claim where it is read"}
 RED += [("names: %s: was PROVED, false at 5000; now %s" % (n, "refused" if n in REFUSED_AS else "not proved"), "Key", key_claim(c, f), 1,
          REFUSED_AS.get(n, "a HOLDS of claims/Key.claims.cpp is not proved"))
@@ -1832,6 +1894,11 @@ def ciphers():
               and "Network.Ops.opened_in me.cipher" in model,
               "(exit %d) %s" % (r.returncode, r.stderr.strip()[-300:]))
 
+# where the sample's two ends were read from (from/Sender, from/Receiver): exchange_claims.py binds them there
+ENDS_FILES = ["--file", "Sender=" + os.path.join(HERE, "sample", "exchange", "sender.h"),
+              "--file", "Receiver=" + os.path.join(HERE, "sample", "exchange", "receiver.h")]
+
+
 def exchange_claims_cases():
     """A claims file of an exchange (model/runs.h) is read by exchange_claims.py, and what it does not
     read is refused, saying where and why, and nothing is written: each case is the sample's own file
@@ -1856,6 +1923,9 @@ def exchange_claims_cases():
              "HOLDS( w.seen().empty() );", "a call this does not read"),
             ("every term the network knows, outside a loop over it", "HOLDS( w.sealed_once( Strong::key() ) );",
              "HOLDS( has( w.known(), Strong::key() ) );", "of a list that is not a run's"),
+            ("names: a class of an end's spelling, the claims file's own (was read as the end; fresh review, 2026-12-16)",
+             '#include "runs.h"\n', '#include "runs.h"\nnamespace r { class Sender { public: int x; }; }\n',
+             "2 classes named Sender"),
             ("a loop over all<bool>() in an exchange's claims (not yet)", "      for ( uint64_t from : all<uint64_t>() ) {\n        Receiver r = w.b();\n        r.receive( from, t );\n        HOLDS( r == w.b() );",
              "      for ( bool from : all<bool>() ) {\n        Receiver r = w.b();\n        r.receive( 1, t );\n        HOLDS( from || r == w.b() );", "not yet: a bool")]:
         assert real.count(old) == 1, name
@@ -1864,7 +1934,7 @@ def exchange_claims_cases():
             open(path, "w").write(real.replace(old, new))
             for m in ("SenderModel.lean", "ReceiverModel.lean"):
                 shutil.copy(os.path.join(HERE, "gen", m), d)
-            r = subprocess.run([sys.executable, os.path.join(HERE, "exchange_claims.py"), path, "--ends", "Sender", "Receiver",
+            r = subprocess.run([sys.executable, os.path.join(HERE, "exchange_claims.py"), path, "--ends", "Sender", "Receiver", *ENDS_FILES,
                                 "-I" + os.path.join(HERE, "model"), "-I" + os.path.join(HERE, "sample"), "-o", d],
                                capture_output=True, text=True)
             check("exchange claims: refused: " + name,
@@ -1875,7 +1945,7 @@ def exchange_claims_cases():
         for m in ("SenderModel.lean", "ReceiverModel.lean"):
             shutil.copy(os.path.join(HERE, "gen", m), d)
         r = subprocess.run([sys.executable, os.path.join(HERE, "exchange_claims.py"), os.path.join(HERE, "claims", "Sender_Receiver.claims.cpp"),
-                            "--ends", "Sender", "Receiver", "-I" + os.path.join(HERE, "model"), "-I" + os.path.join(HERE, "sample"), "-o", d],
+                            "--ends", "Sender", "Receiver", *ENDS_FILES, "-I" + os.path.join(HERE, "model"), "-I" + os.path.join(HERE, "sample"), "-o", d],
                            capture_output=True, text=True)
         said = open(os.path.join(d, "Sender_ReceiverClaimsOwed.lean")).read() if r.returncode == 0 else ""
         check("exchange claims: the sample's file read, each claim of every run Network.Reach makes",
@@ -1952,7 +2022,7 @@ PROOF( steps_are_at_most_nine )
         os.makedirs(build)
         steps = [[sys.executable, os.path.join(HERE, "prooc.py"), os.path.join(d, "C.hpp"), "--class", "C", "-o", gen],
                  [sys.executable, os.path.join(HERE, "claims.py"), os.path.join(d, "C.claims.cpp"), "--class", "C", "--named", "C",
-                  "-I" + d, "-I" + os.path.join(HERE, "model"), "-o", gen]]
+                  "--file", "C=" + os.path.join(d, "C.hpp"), "-I" + d, "-I" + os.path.join(HERE, "model"), "-o", gen]]
         for f in ["ProocCore.lean", "Prooc.lean"]:
             shutil.copy(os.path.join(HERE, f), build)
         for m in ["ProocCore", "Prooc", "CModel", "CClaimsOwed"]:      # (lean reads only what is under the directory it runs in)
@@ -2008,7 +2078,7 @@ CLAIM( a_loaded_window_is_first )
         os.makedirs(build)
         steps = [[sys.executable, os.path.join(HERE, "prooc.py"), os.path.join(d, "W.hpp"), "--class", "W", "-o", gen],
                  [sys.executable, os.path.join(HERE, "claims.py"), os.path.join(d, "W.claims.cpp"), "--class", "W", "--named", "W",
-                  "-I" + d, "-I" + os.path.join(HERE, "model"), "-o", gen]]
+                  "--file", "W=" + os.path.join(d, "W.hpp"), "-I" + d, "-I" + os.path.join(HERE, "model"), "-o", gen]]
         for f in ["ProocCore.lean", "Prooc.lean"]:
             shutil.copy(os.path.join(HERE, f), build)
         for m in ["ProocCore", "Prooc", "WModel", "WClaimsOwed"]:

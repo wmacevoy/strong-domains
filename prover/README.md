@@ -61,6 +61,7 @@ prover ... it will get too big to reason about too"). One boundary matters more 
 | `subject.py` | a class where it stands in another program: its text, and `pre(...)` at the head of the body | yes | yes |
 | `claims_reader.py`, `claims.py` | a claims file read into the tree; and what is owed of it | the reader | the reader |
 | `hunt_names.py` | claims made at random (seeded) to confuse the translation of names and loops, each false at a value run small does not take: each refused, or what it owes shown false by Lean (part of `test_prooc.py`'s full run) | yes | no |
+| `hunt_code.py` | C++ written at random (seeded) to confuse the reader's binding of names: a function or a method beside namespace objects, variables and constants, static members, using-declarations, a class of a used class's spelling, fields and nested scopes of the same spellings; each refused or read as C++ binds it, by what the generator knows each use names, and read the same when every declaration is renamed (part of `test_prooc.py`'s full run; no Lean) | yes | no |
 | `exchange.py`, `exchange_claims.py` | two classes as the ends of an exchange; and a claims file of the exchange (`model/runs.h`) read into what is owed of every run | no; yes | yes |
 | `lint.py`, `rules/` | the command, and one file per rule, each with its own state | yes | the rules |
 | `ingress.py` | the rule between proved and unproved code, by words | no | yes |

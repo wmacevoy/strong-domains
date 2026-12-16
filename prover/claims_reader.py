@@ -53,20 +53,34 @@ def width(t, c):
     return t.get_size() * 8
 
 
+# model/forall.h's, by Clang's names for them: a function of their spelling elsewhere (in a namespace of
+# the claims file's, say) is not them, and is read as any other call (fresh review, 2026-12-16)
+HOLDS_USR = "c:@F@HOLDS#b#"
+LEAVES_NOTHING_USR = "c:@FT@>1#Tleaves_nothing#&1t0.0#b#"
+
+
+def made_from(c):
+    """Clang's name for a declaration; of an instance of a template, the template's own, which is what
+    its file defines (and the set was read from)."""
+    t = ci.conf.lib.clang_getSpecializedCursorTemplate(c)
+    return (t if t is not None else c).get_usr()
+
+
 def read(tu, source, klass, classes=None, functions=None):
     """Each CLAIM( name ) of the file `source` (not of what it includes), read: a list of Proof.
-    `klass` is the class (as the C++ names it) whose file this is. The proof is of a set of
-    domains: that class, and `classes` and `functions` beside it, each {name in the C++: name it is
-    proved under}, the domains proved before it. It may make objects of any of those classes and
-    call any of those functions."""
+    `klass` is the name the domain whose file this is is proved under. The proof is of a set of
+    domains: that one, and those proved before it, `classes` and `functions`, each {Clang's name for
+    its declaration (its USR, claims.py `the_set`): the name it is proved under}. It may make objects
+    of any of those classes and call any of those functions: those very declarations, never another of
+    their spelling."""
     here = os.path.realpath(source)
     classes = dict(classes or {})
-    classes.setdefault(klass[1] if isinstance(klass, tuple) else klass, klass[0] if isinstance(klass, tuple) else klass)
+    klass = klass[0] if isinstance(klass, tuple) else klass
     out = []
     for c in tu.cursor.get_children():
         if (c.kind in (K.FUNCTION_DECL, K.FUNCTION_TEMPLATE) and c.is_definition() and c.spelling.startswith("claim_")
                 and c.location.file and os.path.realpath(c.location.file.name) == here):
-            out.append(ProofReader(c, klass[1] if isinstance(klass, tuple) else klass, classes, functions or {}).read())
+            out.append(ProofReader(c, klass, classes, functions or {}).read())
     return out
 
 
@@ -77,7 +91,7 @@ class ProofReader:
 
     def __init__(self, fn, klass, classes, functions):
         self.fn, self.C = fn, klass
-        self.classes = classes          # {a class's name in the C++: the name it is proved under}
+        self.classes = classes          # {a class's USR: the name it is proved under}
         self.functions = functions      # the same, of functions
         self.bytes = set()              # the loop variables that are sequences of bytes
         self.length = {}                # of those, each that has a length, every_bytes( n ): n
@@ -185,9 +199,10 @@ class ProofReader:
                 refuse(e, "`[ i ]` of something that is not a loop's sequence of bytes")
             return SeqByte(ch[0].spelling, self.number(ch[2], 64, made))
         if e.kind == K.CALL_EXPR and e.referenced is not None and e.referenced.kind == K.FUNCTION_DECL:
-            f = e.referenced.spelling
+            f = made_from(e.referenced)
             if f not in self.functions:
-                refuse(e, "a call of `%s`, which is not a function of the set proved before this file (%s)" % (f, self.set_names()))
+                refuse(e, "a call of `%s`, which is not a function of the set proved before this file (%s), as C++ "
+                          "binds it" % (e.referenced.spelling, self.set_names()))
             params = list(e.referenced.get_arguments())
             return CallFn(self.functions[f], [self.lent(a, p, made) for a, p in zip(e.get_arguments(), params)])
         if e.kind == K.CALL_EXPR:
@@ -319,7 +334,7 @@ class ProofReader:
         written window on a loop's sequence b, which the loop gives by value (its bytes are the claim's
         own). After it, b is what the call gave back. Each sequence lent once, and nothing else lent
         for writing (not yet)."""
-        f = s.referenced.spelling
+        f = made_from(s.referenced)
         params = list(s.referenced.get_arguments())
         written = [p for p in params if p.type.get_canonical().spelling.startswith("Strong::subarray<unsigned char *")]
         if s.referenced.result_type.get_canonical().kind != TK.VOID or not written:
@@ -343,7 +358,8 @@ class ProofReader:
         if len(set(lent)) < len(lent):
             refuse(s, "one sequence lent twice to a call for writing: the two windows would be one memory")
         if f not in self.functions:
-            refuse(s, "a call of `%s`, which is not a function of the set proved before this file (%s)" % (f, self.set_names()))
+            refuse(s, "a call of `%s`, which is not a function of the set proved before this file (%s), as C++ binds it"
+                      % (s.referenced.spelling, self.set_names()))
         return CallDo(self.functions[f], args, lent)
 
     # conditions ---------------------------------------------------------------------------------
@@ -371,8 +387,8 @@ class ProofReader:
             if obj not in made:
                 refuse(e, "the object is asked something before it is made")
             return AskInv(*self.objs[obj][:1], self.objs[obj][1])
-        if e.kind == K.CALL_EXPR and e.referenced is not None and e.referenced.spelling == "leaves_nothing" \
-                and e.referenced.kind == K.FUNCTION_DECL:
+        if e.kind == K.CALL_EXPR and e.referenced is not None and e.referenced.kind == K.FUNCTION_DECL \
+                and made_from(e.referenced) == LEAVES_NOTHING_USR:
             # what the object's destructor would leave of it (model/forall.h; docs/QUEUE.md item 60)
             args = [strip(a) for a in e.get_arguments()]
             o = args[0] if len(args) == 1 else None
@@ -385,7 +401,8 @@ class ProofReader:
                        for x in d.get_children()):
                 refuse(e, "leaves_nothing( %s ) of a class whose destructor does nothing (it leaves the object as it is)" % o.spelling)
             return LeavesNothing(*self.objs[o.referenced.get_usr()][:1], self.objs[o.referenced.get_usr()][1])
-        if e.kind == K.CALL_EXPR and e.referenced is not None and e.referenced.spelling == "invariant":
+        if e.kind == K.CALL_EXPR and e.referenced is not None and e.referenced.kind == K.CXX_METHOD \
+                and e.referenced.spelling == "invariant":
             _, obj = self.method(e)
             if obj not in made:
                 refuse(e, "the object is asked something before it is made")
@@ -419,7 +436,7 @@ class ProofReader:
             return "make", s
         if s.kind == K.CXX_FOR_RANGE_STMT:
             return "loop", s
-        if s.kind == K.CALL_EXPR and s.referenced is not None and s.referenced.spelling == "HOLDS":
+        if s.kind == K.CALL_EXPR and s.referenced is not None and s.referenced.get_usr() == HOLDS_USR:
             return "prove", s
         if self.generic and s.kind == K.CALL_EXPR and s.referenced is None and next(s.get_tokens()).spelling == "HOLDS":
             return "prove", s       # (in a template, Clang leaves HOLDS unresolved: its argument's type is not yet known)
@@ -469,7 +486,7 @@ class ProofReader:
             if len(v) == 1 and v[0].type.get_canonical().kind in UNSIGNED + (TK.BOOL,):
                 self.declare(v[0], v[0].spelling)
                 return self.kept(v[0], made), made
-            named = v[0].type.get_canonical().get_declaration().spelling if len(v) == 1 else None
+            named = made_from(v[0].type.get_canonical().get_declaration()) if len(v) == 1 else None
             if len(v) != 1 or named not in self.classes:
                 refuse(s, "what is made here is not one object of a class of the set (%s)" % self.set_names())
             if v[0].get_usr() in made:
@@ -510,14 +527,15 @@ class ProofReader:
         var, body = var[0], list(body[0].get_children())
         over = [c for c in parts if c.kind not in (K.VAR_DECL, K.COMPOUND_STMT)]
         seq = "vector<unsigned char" in var.type.get_canonical().spelling
-        named = var.type.get_canonical().get_declaration().spelling
+        decl = var.type.get_canonical().get_declaration()
+        named = made_from(decl) if decl.kind != K.NO_DECL_FOUND else None
         if named in self.classes:
             # all<D>(), D a domain of the set: every value its invariant keeps. The loop's variable is
             # an object, as one made is, but any of them, not a new one.
             if made:
-                refuse(s, "a loop over all<%s>() after an object is made (not yet: read it first)" % named)
+                refuse(s, "a loop over all<%s>() after an object is made (not yet: read it first)" % decl.spelling)
             if not any(c.kind == K.CALL_EXPR and c.type.get_canonical().spelling.startswith("all<") for o in over for c in o.walk_preorder()):
-                refuse(s, "a loop of a class's values over something other than all<%s>()" % named)
+                refuse(s, "a loop of a class's values over something other than all<%s>()" % decl.spelling)
             self.objs[var.get_usr()] = (var.spelling, self.classes[named])
             self.instance(var)
             inside, _ = self.stmts(body, made | {var.get_usr()}, [(var.spelling, var)])

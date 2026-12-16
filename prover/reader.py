@@ -63,6 +63,25 @@ def method_of(methods, ref):
     return next((m for m in methods if m.usr is not None and m.usr == usr), None)
 
 
+# The names the model writes as globals, unqualified or as the head of a dotted name: Lean, the prelude's
+# modules, and (below, `apart`) the domains of the set. Lean reads `x.f` as a field of a local x before a
+# namespace x, so a local or parameter of one of these spellings would capture what the model means by it
+# (a local `Prooc` made `Prooc.div a Prooc` the bitvector's field `div`: an error there, and a reading
+# that is not the model's wherever such a field exists).
+MODEL_GLOBALS = {"Prooc", "ProocCore", "Network", "NetworkFacts", "Frames", "BitVec", "Option", "IO", "Nat", "Int",
+                 "List", "Vector", "Prod", "Unit", "Prop", "Type", "True", "False", "some", "none", "pure", "decide",
+                 "Inhabited", "Decidable", "LE", "DecidableLE"}       # (each seen in gen/, 2026-12-16)
+
+
+def apart(cursor, name, klass):
+    """A local's or a parameter's name, refused where the model writes the same name as a global."""
+    if name in MODEL_GLOBALS or name in (klass.name, OPTIONS.get("as")) or name in USED or name in USED_FN or name in CLOSED \
+            or name in OPTIONS.get("of", {}):
+        refuse(cursor, "a local or a parameter named '%s', as the model names something of its own (Lean's, the "
+                       "prelude's, or a domain of the set): choose another" % name)
+    return name
+
+
 def named(name):
     """A name the model will be written with: refused if it is one of the model's own. Asked where
     the generator, when it wrote as it read, first wrote the name, so that the same name is refused
@@ -554,7 +573,7 @@ class BodyReader:
             refuse(fn, "a function whose parameters are named otherwise where its body is than where it is declared: "
                        "the model names them as declared")
         for x in params:
-            self.bound[x] = (x.spelling, "param")
+            self.bound[x] = (apart(x, x.spelling, klass), "param")
             self.visible.append(x.spelling)
         assert fn is not None or method is None or not method.params, "a body with parameters read with no cursor to bind them by"
         decl = {x.spelling: x for x in params}
@@ -1580,7 +1599,7 @@ class BodyReader:
         if name in self.visible:
             refuse(cursor, "the name '%s' is declared twice in one method: give the inner one its own name" % name)
         self.visible.append(name)
-        self.bound[cursor] = (name, "local")
+        self.bound[cursor] = (apart(cursor, name, self.k), "local")
         if carried:
             self.scope.append(name)
 
@@ -2070,6 +2089,12 @@ class BodyReader:
         f = self.own_member(held) if all(x.kind == CK.CXX_THIS_EXPR for x in held.get_children()) else None
         if f is None or not f.buffer or parts[0].spelling != f.buffer[which]:
             return None
+        r = parts[0].referenced
+        t = held.type.get_canonical().get_declaration()
+        if r is None or r.semantic_parent is None or r.semantic_parent.canonical != t.canonical \
+                or len([x for x in t.get_children() if x.kind == CK.CXX_METHOD and x.spelling == r.spelling]) != 1:
+            refuse(c, "a buffer's %s that is not its type's one method of that name (an overload: which C++ calls is "
+                      "not what `buffer` says)" % parts[0].spelling)
         return f
 
     def byte_place(self, c):
@@ -2230,8 +2255,9 @@ class BodyReader:
         if len(obj) != 1 or self.decl_of(obj[0]) not in self.objects:
             return None
         u = self.objects[self.decl_of(obj[0])]
-        if parts[0].spelling not in u.k.gives:
-            return None
+        if parts[0].spelling not in u.k.gives or parts[0].referenced is None \
+                or usr_of(parts[0].referenced) not in getattr(u.k, "gives_usr", set()):
+            return None         # (another method of its spelling, an overload, is not it)
         if self.loops or self.in_block:
             refuse(c, "the bytes of a value of another class read in a loop or a branch of its own (not yet)")
         return (named(self.name_of(obj[0])), u.k.gives[parts[0].spelling], self.expr(k) if k is not None else None,
@@ -3097,11 +3123,16 @@ def post_of(cursor):
     return said
 
 
+WIPE_USR = "c:@N@Strong@FT@>1#Twipe#&t0.0#v#"        # `template <class T> void Strong::wipe( T& )`, as the prelude says it
+
+
 def is_wipe(c):
     """Whether a call is of Strong::wipe (trusted/wipe.h; subject.PRELUDE)."""
     r = c.referenced
+    # that very template, by Clang's name for it: another function of its spelling (an overload in a file
+    # of the program's) is not it
     return c.kind == CK.CALL_EXPR and r is not None and r.kind == CK.FUNCTION_DECL and r.spelling == "wipe" \
-        and r.semantic_parent is not None and r.semantic_parent.spelling == "Strong"
+        and r.semantic_parent is not None and r.semantic_parent.spelling == "Strong" and usr_of(r) == WIPE_USR
 
 
 def wipes_only(dtor, cursor):
@@ -3525,7 +3556,11 @@ def read_whole(cursor, closed=None):
             if gives_bytes(c, k) is not None:
                 if c.access_specifier == ci.AccessSpecifier.PUBLIC:
                     abi_entry(c)
+                if c.spelling in k.gives or c.spelling in [m.name for m in k.methods]:
+                    refuse(c, "two methods named '%s' read (an overload): the model names each by its name alone, so it "
+                              "would not say which C++ calls" % c.spelling)
                 k.gives[c.spelling] = gives_bytes(c, k)      # owed nothing: it reads and writes nothing
+                k.gives_usr = getattr(k, "gives_usr", set()) | {c.get_usr()}     # (a call is matched to it by this: object_bytes)
             elif c.spelling == "invariant":
                 inv = invariant_of(c)
                 k.inv_words = words([x for x in c.get_children() if x.kind == CK.COMPOUND_STMT][0])
@@ -3545,6 +3580,11 @@ def read_whole(cursor, closed=None):
             k.constant_usrs[c.get_usr()] = c.spelling
         else:
             refuse(c, "%s in a model class" % kind.name.lower().replace("_", " "))
+    names = [m.name for m in k.methods]
+    twice = sorted({n for n in names if names.count(n) > 1} | (set(names) & set(k.gives)))
+    if twice:
+        refuse(cursor, "two methods named '%s' read (an overload): the model names each by its name alone, so it "
+                       "would not say which C++ calls" % twice[0])
     if only is not None:
         missing = {o for o in only if o.split(":")[0] not in {m.name for m in k.methods} | set(k.gives)} - ({cursor.spelling} if k.ctors else set())
         if missing:

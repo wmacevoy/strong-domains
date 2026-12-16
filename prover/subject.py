@@ -269,14 +269,15 @@ def subject_text(index, path, name, std, builtin, function=False, uses=(), needs
     out += ["namespace %s {" % sp for sp in spaces]
     out += [text + ("" if function else ";")]
     if OPTIONS["defined"] and not function and not alone and name not in OPTIONS["buffers"]:
-        out += defined_text(index, OPTIONS["defined"], name, std, builtin)
+        out += defined_text(index, OPTIONS["defined"], name, std, builtin, usr=c.get_usr())
     out += ["}" for _ in spaces]
     for upath, uname in ([] if alone else uses):     # and each class it uses that is defined in a source file: those definitions, last
         theirs = OPTIONS.get("of", {}).get(uname, {})
         if theirs.get("defined"):
             uspaces = subject_text(index, upath, uname, std, builtin, alone=True)[2].split("::")[:-1]
             out += [USES_BEGIN % uname] + ["namespace %s {" % sp for sp in uspaces]
-            out += defined_text(index, theirs["defined"], uname, std, builtin, only=theirs.get("only"))
+            out += defined_text(index, theirs["defined"], uname, std, builtin, only=theirs.get("only"),
+                                usr=OPTIONS["used_usr"][uname])
             out += ["}" for _ in uspaces] + [USES_END % uname]
     return "\n".join(out) + "\n", lines, "::".join(spaces + (name,))
 
@@ -314,11 +315,13 @@ def standard_headers(path):
     return [l.strip() for l in open(path, encoding="utf-8") if re.match(r"\s*#\s*include\s*<[^>]+>\s*$", l)]
 
 
-def defined_text(index, path, name, std, builtin, only=False):
-    """The definitions, in a source file, of the methods and constructors of class `name` that
-    are read (all of them, or those `only` names, and a constructor), each as it stands there. They
-    are written after the class, in its namespaces, where `Name::method` means what it means in the
-    file."""
+def defined_text(index, path, name, std, builtin, only=False, usr=None):
+    """The definitions, in a source file, of the methods and constructors of class `name` (the class
+    whose USR is `usr`: never another of its spelling) that are read (all of them, or those `only`
+    names, and a constructor), each as it stands there. They are written after the class, in its
+    namespaces, where `Name::method` means what it means in the file: so the file may declare nothing
+    else (beside its includes and its using-directives at file scope, which are carried), as a name it
+    declared would mean there what it does not where the bodies are read (fresh reviews, 2026-12-16)."""
     include = [("-I" + os.environ["SUBJECT"])] if os.environ.get("SUBJECT") else []
     tu = index.parse(path, args=["-x", "c++", "-std=" + std] + builtin + include + PRE_FLAGS, options=0x200)
     here = os.path.abspath(path)
@@ -328,10 +331,23 @@ def defined_text(index, path, name, std, builtin, only=False):
     for c in tu.cursor.get_children():
         if c.kind == CK.USING_DIRECTIVE and c.location.file and os.path.abspath(c.location.file.name) == here:
             out.append(data[c.extent.start.offset:c.extent.end.offset].decode("utf-8") + ";")
+    def ours(c):
+        return c.kind in (CK.CXX_METHOD, CK.CONSTRUCTOR, CK.DESTRUCTOR) and c.is_definition() \
+            and c.semantic_parent is not None and c.semantic_parent.get_usr() == usr
+    def walk(c, top):
+        for x in c.get_children():
+            if not (x.location.file and os.path.abspath(x.location.file.name) == here):
+                continue
+            if x.kind == CK.NAMESPACE and x.spelling:
+                walk(x, False)
+            elif not (ours(x) or (top and x.kind == CK.USING_DIRECTIVE)):
+                raise Unsupported("%s:%d: a declaration in %s beside the definitions of %s's methods (its bodies are "
+                                  "read where the class is, where a name it declares would mean otherwise)"
+                                  % (os.path.basename(path), x.location.line, os.path.basename(path), name))
+    walk(tu.cursor, True)
     for c in tu.cursor.walk_preorder():
         if (c.kind in (CK.CXX_METHOD, CK.CONSTRUCTOR) and c.is_definition() and c.location.file
-                and os.path.abspath(c.location.file.name) == here and c.semantic_parent is not None
-                and c.semantic_parent.spelling == name and c.lexical_parent.kind != CK.CLASS_DECL):
+                and os.path.abspath(c.location.file.name) == here and ours(c) and c.lexical_parent.kind != CK.CLASS_DECL):
             if only is False:
                 only = OPTIONS["only"]
             if c.kind == CK.CXX_METHOD and only is not None and not named_in(c, only):

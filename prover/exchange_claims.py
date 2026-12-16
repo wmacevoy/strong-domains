@@ -420,6 +420,8 @@ def main():
     ap.add_argument("--std", default="c++20")       # (an end compared whole, `operator==` `= default`, is C++20)
     ap.add_argument("--codec", help="the ends are also wire ends, reading datagrams through this class (exchange.py)")
     ap.add_argument("--frames", action="store_true", help="the ends are ends over Strong::Frames (exchange.py --frames)")
+    ap.add_argument("--file", action="append", default=[], metavar="END=FILE",
+                    help="the file an end was read from: the one class of its spelling in what the claims file compiles")
     args = ap.parse_args()
     a, b = args.ends
     if a == b:
@@ -431,6 +433,18 @@ def main():
     errors = [d for d in tu.diagnostics if d.severity >= ci.Diagnostic.Error]
     if errors:
         sys.exit("exchange claims: %s does not compile: %s" % (args.source, errors[0].spelling))
+    # What is read below takes a class to be an end by its spelling (`runs<A, B>`, a method's class): so
+    # the end, as it was read, must be the one class of that spelling the file compiles; one of the
+    # claims file's own (in a namespace of its, say) would be run small and read as the end's model
+    # (fresh review, 2026-12-16)
+    files = dict(f.split("=", 1) for f in args.file)
+    for e in (a, b):
+        defs = [c for c in tu.cursor.walk_preorder() if c.kind in (K.CLASS_DECL, K.STRUCT_DECL, K.CLASS_TEMPLATE)
+                and c.spelling == e and c.is_definition()]
+        if e not in files or len(defs) != 1 or not defs[0].location.file \
+                or os.path.realpath(defs[0].location.file.name) != os.path.realpath(files[e]):
+            sys.exit("exchange claims: REFUSED: %d classes named %s in what %s compiles, where one is wanted, the end as it "
+                     "was read (%s)" % (len(defs), e, args.source, files.get(e, "no --file %s=FILE said" % e)))
     ends = {a: a[0].lower() + a[1:], b: b[0].lower() + b[1:]}
     models = {k: open(os.path.join(args.out, "%sModel.lean" % k), encoding="utf-8").read() for k in ends}
     here = os.path.realpath(args.source)

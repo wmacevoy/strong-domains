@@ -7,6 +7,7 @@
 set -e
 here=$(cd "$(dirname "$0")" && pwd); home=$(dirname "$here")
 : "${LEAN:=lean}" "${PYTHON:=python3}" "${CXX:=c++}"
+files=""
 D=$(mktemp -d); trap 'rm -rf "$D"' EXIT
 cd "$home"
 for e in "sample/exchange/sender.h Sender" "sample/exchange/receiver.h Receiver" \
@@ -15,6 +16,7 @@ for e in "sample/exchange/sender.h Sender" "sample/exchange/receiver.h Receiver"
          "sample/exchange/red/nonced.h Nonced" "sample/exchange/red/echoing.h Echoing" \
          "sample/exchange/head.h Head --needs sample/exchange/head.h:Eight"; do
     set -- $e; f=$1; c=$2; shift 2
+    files="$files --file $c=$f"     # (exchange_claims.py binds each end to its one class there)
     "$PYTHON" prooc.py "$f" --class "$c" --as "$c" "$@" --invariant-may-be-absent -o "$D" > "$D/$c.read" 2>&1 \
         || { cat "$D/$c.read"; echo "exchange: FAIL: the generator refuses $c"; exit 1; }
 done
@@ -29,7 +31,7 @@ sed 's|#include "exchange/sender.h"|#include "exchange/red/nonced.h"|; s/\bSende
 for p in "Forgetful Receiver" "Sender Forgetting" "Sender Deaf" "Sender Roaming" "Sender Noting" "Nonced Receiver"; do
     set -- $p; x="$1_$2"
     "$PYTHON" exchange.py "$1" "$2" -o "$D" > /dev/null || { echo "exchange: FAIL: $1 and $2 are not ends"; exit 1; }
-    "$PYTHON" exchange_claims.py "$D/claims/$x.claims.cpp" --ends "$1" "$2" -Imodel -Isample -o "$D" > /dev/null \
+    "$PYTHON" exchange_claims.py "$D/claims/$x.claims.cpp" --ends "$1" "$2" $files -Imodel -Isample -o "$D" > /dev/null \
         || { echo "exchange: FAIL: the claims, of $x, are not read"; exit 1; }
     "$CXX" -std=c++20 -O1 -DPROOC_RUN -Imodel -Isample "$D/claims/$x.claims.cpp" -o "$D/${x}_run" || { echo "exchange: FAIL: the claims, of $x, do not compile to run"; exit 1; }
     if "$D/${x}_run" > "$D/$x.ran" 2>&1; then cat "$D/$x.ran"; echo "exchange: FAIL: the claims, of $x, run small, all hold"; exit 1; fi
@@ -46,19 +48,19 @@ done
 # does as the receiver does; what is owed of its datagrams is proved false.
 sed 's|#include "exchange/receiver.h"|#include "exchange/red/misread.h"|; s/\bReceiver\b/Misread/g' claims/Sender_Receiver.claims.cpp > "$D/claims/Sender_Misread.claims.cpp"
 "$PYTHON" exchange.py Sender Misread --codec Head -o "$D" > /dev/null || { echo "exchange: FAIL: Sender and Misread are not wire ends"; exit 1; }
-"$PYTHON" exchange_claims.py "$D/claims/Sender_Misread.claims.cpp" --ends Sender Misread --codec Head -Imodel -Isample -o "$D" > /dev/null \
+"$PYTHON" exchange_claims.py "$D/claims/Sender_Misread.claims.cpp" --ends Sender Misread --codec Head $files -Imodel -Isample -o "$D" > /dev/null \
     || { echo "exchange: FAIL: the claims, of Sender_Misread, are not read"; exit 1; }
 # A sender of datagrams that writes the head it sends wrong (sample/exchange/red/miswrite.h, G1): handed
 # terms, it does as the sender does; what is owed of its datagrams is proved false.
 sed 's|#include "exchange/sender.h"|#include "exchange/red/miswrite.h"|; s/\bSender\b/Miswrite/g' claims/Sender_Receiver.claims.cpp > "$D/claims/Miswrite_Receiver.claims.cpp"
 "$PYTHON" exchange.py Miswrite Receiver --codec Head -o "$D" > /dev/null || { echo "exchange: FAIL: Miswrite and Receiver are not wire ends"; exit 1; }
-"$PYTHON" exchange_claims.py "$D/claims/Miswrite_Receiver.claims.cpp" --ends Miswrite Receiver --codec Head -Imodel -Isample -o "$D" > /dev/null \
+"$PYTHON" exchange_claims.py "$D/claims/Miswrite_Receiver.claims.cpp" --ends Miswrite Receiver --codec Head $files -Imodel -Isample -o "$D" > /dev/null \
     || { echo "exchange: FAIL: the claims, of Miswrite_Receiver, are not read"; exit 1; }
 # A receiver that keeps what its cipher was lent whether or not it opened (sample/exchange/red/
 # credulous.h, G4): run small, the network makes no term it would keep, so what is owed is proved false only.
 sed 's|#include "exchange/receiver.h"|#include "exchange/red/credulous.h"|; s/\bReceiver\b/Credulous/g' claims/Sender_Receiver.claims.cpp > "$D/claims/Sender_Credulous.claims.cpp"
 "$PYTHON" exchange.py Sender Credulous -o "$D" > /dev/null || { echo "exchange: FAIL: Sender and Credulous are not ends"; exit 1; }
-"$PYTHON" exchange_claims.py "$D/claims/Sender_Credulous.claims.cpp" --ends Sender Credulous -Imodel -Isample -o "$D" > /dev/null \
+"$PYTHON" exchange_claims.py "$D/claims/Sender_Credulous.claims.cpp" --ends Sender Credulous $files -Imodel -Isample -o "$D" > /dev/null \
     || { echo "exchange: FAIL: the claims, of Sender_Credulous, are not read"; exit 1; }
 cp ProocCore.lean Prooc.lean Network.lean exchange/Attacks.lean exchange/Axioms.lean "$D/"
 cd "$D"
