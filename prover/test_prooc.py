@@ -1520,6 +1520,38 @@ RED += [("names: a used class's `needs` brings ::Span, the class reads its own w
          with_env(window_needs(INLINE_STRONG), READ_ONLY="1"), 2,
          "brings a subarray that is not the one the Span `needs` brings reads where it stands")]
 
+# A second fresh review of the pairing (2026-12-16), each read on its first version: a closed set from a copy
+# of its file, the class's own set changed; a `needs` class from a file the class does not include; two uses
+# at one place of a system macro's expansion, one bound elsewhere.
+def closed_copy(work):
+    shutil.copy(os.path.join(work, "sample", "closed", "tags.h"), os.path.join(work, "sample", "closed", "copy.h"))
+    replace("sample/closed/tags.h", "wchar_t ch() const noexcept override { return held; }",
+            "wchar_t ch() const noexcept override { return L'['; }")(work)
+    replace("from/Tags", "closed closed/tags.h Deed\nclosed closed/tags.h Mode\n", "closed closed/copy.h Deed\nclosed closed/copy.h Mode\n")(work)
+
+
+def lock_elsewhere(work):
+    open(os.path.join(work, "sample", "outside", "copy.h"), "w").write(
+        "#include <cstdint>\n#include <stdexcept>\n#include \"../../trusted/subarray.h\"\n#include \"../../trusted/throws.h\"\n"
+        "namespace Outside {\nclass Lock\n{\nprivate:\n  unsigned char state[64];\n\npublic:\n  void open( Strong::fixed<4> key,\n"
+        "             Strong::aligned<16, const unsigned char*> sealed,\n             Strong::aligned<16, unsigned char*> opened ) "
+        "THROWS( std::logic_error );\n};\n}\n")
+    replace("from/Courier", "needs outside/courier.h Lock", "needs outside/copy.h Lock")(work)
+
+
+def two_at_one_place(work):
+    needs_other(work)
+    replace("sample/nb/part.h", "{ return n / K; }", "{ assert( n / K > ::K ); return n; }")(work)
+    replace("sample/nb/part.h", "#include <cstdint>\n", "#include <cstdint>\n#include <cassert>\n")(work)
+
+
+RED += [("names: a closed set read from a copy of its file, the class's own set changed: was read as the copy; now refused", "Tags",
+         with_env(closed_copy, READ_ONLY="1"), 2, "that is not the one"),
+        ("names: a `needs` class from a file the class does not include: was read; now refused", "Courier",
+         with_env(lock_elsewhere, READ_ONLY="1"), 2, "brings a Lock that is not the one the class reads where it stands"),
+        ("names: two uses at one place of assert's expansion, K bound to ns::K where it stands and ::K where read: was read; "
+         "now refused", "Part", with_env(two_at_one_place, READ_ONLY="1"), 2, "brings a K that is not the one the class reads where it stands")]
+
 RED += [("names: an overload of Strong::wipe in the program's own file: was read as the wipe; now refused", "Key",
          with_env(wipe_twin, READ_ONLY="1"), 2, "prooc: refused")]
 REFUSED_AS = {"nested": "a name that shadows another is not read", "global": "namespace `q` at file scope"}
