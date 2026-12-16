@@ -19,10 +19,14 @@ read carries the class, the bodies of its `defined` file and each declaration `n
 byte, so each use in those texts is paired with the same use where it stands (same file, same offset,
 same kind), and the two must bind to the same declaration (subject.py `bound_as_it_stands`): a use that
 binds, in the text read, into a text carried must bind where it stands to the declaration at the same
-place of that file (or a redeclaration of it); one that binds anywhere else (PRELUDE, a used class, a
-standard header) must bind to a declaration whose USR has no file in it, the same on both sides (a
-class, function or template with linkage: the prover's `Strong::subarray` and the trusted header's are
-one; a program's `ns::Strong::subarray`, or one in an inline namespace, is not). Not the USR of the
+place of that file (or a redeclaration of it); into a header the text read includes, the same place
+of that file; into the prover's own text (PRELUDE, trusted/term.h) or a system header, a declaration
+whose USR has no file in it, the same on both sides (the prover's `Strong::subarray` and the trusted
+header's are one; a program's `ns::Strong::subarray`, or one in an inline namespace, is not); anywhere
+else in the text read, it is refused. Every text carried is paired: the class, its `defined` bodies,
+what `needs` brings, the functions outside, a closed set's classes, a buffer's text, a used class and
+its bodies. Uses at one place (a system macro's expansion) are paired in order, and a use bound to
+nothing where it stands, or not found there, is refused. Not the USR of the
 declaration alone (it names the file for a declaration with no linkage), and not the canonical type
 (first tried: its spelling hides inline and anonymous namespaces; a fresh review showed both equal for
 different types). Since the uses inside a declaration `needs` brings are paired too, a typedef's target,
@@ -31,19 +35,24 @@ carried is the program's text (docs/PROPOSAL_names-by-declaration.md: by declara
 it), and only where each use lands decides what it means; the shapes of false PROVED rows 18 and 26-31
 are all a use landing elsewhere. A class whose text read carries a declaration of the program's beside
 the class and the classes it uses (a `needs`, a used class's `needs`, a `defined` file) must compile
-where it stands (`compiles`), with its own message, or the pairing would have nothing to compare; the
+where it stands (`compiles`), with its own message; a `defined` file need not (a consumer's generated
+header may be missing where the prover runs), and a use in it that binds to nothing there is refused; the
 prover's trusted/ is searched after every other include there (`-idirafter`), as its claims are
 compiled, so a sample's `#include "throws.h"` compiles.
 
 **What it changed.** subject.py (`refs_in`, `bound_as_it_stands`, `compiles`, `declaration_in`;
-the USR comparison of `needs` and `bound_here`'s `outer` deleted); nine cases in test_prooc, each seen
-red on 058f0d1 or on this fix's first version (the fresh review's two routes: a name a used class's
-`needs` brought, unchecked for the class; and a name in the class binding, in the text read, to a
-declaration other than the one its `needs` was checked for). Open: a class that carries nothing beside
-itself and its used classes may still not compile where it stands, and is then not paired (Score's and
-Board's samples are so on purpose; the owner's call whether every class must compile where it stands);
-a used class's `defined` bodies, a closed set's classes and a buffer's text are not paired (each is
-matched by USR where the reader reads it).
+the USR comparison of `needs` and `bound_here`'s `outer` deleted); twelve cases in test_prooc, each
+seen red on 058f0d1 or on a version of this fix: two fresh reviews found a name a used class's `needs`
+brought, unchecked for the class; a name binding in the text read elsewhere than its `needs` was
+checked for; a canonical type's spelling hiding inline namespaces; a closed set read from a copy of
+its file; a `needs` class from a file the class does not include, matched by its USR; and two uses at
+one place of `assert`'s expansion, one bound elsewhere. Open: a class that carries nothing beside
+itself and its used classes, or a `defined` file, may still not compile where it stands: its uses are
+paired, but a missing #include can bind a use to another declaration that is visible (a program's
+`ns::Strong` not seen, `::Strong` bound), which no pairing sees (Score's and Board's samples do not
+compile on purpose; a `defined` file may include a header its build generates). Whether every class and
+`defined` file must compile where it stands (it needs the file's compile flags in from/, already open
+above) is the owner's call. A `defined` file is chosen at link time, which this check cannot see (K4).
 
 ## 2026-12-16 — the comparison's gaps closed by kind: meaning reds, the outcome's word, edge values, Mix, sanitizers, volatile
 
