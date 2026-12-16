@@ -1,3 +1,48 @@
+## 2026-12-16 — OPEN (noted, not fixed): two gaps a strong-coffee play found
+
+**What happened.** A play on strong-coffee (branch `play-handoff`, 5327ebb, docs/play/2026-12-16-handoff.md
+there) found two things the prover does not read, neither proving anything false: (1) `field = number(
+first( x ) )` is refused as "unexposed expr", while the same through a local variable is read; (2) a
+`bool` method used in a claim gives Lean that does not compile (a BitVec 8 compared with a Bool), where
+the same method giving a uint64_t works.
+
+**What it changed.** Nothing yet: noted by the principal's word (2026-12-16), for a later batch.
+
+## 2026-12-16 — a `defined` file read as it stands, and a claims file's grammar
+
+**What happened.** Round 1's rule for a `defined` file ("it declares nothing but the class's methods")
+refused gosh's core `src/crypto/imp/crypto.cc` (Session's and Nonce's `defined`), which main proves: a
+list of what may not be in a program's file had guessed too wide. And the claims side had been closed
+one construct at a time, three rounds running (docs/PROPOSAL_allow-list.md).
+
+**What it changed.** A `defined` file is read as it stands; refused instead is a body read that is
+bound, in that file's own translation unit, to a declaration made in that file other than the class's
+members, or found through a using-declaration or a using-directive not at file scope made there
+(subject.py `bound_here`). A claims file has a grammar (claims_reader.py `grammar`): at file scope only
+`#include <system header>`, `#include` of a file of the set or of the prover's own headers (forall.h,
+runs.h, trusted/, by bytes), and CLAIM / CLAIM_OF_EVERY / PROOF, each one word and one function;
+anything else refused without a list. `no_members_here` deleted, and the exchange's count of classes
+of an end's spelling now only the end's binding to its file, after each of their red cases was seen
+refused by the grammar alone; `no_specializations` kept, for the headers a claims file includes, which
+the grammar does not reach. Two fresh reviews of that (b81d61c) found, each PROVED false of the C++:
+`__LINE__` (the compiler's own macro) in a body or the class's text, valued where the text is carried;
+a program's file marking itself a system header (`# 1 "<limits>" 3`, `#pragma GCC system_header`) so
+its `#define` passed as the system's; a declaration after the class in its header, of a `needs` name's
+spelling, which the bodies bind; and a CLAIM argument declaring a function beside the claim (read, no
+false proof). Now a system header is known by where its file is (clang_edge.`in_system`), the
+compiler's own macros are refused in the text read, `needs` is checked against what the bodies read,
+and a CLAIM's argument is one word. A second round (e8026dc) found, each PROVED false: a preprocessor
+line in the text carried (`#ifdef PROOC_INSIDE` in a body or in a function's text, preprocessed again
+beside PRELUDE), a `defined` file's `#define uint32_t int8_t` before it includes the class's header, and
+a program's redefinition of a system macro in what `needs` brings or in a closed set's class (that text
+was carried with no check). Now every text carried as it stands goes through one check (subject.py
+`carried`: no program macro, no preprocessor line), and the class's extent is checked in the `defined`
+file's unit too. Each red case seen read or PROVED without its change. gosh's crypto.cc is read and
+Session and Nonce PROVED (--gosh). Open: binding equality for `defined` files (it needs the file's
+compile flags in from/, the owner's call), which would close a `defined` file's own #includes and its
+other state before the class's header (`#pragma pack`, `NDEBUG`); a used class's local in a loop; the
+second round's fixes not reviewed again (two rounds, as briefed).
+
 ## 2026-12-16 — run small's four steps missed a rollback that needed six (noted, not fixed)
 
 **What happened.** In a play on strong-coffee (its branch `play-checkpoint`,

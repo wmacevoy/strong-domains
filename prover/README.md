@@ -1,17 +1,17 @@
-> **Notice (2026-12-16): names are now bound by Clang's declaration, not their spelling; three
-> remainders are open.** The prover's translation of names and loops could prove false claims
-> (2026-12-15: four shapes, refused since `prover-name-hygiene`). The last open one, a variable read
-> as a local of its spelling (`larger` with `q::bounds`, PROVED, divides by zero on call 100002), and
-> the family it belongs to are now refused: every name in a body is bound by the declaration Clang
-> gives it (`prover-names-by-decl`; `docs/PROPOSAL_names-by-declaration.md`), and
-> what three rounds of fresh reviews found in claims files, `defined` files, macros, specializations
-> and out-of-line definitions is refused, each seen read or PROVED before. **Still open:** a
-> `defined` file's `#include`s are not carried into the text read, so a header only it includes may
-> change what a name in a body means; a local of a used class declared in a loop; a claims file's own
-> `#define` may make the text a person audits say other than what is proved; and round 3's fixes have
-> not been reviewed again. A design that would close the file-level ones as a class, not one shape at
-> a time, is proposed in `docs/PROPOSAL_allow-list.md`. This notice comes down when those are closed
-> and reviewed. See `prover/FINDINGS.md`.
+> **Notice (2026-12-16): names are bound by Clang's declaration; a claims file has a grammar; what is
+> carried into the text read is checked; three things are open.** The prover's translation of names
+> could prove false claims (2026-12-15). Every name in a body is now bound by the declaration Clang gives
+> it (`docs/PROPOSAL_names-by-declaration.md`); a claims file may hold, at file scope, only `#include` of
+> a system header, of a file of the set or of the prover's own headers, and CLAIM (`docs/PROPOSAL_allow-list.md`);
+> a `defined` file is read as it stands, a body bound to what that file declares refused; and every text
+> carried into the text read is refused if it holds a program's macro, a compiler's macro such as
+> `__LINE__`, or a preprocessor line. Each was found by a fresh review (six rounds) and seen read or
+> PROVED before. **Still open:** a `defined` file's own `#include`s are not carried, so a header only it
+> includes may change what a name in a body means (binding equality, which would close it, needs the
+> file's compile flags in `from/`: the owner's call); a local of a used class declared in a loop; and
+> this batch's last fixes (no preprocessor line in carried text; `needs`, outside and closed-set text
+> checked) have not been reviewed again. This notice comes down when those are closed and reviewed. See
+> `prover/FINDINGS.md`.
 
 # prover — a spike: C++ is the source, and the product is a proof
 
