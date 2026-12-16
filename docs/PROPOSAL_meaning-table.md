@@ -24,6 +24,12 @@ tokens clang gave, and the model equals `Cxx.exec` of the tree); the meaning tab
 | For the owner, 3(b) (the comparison under UBSan) and 4 (compile flags in `from/`) | not decided by this |
 | The trusted-line estimates (6,500 to 8,500) | made for the template shape; not re-estimated for `Cxx.exec` |
 
+The tree's format (item 62, slice 1, 2026-12-16): JSON, written and read by `prover/treefile.py` with
+Python's standard library, one object per node or type with its class's name. Not a Lean term, because
+every stage that reads it now is Python, and a Lean term would need a parser of Lean's syntax in Python
+to read it back; the Lean term item 63's kernel checks need is printed from the tree, as
+`spike-tree/tree.py` prints it, so the JSON is the one seam and the Lean term one of its readers.
+
 The start is `prover/spike-tree/` (oopc, 2026-11-18): `Cxx.lean` (262 lines) and `tree.py`, Gauge
 and Climb checked by the kernel, 18 breaks refused (`sh prover/spike-tree/red.sh`). Queue item 25
 was this idea's first statement; items 62 to 64 are its form, decided:
