@@ -1,3 +1,38 @@
+## 2026-12-16 — the whole-sample comparison, measured row by row: it catches 31 of 126
+
+**What happened.** QUEUE item 64 (the owner: "how much does the comparison actually catch?"). Each
+row of the meaning table (`docs/PROPOSAL_meaning-table.md`) had its Lean changed once, wrong in the
+way most plausible as a translation bug, and every class of `judge.sh` was read again; each class
+whose Lean changed had its proofs checked and its comparison run against the C++. The table, each
+mutation and each class: `docs/MEASURE_comparison.md`.
+
+Of 126 rows: **31 caught**; **52 missed** (26 whose Lean changed in some class while every comparison
+agreed, and 26, E and F, that the comparison never runs: `gen/*Diff.lean` imports the model only);
+**17** where no class's Lean changed; **2** whose mutant Lean does not type-check (A32, B1); **24** not
+measured (no Lean of their own, binding, binders, pinned already, or measured under another row).
+
+**No sample, 6:** A7 (a number to `bool`), A22 (`~`), A29 (`htole64`), C9 (`while`), C11 (`break`),
+C12 (`continue`). C9 replaces the proposal's C15: no proved class has a `while` (the proposal named
+Checksum and Zeros, whose loops are `for`s); `exit` (C15) has Fuse, and was caught.
+
+**The worst cases**, PROVED of the mutated meaning with the comparison silent: a signed number
+zero-extended (A5: Frame, Gather, Twice); signed `<` compared unsigned (A23s: Frame, frame_begins);
+a condition tested on its low byte (A26: seven classes); `>>` made arithmetic (A20: Fields, Sender,
+Receiver); a throw read as the process ending (C13, C18: six classes); the invariant weakened to True
+(D5: eleven classes); and every `none` relaxed (bounds off by one, division by 0, signed overflow, a
+`pre` not tested: thirteen classes across eleven rows). Some of these are equivalent on every state
+the class reaches; the row is unpinned either way.
+
+Three kinds are out of the comparison's reach on any proved class, by construction: a relaxed
+`none` (the proof shows the case is never reached, so no run reaches it), a weakened invariant (it
+prints `inv=1` either way), and `.ended` for `.thrown` (the printer says `thrown` for both). Only a
+meaning red, a class that does reach the case and whose proof must be seen to fail, can pin them.
+
+**What it changed.** Nothing yet: the measurement and a cheapest fix per missed row (a sample, a
+script line, an edge value, a meaning red, or a change to what the comparison prints) are proposed
+in `docs/MEASURE_comparison.md`, for the owner. The harness (mutations as text replacements, run in
+scratch copies) was not committed.
+
 ## 2026-12-16 — OPEN (noted, not fixed): two gaps a strong-coffee play found
 
 **What happened.** A play on strong-coffee (branch `play-handoff`, 5327ebb, docs/play/2026-12-16-handoff.md
