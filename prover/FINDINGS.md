@@ -8,10 +8,42 @@ name: a call's result `∃ r2` binding over a loop variable `r2`; fresh names ar
 objects `k1` (at 1) and `k` (at 11) both became `k11`. (4) An inner loop variable of an outer one's name
 read under the outer's bounds. Each PROVED by prove.sh and false in plain C++ at one value.
 
-**What it changed.** Nothing yet: this entry and the notice at the top of prover/README.md say that
-what was proved with the prover is being re-checked. Both come down when the fix (names the prover
-makes are ones C++ cannot spell; C++ names translated one to one; shadowing refused; each loop's
-bounds scoped to its body) is merged and strong-domains, goshlib and gosh are proved again at it.
+**What it changed.** The branch `prover-name-hygiene`, merged 2026-12-16 by the owner's word over its
+fifth fresh review's HOLD: names the prover makes are ones C++ cannot spell; C++ names translated one to
+one; shadowing refused; each loop's bounds scoped to its body; the four shapes red in `test_prooc.py`
+and `hunt_names.py`. **Still open:** the reader resolves a C++ name by its spelling, not by clang's
+declaration, so another variable of a local object's spelling is read as that local
+(docs/reviews/2026-12-15-fresh-review-name-hygiene-5.md, 1: `larger` with `q::bounds` PROVED, and as
+plain C++ divides by zero on call 100002). This entry and the notice at the top of prover/README.md stay
+until names are resolved by declaration and strong-domains, goshlib and gosh are proved again at it.
+
+## 2026-12-15 — a claim's loop said its bounds of what followed it: false claims proved
+
+**What happened.** The batch's fresh review (docs/reviews/2026-12-15-fresh-review-batch-g14-g16.md, 2)
+showed `claims.py` writing what follows a loop with that loop's bounds still in force, as hypotheses on
+its variable, which is not bound there: Lean bound it automatically, and `1 ≤ a → a ≤ 0 → ...` made the
+later statement vacuous, so a claim false in C++ was PROVED. On origin/main before this batch. Its
+finding 1, of this batch, was the same kind: a kept result's Lean name read in a later loop.
+
+**What it changed.** `claims.after` says what follows a loop as of the loops around it alone; a kept
+name is `x'N` and read only in its chain; `test_prooc.py` `claims_scope_cases` reads both shapes' statements,
+seen false before. Not yet: `set_option autoImplicit false` in what is generated, which would make any
+unbound name an error rather than a "for every"; it is the guard both findings lacked (queue: next chore).
+
+## 2026-12-15 — a red case failing on main for a day, unseen: its words, not its refusal, had moved
+
+**What happened.** `test_prooc.py`'s "a sub() of a sub()" (Kept) failed on main. Bisected to 7611196
+(G1, 2026-12-14): the reader began to read a call statement C++ wraps in an unexposed expression, so
+`take( data.sub( 1, 8 ).sub( 0, 8 ) )` reached `window_arg`, which refuses it in its own words ("sub()
+of something that is not one of this method's window parameters"), exit 2 as before, where it had
+fallen to "not in the spike's subset". The refusal held; the case looked for the old words. Unseen
+because the check a merge is held to (`--narrow`) runs a class's red cases only when that class is
+named, and G1 changed the reader, not Kept; the whole suite runs at pin moves.
+
+**What it changed.** The case looks for `window_arg`'s words, with a comment naming 7611196. Nothing
+else: a reader change can move any refusal's words, and the narrow check is the owner's choice
+(2026-12-13) of speed per merge over the whole suite; the whole suite before a merge that changes
+`reader.py` would have caught it (about 15 minutes; this batch ran it so).
 
 ## 2026-12-15 — Strong::Frames round 7: the bytes opaque, only a pub a nonce, lengths a named K4
 

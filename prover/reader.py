@@ -36,6 +36,17 @@ def refuse(cursor, why):
     raise Unsupported("%s: %s" % (where(cursor), why))
 
 
+FUNCTIONS = (CK.CXX_METHOD, CK.FUNCTION_DECL, CK.CONSTRUCTOR, CK.DESTRUCTOR, CK.FUNCTION_TEMPLATE, CK.CONVERSION_FUNCTION)
+
+
+def own_local(ref):
+    """Whether a name refers to a parameter or a local of a function: what the model writes by its
+    spelling. A variable of a namespace, a class or a file is not, whatever it is spelled as (fresh
+    review of the name hygiene, 2026-12-15, 3: `q::g` was read as a local `g`)."""
+    return ref is not None and (ref.kind == CK.PARM_DECL
+                                or ref.kind == CK.VAR_DECL and ref.semantic_parent is not None and ref.semantic_parent.kind in FUNCTIONS)
+
+
 def named(name):
     """A name the model will be written with: refused if it is one of the model's own. Asked where
     the generator, when it wrote as it read, first wrote the name, so that the same name is refused
@@ -783,8 +794,10 @@ class BodyReader:
         ref = c.referenced
         if ref is not None and ref.kind == CK.VAR_DECL and (self.kc is not None and ref.semantic_parent == self.kc):
             return self.k.constants.get(ref.spelling)
-        if ref is not None and ref.kind == CK.VAR_DECL and ref.semantic_parent.spelling in self.k.uses:
-            return self.k.uses[ref.semantic_parent.spelling].constants.get(ref.spelling)     # U::NAME, of a class it takes
+        if ref is not None and ref.kind == CK.VAR_DECL:
+            for u in self.k.uses.values():      # U::NAME, of a class it takes: that very declaration, by USR
+                if ref.get_usr() in getattr(u, "constant_usrs", {}):
+                    return u.constants[u.constant_usrs[ref.get_usr()]]
         if (ref is not None and ref.kind == CK.VAR_DECL and ref.semantic_parent.kind in (CK.NAMESPACE, CK.TRANSLATION_UNIT)
                 and ref.type.is_const_qualified()):
             return outer_constant(ref)       # a name for a number, beside the classes
@@ -1152,8 +1165,7 @@ class BodyReader:
             break
         at = where(c)
         ref = c.referenced
-        if c.kind == CK.DECL_REF_EXPR and ref is not None and ref.kind in (CK.VAR_DECL, CK.PARM_DECL) \
-                and ref.semantic_parent.kind not in (CK.TRANSLATION_UNIT, CK.NAMESPACE):
+        if c.kind == CK.DECL_REF_EXPR and own_local(ref):
             return Name(named(c.spelling), "param" if ref.kind == CK.PARM_DECL else "local", place=at)
         if c.kind == CK.MEMBER_REF_EXPR:
             f = self.own_field(c)
@@ -1301,7 +1313,7 @@ class BodyReader:
             return Size(named(self.m.lengths[c.spelling]), place=at)     # a view's length, by its name
         if k == CK.DECL_REF_EXPR:
             ref = c.referenced
-            if ref is None or ref.kind not in (CK.VAR_DECL, CK.PARM_DECL) or ref.semantic_parent.kind == CK.TRANSLATION_UNIT:
+            if not own_local(ref):
                 refuse(c, "a name that is not a local or a parameter (a global is state outside the class)")
             int_of(c.type, c)
             return Name(named(c.spelling), "param" if ref.kind == CK.PARM_DECL else "local", place=at)
@@ -1606,6 +1618,8 @@ class BodyReader:
             return self.term_set(c)
         if k == CK.CALL_EXPR and c.spelling == "memset":
             return self.memset(c)
+        if k == CK.CALL_EXPR and is_wipe(c):
+            return self.wipe(c)
         if k == CK.CALL_EXPR and c.spelling == "memcpy":
             return self.memcpy(c)
         if k == CK.CALL_EXPR and c.spelling == "copy" and self.window_of(c) is not None:
@@ -1648,6 +1662,9 @@ class BodyReader:
             for v in c.get_children():
                 if v.kind != CK.VAR_DECL:
                     refuse(v, "a declaration that is not a variable")
+                if v.storage_class in (ci.StorageClass.STATIC, ci.StorageClass.EXTERN) or v.tls_kind != ci.TLSKind.NONE:
+                    # the model makes each local new in each call; such a one outlives the call (fresh review, 2026-12-15)
+                    refuse(v, "a local that is static, extern or thread_local: it is state outside the object")
                 init = [x for x in v.get_children() if x.kind not in (CK.TYPE_REF,)]
                 vt = v.type.get_canonical()
                 if vt.kind == TK.POINTER:
@@ -1850,6 +1867,10 @@ class BodyReader:
         of = OPTIONS["outside"][ref.spelling]["of"]
         if (ref.kind, of is None) not in ((CK.FUNCTION_DECL, True), (CK.CXX_METHOD, False)):
             return None
+        if of is None and ref.get_usr() != OPTIONS["outside"][ref.spelling].get("usr"):
+            # another function of the same spelling (another namespace, another overload) is not the one
+            # the contract is of (fresh review of the name hygiene, 2026-12-15, 4)
+            refuse(c, "'%s' is not the function its contract is of (%s)" % (ref.spelling, OPTIONS["outside"][ref.spelling]["file"]))
         if of is not None:
             # A method of what a field holds (`outside NAME of FIELD`): that state is the method's
             # own, not modelled, as what a function keeps is (trusted: that it is its alone).
@@ -1857,6 +1878,12 @@ class BodyReader:
             obj = [unparen(x) for x in head.get_children()] if head is not None and head.kind == CK.MEMBER_REF_EXPR else []
             if len(obj) != 1 or obj[0].kind != CK.MEMBER_REF_EXPR or obj[0].spelling != of or of not in self.k.handles:
                 refuse(c, "'%s' is called of what is not the field its contract names (%s)" % (ref.spelling, of))
+            if obj[0].referenced is None or obj[0].referenced.kind != CK.FIELD_DECL \
+                    or any(x.kind != CK.CXX_THIS_EXPR for x in obj[0].get_children()):
+                refuse(c, "'%s' is called of a %s that is not this object's own" % (ref.spelling, of))
+            if len([x for x in ref.semantic_parent.get_children() if x.kind == CK.CXX_METHOD and x.spelling == ref.spelling]) != 1:
+                # its contract names it by its spelling alone: an overload would be taken for it
+                refuse(c, "'%s', a method outside with more than one of that name: its contract cannot say which" % ref.spelling)
             if ref.exception_specification_kind != ci.ExceptionSpecificationKind.BASIC_NOEXCEPT \
                     and not OPTIONS["outside"][ref.spelling]["throws"]:
                 refuse(c, "'%s' may throw (it does not say noexcept), and its contract does not say so "
@@ -2240,8 +2267,7 @@ class BodyReader:
         if c.kind != CK.UNARY_OPERATOR or first_token(c) != "&":
             return None
         x = unparen(list(c.get_children())[0])
-        if x.kind != CK.DECL_REF_EXPR or x.referenced is None or x.referenced.kind not in (CK.VAR_DECL, CK.PARM_DECL) \
-                or x.referenced.semantic_parent.kind == CK.TRANSLATION_UNIT:
+        if x.kind != CK.DECL_REF_EXPR or not own_local(x.referenced):
             refuse(c, "the address of something that is not a local number or a parameter")
         t = int_of(x.type, x)
         if t.signed or t.is_bool:
@@ -2282,6 +2308,24 @@ class BodyReader:
             refuse(c, "a memset of something that is not an array of this class")
         self.assigned.update((f.name, i) for i in range(f.count))
         return Memset(named(f.name), byte, place=where(c))
+
+    def wipe(self, c):
+        """Strong::wipe( FIELD ) (trusted/wipe.h), of one of the class's own fields: every byte of it 0,
+        by stores a compiler may not drop. An array: as memset( FIELD, 0, sizeof( FIELD ) ); a number:
+        as FIELD = 0 (docs/QUEUE.md item 60)."""
+        args = list(c.get_arguments())
+        target = unparen(args[0]) if len(args) == 1 else None
+        if target is None or target.kind != CK.MEMBER_REF_EXPR:
+            refuse(c, "Strong::wipe of other than one of this class's own fields")
+        f = self.own_field(target)
+        if f.count is not None:
+            if not isinstance(f.type, Int) or f.type.signed:
+                refuse(c, "Strong::wipe of an array of other than unsigned numbers")
+            self.assigned.update((f.name, i) for i in range(f.count))
+            return Memset(named(f.name), 0, place=where(c))
+        if not isinstance(f.type, Int) or f.type.signed:
+            refuse(c, "Strong::wipe of a field that is not an unsigned number or an array of them")
+        return Set(self.assign(target), Lit(0, f.type.width, place=where(c)), place=where(c))
 
     def cover(self, field, at, n):
         """In the constructor: the elements of `field` a copy or a fill of n bytes at `at` assigns,
@@ -2961,6 +3005,37 @@ def post_of(cursor):
     return said
 
 
+def is_wipe(c):
+    """Whether a call is of Strong::wipe (trusted/wipe.h; subject.PRELUDE)."""
+    r = c.referenced
+    return c.kind == CK.CALL_EXPR and r is not None and r.kind == CK.FUNCTION_DECL and r.spelling == "wipe" \
+        and r.semantic_parent is not None and r.semantic_parent.spelling == "Strong"
+
+
+def wipes_only(dtor, cursor):
+    """A destructor that does something (docs/QUEUE.md item 60): each of its statements is
+    `Strong::wipe( FIELD );`, or a call of a method of this class of no arguments each of whose
+    statements is. Anything else is refused: a plain store or a memset nothing reads after is dead to a
+    compiler, and in a destructor, or what it calls, may be removed (the object ends)."""
+    why = ("a destructor that does other than wipe the class's fields by Strong::wipe (trusted/wipe.h), itself "
+           "or by a method of no arguments that does only that: a store or a memset nothing reads after is dead "
+           "to a compiler, and in a destructor may be removed")
+    def stmts(of):
+        body = [x for x in of.get_children() if x.kind == CK.COMPOUND_STMT]
+        return list(body[0].get_children()) if body else None
+    for st in stmts(dtor):
+        st = unparen(st)
+        if is_wipe(st):
+            continue
+        m = st.referenced if st.kind == CK.CALL_EXPR else None
+        if m is None or m.kind != CK.CXX_METHOD or m.semantic_parent.get_usr() != cursor.get_usr() or list(m.get_arguments()):
+            refuse(st, why)
+        d = m.get_definition() or m
+        inner = stmts(d)
+        if inner is None or not all(is_wipe(unparen(x)) for x in inner):
+            refuse(st, why)
+
+
 def read_method(cursor, klass):
     """A method's declaration: (cxx.Method, MethodText). Its body is read after every method's
     declaration is (read_bodies)."""
@@ -3238,7 +3313,7 @@ def read_whole(cursor, closed=None):
                            "`template <typename T, T A, T B>`")
         k.generic = (types[0].spelling, [v.spelling for v in values])
     texts = []
-    ctor = inv = None
+    ctor = inv = dtor = None
     ctors = []          # each constructor's cursor (where it is defined) and its pre( conditions ), as k.ctors
     factories = []      # `static C checked( ... )`: each (Method, the cursor of its body's tests), as k.factories
     only = OPTIONS["only"]
@@ -3267,6 +3342,7 @@ def read_whole(cursor, closed=None):
                 lit = plain_literal(value[0]) if len(value) == 1 else None
                 if lit is not None and lit >= 0:
                     k.constants[c.spelling] = lit
+                    k.constant_usrs[c.get_usr()] = c.spelling
                 continue
         if kind in (CK.CXX_ACCESS_SPEC_DECL, CK.TEMPLATE_TYPE_PARAMETER, CK.TEMPLATE_NON_TYPE_PARAMETER,
                     CK.TYPEDEF_DECL, CK.TYPE_ALIAS_DECL):
@@ -3320,8 +3396,15 @@ def read_whole(cursor, closed=None):
             ctor = ctor or d
         elif kind == CK.DESTRUCTOR:
             body = [x for x in c.get_children() if x.kind == CK.COMPOUND_STMT]
-            if not body or list(body[0].get_children()):
+            if not body:
                 refuse(c, "a destructor that does something")
+            if list(body[0].get_children()):
+                # It wipes (docs/QUEUE.md item 60): read as a method, `destructor`, owed only that it commits
+                # no memory error (the object ends: no invariant after), and that a claim may ask of.
+                wipes_only(c, cursor)
+                if any(x.name == "destructor" for x in k.methods):
+                    refuse(c, "a method named `destructor`, and a destructor that does something")
+                dtor = c          # read after every method, as the last: it may call any of them
         elif kind == CK.CXX_METHOD and c.is_static_method() and c.spelling == "checked":
             factories.append(read_factory(c, k, cursor))
         elif kind == CK.CXX_METHOD and closed:
@@ -3360,6 +3443,7 @@ def read_whole(cursor, closed=None):
             if lit is None or it.signed:
                 refuse(c, "a constant that is not an unsigned number given by a literal")
             k.constants[c.spelling] = lit % (1 << it.width)
+            k.constant_usrs[c.get_usr()] = c.spelling
         else:
             refuse(c, "%s in a model class" % kind.name.lower().replace("_", " "))
     if only is not None:
@@ -3405,6 +3489,11 @@ def read_whole(cursor, closed=None):
         refuse(cursor, "no `bool invariant() const`: what is owed is derived from it, so the class "
                        "must say it (one that claims nothing is `return true;`)")
     k.field = {f.name: f for f in k.fields}
+    if dtor is not None:
+        m, text = read_method(dtor, k)
+        m.name, m.public, m.dtor = "destructor", False, True
+        k.methods.append(m)
+        texts.append(text)
     k.public = [m for m in k.methods if m.public]
     read_bodies(k, cursor, ctors, inv, texts, buffer_ctor=ctor)
     for m, tests in factories:

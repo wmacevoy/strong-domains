@@ -8,12 +8,12 @@ HOLDS say without naming its variable), every round's HOLDS hold, and it leaves 
 
 structure WaterClaims.Owed : Prop where
   /-- CLAIM( never_more_than_full ), up to and between its loops. -/
-  never_more_than_full : ((∀ (w1 : Water), Water.Inv w1 → ((∃ r2, Water.level w1 = some (w1, r2) ∧ (r2 ≤ 1000#32)) ∧ True)) ∧ True)
+  never_more_than_full : ((∀ (w'1 : Water), Water.Inv w'1 → ((∃ r'2, Water.level w'1 = some (w'1, r'2) ∧ (r'2 ≤ 1000#32)) ∧ True)) ∧ True)
   /-- CLAIM( new_is_full ), up to and between its loops. -/
-  new_is_full : (∃ w1, Water.new = some w1 ∧ ((∃ r2, Water.level w1 = some (w1, r2) ∧ (r2 = 1000#32)) ∧ True))
+  new_is_full : (∃ w'1, Water.new = some w'1 ∧ ((∃ r'2, Water.level w'1 = some (w'1, r'2) ∧ (r'2 = 1000#32)) ∧ True))
   /-- CLAIM( filled_is_full ), up to and between its loops. -/
-  filled_is_full : ((∀ (w1 : Water), Water.Inv w1 → (∃ w2, Water.fill w1 = some (w2, ()) ∧ ((∃ r3, Water.level w2 = some (w2, r3) ∧ (r3 = 1000#32)) ∧ True))) ∧ True)
+  filled_is_full : ((∀ (w'1 : Water), Water.Inv w'1 → (∃ w'2, Water.fill w'1 = some (w'2, ()) ∧ ((∃ r'3, Water.level w'2 = some (w'2, r'3) ∧ (r'3 = 1000#32)) ∧ True))) ∧ True)
   /-- CLAIM( all_taken_from_full_is_empty ), up to and between its loops. -/
-  all_taken_from_full_is_empty : (∃ w1, Water.new = some w1 ∧ (∃ w2, Water.take w1 (1000#32) = some (w2, ()) ∧ ((∃ r3, Water.level w2 = some (w2, r3) ∧ (r3 = 0#32)) ∧ True)))
+  all_taken_from_full_is_empty : (∃ w'1, Water.new = some w'1 ∧ (∃ w'2, Water.take w'1 (1000#32) = some (w'2, ()) ∧ ((∃ r'3, Water.level w'2 = some (w'2, r'3) ∧ (r'3 = 0#32)) ∧ True)))
   /-- the loop over `n` at line 46: in every round. -/
-  taken_from_full_loop1 : ∀ (n : BitVec 32), 0#32 ≤ n → n ≤ 1000#32 → (∃ w1, Water.new = some w1 ∧ (∃ w2, Water.take w1 (n) = some (w2, ()) ∧ ((∃ r3, Water.level w2 = some (w2, r3) ∧ (r3 = (1000#32 - n))) ∧ True)))
+  taken_from_full_loop1 : ∀ (n : BitVec 32), 0#32 ≤ n → n ≤ 1000#32 → (∃ w'1, Water.new = some w'1 ∧ (∃ w'2, Water.take w'1 (n) = some (w'2, ()) ∧ ((∃ r'3, Water.level w'2 = some (w'2, r'3) ∧ (r'3 = (1000#32 - n))) ∧ True)))

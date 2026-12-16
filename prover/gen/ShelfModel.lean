@@ -57,7 +57,7 @@ def first (me : Shelf) : Option (Shelf × BitVec 32) := do
   let mut me := me
   if (me.used = 0#32) then
     return (me, 0#32)
-  let «called» ← Shelf.«at» me 0#32
-  return (me, «called».2)
+  let «'called» ← Shelf.«at» me 0#32
+  return (me, «'called».2)
 
 end Shelf

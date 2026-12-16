@@ -33,7 +33,7 @@ def call {Pile_S : Type} [Pile.ABI Pile_S] (me : smaller) (a : BitVec 32) (b : B
   let mut pile ← (Pile.ABI.new (S := Pile_S))
   pile := (← (Pile.ABI.add (S := Pile_S)) pile a).1
   pile := (← (Pile.ABI.add (S := Pile_S)) pile b).1
-  let .gave «gave» := ((← (Pile.ABI.least (S := Pile_S)) pile)).2 | return (me, .thrown)
-  return (me, (.gave «gave»))
+  let .gave «'gave» := ((← (Pile.ABI.least (S := Pile_S)) pile)).2 | return (me, .thrown)
+  return (me, (.gave «'gave»))
 
 end smaller

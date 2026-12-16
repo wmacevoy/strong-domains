@@ -24,7 +24,8 @@ struct End {
 };
 int main()
 {
-  Frames<Rec> w1( Rec{} );
+  const Rec c{};
+  Frames<Rec> w1( c );
   Frames<Rec> w2 = w1;                    /* compiles: the wrapper, its codec and its next nonce copied */
   End e;
   unsigned char b[16];

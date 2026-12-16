@@ -8,12 +8,12 @@ HOLDS say without naming its variable), every round's HOLDS hold, and it leaves 
 
 structure MarkClaims.Owed : Prop where
   /-- CLAIM( a_mark_begins_with_four_zeros ), up to and between its loops. -/
-  a_mark_begins_with_four_zeros : ((∀ (m1 : Mark), Mark.Inv m1 → ((∃ r2 r3 r4 r5, Mark.at m1 (0#64) = some (m1, r2) ∧ Mark.at m1 (1#64) = some (m1, r3) ∧ Mark.at m1 (2#64) = some (m1, r4) ∧ Mark.at m1 (3#64) = some (m1, r5) ∧ ((((r2 = 0#32) ∧ (r3 = 0#32)) ∧ (r4 = 0#32)) ∧ (r5 = 0#32))) ∧ True)) ∧ True)
+  a_mark_begins_with_four_zeros : ((∀ (m'1 : Mark), Mark.Inv m'1 → ((∃ r'2 r'3 r'4 r'5, Mark.at m'1 (0#64) = some (m'1, r'2) ∧ Mark.at m'1 (1#64) = some (m'1, r'3) ∧ Mark.at m'1 (2#64) = some (m'1, r'4) ∧ Mark.at m'1 (3#64) = some (m'1, r'5) ∧ ((((r'2 = 0#32) ∧ (r'3 = 0#32)) ∧ (r'4 = 0#32)) ∧ (r'5 = 0#32))) ∧ True)) ∧ True)
   /-- the loop over `i` at line 20: in every round. -/
-  past_the_end_is_zero_loop1 : ∀ (i : BitVec 64), ((∀ (m1 : Mark), Mark.Inv m1 → ((∃ r2, Mark.at m1 (i) = some (m1, r2) ∧ ((i < 12#64) ∨ (r2 = 0#32))) ∧ True)) ∧ True)
+  past_the_end_is_zero_loop1 : ∀ (i : BitVec 64), ((∀ (m'1 : Mark), Mark.Inv m'1 → ((∃ r'2, Mark.at m'1 (i) = some (m'1, r'2) ∧ ((i < 12#64) ∨ (r'2 = 0#32))) ∧ True)) ∧ True)
   /-- the loop over `i` at line 30: in every round. -/
-  each_is_a_byte_loop1 : ∀ (i : BitVec 64), ((∀ (m1 : Mark), Mark.Inv m1 → ((∃ r2, Mark.at m1 (i) = some (m1, r2) ∧ (r2 ≤ 255#32)) ∧ True)) ∧ True)
+  each_is_a_byte_loop1 : ∀ (i : BitVec 64), ((∀ (m'1 : Mark), Mark.Inv m'1 → ((∃ r'2, Mark.at m'1 (i) = some (m'1, r'2) ∧ (r'2 ≤ 255#32)) ∧ True)) ∧ True)
   /-- the loop over `b` at line 41: in every round. -/
-  a_byte_is_its_last_byte_loop1 : ∀ (b : BitVec 32), 0#32 ≤ b → b ≤ 255#32 → (∃ m1, Mark.new_b (b) = some m1 ∧ ((∃ r2, Mark.at m1 (11#64) = some (m1, r2) ∧ (r2 = b)) ∧ True))
+  a_byte_is_its_last_byte_loop1 : ∀ (b : BitVec 32), 0#32 ≤ b → b ≤ 255#32 → (∃ m'1, Mark.new_b (b) = some m'1 ∧ ((∃ r'2, Mark.at m'1 (11#64) = some (m'1, r'2) ∧ (r'2 = b)) ∧ True))
   /-- the loop over `b` at line 51: in every round. -/
-  a_number_is_its_last_byte_loop1 : ∀ (b : BitVec 32), (∃ m1, Mark.new_b (b) = some m1 ∧ ((∃ r2, Mark.at m1 (11#64) = some (m1, r2) ∧ (r2 = (b &&& 255#32))) ∧ True))
+  a_number_is_its_last_byte_loop1 : ∀ (b : BitVec 32), (∃ m'1, Mark.new_b (b) = some m'1 ∧ ((∃ r'2, Mark.at m'1 (11#64) = some (m'1, r'2) ∧ (r'2 = (b &&& 255#32))) ∧ True))

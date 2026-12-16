@@ -37,7 +37,7 @@ def add {Pile_S : Type} [Pile.ABI Pile_S] (me : (Lowest Pile_S)) (x : BitVec 32)
 
 def least {Pile_S : Type} [Pile.ABI Pile_S] (me : (Lowest Pile_S)) : Option ((Lowest Pile_S) × Prooc.Outcome (BitVec 32)) := do
   let mut me := me
-  let .gave «gave» := ((← (Pile.ABI.least (S := Pile_S)) me.pile)).2 | return (me, .thrown)
-  return (me, (.gave «gave»))
+  let .gave «'gave» := ((← (Pile.ABI.least (S := Pile_S)) me.pile)).2 | return (me, .thrown)
+  return (me, (.gave «'gave»))
 
 end Lowest

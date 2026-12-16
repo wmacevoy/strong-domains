@@ -77,13 +77,13 @@ def call.step (fuel : Nat) (recur : quick → Prooc.Bytes → Option (quick × U
     store := «store'»
     i := «i'»
   w := (← Prooc.Bytes.swap w (store).toNat ((n - 1#64)).toNat)
-  let «called» ← recur me (← Prooc.Bytes.sub w 0 (store).toNat)
-  let (_, «lent0'») := «called».2
-  w := (← Prooc.Bytes.put w (0#64).toNat «lent0'»)
-  let «at0» := (store + 1#64)
-  let «called» ← recur me (← Prooc.Bytes.sub w ((store + 1#64)).toNat (((n - store) - 1#64)).toNat)
-  let (_, «lent0'») := «called».2
-  w := (← Prooc.Bytes.put w («at0»).toNat «lent0'»)
+  let «'called» ← recur me (← Prooc.Bytes.sub w 0 (store).toNat)
+  let (_, «'lent0») := «'called».2
+  w := (← Prooc.Bytes.put w (0#64).toNat «'lent0»)
+  let «'at0» := (store + 1#64)
+  let «'called» ← recur me (← Prooc.Bytes.sub w ((store + 1#64)).toNat (((n - store) - 1#64)).toNat)
+  let (_, «'lent0») := «'called».2
+  w := (← Prooc.Bytes.put w («'at0»).toNat «'lent0»)
   return (me, ((), w))
 
 /-- `call`: a call of it is its step, handed itself with one less of `fuel` to call; `none` if

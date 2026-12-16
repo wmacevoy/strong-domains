@@ -29,8 +29,8 @@ class Laws (S : Type) [ABI S] : Prop where
   /-- A function's storage is what its constructor makes: what each call of it is handed. -/
   new_raw : (decimal_digits.ABI.new (S := S)) = some (decimal_digits.ABI.raw (S := S))
   /-- claimed: the loop over `n` at line 14: in every round. -/
-  one_to_ten_digits_loop1 : ∀ (n : BitVec 32), ((∃ r1 r2, (decimal_digits.ABI.call (S := S)) (decimal_digits.ABI.raw (S := S)) (n) = some ((decimal_digits.ABI.raw (S := S)), r1) ∧ (decimal_digits.ABI.call (S := S)) (decimal_digits.ABI.raw (S := S)) (n) = some ((decimal_digits.ABI.raw (S := S)), r2) ∧ ((r1 ≥ 1#64) ∧ (r2 ≤ 10#64))) ∧ True)
+  one_to_ten_digits_loop1 : ∀ (n : BitVec 32), ((∃ r'1 r'2, (decimal_digits.ABI.call (S := S)) (decimal_digits.ABI.raw (S := S)) (n) = some ((decimal_digits.ABI.raw (S := S)), r'1) ∧ (decimal_digits.ABI.call (S := S)) (decimal_digits.ABI.raw (S := S)) (n) = some ((decimal_digits.ABI.raw (S := S)), r'2) ∧ ((r'1 ≥ 1#64) ∧ (r'2 ≤ 10#64))) ∧ True)
   /-- claimed: the loop over `n` at line 22: in every round. -/
-  below_ten_is_one_digit_loop1 : ∀ (n : BitVec 32), 0#32 ≤ n → n ≤ 9#32 → ((∃ r1, (decimal_digits.ABI.call (S := S)) (decimal_digits.ABI.raw (S := S)) (n) = some ((decimal_digits.ABI.raw (S := S)), r1) ∧ (r1 = 1#64)) ∧ True)
+  below_ten_is_one_digit_loop1 : ∀ (n : BitVec 32), 0#32 ≤ n → n ≤ 9#32 → ((∃ r'1, (decimal_digits.ABI.call (S := S)) (decimal_digits.ABI.raw (S := S)) (n) = some ((decimal_digits.ABI.raw (S := S)), r'1) ∧ (r'1 = 1#64)) ∧ True)
 
 end decimal_digits

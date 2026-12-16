@@ -32,7 +32,7 @@ def call {Pile_S : Type} [Pile.ABI Pile_S] (me : least_or_throw) (a : BitVec 32)
   let mut pile ← (Pile.ABI.new (S := Pile_S))
   if (a > 0#32) then
     pile := (← (Pile.ABI.add (S := Pile_S)) pile a).1
-  let .gave «gave» := ((← (Pile.ABI.least (S := Pile_S)) pile)).2 | return (me, .thrown)
-  return (me, (.gave «gave»))
+  let .gave «'gave» := ((← (Pile.ABI.least (S := Pile_S)) pile)).2 | return (me, .thrown)
+  return (me, (.gave «'gave»))
 
 end least_or_throw

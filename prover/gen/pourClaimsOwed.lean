@@ -9,7 +9,7 @@ HOLDS say without naming its variable), every round's HOLDS hold, and it leaves 
 
 structure pourClaims.Owed.Given (Jar_S : Type) [Jar.ABI Jar_S] [Jar.Laws Jar_S] : Prop where
   /-- the loop over `want` at line 17: in every round. -/
-  two_jars_take_what_each_has_room_for_loop2 : ∀ (n : BitVec 32) (want : BitVec 32), (∃ first1, (Jar.ABI.new (S := Jar_S)) = some first1 ∧ (∃ second2, (Jar.ABI.new (S := Jar_S)) = some second2 ∧ (∃ first3, (Jar.ABI.add (S := Jar_S)) first1 (n) = some (first3, ()) ∧ ((∃ r4 r5, (pour.call (Jar_S := Jar_S)) (pour.raw (Jar_S := Jar_S)) (first3) (second2) (want) = some ((pour.raw (Jar_S := Jar_S)), r4) ∧ (Jar.ABI.roomFor (S := Jar_S)) first3 (want) = some (first3, r5) ∧ (r4 ≥ r5)) ∧ ((∃ r6, (pour.call (Jar_S := Jar_S)) (pour.raw (Jar_S := Jar_S)) (first3) (second2) (want) = some ((pour.raw (Jar_S := Jar_S)), r6) ∧ (r6 ≤ want)) ∧ True)))))
+  two_jars_take_what_each_has_room_for_loop2 : ∀ (n : BitVec 32) (want : BitVec 32), (∃ first'1, (Jar.ABI.new (S := Jar_S)) = some first'1 ∧ (∃ second'2, (Jar.ABI.new (S := Jar_S)) = some second'2 ∧ (∃ first'3, (Jar.ABI.add (S := Jar_S)) first'1 (n) = some (first'3, ()) ∧ ((∃ r'4 r'5, (pour.call (Jar_S := Jar_S)) (pour.raw (Jar_S := Jar_S)) (first'3) (second'2) (want) = some ((pour.raw (Jar_S := Jar_S)), r'4) ∧ (Jar.ABI.roomFor (S := Jar_S)) first'3 (want) = some (first'3, r'5) ∧ (r'4 ≥ r'5)) ∧ ((∃ r'6, (pour.call (Jar_S := Jar_S)) (pour.raw (Jar_S := Jar_S)) (first'3) (second'2) (want) = some ((pour.raw (Jar_S := Jar_S)), r'6) ∧ (r'6 ≤ want)) ∧ True)))))
 
 /-- Owed of every implementation of Jar that keeps its laws: what a user may know of it. -/
 def pourClaims.Owed : Prop := ∀ (Jar_S : Type) [Jar.ABI Jar_S] [Jar.Laws Jar_S], pourClaims.Owed.Given Jar_S

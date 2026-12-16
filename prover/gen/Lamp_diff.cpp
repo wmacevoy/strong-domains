@@ -38,6 +38,12 @@ int main() {
       } catch (int) { std::printf("flip pre\n"); }
     }
     if (which == 2) {
+      try {
+      unsigned long long r = me.toggle();
+      std::printf("toggle %llu inv=%d\n", r, (int)me.invariant());
+      } catch (int) { std::printf("toggle pre\n"); }
+    }
+    if (which == 3) {
       unsigned long long c0; in >> c0;
       me = Lamp((bool)c0);
       std::printf("new inv=%d\n", (int)me.invariant());

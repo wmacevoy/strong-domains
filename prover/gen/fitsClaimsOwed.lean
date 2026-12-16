@@ -8,4 +8,4 @@ HOLDS say without naming its variable), every round's HOLDS hold, and it leaves 
 
 structure fitsClaims.Owed : Prop where
   /-- the loop over `room` at line 15: in every round. -/
-  what_fits_is_at_most_the_room_and_what_there_is_loop2 : ∀ (n : BitVec 32) (room : BitVec 32), ((∃ r1 r2, fits.call fits.raw (n) (room) = some (fits.raw, r1) ∧ fits.call fits.raw (n) (room) = some (fits.raw, r2) ∧ ((r1 ≤ room) ∧ (r2 ≤ n))) ∧ True)
+  what_fits_is_at_most_the_room_and_what_there_is_loop2 : ∀ (n : BitVec 32) (room : BitVec 32), ((∃ r'1 r'2, fits.call fits.raw (n) (room) = some (fits.raw, r'1) ∧ fits.call fits.raw (n) (room) = some (fits.raw, r'2) ∧ ((r'1 ≤ room) ∧ (r'2 ≤ n))) ∧ True)

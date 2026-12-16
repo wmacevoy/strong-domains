@@ -16,11 +16,12 @@ all<bool>() is over 0 and 1 alone, as run small it is.
 import os
 import re
 
+import clang.cindex as ci
 from clang.cindex import CursorKind as K, TypeKind as TK
 
 from clang_edge import operator_of
 from cxx import (Bin, Cmp, Lit, LNot, Logic, Name,
-                 AllBytes, AllOf, AllValues, Ask, AskInv, CallDo, CallFn, Choose, Do, Make, Proof, Prove, SeqByte, SeqSize, Window)
+                 AllBytes, AllOf, AllValues, Ask, AskInv, CallDo, CallFn, Choose, Do, LeavesNothing, Make, Proof, Prove, SeqByte, SeqSize, Window)
 
 UNSIGNED = (TK.UCHAR, TK.USHORT, TK.UINT, TK.ULONG, TK.ULONGLONG)
 
@@ -86,6 +87,17 @@ class ProofReader:
         self.generic = None             # of a claim of every instance (CLAIM_OF_EVERY): (its type's name, its values' names)
         if fn.kind == K.FUNCTION_TEMPLATE:
             self.generic = self.parameters(fn)
+        # the names declared in each block open where a thing is read, outermost first: a name declared
+        # again inside is refused, as what is owed reads a name by its spelling (fresh review, 2026-12-15, 2)
+        self.scopes = [set([self.generic[0]] + self.generic[1]) if self.generic else set()]
+        self.own = set()                # the USRs of what the claim itself declares: the only numbers it reads by name
+
+    def declare(self, c, name):
+        if any(name in s for s in self.scopes):
+            refuse(c, "`%s` is declared where a `%s` around it already is: a name that shadows another is not read "
+                      "(choose another name)" % (name, name))
+        self.scopes[-1].add(name)
+        self.own.add(c.get_usr())
 
     def parameters(self, fn):
         """Of a claim of every instance, its parameters: `typename T` and then values of T, as a class
@@ -124,7 +136,11 @@ class ProofReader:
         args = [a.strip().lower().rstrip("ul") for a in inner.split(",")][1:]
         if len(args) != n - 1 or not all(re.fullmatch(r"-?\d+", a) for a in args):
             refuse(var, "a class template's instance whose parameters are not numbers written out (`%s`)" % t.spelling)
-        self.instances[var.spelling] = ("BitVec %d" % w, "".join(" %d#%d" % (int(a) % (1 << w), w) for a in args))
+        got = ("BitVec %d" % w, "".join(" %d#%d" % (int(a) % (1 << w), w) for a in args))
+        if self.instances.get(var.spelling, got) != got:
+            # (what is owed reads an object's instance by its name, one for the whole claim)
+            refuse(var, "`%s` names objects of two instances in one claim: give each its own name" % var.spelling)
+        self.instances[var.spelling] = got
 
     def wide(self, e):
         """The width a literal beside `e` is read at: `e`'s, if it says one."""
@@ -152,6 +168,11 @@ class ProofReader:
         if e.kind == K.CXX_BOOL_LITERAL_EXPR:
             return Lit(1 if next(iter(e.get_tokens())).spelling == "true" else 0, 8)
         if e.kind == K.DECL_REF_EXPR and e.referenced.kind == K.VAR_DECL and e.referenced.get_usr() not in self.objs:
+            # a name is written by its spelling, so it must be one the claim declares: `q::x` or a global
+            # `x` would be read as the claim's own `x` (fresh review of the name hygiene, 2026-12-15, 1)
+            if e.referenced.get_usr() not in self.own:
+                refuse(e, "`%s`, a number not declared in the claim where it is read (a loop's variable or a kept result, declared "
+                          "before; what a loop's body ends by saying is read at the loop, before the body): write its value" % e.spelling)
             return Name(e.spelling, "var")
         if e.kind == K.CALL_EXPR and e.referenced is not None and e.referenced.spelling == "size":
             ch = list(e.get_children())
@@ -350,6 +371,20 @@ class ProofReader:
             if obj not in made:
                 refuse(e, "the object is asked something before it is made")
             return AskInv(*self.objs[obj][:1], self.objs[obj][1])
+        if e.kind == K.CALL_EXPR and e.referenced is not None and e.referenced.spelling == "leaves_nothing" \
+                and e.referenced.kind == K.FUNCTION_DECL:
+            # what the object's destructor would leave of it (model/forall.h; docs/QUEUE.md item 60)
+            args = [strip(a) for a in e.get_arguments()]
+            o = args[0] if len(args) == 1 else None
+            if o is None or o.kind != K.DECL_REF_EXPR or o.referenced is None or o.referenced.get_usr() not in self.objs:
+                refuse(e, "leaves_nothing( x ) of other than an object of the claim, by its name")
+            if o.referenced.get_usr() not in made:
+                refuse(e, "the object is asked something before it is made")
+            d = o.referenced.type.get_canonical().get_declaration()
+            if not any(x.kind == K.DESTRUCTOR and any(b.kind == K.COMPOUND_STMT and list(b.get_children()) for b in x.get_children())
+                       for x in d.get_children()):
+                refuse(e, "leaves_nothing( %s ) of a class whose destructor does nothing (it leaves the object as it is)" % o.spelling)
+            return LeavesNothing(*self.objs[o.referenced.get_usr()][:1], self.objs[o.referenced.get_usr()][1])
         if e.kind == K.CALL_EXPR and e.referenced is not None and e.referenced.spelling == "invariant":
             _, obj = self.method(e)
             if obj not in made:
@@ -408,12 +443,19 @@ class ProofReader:
                     out.append(c)
         return out
 
-    def stmts(self, cursors, made):
-        """The statements, read in order: (the nodes, whether the object is made after them)."""
+    def stmts(self, cursors, made, names=()):
+        """The statements of one block, read in order: (the nodes, whether the object is made after them).
+        `names`: what the block declares before its first statement (a loop's variable)."""
         out = []
-        for c in cursors:
-            node, made = self.stmt(c, made)
-            out.append(node)
+        self.scopes.append(set())
+        try:
+            for n, c in names:
+                self.declare(c, n)
+            for c in cursors:
+                node, made = self.stmt(c, made)
+                out.append(node)
+        finally:
+            self.scopes.pop()
         return out, made
 
     def stmt(self, c, made):
@@ -422,11 +464,17 @@ class ProofReader:
             refuse(s, "in a claim of every instance, an object made or a method called (not yet: a loop over all<D>() and HOLDS)")
         if k == "make":
             v = [c for c in s.get_children() if c.kind == K.VAR_DECL]
+            if any(x.storage_class in (ci.StorageClass.STATIC, ci.StorageClass.EXTERN) or x.tls_kind != ci.TLSKind.NONE for x in v):
+                refuse(s, "a static, extern or thread_local declaration: it is made once, not in each round")
+            if len(v) == 1 and v[0].type.get_canonical().kind in UNSIGNED + (TK.BOOL,):
+                self.declare(v[0], v[0].spelling)
+                return self.kept(v[0], made), made
             named = v[0].type.get_canonical().get_declaration().spelling if len(v) == 1 else None
             if len(v) != 1 or named not in self.classes:
                 refuse(s, "what is made here is not one object of a class of the set (%s)" % self.set_names())
             if v[0].get_usr() in made:
                 refuse(s, "what is made here is made again: each object once")
+            self.declare(v[0], v[0].spelling)
             self.objs[v[0].get_usr()] = (v[0].spelling, self.classes[named])
             self.instance(v[0])
             self.obj = self.obj or v[0]
@@ -472,7 +520,7 @@ class ProofReader:
                 refuse(s, "a loop of a class's values over something other than all<%s>()" % named)
             self.objs[var.get_usr()] = (var.spelling, self.classes[named])
             self.instance(var)
-            inside, _ = self.stmts(body, made | {var.get_usr()})
+            inside, _ = self.stmts(body, made | {var.get_usr()}, [(var.spelling, var)])
             return AllOf(var.spelling, self.classes[named], inside, s.location.line), made
         if self.generic:
             refuse(s, "in a claim of every instance, a loop over other than all<D>() (not yet)")
@@ -504,12 +552,32 @@ class ProofReader:
         elif not seq and var.type.get_canonical().kind == TK.BOOL:
             bounds = [Lit(0, 8), Lit(1, 8)]     # every bool: a byte that is 0 or 1, not every byte
         keep = [self.cond(c, made) for c in self.carried(body, var)] if made else []
-        inside, _ = self.stmts(body, made)
+        inside, _ = self.stmts(body, made, [(var.spelling, var)])
         if seq:
             node = AllBytes(var.spelling, inside, keep, s.location.line, self.length.get(var.get_usr()))
         else:
             node = AllValues(var.spelling, w, bounds, inside, keep, s.location.line)
         return node, made
+
+    def kept(self, v, made):
+        """`T x = obj.method( args );`, T a number or a bool: the call made as a statement of its own, and
+        what it gives kept as x, a number the rest may read (docs/QUEUE.md item 61). Its method may change
+        the object. Of nothing else: a number of the claim's own is a loop's or such a call's."""
+        init = [strip(c) for c in v.get_children() if c.kind not in (K.TYPE_REF, K.NAMESPACE_REF)]
+        if len(init) != 1 or init[0].kind != K.CALL_EXPR or init[0].referenced is None or init[0].referenced.kind != K.CXX_METHOD:
+            refuse(v, "a number of the claim's own given by other than a call of a method of an object of the set: "
+                      "`T x = obj.method( ... );` (a loop gives the others)")
+        c = init[0]
+        m, obj = self.method(c)
+        if obj not in made:
+            refuse(c, "the object is used before it is made")
+        if m.result_type.get_canonical().get_canonical().spelling != v.type.get_canonical().spelling:
+            refuse(v, "a number kept as `%s` of a method that gives `%s`: keep it as what the method gives"
+                      % (v.type.get_canonical().spelling, m.result_type.get_canonical().spelling))
+        width(v.type, v)
+        args = [self.argument(a, p, made) for a, p in zip(c.get_arguments(), list(m.get_arguments()))]
+        name, klass = self.objs[obj]
+        return Do(m.spelling, False, args, name, klass, keep=v.spelling)
 
     def read(self):
         body = [c for c in self.fn.get_children() if c.kind == K.COMPOUND_STMT]

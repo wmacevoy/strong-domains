@@ -7,7 +7,8 @@
   be its pe and pd (frames/FieldsPayloadProof.lean, `Fields.code`); the head and the calls to the
   binding are read by a person here; the binding is read once per library. An adopter writes its own.
 
-  THE BINDING, `A`, holds the key, and has
+  THE BINDING, `A`, holds the key, and is LENT, not copied (no copy of the key): it outlives the codec,
+  which keeps it by reference; a temporary is refused. It has
       static constexpr uint64_t TAG;   bytes the seal adds
       bool seal( uint64_t n, subarray<const unsigned char*> plain, subarray<unsigned char*> out ) const noexcept;
           out.size() == plain.size() + TAG, plain out's first bytes (sealed in place, as AEAD libraries
@@ -33,7 +34,8 @@ public:
   static constexpr uint64_t TAG = A::TAG;
   static_assert( TAG <= 4096, "a binding's TAG is at most 4096 bytes" );     /* so HEAD + TAG + k cannot wrap (codex-frames, 5) */
 
-  Framing( const A& a ) noexcept : a_( a ) {}
+  explicit Framing( const A& a ) noexcept : a_( a ) {}
+  Framing( const A&& ) = delete;
 
   /* The frame of n and p into out's first len bytes: the payload codec writes p's bytes after the head,
      in exactly their room (second review, 1), and the binding seals them in place. */
@@ -82,6 +84,6 @@ public:
   }
 
 private:
-  A a_;
+  const A& a_;
 };
 #endif

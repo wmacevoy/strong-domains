@@ -98,6 +98,14 @@ grep -q "TAG is at most" huge.out || { cat huge.out; echo "frames: FAIL: the hug
 "$CXX" -std=c++20 "$here/empty.cpp" -o empty && if ./empty > empty.out 2>&1; then cat empty.out; echo "frames: FAIL: an empty frame is taken as sent"; exit 1; fi
 if "$CXX" -std=c++20 "$here/copied.cpp" -o copied > copied.out 2>&1; then echo "frames: FAIL: the wrapper is copied"; exit 1; fi
 grep -q "deleted function" copied.out || { cat copied.out; echo "frames: FAIL: the copy refused other than as deleted"; exit 1; }
+# Red (the codec lent, not copied: it holds the key): a wrapper made of a temporary codec, which would be
+# gone before it, does not compile; nor does the sample's codec made of a temporary binding.
+printf '#include "frames.h"\nstruct C { bool seal( uint64_t, const Strong::Term&, Strong::subarray<unsigned char*>, uint64_t& ) const noexcept { return false; }\n  Strong::Opened open( Strong::subarray<const unsigned char*>, Strong::subarray<unsigned char*>, uint64_t&, Strong::Term& ) const noexcept { return Strong::Opened::NO; } };\nint main() { Strong::Frames<C> f( C{} ); return f.ended(); }\n' > temporary.cpp
+if "$CXX" -std=c++20 -I"$home/trusted" temporary.cpp -o temporary > temporary.out 2>&1; then echo "frames: FAIL: a wrapper is made of a temporary codec"; exit 1; fi
+grep -q "deleted function" temporary.out || { cat temporary.out; echo "frames: FAIL: the temporary codec refused other than as deleted"; exit 1; }
+printf '#include "frames/framing.h"\n#include "frames/fields.h"\nstruct A { static constexpr uint64_t TAG = 0; };\nint main() { Framing<A, Fields> c( A{} ); return sizeof c == 0; }\n' > framing_tmp.cpp
+if "$CXX" -std=c++20 -I"$home/sample" framing_tmp.cpp -o framing_tmp > framing_tmp.out 2>&1; then echo "frames: FAIL: the sample codec is made of a temporary binding"; exit 1; fi
+grep -q "deleted function" framing_tmp.out || { cat framing_tmp.out; echo "frames: FAIL: the temporary binding refused other than as deleted"; exit 1; }
 # Red (docs/reviews/2026-12-15-codex-frames.md, 1): a user's value that is not a secret atom is refused.
 if ./run public > public.out 2>&1 || ! grep -q "^refused$" public.out; then cat public.out; echo "frames: FAIL: a public term handed to act was not refused"; exit 1; fi
 # Red cases of the generator and the lint's rule (an end's bytes only through Strong::Frames).
@@ -114,4 +122,4 @@ sed 's|#include "frames/sender.h"|#include "frames/red/forgetful.h"|; s/\bFramed
 if "$D/forgetful_run" > "$D/forgetful.ran" 2>&1; then cat "$D/forgetful.ran"; echo "frames: FAIL: the claims, of a sender that never moves its count on, all hold run small"; exit 1; fi
 grep -q "false when run" "$D/forgetful.ran" || { cat "$D/forgetful.ran"; echo "frames: FAIL: the faulty sender's claims end other than by a false HOLDS"; exit 1; }
 "$PYTHON" "$home/test_prooc.py" --frames > "$D/tests.out" 2>&1 || { cat "$D/tests.out"; echo "frames: FAIL: the red cases of the rule"; exit 1; }
-echo "frames: $(sed "s/^listed: //" "$D/listed.out"); Frames.lean and Sound.lean whole ($(grep -c "depends on axioms" "$D/axioms.out") theorems, Lean's axioms only), the sample codec's C++ proved to be its pe and pd, a codec swapping two fields refused, the equality leak refused, a misframing wrapper refused, a misframing end refused, a forgetful sender over the wrapper false run small, an empty frame and a copied wrapper refused, frames.h run, and the rule's red cases ($(grep -c " ok$" "$D/tests.out") cases)"
+echo "frames: $(sed "s/^listed: //" "$D/listed.out"); Frames.lean and Sound.lean whole ($(grep -c "depends on axioms" "$D/axioms.out") theorems, Lean's axioms only), the sample codec's C++ proved to be its pe and pd, a codec swapping two fields refused, the equality leak refused, a misframing wrapper refused, a misframing end refused, a forgetful sender over the wrapper false run small, an empty frame, a copied wrapper and a temporary codec refused, frames.h run, and the rule's red cases ($(grep -c " ok$" "$D/tests.out") cases)"

@@ -31,9 +31,9 @@ def new : Option Gather := do
 
 def gather (me : Gather) (world : Nat → BitVec 64) : Option (Gather × BitVec 8) := do
   let mut me := me
-  let «outside» ← Prooc.outside ((0 ≤ ((32#64).toNat : Int) ∧ (0 : Int) + ((32#64).toNat : Int) ≤ (32 : Int))) (Prooc.pick 32 (-1 : Int) ((32#64).toNat : Int) (world 0))
+  let «'outside» ← Prooc.outside ((0 ≤ ((32#64).toNat : Int) ∧ (0 : Int) + ((32#64).toNat : Int) ≤ (32 : Int))) (Prooc.pick 32 (-1 : Int) ((32#64).toNat : Int) (world 0))
   me := { me with room := Prooc.scribble me.room ((0 : Int)).toNat (((32#64).toNat : Int)).toNat world }
-  let mut n : BitVec 32 := «outside»
+  let mut n : BitVec 32 := «'outside»
   if (BitVec.slt n 0#32 = true) then
     return (me, 0#8)
   me := { me with got := ((n).signExtend 64) }

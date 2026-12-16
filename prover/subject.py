@@ -61,7 +61,13 @@ PRELUDE = ["#include <cstddef>", "#include <cstdint>", "#include <cstring>", "",
            # THROWS( E, ... ): what a function may throw, in its declaration (REQUIREMENTS_v5). Read by its
            # words (prooc.throws_in); to the compiler here it is noexcept( false ).
            "#ifndef THROWS", "#define THROWS( ... ) noexcept( false )", "#endif",
-           "#ifndef STRONG_CHECK", "#define STRONG_CHECK( condition, from ) prooc_pre( condition )", "#endif", ""]
+           "#ifndef STRONG_CHECK", "#define STRONG_CHECK( condition, from ) prooc_pre( condition )", "#endif",
+           # Strong::wipe( field ): every byte of a field 0, by stores a compiler may not drop (trusted/wipe.h, the
+           # same body); read as memset( field, 0, sizeof( field ) ), or field = 0 (reader.wipe). On the line that
+           # was empty, so that no line of what follows moves.
+           "namespace Strong { template <class T> inline void wipe( T& field ) noexcept { "
+           "volatile unsigned char* p = reinterpret_cast<volatile unsigned char*>( &field ); "
+           "for ( std::size_t i = 0; i < sizeof( field ); i++ ) p[i] = 0; } }"]
 
 
 TERM_H = os.path.join(os.path.dirname(os.path.abspath(__file__)), "trusted", "term.h")
@@ -152,7 +158,7 @@ NAMES = (CK.TYPEDEF_DECL, CK.TYPE_ALIAS_DECL, CK.TYPE_ALIAS_TEMPLATE_DECL, CK.VA
 NEEDED = NAMES + (CK.CLASS_DECL, CK.STRUCT_DECL)
 
 
-def needed_text(index, path, name, std, builtin, kinds=None):
+def needed_text(index, path, name, std, builtin, kinds=None, usrs=None):
     """A declaration the class read is written with: a name for a type, or for a number; or a class
     it gives back a value of, which is not read. Its own text, as it stands in its file, in its namespaces. The file is read with
     PRELUDE before it, so that a name for a window (a template on Strong::subarray) is not dropped
@@ -179,6 +185,8 @@ def needed_text(index, path, name, std, builtin, kinds=None):
     if len(found) != 1:
         raise Unsupported("%s: %d declarations of %s that are a name for a type or a number (one is wanted)" % (path, len(found), name))
     c, spaces = found[0]
+    if usrs is not None:
+        usrs.append(c.get_usr())
     text = content.encode("utf-8")[c.extent.start.offset:c.extent.end.offset].decode("utf-8")
     return ["namespace %s {" % sp for sp in spaces] + [text + ";"] + ["}" for _ in spaces]
 
@@ -241,7 +249,9 @@ def subject_text(index, path, name, std, builtin, function=False, uses=(), needs
         out += needed_text(index, npath, nname, std, builtin)
     for oname, o in ([] if alone or name in OPTIONS["buffers"] else OPTIONS["outside"].items()):     # the functions outside, declared
         if o["of"] is None:     # (a method of what a field holds: its class is declared by `needs` or `includes`)
-            out += needed_text(index, o["file"], oname, std, builtin, kinds=(CK.FUNCTION_DECL,))
+            usrs = []
+            out += needed_text(index, o["file"], oname, std, builtin, kinds=(CK.FUNCTION_DECL,), usrs=usrs)
+            o["usr"] = usrs[0]      # the very function its contract is of: a call is matched by this, not by spelling (reader.outside_call)
     for bpath, bname in ([] if alone or name in OPTIONS["buffers"] else OPTIONS.get("buffer_files", [])):     # and its buffers' types, as they stand: not read, only compiled
         btext = subject_text(index, bpath, bname, std, builtin)[0]
         out += btext.split("\n")[1 + len(PRELUDE):]
@@ -351,6 +361,8 @@ def file_scope(cursor, here, spaces_allowed):
             continue        # (a using-directive: what a name means, as the file defining the methods has it; no state)
         elif c.kind == CK.STRUCT_DECL and c.spelling == "caller" and c.semantic_parent.spelling == "Strong":
             continue        # who called (PRELUDE): not modelled
+        elif c.kind == CK.FUNCTION_TEMPLATE and c.spelling == "wipe" and c.semantic_parent.spelling == "Strong":
+            continue        # a field wiped (PRELUDE, trusted/wipe.h): read where it is called (reader.wipe)
         elif c.kind in NAMES and (c.kind != CK.VAR_DECL or (c.type.is_const_qualified() and outer_constant(c) is not None)):
             continue        # a name for a type, or for a number a literal gives: no state
         elif c.kind == CK.NAMESPACE and spaces_allowed:

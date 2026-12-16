@@ -8,6 +8,6 @@ HOLDS say without naming its variable), every round's HOLDS hold, and it leaves 
 
 structure quickClaims.Owed : Prop where
   /-- the loop over `j` at line 20: in every round. -/
-  what_quick_is_lent_is_in_order_after_loop3 : ∀ (b : Prooc.Bytes) (fuel1 : Nat) (b2 : Prooc.Bytes) (i : BitVec 64) (j : BitVec 64), quick.call fuel1 quick.raw (b) = some (quick.raw, ((), b2)) → (((¬ ((i < j) ∧ (j < (Prooc.Bytes.size b2)))) ∨ (∃ v3 v4, Prooc.Bytes.read b2 (i).toNat = some v3 ∧ Prooc.Bytes.read b2 (j).toNat = some v4 ∧ (v3 ≤ v4))) ∧ True)
+  what_quick_is_lent_is_in_order_after_loop3 : ∀ (b : Prooc.Bytes) (fuel'1 : Nat) (b'2 : Prooc.Bytes) (i : BitVec 64) (j : BitVec 64), quick.call fuel'1 quick.raw (b) = some (quick.raw, ((), b'2)) → (((¬ ((i < j) ∧ (j < (Prooc.Bytes.size b'2)))) ∨ (∃ v'3 v'4, Prooc.Bytes.read b'2 (i).toNat = some v'3 ∧ Prooc.Bytes.read b'2 (j).toNat = some v'4 ∧ (v'3 ≤ v'4))) ∧ True)
   /-- the loop over `b` at line 17: in every round. -/
-  what_quick_is_lent_is_in_order_after_loop1 : ∀ (b : Prooc.Bytes), (∃ fuel1 b2, quick.call fuel1 quick.raw (b) = some (quick.raw, ((), b2)) ∧ True)
+  what_quick_is_lent_is_in_order_after_loop1 : ∀ (b : Prooc.Bytes), (∃ fuel'1 b'2, quick.call fuel'1 quick.raw (b) = some (quick.raw, ((), b'2)) ∧ True)

@@ -484,7 +484,9 @@ RED = [
      replace("sample/view/kept.h", "take( data.sub( 1, 8 ) );", "take( data.sub( 2, 8 ) );"), 1, "KeptProof.lean"),
     ("a sub() of a sub(), a window made in passing: refused (outside the subset)", "Kept",
      replace("sample/view/kept.h", "take( data.sub( 1, 8 ) );", "take( data.sub( 1, 8 ).sub( 0, 8 ) );"),
-     2, "not in the spike's subset"),
+     # Refused by window_arg's own words since 7611196 (G1), which reads a call statement C++ wraps in an
+     # unexposed expression; before it, the statement fell to "not in the spike's subset".
+     2, "sub() of something that is not one of this method's window parameters"),
     ("a window's copy() into what is not one of the class's arrays of bytes: refused", "Kept",
      replace("sample/view/kept.h", "data.copy( bytes, 1, 8 );", "data.copy( &got, 1, 4 );"),
      2, "not one of this class's arrays of bytes"),
@@ -632,6 +634,32 @@ RED = [
      replace("claims/Lamp.claims.cpp", "CLAIM( a_flip_turns_it )\n{\n",
              "CLAIM( over_nothing )\n{\n  for ( uint32_t n : all<uint32_t>( 1, 0 ) ) {\n    Lamp lamp( true );\n    HOLDS( lamp.on() && n == 1 );\n  }\n}\n\nCLAIM( a_flip_turns_it )\n{\n"),
      1, "CLAIM( over_nothing ) held no HOLDS when run at small bounds"),
+    # A destructor that wipes, and a claim that it leaves nothing (docs/QUEUE.md item 60, G15).
+    ("as it is, a destructor that wipes by Strong::wipe, and a claim that its end leaves nothing: proved", "Key",
+     lambda work: None, 0, "PROVED Key, as claims/Key.claims.cpp says it"),
+    ("the wipe leaves one field out: its end leaves the key's low half, so the claim is false run small", "Key",
+     replace("sample/made/key.h", "    Strong::wipe( lo );\n", ""), 1,
+     "false when run at small bounds: HOLDS( leaves_nothing( k ) )"),
+    ("the wipe by plain stores, which a compiler may drop in a destructor: refused", "Key",
+     replace("sample/made/key.h", "    Strong::wipe( hi );\n", "    hi = 0;\n"), 2,
+     "a destructor that does other than wipe the class's fields by Strong::wipe"),
+    ("the destructor wiping by memset, which a compiler may drop: refused", "Key",
+     replace("sample/made/key.h", "  ~Key() { wipe(); }", "  ~Key() { memset( tag, 0, sizeof( tag ) ); }"), 2,
+     "a destructor that does other than wipe the class's fields by Strong::wipe"),
+    ("a claim that a class whose destructor does nothing leaves nothing: refused", "Key",
+     # (its proof drafted again: what was owed of the destructor is no longer)
+     lambda work: (replace("sample/made/key.h", "  ~Key() { wipe(); }", "  ~Key() {}")(work), os.remove(os.path.join(work, "proofs", "KeyProof.lean"))), 1,
+     "leaves_nothing( k ) of a class whose destructor does nothing"),
+    # A changing call's result kept in a claim (docs/QUEUE.md item 61): `bool now = lamp.toggle();`.
+    ("a toggle gives what the lamp was, not what it left (the state as before, only the result kept differs): false run small", "Lamp",
+     replace("sample/made/lamp.h", "    lit = !lit;\n    return lit;", "    bool was = lit;\n    lit = !lit;\n    return was;"), 1,
+     "false when run at small bounds: HOLDS( now != on )"),
+    ("a changing call's result kept as another type than it gives: refused", "Lamp",
+     replace("claims/Lamp.claims.cpp", "bool now = lamp.toggle();", "uint32_t now = lamp.toggle();"), 1,
+     "keep it as what the method gives"),
+    ("a number of the claim's own given by other than a method's call: refused", "Lamp",
+     replace("claims/Lamp.claims.cpp", "bool now = lamp.toggle();", "bool now = !on;"), 1,
+     "a number of the claim's own given by other than a call of a method"),
     ("as it is, a function that calls a function of the set, each named with its namespaces: proved", "Bounds imp_greater greater",
      lambda work: None, 0, "PROVED greater"),
     ("the boundary's from/ file leaves out `uses imp_greater`: the function it calls is not in its text, which does not compile: refused", "Bounds imp_greater greater",
@@ -879,6 +907,177 @@ RED += [
              "        HOLDS( taken.last() == Strong::pub( 0 ) );\n      }\n    }\n  }\n}\n\n/* And it works"), 1,
      "false when run at small bounds: HOLDS( taken.last() == Strong::pub( 0 ) )"),
 ]
+
+
+# Names and loops (fresh reviews of 2026-12-15, docs/reviews/2026-12-15-fresh-review-batch-g14-g16*.md): each
+# claim is false in C++ at a value run small does not take (x or r2 = 5000), and each proof below closed
+# the statement the prover wrote of it before names were made apart: (kept) a kept result's name read in
+# a later loop, on 0ee8235; (bounds) a loop's bounds said of what follows it, on main before f0c8d42;
+# (captured) a loop variable r2 bound by a call's result r2; (twins) objects k1 and k both k11; (nested)
+# an inner x read under the outer x's bounds; the last three at b725c45; (global) a `q::x` read as the
+# loop's x, at 9904063 (the fresh review of this fix). Now each is not proved, or refused.
+NAME_CAPTURES = [
+ ("kept", """CLAIM( shadowed )
+{
+  for ( uint64_t a : all<uint64_t>( 0, 0 ) ) {
+    Key k( a, 0 );
+    uint64_t x = k.mix( 0 );
+    HOLDS( x == 1 );
+  }
+  for ( uint64_t x : all<uint64_t>() ) {
+    for ( uint64_t x3 : all<uint64_t>( 0, 0 ) ) {
+      HOLDS( x3 == 0 );
+      HOLDS( x < 1000 || x > 18446744073709550000ull );
+    }
+  }
+}
+""", [("shadowed_loop1", "intro a h1 h2; have : a = 0#64 := by bv_omega\n    subst this; simp [Key.new, Key.mix]"),
+      ("shadowed_loop3", "intros; simp only [and_true]; constructor <;> bv_omega")]),
+ ("bounds", """CLAIM( leaked )
+{
+  for ( uint64_t a : all<uint64_t>( 1, 0 ) ) {
+    Key k( a, 0 );
+    HOLDS( k.mix( 0 ) == 1 );
+  }
+  for ( uint64_t x : all<uint64_t>() ) {
+    Key j( x, 0 );
+    HOLDS( x < 1000 || x > 18446744073709550000ull );
+  }
+}
+""", [("leaked_loop1", "intros; bv_omega"), ("leaked_loop2", "intros; bv_omega")]),
+ ("captured", """CLAIM( captured )
+{
+  for ( uint64_t r2 : all<uint64_t>() ) {
+    Key k( 1, 0 );
+    HOLDS( k.mix( 0 ) == r2 || r2 < 1000 || r2 > 18446744073709550000ull );
+  }
+}
+""", [("captured_loop1", "intro _; simp [Key.new, Key.mix]")]),
+ ("twins", """CLAIM( twins )
+{
+  for ( uint64_t x : all<uint64_t>() ) {
+    Key k1( 3, 0 );
+""" + "    HOLDS( k1.mix( 0 ) == 3 );\n" * 9 + """    Key k( 5, 0 );
+    HOLDS( k1.mix( x ) == k.mix( x ) || x < 1000 || x > 18446744073709550000ull );
+  }
+}
+""", [("twins_loop1", "intro x; simp [Key.new, Key.mix, Key.raw]")]),
+ ("nested", """CLAIM( nested_shadow )
+{
+  for ( uint64_t x : all<uint64_t>( 0, 0 ) ) {
+    HOLDS( x == 0 );
+    for ( uint64_t x : all<uint64_t>() ) {
+      Key k( x, 0 );
+      HOLDS( k.mix( 0 ) == 1 || x < 1000 || x > 18446744073709550000ull );
+    }
+  }
+}
+""", [("nested_shadow_loop2", "intro _ x h1 h2\n    have : x = 0#64 := by bv_omega\n    subst this; simp [Key.new, Key.mix]"),
+      ("nested_shadow_loop1", "intro x h1 h2; constructor; bv_omega; trivial")]),
+]
+KEY_END = ("its_end_leaves_nothing_of_it_loop2", "intros; simp_all [Key.Inv, Key.raw, Key.new, Key.mix, Key.turn, Key.wipe, Key.destructor, Prooc.get, "
+           "Prooc.set, Prooc.shl, Prooc.shr, Prooc.div, Prooc.mod, Prooc.sadd, Prooc.ssub, Prooc.copyIn, Prooc.copyOwn, Prooc.bytesOf, Prooc.fill, "
+           "Prooc.Bytes.read, Prooc.Bytes.sub, Prooc.Bytes.write, Prooc.Bytes.put, Prooc.Bytes.swap, Prooc.Bytes.ofArray, Prooc.span, Prooc.outside, "
+           "Prooc.pick, Prooc.dropFrom, Prooc.Bytes.size_toNat, Prooc.Bytes.size_eq, BitVec.lt_def, BitVec.le_def, Prooc.copied, Prooc.filled, "
+           "Prooc.copiedOwn] <;> (try split) <;> (try split at *) <;> grind")
+
+
+def key_claim(claim, fields):
+    """Key's claims with `claim` before its own, and a proof of the two of the fields' tactics."""
+    def edit(work):
+        replace("claims/Key.claims.cpp", "/* Whatever key it was", claim + "\n/* Whatever key it was")(work)
+        open(os.path.join(work, "proofs", "KeyClaimsProof.lean"), "w").write("\n".join(
+            ["import KeyClaimsOwed", "import KeyProof", "", "set_option maxHeartbeats 400000", "", "namespace KeyClaims", "namespace Proof", "",
+             "theorem owed : KeyClaims.Owed where"] + ["  %s := by\n    %s" % f for f in fields + [KEY_END]] + ["", "end Proof", "end KeyClaims", ""]))
+    return edit
+
+
+NAME_CAPTURES += [("global", """namespace q { const uint64_t x = 0; }
+CLAIM( glob )
+{
+  for ( uint64_t x : all<uint64_t>() ) {
+    HOLDS( x == q::x || x < 1000 || x > 18446744073709550000ull );
+  }
+}
+""", [("glob_loop1", "intro x; simp")])]
+# A static local in a method (the second fresh review of the name hygiene, 2026-12-15, 1): the model made
+# `s` new in each call, the C++ keeps it between calls. PROVED at f232163, false at 5000; now refused.
+STATIC_MIX = ("uint64_t mix( uint64_t x ) const noexcept { static uint64_t s = 0; uint64_t y = x ^ hi ^ lo ^ s; s = 0; "
+              "if ( x == 5000 ) { s = 1; } return y; }")
+
+
+def static_local(work):
+    replace("sample/made/key.h", "uint64_t mix( uint64_t x ) const noexcept { return x ^ hi ^ lo; }", STATIC_MIX)(work)
+    key_claim(STATIC_CLAIM, [("static_local_loop1", "intro x; simp [Key.new, Key.mix]; exact ⟨_, _, ⟨rfl, rfl⟩, Or.inl (Or.inl (Or.inl (by decide)))⟩")])(work)
+
+
+STATIC_CLAIM = """CLAIM( static_local )
+{
+  for ( uint64_t x : all<uint64_t>() ) {
+    Key k( 0, 0 );
+    uint64_t a = k.mix( x );
+    HOLDS( k.mix( 0 ) == 1 || x < 1000 || x > 18446744073709550000ull || a == 0 );
+  }
+}
+"""
+
+
+RED += [("names: a static local in a method: was PROVED, false at 5000; now refused", "Key", static_local, 2,
+         "a local that is static, extern or thread_local")]
+
+
+# A namespace's variable read as a method's local of its spelling (the third fresh review of the name
+# hygiene, 2026-12-15, 1): `q::g` was `g`. PROVED at 05286fe, false at 5000; now refused.
+NS_MIX = ("uint64_t mix( uint64_t x ) const noexcept { uint64_t g = 0; uint64_t y = x ^ hi ^ lo ^ q::g ^ g; q::g = 0; "
+          "if ( x == 5000 ) { q::g = 1; } return y; }")
+
+
+def ns_global(work):
+    open(os.path.join(work, "sample", "made", "glob.h"), "w").write("#pragma once\n#include <cstdint>\nnamespace q { inline uint64_t g = 0; }\n")
+    open(os.path.join(work, "from", "Key"), "a").write("includes made/glob.h\n")
+    replace("sample/made/key.h", "uint64_t mix( uint64_t x ) const noexcept { return x ^ hi ^ lo; }", NS_MIX)(work)
+    replace("sample/made/key.h", '#include "../strong/wipe.h"', '#include "../strong/wipe.h"\n#include "glob.h"')(work)
+    key_claim(STATIC_CLAIM.replace("static_local", "ns_global"),
+              [("ns_global_loop1", "intro x; simp [Key.new, Key.mix]; exact ⟨_, _, ⟨rfl, rfl⟩, Or.inl (Or.inl (Or.inl (by decide)))⟩")])(work)
+
+
+RED += [("names: a namespace's variable read in a method: was PROVED, false at 5000; now refused", "Key", ns_global, 2,
+         "a name that is not a local or a parameter")]
+
+
+# A function of the spelling of one outside the program, but another, given that one's contract (the
+# fourth fresh review of the name hygiene, 2026-12-15, 1): its answer after 100000 calls breaks the
+# contract and the invariant. PROVED at 3d7351b; now refused.
+def outside_twin(work):
+    open(os.path.join(work, "sample", "outside", "q.h"), "w").write(
+        "#pragma once\n#include <cstdint>\nnamespace q { inline int take_in( unsigned char* out, uint64_t n ) "
+        "{ (void)out; (void)n; static uint64_t c = 0; c++; return c > 100000 ? 100 : 1; } }\n")
+    open(os.path.join(work, "from", "Twice"), "a").write("includes outside/q.h\n")
+    replace("sample/outside/twice.h", '#include "../../trusted/subarray.h"', '#include "../../trusted/subarray.h"\n#include "q.h"')(work)
+    replace("sample/outside/twice.h", "int a = take_in( first, 16 );", "int a = q::take_in( first, 16 );")(work)
+
+
+RED += [("names: another function of the spelling of one outside: was PROVED; now refused", "Twice", outside_twin, 2,
+         "is not the function its contract is of")]
+
+
+# The same for a method outside (`outside open of lock`): an overload of it, another method, was taken
+# for the one its contract is of. PROVED at 4af92b9; now refused.
+def outside_overload(work):
+    replace("sample/outside/courier.h", "             Strong::aligned<16, unsigned char*> opened ) THROWS( std::runtime_error );",
+            "             Strong::aligned<16, unsigned char*> opened ) THROWS( std::runtime_error );\n"
+            "  void open( Strong::fixed<4> key, Strong::aligned<16, const unsigned char*> sealed,\n"
+            "             Strong::aligned<16, unsigned char*> opened, int more ) THROWS( std::runtime_error );")(work)
+    replace("sample/outside/courier.h", "Strong::aligned<16, unsigned char*>( got, n - 16 ) );",
+            "Strong::aligned<16, unsigned char*>( got, n - 16 ), 1 );")(work)
+
+
+RED += [("names: an overload of a method outside: was PROVED; now refused", "Courier", outside_overload, 2,
+         "a method outside with more than one of that name")]
+REFUSED_AS = {"nested": "a name that shadows another is not read", "global": "`x`, a number not declared in the claim where it is read"}
+RED += [("names: %s: was PROVED, false at 5000; now %s" % (n, "refused" if n in REFUSED_AS else "not proved"), "Key", key_claim(c, f), 1,
+         REFUSED_AS.get(n, "a HOLDS of claims/Key.claims.cpp is not proved"))
+        for n, c, f in NAME_CAPTURES]
 
 
 def red():
@@ -1713,7 +1912,7 @@ PROOF( steps_are_at_most_nine )
                 break
         said = open(os.path.join(gen, "CClaimsOwed.lean")).read() if os.path.exists(os.path.join(gen, "CClaimsOwed.lean")) else ""
         check("a const method that loops, in a PROVE: some fuel is enough, each call its own, and Lean takes the statement",
-              r.returncode == 0 and "C.steps fuel" in said and re.search(r"∃ (fuel\d+) r\d+ (?!\1)(fuel\d+) r\d+,", said) is not None,
+              r.returncode == 0 and "C.steps fuel" in said and re.search(r"∃ (fuel'\d+) r'\d+ (?!\1)(fuel'\d+) r'\d+,", said) is not None,
               "(exit %d) %s" % (r.returncode, out.strip()[-300:]))
 
 
@@ -1769,7 +1968,7 @@ CLAIM( a_loaded_window_is_first )
                 break
         said = open(os.path.join(gen, "WClaimsOwed.lean")).read() if os.path.exists(os.path.join(gen, "WClaimsOwed.lean")) else ""
         check("a window handed to a const method, in a HOLDS: the loop's bytes, and Lean takes the statement",
-              r.returncode == 0 and re.search(r"W\.first \w+ \(b\) = some", said) is not None,
+              r.returncode == 0 and re.search(r"W\.first [\w']+ \(b\) = some", said) is not None,
               "(exit %d) %s" % (r.returncode, out.strip()[-300:]))
 
 
@@ -1879,7 +2078,46 @@ def frames_cases():
             check("frames: lint: " + name, r.returncode == code and expect in r.stdout + r.stderr, "(exit %d) %s" % (r.returncode, (r.stdout + r.stderr)[-400:]))
 
 
-if os.environ.get("ONLY") == "ingress":     # (while working: the ingress rule's cases alone)
+SCOPE_CLAIMS = ("CLAIM( shadowed )\n{\n  for ( uint64_t a : all<uint64_t>( 0, 0 ) ) {\n    Key k( a, 0 );\n    uint64_t x = k.mix( 0 );\n"
+                "    HOLDS( x == 1 );\n  }\n  for ( uint64_t x : all<uint64_t>() ) {\n    for ( uint64_t x3 : all<uint64_t>( 0, 0 ) ) {\n"
+                "      HOLDS( x3 == 0 );\n      HOLDS( x < 1000 || x > 18446744073709550000ull );\n    }\n  }\n}\n\n"
+                "CLAIM( leaked )\n{\n  for ( uint64_t a : all<uint64_t>( 1, 0 ) ) {\n    Key k( a, 0 );\n    HOLDS( k.mix( 0 ) == 1 );\n  }\n"
+                "  for ( uint64_t x : all<uint64_t>() ) {\n    Key j( x, 0 );\n    HOLDS( x < 1000 || x > 18446744073709550000ull );\n  }\n}\n\n")
+
+
+def claims_scope_cases():
+    """The fresh review of 2026-12-15 (docs/reviews/2026-12-15-fresh-review-batch-g14-g16.md), 1 and 2: what a
+    claim's later loop is owed, written as of its own names. Each claim is false in C++ at x = 5000, which run
+    small does not try, and each was PROVED by the draft when (1) a name kept in an earlier loop was read, in a
+    later one, as the Lean name it had been kept as (x3), and (2) an earlier loop's bounds were said of what
+    followed it, on a name not bound there (a). Read only (READ_ONLY=claims), no Lean."""
+    with tempfile.TemporaryDirectory() as d:
+        work = os.path.join(d, "w")
+        shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("build", "gen", "__pycache__"))
+        replace("claims/Key.claims.cpp", "/* Whatever key it was", SCOPE_CLAIMS + "/* Whatever key it was")(work)
+        r = subprocess.run(["sh", os.path.join(work, "prove.sh"), "Key"], capture_output=True, text=True,
+                           env=dict(os.environ, LEAN=LEAN, PYTHON=sys.executable, SUBJECT=os.path.join(work, "sample"), READ_ONLY="claims"))
+        owed = open(os.path.join(work, "gen", "KeyClaimsOwed.lean")).read() if os.path.exists(os.path.join(work, "gen", "KeyClaimsOwed.lean")) else ""
+        line = {n: next((l for l in owed.split("\n") if l.strip().startswith(n + " :")), "") for n in ("shadowed_loop3", "leaked_loop2")}
+        check("claims: review 1: a later loop's x is x, not the name an earlier loop's kept x had",
+              r.returncode == 0 and "(x < 1000#64)" in line["shadowed_loop3"] and "x3 < 1000" not in line["shadowed_loop3"], line["shadowed_loop3"] or r.stdout[-300:])
+        check("claims: review 2: an earlier loop's bounds are not said of what follows it",
+              r.returncode == 0 and "≤ a" not in line["leaked_loop2"] and "(x < 1000#64)" in line["leaked_loop2"], line["leaked_loop2"] or r.stdout[-300:])
+
+
+def name_hunt():
+    """hunt_names.py: claims made to confuse the translation of names and loops, each false, none of
+    which may be read and proved (each refused, or what it owes shown false by Lean)."""
+    r = subprocess.run([sys.executable, os.path.join(HERE, "hunt_names.py")], capture_output=True, text=True,
+                       env=dict(os.environ, LEAN=LEAN, PYTHON=sys.executable))
+    check("names: hunt_names.py: %s" % ((r.stdout.strip().splitlines() or ["(no output)"])[-1][len("hunt: "):]),
+          r.returncode == 0, (r.stdout + r.stderr)[-600:])
+
+
+if os.environ.get("ONLY") == "scope":
+    claims_scope_cases()
+    RED = []
+elif os.environ.get("ONLY") == "ingress":     # (while working: the ingress rule's cases alone)
     ingress_cases()
     RED = []
 elif sys.argv[1:2] == ["--frames"]:     # frames/check.sh: the rule's cases alone
@@ -1893,6 +2131,7 @@ elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every c
     ciphers()
     frames_cases()
     exchange_claims_cases()
+    claims_scope_cases()
     looping_asks()
     window_asks()
     if os.environ.get("NARROW_INGRESS"):    # (97 s: only when ingress.py or a sample changed)
@@ -1911,6 +2150,8 @@ else:
     ciphers()
     frames_cases()
     exchange_claims_cases()
+    claims_scope_cases()
+    name_hunt()
     looping_asks()
     window_asks()
     ingress_cases()

@@ -8,6 +8,6 @@ HOLDS say without naming its variable), every round's HOLDS hold, and it leaves 
 
 structure bounded_ofClaims.Owed : Prop where
   /-- CLAIM( every_number_is_within_its_bounds ), up to and between its loops, of every instance. -/
-  every_number_is_within_its_bounds : ∀ {T : Type} [LE T] [DecidableLE T] [Inhabited T] (A : T) (B : T), ((∀ (b1 : (bounded_of (T))), (bounded_of.Inv A B) b1 → ((∃ r2 r3, (bounded_of.number A B) b1 = some (b1, r2) ∧ (bounded_of.number A B) b1 = some (b1, r3) ∧ ((A ≤ r2) ∧ (r3 ≤ B))) ∧ True)) ∧ True)
+  every_number_is_within_its_bounds : ∀ {T : Type} [LE T] [DecidableLE T] [Inhabited T] (A : T) (B : T), ((∀ (b'1 : (bounded_of (T))), (bounded_of.Inv A B) b'1 → ((∃ r'2 r'3, (bounded_of.number A B) b'1 = some (b'1, r'2) ∧ (bounded_of.number A B) b'1 = some (b'1, r'3) ∧ ((A ≤ r'2) ∧ (r'3 ≤ B))) ∧ True)) ∧ True)
   /-- the loop over `n` at line 28: in every round. -/
-  it_is_what_it_was_made_of_loop1 : ∀ (n : BitVec 32), 0#32 ≤ n → n ≤ 100#32 → (∃ b1, (bounded_of.new 0#32 100#32) (n) = some b1 ∧ ((∃ r2, (bounded_of.number 0#32 100#32) b1 = some (b1, r2) ∧ (r2 = n)) ∧ True))
+  it_is_what_it_was_made_of_loop1 : ∀ (n : BitVec 32), 0#32 ≤ n → n ≤ 100#32 → (∃ b'1, (bounded_of.new 0#32 100#32) (n) = some b'1 ∧ ((∃ r'2, (bounded_of.number 0#32 100#32) b'1 = some (b'1, r'2) ∧ (r'2 = n)) ∧ True))

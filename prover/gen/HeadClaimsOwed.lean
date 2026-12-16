@@ -8,6 +8,6 @@ HOLDS say without naming its variable), every round's HOLDS hold, and it leaves 
 
 structure HeadClaims.Owed : Prop where
   /-- the loop over `n` at line 16: in every round. -/
-  a_count_written_is_read_back_loop1 : ∀ (n : BitVec 64), (∃ h1, Head.new = some h1 ∧ (∃ h2, Head.set h1 (n) = some (h2, ()) ∧ ((∃ r3, Head.number h2 = some (h2, r3) ∧ (r3 = n)) ∧ True)))
+  a_count_written_is_read_back_loop1 : ∀ (n : BitVec 64), (∃ h'1, Head.new = some h'1 ∧ (∃ h'2, Head.set h'1 (n) = some (h'2, ()) ∧ ((∃ r'3, Head.number h'2 = some (h'2, r'3) ∧ (r'3 = n)) ∧ True)))
   /-- the loop over `b` at line 26: in every round. -/
-  eight_bytes_are_the_head_of_their_count_loop1 : ∀ (b : Prooc.Bytes), Prooc.Bytes.size b = 8#64 → (∃ h1, Head.new = some h1 ∧ (∃ h2, Head.load h1 (b) = some (h2, ()) ∧ (∃ g3, Head.new = some g3 ∧ (∃ r4, Head.number h2 = some (h2, r4) ∧ (∃ g5, Head.set g3 (r4) = some (g5, ()) ∧ ((∃ r6, Head.same g5 (b) = some (g5, r6) ∧ (r6 = 1#64)) ∧ True))))))
+  eight_bytes_are_the_head_of_their_count_loop1 : ∀ (b : Prooc.Bytes), Prooc.Bytes.size b = 8#64 → (∃ h'1, Head.new = some h'1 ∧ (∃ h'2, Head.load h'1 (b) = some (h'2, ()) ∧ (∃ g'3, Head.new = some g'3 ∧ (∃ r'4, Head.number h'2 = some (h'2, r'4) ∧ (∃ g'5, Head.set g'3 (r'4) = some (g'5, ()) ∧ ((∃ r'6, Head.same g'5 (b) = some (g'5, r'6) ∧ (r'6 = 1#64)) ∧ True))))))

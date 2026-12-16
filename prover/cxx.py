@@ -631,6 +631,7 @@ class Method:
         self.inits = []             # a constructor's: its initializer list
         self.unread = None          # a method's: the type it gives back, of a class that is not read (its value is not modelled)
         self.usr = None             # Clang's name for it: a maker's call is matched to a constructor by it; a method's own call, by it
+        self.dtor = False           # the class's destructor, which wipes (docs/QUEUE.md item 60): named `destructor`, not public
 
 
 class Closed:
@@ -660,6 +661,7 @@ class Klass:
         self.fields = []
         self.field = {}                 # the fields by name
         self.constants = {}             # static const members with a literal value: names for numbers
+        self.constant_usrs = {}         # of each of those, its declaration's USR: its name (a use is matched by USR, not spelling)
         self.methods = []
         self.public = []
         self.gives = {}                 # const methods that give where an array of its bytes begins, by name: the array's
@@ -759,6 +761,14 @@ class Ask(Node):
 
 
 @dataclass
+class LeavesNothing(Node):
+    """`leaves_nothing( obj )`, in a condition (model/forall.h; docs/QUEUE.md item 60): the class's
+    destructor, run on the object as it is, leaves what it leaves of every value its invariant keeps."""
+    obj: str = None
+    klass: str = None
+
+
+@dataclass
 class AskInv(Node):
     """`obj.invariant()`, in a condition: the class's invariant holds of the object as it is."""
     obj: str = None
@@ -831,12 +841,14 @@ class Prove(Node):
 @dataclass
 class Do(Node):
     """`obj.method( args );`: a call of a method of an object, which says that it ends and
-    commits no memory error. `void`: it gives nothing. `args`: numbers, or a Window."""
+    commits no memory error. `void`: it gives nothing. `args`: numbers, or a Window. `keep`: of
+    `T x = obj.method( args );`, the local x what it gives is kept as (else None: not kept)."""
     method: str
     void: bool
     args: list
     obj: str = None
     klass: str = None
+    keep: str = None
 
 
 @dataclass

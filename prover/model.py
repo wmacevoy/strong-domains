@@ -114,7 +114,7 @@ class Writer:
         if isinstance(e, SignedBin):
             return "(← Prooc.%s %s %s)" % ("sadd" if e.op == "+" else "ssub", self.expr(e.a), self.expr(e.b))
         if isinstance(e, OutCall):
-            return "«outside»"        # its answer, taken before the statement it stands in (hoist)
+            return "«'outside»"        # its answer, taken before the statement it stands in (hoist)
         if isinstance(e, Compl):
             return "(~~~%s)" % self.expr(e.e)
         if isinstance(e, TermOp):
@@ -403,7 +403,7 @@ class Writer:
                 answer = "(Prooc.pick %d %s %s (%s 0))" % (width, self.term(call, contract["gives"][0]), self.term(call, contract["gives"][1]), world)
             else:
                 answer = "((%s 0).setWidth %d)" % (world, width)
-            out.append("%slet «outside» ← Prooc.outside (%s) %s" % (pad, " ∧ ".join("(%s)" % x for x in ok) or "True", answer))
+            out.append("%slet «'outside» ← Prooc.outside (%s) %s" % (pad, " ∧ ".join("(%s)" % x for x in ok) or "True", answer))
             for p, count in contract["writes"]:
                 field, off, size = sizes[p]
                 out.append("%sme := { me with %s := Prooc.scribble me.%s (%s).toNat (%s).toNat %s }"
@@ -478,24 +478,24 @@ class Writer:
             value = sum(s.byte << (8 * i) for i in range(f.type.width // 8))
             out.append("%sme := { me with %s := Vector.replicate %d %d#%d }" % (pad, lean_name(f.name), f.count, value, f.type.width))
         elif isinstance(s, CallStmt) and s.call.method.throws:
-            out.append("%slet «called» ← %s" % (pad, self.call(s.call)))
+            out.append("%slet «'called» ← %s" % (pad, self.call(s.call)))
             if not s.call.method.const:
-                out.append("%sme := «called».1" % pad)
-            out.append(self.pass_on(pad, "«called».2"))
+                out.append("%sme := «'called».1" % pad)
+            out.append(self.pass_on(pad, "«'called».2"))
         elif isinstance(s, CallStmt) and s.call.method.lent:     # what it was lent for writing, written back
             m = s.call.method
             lent = [a for (n, _), a in zip(m.params, s.call.args) if n in m.lent]
-            fresh = ["«lent%d'»" % i for i in range(len(lent))]
+            fresh = ["«'lent%d»" % i for i in range(len(lent))]
             # where each part lent, `w.sub( j, n )`, begins: taken before the call, which may write what j is of
             at = {}
             for i, a in enumerate(lent):
                 if isinstance(a, Sub) and a.j is not None:
-                    at[i] = "«at%d»" % i
+                    at[i] = "«'at%d»" % i
                     out.append("%slet %s := %s" % (pad, at[i], self.expr(a.j)))
-            out.append("%slet «called» ← %s" % (pad, self.call(s.call)))
+            out.append("%slet «'called» ← %s" % (pad, self.call(s.call)))
             if not m.const:
-                out.append("%sme := «called».1" % pad)
-            out.append("%slet (_, %s) := «called».2" % (pad, ", ".join(fresh)))
+                out.append("%sme := «'called».1" % pad)
+            out.append("%slet (_, %s) := «'called».2" % (pad, ", ".join(fresh)))
             for i, (a, f) in enumerate(zip(lent, fresh)):
                 if isinstance(a, Sub):      # the part's bytes, put back where they were taken from
                     out.append("%s%s := (← Prooc.Bytes.put %s (%s).toNat %s)" % (pad, lean_name(a.view), lean_name(a.view), at.get(i, "0#64"), f))
@@ -505,19 +505,19 @@ class Writer:
             call = self.call(s.call)
             out.append("%sme := (← %s).1" % (pad, call) if not s.call.method.const else "%slet _ ← %s" % (pad, call))
         elif isinstance(s, FieldDo) and s.method.throws:
-            out.append("%slet «called» ← %s%s%s me.%s%s" % (pad, dom_op(s.klass.k.name, lean_name(s.method.name)), s.klass.ga,
+            out.append("%slet «'called» ← %s%s%s me.%s%s" % (pad, dom_op(s.klass.k.name, lean_name(s.method.name)), s.klass.ga,
                        " ‹FUEL›" if s.method.fuel else "", lean_name(s.field), "".join(" " + self.expr(a) for a in s.args)))
-            out.append("%sme := { me with %s := «called».1 }" % (pad, lean_name(s.field)))
-            out.append(self.pass_on(pad, "«called».2"))
+            out.append("%sme := { me with %s := «'called».1 }" % (pad, lean_name(s.field)))
+            out.append(self.pass_on(pad, "«'called».2"))
         elif isinstance(s, FieldDo):        # the part becomes what its method leaves it
             out.append("%sme := { me with %s := (← %s%s%s me.%s%s).1 }"
                        % (pad, lean_name(s.field), dom_op(s.klass.k.name, lean_name(s.method.name)), s.klass.ga,
                           " ‹FUEL›" if s.method.fuel else "", lean_name(s.field), "".join(" " + self.expr(a) for a in s.args)))
         elif isinstance(s, LocalDo) and s.method.throws:
-            out.append("%slet «called» ← %s%s%s %s%s" % (pad, dom_op(s.klass.k.name, lean_name(s.method.name)), s.klass.ga,
+            out.append("%slet «'called» ← %s%s%s %s%s" % (pad, dom_op(s.klass.k.name, lean_name(s.method.name)), s.klass.ga,
                        " ‹FUEL›" if s.method.fuel else "", lean_name(s.x), "".join(" " + self.expr(a) for a in s.args)))
-            out.append("%s%s := «called».1" % (pad, lean_name(s.x)))
-            out.append(self.pass_on(pad, "«called».2"))
+            out.append("%s%s := «'called».1" % (pad, lean_name(s.x)))
+            out.append(self.pass_on(pad, "«'called».2"))
         elif isinstance(s, LocalDo):        # the local becomes what its method leaves it
             out.append("%s%s := (← %s%s%s %s%s).1"
                        % (pad, lean_name(s.x), dom_op(s.klass.k.name, lean_name(s.method.name)), s.klass.ga,
@@ -529,14 +529,14 @@ class Writer:
             else:
                 out.append("%slet %s%s ← %s" % (pad, "mut " if s.changed else "", lean_name(s.x), made))
         elif isinstance(s, Decl) and isinstance(s.value, Call):     # `T x = method( ... );`: its state, then its answer
-            out.append("%slet «called» ← %s" % (pad, self.call(s.value)))
-            out.append("%sme := «called».1" % pad)
+            out.append("%slet «'called» ← %s" % (pad, self.call(s.value)))
+            out.append("%sme := «'called».1" % pad)
             self.scope.append((s.x, s.type.lean()))
-            out.append("%slet mut %s : %s := «called».2" % (pad, lean_name(s.x), s.type.lean()))
+            out.append("%slet mut %s : %s := «'called».2" % (pad, lean_name(s.x), s.type.lean()))
         elif isinstance(s, Decl) and self.throws_at(s.value):
-            out.append(self.pass_on(pad, self.expr(s.value), "«gave»"))
+            out.append(self.pass_on(pad, self.expr(s.value), "«'gave»"))
             self.scope.append((s.x, s.type.lean()))
-            out.append("%slet mut %s : %s := «gave»" % (pad, lean_name(s.x), s.type.lean()))
+            out.append("%slet mut %s : %s := «'gave»" % (pad, lean_name(s.x), s.type.lean()))
         elif isinstance(s, Decl):
             value = self.expr(s.value)
             self.scope.append((s.x, s.type.lean()))
@@ -549,17 +549,17 @@ class Writer:
                 self.branch(s.other, depth + 1, out)
         elif isinstance(s, Ret) and isinstance(s.value, Call):
             call = self.call(s.value)       # `return method( ... );`: its state, then its answer
-            out.append("%slet «called» ← %s" % (pad, call))
+            out.append("%slet «'called» ← %s" % (pad, call))
             if not s.value.method.const:
-                out.append("%sme := «called».1" % pad)
+                out.append("%sme := «'called».1" % pad)
             if s.value.method.throws:
-                out.append(self.pass_on(pad, "«called».2", "«gave»"))
-                out.append(pad + self.say_return("«gave»"))
+                out.append(self.pass_on(pad, "«'called».2", "«'gave»"))
+                out.append(pad + self.say_return("«'gave»"))
             else:
-                out.append(pad + self.say_return("«called».2"))
+                out.append(pad + self.say_return("«'called».2"))
         elif isinstance(s, Ret) and self.throws_at(s.value):
-            out.append(self.pass_on(pad, self.expr(s.value), "«gave»"))
-            out.append(pad + self.say_return("«gave»"))
+            out.append(self.pass_on(pad, self.expr(s.value), "«'gave»"))
+            out.append(pad + self.say_return("«'gave»"))
         elif isinstance(s, Ret):
             out.append(pad + self.say_return(self.expr(s.value) if s.value is not None else "()"))
         elif isinstance(s, Throw) and self.in_ctor:     # no object is made
@@ -661,8 +661,8 @@ def emit_ctor(k, c):
         f = k.field[i.field]
         if isinstance(i.value, Made) and i.value.ctor.throws:     # what the part's constructor throws, this throws
             made = "%s%s%s" % (dom_op(i.value.klass.k.name, i.value.ctor.name), i.value.klass.ga, "".join(" " + body.expr(a) for a in i.value.args))
-            lines += ["  let .gave «%s» ← %s | return .thrown" % (f.name, made),
-                      "  me := { me with %s := «%s» }" % (lean_name(f.name), f.name)]
+            lines += ["  let .gave «'%s» ← %s | return .thrown" % (f.name, made),
+                      "  me := { me with %s := «'%s» }" % (lean_name(f.name), f.name)]
             continue
         lines.append("  me := { me with %s := %s }" % (lean_name(f.name), field_zero(f) if i.value is None else body.expr(i.value)))
     if c is not None and c.body is not None:
@@ -835,7 +835,9 @@ def emit_model(k, src):
         if m.unread:
             L.append("/- `%s` gives back a value of `%s`, a class that is not read: what it gives back here is nothing, and what is\n"
                      "owed of it is that the bytes that value is made of are there. -/" % (m.name, m.unread))
-        if not m.public:
+        if m.dtor:
+            L.append("/-- The destructor, which wipes: what it leaves is what the object's storage holds when it ends. -/")
+        elif not m.public:
             L.append("/-- `%s` is not public: nothing is owed of it alone, only of the public methods that call it. -/" % m.name)
         if m.rec:       # it calls itself: one call of it, a step, handed what to call for that; then the knot
             L.append("/-- One call of `%s`, which calls itself: where it does, it calls `recur`. -/" % m.name)

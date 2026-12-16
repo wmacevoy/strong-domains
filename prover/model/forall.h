@@ -45,7 +45,9 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <limits>
+#include <new>
 #include <type_traits>
 #include <vector>
 
@@ -254,6 +256,32 @@ private:
   std::vector<std::vector<unsigned char> > samples;
 };
 #endif
+
+/* leaves_nothing( x ): that x's destructor, were it run now, would leave nothing of what x is: what
+   it leaves of x is what it leaves of every value of x's class its invariant keeps (docs/QUEUE.md
+   item 60). Of a class whose destructor wipes (prover/README.md). Read, it is that statement; run
+   small, it is the stronger one a destructor of Strong::wipe alone keeps, that every byte it leaves
+   of x's fields is 0: x copied into storage of zeros (by its copy constructor, so that what C++ leaves
+   between fields is 0 too; by its bytes where it has none), its destructor run there, and every byte
+   read back. */
+template <class C>
+bool leaves_nothing( const C& x )
+{
+  alignas( C ) unsigned char at[sizeof( C )] = {};
+  C* y;
+  if constexpr ( std::is_copy_constructible<C>::value )
+    y = new ( at ) C( x );
+  else {
+    std::memcpy( static_cast<void*>( at ), static_cast<const void*>( &x ), sizeof( C ) );
+    y = reinterpret_cast<C*>( at );
+  }
+  y->~C();
+  const volatile unsigned char* left = at;
+  for ( size_t i = 0; i < sizeof( C ); i++ )
+    if ( left[i] != 0 )
+      return false;
+  return true;
+}
 
 /* `( typename T, T A, T B )` without its parentheses. */
 #define PROOC_UNPAREN( ... ) __VA_ARGS__

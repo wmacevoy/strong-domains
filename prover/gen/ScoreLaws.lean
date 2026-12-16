@@ -32,8 +32,8 @@ class Laws (S : Type) [ABI S] : Prop where
   /-- What `new` expects of its caller, said by Score's ABI: what a user shows to call it. -/
   new_pre_is : ∀ (raw : BitVec 32), ((Score.ABI.new_pre (S := S)) raw ↔ (raw ≤ 100#32))
   /-- claimed: CLAIM( a_score_is_at_most_100 ), up to and between its loops. -/
-  a_score_is_at_most_100 : ((∀ (s1 : S), (Score.ABI.Inv (S := S)) s1 → ((∃ r2, (Score.ABI.number (S := S)) s1 = some (s1, r2) ∧ (r2 ≤ 100#32)) ∧ True)) ∧ True)
+  a_score_is_at_most_100 : ((∀ (s'1 : S), (Score.ABI.Inv (S := S)) s'1 → ((∃ r'2, (Score.ABI.number (S := S)) s'1 = some (s'1, r'2) ∧ (r'2 ≤ 100#32)) ∧ True)) ∧ True)
   /-- claimed: the loop over `n` at line 21: in every round. -/
-  a_score_is_what_it_was_made_of_loop1 : ∀ (n : BitVec 32), 0#32 ≤ n → n ≤ 100#32 → (∃ s1, (Score.ABI.new (S := S)) (n) = some s1 ∧ ((∃ r2, (Score.ABI.number (S := S)) s1 = some (s1, r2) ∧ (r2 = n)) ∧ True))
+  a_score_is_what_it_was_made_of_loop1 : ∀ (n : BitVec 32), 0#32 ≤ n → n ≤ 100#32 → (∃ s'1, (Score.ABI.new (S := S)) (n) = some s'1 ∧ ((∃ r'2, (Score.ABI.number (S := S)) s'1 = some (s'1, r'2) ∧ (r'2 = n)) ∧ True))
 
 end Score

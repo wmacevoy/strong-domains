@@ -3,9 +3,13 @@
 > name leaking into a later loop; a loop's bounds reaching what follows it; a loop variable or object
 > captured by a fresh name (`∃ r2` of a call's result; `k1` and `k` both made `k11`); an inner loop
 > variable shadowing an outer one and taking its bounds. Found in
-> `docs/reviews/2026-12-15-fresh-review-batch-g14-g16.md` and `...-fixes.md` (branch
-> `prover-batch-g14-g16`). What was proved with this prover is being re-checked; this notice comes down
-> when the fix is merged and the re-check is done. See `prover/FINDINGS.md`.
+> `docs/reviews/2026-12-15-fresh-review-batch-g14-g16.md` and `...-fixes.md`. Those four are not proved
+> or refused since 2026-12-16 (`prover-name-hygiene`, merged over its fifth review's HOLD). **Still open:** names
+> are resolved by their spelling, not by clang's declaration, so another variable of a local object's
+> spelling is read as that local (`larger` with `q::bounds`, PROVED, divides by zero on call 100002:
+> `docs/reviews/2026-12-15-fresh-review-name-hygiene-5.md`). What was proved with this prover is being
+> re-checked; this notice comes down when names are resolved by declaration and the re-check is done.
+> See `prover/FINDINGS.md`.
 
 # prover — a spike: C++ is the source, and the product is a proof
 
@@ -56,6 +60,7 @@ prover ... it will get too big to reason about too"). One boundary matters more 
 | `compare.py` | the tree, as the two programs and the script that compare model and C++ | no | no |
 | `subject.py` | a class where it stands in another program: its text, and `pre(...)` at the head of the body | yes | yes |
 | `claims_reader.py`, `claims.py` | a claims file read into the tree; and what is owed of it | the reader | the reader |
+| `hunt_names.py` | claims made at random (seeded) to confuse the translation of names and loops, each false at a value run small does not take: each refused, or what it owes shown false by Lean (part of `test_prooc.py`'s full run) | yes | no |
 | `exchange.py`, `exchange_claims.py` | two classes as the ends of an exchange; and a claims file of the exchange (`model/runs.h`) read into what is owed of every run | no; yes | yes |
 | `lint.py`, `rules/` | the command, and one file per rule, each with its own state | yes | the rules |
 | `ingress.py` | the rule between proved and unproved code, by words | no | yes |
@@ -192,6 +197,9 @@ Chosen on purpose (SE1/U4), and all of it outside the proof:
   proof here says it.
 - **The invariant says enough.** `return true;` is proved as readily as a real one. But it is in
   the C++, a few lines, read with the class: there is no second text to read.
+- **A wipe is made.** `Strong::wipe` (`trusted/wipe.h`) sets every byte of a field to 0 by volatile
+  stores, which a compiler may not drop as dead: read by a person, and read by the generator as a
+  memset of 0 or an assignment of 0 (since 2026-12-15, docs/QUEUE.md item 60).
 - **A window is what it says.** `Strong::subarray<const unsigned char*>` (the program's own
   `subarray.h`, read by a person) is read as the byte view. That its elements are there and stay
   is whoever makes one to keep: `lint.py` holds that it is a local or a parameter and that what a
@@ -214,7 +222,8 @@ Chosen on purpose (SE1/U4), and all of it outside the proof:
   can hand an end bytes that open only if it knows the sealed term they are read as, so it cannot forge
   a frame; and *confidentiality* (not in `Reach`; every secrecy claim reads through it): nothing anyone
   computes from the frames sent tells more than `Network.Knows` of their terms. Of one key, held by one
-  codec, used by one wrapper for one pair of ends, each one state from its constructor on, in one
+  codec, lent (never copied: it holds the key) to one wrapper in its life, never to a second even once
+  the first is gone or ended, for one pair of ends, each one state from its constructor on, in one
   session and never again. Shown wrong by a frame that opens which no end sealed, a payload or the key
   learned from frames, or the key used by a second codec, wrapper or session. Timing is not modelled.
   **Lengths are a second named K4**, the adopter's, stated of its codec beside the theorem
@@ -424,6 +433,26 @@ where either is passed). Not within one array, whose two places may overlap. And
 k], BYTE, n )` of part of an array of bytes, owed within it (`Prooc.fill`). An array of `char` is
 bytes that are only copied: an element of one read or written as a number is refused
 (`model/Stamp.hpp`).
+
+**A destructor that wipes** (since 2026-12-15; docs/QUEUE.md item 60, G15). A destructor that does
+something is read when each of its statements is `Strong::wipe( FIELD );` (`trusted/wipe.h`: every
+byte of one of the class's own fields 0, by volatile stores), or a call of a method of the class of no
+arguments each of whose statements is: anything else, a plain store or a `memset` among them, is
+refused, since a store nothing reads after is dead to a compiler and in a destructor may be removed.
+`Strong::wipe( F )` is read, wherever it stands, as `memset( F, 0, sizeof( F ) )` of an array of
+unsigned numbers or `F = 0` of one. The destructor is the model's `C.destructor`, read after every
+method (it may call any), and is owed only that it commits no memory error from any state the
+invariant keeps (`destructor_safe`): the object ends, so nothing is owed of it after, and a wipe may
+break the invariant (`sample/made/key.h`, whose invariant is that a number is odd). **What it leaves is
+claimed** by `leaves_nothing( x )` (`model/forall.h`): read, what x's destructor leaves of it is what it
+leaves of every value of x's class its invariant keeps (`∀ o, C.Inv o → C.destructor x = C.destructor o`),
+so nothing of what x was is left, said without naming a field; run small, the stronger thing a
+destructor of `Strong::wipe` alone keeps, that every byte it leaves of x is 0 (only run small checks
+zero bytes: a field the invariant fixes and the destructor leaves passes the proof and fails the run). A class whose destructor
+does nothing cannot be asked it. That the stores are made, and not elided, is `wipe.h`'s, read by a
+person; that memory freed is not read by others is the program's. Sample `claims/Key.claims.cpp`,
+proved by the draft; seen red (`test_prooc.py`): a wipe leaving one field out, false run small; a wipe
+by plain stores, and a destructor wiping by `memset`, refused; before it, any such destructor refused.
 
 **Counted** (since 2026-11-29): `std::count( FIELD [+ lo], FIELD + hi, VALUE )`, of one of the
 class's arrays of unsigned numbers (not bytes only copied), from lo up to hi, which are literals
@@ -786,8 +815,13 @@ line of its own that a person must read:
    **Ask, seal, then commit:** the codec opens the frame, the end is asked what it gives back (const),
    the codec seals that into `out`, and only when each has said yes is the end's step taken. So nothing
    is undone, no copy of the end is made, and the codec is handed nonces only rising (a nonce not above
-   every one handed before, or 2^64 - 1, is refused), so never one twice, even when it fails: an end
-   that gives back a nonce the codec failed to seal under is refused from then on (end the link). A
+   every one handed before, or 2^64 - 1, is refused), so never one twice, even when it fails. **A codec
+   that fails to seal ends the link** (since 2026-12-15): whether its library used the nonce is unknown,
+   so every later `take` and `act` of that wrapper is refused and `ended()` says so; the program lets it
+   go, and never lends that codec, its key, again (`frames/run.cpp`, seen red against frames.h before).
+   **The codec is lent, not copied** (the same day; it holds the key, and no copy of secret data is
+   made): `Strong::Frames<C> f( codec )` keeps a reference, a temporary codec is refused (deleted), and
+   the program owns the codec, which outlives the wrapper and is lent to it alone (THE ONE K4). A
    call while another of the wrapper is under way (reentered) is refused. The wrapper keeps no copy of
    the plaintext: the codec seals into `out` and opens into it, wiped once opened. Nothing else of the
    wrapper is public. Lint with `FRAMED_ENDS=A:B` (the ends' classes; unset, the rule checks nothing):
@@ -1058,8 +1092,14 @@ they now run over `Mark( 0 )` and `Mark( 1 )`. Seen red (`test_prooc.py`): a cla
 bool, a claim of every Lamp false at `Lamp( true )`, and a claim over `all<uint32_t>( 1, 0 )`. Not
 yet: a bool in an exchange's claims (refused, saying so).
 
-**Not yet:** arithmetic in a condition; a method's result kept
-in a variable; a class with floats
+**A changing call's result kept** (since 2026-12-15, `claims/Lamp.claims.cpp`; docs/QUEUE.md item 61).
+`bool now = lamp.toggle();` (or any unsigned type): a method of an object made, which may change it,
+called as a statement of its own, and what it gives kept as `now`, which the rest reads as a number
+(`∃ lamp2 now3, Lamp.toggle lamp1 = some (lamp2, now3) ∧ ...`, a name with a `'` no C++ name has, read only in the rest of the chain it is kept in). Kept as the type the method gives, and
+of nothing but such a call (each refused, saying so). Seen red: a toggle giving what the lamp was,
+its state as before, so only the result kept differs, false run small.
+
+**Not yet:** arithmetic in a condition; a class with floats
 (`sample/bottle/bottle.claims.cpp` is such a file, compiled and not proved: queue item 20).
 
 ## Another program's classes, read where they stand
