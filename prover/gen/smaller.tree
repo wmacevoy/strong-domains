@@ -6,6 +6,7 @@
   "name": "smaller",
   "qual": "smaller",
   "place": "smaller.subject.hpp:52:17",
+  "decl": "gen/smaller.subject.hpp:3205",
   "is_function": true,
   "fields": [],
   "field": {
@@ -34,6 +35,7 @@
      "is_bool": false
     },
     "place": "smaller.subject.hpp:52:17",
+    "decl": "gen/smaller.subject.hpp:3205",
     "params": [
      {
       "~": "tuple",
@@ -89,6 +91,7 @@
          "name": "Pile",
          "qual": "Pile",
          "place": "smaller.subject.hpp:25:7",
+         "decl": "gen/smaller.subject.hpp:2700",
          "is_function": false,
          "fields": [
           {
@@ -158,6 +161,7 @@
            "public": true,
            "result": null,
            "place": "smaller.subject.hpp:30:8",
+           "decl": "gen/smaller.subject.hpp:2770",
            "params": [
             {
              "~": "tuple",
@@ -372,7 +376,16 @@
            "unread": null,
            "usr": "c:@S@Pile@F@add#i#",
            "dtor": false,
-           "throws_said": null
+           "throws_said": null,
+           "param_decls": {
+            "~": "dict",
+            "items": [
+             [
+              "x",
+              "gen/smaller.subject.hpp:2784"
+             ]
+            ]
+           }
           },
           {
            "~": "Method",
@@ -387,6 +400,7 @@
             "is_bool": false
            },
            "place": "smaller.subject.hpp:36:12",
+           "decl": "gen/smaller.subject.hpp:2871",
            "params": [],
            "declared": [],
            "lengths": {
@@ -528,6 +542,7 @@
            "public": true,
            "result": null,
            "place": "smaller.subject.hpp:28:3",
+           "decl": "gen/smaller.subject.hpp:2717",
            "params": [],
            "declared": [],
            "lengths": {
@@ -565,6 +580,15 @@
               "place": "smaller.subject.hpp:28:28",
               "parens": 0,
               "value": false
+             },
+             "decls": {
+              "~": "dict",
+              "items": [
+               [
+                "field",
+                "gen/smaller.subject.hpp:3102"
+               ]
+              ]
              }
             },
             {
@@ -585,6 +609,15 @@
                "signed": false,
                "is_bool": false
               }
+             },
+             "decls": {
+              "~": "dict",
+              "items": [
+               [
+                "field",
+                "gen/smaller.subject.hpp:3120"
+               ]
+              ]
              }
             }
            ],
@@ -690,7 +723,16 @@
         "~": "ref",
         "to": 7
        },
-       "changed": true
+       "changed": true,
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/smaller.subject.hpp:3257"
+         ]
+        ]
+       }
       },
       {
        "~": "LocalDo",
@@ -733,7 +775,16 @@
          "cast": false,
          "same": true
         }
-       ]
+       ],
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/smaller.subject.hpp:3257"
+         ]
+        ]
+       }
       },
       {
        "~": "LocalDo",
@@ -776,7 +827,16 @@
          "cast": false,
          "same": true
         }
-       ]
+       ],
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/smaller.subject.hpp:3257"
+         ]
+        ]
+       }
       },
       {
        "~": "Ret",
@@ -797,7 +857,16 @@
         },
         "args": [],
         "fn": false,
-        "field": false
+        "field": false,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "obj",
+           "gen/smaller.subject.hpp:3257"
+          ]
+         ]
+        }
        }
       }
      ]
@@ -842,7 +911,20 @@
     "unread": null,
     "usr": "c:@F@smaller#i#i#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "a",
+       "gen/smaller.subject.hpp:3223"
+      ],
+      [
+       "b",
+       "gen/smaller.subject.hpp:3235"
+      ]
+     ]
+    }
    }
   ],
   "public": [

@@ -2847,6 +2847,63 @@ SPELLED = [re.compile(r"self\.(objects|made|views|raw|closed_locals|unread|fille
            re.compile(r"Name\(named\(\w+(\[0\])?\.spelling\), *(\"param\"|\"local\"|\"object\"|what)")]
 
 
+def tree_names(gen=os.path.join(HERE, "gen")):
+    """Every name a tree holds is bound to a declaration (docs/QUEUE.md item 62): of each gen/C.tree, a
+    Name's decl, a field's, a method's, a class's and a closed set's, and each name a node holds as a
+    string (cxx.Node.decls: every one cxx.FIELD_NAMED and PARAM_NAMED list, and each a declaration
+    in the body makes); and where each says, the text read has that name's spelling. (Seen red,
+    2026-12-16: the 12 windows a method hands on whole had no decl; a class whose methods say pre(...)
+    had its decls in the .read.hpp's text, said of the .hpp's file: 154 of 1,075.)"""
+    import cxx
+    texts = {}
+
+    def at(decl, spelling):
+        path, off = decl.rsplit(":", 1)
+        full = os.path.join(HERE, path)
+        if full not in texts:
+            texts[full] = open(full, "rb").read() if os.path.exists(full) else None
+        t = texts[full]
+        return t is not None and t[int(off):int(off) + len(spelling.encode())] == spelling.encode()
+
+    def value(node, key):
+        parts = key.split(".")
+        v = getattr(node, parts[0])
+        for i in parts[1:]:
+            v = v[int(i)]
+        return v
+
+    must = {cxx.Decl: ("x",), cxx.ViewDecl: ("x",), cxx.ObjDecl: ("x",), cxx.Gives: ("x",), cxx.LocalDo: ("x",),
+            cxx.OtherCall: ("obj",), cxx.Getter: ("method",), cxx.Virtual: ("closed", "method"),
+            cxx.MakeShared: ("closed",), cxx.OutCall: ("name",)}
+    bad, seen = [], 0
+    for f in sorted(os.listdir(gen)):
+        if not f.endswith(".tree"):
+            continue
+        k = treefile.read(open(os.path.join(gen, f), encoding="utf-8").read())
+        for x in treefile.objects(k):
+            name = type(x).__name__
+            if name in ("Name", "Field"):
+                seen += 1
+                if not x.decl or not at(x.decl, x.x if name == "Name" else x.name):
+                    bad.append("%s: %s %s at %r" % (f, name, getattr(x, "x", getattr(x, "name", "")), x.decl))
+            elif name in ("Method", "Klass", "Closed"):
+                seen += 1
+                if not getattr(x, "decl", ""):
+                    bad.append("%s: %s %s, no decl" % (f, name, x.name))
+            if not isinstance(x, cxx.Node):
+                continue
+            keys = [a for a in cxx.FIELD_NAMED.get(type(x), ()) + cxx.PARAM_NAMED.get(type(x), ()) + must.get(type(x), ())
+                    if getattr(x, a) is not None]
+            for key in list(dict.fromkeys(keys + list(x.decls))):
+                seen += 1
+                v = value(x, key)
+                v = getattr(v, "name", v)       # (a method a node holds: its name)
+                if key not in x.decls or not (at(x.decls[key], v) or (name == "OtherCall" and x.fn)):
+                    bad.append("%s: %s.%s %r at %r" % (f, name, key, v, x.decls.get(key)))
+    check("every name a tree holds is bound to a declaration of its spelling (%d)" % seen, not bad and seen > 0,
+          "%d not: %s" % (len(bad), "; ".join(bad[:6])))
+
+
 def binding_guard(path=os.path.join(HERE, "reader.py")):
     lines = [(i + 1, l) for i, l in enumerate(open(path).read().split("\n")) if any(p.search(l) for p in SPELLED)]
     check("names: reader.py binds no local, parameter or method by its spelling (%d lines do)" % len(lines), not lines,
@@ -2878,11 +2935,15 @@ if os.environ.get("ONLY") == "scope":
 elif os.environ.get("ONLY") == "ingress":     # (while working: the ingress rule's cases alone)
     ingress_cases()
     RED = []
+elif sys.argv[1:2] == ["--trees"]:      # (while working: the trees' names alone)
+    tree_names()
+    RED = []
 elif sys.argv[1:2] == ["--frames"]:     # frames/check.sh: the rule's cases alone
     frames_cases()
     RED = []
 elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every case that needs no Lean, and the red cases of NAME...
     names = set(sys.argv[2:])
+    tree_names()
     binding_guard()
     refusals()
     fixed_windows()
@@ -2902,6 +2963,7 @@ elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every c
 elif len(sys.argv) > 1:      # only the red cases whose names have one of these words
     RED = [c for c in RED if any(w in c[0] for w in sys.argv[1:])]
 else:
+    tree_names()
     binding_guard()
     refusals()
     lean_words()

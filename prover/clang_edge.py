@@ -57,12 +57,20 @@ def where(cursor):
                          loc.line, loc.column)
 
 
+# A file read as a text other than its own (prooc.py: a class whose methods say pre(...) is read as the
+# text with_pre makes of it, written beside it as .read.hpp): {its path: the path of that text}. An
+# offset in it is an offset in that text, so declared_at names that text's file.
+READ_AS = {}
+
+
 def declared_at(cursor):
     """Where a declaration stands, as the tree names it (treefile.py): "FILE:OFFSET", the file relative to
-    the directory the prover runs in and the offset in bytes. Not its USR: a program's own forall.h
-    declaring `all<>` gets the USR of the real one."""
+    the directory the prover runs in and the offset in bytes, of the text read (READ_AS). Not its USR: a
+    program's own forall.h declaring `all<>` gets the USR of the real one."""
     loc = cursor.location
-    return "%s:%d" % (os.path.relpath(loc.file.name) if loc.file else "?", loc.offset)
+    if not loc.file:
+        return "?:%d" % loc.offset
+    return "%s:%d" % (os.path.relpath(READ_AS.get(os.path.abspath(loc.file.name), loc.file.name)), loc.offset)
 
 
 def operator_of(cursor):

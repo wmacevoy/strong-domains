@@ -6,6 +6,7 @@
   "name": "Bits",
   "qual": "Bits",
   "place": "Bits.hpp:11:7",
+  "decl": "model/Bits.hpp:351",
   "is_function": false,
   "fields": [
    {
@@ -53,6 +54,7 @@
     "public": true,
     "result": null,
     "place": "Bits.hpp:18:8",
+    "decl": "model/Bits.hpp:414",
     "params": [
      {
       "~": "tuple",
@@ -106,7 +108,16 @@
          "is_bool": false
         }
        },
-       "word": "uint64_t"
+       "word": "uint64_t",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "model/Bits.hpp:456"
+         ]
+        ]
+       }
       },
       {
        "~": "Set",
@@ -282,7 +293,16 @@
     "unread": null,
     "usr": "c:@S@Bits@F@put#l#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "n",
+       "model/Bits.hpp:427"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -297,6 +317,7 @@
      "is_bool": false
     },
     "place": "Bits.hpp:24:12",
+    "decl": "model/Bits.hpp:518",
     "params": [
      {
       "~": "tuple",
@@ -472,7 +493,16 @@
     "unread": null,
     "usr": "c:@S@Bits@F@has#l#1",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "n",
+       "model/Bits.hpp:531"
+      ]
+     ]
+    }
    }
   ],
   "public": [
@@ -501,6 +531,7 @@
     "public": true,
     "result": null,
     "place": "Bits.hpp:13:3",
+    "decl": "model/Bits.hpp:368",
     "params": [],
     "declared": [],
     "lengths": {

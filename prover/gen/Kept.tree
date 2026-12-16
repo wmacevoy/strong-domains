@@ -6,6 +6,7 @@
   "name": "Kept",
   "qual": "Kept",
   "place": "Kept.subject.hpp:26:7",
+  "decl": "gen/Kept.subject.hpp:2694",
   "is_function": false,
   "fields": [
    {
@@ -75,6 +76,7 @@
     "public": false,
     "result": null,
     "place": "Kept.subject.hpp:33:8",
+    "decl": "gen/Kept.subject.hpp:2855",
     "params": [
      {
       "~": "tuple",
@@ -119,7 +121,16 @@
          "~": "Size",
          "place": "Kept.subject.hpp:35:10",
          "parens": 0,
-         "view": "part"
+         "view": "part",
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "view",
+            "gen/Kept.subject.hpp:2900"
+           ]
+          ]
+         }
         },
         "b": {
          "~": "Lit",
@@ -190,7 +201,20 @@
        },
        "src_obj": null,
        "dst_num": null,
-       "src_num": null
+       "src_num": null,
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "field",
+          "gen/Kept.subject.hpp:2775"
+         ],
+         [
+          "src_view",
+          "gen/Kept.subject.hpp:2900"
+         ]
+        ]
+       }
       },
       {
        "~": "Set",
@@ -266,7 +290,16 @@
     "unread": null,
     "usr": "c:@S@Kept@F@take#$@N@Strong@S@subarray>#*1c#v#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "part",
+       "gen/Kept.subject.hpp:2900"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -281,6 +314,7 @@
      "is_bool": false
     },
     "place": "Kept.subject.hpp:57:12",
+    "decl": "gen/Kept.subject.hpp:3561",
     "params": [
      {
       "~": "tuple",
@@ -325,7 +359,16 @@
          "~": "Size",
          "place": "Kept.subject.hpp:59:10",
          "parens": 0,
-         "view": "data"
+         "view": "data",
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "view",
+            "gen/Kept.subject.hpp:3606"
+           ]
+          ]
+         }
         },
         "b": {
          "~": "Lit",
@@ -409,7 +452,20 @@
        },
        "src_obj": null,
        "dst_num": null,
-       "src_num": null
+       "src_num": null,
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "field",
+          "gen/Kept.subject.hpp:2775"
+         ],
+         [
+          "src_view",
+          "gen/Kept.subject.hpp:3606"
+         ]
+        ]
+       }
       },
       {
        "~": "Set",
@@ -508,7 +564,16 @@
     "unread": null,
     "usr": "c:@S@Kept@F@keep#$@N@Strong@S@subarray>#*1c#v#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "data",
+       "gen/Kept.subject.hpp:3606"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -523,6 +588,7 @@
      "is_bool": false
     },
     "place": "Kept.subject.hpp:68:12",
+    "decl": "gen/Kept.subject.hpp:3847",
     "params": [
      {
       "~": "tuple",
@@ -567,7 +633,16 @@
          "~": "Size",
          "place": "Kept.subject.hpp:70:10",
          "parens": 0,
-         "view": "data"
+         "view": "data",
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "view",
+            "gen/Kept.subject.hpp:3897"
+           ]
+          ]
+         }
         },
         "b": {
          "~": "Lit",
@@ -659,7 +734,16 @@
             "is_bool": false
            }
           },
-          "field": null
+          "field": null,
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "view",
+             "gen/Kept.subject.hpp:3897"
+            ]
+           ]
+          }
          }
         ]
        }
@@ -744,7 +828,16 @@
     "unread": null,
     "usr": "c:@S@Kept@F@keep_from#$@N@Strong@S@subarray>#*1c#v#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "data",
+       "gen/Kept.subject.hpp:3897"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -754,6 +847,7 @@
     "public": true,
     "result": null,
     "place": "Kept.subject.hpp:78:8",
+    "decl": "gen/Kept.subject.hpp:4105",
     "params": [
      {
       "~": "tuple",
@@ -804,7 +898,7 @@
           "parens": 0,
           "x": "data",
           "what": "param",
-          "decl": ""
+          "decl": "gen/Kept.subject.hpp:4154"
          }
         ]
        }
@@ -832,7 +926,16 @@
     "unread": null,
     "usr": "c:@S@Kept@F@keep_all#$@N@Strong@S@subarray>#*1c#v#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "data",
+       "gen/Kept.subject.hpp:4154"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -842,6 +945,7 @@
     "public": true,
     "result": null,
     "place": "Kept.subject.hpp:82:8",
+    "decl": "gen/Kept.subject.hpp:4394",
     "params": [
      {
       "~": "tuple",
@@ -972,7 +1076,16 @@
             "written": "0",
             "converted": null
            },
-           "lit": 0
+           "lit": 0,
+           "decls": {
+            "~": "dict",
+            "items": [
+             [
+              "field",
+              "gen/Kept.subject.hpp:2775"
+             ]
+            ]
+           }
           },
           "value": {
            "~": "Lit",
@@ -1030,7 +1143,16 @@
     "unread": null,
     "usr": "c:@S@Kept@F@forget#i#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "forget",
+       "gen/Kept.subject.hpp:4411"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -1045,6 +1167,7 @@
      "is_bool": false
     },
     "place": "Kept.subject.hpp:91:12",
+    "decl": "gen/Kept.subject.hpp:4565",
     "params": [
      {
       "~": "tuple",
@@ -1221,7 +1344,16 @@
            "cast": false,
            "same": true
           },
-          "lit": null
+          "lit": null,
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "field",
+             "gen/Kept.subject.hpp:2775"
+            ]
+           ]
+          }
          },
          "cast": false,
          "same": false
@@ -1265,7 +1397,16 @@
     "unread": null,
     "usr": "c:@S@Kept@F@byte#i#1",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "i",
+       "gen/Kept.subject.hpp:4580"
+      ]
+     ]
+    }
    }
   ],
   "public": [
@@ -1306,6 +1447,7 @@
     "public": true,
     "result": null,
     "place": "Kept.subject.hpp:43:3",
+    "decl": "gen/Kept.subject.hpp:3027",
     "params": [],
     "declared": [],
     "lengths": {
@@ -1351,6 +1493,15 @@
         "signed": false,
         "is_bool": false
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Kept.subject.hpp:2721"
+        ]
+       ]
       }
      },
      {
@@ -1358,7 +1509,16 @@
       "place": "Kept.subject.hpp:43:31",
       "parens": 0,
       "field": "bytes",
-      "value": null
+      "value": null,
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Kept.subject.hpp:2775"
+        ]
+       ]
+      }
      }
     ],
     "unread": null,
@@ -1373,6 +1533,7 @@
     "public": true,
     "result": null,
     "place": "Kept.subject.hpp:46:12",
+    "decl": "gen/Kept.subject.hpp:3155",
     "params": [
      {
       "~": "tuple",
@@ -1417,7 +1578,16 @@
          "~": "Size",
          "place": "Kept.subject.hpp:48:10",
          "parens": 0,
-         "view": "data"
+         "view": "data",
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "view",
+            "gen/Kept.subject.hpp:3200"
+           ]
+          ]
+         }
         },
         "b": {
          "~": "Lit",
@@ -1487,7 +1657,20 @@
        },
        "src_obj": null,
        "dst_num": null,
-       "src_num": null
+       "src_num": null,
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "field",
+          "gen/Kept.subject.hpp:2775"
+         ],
+         [
+          "src_view",
+          "gen/Kept.subject.hpp:3200"
+         ]
+        ]
+       }
       }
      ]
     },
@@ -1553,6 +1736,15 @@
         "signed": false,
         "is_bool": false
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Kept.subject.hpp:2721"
+        ]
+       ]
       }
      },
      {
@@ -1560,7 +1752,16 @@
       "place": "Kept.subject.hpp:46:104",
       "parens": 0,
       "field": "bytes",
-      "value": null
+      "value": null,
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Kept.subject.hpp:2775"
+        ]
+       ]
+      }
      }
     ],
     "unread": null,
@@ -1568,7 +1769,16 @@
     "dtor": false,
     "throws_said": [
      "std::length_error"
-    ]
+    ],
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "data",
+       "gen/Kept.subject.hpp:3200"
+      ]
+     ]
+    }
    }
   ],
   "factories": [],

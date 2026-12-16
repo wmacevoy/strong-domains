@@ -6,6 +6,7 @@
   "name": "Receiver",
   "qual": "Receiver",
   "place": "Receiver.subject.hpp:150:7",
+  "decl": "gen/Receiver.subject.hpp:9965",
   "is_function": false,
   "fields": [
    {
@@ -113,6 +114,7 @@
     "public": true,
     "result": null,
     "place": "Receiver.subject.hpp:163:8",
+    "decl": "gen/Receiver.subject.hpp:10297",
     "params": [
      {
       "~": "tuple",
@@ -174,7 +176,16 @@
          "~": "Size",
          "place": "Receiver.subject.hpp:165:10",
          "parens": 0,
-         "view": "out"
+         "view": "out",
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "view",
+            "gen/Receiver.subject.hpp:10354"
+           ]
+          ]
+         }
         },
         "b": {
          "~": "Lit",
@@ -298,6 +309,15 @@
         },
         "cast": true,
         "same": true
+       },
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "view",
+          "gen/Receiver.subject.hpp:10354"
+         ]
+        ]
        }
       },
       {
@@ -391,6 +411,15 @@
         },
         "cast": true,
         "same": true
+       },
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "view",
+          "gen/Receiver.subject.hpp:10354"
+         ]
+        ]
        }
       },
       {
@@ -484,6 +513,15 @@
         },
         "cast": true,
         "same": true
+       },
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "view",
+          "gen/Receiver.subject.hpp:10354"
+         ]
+        ]
        }
       },
       {
@@ -577,6 +615,15 @@
         },
         "cast": true,
         "same": true
+       },
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "view",
+          "gen/Receiver.subject.hpp:10354"
+         ]
+        ]
        }
       },
       {
@@ -670,6 +717,15 @@
         },
         "cast": true,
         "same": true
+       },
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "view",
+          "gen/Receiver.subject.hpp:10354"
+         ]
+        ]
        }
       },
       {
@@ -763,6 +819,15 @@
         },
         "cast": true,
         "same": true
+       },
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "view",
+          "gen/Receiver.subject.hpp:10354"
+         ]
+        ]
        }
       },
       {
@@ -856,6 +921,15 @@
         },
         "cast": true,
         "same": true
+       },
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "view",
+          "gen/Receiver.subject.hpp:10354"
+         ]
+        ]
        }
       },
       {
@@ -941,6 +1015,15 @@
         },
         "cast": true,
         "same": true
+       },
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "view",
+          "gen/Receiver.subject.hpp:10354"
+         ]
+        ]
        }
       }
      ]
@@ -1117,7 +1200,20 @@
     "unread": null,
     "usr": "c:@S@Receiver@F@write_head#l#$@N@Strong@S@subarray>#*c#v#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "n",
+       "gen/Receiver.subject.hpp:10318"
+      ],
+      [
+       "out",
+       "gen/Receiver.subject.hpp:10354"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -1129,6 +1225,7 @@
      "~": "TermT"
     },
     "place": "Receiver.subject.hpp:178:16",
+    "decl": "gen/Receiver.subject.hpp:10890",
     "params": [
      {
       "~": "tuple",
@@ -1192,9 +1289,27 @@
           "decl": "gen/Receiver.subject.hpp:10934"
          }
         ],
-        "gives": "term"
+        "gives": "term",
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "name",
+           "gen/Receiver.subject.hpp:5387"
+          ]
+         ]
+        }
        },
-       "word": "Strong"
+       "word": "Strong",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/Receiver.subject.hpp:10970"
+         ]
+        ]
+       }
       },
       {
        "~": "Decl",
@@ -1219,9 +1334,27 @@
           "decl": "gen/Receiver.subject.hpp:10934"
          }
         ],
-        "gives": "term"
+        "gives": "term",
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "name",
+           "gen/Receiver.subject.hpp:5484"
+          ]
+         ]
+        }
        },
-       "word": "Strong"
+       "word": "Strong",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/Receiver.subject.hpp:11017"
+         ]
+        ]
+       }
       },
       {
        "~": "Ite",
@@ -1242,7 +1375,16 @@
           "decl": "gen/Receiver.subject.hpp:10970"
          }
         ],
-        "gives": "bool"
+        "gives": "bool",
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "name",
+           "gen/Receiver.subject.hpp:5582"
+          ]
+         ]
+        }
        },
        "then": {
         "~": "Block",
@@ -1275,9 +1417,27 @@
              "decl": "gen/Receiver.subject.hpp:10970"
             }
            ],
-           "gives": "u64"
+           "gives": "u64",
+           "decls": {
+            "~": "dict",
+            "items": [
+             [
+              "name",
+              "gen/Receiver.subject.hpp:5721"
+             ]
+            ]
+           }
           },
-          "word": "uint64_t"
+          "word": "uint64_t",
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "x",
+             "gen/Receiver.subject.hpp:11099"
+            ]
+           ]
+          }
          },
          {
           "~": "Ite",
@@ -1488,7 +1648,16 @@
                  "gives": "bool"
                 }
                },
-               "word": "bool"
+               "word": "bool",
+               "decls": {
+                "~": "dict",
+                "items": [
+                 [
+                  "x",
+                  "gen/Receiver.subject.hpp:11184"
+                 ]
+                ]
+               }
               },
               {
                "~": "Set",
@@ -1718,7 +1887,16 @@
             }
            }
           ],
-          "gives": "term"
+          "gives": "term",
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "name",
+             "gen/Receiver.subject.hpp:5003"
+            ]
+           ]
+          }
          },
          {
           "~": "TermOp",
@@ -1741,10 +1919,28 @@
             }
            }
           ],
-          "gives": "term"
+          "gives": "term",
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "name",
+             "gen/Receiver.subject.hpp:5003"
+            ]
+           ]
+          }
          }
         ],
-        "gives": "term"
+        "gives": "term",
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "name",
+           "gen/Receiver.subject.hpp:5225"
+          ]
+         ]
+        }
        }
       }
      ]
@@ -1874,7 +2070,20 @@
     "unread": null,
     "usr": "c:@S@Receiver@F@receive#l#&1$@N@Strong@S@Term#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "from",
+       "gen/Receiver.subject.hpp:10908"
+      ],
+      [
+       "got",
+       "gen/Receiver.subject.hpp:10934"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -1886,6 +2095,7 @@
      "~": "TermT"
     },
     "place": "Receiver.subject.hpp:199:16",
+    "decl": "gen/Receiver.subject.hpp:11674",
     "params": [
      {
       "~": "tuple",
@@ -2055,7 +2265,16 @@
                    "view": "head",
                    "index": null,
                    "lit": 0,
-                   "whole": true
+                   "whole": true,
+                   "decls": {
+                    "~": "dict",
+                    "items": [
+                     [
+                      "view",
+                      "gen/Receiver.subject.hpp:11712"
+                     ]
+                    ]
+                   }
                   },
                   "cast": false,
                   "same": false
@@ -2115,7 +2334,16 @@
                    "view": "head",
                    "index": null,
                    "lit": 1,
-                   "whole": true
+                   "whole": true,
+                   "decls": {
+                    "~": "dict",
+                    "items": [
+                     [
+                      "view",
+                      "gen/Receiver.subject.hpp:11712"
+                     ]
+                    ]
+                   }
                   },
                   "cast": false,
                   "same": false
@@ -2176,7 +2404,16 @@
                   "view": "head",
                   "index": null,
                   "lit": 2,
-                  "whole": true
+                  "whole": true,
+                  "decls": {
+                   "~": "dict",
+                   "items": [
+                    [
+                     "view",
+                     "gen/Receiver.subject.hpp:11712"
+                    ]
+                   ]
+                  }
                  },
                  "cast": false,
                  "same": false
@@ -2237,7 +2474,16 @@
                  "view": "head",
                  "index": null,
                  "lit": 3,
-                 "whole": true
+                 "whole": true,
+                 "decls": {
+                  "~": "dict",
+                  "items": [
+                   [
+                    "view",
+                    "gen/Receiver.subject.hpp:11712"
+                   ]
+                  ]
+                 }
                 },
                 "cast": false,
                 "same": false
@@ -2298,7 +2544,16 @@
                 "view": "head",
                 "index": null,
                 "lit": 4,
-                "whole": true
+                "whole": true,
+                "decls": {
+                 "~": "dict",
+                 "items": [
+                  [
+                   "view",
+                   "gen/Receiver.subject.hpp:11712"
+                  ]
+                 ]
+                }
                },
                "cast": false,
                "same": false
@@ -2359,7 +2614,16 @@
                "view": "head",
                "index": null,
                "lit": 5,
-               "whole": true
+               "whole": true,
+               "decls": {
+                "~": "dict",
+                "items": [
+                 [
+                  "view",
+                  "gen/Receiver.subject.hpp:11712"
+                 ]
+                ]
+               }
               },
               "cast": false,
               "same": false
@@ -2420,7 +2684,16 @@
               "view": "head",
               "index": null,
               "lit": 6,
-              "whole": true
+              "whole": true,
+              "decls": {
+               "~": "dict",
+               "items": [
+                [
+                 "view",
+                 "gen/Receiver.subject.hpp:11712"
+                ]
+               ]
+              }
              },
              "cast": false,
              "same": false
@@ -2472,7 +2745,16 @@
            "view": "head",
            "index": null,
            "lit": 7,
-           "whole": true
+           "whole": true,
+           "decls": {
+            "~": "dict",
+            "items": [
+             [
+              "view",
+              "gen/Receiver.subject.hpp:11712"
+             ]
+            ]
+           }
           },
           "cast": false,
           "same": false
@@ -2481,7 +2763,16 @@
          "same": true
         }
        },
-       "word": "uint64_t"
+       "word": "uint64_t",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/Receiver.subject.hpp:11809"
+         ]
+        ]
+       }
       },
       {
        "~": "Decl",
@@ -2567,7 +2858,16 @@
               "same": true
              }
             ],
-            "gives": "term"
+            "gives": "term",
+            "decls": {
+             "~": "dict",
+             "items": [
+              [
+               "name",
+               "gen/Receiver.subject.hpp:5003"
+              ]
+             ]
+            }
            },
            {
             "~": "Name",
@@ -2578,11 +2878,29 @@
             "decl": "gen/Receiver.subject.hpp:11738"
            }
           ],
-          "gives": "term"
+          "gives": "term",
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "name",
+             "gen/Receiver.subject.hpp:5225"
+            ]
+           ]
+          }
          }
         ]
        },
-       "word": "Strong"
+       "word": "Strong",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/Receiver.subject.hpp:12269"
+         ]
+        ]
+       }
       },
       {
        "~": "CallStmt",
@@ -2618,10 +2936,28 @@
               "decl": "gen/Receiver.subject.hpp:12269"
              }
             ],
-            "gives": "term"
+            "gives": "term",
+            "decls": {
+             "~": "dict",
+             "items": [
+              [
+               "name",
+               "gen/Receiver.subject.hpp:5387"
+              ]
+             ]
+            }
            }
           ],
-          "gives": "u64"
+          "gives": "u64",
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "name",
+             "gen/Receiver.subject.hpp:5721"
+            ]
+           ]
+          }
          },
          {
           "~": "Name",
@@ -2629,7 +2965,7 @@
           "parens": 0,
           "x": "out",
           "what": "param",
-          "decl": ""
+          "decl": "gen/Receiver.subject.hpp:11777"
          }
         ]
        }
@@ -2653,7 +2989,16 @@
           "decl": "gen/Receiver.subject.hpp:12269"
          }
         ],
-        "gives": "term"
+        "gives": "term",
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "name",
+           "gen/Receiver.subject.hpp:5484"
+          ]
+         ]
+        }
        }
       }
      ]
@@ -2858,7 +3203,28 @@
     "unread": null,
     "usr": "c:@S@Receiver@F@take#l#$@N@Strong@S@fixed>#Vl8#v#&1$@N@Strong@S@Term#$@N@Strong@S@subarray>#*c#v#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "from",
+       "gen/Receiver.subject.hpp:11689"
+      ],
+      [
+       "head",
+       "gen/Receiver.subject.hpp:11712"
+      ],
+      [
+       "body",
+       "gen/Receiver.subject.hpp:11738"
+      ],
+      [
+       "out",
+       "gen/Receiver.subject.hpp:11777"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -2870,6 +3236,7 @@
      "~": "TermT"
     },
     "place": "Receiver.subject.hpp:210:16",
+    "decl": "gen/Receiver.subject.hpp:12443",
     "params": [
      {
       "~": "tuple",
@@ -2928,7 +3295,16 @@
             }
            }
           ],
-          "gives": "term"
+          "gives": "term",
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "name",
+             "gen/Receiver.subject.hpp:5003"
+            ]
+           ]
+          }
          },
          {
           "~": "TermOp",
@@ -2951,10 +3327,28 @@
             }
            }
           ],
-          "gives": "term"
+          "gives": "term",
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "name",
+             "gen/Receiver.subject.hpp:5003"
+            ]
+           ]
+          }
          }
         ],
-        "gives": "term"
+        "gives": "term",
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "name",
+           "gen/Receiver.subject.hpp:5225"
+          ]
+         ]
+        }
        }
       }
      ]
@@ -2995,7 +3389,16 @@
     "unread": null,
     "usr": "c:@S@Receiver@F@act#&1$@N@Strong@S@Term#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "given",
+       "gen/Receiver.subject.hpp:12485"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -3007,6 +3410,7 @@
      "~": "TermT"
     },
     "place": "Receiver.subject.hpp:216:16",
+    "decl": "gen/Receiver.subject.hpp:12628",
     "params": [
      {
       "~": "tuple",
@@ -3080,7 +3484,16 @@
          }
         ]
        },
-       "word": "Strong"
+       "word": "Strong",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/Receiver.subject.hpp:12730"
+         ]
+        ]
+       }
       },
       {
        "~": "CallStmt",
@@ -3116,10 +3529,28 @@
               "decl": "gen/Receiver.subject.hpp:12730"
              }
             ],
-            "gives": "term"
+            "gives": "term",
+            "decls": {
+             "~": "dict",
+             "items": [
+              [
+               "name",
+               "gen/Receiver.subject.hpp:5387"
+              ]
+             ]
+            }
            }
           ],
-          "gives": "u64"
+          "gives": "u64",
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "name",
+             "gen/Receiver.subject.hpp:5721"
+            ]
+           ]
+          }
          },
          {
           "~": "Name",
@@ -3127,7 +3558,7 @@
           "parens": 0,
           "x": "out",
           "what": "param",
-          "decl": ""
+          "decl": "gen/Receiver.subject.hpp:12694"
          }
         ]
        }
@@ -3151,7 +3582,16 @@
           "decl": "gen/Receiver.subject.hpp:12730"
          }
         ],
-        "gives": "term"
+        "gives": "term",
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "name",
+           "gen/Receiver.subject.hpp:5484"
+          ]
+         ]
+        }
        }
       }
      ]
@@ -3207,7 +3647,20 @@
     "unread": null,
     "usr": "c:@S@Receiver@F@send#&1$@N@Strong@S@Term#$@N@Strong@S@subarray>#*c#v#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "given",
+       "gen/Receiver.subject.hpp:12654"
+      ],
+      [
+       "out",
+       "gen/Receiver.subject.hpp:12694"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -3219,6 +3672,7 @@
      "~": "TermT"
     },
     "place": "Receiver.subject.hpp:224:16",
+    "decl": "gen/Receiver.subject.hpp:12962",
     "params": [],
     "declared": [],
     "lengths": {
@@ -3281,6 +3735,7 @@
      "is_bool": false
     },
     "place": "Receiver.subject.hpp:229:12",
+    "decl": "gen/Receiver.subject.hpp:13021",
     "params": [],
     "declared": [],
     "lengths": {
@@ -3362,6 +3817,7 @@
      "is_bool": false
     },
     "place": "Receiver.subject.hpp:235:12",
+    "decl": "gen/Receiver.subject.hpp:13168",
     "params": [],
     "declared": [],
     "lengths": {
@@ -3481,6 +3937,7 @@
     "public": true,
     "result": null,
     "place": "Receiver.subject.hpp:153:3",
+    "decl": "gen/Receiver.subject.hpp:9986",
     "params": [],
     "declared": [],
     "lengths": {
@@ -3575,7 +4032,16 @@
           }
          }
         ],
-        "gives": "term"
+        "gives": "term",
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "name",
+           "gen/Receiver.subject.hpp:5003"
+          ]
+         ]
+        }
        }
       },
       {

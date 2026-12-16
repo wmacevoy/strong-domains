@@ -6,6 +6,7 @@
   "name": "Bounds",
   "qual": "Bounds",
   "place": "Bounds.subject.hpp:25:7",
+  "decl": "gen/Bounds.read.hpp:2677",
   "is_function": false,
   "fields": [
    {
@@ -21,7 +22,7 @@
     "count": null,
     "chars": false,
     "buffer": null,
-    "decl": "gen/Bounds.subject.hpp:3290"
+    "decl": "gen/Bounds.read.hpp:3290"
    },
    {
     "~": "Field",
@@ -36,7 +37,7 @@
     "count": null,
     "chars": false,
     "buffer": null,
-    "decl": "gen/Bounds.subject.hpp:3308"
+    "decl": "gen/Bounds.read.hpp:3308"
    },
    {
     "~": "Field",
@@ -51,7 +52,7 @@
     "count": null,
     "chars": false,
     "buffer": null,
-    "decl": "gen/Bounds.subject.hpp:3323"
+    "decl": "gen/Bounds.read.hpp:3323"
    }
   ],
   "field": {
@@ -97,6 +98,7 @@
     "public": true,
     "result": null,
     "place": "Bounds.subject.hpp:30:8",
+    "decl": "gen/Bounds.read.hpp:2760",
     "params": [
      {
       "~": "tuple",
@@ -148,7 +150,7 @@
            "parens": 0,
            "x": "given",
            "what": "field",
-           "decl": "gen/Bounds.subject.hpp:3290"
+           "decl": "gen/Bounds.read.hpp:3290"
           },
           "width": 8
          }
@@ -180,7 +182,7 @@
            "parens": 0,
            "x": "x",
            "what": "param",
-           "decl": "gen/Bounds.subject.hpp:2774"
+           "decl": "gen/Bounds.read.hpp:2774"
           },
           "cast": false,
           "same": true
@@ -207,7 +209,7 @@
            "parens": 0,
            "x": "lo",
            "what": "field",
-           "decl": "gen/Bounds.subject.hpp:3308"
+           "decl": "gen/Bounds.read.hpp:3308"
           },
           "cast": false,
           "same": true
@@ -225,7 +227,7 @@
          "parens": 0,
          "x": "lo",
          "what": "field",
-         "decl": "gen/Bounds.subject.hpp:3308"
+         "decl": "gen/Bounds.read.hpp:3308"
         },
         "value": {
          "~": "Conv",
@@ -249,7 +251,7 @@
           "parens": 0,
           "x": "x",
           "what": "param",
-          "decl": "gen/Bounds.subject.hpp:2774"
+          "decl": "gen/Bounds.read.hpp:2774"
          },
          "cast": false,
          "same": true
@@ -280,7 +282,7 @@
            "parens": 0,
            "x": "given",
            "what": "field",
-           "decl": "gen/Bounds.subject.hpp:3290"
+           "decl": "gen/Bounds.read.hpp:3290"
           },
           "width": 8
          }
@@ -312,7 +314,7 @@
            "parens": 0,
            "x": "x",
            "what": "param",
-           "decl": "gen/Bounds.subject.hpp:2774"
+           "decl": "gen/Bounds.read.hpp:2774"
           },
           "cast": false,
           "same": true
@@ -339,7 +341,7 @@
            "parens": 0,
            "x": "hi",
            "what": "field",
-           "decl": "gen/Bounds.subject.hpp:3323"
+           "decl": "gen/Bounds.read.hpp:3323"
           },
           "cast": false,
           "same": true
@@ -357,7 +359,7 @@
          "parens": 0,
          "x": "hi",
          "what": "field",
-         "decl": "gen/Bounds.subject.hpp:3323"
+         "decl": "gen/Bounds.read.hpp:3323"
         },
         "value": {
          "~": "Conv",
@@ -381,7 +383,7 @@
           "parens": 0,
           "x": "x",
           "what": "param",
-          "decl": "gen/Bounds.subject.hpp:2774"
+          "decl": "gen/Bounds.read.hpp:2774"
          },
          "cast": false,
          "same": true
@@ -399,7 +401,7 @@
         "parens": 0,
         "x": "given",
         "what": "field",
-        "decl": "gen/Bounds.subject.hpp:3290"
+        "decl": "gen/Bounds.read.hpp:3290"
        },
        "value": {
         "~": "Truth",
@@ -456,7 +458,16 @@
     "unread": null,
     "usr": "c:@S@Bounds@F@add#i#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "x",
+       "gen/Bounds.read.hpp:2774"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -471,6 +482,7 @@
      "is_bool": true
     },
     "place": "Bounds.subject.hpp:38:8",
+    "decl": "gen/Bounds.read.hpp:2987",
     "params": [],
     "declared": [],
     "lengths": {
@@ -511,7 +523,7 @@
          "parens": 0,
          "x": "given",
          "what": "field",
-         "decl": "gen/Bounds.subject.hpp:3290"
+         "decl": "gen/Bounds.read.hpp:3290"
         },
         "cast": false,
         "same": false
@@ -553,6 +565,7 @@
      "is_bool": false
     },
     "place": "Bounds.subject.hpp:40:12",
+    "decl": "gen/Bounds.read.hpp:3038",
     "params": [],
     "declared": [],
     "lengths": {
@@ -597,7 +610,7 @@
          "parens": 0,
          "x": "lo",
          "what": "field",
-         "decl": "gen/Bounds.subject.hpp:3308"
+         "decl": "gen/Bounds.read.hpp:3308"
         },
         "cast": false,
         "same": false
@@ -618,6 +631,15 @@
        "value": {
         "~": "ref",
         "to": 5
+       },
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "method",
+          "gen/Bounds.read.hpp:2987"
+         ]
+        ]
        }
       },
       "width": 8
@@ -663,6 +685,7 @@
      "is_bool": false
     },
     "place": "Bounds.subject.hpp:42:12",
+    "decl": "gen/Bounds.read.hpp:3112",
     "params": [],
     "declared": [],
     "lengths": {
@@ -707,7 +730,7 @@
          "parens": 0,
          "x": "hi",
          "what": "field",
-         "decl": "gen/Bounds.subject.hpp:3323"
+         "decl": "gen/Bounds.read.hpp:3323"
         },
         "cast": false,
         "same": false
@@ -728,6 +751,15 @@
        "value": {
         "~": "ref",
         "to": 5
+       },
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "method",
+          "gen/Bounds.read.hpp:2987"
+         ]
+        ]
        }
       },
       "width": 8
@@ -795,6 +827,7 @@
     "public": true,
     "result": null,
     "place": "Bounds.subject.hpp:28:3",
+    "decl": "gen/Bounds.read.hpp:2696",
     "params": [],
     "declared": [],
     "lengths": {
@@ -832,6 +865,15 @@
        "place": "Bounds.subject.hpp:28:30",
        "parens": 0,
        "value": false
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Bounds.read.hpp:3290"
+        ]
+       ]
       }
      },
      {
@@ -852,6 +894,15 @@
         "signed": false,
         "is_bool": false
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Bounds.read.hpp:3308"
+        ]
+       ]
       }
      },
      {
@@ -872,6 +923,15 @@
         "signed": false,
         "is_bool": false
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Bounds.read.hpp:3323"
+        ]
+       ]
       }
      }
     ],
@@ -907,7 +967,7 @@
       "parens": 0,
       "x": "given",
       "what": "field",
-      "decl": "gen/Bounds.subject.hpp:3290"
+      "decl": "gen/Bounds.read.hpp:3290"
      },
      "width": 8
     },
@@ -938,7 +998,7 @@
        "parens": 0,
        "x": "lo",
        "what": "field",
-       "decl": "gen/Bounds.subject.hpp:3308"
+       "decl": "gen/Bounds.read.hpp:3308"
       },
       "cast": false,
       "same": false
@@ -965,7 +1025,7 @@
        "parens": 0,
        "x": "hi",
        "what": "field",
-       "decl": "gen/Bounds.subject.hpp:3323"
+       "decl": "gen/Bounds.read.hpp:3323"
       },
       "cast": false,
       "same": false
@@ -997,7 +1057,7 @@
         "parens": 0,
         "x": "given",
         "what": "field",
-        "decl": "gen/Bounds.subject.hpp:3290"
+        "decl": "gen/Bounds.read.hpp:3290"
        },
        "width": 8
       }
@@ -1029,7 +1089,7 @@
         "parens": 0,
         "x": "lo",
         "what": "field",
-        "decl": "gen/Bounds.subject.hpp:3308"
+        "decl": "gen/Bounds.read.hpp:3308"
        },
        "cast": false,
        "same": false
@@ -1078,7 +1138,7 @@
        "parens": 0,
        "x": "hi",
        "what": "field",
-       "decl": "gen/Bounds.subject.hpp:3323"
+       "decl": "gen/Bounds.read.hpp:3323"
       },
       "cast": false,
       "same": false

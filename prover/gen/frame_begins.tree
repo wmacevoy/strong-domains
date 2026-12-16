@@ -6,6 +6,7 @@
   "name": "frame_begins",
   "qual": "Wire::frame_begins",
   "place": "frame_begins.subject.hpp:27:13",
+  "decl": "gen/frame_begins.subject.hpp:2727",
   "is_function": true,
   "fields": [],
   "field": {
@@ -34,6 +35,7 @@
      "is_bool": true
     },
     "place": "frame_begins.subject.hpp:27:13",
+    "decl": "gen/frame_begins.subject.hpp:2727",
     "params": [
      {
       "~": "tuple",
@@ -76,7 +78,20 @@
        "place": "frame_begins.subject.hpp:29:24",
        "parens": 0,
        "x": "p",
-       "of": "data"
+       "of": "data",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/frame_begins.subject.hpp:2804"
+         ],
+         [
+          "of",
+          "gen/frame_begins.subject.hpp:2753"
+         ]
+        ]
+       }
       },
       {
        "~": "Ite",
@@ -117,7 +132,16 @@
             "~": "Size",
             "place": "frame_begins.subject.hpp:30:8",
             "parens": 0,
-            "view": "data"
+            "view": "data",
+            "decls": {
+             "~": "dict",
+             "items": [
+              [
+               "view",
+               "gen/frame_begins.subject.hpp:2753"
+              ]
+             ]
+            }
            },
            "cast": false,
            "same": true
@@ -182,7 +206,16 @@
              "view": "data",
              "index": null,
              "lit": 0,
-             "whole": false
+             "whole": false,
+             "decls": {
+              "~": "dict",
+              "items": [
+               [
+                "view",
+                "gen/frame_begins.subject.hpp:2753"
+               ]
+              ]
+             }
             },
             "cast": false,
             "same": false
@@ -246,7 +279,16 @@
             "view": "data",
             "index": null,
             "lit": 1,
-            "whole": false
+            "whole": false,
+            "decls": {
+             "~": "dict",
+             "items": [
+              [
+               "view",
+               "gen/frame_begins.subject.hpp:2753"
+              ]
+             ]
+            }
            },
            "cast": false,
            "same": false
@@ -366,7 +408,16 @@
               "view": "data",
               "index": null,
               "lit": 2,
-              "whole": false
+              "whole": false,
+              "decls": {
+               "~": "dict",
+               "items": [
+                [
+                 "view",
+                 "gen/frame_begins.subject.hpp:2753"
+                ]
+               ]
+              }
              },
              "cast": false,
              "same": false
@@ -420,7 +471,16 @@
            "view": "data",
            "index": null,
            "lit": 3,
-           "whole": false
+           "whole": false,
+           "decls": {
+            "~": "dict",
+            "items": [
+             [
+              "view",
+              "gen/frame_begins.subject.hpp:2753"
+             ]
+            ]
+           }
           },
           "cast": false,
           "same": false
@@ -429,7 +489,16 @@
          "same": false
         }
        },
-       "word": "const"
+       "word": "const",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/frame_begins.subject.hpp:2938"
+         ]
+        ]
+       }
       },
       {
        "~": "Ret",
@@ -496,7 +565,16 @@
             "~": "Size",
             "place": "frame_begins.subject.hpp:34:18",
             "parens": 0,
-            "view": "data"
+            "view": "data",
+            "decls": {
+             "~": "dict",
+             "items": [
+              [
+               "view",
+               "gen/frame_begins.subject.hpp:2753"
+              ]
+             ]
+            }
            },
            "cast": false,
            "same": true
@@ -611,7 +689,20 @@
     "unread": null,
     "usr": "c:@N@Wire@F@frame_begins#*1C#l#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "data",
+       "gen/frame_begins.subject.hpp:2753"
+      ],
+      [
+       "n",
+       "gen/frame_begins.subject.hpp:2766"
+      ]
+     ]
+    }
    }
   ],
   "public": [

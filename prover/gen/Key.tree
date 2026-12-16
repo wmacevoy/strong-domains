@@ -6,6 +6,7 @@
   "name": "Key",
   "qual": "Key",
   "place": "Key.subject.hpp:25:7",
+  "decl": "gen/Key.subject.hpp:2671",
   "is_function": false,
   "fields": [
    {
@@ -102,6 +103,7 @@
      "is_bool": false
     },
     "place": "Key.subject.hpp:31:12",
+    "decl": "gen/Key.subject.hpp:2792",
     "params": [
      {
       "~": "tuple",
@@ -253,7 +255,16 @@
     "unread": null,
     "usr": "c:@S@Key@F@mix#l#1",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "x",
+       "gen/Key.subject.hpp:2806"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -263,6 +274,7 @@
     "public": true,
     "result": null,
     "place": "Key.subject.hpp:33:8",
+    "decl": "gen/Key.subject.hpp:2857",
     "params": [],
     "declared": [],
     "lengths": {
@@ -367,7 +379,16 @@
          "written": "0",
          "converted": null
         },
-        "lit": 0
+        "lit": 0,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "field",
+           "gen/Key.subject.hpp:3134"
+          ]
+         ]
+        }
        },
        "value": {
         "~": "Bin",
@@ -404,7 +425,16 @@
            "written": "0",
            "converted": null
           },
-          "lit": 0
+          "lit": 0,
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "field",
+             "gen/Key.subject.hpp:3134"
+            ]
+           ]
+          }
          },
          "cast": false,
          "same": true
@@ -471,6 +501,7 @@
     "public": false,
     "result": null,
     "place": "Key.subject.hpp:42:8",
+    "decl": "gen/Key.subject.hpp:2995",
     "params": [],
     "declared": [],
     "lengths": {
@@ -533,7 +564,16 @@
        "place": "Key.subject.hpp:46:5",
        "parens": 0,
        "field": "tag",
-       "byte": 0
+       "byte": 0,
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "field",
+          "gen/Key.subject.hpp:3134"
+         ]
+        ]
+       }
       }
      ]
     },
@@ -583,6 +623,7 @@
     "public": false,
     "result": null,
     "place": "Key.subject.hpp:29:3",
+    "decl": "gen/Key.subject.hpp:2761",
     "params": [],
     "declared": [],
     "lengths": {
@@ -662,6 +703,7 @@
     "public": true,
     "result": null,
     "place": "Key.subject.hpp:28:3",
+    "decl": "gen/Key.subject.hpp:2687",
     "params": [
      {
       "~": "tuple",
@@ -768,6 +810,15 @@
          "is_bool": false
         }
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Key.subject.hpp:3104"
+        ]
+       ]
       }
      },
      {
@@ -801,6 +852,15 @@
        },
        "cast": false,
        "same": true
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Key.subject.hpp:3119"
+        ]
+       ]
       }
      },
      {
@@ -808,13 +868,35 @@
       "place": "Key.subject.hpp:28:66",
       "parens": 0,
       "field": "tag",
-      "value": null
+      "value": null,
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Key.subject.hpp:3134"
+        ]
+       ]
+      }
      }
     ],
     "unread": null,
     "usr": "c:@S@Key@F@Key#l#l#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "a",
+       "gen/Key.subject.hpp:2701"
+      ],
+      [
+       "b",
+       "gen/Key.subject.hpp:2713"
+      ]
+     ]
+    }
    }
   ],
   "factories": [],

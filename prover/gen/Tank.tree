@@ -6,6 +6,7 @@
   "name": "Tank",
   "qual": "Strong::Tank",
   "place": "Tank.subject.hpp:72:7",
+  "decl": "gen/Tank.read.hpp:3905",
   "is_function": false,
   "fields": [
    {
@@ -21,7 +22,7 @@
     "count": 101,
     "chars": false,
     "buffer": null,
-    "decl": "gen/Tank.subject.hpp:3932"
+    "decl": "gen/Tank.read.hpp:3932"
    },
    {
     "~": "Field",
@@ -36,7 +37,7 @@
     "count": null,
     "chars": false,
     "buffer": null,
-    "decl": "gen/Tank.subject.hpp:3955"
+    "decl": "gen/Tank.read.hpp:3955"
    }
   ],
   "field": {
@@ -75,6 +76,7 @@
     "public": true,
     "result": null,
     "place": "Tank.subject.hpp:81:8",
+    "decl": "gen/Tank.read.hpp:4022",
     "params": [
      {
       "~": "tuple",
@@ -89,6 +91,7 @@
          "name": "bounded_of",
          "qual": "Strong::bounded_of",
          "place": "Tank.subject.hpp:35:7",
+         "decl": "gen/Tank.read.hpp:2957",
          "is_function": false,
          "fields": [
           {
@@ -101,7 +104,7 @@
            "count": null,
            "chars": false,
            "buffer": null,
-           "decl": "gen/Tank.subject.hpp:3068"
+           "decl": "gen/Tank.read.hpp:3068"
           }
          ],
          "field": {
@@ -135,6 +138,7 @@
             "~": "GenT"
            },
            "place": "Tank.subject.hpp:54:5",
+           "decl": "gen/Tank.read.hpp:3493",
            "params": [],
            "declared": [],
            "lengths": {
@@ -158,7 +162,7 @@
                "parens": 0,
                "x": "value",
                "what": "field",
-               "decl": "gen/Tank.subject.hpp:3068"
+               "decl": "gen/Tank.read.hpp:3068"
               }
              }
             ]
@@ -208,6 +212,7 @@
            "public": true,
            "result": null,
            "place": "Tank.subject.hpp:43:12",
+           "decl": "gen/Tank.read.hpp:3095",
            "params": [
             {
              "~": "tuple",
@@ -257,7 +262,7 @@
                "parens": 0,
                "x": "A",
                "what": "generic",
-               "decl": "gen/Tank.subject.hpp:2943"
+               "decl": "gen/Tank.read.hpp:2943"
               },
               "b": {
                "~": "Name",
@@ -265,7 +270,7 @@
                "parens": 0,
                "x": "raw",
                "what": "param",
-               "decl": "gen/Tank.subject.hpp:3109"
+               "decl": "gen/Tank.read.hpp:3109"
               },
               "signed": false
              },
@@ -280,7 +285,7 @@
                "parens": 0,
                "x": "raw",
                "what": "param",
-               "decl": "gen/Tank.subject.hpp:3109"
+               "decl": "gen/Tank.read.hpp:3109"
               },
               "b": {
                "~": "Name",
@@ -288,7 +293,7 @@
                "parens": 0,
                "x": "B",
                "what": "generic",
-               "decl": "gen/Tank.subject.hpp:2948"
+               "decl": "gen/Tank.read.hpp:2948"
               },
               "signed": false
              }
@@ -328,14 +333,32 @@
               "parens": 0,
               "x": "raw",
               "what": "param",
-              "decl": "gen/Tank.subject.hpp:3109"
+              "decl": "gen/Tank.read.hpp:3109"
+             },
+             "decls": {
+              "~": "dict",
+              "items": [
+               [
+                "field",
+                "gen/Tank.read.hpp:3068"
+               ]
+              ]
              }
             }
            ],
            "unread": null,
            "usr": "c:@N@Strong@ST>3#T#Nt0.0#NS0_@bounded_of@F@bounded_of#S0_#",
            "dtor": false,
-           "throws_said": null
+           "throws_said": null,
+           "param_decls": {
+            "~": "dict",
+            "items": [
+             [
+              "raw",
+              "gen/Tank.read.hpp:3109"
+             ]
+            ]
+           }
           }
          ],
          "factories": [
@@ -346,6 +369,7 @@
            "public": true,
            "result": null,
            "place": "Tank.subject.hpp:46:21",
+           "decl": "gen/Tank.read.hpp:3335",
            "params": [
             {
              "~": "tuple",
@@ -395,7 +419,7 @@
                   "parens": 0,
                   "x": "A",
                   "what": "generic",
-                  "decl": "gen/Tank.subject.hpp:2943"
+                  "decl": "gen/Tank.read.hpp:2943"
                  },
                  "b": {
                   "~": "Name",
@@ -403,7 +427,7 @@
                   "parens": 0,
                   "x": "raw",
                   "what": "param",
-                  "decl": "gen/Tank.subject.hpp:3346"
+                  "decl": "gen/Tank.read.hpp:3346"
                  },
                  "signed": false
                 },
@@ -418,7 +442,7 @@
                   "parens": 0,
                   "x": "raw",
                   "what": "param",
-                  "decl": "gen/Tank.subject.hpp:3346"
+                  "decl": "gen/Tank.read.hpp:3346"
                  },
                  "b": {
                   "~": "Name",
@@ -426,7 +450,7 @@
                   "parens": 0,
                   "x": "B",
                   "what": "generic",
-                  "decl": "gen/Tank.subject.hpp:2948"
+                  "decl": "gen/Tank.read.hpp:2948"
                  },
                  "signed": false
                 }
@@ -488,6 +512,15 @@
            "makes": {
             "~": "ref",
             "to": 7
+           },
+           "param_decls": {
+            "~": "dict",
+            "items": [
+             [
+              "raw",
+              "gen/Tank.read.hpp:3346"
+             ]
+            ]
            }
           }
          ],
@@ -512,7 +545,7 @@
             "parens": 0,
             "x": "A",
             "what": "generic",
-            "decl": "gen/Tank.subject.hpp:2943"
+            "decl": "gen/Tank.read.hpp:2943"
            },
            "b": {
             "~": "Name",
@@ -520,7 +553,7 @@
             "parens": 0,
             "x": "value",
             "what": "field",
-            "decl": "gen/Tank.subject.hpp:3068"
+            "decl": "gen/Tank.read.hpp:3068"
            },
            "signed": false
           },
@@ -535,7 +568,7 @@
             "parens": 0,
             "x": "value",
             "what": "field",
-            "decl": "gen/Tank.subject.hpp:3068"
+            "decl": "gen/Tank.read.hpp:3068"
            },
            "b": {
             "~": "Name",
@@ -543,7 +576,7 @@
             "parens": 0,
             "x": "B",
             "what": "generic",
-            "decl": "gen/Tank.subject.hpp:2948"
+            "decl": "gen/Tank.read.hpp:2948"
            },
            "signed": false
           }
@@ -633,9 +666,27 @@
          },
          "args": [],
          "fn": false,
-         "field": false
+         "field": false,
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "obj",
+            "gen/Tank.read.hpp:4034"
+           ]
+          ]
+         }
         },
-        "lit": null
+        "lit": null,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "field",
+           "gen/Tank.read.hpp:3932"
+          ]
+         ]
+        }
        },
        "value": {
         "~": "Lit",
@@ -662,7 +713,7 @@
         "parens": 0,
         "x": "level",
         "what": "field",
-        "decl": "gen/Tank.subject.hpp:3955"
+        "decl": "gen/Tank.read.hpp:3955"
        },
        "value": {
         "~": "OtherCall",
@@ -679,7 +730,16 @@
         },
         "args": [],
         "fn": false,
-        "field": false
+        "field": false,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "obj",
+           "gen/Tank.read.hpp:4034"
+          ]
+         ]
+        }
        }
       }
      ]
@@ -719,7 +779,16 @@
     "unread": null,
     "usr": "c:@N@Strong@S@Tank@F@fill#$@N@Strong@S@bounded_of>#i#Vi0#Vi100#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "to",
+       "gen/Tank.read.hpp:4034"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -729,6 +798,7 @@
     "public": true,
     "result": null,
     "place": "Tank.subject.hpp:87:8",
+    "decl": "gen/Tank.read.hpp:4118",
     "params": [
      {
       "~": "tuple",
@@ -814,7 +884,7 @@
            "parens": 0,
            "x": "n",
            "what": "param",
-           "decl": "gen/Tank.subject.hpp:4140"
+           "decl": "gen/Tank.read.hpp:4140"
           },
           "cast": false,
           "same": true
@@ -840,7 +910,16 @@
         "~": "ref",
         "to": 7
        },
-       "changed": false
+       "changed": false,
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/Tank.read.hpp:4167"
+         ]
+        ]
+       }
       },
       {
        "~": "CallStmt",
@@ -861,7 +940,7 @@
           "parens": 0,
           "x": "to",
           "what": "object",
-          "decl": "gen/Tank.subject.hpp:4167"
+          "decl": "gen/Tank.read.hpp:4167"
          }
         ]
        }
@@ -897,7 +976,16 @@
     "unread": null,
     "usr": "c:@N@Strong@S@Tank@F@fill_number#i#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "n",
+       "gen/Tank.read.hpp:4140"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -912,6 +1000,7 @@
      "is_bool": false
     },
     "place": "Tank.subject.hpp:93:12",
+    "decl": "gen/Tank.read.hpp:4214",
     "params": [],
     "declared": [],
     "lengths": {
@@ -951,7 +1040,7 @@
          "parens": 0,
          "x": "level",
          "what": "field",
-         "decl": "gen/Tank.subject.hpp:3955"
+         "decl": "gen/Tank.read.hpp:3955"
         },
         "cast": false,
         "same": false
@@ -1019,6 +1108,7 @@
     "public": true,
     "result": null,
     "place": "Tank.subject.hpp:79:3",
+    "decl": "gen/Tank.read.hpp:3973",
     "params": [],
     "declared": [],
     "lengths": {
@@ -1051,7 +1141,16 @@
       "place": "Tank.subject.hpp:79:21",
       "parens": 0,
       "field": "marks",
-      "value": null
+      "value": null,
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Tank.read.hpp:3932"
+        ]
+       ]
+      }
      },
      {
       "~": "Init",
@@ -1071,6 +1170,15 @@
         "signed": false,
         "is_bool": false
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Tank.read.hpp:3955"
+        ]
+       ]
       }
      }
     ],
@@ -1113,7 +1221,7 @@
      "parens": 0,
      "x": "level",
      "what": "field",
-     "decl": "gen/Tank.subject.hpp:3955"
+     "decl": "gen/Tank.read.hpp:3955"
     },
     "cast": false,
     "same": false

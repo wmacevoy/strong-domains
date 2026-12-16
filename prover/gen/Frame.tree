@@ -6,6 +6,7 @@
   "name": "Frame",
   "qual": "Frame",
   "place": "Frame.hpp:11:7",
+  "decl": "model/Frame.hpp:496",
   "is_function": false,
   "fields": [
    {
@@ -58,6 +59,7 @@
      "is_bool": false
     },
     "place": "Frame.hpp:16:12",
+    "decl": "model/Frame.hpp:664",
     "params": [
      {
       "~": "tuple",
@@ -297,7 +299,16 @@
         "cast": false,
         "same": false
        },
-       "word": "int"
+       "word": "int",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "model/Frame.hpp:762"
+         ]
+        ]
+       }
       },
       {
        "~": "Decl",
@@ -352,7 +363,16 @@
          "converted": null
         }
        },
-       "word": "int"
+       "word": "int",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "model/Frame.hpp:788"
+         ]
+        ]
+       }
       },
       {
        "~": "Ite",
@@ -648,7 +668,16 @@
     "unread": null,
     "usr": "c:@S@Frame@F@carried#l#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "n",
+       "model/Frame.hpp:682"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -663,6 +692,7 @@
      "is_bool": false
     },
     "place": "Frame.hpp:30:12",
+    "decl": "model/Frame.hpp:934",
     "params": [],
     "declared": [],
     "lengths": {
@@ -758,6 +788,7 @@
     "public": true,
     "result": null,
     "place": "Frame.hpp:13:3",
+    "decl": "model/Frame.hpp:514",
     "params": [],
     "declared": [],
     "lengths": {
@@ -803,6 +834,15 @@
         "signed": false,
         "is_bool": false
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "model/Frame.hpp:1106"
+        ]
+       ]
       }
      }
     ],

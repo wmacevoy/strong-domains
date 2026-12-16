@@ -6,6 +6,7 @@
   "name": "Ration",
   "qual": "Ration",
   "place": "Ration.hpp:14:7",
+  "decl": "model/Ration.hpp:580",
   "is_function": false,
   "fields": [
    {
@@ -80,6 +81,7 @@
      "is_bool": false
     },
     "place": "Ration.hpp:19:12",
+    "decl": "model/Ration.hpp:754",
     "params": [
      {
       "~": "tuple",
@@ -512,7 +514,16 @@
     "dtor": false,
     "throws_said": [
      "std::length_error"
-    ]
+    ],
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "n",
+       "model/Ration.hpp:769"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -522,6 +533,7 @@
     "public": true,
     "result": null,
     "place": "Ration.hpp:31:8",
+    "decl": "model/Ration.hpp:1128",
     "params": [],
     "declared": [],
     "lengths": {
@@ -714,6 +726,7 @@
      "is_bool": false
     },
     "place": "Ration.hpp:40:12",
+    "decl": "model/Ration.hpp:1302",
     "params": [],
     "declared": [],
     "lengths": {
@@ -813,6 +826,7 @@
     "public": true,
     "result": null,
     "place": "Ration.hpp:16:3",
+    "decl": "model/Ration.hpp:599",
     "params": [],
     "declared": [],
     "lengths": {
@@ -858,6 +872,15 @@
         "signed": false,
         "is_bool": false
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "model/Ration.hpp:1515"
+        ]
+       ]
       }
      },
      {
@@ -878,6 +901,15 @@
         "signed": false,
         "is_bool": false
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "model/Ration.hpp:1533"
+        ]
+       ]
       }
      }
     ],

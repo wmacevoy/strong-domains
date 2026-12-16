@@ -6,6 +6,7 @@
   "name": "Station",
   "qual": "Station",
   "place": "Station.subject.hpp:71:7",
+  "decl": "gen/Station.read.hpp:3648",
   "is_function": false,
   "fields": [
    {
@@ -21,6 +22,7 @@
       "name": "Water",
       "qual": "Water",
       "place": "Station.subject.hpp:25:7",
+      "decl": "gen/Station.read.hpp:2701",
       "is_function": false,
       "fields": [
        {
@@ -36,7 +38,7 @@
         "count": null,
         "chars": false,
         "buffer": null,
-        "decl": "gen/Station.subject.hpp:3084"
+        "decl": "gen/Station.read.hpp:3084"
        }
       ],
       "field": {
@@ -83,6 +85,7 @@
          "is_bool": false
         },
         "place": "Station.subject.hpp:32:12",
+        "decl": "gen/Station.read.hpp:2802",
         "params": [],
         "declared": [],
         "lengths": {
@@ -123,7 +126,7 @@
              "parens": 0,
              "x": "ml",
              "what": "field",
-             "decl": "gen/Station.subject.hpp:3084"
+             "decl": "gen/Station.read.hpp:3084"
             },
             "cast": false,
             "same": false
@@ -160,6 +163,7 @@
         "public": true,
         "result": null,
         "place": "Station.subject.hpp:35:8",
+        "decl": "gen/Station.read.hpp:2892",
         "params": [
          {
           "~": "tuple",
@@ -203,7 +207,7 @@
             "parens": 0,
             "x": "ml",
             "what": "field",
-            "decl": "gen/Station.subject.hpp:3084"
+            "decl": "gen/Station.read.hpp:3084"
            },
            "value": {
             "~": "Bin",
@@ -232,7 +236,7 @@
               "parens": 0,
               "x": "ml",
               "what": "field",
-              "decl": "gen/Station.subject.hpp:3084"
+              "decl": "gen/Station.read.hpp:3084"
              },
              "cast": false,
              "same": true
@@ -259,7 +263,7 @@
               "parens": 0,
               "x": "n",
               "what": "param",
-              "decl": "gen/Station.subject.hpp:2907"
+              "decl": "gen/Station.read.hpp:2907"
              },
              "cast": false,
              "same": true
@@ -296,7 +300,7 @@
             "parens": 0,
             "x": "n",
             "what": "param",
-            "decl": "gen/Station.subject.hpp:2907"
+            "decl": "gen/Station.read.hpp:2907"
            },
            "cast": false,
            "same": true
@@ -309,6 +313,15 @@
            "value": {
             "~": "ref",
             "to": 5
+           },
+           "decls": {
+            "~": "dict",
+            "items": [
+             [
+              "method",
+              "gen/Station.read.hpp:2802"
+             ]
+            ]
            }
           },
           "signed": false
@@ -344,7 +357,16 @@
         "unread": null,
         "usr": "c:@S@Water@F@take#i#",
         "dtor": false,
-        "throws_said": null
+        "throws_said": null,
+        "param_decls": {
+         "~": "dict",
+         "items": [
+          [
+           "n",
+           "gen/Station.read.hpp:2907"
+          ]
+         ]
+        }
        },
        {
         "~": "Method",
@@ -354,6 +376,7 @@
         "public": true,
         "result": null,
         "place": "Station.subject.hpp:37:8",
+        "decl": "gen/Station.read.hpp:2983",
         "params": [],
         "declared": [],
         "lengths": {
@@ -377,7 +400,7 @@
             "parens": 0,
             "x": "ml",
             "what": "field",
-            "decl": "gen/Station.subject.hpp:3084"
+            "decl": "gen/Station.read.hpp:3084"
            },
            "value": {
             "~": "Lit",
@@ -445,6 +468,7 @@
         "public": true,
         "result": null,
         "place": "Station.subject.hpp:30:3",
+        "decl": "gen/Station.read.hpp:2757",
         "params": [],
         "declared": [],
         "lengths": {
@@ -485,6 +509,15 @@
            "width": 32,
            "written": null,
            "converted": null
+          },
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "field",
+             "gen/Station.read.hpp:3084"
+            ]
+           ]
           }
          }
         ],
@@ -527,7 +560,7 @@
          "parens": 0,
          "x": "ml",
          "what": "field",
-         "decl": "gen/Station.subject.hpp:3084"
+         "decl": "gen/Station.read.hpp:3084"
         },
         "cast": false,
         "same": false
@@ -561,7 +594,7 @@
     "count": null,
     "chars": false,
     "buffer": null,
-    "decl": "gen/Station.subject.hpp:4415"
+    "decl": "gen/Station.read.hpp:4415"
    },
    {
     "~": "Field",
@@ -576,6 +609,7 @@
       "name": "Tray",
       "qual": "Tray",
       "place": "Station.subject.hpp:47:7",
+      "decl": "gen/Station.read.hpp:3160",
       "is_function": false,
       "fields": [
        {
@@ -591,7 +625,7 @@
         "count": null,
         "chars": false,
         "buffer": null,
-        "decl": "gen/Station.subject.hpp:3594"
+        "decl": "gen/Station.read.hpp:3594"
        }
       ],
       "field": {
@@ -638,6 +672,7 @@
          "is_bool": false
         },
         "place": "Station.subject.hpp:54:12",
+        "decl": "gen/Station.read.hpp:3254",
         "params": [],
         "declared": [],
         "lengths": {
@@ -677,7 +712,7 @@
              "parens": 0,
              "x": "ml",
              "what": "field",
-             "decl": "gen/Station.subject.hpp:3594"
+             "decl": "gen/Station.read.hpp:3594"
             },
             "cast": false,
             "same": false
@@ -719,6 +754,7 @@
          "is_bool": false
         },
         "place": "Station.subject.hpp:56:12",
+        "decl": "gen/Station.read.hpp:3303",
         "params": [],
         "declared": [],
         "lengths": {
@@ -773,7 +809,7 @@
               "parens": 0,
               "x": "ml",
               "what": "field",
-              "decl": "gen/Station.subject.hpp:3594"
+              "decl": "gen/Station.read.hpp:3594"
              },
              "cast": false,
              "same": false
@@ -813,6 +849,7 @@
         "public": true,
         "result": null,
         "place": "Station.subject.hpp:59:8",
+        "decl": "gen/Station.read.hpp:3407",
         "params": [
          {
           "~": "tuple",
@@ -856,7 +893,7 @@
             "parens": 0,
             "x": "ml",
             "what": "field",
-            "decl": "gen/Station.subject.hpp:3594"
+            "decl": "gen/Station.read.hpp:3594"
            },
            "value": {
             "~": "Bin",
@@ -885,7 +922,7 @@
               "parens": 0,
               "x": "ml",
               "what": "field",
-              "decl": "gen/Station.subject.hpp:3594"
+              "decl": "gen/Station.read.hpp:3594"
              },
              "cast": false,
              "same": true
@@ -912,7 +949,7 @@
               "parens": 0,
               "x": "n",
               "what": "param",
-              "decl": "gen/Station.subject.hpp:3421"
+              "decl": "gen/Station.read.hpp:3421"
              },
              "cast": false,
              "same": true
@@ -949,7 +986,7 @@
             "parens": 0,
             "x": "n",
             "what": "param",
-            "decl": "gen/Station.subject.hpp:3421"
+            "decl": "gen/Station.read.hpp:3421"
            },
            "cast": false,
            "same": true
@@ -962,6 +999,15 @@
            "value": {
             "~": "ref",
             "to": 15
+           },
+           "decls": {
+            "~": "dict",
+            "items": [
+             [
+              "method",
+              "gen/Station.read.hpp:3303"
+             ]
+            ]
            }
           },
           "signed": false
@@ -997,7 +1043,16 @@
         "unread": null,
         "usr": "c:@S@Tray@F@add#i#",
         "dtor": false,
-        "throws_said": null
+        "throws_said": null,
+        "param_decls": {
+         "~": "dict",
+         "items": [
+          [
+           "n",
+           "gen/Station.read.hpp:3421"
+          ]
+         ]
+        }
        },
        {
         "~": "Method",
@@ -1007,6 +1062,7 @@
         "public": true,
         "result": null,
         "place": "Station.subject.hpp:61:8",
+        "decl": "gen/Station.read.hpp:3495",
         "params": [],
         "declared": [],
         "lengths": {
@@ -1030,7 +1086,7 @@
             "parens": 0,
             "x": "ml",
             "what": "field",
-            "decl": "gen/Station.subject.hpp:3594"
+            "decl": "gen/Station.read.hpp:3594"
            },
            "value": {
             "~": "Lit",
@@ -1107,6 +1163,7 @@
         "public": true,
         "result": null,
         "place": "Station.subject.hpp:52:3",
+        "decl": "gen/Station.read.hpp:3213",
         "params": [],
         "declared": [],
         "lengths": {
@@ -1152,6 +1209,15 @@
             "signed": false,
             "is_bool": false
            }
+          },
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "field",
+             "gen/Station.read.hpp:3594"
+            ]
+           ]
           }
          }
         ],
@@ -1194,7 +1260,7 @@
          "parens": 0,
          "x": "ml",
          "what": "field",
-         "decl": "gen/Station.subject.hpp:3594"
+         "decl": "gen/Station.read.hpp:3594"
         },
         "cast": false,
         "same": false
@@ -1228,7 +1294,7 @@
     "count": null,
     "chars": false,
     "buffer": null,
-    "decl": "gen/Station.subject.hpp:4429"
+    "decl": "gen/Station.read.hpp:4429"
    },
    {
     "~": "Field",
@@ -1243,7 +1309,7 @@
     "count": null,
     "chars": false,
     "buffer": null,
-    "decl": "gen/Station.subject.hpp:4446"
+    "decl": "gen/Station.read.hpp:4446"
    }
   ],
   "field": {
@@ -1312,6 +1378,7 @@
      "is_bool": false
     },
     "place": "Station.subject.hpp:80:12",
+    "decl": "gen/Station.read.hpp:3962",
     "params": [],
     "declared": [],
     "lengths": {
@@ -1354,7 +1421,16 @@
           },
           "args": [],
           "fn": false,
-          "field": true
+          "field": true,
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "obj",
+             "gen/Station.read.hpp:4415"
+            ]
+           ]
+          }
          },
          "b": {
           "~": "Lit",
@@ -1387,7 +1463,16 @@
           },
           "args": [],
           "fn": false,
-          "field": true
+          "field": true,
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "obj",
+             "gen/Station.read.hpp:4429"
+            ]
+           ]
+          }
          },
          "b": {
           "~": "Lit",
@@ -1445,7 +1530,16 @@
          "written": null,
          "converted": null
         }
-       ]
+       ],
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "field",
+          "gen/Station.read.hpp:4415"
+         ]
+        ]
+       }
       },
       {
        "~": "FieldDo",
@@ -1470,7 +1564,16 @@
          "written": null,
          "converted": null
         }
-       ]
+       ],
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "field",
+          "gen/Station.read.hpp:4429"
+         ]
+        ]
+       }
       },
       {
        "~": "Set",
@@ -1482,7 +1585,7 @@
         "parens": 0,
         "x": "shots",
         "what": "field",
-        "decl": "gen/Station.subject.hpp:4446"
+        "decl": "gen/Station.read.hpp:4446"
        },
        "value": {
         "~": "Bin",
@@ -1511,7 +1614,7 @@
           "parens": 0,
           "x": "shots",
           "what": "field",
-          "decl": "gen/Station.subject.hpp:4446"
+          "decl": "gen/Station.read.hpp:4446"
          },
          "cast": false,
          "same": true
@@ -1623,6 +1726,7 @@
     "public": true,
     "result": null,
     "place": "Station.subject.hpp:89:8",
+    "decl": "gen/Station.read.hpp:4141",
     "params": [],
     "declared": [],
     "lengths": {
@@ -1649,7 +1753,16 @@
         "~": "ref",
         "to": 17
        },
-       "args": []
+       "args": [],
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "field",
+          "gen/Station.read.hpp:4429"
+         ]
+        ]
+       }
       },
       {
        "~": "Set",
@@ -1661,7 +1774,7 @@
         "parens": 0,
         "x": "shots",
         "what": "field",
-        "decl": "gen/Station.subject.hpp:4446"
+        "decl": "gen/Station.read.hpp:4446"
        },
        "value": {
         "~": "Lit",
@@ -1716,6 +1829,7 @@
     "public": true,
     "result": null,
     "place": "Station.subject.hpp:95:8",
+    "decl": "gen/Station.read.hpp:4211",
     "params": [],
     "declared": [],
     "lengths": {
@@ -1742,7 +1856,16 @@
         "~": "ref",
         "to": 7
        },
-       "args": []
+       "args": [],
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "field",
+          "gen/Station.read.hpp:4415"
+         ]
+        ]
+       }
       }
      ]
     },
@@ -1783,6 +1906,7 @@
      "is_bool": false
     },
     "place": "Station.subject.hpp:97:12",
+    "decl": "gen/Station.read.hpp:4259",
     "params": [],
     "declared": [],
     "lengths": {
@@ -1822,7 +1946,7 @@
          "parens": 0,
          "x": "shots",
          "what": "field",
-         "decl": "gen/Station.subject.hpp:4446"
+         "decl": "gen/Station.read.hpp:4446"
         },
         "cast": false,
         "same": false
@@ -1901,6 +2025,7 @@
     "public": true,
     "result": null,
     "place": "Station.subject.hpp:77:3",
+    "decl": "gen/Station.read.hpp:3816",
     "params": [],
     "declared": [],
     "lengths": {
@@ -1946,6 +2071,15 @@
         "~": "ref",
         "to": 8
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Station.read.hpp:4415"
+        ]
+       ]
       }
      },
      {
@@ -1966,6 +2100,15 @@
         "~": "ref",
         "to": 18
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Station.read.hpp:4429"
+        ]
+       ]
       }
      },
      {
@@ -1986,6 +2129,15 @@
         "signed": false,
         "is_bool": false
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Station.read.hpp:4446"
+        ]
+       ]
       }
      }
     ],
@@ -2033,7 +2185,7 @@
       "parens": 0,
       "x": "shots",
       "what": "field",
-      "decl": "gen/Station.subject.hpp:4446"
+      "decl": "gen/Station.read.hpp:4446"
      },
      "cast": false,
      "same": false
@@ -2085,7 +2237,16 @@
      },
      "args": [],
      "fn": false,
-     "field": true
+     "field": true,
+     "decls": {
+      "~": "dict",
+      "items": [
+       [
+        "obj",
+        "gen/Station.read.hpp:4429"
+       ]
+      ]
+     }
     },
     "b": {
      "~": "Bin",
@@ -2114,7 +2275,7 @@
        "parens": 0,
        "x": "shots",
        "what": "field",
-       "decl": "gen/Station.subject.hpp:4446"
+       "decl": "gen/Station.read.hpp:4446"
       },
       "cast": false,
       "same": false

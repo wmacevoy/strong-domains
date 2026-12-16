@@ -437,6 +437,9 @@ def main():
         read = claims_reader.read(tu, args.source, args.klass, classes, functions)
     except claims_reader.Refused as e:
         sys.exit("proofs: REFUSED: %s" % e)
+    unbound = [x.x for p in read for x in walk(p) if isinstance(x, Name) and not x.decl]
+    if unbound:         # (each name is bound to the declaration C++ binds it to: docs/QUEUE.md item 62)
+        sys.exit("proofs: %s: the reader left %s bound to no declaration (claims_reader's fault)" % (args.source, ", ".join(unbound)))
     laws, laws_self = list(trees[args.klass].seen_by_laws), trees[args.klass].laws_self
     proofs = len(read)
     if laws_self:      # the same claims, of every state that has its operations (`S`): its laws

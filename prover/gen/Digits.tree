@@ -6,6 +6,7 @@
   "name": "Digits",
   "qual": "Digits",
   "place": "Digits.subject.hpp:25:7",
+  "decl": "gen/Digits.subject.hpp:2677",
   "is_function": false,
   "fields": [
    {
@@ -97,6 +98,7 @@
     "public": false,
     "result": null,
     "place": "Digits.subject.hpp:34:8",
+    "decl": "gen/Digits.subject.hpp:3044",
     "params": [
      {
       "~": "tuple",
@@ -139,7 +141,20 @@
        "place": "Digits.subject.hpp:36:26",
        "parens": 0,
        "x": "b",
-       "of": "text"
+       "of": "text",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/Digits.subject.hpp:3109"
+         ],
+         [
+          "of",
+          "gen/Digits.subject.hpp:3061"
+         ]
+        ]
+       }
       },
       {
        "~": "Set",
@@ -224,7 +239,16 @@
           "~": "Size",
           "place": "Digits.subject.hpp:38:16",
           "parens": 0,
-          "view": "text"
+          "view": "text",
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "view",
+             "gen/Digits.subject.hpp:3061"
+            ]
+           ]
+          }
          },
          "cast": false,
          "same": true
@@ -322,7 +346,16 @@
            "same": true
           },
           "lit": null,
-          "whole": false
+          "whole": false,
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "view",
+             "gen/Digits.subject.hpp:3061"
+            ]
+           ]
+          }
          },
          "cast": false,
          "same": false
@@ -330,7 +363,16 @@
         "cast": false,
         "same": false
        },
-       "word": "const"
+       "word": "const",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/Digits.subject.hpp:3234"
+         ]
+        ]
+       }
       },
       {
        "~": "Ite",
@@ -688,7 +730,20 @@
     "unread": null,
     "usr": "c:@S@Digits@F@one#*1C#l#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "text",
+       "gen/Digits.subject.hpp:3061"
+      ],
+      [
+       "n",
+       "gen/Digits.subject.hpp:3076"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -703,6 +758,7 @@
      "is_bool": false
     },
     "place": "Digits.subject.hpp:56:12",
+    "decl": "gen/Digits.subject.hpp:3531",
     "params": [
      {
       "~": "tuple",
@@ -946,7 +1002,20 @@
     "unread": null,
     "usr": "c:@S@Digits@F@first#*1C#l#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "text",
+       "gen/Digits.subject.hpp:3550"
+      ],
+      [
+       "n",
+       "gen/Digits.subject.hpp:3565"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -961,6 +1030,7 @@
      "is_bool": false
     },
     "place": "Digits.subject.hpp:67:12",
+    "decl": "gen/Digits.subject.hpp:3761",
     "params": [
      {
       "~": "tuple",
@@ -1027,7 +1097,16 @@
           "~": "Size",
           "place": "Digits.subject.hpp:69:10",
           "parens": 0,
-          "view": "text"
+          "view": "text",
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "view",
+             "gen/Digits.subject.hpp:3780"
+            ]
+           ]
+          }
          },
          "cast": false,
          "same": true
@@ -1155,7 +1234,16 @@
              "~": "Size",
              "place": "Digits.subject.hpp:73:20",
              "parens": 0,
-             "view": "text"
+             "view": "text",
+             "decls": {
+              "~": "dict",
+              "items": [
+               [
+                "view",
+                "gen/Digits.subject.hpp:3780"
+               ]
+              ]
+             }
             },
             "cast": false,
             "same": true
@@ -1175,7 +1263,16 @@
             }
            }
           },
-          "field": null
+          "field": null,
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "view",
+             "gen/Digits.subject.hpp:3780"
+            ]
+           ]
+          }
          }
         ]
        }
@@ -1350,7 +1447,20 @@
     "unread": null,
     "usr": "c:@S@Digits@F@after#*1C#l#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "text",
+       "gen/Digits.subject.hpp:3780"
+      ],
+      [
+       "n",
+       "gen/Digits.subject.hpp:3795"
+      ]
+     ]
+    }
    }
   ],
   "public": [
@@ -1379,6 +1489,7 @@
     "public": true,
     "result": null,
     "place": "Digits.subject.hpp:51:3",
+    "decl": "gen/Digits.subject.hpp:3359",
     "params": [],
     "declared": [],
     "lengths": {
@@ -1424,6 +1535,15 @@
         "signed": false,
         "is_bool": false
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Digits.subject.hpp:2706"
+        ]
+       ]
       }
      },
      {
@@ -1444,6 +1564,15 @@
         "signed": false,
         "is_bool": false
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Digits.subject.hpp:2758"
+        ]
+       ]
       }
      },
      {
@@ -1464,6 +1593,15 @@
         "signed": false,
         "is_bool": false
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Digits.subject.hpp:2801"
+        ]
+       ]
       }
      }
     ],

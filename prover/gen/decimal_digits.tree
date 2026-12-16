@@ -6,6 +6,7 @@
   "name": "decimal_digits",
   "qual": "decimal_digits",
   "place": "decimal_digits.subject.hpp:25:17",
+  "decl": "gen/decimal_digits.subject.hpp:2698",
   "is_function": true,
   "fields": [],
   "field": {
@@ -34,6 +35,7 @@
      "is_bool": false
     },
     "place": "decimal_digits.subject.hpp:25:17",
+    "decl": "gen/decimal_digits.subject.hpp:2698",
     "params": [
      {
       "~": "tuple",
@@ -840,7 +842,16 @@
     "unread": null,
     "usr": "c:@F@decimal_digits#i#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "n",
+       "gen/decimal_digits.subject.hpp:2723"
+      ]
+     ]
+    }
    }
   ],
   "public": [

@@ -6,6 +6,7 @@
   "name": "Inbox",
   "qual": "Strong::Inbox",
   "place": "Inbox.subject.hpp:70:7",
+  "decl": "gen/Inbox.read.hpp:3870",
   "is_function": false,
   "fields": [
    {
@@ -21,7 +22,7 @@
     "count": 64,
     "chars": false,
     "buffer": null,
-    "decl": "gen/Inbox.subject.hpp:3903"
+    "decl": "gen/Inbox.read.hpp:3903"
    },
    {
     "~": "Field",
@@ -36,7 +37,7 @@
     "count": null,
     "chars": false,
     "buffer": null,
-    "decl": "gen/Inbox.subject.hpp:3924"
+    "decl": "gen/Inbox.read.hpp:3924"
    }
   ],
   "field": {
@@ -75,6 +76,7 @@
     "public": true,
     "result": null,
     "place": "Inbox.subject.hpp:80:8",
+    "decl": "gen/Inbox.read.hpp:4023",
     "params": [
      {
       "~": "tuple",
@@ -132,11 +134,33 @@
         "~": "Size",
         "place": "Inbox.subject.hpp:82:22",
         "parens": 0,
-        "view": "p"
+        "view": "p",
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "view",
+           "gen/Inbox.read.hpp:4050"
+          ]
+         ]
+        }
        },
        "src_obj": null,
        "dst_num": null,
-       "src_num": null
+       "src_num": null,
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "field",
+          "gen/Inbox.read.hpp:3903"
+         ],
+         [
+          "src_view",
+          "gen/Inbox.read.hpp:4050"
+         ]
+        ]
+       }
       },
       {
        "~": "Set",
@@ -148,13 +172,22 @@
         "parens": 0,
         "x": "count",
         "what": "field",
-        "decl": "gen/Inbox.subject.hpp:3924"
+        "decl": "gen/Inbox.read.hpp:3924"
        },
        "value": {
         "~": "Size",
         "place": "Inbox.subject.hpp:83:13",
         "parens": 0,
-        "view": "p"
+        "view": "p",
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "view",
+           "gen/Inbox.read.hpp:4050"
+          ]
+         ]
+        }
        }
       }
      ]
@@ -196,7 +229,20 @@
     "unread": null,
     "usr": "c:@N@Strong@S@Inbox@F@keep#*1c#$@N@Strong@S@bounded_of>#l#Vl0#Vl64#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "p",
+       "gen/Inbox.read.hpp:4050"
+      ],
+      [
+       "n",
+       "gen/Inbox.read.hpp:4060"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -211,6 +257,7 @@
      "is_bool": false
     },
     "place": "Inbox.subject.hpp:87:12",
+    "decl": "gen/Inbox.read.hpp:4198",
     "params": [
      {
       "~": "tuple",
@@ -270,7 +317,7 @@
           "parens": 0,
           "x": "i",
           "what": "param",
-          "decl": "gen/Inbox.subject.hpp:4211"
+          "decl": "gen/Inbox.read.hpp:4211"
          },
          "cast": false,
          "same": true
@@ -297,7 +344,7 @@
           "parens": 0,
           "x": "count",
           "what": "field",
-          "decl": "gen/Inbox.subject.hpp:3924"
+          "decl": "gen/Inbox.read.hpp:3924"
          },
          "cast": false,
          "same": false
@@ -395,12 +442,21 @@
             "parens": 0,
             "x": "i",
             "what": "param",
-            "decl": "gen/Inbox.subject.hpp:4211"
+            "decl": "gen/Inbox.read.hpp:4211"
            },
            "cast": false,
            "same": true
           },
-          "lit": null
+          "lit": null,
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "field",
+             "gen/Inbox.read.hpp:3903"
+            ]
+           ]
+          }
          },
          "cast": false,
          "same": false
@@ -444,7 +500,16 @@
     "unread": null,
     "usr": "c:@N@Strong@S@Inbox@F@at#l#1",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "i",
+       "gen/Inbox.read.hpp:4211"
+      ]
+     ]
+    }
    }
   ],
   "public": [
@@ -471,6 +536,7 @@
       "name": "bounded_of",
       "qual": "Strong::bounded_of",
       "place": "Inbox.subject.hpp:35:7",
+      "decl": "gen/Inbox.read.hpp:2959",
       "is_function": false,
       "fields": [
        {
@@ -483,7 +549,7 @@
         "count": null,
         "chars": false,
         "buffer": null,
-        "decl": "gen/Inbox.subject.hpp:3070"
+        "decl": "gen/Inbox.read.hpp:3070"
        }
       ],
       "field": {
@@ -517,6 +583,7 @@
          "~": "GenT"
         },
         "place": "Inbox.subject.hpp:54:5",
+        "decl": "gen/Inbox.read.hpp:3495",
         "params": [],
         "declared": [],
         "lengths": {
@@ -540,7 +607,7 @@
             "parens": 0,
             "x": "value",
             "what": "field",
-            "decl": "gen/Inbox.subject.hpp:3070"
+            "decl": "gen/Inbox.read.hpp:3070"
            }
           }
          ]
@@ -590,6 +657,7 @@
         "public": true,
         "result": null,
         "place": "Inbox.subject.hpp:43:12",
+        "decl": "gen/Inbox.read.hpp:3097",
         "params": [
          {
           "~": "tuple",
@@ -639,7 +707,7 @@
             "parens": 0,
             "x": "A",
             "what": "generic",
-            "decl": "gen/Inbox.subject.hpp:2945"
+            "decl": "gen/Inbox.read.hpp:2945"
            },
            "b": {
             "~": "Name",
@@ -647,7 +715,7 @@
             "parens": 0,
             "x": "raw",
             "what": "param",
-            "decl": "gen/Inbox.subject.hpp:3111"
+            "decl": "gen/Inbox.read.hpp:3111"
            },
            "signed": false
           },
@@ -662,7 +730,7 @@
             "parens": 0,
             "x": "raw",
             "what": "param",
-            "decl": "gen/Inbox.subject.hpp:3111"
+            "decl": "gen/Inbox.read.hpp:3111"
            },
            "b": {
             "~": "Name",
@@ -670,7 +738,7 @@
             "parens": 0,
             "x": "B",
             "what": "generic",
-            "decl": "gen/Inbox.subject.hpp:2950"
+            "decl": "gen/Inbox.read.hpp:2950"
            },
            "signed": false
           }
@@ -710,14 +778,32 @@
            "parens": 0,
            "x": "raw",
            "what": "param",
-           "decl": "gen/Inbox.subject.hpp:3111"
+           "decl": "gen/Inbox.read.hpp:3111"
+          },
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "field",
+             "gen/Inbox.read.hpp:3070"
+            ]
+           ]
           }
          }
         ],
         "unread": null,
         "usr": "c:@N@Strong@ST>3#T#Nt0.0#NS0_@bounded_of@F@bounded_of#S0_#",
         "dtor": false,
-        "throws_said": null
+        "throws_said": null,
+        "param_decls": {
+         "~": "dict",
+         "items": [
+          [
+           "raw",
+           "gen/Inbox.read.hpp:3111"
+          ]
+         ]
+        }
        }
       ],
       "factories": [
@@ -728,6 +814,7 @@
         "public": true,
         "result": null,
         "place": "Inbox.subject.hpp:46:21",
+        "decl": "gen/Inbox.read.hpp:3337",
         "params": [
          {
           "~": "tuple",
@@ -777,7 +864,7 @@
                "parens": 0,
                "x": "A",
                "what": "generic",
-               "decl": "gen/Inbox.subject.hpp:2945"
+               "decl": "gen/Inbox.read.hpp:2945"
               },
               "b": {
                "~": "Name",
@@ -785,7 +872,7 @@
                "parens": 0,
                "x": "raw",
                "what": "param",
-               "decl": "gen/Inbox.subject.hpp:3348"
+               "decl": "gen/Inbox.read.hpp:3348"
               },
               "signed": false
              },
@@ -800,7 +887,7 @@
                "parens": 0,
                "x": "raw",
                "what": "param",
-               "decl": "gen/Inbox.subject.hpp:3348"
+               "decl": "gen/Inbox.read.hpp:3348"
               },
               "b": {
                "~": "Name",
@@ -808,7 +895,7 @@
                "parens": 0,
                "x": "B",
                "what": "generic",
-               "decl": "gen/Inbox.subject.hpp:2950"
+               "decl": "gen/Inbox.read.hpp:2950"
               },
               "signed": false
              }
@@ -870,6 +957,15 @@
         "makes": {
          "~": "ref",
          "to": 6
+        },
+        "param_decls": {
+         "~": "dict",
+         "items": [
+          [
+           "raw",
+           "gen/Inbox.read.hpp:3348"
+          ]
+         ]
         }
        }
       ],
@@ -894,7 +990,7 @@
          "parens": 0,
          "x": "A",
          "what": "generic",
-         "decl": "gen/Inbox.subject.hpp:2945"
+         "decl": "gen/Inbox.read.hpp:2945"
         },
         "b": {
          "~": "Name",
@@ -902,7 +998,7 @@
          "parens": 0,
          "x": "value",
          "what": "field",
-         "decl": "gen/Inbox.subject.hpp:3070"
+         "decl": "gen/Inbox.read.hpp:3070"
         },
         "signed": false
        },
@@ -917,7 +1013,7 @@
          "parens": 0,
          "x": "value",
          "what": "field",
-         "decl": "gen/Inbox.subject.hpp:3070"
+         "decl": "gen/Inbox.read.hpp:3070"
         },
         "b": {
          "~": "Name",
@@ -925,7 +1021,7 @@
          "parens": 0,
          "x": "B",
          "what": "generic",
-         "decl": "gen/Inbox.subject.hpp:2950"
+         "decl": "gen/Inbox.read.hpp:2950"
         },
         "signed": false
        }
@@ -966,6 +1062,7 @@
     "public": true,
     "result": null,
     "place": "Inbox.subject.hpp:77:3",
+    "decl": "gen/Inbox.read.hpp:3942",
     "params": [],
     "declared": [],
     "lengths": {
@@ -998,7 +1095,16 @@
       "place": "Inbox.subject.hpp:77:22",
       "parens": 0,
       "field": "held",
-      "value": null
+      "value": null,
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Inbox.read.hpp:3903"
+        ]
+       ]
+      }
      },
      {
       "~": "Init",
@@ -1018,6 +1124,15 @@
         "signed": false,
         "is_bool": false
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Inbox.read.hpp:3924"
+        ]
+       ]
       }
      }
     ],
@@ -1060,7 +1175,7 @@
      "parens": 0,
      "x": "count",
      "what": "field",
-     "decl": "gen/Inbox.subject.hpp:3924"
+     "decl": "gen/Inbox.read.hpp:3924"
     },
     "cast": false,
     "same": false

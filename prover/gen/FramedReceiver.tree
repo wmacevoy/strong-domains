@@ -6,6 +6,7 @@
   "name": "FramedReceiver",
   "qual": "FramedReceiver",
   "place": "FramedReceiver.subject.hpp:150:7",
+  "decl": "gen/FramedReceiver.subject.hpp:9970",
   "is_function": false,
   "fields": [
    {
@@ -96,6 +97,7 @@
      "~": "TermT"
     },
     "place": "FramedReceiver.subject.hpp:160:16",
+    "decl": "gen/FramedReceiver.subject.hpp:10104",
     "params": [
      {
       "~": "tuple",
@@ -161,7 +163,16 @@
           }
          }
         ],
-        "gives": "term"
+        "gives": "term",
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "name",
+           "gen/FramedReceiver.subject.hpp:5008"
+          ]
+         ]
+        }
        }
       }
      ]
@@ -190,7 +201,20 @@
     "unread": null,
     "usr": "c:@S@FramedReceiver@F@receive_gives#l#&1$@N@Strong@S@Term#1",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "from",
+       "gen/FramedReceiver.subject.hpp:10145"
+      ],
+      [
+       "got",
+       "gen/FramedReceiver.subject.hpp:10188"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -200,6 +224,7 @@
     "public": true,
     "result": null,
     "place": "FramedReceiver.subject.hpp:165:8",
+    "decl": "gen/FramedReceiver.subject.hpp:10254",
     "params": [
      {
       "~": "tuple",
@@ -263,7 +288,16 @@
            "decl": "gen/FramedReceiver.subject.hpp:10298"
           }
          ],
-         "gives": "bool"
+         "gives": "bool",
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "name",
+            "gen/FramedReceiver.subject.hpp:5587"
+           ]
+          ]
+         }
         }
        },
        "then": {
@@ -319,15 +353,42 @@
                 "decl": "gen/FramedReceiver.subject.hpp:10298"
                }
               ],
-              "gives": "term"
+              "gives": "term",
+              "decls": {
+               "~": "dict",
+               "items": [
+                [
+                 "name",
+                 "gen/FramedReceiver.subject.hpp:5392"
+                ]
+               ]
+              }
              }
             ],
-            "gives": "u64"
+            "gives": "u64",
+            "decls": {
+             "~": "dict",
+             "items": [
+              [
+               "name",
+               "gen/FramedReceiver.subject.hpp:5726"
+              ]
+             ]
+            }
            },
            "cast": false,
            "same": true
           },
-          "word": "uint64_t"
+          "word": "uint64_t",
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "x",
+             "gen/FramedReceiver.subject.hpp:10368"
+            ]
+           ]
+          }
          },
          {
           "~": "Ite",
@@ -492,13 +553,40 @@
                     "decl": "gen/FramedReceiver.subject.hpp:10298"
                    }
                   ],
-                  "gives": "term"
+                  "gives": "term",
+                  "decls": {
+                   "~": "dict",
+                   "items": [
+                    [
+                     "name",
+                     "gen/FramedReceiver.subject.hpp:5489"
+                    ]
+                   ]
+                  }
                  }
                 ],
-                "gives": "term"
+                "gives": "term",
+                "decls": {
+                 "~": "dict",
+                 "items": [
+                  [
+                   "name",
+                   "gen/FramedReceiver.subject.hpp:5489"
+                  ]
+                 ]
+                }
                }
               ],
-              "gives": "term"
+              "gives": "term",
+              "decls": {
+               "~": "dict",
+               "items": [
+                [
+                 "name",
+                 "gen/FramedReceiver.subject.hpp:5489"
+                ]
+               ]
+              }
              }
             },
             {
@@ -695,7 +783,20 @@
     "unread": null,
     "usr": "c:@S@FramedReceiver@F@receive#l#&1$@N@Strong@S@Term#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "from",
+       "gen/FramedReceiver.subject.hpp:10272"
+      ],
+      [
+       "got",
+       "gen/FramedReceiver.subject.hpp:10298"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -707,6 +808,7 @@
      "~": "TermT"
     },
     "place": "FramedReceiver.subject.hpp:177:16",
+    "decl": "gen/FramedReceiver.subject.hpp:10606",
     "params": [
      {
       "~": "tuple",
@@ -759,7 +861,16 @@
           }
          }
         ],
-        "gives": "term"
+        "gives": "term",
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "name",
+           "gen/FramedReceiver.subject.hpp:5008"
+          ]
+         ]
+        }
        }
       }
      ]
@@ -788,7 +899,16 @@
     "unread": null,
     "usr": "c:@S@FramedReceiver@F@act_gives#&1$@N@Strong@S@Term#1",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "given",
+       "gen/FramedReceiver.subject.hpp:10654"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -798,6 +918,7 @@
     "public": true,
     "result": null,
     "place": "FramedReceiver.subject.hpp:182:8",
+    "decl": "gen/FramedReceiver.subject.hpp:10722",
     "params": [
      {
       "~": "tuple",
@@ -842,7 +963,16 @@
     "unread": null,
     "usr": "c:@S@FramedReceiver@F@act#&1$@N@Strong@S@Term#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "given",
+       "gen/FramedReceiver.subject.hpp:10764"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -854,6 +984,7 @@
      "~": "TermT"
     },
     "place": "FramedReceiver.subject.hpp:187:16",
+    "decl": "gen/FramedReceiver.subject.hpp:10889",
     "params": [],
     "declared": [],
     "lengths": {
@@ -916,6 +1047,7 @@
      "is_bool": false
     },
     "place": "FramedReceiver.subject.hpp:192:12",
+    "decl": "gen/FramedReceiver.subject.hpp:10948",
     "params": [],
     "declared": [],
     "lengths": {
@@ -997,6 +1129,7 @@
      "is_bool": false
     },
     "place": "FramedReceiver.subject.hpp:197:12",
+    "decl": "gen/FramedReceiver.subject.hpp:11010",
     "params": [],
     "declared": [],
     "lengths": {
@@ -1112,6 +1245,7 @@
     "public": true,
     "result": null,
     "place": "FramedReceiver.subject.hpp:153:3",
+    "decl": "gen/FramedReceiver.subject.hpp:9997",
     "params": [],
     "declared": [],
     "lengths": {
@@ -1185,7 +1319,16 @@
           }
          }
         ],
-        "gives": "term"
+        "gives": "term",
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "name",
+           "gen/FramedReceiver.subject.hpp:5008"
+          ]
+         ]
+        }
        }
       },
       {

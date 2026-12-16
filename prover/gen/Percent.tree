@@ -6,6 +6,7 @@
   "name": "Percent",
   "qual": "Stats::Percent",
   "place": "Percent.subject.hpp:26:7",
+  "decl": "gen/Percent.subject.hpp:2694",
   "is_function": false,
   "fields": [
    {
@@ -68,6 +69,7 @@
      "is_bool": false
     },
     "place": "Percent.subject.hpp:37:12",
+    "decl": "gen/Percent.subject.hpp:2865",
     "params": [],
     "declared": [],
     "lengths": {
@@ -159,6 +161,7 @@
     "public": true,
     "result": null,
     "place": "Percent.subject.hpp:35:12",
+    "decl": "gen/Percent.subject.hpp:2796",
     "params": [
      {
       "~": "tuple",
@@ -253,13 +256,31 @@
         }
        },
        "known": true
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Percent.subject.hpp:2769"
+        ]
+       ]
       }
      }
     ],
     "unread": null,
     "usr": "c:@N@Stats@S@Percent@F@Percent#i#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "raw",
+       "gen/Percent.subject.hpp:2814"
+      ]
+     ]
+    }
    }
   ],
   "factories": [],

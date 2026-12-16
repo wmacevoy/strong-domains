@@ -6,6 +6,7 @@
   "name": "Seats",
   "qual": "Seats",
   "place": "Seats.subject.hpp:28:7",
+  "decl": "gen/Seats.subject.hpp:2734",
   "is_function": false,
   "fields": [
    {
@@ -102,6 +103,7 @@
      "is_bool": true
     },
     "place": "Seats.subject.hpp:38:8",
+    "decl": "gen/Seats.subject.hpp:3061",
     "params": [
      {
       "~": "tuple",
@@ -256,7 +258,16 @@
              "cast": false,
              "same": true
             },
-            "lit": null
+            "lit": null,
+            "decls": {
+             "~": "dict",
+             "items": [
+              [
+               "field",
+               "gen/Seats.subject.hpp:2752"
+              ]
+             ]
+            }
            },
            "cast": false,
            "same": true
@@ -332,7 +343,16 @@
          "cast": false,
          "same": true
         },
-        "lit": null
+        "lit": null,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "field",
+           "gen/Seats.subject.hpp:2752"
+          ]
+         ]
+        }
        },
        "value": {
         "~": "Lit",
@@ -594,7 +614,16 @@
     "unread": null,
     "usr": "c:@S@Seats@F@take#i#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "at",
+       "gen/Seats.subject.hpp:3076"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -609,6 +638,7 @@
      "is_bool": true
     },
     "place": "Seats.subject.hpp:52:8",
+    "decl": "gen/Seats.subject.hpp:3308",
     "params": [],
     "declared": [],
     "lengths": {
@@ -787,6 +817,7 @@
     "public": true,
     "result": null,
     "place": "Seats.subject.hpp:59:8",
+    "decl": "gen/Seats.subject.hpp:3427",
     "params": [],
     "declared": [],
     "lengths": {
@@ -805,7 +836,16 @@
        "place": "Seats.subject.hpp:61:5",
        "parens": 0,
        "field": "sat",
-       "byte": 0
+       "byte": 0,
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "field",
+          "gen/Seats.subject.hpp:2752"
+         ]
+        ]
+       }
       },
       {
        "~": "Set",
@@ -932,6 +972,7 @@
     "public": true,
     "result": null,
     "place": "Seats.subject.hpp:35:3",
+    "decl": "gen/Seats.subject.hpp:2905",
     "params": [],
     "declared": [],
     "lengths": {
@@ -964,7 +1005,16 @@
       "place": "Seats.subject.hpp:35:22",
       "parens": 0,
       "field": "sat",
-      "value": null
+      "value": null,
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Seats.subject.hpp:2752"
+        ]
+       ]
+      }
      },
      {
       "~": "Init",
@@ -984,6 +1034,15 @@
         "signed": false,
         "is_bool": false
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Seats.subject.hpp:2804"
+        ]
+       ]
       }
      },
      {
@@ -1004,6 +1063,15 @@
         "signed": false,
         "is_bool": false
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Seats.subject.hpp:2861"
+        ]
+       ]
       }
      }
     ],
@@ -1160,7 +1228,16 @@
        "written": null,
        "converted": null
       },
-      "width": 64
+      "width": 64,
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Seats.subject.hpp:2752"
+        ]
+       ]
+      }
      },
      "signed": true
     }
@@ -1220,7 +1297,16 @@
       "written": null,
       "converted": null
      },
-     "width": 64
+     "width": 64,
+     "decls": {
+      "~": "dict",
+      "items": [
+       [
+        "field",
+        "gen/Seats.subject.hpp:2752"
+       ]
+      ]
+     }
     },
     "b": {
      "~": "Lit",

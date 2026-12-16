@@ -6,6 +6,7 @@
   "name": "bounded_of",
   "qual": "Strong::bounded_of",
   "place": "bounded_of.subject.hpp:34:7",
+  "decl": "gen/bounded_of.read.hpp:2920",
   "is_function": false,
   "fields": [
    {
@@ -18,7 +19,7 @@
     "count": null,
     "chars": false,
     "buffer": null,
-    "decl": "gen/bounded_of.subject.hpp:3031"
+    "decl": "gen/bounded_of.read.hpp:3031"
    }
   ],
   "field": {
@@ -52,6 +53,7 @@
      "~": "GenT"
     },
     "place": "bounded_of.subject.hpp:53:5",
+    "decl": "gen/bounded_of.read.hpp:3456",
     "params": [],
     "declared": [],
     "lengths": {
@@ -75,7 +77,7 @@
         "parens": 0,
         "x": "value",
         "what": "field",
-        "decl": "gen/bounded_of.subject.hpp:3031"
+        "decl": "gen/bounded_of.read.hpp:3031"
        }
       }
      ]
@@ -125,6 +127,7 @@
     "public": true,
     "result": null,
     "place": "bounded_of.subject.hpp:42:12",
+    "decl": "gen/bounded_of.read.hpp:3058",
     "params": [
      {
       "~": "tuple",
@@ -174,7 +177,7 @@
         "parens": 0,
         "x": "A",
         "what": "generic",
-        "decl": "gen/bounded_of.subject.hpp:2906"
+        "decl": "gen/bounded_of.read.hpp:2906"
        },
        "b": {
         "~": "Name",
@@ -182,7 +185,7 @@
         "parens": 0,
         "x": "raw",
         "what": "param",
-        "decl": "gen/bounded_of.subject.hpp:3072"
+        "decl": "gen/bounded_of.read.hpp:3072"
        },
        "signed": false
       },
@@ -197,7 +200,7 @@
         "parens": 0,
         "x": "raw",
         "what": "param",
-        "decl": "gen/bounded_of.subject.hpp:3072"
+        "decl": "gen/bounded_of.read.hpp:3072"
        },
        "b": {
         "~": "Name",
@@ -205,7 +208,7 @@
         "parens": 0,
         "x": "B",
         "what": "generic",
-        "decl": "gen/bounded_of.subject.hpp:2911"
+        "decl": "gen/bounded_of.read.hpp:2911"
        },
        "signed": false
       }
@@ -245,14 +248,32 @@
        "parens": 0,
        "x": "raw",
        "what": "param",
-       "decl": "gen/bounded_of.subject.hpp:3072"
+       "decl": "gen/bounded_of.read.hpp:3072"
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/bounded_of.read.hpp:3031"
+        ]
+       ]
       }
      }
     ],
     "unread": null,
     "usr": "c:@N@Strong@ST>3#T#Nt0.0#NS0_@bounded_of@F@bounded_of#S0_#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "raw",
+       "gen/bounded_of.read.hpp:3072"
+      ]
+     ]
+    }
    }
   ],
   "factories": [
@@ -263,6 +284,7 @@
     "public": true,
     "result": null,
     "place": "bounded_of.subject.hpp:45:21",
+    "decl": "gen/bounded_of.read.hpp:3298",
     "params": [
      {
       "~": "tuple",
@@ -312,7 +334,7 @@
            "parens": 0,
            "x": "A",
            "what": "generic",
-           "decl": "gen/bounded_of.subject.hpp:2906"
+           "decl": "gen/bounded_of.read.hpp:2906"
           },
           "b": {
            "~": "Name",
@@ -320,7 +342,7 @@
            "parens": 0,
            "x": "raw",
            "what": "param",
-           "decl": "gen/bounded_of.subject.hpp:3309"
+           "decl": "gen/bounded_of.read.hpp:3309"
           },
           "signed": false
          },
@@ -335,7 +357,7 @@
            "parens": 0,
            "x": "raw",
            "what": "param",
-           "decl": "gen/bounded_of.subject.hpp:3309"
+           "decl": "gen/bounded_of.read.hpp:3309"
           },
           "b": {
            "~": "Name",
@@ -343,7 +365,7 @@
            "parens": 0,
            "x": "B",
            "what": "generic",
-           "decl": "gen/bounded_of.subject.hpp:2911"
+           "decl": "gen/bounded_of.read.hpp:2911"
           },
           "signed": false
          }
@@ -405,6 +427,15 @@
     "makes": {
      "~": "ref",
      "to": 2
+    },
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "raw",
+       "gen/bounded_of.read.hpp:3309"
+      ]
+     ]
     }
    }
   ],
@@ -429,7 +460,7 @@
      "parens": 0,
      "x": "A",
      "what": "generic",
-     "decl": "gen/bounded_of.subject.hpp:2906"
+     "decl": "gen/bounded_of.read.hpp:2906"
     },
     "b": {
      "~": "Name",
@@ -437,7 +468,7 @@
      "parens": 0,
      "x": "value",
      "what": "field",
-     "decl": "gen/bounded_of.subject.hpp:3031"
+     "decl": "gen/bounded_of.read.hpp:3031"
     },
     "signed": false
    },
@@ -452,7 +483,7 @@
      "parens": 0,
      "x": "value",
      "what": "field",
-     "decl": "gen/bounded_of.subject.hpp:3031"
+     "decl": "gen/bounded_of.read.hpp:3031"
     },
     "b": {
      "~": "Name",
@@ -460,7 +491,7 @@
      "parens": 0,
      "x": "B",
      "what": "generic",
-     "decl": "gen/bounded_of.subject.hpp:2911"
+     "decl": "gen/bounded_of.read.hpp:2911"
     },
     "signed": false
    }

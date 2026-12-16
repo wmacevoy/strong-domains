@@ -6,6 +6,7 @@
   "name": "Dial",
   "qual": "Stats::Dial",
   "place": "Dial.subject.hpp:46:7",
+  "decl": "gen/Dial.subject.hpp:3059",
   "is_function": false,
   "fields": [
    {
@@ -75,6 +76,7 @@
     "public": true,
     "result": null,
     "place": "Dial.subject.hpp:55:8",
+    "decl": "gen/Dial.subject.hpp:3172",
     "params": [
      {
       "~": "tuple",
@@ -89,6 +91,7 @@
          "name": "Percent",
          "qual": "Stats::Percent",
          "place": "Dial.subject.hpp:26:7",
+         "decl": "gen/Dial.subject.hpp:2715",
          "is_function": false,
          "fields": [
           {
@@ -151,6 +154,7 @@
             "is_bool": false
            },
            "place": "Dial.subject.hpp:37:12",
+           "decl": "gen/Dial.subject.hpp:2886",
            "params": [],
            "declared": [],
            "lengths": {
@@ -242,6 +246,7 @@
            "public": true,
            "result": null,
            "place": "Dial.subject.hpp:35:12",
+           "decl": "gen/Dial.subject.hpp:2817",
            "params": [
             {
              "~": "tuple",
@@ -336,13 +341,31 @@
                }
               },
               "known": true
+             },
+             "decls": {
+              "~": "dict",
+              "items": [
+               [
+                "field",
+                "gen/Dial.subject.hpp:2790"
+               ]
+              ]
              }
             }
            ],
            "unread": null,
            "usr": "c:@N@Stats@S@Percent@F@Percent#i#",
            "dtor": false,
-           "throws_said": null
+           "throws_said": null,
+           "param_decls": {
+            "~": "dict",
+            "items": [
+             [
+              "raw",
+              "gen/Dial.subject.hpp:2835"
+             ]
+            ]
+           }
           }
          ],
          "factories": [],
@@ -451,9 +474,27 @@
          },
          "args": [],
          "fn": false,
-         "field": false
+         "field": false,
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "obj",
+            "gen/Dial.subject.hpp:3186"
+           ]
+          ]
+         }
         },
-        "lit": null
+        "lit": null,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "field",
+           "gen/Dial.subject.hpp:3086"
+          ]
+         ]
+        }
        },
        "value": {
         "~": "Lit",
@@ -497,7 +538,16 @@
         },
         "args": [],
         "fn": false,
-        "field": false
+        "field": false,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "obj",
+           "gen/Dial.subject.hpp:3186"
+          ]
+         ]
+        }
        }
       }
      ]
@@ -537,7 +587,16 @@
     "unread": null,
     "usr": "c:@N@Stats@S@Dial@F@mark#$@N@Stats@S@Percent#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "p",
+       "gen/Dial.subject.hpp:3186"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -552,6 +611,7 @@
      "is_bool": false
     },
     "place": "Dial.subject.hpp:61:12",
+    "decl": "gen/Dial.subject.hpp:3269",
     "params": [
      {
       "~": "tuple",
@@ -625,9 +685,27 @@
           },
           "args": [],
           "fn": false,
-          "field": false
+          "field": false,
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "obj",
+             "gen/Dial.subject.hpp:3284"
+            ]
+           ]
+          }
          },
-         "lit": null
+         "lit": null,
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "field",
+            "gen/Dial.subject.hpp:3086"
+           ]
+          ]
+         }
         },
         "cast": false,
         "same": false
@@ -661,7 +739,16 @@
     "unread": null,
     "usr": "c:@N@Stats@S@Dial@F@times#$@N@Stats@S@Percent#1",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "p",
+       "gen/Dial.subject.hpp:3284"
+      ]
+     ]
+    }
    }
   ],
   "public": [
@@ -698,6 +785,7 @@
     "public": true,
     "result": null,
     "place": "Dial.subject.hpp:53:3",
+    "decl": "gen/Dial.subject.hpp:3125",
     "params": [],
     "declared": [],
     "lengths": {
@@ -730,7 +818,16 @@
       "place": "Dial.subject.hpp:53:21",
       "parens": 0,
       "field": "seen",
-      "value": null
+      "value": null,
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Dial.subject.hpp:3086"
+        ]
+       ]
+      }
      },
      {
       "~": "Init",
@@ -750,6 +847,15 @@
         "signed": false,
         "is_bool": false
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Dial.subject.hpp:3108"
+        ]
+       ]
       }
      }
     ],

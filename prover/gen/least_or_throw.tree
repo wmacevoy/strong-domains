@@ -6,6 +6,7 @@
   "name": "least_or_throw",
   "qual": "least_or_throw",
   "place": "least_or_throw.subject.hpp:52:17",
+  "decl": "gen/least_or_throw.subject.hpp:3212",
   "is_function": true,
   "fields": [],
   "field": {
@@ -34,6 +35,7 @@
      "is_bool": false
     },
     "place": "least_or_throw.subject.hpp:52:17",
+    "decl": "gen/least_or_throw.subject.hpp:3212",
     "params": [
      {
       "~": "tuple",
@@ -76,6 +78,7 @@
          "name": "Pile",
          "qual": "Pile",
          "place": "least_or_throw.subject.hpp:25:7",
+         "decl": "gen/least_or_throw.subject.hpp:2707",
          "is_function": false,
          "fields": [
           {
@@ -145,6 +148,7 @@
            "public": true,
            "result": null,
            "place": "least_or_throw.subject.hpp:30:8",
+           "decl": "gen/least_or_throw.subject.hpp:2777",
            "params": [
             {
              "~": "tuple",
@@ -359,7 +363,16 @@
            "unread": null,
            "usr": "c:@S@Pile@F@add#i#",
            "dtor": false,
-           "throws_said": null
+           "throws_said": null,
+           "param_decls": {
+            "~": "dict",
+            "items": [
+             [
+              "x",
+              "gen/least_or_throw.subject.hpp:2791"
+             ]
+            ]
+           }
           },
           {
            "~": "Method",
@@ -374,6 +387,7 @@
             "is_bool": false
            },
            "place": "least_or_throw.subject.hpp:36:12",
+           "decl": "gen/least_or_throw.subject.hpp:2878",
            "params": [],
            "declared": [],
            "lengths": {
@@ -515,6 +529,7 @@
            "public": true,
            "result": null,
            "place": "least_or_throw.subject.hpp:28:3",
+           "decl": "gen/least_or_throw.subject.hpp:2724",
            "params": [],
            "declared": [],
            "lengths": {
@@ -552,6 +567,15 @@
               "place": "least_or_throw.subject.hpp:28:28",
               "parens": 0,
               "value": false
+             },
+             "decls": {
+              "~": "dict",
+              "items": [
+               [
+                "field",
+                "gen/least_or_throw.subject.hpp:3109"
+               ]
+              ]
              }
             },
             {
@@ -572,6 +596,15 @@
                "signed": false,
                "is_bool": false
               }
+             },
+             "decls": {
+              "~": "dict",
+              "items": [
+               [
+                "field",
+                "gen/least_or_throw.subject.hpp:3127"
+               ]
+              ]
              }
             }
            ],
@@ -677,7 +710,16 @@
         "~": "ref",
         "to": 7
        },
-       "changed": true
+       "changed": true,
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/least_or_throw.subject.hpp:3277"
+         ]
+        ]
+       }
       },
       {
        "~": "Ite",
@@ -772,7 +814,16 @@
           "cast": false,
           "same": true
          }
-        ]
+        ],
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "x",
+           "gen/least_or_throw.subject.hpp:3277"
+          ]
+         ]
+        }
        },
        "other": null
       },
@@ -795,7 +846,16 @@
         },
         "args": [],
         "fn": false,
-        "field": false
+        "field": false,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "obj",
+           "gen/least_or_throw.subject.hpp:3277"
+          ]
+         ]
+        }
        }
       }
      ]
@@ -841,7 +901,16 @@
     "dtor": false,
     "throws_said": [
      "std::logic_error"
-    ]
+    ],
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "a",
+       "gen/least_or_throw.subject.hpp:3237"
+      ]
+     ]
+    }
    }
   ],
   "public": [

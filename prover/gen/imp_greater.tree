@@ -6,6 +6,7 @@
   "name": "imp_greater",
   "qual": "Measure::imp::greater",
   "place": "imp_greater.subject.hpp:56:17",
+  "decl": "gen/imp_greater.read.hpp:3467",
   "is_function": true,
   "fields": [],
   "field": {
@@ -34,6 +35,7 @@
      "is_bool": false
     },
     "place": "imp_greater.subject.hpp:56:17",
+    "decl": "gen/imp_greater.read.hpp:3467",
     "params": [
      {
       "~": "tuple",
@@ -89,6 +91,7 @@
          "name": "Bounds",
          "qual": "Bounds",
          "place": "imp_greater.subject.hpp:25:7",
+         "decl": "gen/imp_greater.read.hpp:2719",
          "is_function": false,
          "fields": [
           {
@@ -104,7 +107,7 @@
            "count": null,
            "chars": false,
            "buffer": null,
-           "decl": "gen/imp_greater.subject.hpp:3332"
+           "decl": "gen/imp_greater.read.hpp:3332"
           },
           {
            "~": "Field",
@@ -119,7 +122,7 @@
            "count": null,
            "chars": false,
            "buffer": null,
-           "decl": "gen/imp_greater.subject.hpp:3350"
+           "decl": "gen/imp_greater.read.hpp:3350"
           },
           {
            "~": "Field",
@@ -134,7 +137,7 @@
            "count": null,
            "chars": false,
            "buffer": null,
-           "decl": "gen/imp_greater.subject.hpp:3365"
+           "decl": "gen/imp_greater.read.hpp:3365"
           }
          ],
          "field": {
@@ -180,6 +183,7 @@
            "public": true,
            "result": null,
            "place": "imp_greater.subject.hpp:30:8",
+           "decl": "gen/imp_greater.read.hpp:2802",
            "params": [
             {
              "~": "tuple",
@@ -231,7 +235,7 @@
                   "parens": 0,
                   "x": "given",
                   "what": "field",
-                  "decl": "gen/imp_greater.subject.hpp:3332"
+                  "decl": "gen/imp_greater.read.hpp:3332"
                  },
                  "width": 8
                 }
@@ -263,7 +267,7 @@
                   "parens": 0,
                   "x": "x",
                   "what": "param",
-                  "decl": "gen/imp_greater.subject.hpp:2816"
+                  "decl": "gen/imp_greater.read.hpp:2816"
                  },
                  "cast": false,
                  "same": true
@@ -290,7 +294,7 @@
                   "parens": 0,
                   "x": "lo",
                   "what": "field",
-                  "decl": "gen/imp_greater.subject.hpp:3350"
+                  "decl": "gen/imp_greater.read.hpp:3350"
                  },
                  "cast": false,
                  "same": true
@@ -308,7 +312,7 @@
                 "parens": 0,
                 "x": "lo",
                 "what": "field",
-                "decl": "gen/imp_greater.subject.hpp:3350"
+                "decl": "gen/imp_greater.read.hpp:3350"
                },
                "value": {
                 "~": "Conv",
@@ -332,7 +336,7 @@
                  "parens": 0,
                  "x": "x",
                  "what": "param",
-                 "decl": "gen/imp_greater.subject.hpp:2816"
+                 "decl": "gen/imp_greater.read.hpp:2816"
                 },
                 "cast": false,
                 "same": true
@@ -363,7 +367,7 @@
                   "parens": 0,
                   "x": "given",
                   "what": "field",
-                  "decl": "gen/imp_greater.subject.hpp:3332"
+                  "decl": "gen/imp_greater.read.hpp:3332"
                  },
                  "width": 8
                 }
@@ -395,7 +399,7 @@
                   "parens": 0,
                   "x": "x",
                   "what": "param",
-                  "decl": "gen/imp_greater.subject.hpp:2816"
+                  "decl": "gen/imp_greater.read.hpp:2816"
                  },
                  "cast": false,
                  "same": true
@@ -422,7 +426,7 @@
                   "parens": 0,
                   "x": "hi",
                   "what": "field",
-                  "decl": "gen/imp_greater.subject.hpp:3365"
+                  "decl": "gen/imp_greater.read.hpp:3365"
                  },
                  "cast": false,
                  "same": true
@@ -440,7 +444,7 @@
                 "parens": 0,
                 "x": "hi",
                 "what": "field",
-                "decl": "gen/imp_greater.subject.hpp:3365"
+                "decl": "gen/imp_greater.read.hpp:3365"
                },
                "value": {
                 "~": "Conv",
@@ -464,7 +468,7 @@
                  "parens": 0,
                  "x": "x",
                  "what": "param",
-                 "decl": "gen/imp_greater.subject.hpp:2816"
+                 "decl": "gen/imp_greater.read.hpp:2816"
                 },
                 "cast": false,
                 "same": true
@@ -482,7 +486,7 @@
                "parens": 0,
                "x": "given",
                "what": "field",
-               "decl": "gen/imp_greater.subject.hpp:3332"
+               "decl": "gen/imp_greater.read.hpp:3332"
               },
               "value": {
                "~": "Truth",
@@ -539,7 +543,16 @@
            "unread": null,
            "usr": "c:@S@Bounds@F@add#i#",
            "dtor": false,
-           "throws_said": null
+           "throws_said": null,
+           "param_decls": {
+            "~": "dict",
+            "items": [
+             [
+              "x",
+              "gen/imp_greater.read.hpp:2816"
+             ]
+            ]
+           }
           },
           {
            "~": "Method",
@@ -554,6 +567,7 @@
             "is_bool": true
            },
            "place": "imp_greater.subject.hpp:38:8",
+           "decl": "gen/imp_greater.read.hpp:3029",
            "params": [],
            "declared": [],
            "lengths": {
@@ -594,7 +608,7 @@
                 "parens": 0,
                 "x": "given",
                 "what": "field",
-                "decl": "gen/imp_greater.subject.hpp:3332"
+                "decl": "gen/imp_greater.read.hpp:3332"
                },
                "cast": false,
                "same": false
@@ -636,6 +650,7 @@
             "is_bool": false
            },
            "place": "imp_greater.subject.hpp:40:12",
+           "decl": "gen/imp_greater.read.hpp:3080",
            "params": [],
            "declared": [],
            "lengths": {
@@ -680,7 +695,7 @@
                 "parens": 0,
                 "x": "lo",
                 "what": "field",
-                "decl": "gen/imp_greater.subject.hpp:3350"
+                "decl": "gen/imp_greater.read.hpp:3350"
                },
                "cast": false,
                "same": false
@@ -701,6 +716,15 @@
               "value": {
                "~": "ref",
                "to": 8
+              },
+              "decls": {
+               "~": "dict",
+               "items": [
+                [
+                 "method",
+                 "gen/imp_greater.read.hpp:3029"
+                ]
+               ]
               }
              },
              "width": 8
@@ -746,6 +770,7 @@
             "is_bool": false
            },
            "place": "imp_greater.subject.hpp:42:12",
+           "decl": "gen/imp_greater.read.hpp:3154",
            "params": [],
            "declared": [],
            "lengths": {
@@ -790,7 +815,7 @@
                 "parens": 0,
                 "x": "hi",
                 "what": "field",
-                "decl": "gen/imp_greater.subject.hpp:3365"
+                "decl": "gen/imp_greater.read.hpp:3365"
                },
                "cast": false,
                "same": false
@@ -811,6 +836,15 @@
               "value": {
                "~": "ref",
                "to": 8
+              },
+              "decls": {
+               "~": "dict",
+               "items": [
+                [
+                 "method",
+                 "gen/imp_greater.read.hpp:3029"
+                ]
+               ]
               }
              },
              "width": 8
@@ -879,6 +913,7 @@
            "public": true,
            "result": null,
            "place": "imp_greater.subject.hpp:28:3",
+           "decl": "gen/imp_greater.read.hpp:2738",
            "params": [],
            "declared": [],
            "lengths": {
@@ -916,6 +951,15 @@
               "place": "imp_greater.subject.hpp:28:30",
               "parens": 0,
               "value": false
+             },
+             "decls": {
+              "~": "dict",
+              "items": [
+               [
+                "field",
+                "gen/imp_greater.read.hpp:3332"
+               ]
+              ]
              }
             },
             {
@@ -936,6 +980,15 @@
                "signed": false,
                "is_bool": false
               }
+             },
+             "decls": {
+              "~": "dict",
+              "items": [
+               [
+                "field",
+                "gen/imp_greater.read.hpp:3350"
+               ]
+              ]
              }
             },
             {
@@ -956,6 +1009,15 @@
                "signed": false,
                "is_bool": false
               }
+             },
+             "decls": {
+              "~": "dict",
+              "items": [
+               [
+                "field",
+                "gen/imp_greater.read.hpp:3365"
+               ]
+              ]
              }
             }
            ],
@@ -991,7 +1053,7 @@
              "parens": 0,
              "x": "given",
              "what": "field",
-             "decl": "gen/imp_greater.subject.hpp:3332"
+             "decl": "gen/imp_greater.read.hpp:3332"
             },
             "width": 8
            },
@@ -1022,7 +1084,7 @@
               "parens": 0,
               "x": "lo",
               "what": "field",
-              "decl": "gen/imp_greater.subject.hpp:3350"
+              "decl": "gen/imp_greater.read.hpp:3350"
              },
              "cast": false,
              "same": false
@@ -1049,7 +1111,7 @@
               "parens": 0,
               "x": "hi",
               "what": "field",
-              "decl": "gen/imp_greater.subject.hpp:3365"
+              "decl": "gen/imp_greater.read.hpp:3365"
              },
              "cast": false,
              "same": false
@@ -1081,7 +1143,7 @@
                "parens": 0,
                "x": "given",
                "what": "field",
-               "decl": "gen/imp_greater.subject.hpp:3332"
+               "decl": "gen/imp_greater.read.hpp:3332"
               },
               "width": 8
              }
@@ -1113,7 +1175,7 @@
                "parens": 0,
                "x": "lo",
                "what": "field",
-               "decl": "gen/imp_greater.subject.hpp:3350"
+               "decl": "gen/imp_greater.read.hpp:3350"
               },
               "cast": false,
               "same": false
@@ -1162,7 +1224,7 @@
               "parens": 0,
               "x": "hi",
               "what": "field",
-              "decl": "gen/imp_greater.subject.hpp:3365"
+              "decl": "gen/imp_greater.read.hpp:3365"
              },
              "cast": false,
              "same": false
@@ -1222,7 +1284,16 @@
         "~": "ref",
         "to": 11
        },
-       "changed": true
+       "changed": true,
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/imp_greater.read.hpp:3512"
+         ]
+        ]
+       }
       },
       {
        "~": "LocalDo",
@@ -1260,12 +1331,21 @@
           "parens": 0,
           "x": "a",
           "what": "param",
-          "decl": "gen/imp_greater.subject.hpp:3485"
+          "decl": "gen/imp_greater.read.hpp:3485"
          },
          "cast": false,
          "same": true
         }
-       ]
+       ],
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/imp_greater.read.hpp:3512"
+         ]
+        ]
+       }
       },
       {
        "~": "LocalDo",
@@ -1303,12 +1383,21 @@
           "parens": 0,
           "x": "b",
           "what": "param",
-          "decl": "gen/imp_greater.subject.hpp:3497"
+          "decl": "gen/imp_greater.read.hpp:3497"
          },
          "cast": false,
          "same": true
         }
-       ]
+       ],
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/imp_greater.read.hpp:3512"
+         ]
+        ]
+       }
       },
       {
        "~": "Ret",
@@ -1329,7 +1418,16 @@
         },
         "args": [],
         "fn": false,
-        "field": false
+        "field": false,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "obj",
+           "gen/imp_greater.read.hpp:3512"
+          ]
+         ]
+        }
        }
       }
      ]
@@ -1374,7 +1472,20 @@
     "unread": null,
     "usr": "c:@N@Measure@N@imp@F@greater#i#i#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "a",
+       "gen/imp_greater.read.hpp:3485"
+      ],
+      [
+       "b",
+       "gen/imp_greater.read.hpp:3497"
+      ]
+     ]
+    }
    }
   ],
   "public": [

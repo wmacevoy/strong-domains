@@ -6,6 +6,7 @@
   "name": "Courier",
   "qual": "Outside::Courier",
   "place": "Courier.subject.hpp:39:7",
+  "decl": "gen/Courier.subject.hpp:2977",
   "is_function": false,
   "fields": [
    {
@@ -97,6 +98,7 @@
     "public": true,
     "result": null,
     "place": "Courier.subject.hpp:52:8",
+    "decl": "gen/Courier.subject.hpp:3307",
     "params": [
      {
       "~": "tuple",
@@ -499,6 +501,39 @@
            }
           ]
          ]
+        },
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "name",
+           "gen/Courier.subject.hpp:2727"
+          ],
+          [
+           "args.0.0",
+           "gen/Courier.subject.hpp:2750"
+          ],
+          [
+           "args.1.0",
+           "gen/Courier.subject.hpp:2810"
+          ],
+          [
+           "args.2.0",
+           "gen/Courier.subject.hpp:2867"
+          ],
+          [
+           "args.0.2.0",
+           "gen/Courier.subject.hpp:3025"
+          ],
+          [
+           "args.1.2.0",
+           "gen/Courier.subject.hpp:3063"
+          ],
+          [
+           "args.2.2.0",
+           "gen/Courier.subject.hpp:3102"
+          ]
+         ]
         }
        }
       }
@@ -592,7 +627,16 @@
     "dtor": false,
     "throws_said": [
      "std::runtime_error"
-    ]
+    ],
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "n",
+       "gen/Courier.subject.hpp:3325"
+      ]
+     ]
+    }
    }
   ],
   "public": [

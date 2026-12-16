@@ -6,6 +6,7 @@
   "name": "Latest",
   "qual": "Strong::Latest",
   "place": "Latest.subject.hpp:72:7",
+  "decl": "gen/Latest.read.hpp:3926",
   "is_function": false,
   "fields": [
    {
@@ -21,7 +22,7 @@
     "count": null,
     "chars": false,
     "buffer": null,
-    "decl": "gen/Latest.subject.hpp:3955"
+    "decl": "gen/Latest.read.hpp:3955"
    }
   ],
   "field": {
@@ -53,6 +54,7 @@
     "public": true,
     "result": null,
     "place": "Latest.subject.hpp:80:8",
+    "decl": "gen/Latest.read.hpp:4011",
     "params": [
      {
       "~": "tuple",
@@ -67,6 +69,7 @@
          "name": "bounded_of",
          "qual": "Strong::bounded_of",
          "place": "Latest.subject.hpp:35:7",
+         "decl": "gen/Latest.read.hpp:2961",
          "is_function": false,
          "fields": [
           {
@@ -79,7 +82,7 @@
            "count": null,
            "chars": false,
            "buffer": null,
-           "decl": "gen/Latest.subject.hpp:3072"
+           "decl": "gen/Latest.read.hpp:3072"
           }
          ],
          "field": {
@@ -113,6 +116,7 @@
             "~": "GenT"
            },
            "place": "Latest.subject.hpp:54:5",
+           "decl": "gen/Latest.read.hpp:3497",
            "params": [],
            "declared": [],
            "lengths": {
@@ -136,7 +140,7 @@
                "parens": 0,
                "x": "value",
                "what": "field",
-               "decl": "gen/Latest.subject.hpp:3072"
+               "decl": "gen/Latest.read.hpp:3072"
               }
              }
             ]
@@ -186,6 +190,7 @@
            "public": true,
            "result": null,
            "place": "Latest.subject.hpp:43:12",
+           "decl": "gen/Latest.read.hpp:3099",
            "params": [
             {
              "~": "tuple",
@@ -235,7 +240,7 @@
                "parens": 0,
                "x": "A",
                "what": "generic",
-               "decl": "gen/Latest.subject.hpp:2947"
+               "decl": "gen/Latest.read.hpp:2947"
               },
               "b": {
                "~": "Name",
@@ -243,7 +248,7 @@
                "parens": 0,
                "x": "raw",
                "what": "param",
-               "decl": "gen/Latest.subject.hpp:3113"
+               "decl": "gen/Latest.read.hpp:3113"
               },
               "signed": false
              },
@@ -258,7 +263,7 @@
                "parens": 0,
                "x": "raw",
                "what": "param",
-               "decl": "gen/Latest.subject.hpp:3113"
+               "decl": "gen/Latest.read.hpp:3113"
               },
               "b": {
                "~": "Name",
@@ -266,7 +271,7 @@
                "parens": 0,
                "x": "B",
                "what": "generic",
-               "decl": "gen/Latest.subject.hpp:2952"
+               "decl": "gen/Latest.read.hpp:2952"
               },
               "signed": false
              }
@@ -306,14 +311,32 @@
               "parens": 0,
               "x": "raw",
               "what": "param",
-              "decl": "gen/Latest.subject.hpp:3113"
+              "decl": "gen/Latest.read.hpp:3113"
+             },
+             "decls": {
+              "~": "dict",
+              "items": [
+               [
+                "field",
+                "gen/Latest.read.hpp:3072"
+               ]
+              ]
              }
             }
            ],
            "unread": null,
            "usr": "c:@N@Strong@ST>3#T#Nt0.0#NS0_@bounded_of@F@bounded_of#S0_#",
            "dtor": false,
-           "throws_said": null
+           "throws_said": null,
+           "param_decls": {
+            "~": "dict",
+            "items": [
+             [
+              "raw",
+              "gen/Latest.read.hpp:3113"
+             ]
+            ]
+           }
           }
          ],
          "factories": [
@@ -324,6 +347,7 @@
            "public": true,
            "result": null,
            "place": "Latest.subject.hpp:46:21",
+           "decl": "gen/Latest.read.hpp:3339",
            "params": [
             {
              "~": "tuple",
@@ -373,7 +397,7 @@
                   "parens": 0,
                   "x": "A",
                   "what": "generic",
-                  "decl": "gen/Latest.subject.hpp:2947"
+                  "decl": "gen/Latest.read.hpp:2947"
                  },
                  "b": {
                   "~": "Name",
@@ -381,7 +405,7 @@
                   "parens": 0,
                   "x": "raw",
                   "what": "param",
-                  "decl": "gen/Latest.subject.hpp:3350"
+                  "decl": "gen/Latest.read.hpp:3350"
                  },
                  "signed": false
                 },
@@ -396,7 +420,7 @@
                   "parens": 0,
                   "x": "raw",
                   "what": "param",
-                  "decl": "gen/Latest.subject.hpp:3350"
+                  "decl": "gen/Latest.read.hpp:3350"
                  },
                  "b": {
                   "~": "Name",
@@ -404,7 +428,7 @@
                   "parens": 0,
                   "x": "B",
                   "what": "generic",
-                  "decl": "gen/Latest.subject.hpp:2952"
+                  "decl": "gen/Latest.read.hpp:2952"
                  },
                  "signed": false
                 }
@@ -466,6 +490,15 @@
            "makes": {
             "~": "ref",
             "to": 6
+           },
+           "param_decls": {
+            "~": "dict",
+            "items": [
+             [
+              "raw",
+              "gen/Latest.read.hpp:3350"
+             ]
+            ]
            }
           }
          ],
@@ -490,7 +523,7 @@
             "parens": 0,
             "x": "A",
             "what": "generic",
-            "decl": "gen/Latest.subject.hpp:2947"
+            "decl": "gen/Latest.read.hpp:2947"
            },
            "b": {
             "~": "Name",
@@ -498,7 +531,7 @@
             "parens": 0,
             "x": "value",
             "what": "field",
-            "decl": "gen/Latest.subject.hpp:3072"
+            "decl": "gen/Latest.read.hpp:3072"
            },
            "signed": false
           },
@@ -513,7 +546,7 @@
             "parens": 0,
             "x": "value",
             "what": "field",
-            "decl": "gen/Latest.subject.hpp:3072"
+            "decl": "gen/Latest.read.hpp:3072"
            },
            "b": {
             "~": "Name",
@@ -521,7 +554,7 @@
             "parens": 0,
             "x": "B",
             "what": "generic",
-            "decl": "gen/Latest.subject.hpp:2952"
+            "decl": "gen/Latest.read.hpp:2952"
            },
            "signed": false
           }
@@ -596,7 +629,7 @@
         "parens": 0,
         "x": "top",
         "what": "field",
-        "decl": "gen/Latest.subject.hpp:3955"
+        "decl": "gen/Latest.read.hpp:3955"
        },
        "value": {
         "~": "OtherCall",
@@ -613,7 +646,16 @@
         },
         "args": [],
         "fn": false,
-        "field": false
+        "field": false,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "obj",
+           "gen/Latest.read.hpp:4023"
+          ]
+         ]
+        }
        }
       }
      ]
@@ -642,7 +684,16 @@
     "unread": null,
     "usr": "c:@N@Strong@S@Latest@F@take#$@N@Strong@S@bounded_of>#l#Vl0#Vl4611686018427387903#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "c",
+       "gen/Latest.read.hpp:4023"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -657,6 +708,7 @@
      "is_bool": false
     },
     "place": "Latest.subject.hpp:82:12",
+    "decl": "gen/Latest.read.hpp:4070",
     "params": [],
     "declared": [],
     "lengths": {
@@ -696,7 +748,7 @@
          "parens": 0,
          "x": "top",
          "what": "field",
-         "decl": "gen/Latest.subject.hpp:3955"
+         "decl": "gen/Latest.read.hpp:3955"
         },
         "cast": false,
         "same": false
@@ -760,6 +812,7 @@
     "public": true,
     "result": null,
     "place": "Latest.subject.hpp:78:3",
+    "decl": "gen/Latest.read.hpp:3971",
     "params": [],
     "declared": [],
     "lengths": {
@@ -805,6 +858,15 @@
         "signed": false,
         "is_bool": false
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Latest.read.hpp:3955"
+        ]
+       ]
       }
      }
     ],
@@ -847,7 +909,7 @@
      "parens": 0,
      "x": "top",
      "what": "field",
-     "decl": "gen/Latest.subject.hpp:3955"
+     "decl": "gen/Latest.read.hpp:3955"
     },
     "cast": false,
     "same": false

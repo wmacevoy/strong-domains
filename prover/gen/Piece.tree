@@ -6,6 +6,7 @@
   "name": "Piece",
   "qual": "Piece",
   "place": "Piece.subject.hpp:25:7",
+  "decl": "gen/Piece.subject.hpp:2675",
   "is_function": false,
   "fields": [
    {
@@ -90,6 +91,7 @@
      "is_bool": true
     },
     "place": "Piece.subject.hpp:37:8",
+    "decl": "gen/Piece.subject.hpp:2882",
     "params": [
      {
       "~": "tuple",
@@ -424,7 +426,20 @@
     "unread": null,
     "usr": "c:@S@Piece@F@move#i#i#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "at",
+       "gen/Piece.subject.hpp:2897"
+      ],
+      [
+       "n",
+       "gen/Piece.subject.hpp:2910"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -439,6 +454,7 @@
      "is_bool": true
     },
     "place": "Piece.subject.hpp:47:8",
+    "decl": "gen/Piece.subject.hpp:3159",
     "params": [
      {
       "~": "tuple",
@@ -503,7 +519,16 @@
          "~": "Size",
          "place": "Piece.subject.hpp:49:10",
          "parens": 0,
-         "view": "to"
+         "view": "to",
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "view",
+            "gen/Piece.subject.hpp:3244"
+           ]
+          ]
+         }
         },
         "b": {
          "~": "Lit",
@@ -542,7 +567,16 @@
          "~": "Size",
          "place": "Piece.subject.hpp:50:10",
          "parens": 0,
-         "view": "from"
+         "view": "from",
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "view",
+            "gen/Piece.subject.hpp:3205"
+           ]
+          ]
+         }
         },
         "b": {
          "~": "Conv",
@@ -708,7 +742,25 @@
          "cast": false,
          "same": false
         },
-        "field": null
+        "field": null,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "view",
+           "gen/Piece.subject.hpp:3205"
+          ]
+         ]
+        }
+       },
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "view",
+          "gen/Piece.subject.hpp:3244"
+         ]
+        ]
        }
       },
       {
@@ -785,7 +837,20 @@
     "unread": null,
     "usr": "c:@S@Piece@F@place#$@N@Strong@S@subarray>#*1c#v#$@N@Strong@S@subarray>#*c#v#1",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "from",
+       "gen/Piece.subject.hpp:3205"
+      ],
+      [
+       "to",
+       "gen/Piece.subject.hpp:3244"
+      ]
+     ]
+    }
    }
   ],
   "public": [
@@ -814,6 +879,7 @@
     "public": true,
     "result": null,
     "place": "Piece.subject.hpp:30:3",
+    "decl": "gen/Piece.subject.hpp:2732",
     "params": [],
     "declared": [],
     "lengths": {

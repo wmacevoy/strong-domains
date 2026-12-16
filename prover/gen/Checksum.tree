@@ -6,6 +6,7 @@
   "name": "Checksum",
   "qual": "Wire::Checksum",
   "place": "Checksum.subject.hpp:27:7",
+  "decl": "gen/Checksum.subject.hpp:2714",
   "is_function": false,
   "fields": [
    {
@@ -75,6 +76,7 @@
     "public": true,
     "result": null,
     "place": "Checksum.subject.hpp:36:8",
+    "decl": "gen/Checksum.subject.hpp:2833",
     "params": [
      {
       "~": "tuple",
@@ -135,7 +137,16 @@
           "is_bool": false
          }
         },
-        "word": "uint64_t"
+        "word": "uint64_t",
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "x",
+           "gen/Checksum.subject.hpp:2916"
+          ]
+         ]
+        }
        },
        "c": {
         "~": "Cmp",
@@ -173,7 +184,16 @@
          "~": "Size",
          "place": "Checksum.subject.hpp:38:31",
          "parens": 0,
-         "view": "data"
+         "view": "data",
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "view",
+            "gen/Checksum.subject.hpp:2877"
+           ]
+          ]
+         }
         },
         "signed": false
        },
@@ -259,7 +279,16 @@
              "same": true
             },
             "lit": null,
-            "whole": false
+            "whole": false,
+            "decls": {
+             "~": "dict",
+             "items": [
+              [
+               "view",
+               "gen/Checksum.subject.hpp:2877"
+              ]
+             ]
+            }
            },
            "cast": false,
            "same": false
@@ -285,7 +314,16 @@
         "~": "Size",
         "place": "Checksum.subject.hpp:41:14",
         "parens": 0,
-        "view": "data"
+        "view": "data",
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "view",
+           "gen/Checksum.subject.hpp:2877"
+          ]
+         ]
+        }
        }
       }
      ]
@@ -343,7 +381,16 @@
     "unread": null,
     "usr": "c:@N@Wire@S@Checksum@F@add#$@N@Strong@S@subarray>#*1c#v#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "data",
+       "gen/Checksum.subject.hpp:2877"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -358,6 +405,7 @@
      "is_bool": false
     },
     "place": "Checksum.subject.hpp:44:12",
+    "decl": "gen/Checksum.subject.hpp:3023",
     "params": [],
     "declared": [],
     "lengths": {
@@ -453,6 +501,7 @@
     "public": true,
     "result": null,
     "place": "Checksum.subject.hpp:34:3",
+    "decl": "gen/Checksum.subject.hpp:2779",
     "params": [],
     "declared": [],
     "lengths": {
@@ -498,6 +547,15 @@
         "signed": false,
         "is_bool": false
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Checksum.subject.hpp:2745"
+        ]
+       ]
       }
      },
      {
@@ -518,6 +576,15 @@
         "signed": false,
         "is_bool": false
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Checksum.subject.hpp:2761"
+        ]
+       ]
       }
      }
     ],

@@ -6,6 +6,7 @@
   "name": "Gather",
   "qual": "Outside::Gather",
   "place": "Gather.subject.hpp:27:7",
+  "decl": "gen/Gather.subject.hpp:2744",
   "is_function": false,
   "fields": [
    {
@@ -80,6 +81,7 @@
      "is_bool": true
     },
     "place": "Gather.subject.hpp:37:8",
+    "decl": "gen/Gather.subject.hpp:2937",
     "params": [],
     "declared": [],
     "lengths": {
@@ -243,9 +245,39 @@
            }
           ]
          ]
+        },
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "name",
+           "gen/Gather.subject.hpp:2656"
+          ],
+          [
+           "args.0.0",
+           "gen/Gather.subject.hpp:2680"
+          ],
+          [
+           "args.1.0",
+           "gen/Gather.subject.hpp:2694"
+          ],
+          [
+           "args.0.2.0",
+           "gen/Gather.subject.hpp:2778"
+          ]
+         ]
         }
        },
-       "word": "int"
+       "word": "int",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/Gather.subject.hpp:2973"
+         ]
+        ]
+       }
       },
       {
        "~": "Ite",
@@ -467,6 +499,7 @@
      "is_bool": false
     },
     "place": "Gather.subject.hpp:47:12",
+    "decl": "gen/Gather.subject.hpp:3099",
     "params": [],
     "declared": [],
     "lengths": {
@@ -562,6 +595,7 @@
     "public": true,
     "result": null,
     "place": "Gather.subject.hpp:34:3",
+    "decl": "gen/Gather.subject.hpp:2815",
     "params": [],
     "declared": [],
     "lengths": {
@@ -594,7 +628,16 @@
       "place": "Gather.subject.hpp:34:23",
       "parens": 0,
       "field": "room",
-      "value": null
+      "value": null,
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Gather.subject.hpp:2778"
+        ]
+       ]
+      }
      },
      {
       "~": "Init",
@@ -614,6 +657,15 @@
         "signed": false,
         "is_bool": false
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Gather.subject.hpp:2799"
+        ]
+       ]
       }
      }
     ],

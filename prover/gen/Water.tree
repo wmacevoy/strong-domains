@@ -6,6 +6,7 @@
   "name": "Water",
   "qual": "Water",
   "place": "Water.subject.hpp:25:7",
+  "decl": "gen/Water.read.hpp:2674",
   "is_function": false,
   "fields": [
    {
@@ -21,7 +22,7 @@
     "count": null,
     "chars": false,
     "buffer": null,
-    "decl": "gen/Water.subject.hpp:3057"
+    "decl": "gen/Water.read.hpp:3057"
    }
   ],
   "field": {
@@ -68,6 +69,7 @@
      "is_bool": false
     },
     "place": "Water.subject.hpp:32:12",
+    "decl": "gen/Water.read.hpp:2775",
     "params": [],
     "declared": [],
     "lengths": {
@@ -108,7 +110,7 @@
          "parens": 0,
          "x": "ml",
          "what": "field",
-         "decl": "gen/Water.subject.hpp:3057"
+         "decl": "gen/Water.read.hpp:3057"
         },
         "cast": false,
         "same": false
@@ -145,6 +147,7 @@
     "public": true,
     "result": null,
     "place": "Water.subject.hpp:35:8",
+    "decl": "gen/Water.read.hpp:2865",
     "params": [
      {
       "~": "tuple",
@@ -188,7 +191,7 @@
         "parens": 0,
         "x": "ml",
         "what": "field",
-        "decl": "gen/Water.subject.hpp:3057"
+        "decl": "gen/Water.read.hpp:3057"
        },
        "value": {
         "~": "Bin",
@@ -217,7 +220,7 @@
           "parens": 0,
           "x": "ml",
           "what": "field",
-          "decl": "gen/Water.subject.hpp:3057"
+          "decl": "gen/Water.read.hpp:3057"
          },
          "cast": false,
          "same": true
@@ -244,7 +247,7 @@
           "parens": 0,
           "x": "n",
           "what": "param",
-          "decl": "gen/Water.subject.hpp:2880"
+          "decl": "gen/Water.read.hpp:2880"
          },
          "cast": false,
          "same": true
@@ -281,7 +284,7 @@
         "parens": 0,
         "x": "n",
         "what": "param",
-        "decl": "gen/Water.subject.hpp:2880"
+        "decl": "gen/Water.read.hpp:2880"
        },
        "cast": false,
        "same": true
@@ -294,6 +297,15 @@
        "value": {
         "~": "ref",
         "to": 2
+       },
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "method",
+          "gen/Water.read.hpp:2775"
+         ]
+        ]
        }
       },
       "signed": false
@@ -329,7 +341,16 @@
     "unread": null,
     "usr": "c:@S@Water@F@take#i#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "n",
+       "gen/Water.read.hpp:2880"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -339,6 +360,7 @@
     "public": true,
     "result": null,
     "place": "Water.subject.hpp:37:8",
+    "decl": "gen/Water.read.hpp:2956",
     "params": [],
     "declared": [],
     "lengths": {
@@ -362,7 +384,7 @@
         "parens": 0,
         "x": "ml",
         "what": "field",
-        "decl": "gen/Water.subject.hpp:3057"
+        "decl": "gen/Water.read.hpp:3057"
        },
        "value": {
         "~": "Lit",
@@ -429,6 +451,7 @@
     "public": true,
     "result": null,
     "place": "Water.subject.hpp:30:3",
+    "decl": "gen/Water.read.hpp:2730",
     "params": [],
     "declared": [],
     "lengths": {
@@ -469,6 +492,15 @@
        "width": 32,
        "written": null,
        "converted": null
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Water.read.hpp:3057"
+        ]
+       ]
       }
      }
     ],
@@ -511,7 +543,7 @@
      "parens": 0,
      "x": "ml",
      "what": "field",
-     "decl": "gen/Water.subject.hpp:3057"
+     "decl": "gen/Water.read.hpp:3057"
     },
     "cast": false,
     "same": false

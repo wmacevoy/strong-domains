@@ -6,6 +6,7 @@
   "name": "Lamp",
   "qual": "Lamp",
   "place": "Lamp.subject.hpp:24:7",
+  "decl": "gen/Lamp.subject.hpp:2653",
   "is_function": false,
   "fields": [
    {
@@ -58,6 +59,7 @@
      "is_bool": true
     },
     "place": "Lamp.subject.hpp:29:8",
+    "decl": "gen/Lamp.subject.hpp:2727",
     "params": [],
     "declared": [],
     "lengths": {
@@ -134,6 +136,7 @@
     "public": true,
     "result": null,
     "place": "Lamp.subject.hpp:31:8",
+    "decl": "gen/Lamp.subject.hpp:2771",
     "params": [],
     "declared": [],
     "lengths": {
@@ -222,6 +225,7 @@
      "is_bool": true
     },
     "place": "Lamp.subject.hpp:34:8",
+    "decl": "gen/Lamp.subject.hpp:2865",
     "params": [],
     "declared": [],
     "lengths": {
@@ -363,6 +367,7 @@
     "public": true,
     "result": null,
     "place": "Lamp.subject.hpp:27:12",
+    "decl": "gen/Lamp.subject.hpp:2679",
     "params": [
      {
       "~": "tuple",
@@ -436,13 +441,31 @@
        },
        "cast": false,
        "same": true
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Lamp.subject.hpp:2983"
+        ]
+       ]
       }
      }
     ],
     "unread": null,
     "usr": "c:@S@Lamp@F@Lamp#b#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "on",
+       "gen/Lamp.subject.hpp:2690"
+      ]
+     ]
+    }
    }
   ],
   "factories": [],

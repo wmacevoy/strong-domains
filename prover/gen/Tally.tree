@@ -6,6 +6,7 @@
   "name": "Tally",
   "qual": "Tally",
   "place": "Tally.hpp:9:7",
+  "decl": "model/Tally.hpp:286",
   "is_function": false,
   "fields": [
    {
@@ -75,6 +76,7 @@
     "public": true,
     "result": null,
     "place": "Tally.hpp:20:8",
+    "decl": "model/Tally.hpp:424",
     "params": [
      {
       "~": "tuple",
@@ -194,7 +196,16 @@
         "cast": false,
         "same": false
        },
-       "word": "uint32_t"
+       "word": "uint32_t",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "model/Tally.hpp:468"
+         ]
+        ]
+       }
       },
       {
        "~": "Set",
@@ -232,7 +243,16 @@
          "cast": false,
          "same": true
         },
-        "lit": null
+        "lit": null,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "field",
+           "model/Tally.hpp:913"
+          ]
+         ]
+        }
        },
        "value": {
         "~": "Bin",
@@ -287,7 +307,16 @@
            "cast": false,
            "same": true
           },
-          "lit": null
+          "lit": null,
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "field",
+             "model/Tally.hpp:913"
+            ]
+           ]
+          }
          },
          "cast": false,
          "same": true
@@ -411,7 +440,16 @@
     "unread": null,
     "usr": "c:@S@Tally@F@see#c#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "byte",
+       "model/Tally.hpp:436"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -426,6 +464,7 @@
      "is_bool": false
     },
     "place": "Tally.hpp:27:12",
+    "decl": "model/Tally.hpp:559",
     "params": [
      {
       "~": "tuple",
@@ -579,7 +618,16 @@
           "cast": false,
           "same": true
          },
-         "lit": null
+         "lit": null,
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "field",
+            "model/Tally.hpp:913"
+           ]
+          ]
+         }
         },
         "cast": false,
         "same": false
@@ -618,7 +666,16 @@
     "unread": null,
     "usr": "c:@S@Tally@F@of#i#1",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "kind",
+       "model/Tally.hpp:571"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -633,6 +690,7 @@
      "is_bool": false
     },
     "place": "Tally.hpp:33:12",
+    "decl": "model/Tally.hpp:665",
     "params": [],
     "declared": [],
     "lengths": {
@@ -732,6 +790,7 @@
     "public": true,
     "result": null,
     "place": "Tally.hpp:11:3",
+    "decl": "model/Tally.hpp:304",
     "params": [],
     "declared": [],
     "lengths": {
@@ -763,7 +822,16 @@
          "written": "0",
          "converted": null
         },
-        "lit": 0
+        "lit": 0,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "field",
+           "model/Tally.hpp:913"
+          ]
+         ]
+        }
        },
        "value": {
         "~": "Lit",
@@ -798,7 +866,16 @@
          "written": "1",
          "converted": null
         },
-        "lit": 1
+        "lit": 1,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "field",
+           "model/Tally.hpp:913"
+          ]
+         ]
+        }
        },
        "value": {
         "~": "Lit",
@@ -833,7 +910,16 @@
          "written": "2",
          "converted": null
         },
-        "lit": 2
+        "lit": 2,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "field",
+           "model/Tally.hpp:913"
+          ]
+         ]
+        }
        },
        "value": {
         "~": "Lit",
@@ -868,7 +954,16 @@
          "written": "3",
          "converted": null
         },
-        "lit": 3
+        "lit": 3,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "field",
+           "model/Tally.hpp:913"
+          ]
+         ]
+        }
        },
        "value": {
         "~": "Lit",
@@ -1048,7 +1143,16 @@
          "written": "0",
          "converted": null
         },
-        "lit": 0
+        "lit": 0,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "field",
+           "model/Tally.hpp:913"
+          ]
+         ]
+        }
        },
        "cast": false,
        "same": false
@@ -1083,7 +1187,16 @@
          "written": "1",
          "converted": null
         },
-        "lit": 1
+        "lit": 1,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "field",
+           "model/Tally.hpp:913"
+          ]
+         ]
+        }
        },
        "cast": false,
        "same": false
@@ -1119,7 +1232,16 @@
         "written": "2",
         "converted": null
        },
-       "lit": 2
+       "lit": 2,
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "field",
+          "model/Tally.hpp:913"
+         ]
+        ]
+       }
       },
       "cast": false,
       "same": false
@@ -1155,7 +1277,16 @@
        "written": "3",
        "converted": null
       },
-      "lit": 3
+      "lit": 3,
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "model/Tally.hpp:913"
+        ]
+       ]
+      }
      },
      "cast": false,
      "same": false

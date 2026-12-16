@@ -6,6 +6,7 @@
   "name": "Tray",
   "qual": "Tray",
   "place": "Tray.subject.hpp:25:7",
+  "decl": "gen/Tray.read.hpp:2672",
   "is_function": false,
   "fields": [
    {
@@ -21,7 +22,7 @@
     "count": null,
     "chars": false,
     "buffer": null,
-    "decl": "gen/Tray.subject.hpp:3106"
+    "decl": "gen/Tray.read.hpp:3106"
    }
   ],
   "field": {
@@ -68,6 +69,7 @@
      "is_bool": false
     },
     "place": "Tray.subject.hpp:32:12",
+    "decl": "gen/Tray.read.hpp:2766",
     "params": [],
     "declared": [],
     "lengths": {
@@ -107,7 +109,7 @@
          "parens": 0,
          "x": "ml",
          "what": "field",
-         "decl": "gen/Tray.subject.hpp:3106"
+         "decl": "gen/Tray.read.hpp:3106"
         },
         "cast": false,
         "same": false
@@ -149,6 +151,7 @@
      "is_bool": false
     },
     "place": "Tray.subject.hpp:34:12",
+    "decl": "gen/Tray.read.hpp:2815",
     "params": [],
     "declared": [],
     "lengths": {
@@ -203,7 +206,7 @@
           "parens": 0,
           "x": "ml",
           "what": "field",
-          "decl": "gen/Tray.subject.hpp:3106"
+          "decl": "gen/Tray.read.hpp:3106"
          },
          "cast": false,
          "same": false
@@ -243,6 +246,7 @@
     "public": true,
     "result": null,
     "place": "Tray.subject.hpp:37:8",
+    "decl": "gen/Tray.read.hpp:2919",
     "params": [
      {
       "~": "tuple",
@@ -286,7 +290,7 @@
         "parens": 0,
         "x": "ml",
         "what": "field",
-        "decl": "gen/Tray.subject.hpp:3106"
+        "decl": "gen/Tray.read.hpp:3106"
        },
        "value": {
         "~": "Bin",
@@ -315,7 +319,7 @@
           "parens": 0,
           "x": "ml",
           "what": "field",
-          "decl": "gen/Tray.subject.hpp:3106"
+          "decl": "gen/Tray.read.hpp:3106"
          },
          "cast": false,
          "same": true
@@ -342,7 +346,7 @@
           "parens": 0,
           "x": "n",
           "what": "param",
-          "decl": "gen/Tray.subject.hpp:2933"
+          "decl": "gen/Tray.read.hpp:2933"
          },
          "cast": false,
          "same": true
@@ -379,7 +383,7 @@
         "parens": 0,
         "x": "n",
         "what": "param",
-        "decl": "gen/Tray.subject.hpp:2933"
+        "decl": "gen/Tray.read.hpp:2933"
        },
        "cast": false,
        "same": true
@@ -392,6 +396,15 @@
        "value": {
         "~": "ref",
         "to": 3
+       },
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "method",
+          "gen/Tray.read.hpp:2815"
+         ]
+        ]
        }
       },
       "signed": false
@@ -427,7 +440,16 @@
     "unread": null,
     "usr": "c:@S@Tray@F@add#i#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "n",
+       "gen/Tray.read.hpp:2933"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -437,6 +459,7 @@
     "public": true,
     "result": null,
     "place": "Tray.subject.hpp:39:8",
+    "decl": "gen/Tray.read.hpp:3007",
     "params": [],
     "declared": [],
     "lengths": {
@@ -460,7 +483,7 @@
         "parens": 0,
         "x": "ml",
         "what": "field",
-        "decl": "gen/Tray.subject.hpp:3106"
+        "decl": "gen/Tray.read.hpp:3106"
        },
        "value": {
         "~": "Lit",
@@ -536,6 +559,7 @@
     "public": true,
     "result": null,
     "place": "Tray.subject.hpp:30:3",
+    "decl": "gen/Tray.read.hpp:2725",
     "params": [],
     "declared": [],
     "lengths": {
@@ -581,6 +605,15 @@
         "signed": false,
         "is_bool": false
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Tray.read.hpp:3106"
+        ]
+       ]
       }
      }
     ],
@@ -623,7 +656,7 @@
      "parens": 0,
      "x": "ml",
      "what": "field",
-     "decl": "gen/Tray.subject.hpp:3106"
+     "decl": "gen/Tray.read.hpp:3106"
     },
     "cast": false,
     "same": false

@@ -6,6 +6,7 @@
   "name": "Pile",
   "qual": "Pile",
   "place": "Pile.subject.hpp:26:7",
+  "decl": "gen/Pile.subject.hpp:2694",
   "is_function": false,
   "fields": [
    {
@@ -75,6 +76,7 @@
     "public": true,
     "result": null,
     "place": "Pile.subject.hpp:31:8",
+    "decl": "gen/Pile.subject.hpp:2764",
     "params": [
      {
       "~": "tuple",
@@ -289,7 +291,16 @@
     "unread": null,
     "usr": "c:@S@Pile@F@add#i#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "x",
+       "gen/Pile.subject.hpp:2778"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -304,6 +315,7 @@
      "is_bool": false
     },
     "place": "Pile.subject.hpp:37:12",
+    "decl": "gen/Pile.subject.hpp:2865",
     "params": [],
     "declared": [],
     "lengths": {
@@ -444,6 +456,7 @@
     "public": true,
     "result": null,
     "place": "Pile.subject.hpp:29:3",
+    "decl": "gen/Pile.subject.hpp:2711",
     "params": [],
     "declared": [],
     "lengths": {
@@ -481,6 +494,15 @@
        "place": "Pile.subject.hpp:29:28",
        "parens": 0,
        "value": false
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Pile.subject.hpp:3096"
+        ]
+       ]
       }
      },
      {
@@ -501,6 +523,15 @@
         "signed": false,
         "is_bool": false
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Pile.subject.hpp:3114"
+        ]
+       ]
       }
      }
     ],

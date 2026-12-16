@@ -6,6 +6,7 @@
   "name": "Tags",
   "qual": "Tags",
   "place": "Tags.subject.hpp:93:7",
+  "decl": "gen/Tags.subject.hpp:4552",
   "is_function": false,
   "fields": [
    {
@@ -113,6 +114,7 @@
     "public": true,
     "result": null,
     "place": "Tags.subject.hpp:101:8",
+    "decl": "gen/Tags.subject.hpp:4719",
     "params": [
      {
       "~": "tuple",
@@ -192,9 +194,31 @@
           "cast": false,
           "same": true
          }
-        ]
+        ],
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "closed",
+           "gen/Tags.subject.hpp:3769"
+          ],
+          [
+           "method",
+           "gen/Tags.subject.hpp:3851"
+          ]
+         ]
+        }
        },
-       "word": "const"
+       "word": "const",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/Tags.subject.hpp:4788"
+         ]
+        ]
+       }
       },
       {
        "~": "Ite",
@@ -218,7 +242,20 @@
          },
          "closed": "Deed",
          "method": "opens",
-         "args": []
+         "args": [],
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "closed",
+            "gen/Tags.subject.hpp:2815"
+           ],
+           [
+            "method",
+            "gen/Tags.subject.hpp:2874"
+           ]
+          ]
+         }
         },
         "width": 8
        },
@@ -231,7 +268,16 @@
           "~": "TextClear",
           "place": "Tags.subject.hpp:105:7",
           "parens": 0,
-          "field": "tag"
+          "field": "tag",
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "field",
+             "gen/Tags.subject.hpp:5921"
+            ]
+           ]
+          }
          },
          {
           "~": "Set",
@@ -256,6 +302,7 @@
             "name": "Inside",
             "qual": "Inside",
             "place": "Tags.subject.hpp:82:7",
+            "decl": "gen/Tags.subject.hpp:4128",
             "is_function": false,
             "fields": [],
             "field": {
@@ -282,6 +329,7 @@
                "name": "Deed"
               },
               "place": "Tags.subject.hpp:85:31",
+              "decl": "gen/Tags.subject.hpp:4195",
               "params": [
                {
                 "~": "tuple",
@@ -391,6 +439,7 @@
                     "name": "Close",
                     "qual": "Close",
                     "place": "Tags.subject.hpp:58:7",
+                    "decl": "gen/Tags.subject.hpp:3562",
                     "is_function": false,
                     "fields": [],
                     "field": {
@@ -419,6 +468,7 @@
                        "is_bool": true
                       },
                       "place": "Tags.subject.hpp:61:8",
+                      "decl": "gen/Tags.subject.hpp:3605",
                       "params": [],
                       "declared": [],
                       "lengths": {
@@ -479,6 +529,7 @@
                        "is_bool": true
                       },
                       "place": "Tags.subject.hpp:35:16",
+                      "decl": "gen/Tags.subject.hpp:2874",
                       "params": [],
                       "declared": [],
                       "lengths": {
@@ -539,6 +590,7 @@
                        "is_bool": true
                       },
                       "place": "Tags.subject.hpp:36:16",
+                      "decl": "gen/Tags.subject.hpp:2976",
                       "params": [],
                       "declared": [],
                       "lengths": {
@@ -599,6 +651,7 @@
                        "is_bool": false
                       },
                       "place": "Tags.subject.hpp:38:19",
+                      "decl": "gen/Tags.subject.hpp:3148",
                       "params": [],
                       "declared": [],
                       "lengths": {
@@ -691,7 +744,16 @@
                     "inv": null,
                     "inv_words": []
                    },
-                   "args": []
+                   "args": [],
+                   "decls": {
+                    "~": "dict",
+                    "items": [
+                     [
+                      "closed",
+                      "gen/Tags.subject.hpp:2815"
+                     ]
+                    ]
+                   }
                   }
                  },
                  "other": null
@@ -777,6 +839,7 @@
                     "name": "Open",
                     "qual": "Open",
                     "place": "Tags.subject.hpp:43:7",
+                    "decl": "gen/Tags.subject.hpp:3227",
                     "is_function": false,
                     "fields": [],
                     "field": {
@@ -805,6 +868,7 @@
                        "is_bool": true
                       },
                       "place": "Tags.subject.hpp:46:8",
+                      "decl": "gen/Tags.subject.hpp:3269",
                       "params": [],
                       "declared": [],
                       "lengths": {
@@ -865,6 +929,7 @@
                        "is_bool": true
                       },
                       "place": "Tags.subject.hpp:36:16",
+                      "decl": "gen/Tags.subject.hpp:2976",
                       "params": [],
                       "declared": [],
                       "lengths": {
@@ -925,6 +990,7 @@
                        "is_bool": true
                       },
                       "place": "Tags.subject.hpp:37:16",
+                      "decl": "gen/Tags.subject.hpp:3065",
                       "params": [],
                       "declared": [],
                       "lengths": {
@@ -985,6 +1051,7 @@
                        "is_bool": false
                       },
                       "place": "Tags.subject.hpp:38:19",
+                      "decl": "gen/Tags.subject.hpp:3148",
                       "params": [],
                       "declared": [],
                       "lengths": {
@@ -1077,7 +1144,16 @@
                     "inv": null,
                     "inv_words": []
                    },
-                   "args": []
+                   "args": [],
+                   "decls": {
+                    "~": "dict",
+                    "items": [
+                     [
+                      "closed",
+                      "gen/Tags.subject.hpp:2815"
+                     ]
+                    ]
+                   }
                   }
                  },
                  "other": null
@@ -1163,6 +1239,7 @@
                     "name": "Pass",
                     "qual": "Pass",
                     "place": "Tags.subject.hpp:40:7",
+                    "decl": "gen/Tags.subject.hpp:3191",
                     "is_function": false,
                     "fields": [],
                     "field": {
@@ -1191,6 +1268,7 @@
                        "is_bool": true
                       },
                       "place": "Tags.subject.hpp:35:16",
+                      "decl": "gen/Tags.subject.hpp:2874",
                       "params": [],
                       "declared": [],
                       "lengths": {
@@ -1251,6 +1329,7 @@
                        "is_bool": true
                       },
                       "place": "Tags.subject.hpp:36:16",
+                      "decl": "gen/Tags.subject.hpp:2976",
                       "params": [],
                       "declared": [],
                       "lengths": {
@@ -1311,6 +1390,7 @@
                        "is_bool": true
                       },
                       "place": "Tags.subject.hpp:37:16",
+                      "decl": "gen/Tags.subject.hpp:3065",
                       "params": [],
                       "declared": [],
                       "lengths": {
@@ -1371,6 +1451,7 @@
                        "is_bool": false
                       },
                       "place": "Tags.subject.hpp:38:19",
+                      "decl": "gen/Tags.subject.hpp:3148",
                       "params": [],
                       "declared": [],
                       "lengths": {
@@ -1463,7 +1544,16 @@
                     "inv": null,
                     "inv_words": []
                    },
-                   "args": []
+                   "args": [],
+                   "decls": {
+                    "~": "dict",
+                    "items": [
+                     [
+                      "closed",
+                      "gen/Tags.subject.hpp:2815"
+                     ]
+                    ]
+                   }
                   }
                  },
                  "other": null
@@ -1483,6 +1573,7 @@
                    "name": "Hold",
                    "qual": "Hold",
                    "place": "Tags.subject.hpp:48:7",
+                   "decl": "gen/Tags.subject.hpp:3327",
                    "is_function": false,
                    "fields": [
                     {
@@ -1535,6 +1626,7 @@
                       "is_bool": true
                      },
                      "place": "Tags.subject.hpp:52:8",
+                     "decl": "gen/Tags.subject.hpp:3422",
                      "params": [],
                      "declared": [],
                      "lengths": {
@@ -1595,6 +1687,7 @@
                       "is_bool": false
                      },
                      "place": "Tags.subject.hpp:53:11",
+                     "decl": "gen/Tags.subject.hpp:3481",
                      "params": [],
                      "declared": [],
                      "lengths": {
@@ -1676,6 +1769,7 @@
                       "is_bool": true
                      },
                      "place": "Tags.subject.hpp:35:16",
+                     "decl": "gen/Tags.subject.hpp:2874",
                      "params": [],
                      "declared": [],
                      "lengths": {
@@ -1736,6 +1830,7 @@
                       "is_bool": true
                      },
                      "place": "Tags.subject.hpp:37:16",
+                     "decl": "gen/Tags.subject.hpp:3065",
                      "params": [],
                      "declared": [],
                      "lengths": {
@@ -1818,6 +1913,7 @@
                      "public": true,
                      "result": null,
                      "place": "Tags.subject.hpp:51:12",
+                     "decl": "gen/Tags.subject.hpp:3373",
                      "params": [
                       {
                        "~": "tuple",
@@ -1891,13 +1987,31 @@
                         },
                         "cast": false,
                         "same": true
+                       },
+                       "decls": {
+                        "~": "dict",
+                        "items": [
+                         [
+                          "field",
+                          "gen/Tags.subject.hpp:3547"
+                         ]
+                        ]
                        }
                       }
                      ],
                      "unread": null,
                      "usr": "c:@S@Hold@F@Hold#W#",
                      "dtor": false,
-                     "throws_said": null
+                     "throws_said": null,
+                     "param_decls": {
+                      "~": "dict",
+                      "items": [
+                       [
+                        "c",
+                        "gen/Tags.subject.hpp:3387"
+                       ]
+                      ]
+                     }
                     }
                    ],
                    "factories": [],
@@ -1918,7 +2032,16 @@
                     "what": "param",
                     "decl": "gen/Tags.subject.hpp:4209"
                    }
-                  ]
+                  ],
+                  "decls": {
+                   "~": "dict",
+                   "items": [
+                    [
+                     "closed",
+                     "gen/Tags.subject.hpp:2815"
+                    ]
+                   ]
+                  }
                  }
                 }
                ]
@@ -2002,7 +2125,16 @@
               "unread": null,
               "usr": "c:@S@Inside@F@rule#W#1",
               "dtor": false,
-              "throws_said": null
+              "throws_said": null,
+              "param_decls": {
+               "~": "dict",
+               "items": [
+                [
+                 "c",
+                 "gen/Tags.subject.hpp:4209"
+                ]
+               ]
+              }
              }
             ],
             "public": [
@@ -2029,7 +2161,16 @@
             "inv": null,
             "inv_words": []
            },
-           "args": []
+           "args": [],
+           "decls": {
+            "~": "dict",
+            "items": [
+             [
+              "closed",
+              "gen/Tags.subject.hpp:3769"
+             ]
+            ]
+           }
           }
          }
         ]
@@ -2063,7 +2204,20 @@
           },
           "closed": "Deed",
           "method": "holds",
-          "args": []
+          "args": [],
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "closed",
+             "gen/Tags.subject.hpp:2815"
+            ],
+            [
+             "method",
+             "gen/Tags.subject.hpp:2976"
+            ]
+           ]
+          }
          },
          "width": 8
         },
@@ -2076,7 +2230,16 @@
           "~": "TextSize",
           "place": "Tags.subject.hpp:108:24",
           "parens": 0,
-          "field": "tag"
+          "field": "tag",
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "field",
+             "gen/Tags.subject.hpp:5921"
+            ]
+           ]
+          }
          },
          "b": {
           "~": "Lit",
@@ -2125,10 +2288,32 @@
           },
           "closed": "Deed",
           "method": "ch",
-          "args": []
+          "args": [],
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "closed",
+             "gen/Tags.subject.hpp:2815"
+            ],
+            [
+             "method",
+             "gen/Tags.subject.hpp:3148"
+            ]
+           ]
+          }
          },
          "cast": false,
          "same": true
+        },
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "field",
+           "gen/Tags.subject.hpp:5921"
+          ]
+         ]
         }
        },
        "other": null
@@ -2155,7 +2340,20 @@
          },
          "closed": "Deed",
          "method": "closes",
-         "args": []
+         "args": [],
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "closed",
+            "gen/Tags.subject.hpp:2815"
+           ],
+           [
+            "method",
+            "gen/Tags.subject.hpp:3065"
+           ]
+          ]
+         }
         },
         "width": 8
        },
@@ -2182,7 +2380,16 @@
              "~": "TextSize",
              "place": "Tags.subject.hpp:110:12",
              "parens": 0,
-             "field": "tag"
+             "field": "tag",
+             "decls": {
+              "~": "dict",
+              "items": [
+               [
+                "field",
+                "gen/Tags.subject.hpp:5921"
+               ]
+              ]
+             }
             },
             "b": {
              "~": "Lit",
@@ -2255,6 +2462,15 @@
                  "signed": false,
                  "is_bool": false
                 }
+               },
+               "decls": {
+                "~": "dict",
+                "items": [
+                 [
+                  "field",
+                  "gen/Tags.subject.hpp:5921"
+                 ]
+                ]
                }
               },
               "cast": false,
@@ -2294,6 +2510,19 @@
               "width": 64,
               "written": null,
               "converted": null
+             },
+             "decls": {
+              "~": "dict",
+              "items": [
+               [
+                "field",
+                "gen/Tags.subject.hpp:5949"
+               ],
+               [
+                "src",
+                "gen/Tags.subject.hpp:5921"
+               ]
+              ]
              }
             }
            ]
@@ -2350,6 +2579,7 @@
             "name": "Outside",
             "qual": "Outside",
             "place": "Tags.subject.hpp:73:7",
+            "decl": "gen/Tags.subject.hpp:3898",
             "is_function": false,
             "fields": [],
             "field": {
@@ -2376,6 +2606,7 @@
                "name": "Deed"
               },
               "place": "Tags.subject.hpp:76:31",
+              "decl": "gen/Tags.subject.hpp:3966",
               "params": [
                {
                 "~": "tuple",
@@ -2483,7 +2714,16 @@
                     "~": "ref",
                     "to": 11
                    },
-                   "args": []
+                   "args": [],
+                   "decls": {
+                    "~": "dict",
+                    "items": [
+                     [
+                      "closed",
+                      "gen/Tags.subject.hpp:2815"
+                     ]
+                    ]
+                   }
                   }
                  },
                  "other": null
@@ -2501,7 +2741,16 @@
                    "~": "ref",
                    "to": 16
                   },
-                  "args": []
+                  "args": [],
+                  "decls": {
+                   "~": "dict",
+                   "items": [
+                    [
+                     "closed",
+                     "gen/Tags.subject.hpp:2815"
+                    ]
+                   ]
+                  }
                  }
                 }
                ]
@@ -2550,7 +2799,16 @@
               "unread": null,
               "usr": "c:@S@Outside@F@rule#W#1",
               "dtor": false,
-              "throws_said": null
+              "throws_said": null,
+              "param_decls": {
+               "~": "dict",
+               "items": [
+                [
+                 "c",
+                 "gen/Tags.subject.hpp:3980"
+                ]
+               ]
+              }
              }
             ],
             "public": [
@@ -2577,7 +2835,16 @@
             "inv": null,
             "inv_words": []
            },
-           "args": []
+           "args": [],
+           "decls": {
+            "~": "dict",
+            "items": [
+             [
+              "closed",
+              "gen/Tags.subject.hpp:3769"
+             ]
+            ]
+           }
           }
          }
         ]
@@ -2741,7 +3008,16 @@
     "unread": null,
     "usr": "c:@S@Tags@F@take#W#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "c",
+       "gen/Tags.subject.hpp:4733"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -2756,6 +3032,7 @@
      "is_bool": false
     },
     "place": "Tags.subject.hpp:120:12",
+    "decl": "gen/Tags.subject.hpp:5295",
     "params": [],
     "declared": [],
     "lengths": {
@@ -2777,7 +3054,16 @@
         "~": "TextSize",
         "place": "Tags.subject.hpp:120:43",
         "parens": 0,
-        "field": "last"
+        "field": "last",
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "field",
+           "gen/Tags.subject.hpp:5949"
+          ]
+         ]
+        }
        }
       }
      ]
@@ -2820,6 +3106,7 @@
      "is_bool": false
     },
     "place": "Tags.subject.hpp:121:11",
+    "decl": "gen/Tags.subject.hpp:5351",
     "params": [
      {
       "~": "tuple",
@@ -2888,7 +3175,16 @@
          "~": "TextSize",
          "place": "Tags.subject.hpp:123:14",
          "parens": 0,
-         "field": "last"
+         "field": "last",
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "field",
+            "gen/Tags.subject.hpp:5949"
+           ]
+          ]
+         }
         },
         "signed": false
        },
@@ -2943,6 +3239,15 @@
            },
            "cast": false,
            "same": true
+          },
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "field",
+             "gen/Tags.subject.hpp:5949"
+            ]
+           ]
           }
          },
          "cast": false,
@@ -3007,7 +3312,16 @@
     "unread": null,
     "usr": "c:@S@Tags@F@at#l#1",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "i",
+       "gen/Tags.subject.hpp:5364"
+      ]
+     ]
+    }
    }
   ],
   "public": [
@@ -3040,6 +3354,7 @@
     "public": true,
     "result": null,
     "place": "Tags.subject.hpp:98:3",
+    "decl": "gen/Tags.subject.hpp:4605",
     "params": [],
     "declared": [],
     "lengths": {
@@ -3081,7 +3396,25 @@
         "~": "ref",
         "to": 27
        },
-       "args": []
+       "args": [],
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "closed",
+          "gen/Tags.subject.hpp:3769"
+         ]
+        ]
+       }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Tags.subject.hpp:5892"
+        ]
+       ]
       }
      },
      {
@@ -3089,14 +3422,32 @@
       "place": "Tags.subject.hpp:98:64",
       "parens": 0,
       "field": "tag",
-      "value": null
+      "value": null,
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Tags.subject.hpp:5921"
+        ]
+       ]
+      }
      },
      {
       "~": "Init",
       "place": "Tags.subject.hpp:98:71",
       "parens": 0,
       "field": "last",
-      "value": null
+      "value": null,
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Tags.subject.hpp:5949"
+        ]
+       ]
+      }
      }
     ],
     "unread": null,
@@ -3125,7 +3476,16 @@
      "~": "TextSize",
      "place": "Tags.subject.hpp:129:13",
      "parens": 0,
-     "field": "tag"
+     "field": "tag",
+     "decls": {
+      "~": "dict",
+      "items": [
+       [
+        "field",
+        "gen/Tags.subject.hpp:5921"
+       ]
+      ]
+     }
     },
     "b": {
      "~": "Lit",
@@ -3152,7 +3512,16 @@
       "~": "TextSize",
       "place": "Tags.subject.hpp:130:13",
       "parens": 0,
-      "field": "last"
+      "field": "last",
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Tags.subject.hpp:5949"
+        ]
+       ]
+      }
      },
      "b": {
       "~": "Lit",
@@ -3226,7 +3595,16 @@
             "~": "TextElem",
             "place": "Tags.subject.hpp:131:57",
             "parens": 0,
-            "field": "tag"
+            "field": "tag",
+            "decls": {
+             "~": "dict",
+             "items": [
+              [
+               "field",
+               "gen/Tags.subject.hpp:5921"
+              ]
+             ]
+            }
            },
            "cast": false,
            "same": false
@@ -3286,7 +3664,16 @@
             "~": "TextElem",
             "place": "Tags.subject.hpp:131:75",
             "parens": 0,
-            "field": "tag"
+            "field": "tag",
+            "decls": {
+             "~": "dict",
+             "items": [
+              [
+               "field",
+               "gen/Tags.subject.hpp:5921"
+              ]
+             ]
+            }
            },
            "cast": false,
            "same": false
@@ -3347,7 +3734,16 @@
            "~": "TextElem",
            "place": "Tags.subject.hpp:131:93",
            "parens": 0,
-           "field": "tag"
+           "field": "tag",
+           "decls": {
+            "~": "dict",
+            "items": [
+             [
+              "field",
+              "gen/Tags.subject.hpp:5921"
+             ]
+            ]
+           }
           },
           "cast": false,
           "same": false
@@ -3366,6 +3762,15 @@
         },
         "signed": true
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Tags.subject.hpp:5921"
+        ]
+       ]
       }
      },
      "b": {
@@ -3424,7 +3829,16 @@
             "~": "TextElem",
             "place": "Tags.subject.hpp:132:58",
             "parens": 0,
-            "field": "last"
+            "field": "last",
+            "decls": {
+             "~": "dict",
+             "items": [
+              [
+               "field",
+               "gen/Tags.subject.hpp:5949"
+              ]
+             ]
+            }
            },
            "cast": false,
            "same": false
@@ -3484,7 +3898,16 @@
             "~": "TextElem",
             "place": "Tags.subject.hpp:132:77",
             "parens": 0,
-            "field": "last"
+            "field": "last",
+            "decls": {
+             "~": "dict",
+             "items": [
+              [
+               "field",
+               "gen/Tags.subject.hpp:5949"
+              ]
+             ]
+            }
            },
            "cast": false,
            "same": false
@@ -3545,7 +3968,16 @@
            "~": "TextElem",
            "place": "Tags.subject.hpp:132:96",
            "parens": 0,
-           "field": "last"
+           "field": "last",
+           "decls": {
+            "~": "dict",
+            "items": [
+             [
+              "field",
+              "gen/Tags.subject.hpp:5949"
+             ]
+            ]
+           }
           },
           "cast": false,
           "same": false
@@ -3564,6 +3996,15 @@
         },
         "signed": true
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Tags.subject.hpp:5949"
+        ]
+       ]
       }
      }
     }
@@ -3707,6 +4148,7 @@
     "~": "Closed",
     "name": "Deed",
     "place": "Tags.subject.hpp:31:7",
+    "decl": "gen/Tags.subject.hpp:2815",
     "subs": [
      {
       "~": "ref",
@@ -3738,6 +4180,7 @@
        "is_bool": true
       },
       "place": "Tags.subject.hpp:35:16",
+      "decl": "gen/Tags.subject.hpp:2874",
       "params": [],
       "declared": [],
       "lengths": {
@@ -3774,6 +4217,7 @@
        "is_bool": true
       },
       "place": "Tags.subject.hpp:36:16",
+      "decl": "gen/Tags.subject.hpp:2976",
       "params": [],
       "declared": [],
       "lengths": {
@@ -3810,6 +4254,7 @@
        "is_bool": true
       },
       "place": "Tags.subject.hpp:37:16",
+      "decl": "gen/Tags.subject.hpp:3065",
       "params": [],
       "declared": [],
       "lengths": {
@@ -3846,6 +4291,7 @@
        "is_bool": false
       },
       "place": "Tags.subject.hpp:38:19",
+      "decl": "gen/Tags.subject.hpp:3148",
       "params": [],
       "declared": [],
       "lengths": {
@@ -3877,6 +4323,7 @@
     "~": "Closed",
     "name": "Mode",
     "place": "Tags.subject.hpp:67:7",
+    "decl": "gen/Tags.subject.hpp:3769",
     "subs": [
      {
       "~": "ref",
@@ -3898,6 +4345,7 @@
        "name": "Deed"
       },
       "place": "Tags.subject.hpp:71:39",
+      "decl": "gen/Tags.subject.hpp:3851",
       "params": [
        {
         "~": "tuple",

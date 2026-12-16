@@ -6,6 +6,7 @@
   "name": "Score",
   "qual": "Stats::Score",
   "place": "Score.subject.hpp:26:7",
+  "decl": "gen/Score.read.hpp:2693",
   "is_function": false,
   "fields": [
    {
@@ -21,7 +22,7 @@
     "count": null,
     "chars": false,
     "buffer": null,
-    "decl": "gen/Score.subject.hpp:2766"
+    "decl": "gen/Score.read.hpp:2766"
    }
   ],
   "field": {
@@ -68,6 +69,7 @@
      "is_bool": false
     },
     "place": "Score.subject.hpp:37:12",
+    "decl": "gen/Score.read.hpp:2890",
     "params": [],
     "declared": [],
     "lengths": {
@@ -107,7 +109,7 @@
          "parens": 0,
          "x": "value",
          "what": "field",
-         "decl": "gen/Score.subject.hpp:2766"
+         "decl": "gen/Score.read.hpp:2766"
         },
         "cast": false,
         "same": false
@@ -159,6 +161,7 @@
     "public": true,
     "result": null,
     "place": "Score.subject.hpp:35:12",
+    "decl": "gen/Score.read.hpp:2793",
     "params": [
      {
       "~": "tuple",
@@ -222,7 +225,7 @@
         "parens": 0,
         "x": "raw",
         "what": "param",
-        "decl": "gen/Score.subject.hpp:2809"
+        "decl": "gen/Score.read.hpp:2809"
        },
        "cast": false,
        "same": true
@@ -285,17 +288,35 @@
         "parens": 0,
         "x": "raw",
         "what": "param",
-        "decl": "gen/Score.subject.hpp:2809"
+        "decl": "gen/Score.read.hpp:2809"
        },
        "cast": false,
        "same": true
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Score.read.hpp:2766"
+        ]
+       ]
       }
      }
     ],
     "unread": null,
     "usr": "c:@N@Stats@S@Score@F@Score#i#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "raw",
+       "gen/Score.read.hpp:2809"
+      ]
+     ]
+    }
    }
   ],
   "factories": [],
@@ -331,7 +352,7 @@
      "parens": 0,
      "x": "value",
      "what": "field",
-     "decl": "gen/Score.subject.hpp:2766"
+     "decl": "gen/Score.read.hpp:2766"
     },
     "cast": false,
     "same": false

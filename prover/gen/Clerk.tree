@@ -6,6 +6,7 @@
   "name": "Clerk",
   "qual": "Only::Clerk",
   "place": "Clerk.subject.hpp:29:7",
+  "decl": "gen/Clerk.subject.hpp:2793",
   "is_function": false,
   "fields": [
    {
@@ -90,6 +91,7 @@
      "is_bool": true
     },
     "place": "Clerk.subject.hpp:52:8",
+    "decl": "gen/Clerk.subject.hpp:3363",
     "params": [],
     "declared": [],
     "lengths": {
@@ -272,6 +274,31 @@
              }
             ]
            ]
+          },
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "name",
+             "gen/Clerk.subject.hpp:2654"
+            ],
+            [
+             "args.0.0",
+             "gen/Clerk.subject.hpp:2674"
+            ],
+            [
+             "args.1.0",
+             "gen/Clerk.subject.hpp:2695"
+            ],
+            [
+             "args.2.0",
+             "gen/Clerk.subject.hpp:2709"
+            ],
+            [
+             "args.1.2.0",
+             "gen/Clerk.subject.hpp:2925"
+            ]
+           ]
           }
          },
          "b": {
@@ -332,6 +359,7 @@
      "is_bool": false
     },
     "place": "Clerk.subject.hpp:55:12",
+    "decl": "gen/Clerk.subject.hpp:3505",
     "params": [],
     "declared": [],
     "lengths": {

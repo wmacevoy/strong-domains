@@ -478,6 +478,7 @@ def read_closed(base, at):
         refuse(at, "a closed set whose base '%s' is not a class defined in the text read" % name)
     z = cxx.Closed(name, place=where(base))
     z.usr = base.get_usr()
+    z.decl = declared_at(base)
     texts = []
     for c in base.get_children():
         if c.kind == CK.CXX_ACCESS_SPEC_DECL:
@@ -493,6 +494,7 @@ def read_closed(base, at):
                           "set is const: what its methods give is all it does)")
             m = cxx.Method(c.spelling, True, True, None, place=where(c))
             m.usr = c.get_usr()         # a call through `->` is matched to it by this (method_of)
+            m.decl = declared_at(c)
             rt = c.result_type
             if rt.get_canonical().kind == TK.VOID:
                 refuse(c, "a method of a closed set that gives nothing: it is const, so it would do nothing")
@@ -583,6 +585,8 @@ class BodyReader:
         for x in params:
             self.bound[x] = (apart(x, x.spelling, klass, method), "param")
             self.visible.append(x.spelling)
+        if method is not None and params:
+            method.param_decls = {x.spelling: declared_at(x) for x in params}     # (bind_names)
         assert fn is not None or method is None or not method.params, "a body with parameters read with no cursor to bind them by"
         decl = {x.spelling: x for x in params}
         self.objects = {decl[n]: t for n, t in method.params if isinstance(t, ClassT)} if method else {}
@@ -606,6 +610,12 @@ class BodyReader:
         if c.kind != CK.DECL_REF_EXPR or c.referenced is None or c.referenced not in self.bound:
             return None
         return c.referenced
+
+    def decl_named(self, name):
+        """Where the local or parameter of this body in scope by this name is declared, as the tree says
+        it (each name in scope is one declaration's: `declare` refuses another)."""
+        assert name in self.visible, "decl_named: %s is not in scope" % name
+        return declared_at(next(d for d, (n, _) in reversed(list(self.bound.items())) if n == name))
 
     def name_of(self, c):
         """The model's name of the local or parameter c names, or None."""
@@ -787,7 +797,7 @@ class BodyReader:
                 refuse(a, "an argument that is not the parameter's own type")
             given.append(self.expr(a))
         named(m.name)
-        return Virtual(obj, name, m.name, given, place=where(c))
+        return bound_to(Virtual(obj, name, m.name, given, place=where(c)), {"closed": CLOSED[name].decl, "method": m.decl})
 
     def closed_value(self, c, want):
         """A value of the closed set `want` (its base's name): made by `std::make_shared` of one of its
@@ -822,7 +832,7 @@ class BodyReader:
                 given.append(self.expr(a))
             if sub.ctor is not None and (sub.ctor.throws or sub.ctor.pre):
                 refuse(c, "std::make_shared of a subclass whose constructor expects something, or throws (not yet)")
-            return MakeShared(want, sub, given, place=at)
+            return bound_to(MakeShared(want, sub, given, place=at), {"closed": z.decl})
         v = self.virtual_call(x) if x.kind == CK.CALL_EXPR else None
         if v is not None:
             r = next(m for m in CLOSED[v.closed].methods if m.name == v.method).result
@@ -941,7 +951,7 @@ class BodyReader:
             if self.plain and not self.in_ctor and self.m is not None and len(parts) == 1:
                 g = getter_value(method_of(self.ready.values(), ref))      # a precondition said by the ABI: by a getter
                 if g is not None:
-                    return Getter(ref.spelling, g, place=where(c))
+                    return bound_to(Getter(ref.spelling, g, place=where(c)), {"method": declared_at(ref)})
             if self.in_ctor or self.plain:
                 refuse(c, "a call in the constructor or the invariant (in a precondition, a call of a const "
                           "method that takes nothing and is `return value;` alone is read as that value)")
@@ -965,7 +975,7 @@ class BodyReader:
             a = args.pop(0)
             if isinstance(t, BytesT) and not t.length:      # a window: this method's own, handed on whole
                 w = self.window_arg(a)
-                given.append(Name(w.view, "param", place=where(a)) if w.j is None and isinstance(w.n, Size) else w)
+                given.append(Name(w.view, "param", place=where(a), decl=self.decl_named(w.view)) if w.j is None and isinstance(w.n, Size) else w)
                 continue
             if isinstance(t, BytesT):
                 n = args.pop(0)
@@ -1056,8 +1066,8 @@ class BodyReader:
             self.calls_fuel = True
         named(m.name)
         if part is not None:
-            return OtherCall(named(part.name), ct, m, given, field=True, place=where(c))
-        return OtherCall(named(self.name_of(base[0])), ct, m, given, place=where(c))
+            return bound_to(OtherCall(named(part.name), ct, m, given, field=True, place=where(c)), {"obj": part.decl})
+        return bound_to(OtherCall(named(self.name_of(base[0])), ct, m, given, place=where(c)), {"obj": declared_at(self.decl_of(base[0]))})
 
     def part_of(self, callee):
         """The field a method is called on, if it is a part: a field of this class that is a value
@@ -1108,7 +1118,7 @@ class BodyReader:
                 refuse(a, "an argument that is not the parameter's own type (a function of the set is handed numbers)")
             given.append(self.expr(a))
         self.k.uses[u.name] = u
-        return OtherCall(u.name, ClassT(u, None, None), m, given, fn=True, place=where(c))
+        return bound_to(OtherCall(u.name, ClassT(u, None, None), m, given, fn=True, place=where(c)), {"obj": u.decl})
 
     def lent_call(self, c, m, written_back=False):
         """A call, from proved code, of what is lent something for writing. A call of a method of
@@ -1169,7 +1179,7 @@ class BodyReader:
             self.calls_fuel = True
         named(m.name)
         self.made[self.decl_of(base[0])].changed = True
-        return LocalDo(named(self.name_of(base[0])), u, m, given, place=where(c))
+        return bound_to(LocalDo(named(self.name_of(base[0])), u, m, given, place=where(c)), {"x": declared_at(self.decl_of(base[0]))})
 
     def part_do(self, c):
         """FieldDo, if a CALL_EXPR calls a method that is not const of a part; else None."""
@@ -1251,7 +1261,7 @@ class BodyReader:
             if it.signed or it.width != 64:
                 refuse(a, "an argument that is not the parameter's own type (an unsigned 64-bit number)")
             given.append(self.expr(a))
-        return TermOp(ref.spelling, given, gives, place=where(c))
+        return bound_to(TermOp(ref.spelling, given, gives, place=where(c)), {"name": declared_at(ref)})
 
     def texpr(self, c):
         """A Strong::Term: the name of one (a local, a parameter, a field), a call of one of term.h's
@@ -1793,7 +1803,7 @@ class BodyReader:
                         refuse(v, "a local pointer that is not `const unsigned char*`, made once from a view's own pointer")
                     self.declare(v, v.spelling, carried=False)
                     self.views[v] = self.param_of(src)
-                    decls.append(ViewDecl(v.spelling, self.param_of(src), place=where(v)))
+                    decls.append(bound_to(ViewDecl(v.spelling, self.param_of(src), place=where(v)), {"x": declared_at(v)}))
                     continue
                 opened = self.cipher_call(init[0]) if len(init) == 1 and v.type.get_canonical().kind == TK.BOOL else None
                 if opened is not None and opened[0] == "open":
@@ -1801,8 +1811,8 @@ class BodyReader:
                     _, key, n, body = opened
                     self.declare(v, v.spelling)
                     test = TermOp("opens", [key, TermOp("pub", [n], "term", place=where(v)), body], "bool", place=where(v))
-                    decls.append(Decl(named(v.spelling), typ(self.k, v.type, v), Value(test, place=where(v)),
-                                      word=next((w.spelling for w in v.get_tokens()), ""), place=where(v)))
+                    decls.append(bound_to(Decl(named(v.spelling), typ(self.k, v.type, v), Value(test, place=where(v)),
+                                               word=next((w.spelling for w in v.get_tokens()), ""), place=where(v)), {"x": declared_at(v)}))
                     decls.append(Set(body, TermOp("opened_in", [key, TermOp("pub", [n], "term", place=where(v)), body], "term",
                                                   place=where(v)), place=where(v)))
                     continue
@@ -1822,11 +1832,11 @@ class BodyReader:
                             refuse(v, "a term given by a call that gives no term, is lent something for writing, or may "
                                       "throw or end the process (not yet)")
                         self.declare(v, v.spelling)
-                        decls.append(Decl(named(v.spelling), TermT(), call, word=next((w.spelling for w in v.get_tokens()), ""), place=where(v)))
+                        decls.append(bound_to(Decl(named(v.spelling), TermT(), call, word=next((w.spelling for w in v.get_tokens()), ""), place=where(v)), {"x": declared_at(v)}))
                         continue
                     value = self.texpr(init[0])
                     self.declare(v, v.spelling)
-                    decls.append(Decl(named(v.spelling), TermT(), value, word=next((w.spelling for w in v.get_tokens()), ""), place=where(v)))
+                    decls.append(bound_to(Decl(named(v.spelling), TermT(), value, word=next((w.spelling for w in v.get_tokens()), ""), place=where(v)), {"x": declared_at(v)}))
                     continue
                 ct = closed_type(v.type, v)
                 if ct is not None:          # a value of a closed set: `const std::shared_ptr<const B> d = ...;`
@@ -1836,7 +1846,7 @@ class BodyReader:
                     value = self.closed_value(init[0], ct.name)
                     self.declare(v, v.spelling)
                     self.closed_locals[v] = ct.name
-                    decls.append(Decl(named(v.spelling), ct, value, word=next((w.spelling for w in v.get_tokens()), ""), place=where(v)))
+                    decls.append(bound_to(Decl(named(v.spelling), ct, value, word=next((w.spelling for w in v.get_tokens()), ""), place=where(v)), {"x": declared_at(v)}))
                     continue
                 if std_held(v.type):
                     refuse(v, "a local that is text (not yet: text is a field)")
@@ -1869,7 +1879,7 @@ class BodyReader:
                         args.append(self.expr(a))
                     self.declare(v, v.spelling, carried=False)
                     self.objects[v] = u
-                    decls.append(ObjDecl(named(v.spelling), u, args, ctor=by, place=where(v)))
+                    decls.append(bound_to(ObjDecl(named(v.spelling), u, args, ctor=by, place=where(v)), {"x": declared_at(v)}))
                     self.made[v] = decls[-1]
                     continue
                 if len(init) != 1 and v not in self.filled:
@@ -1879,7 +1889,7 @@ class BodyReader:
                     self.allow_throw(init[0])
                 value = Lit(0, t.width, place=where(v)) if len(init) != 1 else self.expr(init[0])     # (every byte is copied in next)
                 self.declare(v, v.spelling)
-                decls.append(Decl(named(v.spelling), t, value, word=next((w.spelling for w in v.get_tokens()), ""), place=where(v)))
+                decls.append(bound_to(Decl(named(v.spelling), t, value, word=next((w.spelling for w in v.get_tokens()), ""), place=where(v)), {"x": declared_at(v)}))
             return decls[0] if len(decls) == 1 else Seq(decls, place=at)
         if k == CK.IF_STMT:
             parts = list(c.get_children())
@@ -2086,7 +2096,8 @@ class BodyReader:
         result = None if rt.kind == TK.VOID else (int_of(rt, c).width, int_of(rt, c).signed)
         # (the contract as the tree holds it: its file relative to where the prover runs, so the tree is the same on every machine)
         held = dict(contract, file=os.path.relpath(contract["file"]) if contract["file"] else None)
-        return OutCall(ref.spelling, args, result, lengths=lengths, nth=nth, place=where(c), contract=held)
+        return bound_to(OutCall(ref.spelling, args, result, lengths=lengths, nth=nth, place=where(c), contract=held),
+                        dict({"name": declared_at(ref)}, **{"args.%d.0" % i: declared_at(p) for i, p in enumerate(params)}))
 
     def buffer_call(self, c, which):
         """The buffer field whose data method (which 0) or length method (1) this calls; else None."""
@@ -2224,8 +2235,9 @@ class BodyReader:
                 count = self.expr(n)
             self.declare(v, v.spelling, carried=False)
             self.unread.add(v)
-            return Gives(v.spelling, [(named(place[0]) if place[1] is None else None,
-                                       named(place[1]) if place[1] is not None else None, place[2], count)], place=where(v))
+            return bound_to(Gives(v.spelling, [(named(place[0]) if place[1] is None else None,
+                                                named(place[1]) if place[1] is not None else None, place[2], count)], place=where(v)),
+                            {"x": declared_at(v)})
         spans = []
         for a in made.get_children():
             s = string_of(a)
@@ -2245,7 +2257,7 @@ class BodyReader:
                       "`std::string( p, n )`")
         self.declare(v, v.spelling, carried=False)
         self.unread.add(v)
-        return Gives(v.spelling, spans, place=where(v))
+        return bound_to(Gives(v.spelling, spans, place=where(v)), {"x": declared_at(v)})
 
     def object_bytes(self, c):
         """(the value's name, its array) for `x.data()` with x a value of another class, made here or
@@ -2275,7 +2287,7 @@ class BodyReader:
         if self.loops or self.in_block:
             refuse(c, "the bytes of a value of another class read in a loop or a branch of its own (not yet)")
         return (named(self.name_of(obj[0])), u.k.gives[parts[0].spelling], self.expr(k) if k is not None else None,
-                u.k.name, parts[0].spelling)
+                u.k.name, parts[0].spelling, declared_at(parts[0].referenced))
 
     def memcpy(self, c):
         """memcpy( FIELD [+ k], SOURCE [+ j], n ): n bytes into one of the class's byte arrays,
@@ -2307,12 +2319,20 @@ class BodyReader:
         if self.in_ctor and src[0] is not None:
             refuse(c, "a copy from a field in the constructor (it may not have a value yet)")
         count = self.expr(n)
+        said = {}       # (where each name it holds that is not a field's or a parameter's is declared: bind_names binds those)
+        if obj is not None:
+            u = next(t for t in self.objects.values() if t.k.name == obj[3])
+            said.update({"src_obj.0": self.decl_named(obj[0]), "src_obj.1": u.k.field[obj[1]].decl,
+                         "src_obj.3": obj[5]})
+        for key, num in (("dst_num.0", dnum), ("src_num.0", snum)):
+            if num:
+                said[key] = self.decl_named(num[0])
         if dnum:
-            return Memcpy(None, None, src[0], src[1], src[2], count, src_obj=(obj[0], obj[1], obj[3], obj[4]) if obj else None, dst_num=dnum, place=where(c))
+            return bound_to(Memcpy(None, None, src[0], src[1], src[2], count, src_obj=(obj[0], obj[1], obj[3], obj[4]) if obj else None, dst_num=dnum, place=where(c)), said)
         self.assigned.add(dst[0])
         self.cover(dst[0], parts[1], n)
         named(dst[0])
-        return Memcpy(dst[0], dst[2], src[0], src[1], src[2], count, src_obj=(obj[0], obj[1], obj[3], obj[4]) if obj else None, src_num=snum, place=where(c))
+        return bound_to(Memcpy(dst[0], dst[2], src[0], src[1], src[2], count, src_obj=(obj[0], obj[1], obj[3], obj[4]) if obj else None, src_num=snum, place=where(c)), said)
 
     def window_of(self, c, method="copy"):
         """The window parameter a call `W.copy( ... )` (or `W.sub( ... )`) is made on (trusted/subarray.h), or None."""
@@ -3184,6 +3204,7 @@ def read_method(cursor, klass):
     unread = rt.get_canonical().kind == TK.RECORD and term is None
     m = cxx.Method(cursor.spelling, cursor.is_const_method(), cursor.access_specifier == ci.AccessSpecifier.PUBLIC,
                    None if rt.get_canonical().kind == TK.VOID or unread else term or typ(klass, rt, cursor), place=where(cursor))
+    m.decl = declared_at(cursor)
     if unread:
         m.unread = plain_type(rt)
     read_params(cursor, klass, m)
@@ -3421,7 +3442,60 @@ def read(cursor):
     k.sets = list(CLOSED.values())
     if k.sets and k.generic:
         refuse(cursor, "a closed set in a class template (not yet)")
+    import treefile
+    for x in treefile.objects(k):
+        if isinstance(x, cxx.Klass):
+            bind_names(x)
     return k
+
+
+def bound_to(node, decls):
+    """node, its decls (cxx.Node.decls) with these too: {attribute: where its name is declared}."""
+    node.decls = dict(node.decls, **decls)
+    return node
+
+
+def nodes_in(x):
+    """The nodes x holds, x among them: through lists and tuples, not into what a node names (a method
+    called, a class, a type)."""
+    if isinstance(x, cxx.Node):
+        yield x
+        for f in cxx.fields(x):
+            yield from nodes_in(getattr(x, f.name))
+    elif isinstance(x, (list, tuple)):
+        for y in x:
+            yield from nodes_in(y)
+
+
+def bind_names(k):
+    """Node.decls of each name of a field of k, or of a parameter of the method it is in, that a node of
+    k's own holds as a string (cxx.FIELD_NAMED, PARAM_NAMED; a span of a value given back, Gives; a
+    place a function outside is handed, OutCall): each is one declaration's there, so it is bound by
+    its name. A name not found is the reader's fault."""
+    def bind(node, key, name, table, what):
+        if name is None:
+            return
+        if name not in table:
+            raise AssertionError("bind_names: %s %r of %s is not one of its %s" % (key, name, k.name, what))
+        node.decls = dict(node.decls, **{key: table[name]})
+    fields_ = {f.name: f.decl for f in k.fields}
+    for m in [None] + list(k.methods) + list(k.ctors) + list(k.factories):
+        params = getattr(m, "param_decls", {}) if m is not None else {}
+        roots = [k.inv] if m is None else [m.body, m.pre, m.inits]
+        for x in nodes_in(roots):
+            for a in cxx.FIELD_NAMED.get(type(x), ()):
+                bind(x, a, getattr(x, a), fields_, "fields")
+            for a in cxx.PARAM_NAMED.get(type(x), ()):
+                bind(x, a, getattr(x, a), params, "parameters")
+            if isinstance(x, cxx.Gives):
+                for i, (f, v, _, _) in enumerate(x.spans):
+                    bind(x, "spans.%d.0" % i, f, fields_, "fields")
+                    bind(x, "spans.%d.1" % i, v, params, "parameters")
+            if isinstance(x, OutCall):
+                for i, (_, kind, place) in enumerate(x.args):
+                    if kind in ("read", "write"):
+                        bind(x, "args.%d.2.0" % i, place[0], fields_, "fields")
+                        bind(x, "args.%d.2.1" % i, place[1], params, "parameters")
 
 
 def no_volatile(cursor):
@@ -3471,6 +3545,7 @@ def read_whole(cursor, closed=None):
     (the class, the text of each of its methods). `closed`: a subclass of a closed set, (its base's
     cursor, the Closed, the cursors of the base's methods)."""
     k = cxx.Klass(cursor.spelling, qual_of(cursor), place=where(cursor))
+    k.decl = declared_at(cursor)
     k.closed = closed
     if cursor.kind == CK.CLASS_TEMPLATE:
         types = [c for c in cursor.get_children() if c.kind == CK.TEMPLATE_TYPE_PARAMETER]
@@ -3544,6 +3619,7 @@ def read_whole(cursor, closed=None):
                 refuse(c, "a copy or move constructor written out (not read)")
             # Its parameters as a method's are: numbers, and views (a pointer to const bytes and their number).
             m = cxx.Method("new", False, True, None, place=where(c))
+            m.decl = declared_at(c)
             for x in c.get_children():
                 if x.kind == CK.PARM_DECL and not x.spelling:
                     refuse(x, "a constructor's parameter that has no name")
@@ -3690,6 +3766,7 @@ def read_factory(c, k, kc):
     from the parameters as they were given. Read as one more constructor, which may throw: what is
     owed of it is owed whatever it is given, for it expects nothing."""
     m = cxx.Method("checked", False, c.access_specifier == ci.AccessSpecifier.PUBLIC, None, place=where(c))
+    m.decl = declared_at(c)
     if not m.public:
         refuse(c, "a `checked` that is not public: it is the way in for code that is not proved")
     if [t.spelling for t in c.get_tokens()][:3] != ["static", k.name, "checked"]:
@@ -3742,6 +3819,7 @@ def read_function(cursor):
     """A function that is not a method, read as a class with no state and one method: what is owed
     of it is that it ends and commits no memory error, for every argument."""
     k = cxx.Klass(cursor.spelling, cursor.spelling, place=where(cursor))
+    k.decl = declared_at(cursor)
     k.is_function = True
     if cursor.is_static_method() or cursor.kind != CK.FUNCTION_DECL:
         refuse(cursor, "not a function")

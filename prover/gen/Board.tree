@@ -6,6 +6,7 @@
   "name": "Board",
   "qual": "Stats::Board",
   "place": "Board.subject.hpp:46:7",
+  "decl": "gen/Board.read.hpp:3083",
   "is_function": false,
   "fields": [
    {
@@ -21,7 +22,7 @@
     "count": 101,
     "chars": false,
     "buffer": null,
-    "decl": "gen/Board.subject.hpp:3111"
+    "decl": "gen/Board.read.hpp:3111"
    },
    {
     "~": "Field",
@@ -36,7 +37,7 @@
     "count": null,
     "chars": false,
     "buffer": null,
-    "decl": "gen/Board.subject.hpp:3133"
+    "decl": "gen/Board.read.hpp:3133"
    }
   ],
   "field": {
@@ -75,6 +76,7 @@
     "public": true,
     "result": null,
     "place": "Board.subject.hpp:55:8",
+    "decl": "gen/Board.read.hpp:3200",
     "params": [
      {
       "~": "tuple",
@@ -89,6 +91,7 @@
          "name": "Score",
          "qual": "Stats::Score",
          "place": "Board.subject.hpp:26:7",
+         "decl": "gen/Board.read.hpp:2715",
          "is_function": false,
          "fields": [
           {
@@ -104,7 +107,7 @@
            "count": null,
            "chars": false,
            "buffer": null,
-           "decl": "gen/Board.subject.hpp:2788"
+           "decl": "gen/Board.read.hpp:2788"
           }
          ],
          "field": {
@@ -151,6 +154,7 @@
             "is_bool": false
            },
            "place": "Board.subject.hpp:37:12",
+           "decl": "gen/Board.read.hpp:2912",
            "params": [],
            "declared": [],
            "lengths": {
@@ -190,7 +194,7 @@
                 "parens": 0,
                 "x": "value",
                 "what": "field",
-                "decl": "gen/Board.subject.hpp:2788"
+                "decl": "gen/Board.read.hpp:2788"
                },
                "cast": false,
                "same": false
@@ -243,6 +247,7 @@
            "public": true,
            "result": null,
            "place": "Board.subject.hpp:35:12",
+           "decl": "gen/Board.read.hpp:2815",
            "params": [
             {
              "~": "tuple",
@@ -306,7 +311,7 @@
                "parens": 0,
                "x": "raw",
                "what": "param",
-               "decl": "gen/Board.subject.hpp:2831"
+               "decl": "gen/Board.read.hpp:2831"
               },
               "cast": false,
               "same": true
@@ -369,17 +374,35 @@
                "parens": 0,
                "x": "raw",
                "what": "param",
-               "decl": "gen/Board.subject.hpp:2831"
+               "decl": "gen/Board.read.hpp:2831"
               },
               "cast": false,
               "same": true
+             },
+             "decls": {
+              "~": "dict",
+              "items": [
+               [
+                "field",
+                "gen/Board.read.hpp:2788"
+               ]
+              ]
              }
             }
            ],
            "unread": null,
            "usr": "c:@N@Stats@S@Score@F@Score#i#",
            "dtor": false,
-           "throws_said": null
+           "throws_said": null,
+           "param_decls": {
+            "~": "dict",
+            "items": [
+             [
+              "raw",
+              "gen/Board.read.hpp:2831"
+             ]
+            ]
+           }
           }
          ],
          "factories": [],
@@ -415,7 +438,7 @@
             "parens": 0,
             "x": "value",
             "what": "field",
-            "decl": "gen/Board.subject.hpp:2788"
+            "decl": "gen/Board.read.hpp:2788"
            },
            "cast": false,
            "same": false
@@ -488,9 +511,27 @@
          },
          "args": [],
          "fn": false,
-         "field": false
+         "field": false,
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "obj",
+            "gen/Board.read.hpp:3212"
+           ]
+          ]
+         }
         },
-        "lit": null
+        "lit": null,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "field",
+           "gen/Board.read.hpp:3111"
+          ]
+         ]
+        }
        },
        "value": {
         "~": "Lit",
@@ -518,7 +559,7 @@
         "parens": 0,
         "x": "marks",
         "what": "field",
-        "decl": "gen/Board.subject.hpp:3133"
+        "decl": "gen/Board.read.hpp:3133"
        },
        "value": {
         "~": "Lit",
@@ -568,7 +609,16 @@
     "unread": null,
     "usr": "c:@N@Stats@S@Board@F@mark#$@N@Stats@S@Score#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "s",
+       "gen/Board.read.hpp:3212"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -578,6 +628,7 @@
     "public": true,
     "result": null,
     "place": "Board.subject.hpp:61:8",
+    "decl": "gen/Board.read.hpp:3284",
     "params": [
      {
       "~": "tuple",
@@ -649,7 +700,7 @@
            "parens": 0,
            "x": "n",
            "what": "param",
-           "decl": "gen/Board.subject.hpp:3306"
+           "decl": "gen/Board.read.hpp:3306"
           },
           "cast": false,
           "same": true
@@ -675,7 +726,16 @@
         "~": "ref",
         "to": 7
        },
-       "changed": false
+       "changed": false,
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/Board.read.hpp:3333"
+         ]
+        ]
+       }
       },
       {
        "~": "CallStmt",
@@ -696,7 +756,7 @@
           "parens": 0,
           "x": "s",
           "what": "object",
-          "decl": "gen/Board.subject.hpp:3333"
+          "decl": "gen/Board.read.hpp:3333"
          }
         ]
        }
@@ -732,7 +792,16 @@
     "unread": null,
     "usr": "c:@N@Stats@S@Board@F@mark_number#i#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "n",
+       "gen/Board.read.hpp:3306"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -747,6 +816,7 @@
      "is_bool": false
     },
     "place": "Board.subject.hpp:67:12",
+    "decl": "gen/Board.read.hpp:3378",
     "params": [
      {
       "~": "tuple",
@@ -820,9 +890,27 @@
           },
           "args": [],
           "fn": false,
-          "field": false
+          "field": false,
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "obj",
+             "gen/Board.read.hpp:3391"
+            ]
+           ]
+          }
          },
-         "lit": null
+         "lit": null,
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "field",
+            "gen/Board.read.hpp:3111"
+           ]
+          ]
+         }
         },
         "cast": false,
         "same": false
@@ -856,7 +944,16 @@
     "unread": null,
     "usr": "c:@N@Stats@S@Board@F@times#$@N@Stats@S@Score#1",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "s",
+       "gen/Board.read.hpp:3391"
+      ]
+     ]
+    }
    }
   ],
   "public": [
@@ -897,6 +994,7 @@
     "public": true,
     "result": null,
     "place": "Board.subject.hpp:53:3",
+    "decl": "gen/Board.read.hpp:3151",
     "params": [],
     "declared": [],
     "lengths": {
@@ -929,7 +1027,16 @@
       "place": "Board.subject.hpp:53:22",
       "parens": 0,
       "field": "seen",
-      "value": null
+      "value": null,
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Board.read.hpp:3111"
+        ]
+       ]
+      }
      },
      {
       "~": "Init",
@@ -949,6 +1056,15 @@
         "signed": false,
         "is_bool": false
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Board.read.hpp:3133"
+        ]
+       ]
       }
      }
     ],

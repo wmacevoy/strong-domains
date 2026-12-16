@@ -19,7 +19,7 @@ import re
 import clang.cindex as ci
 from clang.cindex import CursorKind as K, TypeKind as TK
 
-from clang_edge import in_system, operator_of
+from clang_edge import declared_at, in_system, operator_of
 from cxx import (Bin, Cmp, Lit, LNot, Logic, Name,
                  AllBytes, AllOf, AllValues, Ask, AskInv, CallDo, CallFn, Choose, Do, LeavesNothing, Make, Proof, Prove, SeqByte, SeqSize, Window)
 
@@ -339,7 +339,7 @@ class ProofReader:
             if e.referenced.get_usr() not in self.own:
                 refuse(e, "`%s`, a number not declared in the claim where it is read (a loop's variable or a kept result, declared "
                           "before; what a loop's body ends by saying is read at the loop, before the body): write its value" % e.spelling)
-            return Name(e.spelling, "var")
+            return Name(e.spelling, "var", decl=declared_at(e.referenced))
         if e.kind == K.CALL_EXPR and e.referenced is not None and e.referenced.spelling == "size":
             ch = list(e.get_children())
             on = strip(list(ch[0].get_children())[0]) if ch and ch[0].kind == K.MEMBER_REF_EXPR and list(ch[0].get_children()) else None
@@ -394,7 +394,7 @@ class ProofReader:
         T, vs = self.generic
         if e.kind == K.DECL_REF_EXPR and e.referenced is not None and e.referenced.kind == K.TEMPLATE_NON_TYPE_PARAMETER \
                 and e.spelling in vs:
-            return Name(e.spelling, "var")
+            return Name(e.spelling, "var", decl=declared_at(e.referenced))
         if e.kind == K.CALL_EXPR and e.referenced is None:
             m, obj = self.method_of_every(e)
             params = [p for p in m.semantic_parent.get_children() if p.kind == K.TEMPLATE_TYPE_PARAMETER]
@@ -439,7 +439,7 @@ class ProofReader:
             refuse(a, "a value of a class handed to a function that is not an object of the claim, by its name")
         if o.referenced.get_usr() not in made:
             refuse(a, "the object is handed on before it is made")
-        return Name(self.objs[o.referenced.get_usr()][0], "object")
+        return Name(self.objs[o.referenced.get_usr()][0], "object", decl=declared_at(o.referenced))
 
     def method(self, e):
         """A call of a method of an object made here: (the method, the object's USR)."""

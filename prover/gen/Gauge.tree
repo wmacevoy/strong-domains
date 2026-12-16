@@ -6,6 +6,7 @@
   "name": "Gauge",
   "qual": "Gauge",
   "place": "Gauge.hpp:8:7",
+  "decl": "model/Gauge.hpp:245",
   "is_function": false,
   "fields": [
    {
@@ -80,6 +81,7 @@
      "is_bool": false
     },
     "place": "Gauge.hpp:16:12",
+    "decl": "model/Gauge.hpp:330",
     "params": [],
     "declared": [],
     "lengths": {
@@ -161,6 +163,7 @@
      "is_bool": false
     },
     "place": "Gauge.hpp:21:12",
+    "decl": "model/Gauge.hpp:389",
     "params": [],
     "declared": [],
     "lengths": {
@@ -237,6 +240,7 @@
     "public": true,
     "result": null,
     "place": "Gauge.hpp:26:8",
+    "decl": "model/Gauge.hpp:449",
     "params": [
      {
       "~": "tuple",
@@ -444,7 +448,16 @@
     "unread": null,
     "usr": "c:@S@Gauge@F@set#i#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "value",
+       "model/Gauge.hpp:462"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -454,6 +467,7 @@
     "public": true,
     "result": null,
     "place": "Gauge.hpp:32:8",
+    "decl": "model/Gauge.hpp:551",
     "params": [
      {
       "~": "tuple",
@@ -661,7 +675,16 @@
     "unread": null,
     "usr": "c:@S@Gauge@F@setLimit#i#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "value",
+       "model/Gauge.hpp:569"
+      ]
+     ]
+    }
    }
   ],
   "public": [
@@ -698,6 +721,7 @@
     "public": true,
     "result": null,
     "place": "Gauge.hpp:10:3",
+    "decl": "model/Gauge.hpp:263",
     "params": [],
     "declared": [],
     "lengths": {

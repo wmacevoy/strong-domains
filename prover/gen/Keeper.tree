@@ -6,6 +6,7 @@
   "name": "Keeper",
   "qual": "Keeper",
   "place": "Keeper.subject.hpp:66:7",
+  "decl": "gen/Keeper.subject.hpp:3662",
   "is_function": false,
   "fields": [
    {
@@ -75,6 +76,7 @@
     "public": true,
     "result": null,
     "place": "Keeper.subject.hpp:72:8",
+    "decl": "gen/Keeper.subject.hpp:3889",
     "params": [
      {
       "~": "tuple",
@@ -141,7 +143,16 @@
           "~": "Size",
           "place": "Keeper.subject.hpp:74:10",
           "parens": 0,
-          "view": "p"
+          "view": "p",
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "view",
+             "gen/Keeper.subject.hpp:3907"
+            ]
+           ]
+          }
          },
          "cast": false,
          "same": true
@@ -189,6 +200,7 @@
          "name": "Mark",
          "qual": "Mark",
          "place": "Keeper.subject.hpp:25:7",
+         "decl": "gen/Keeper.subject.hpp:2698",
          "is_function": false,
          "fields": [
           {
@@ -241,6 +253,7 @@
             "is_bool": false
            },
            "place": "Keeper.subject.hpp:45:12",
+           "decl": "gen/Keeper.subject.hpp:3230",
            "params": [
             {
              "~": "tuple",
@@ -417,7 +430,16 @@
                   "cast": false,
                   "same": true
                  },
-                 "lit": null
+                 "lit": null,
+                 "decls": {
+                  "~": "dict",
+                  "items": [
+                   [
+                    "field",
+                    "gen/Keeper.subject.hpp:3561"
+                   ]
+                  ]
+                 }
                 },
                 "cast": false,
                 "same": false
@@ -461,7 +483,16 @@
            "unread": null,
            "usr": "c:@S@Mark@F@at#l#1",
            "dtor": false,
-           "throws_said": null
+           "throws_said": null,
+           "param_decls": {
+            "~": "dict",
+            "items": [
+             [
+              "i",
+              "gen/Keeper.subject.hpp:3243"
+             ]
+            ]
+           }
           }
          ],
          "public": [
@@ -492,6 +523,7 @@
            "public": true,
            "result": null,
            "place": "Keeper.subject.hpp:28:3",
+           "decl": "gen/Keeper.subject.hpp:2793",
            "params": [
             {
              "~": "tuple",
@@ -558,7 +590,16 @@
                  "~": "Size",
                  "place": "Keeper.subject.hpp:30:10",
                  "parens": 0,
-                 "view": "s"
+                 "view": "s",
+                 "decls": {
+                  "~": "dict",
+                  "items": [
+                   [
+                    "view",
+                    "gen/Keeper.subject.hpp:2811"
+                   ]
+                  ]
+                 }
                 },
                 "cast": false,
                 "same": true
@@ -608,6 +649,15 @@
                "width": 32,
                "written": "4",
                "converted": null
+              },
+              "decls": {
+               "~": "dict",
+               "items": [
+                [
+                 "field",
+                 "gen/Keeper.subject.hpp:3561"
+                ]
+               ]
               }
              },
              {
@@ -638,7 +688,20 @@
               },
               "src_obj": null,
               "dst_num": null,
-              "src_num": null
+              "src_num": null,
+              "decls": {
+               "~": "dict",
+               "items": [
+                [
+                 "field",
+                 "gen/Keeper.subject.hpp:3561"
+                ],
+                [
+                 "src_view",
+                 "gen/Keeper.subject.hpp:2811"
+                ]
+               ]
+              }
              }
             ]
            },
@@ -696,7 +759,20 @@
            "dtor": false,
            "throws_said": [
             "std::length_error"
-           ]
+           ],
+           "param_decls": {
+            "~": "dict",
+            "items": [
+             [
+              "s",
+              "gen/Keeper.subject.hpp:2811"
+             ],
+             [
+              "n",
+              "gen/Keeper.subject.hpp:2823"
+             ]
+            ]
+           }
           },
           {
            "~": "Method",
@@ -705,6 +781,7 @@
            "public": true,
            "result": null,
            "place": "Keeper.subject.hpp:38:3",
+           "decl": "gen/Keeper.subject.hpp:3062",
            "params": [
             {
              "~": "tuple",
@@ -738,7 +815,16 @@
               "place": "Keeper.subject.hpp:40:5",
               "parens": 0,
               "field": "bytes",
-              "byte": 0
+              "byte": 0,
+              "decls": {
+               "~": "dict",
+               "items": [
+                [
+                 "field",
+                 "gen/Keeper.subject.hpp:3561"
+                ]
+               ]
+              }
              },
              {
               "~": "Set",
@@ -758,7 +844,16 @@
                 "written": "11",
                 "converted": null
                },
-               "lit": 11
+               "lit": 11,
+               "decls": {
+                "~": "dict",
+                "items": [
+                 [
+                  "field",
+                  "gen/Keeper.subject.hpp:3561"
+                 ]
+                ]
+               }
               },
               "value": {
                "~": "Conv",
@@ -896,7 +991,16 @@
            "unread": null,
            "usr": "c:@S@Mark@F@Mark#i#",
            "dtor": false,
-           "throws_said": null
+           "throws_said": null,
+           "param_decls": {
+            "~": "dict",
+            "items": [
+             [
+              "b",
+              "gen/Keeper.subject.hpp:3077"
+             ]
+            ]
+           }
           }
          ],
          "factories": [],
@@ -971,7 +1075,16 @@
                  "written": "0",
                  "converted": null
                 },
-                "lit": 0
+                "lit": 0,
+                "decls": {
+                 "~": "dict",
+                 "items": [
+                  [
+                   "field",
+                   "gen/Keeper.subject.hpp:3561"
+                  ]
+                 ]
+                }
                },
                "cast": false,
                "same": false
@@ -1041,7 +1154,16 @@
                  "written": "1",
                  "converted": null
                 },
-                "lit": 1
+                "lit": 1,
+                "decls": {
+                 "~": "dict",
+                 "items": [
+                  [
+                   "field",
+                   "gen/Keeper.subject.hpp:3561"
+                  ]
+                 ]
+                }
                },
                "cast": false,
                "same": false
@@ -1112,7 +1234,16 @@
                 "written": "2",
                 "converted": null
                },
-               "lit": 2
+               "lit": 2,
+               "decls": {
+                "~": "dict",
+                "items": [
+                 [
+                  "field",
+                  "gen/Keeper.subject.hpp:3561"
+                 ]
+                ]
+               }
               },
               "cast": false,
               "same": false
@@ -1183,7 +1314,16 @@
                "written": "3",
                "converted": null
               },
-              "lit": 3
+              "lit": 3,
+              "decls": {
+               "~": "dict",
+               "items": [
+                [
+                 "field",
+                 "gen/Keeper.subject.hpp:3561"
+                ]
+               ]
+              }
              },
              "cast": false,
              "same": false
@@ -1269,14 +1409,32 @@
            "is_bool": false
           }
          },
-         "field": null
+         "field": null,
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "view",
+            "gen/Keeper.subject.hpp:3907"
+           ]
+          ]
+         }
         }
        ],
        "ctor": {
         "~": "ref",
         "to": 6
        },
-       "changed": false
+       "changed": false,
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/Keeper.subject.hpp:4055"
+         ]
+        ]
+       }
       },
       {
        "~": "ObjDecl",
@@ -1333,7 +1491,16 @@
             "~": "Size",
             "place": "Keeper.subject.hpp:78:23",
             "parens": 0,
-            "view": "p"
+            "view": "p",
+            "decls": {
+             "~": "dict",
+             "items": [
+              [
+               "view",
+               "gen/Keeper.subject.hpp:3907"
+              ]
+             ]
+            }
            },
            "cast": false,
            "same": true
@@ -1353,14 +1520,32 @@
            }
           }
          },
-         "field": null
+         "field": null,
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "view",
+            "gen/Keeper.subject.hpp:3907"
+           ]
+          ]
+         }
         }
        ],
        "ctor": {
         "~": "ref",
         "to": 6
        },
-       "changed": false
+       "changed": false,
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/Keeper.subject.hpp:4078"
+         ]
+        ]
+       }
       },
       {
        "~": "Memcpy",
@@ -1390,7 +1575,28 @@
         ]
        },
        "dst_num": null,
-       "src_num": null
+       "src_num": null,
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "src_obj.0",
+          "gen/Keeper.subject.hpp:4055"
+         ],
+         [
+          "src_obj.1",
+          "gen/Keeper.subject.hpp:3561"
+         ],
+         [
+          "src_obj.3",
+          "gen/Keeper.subject.hpp:3392"
+         ],
+         [
+          "field",
+          "gen/Keeper.subject.hpp:4347"
+         ]
+        ]
+       }
       },
       {
        "~": "Set",
@@ -1527,7 +1733,20 @@
     "dtor": false,
     "throws_said": [
      "std::length_error"
-    ]
+    ],
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "p",
+       "gen/Keeper.subject.hpp:3907"
+      ],
+      [
+       "n",
+       "gen/Keeper.subject.hpp:3919"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -1542,6 +1761,7 @@
      "is_bool": false
     },
     "place": "Keeper.subject.hpp:83:12",
+    "decl": "gen/Keeper.subject.hpp:4176",
     "params": [],
     "declared": [],
     "lengths": {
@@ -1645,6 +1865,7 @@
     "public": true,
     "result": null,
     "place": "Keeper.subject.hpp:68:3",
+    "decl": "gen/Keeper.subject.hpp:3681",
     "params": [],
     "declared": [],
     "lengths": {
@@ -1677,7 +1898,16 @@
       "place": "Keeper.subject.hpp:68:23",
       "parens": 0,
       "field": "kept",
-      "value": null
+      "value": null,
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Keeper.subject.hpp:4347"
+        ]
+       ]
+      }
      },
      {
       "~": "Init",
@@ -1697,6 +1927,15 @@
         "signed": false,
         "is_bool": false
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Keeper.subject.hpp:4368"
+        ]
+       ]
       }
      }
     ],
@@ -1778,7 +2017,16 @@
           "written": "0",
           "converted": null
          },
-         "lit": 0
+         "lit": 0,
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "field",
+            "gen/Keeper.subject.hpp:4347"
+           ]
+          ]
+         }
         },
         "cast": false,
         "same": false
@@ -1848,7 +2096,16 @@
           "written": "1",
           "converted": null
          },
-         "lit": 1
+         "lit": 1,
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "field",
+            "gen/Keeper.subject.hpp:4347"
+           ]
+          ]
+         }
         },
         "cast": false,
         "same": false
@@ -1919,7 +2176,16 @@
          "written": "2",
          "converted": null
         },
-        "lit": 2
+        "lit": 2,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "field",
+           "gen/Keeper.subject.hpp:4347"
+          ]
+         ]
+        }
        },
        "cast": false,
        "same": false
@@ -1990,7 +2256,16 @@
         "written": "3",
         "converted": null
        },
-       "lit": 3
+       "lit": 3,
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "field",
+          "gen/Keeper.subject.hpp:4347"
+         ]
+        ]
+       }
       },
       "cast": false,
       "same": false

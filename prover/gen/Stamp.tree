@@ -6,6 +6,7 @@
   "name": "Stamp",
   "qual": "Stamp",
   "place": "Stamp.hpp:11:7",
+  "decl": "model/Stamp.hpp:397",
   "is_function": false,
   "fields": [
    {
@@ -102,6 +103,7 @@
      "is_bool": true
     },
     "place": "Stamp.hpp:16:8",
+    "decl": "model/Stamp.hpp:563",
     "params": [
      {
       "~": "tuple",
@@ -213,7 +215,16 @@
            "~": "Size",
            "place": "Stamp.hpp:18:15",
            "parens": 0,
-           "view": "p"
+           "view": "p",
+           "decls": {
+            "~": "dict",
+            "items": [
+             [
+              "view",
+              "model/Stamp.hpp:590"
+             ]
+            ]
+           }
           },
           "cast": false,
           "same": true
@@ -250,7 +261,16 @@
             "~": "Size",
             "place": "Stamp.hpp:18:20",
             "parens": 0,
-            "view": "p"
+            "view": "p",
+            "decls": {
+             "~": "dict",
+             "items": [
+              [
+               "view",
+               "model/Stamp.hpp:590"
+              ]
+             ]
+            }
            },
            "cast": false,
            "same": true
@@ -366,7 +386,20 @@
        },
        "src_obj": null,
        "dst_num": null,
-       "src_num": null
+       "src_num": null,
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "field",
+          "model/Stamp.hpp:1445"
+         ],
+         [
+          "src_view",
+          "model/Stamp.hpp:590"
+         ]
+        ]
+       }
       },
       {
        "~": "Set",
@@ -494,7 +527,24 @@
     "unread": null,
     "usr": "c:@S@Stamp@F@keep#*1c#l#l#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "p",
+       "model/Stamp.hpp:590"
+      ],
+      [
+       "n",
+       "model/Stamp.hpp:602"
+      ],
+      [
+       "at",
+       "model/Stamp.hpp:614"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -504,6 +554,7 @@
     "public": true,
     "result": null,
     "place": "Stamp.hpp:27:8",
+    "decl": "model/Stamp.hpp:837",
     "params": [
      {
       "~": "tuple",
@@ -570,7 +621,16 @@
           "~": "Size",
           "place": "Stamp.hpp:29:10",
           "parens": 0,
-          "view": "s"
+          "view": "s",
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "view",
+             "model/Stamp.hpp:860"
+            ]
+           ]
+          }
          },
          "cast": false,
          "same": true
@@ -626,7 +686,20 @@
        },
        "src_obj": null,
        "dst_num": null,
-       "src_num": null
+       "src_num": null,
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "field",
+          "model/Stamp.hpp:1461"
+         ],
+         [
+          "src_view",
+          "model/Stamp.hpp:860"
+         ]
+        ]
+       }
       }
      ]
     },
@@ -665,7 +738,20 @@
     "unread": null,
     "usr": "c:@S@Stamp@F@keep_tail#*1C#l#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "s",
+       "model/Stamp.hpp:860"
+      ],
+      [
+       "n",
+       "model/Stamp.hpp:872"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -680,6 +766,7 @@
      "is_bool": true
     },
     "place": "Stamp.hpp:36:8",
+    "decl": "model/Stamp.hpp:1038",
     "params": [
      {
       "~": "tuple",
@@ -794,6 +881,15 @@
         "x": "n",
         "what": "param",
         "decl": "model/Stamp.hpp:1054"
+       },
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "field",
+          "model/Stamp.hpp:1445"
+         ]
+        ]
        }
       },
       {
@@ -848,7 +944,16 @@
     "unread": null,
     "usr": "c:@S@Stamp@F@clear#l#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "n",
+       "model/Stamp.hpp:1054"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -858,6 +963,7 @@
     "public": true,
     "result": null,
     "place": "Stamp.hpp:46:8",
+    "decl": "model/Stamp.hpp:1220",
     "params": [],
     "declared": [],
     "lengths": {
@@ -899,7 +1005,20 @@
        },
        "src_obj": null,
        "dst_num": null,
-       "src_num": null
+       "src_num": null,
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "field",
+          "model/Stamp.hpp:1445"
+         ],
+         [
+          "src_field",
+          "model/Stamp.hpp:1461"
+         ]
+        ]
+       }
       }
      ]
     },
@@ -945,6 +1064,7 @@
      "is_bool": false
     },
     "place": "Stamp.hpp:48:12",
+    "decl": "model/Stamp.hpp:1281",
     "params": [],
     "declared": [],
     "lengths": {
@@ -1008,7 +1128,16 @@
            "written": "0",
            "converted": null
           },
-          "lit": 0
+          "lit": 0,
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "field",
+             "model/Stamp.hpp:1445"
+            ]
+           ]
+          }
          },
          "cast": false,
          "same": false
@@ -1056,6 +1185,7 @@
      "is_bool": false
     },
     "place": "Stamp.hpp:50:12",
+    "decl": "model/Stamp.hpp:1336",
     "params": [],
     "declared": [],
     "lengths": {
@@ -1167,6 +1297,7 @@
     "public": true,
     "result": null,
     "place": "Stamp.hpp:13:3",
+    "decl": "model/Stamp.hpp:415",
     "params": [],
     "declared": [],
     "lengths": {
@@ -1199,14 +1330,32 @@
       "place": "Stamp.hpp:13:22",
       "parens": 0,
       "field": "head",
-      "value": null
+      "value": null,
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "model/Stamp.hpp:1445"
+        ]
+       ]
+      }
      },
      {
       "~": "Init",
       "place": "Stamp.hpp:13:30",
       "parens": 0,
       "field": "tail",
-      "value": null
+      "value": null,
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "model/Stamp.hpp:1461"
+        ]
+       ]
+      }
      },
      {
       "~": "Init",
@@ -1226,6 +1375,15 @@
         "signed": false,
         "is_bool": false
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "model/Stamp.hpp:1481"
+        ]
+       ]
       }
      }
     ],

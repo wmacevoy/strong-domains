@@ -6,6 +6,7 @@
   "name": "Opener",
   "qual": "Opener",
   "place": "Opener.subject.hpp:74:7",
+  "decl": "gen/Opener.subject.hpp:3822",
   "is_function": false,
   "fields": [
    {
@@ -75,6 +76,7 @@
     "public": true,
     "result": null,
     "place": "Opener.subject.hpp:79:14",
+    "decl": "gen/Opener.subject.hpp:4008",
     "params": [
      {
       "~": "tuple",
@@ -141,7 +143,16 @@
           "~": "Size",
           "place": "Opener.subject.hpp:81:10",
           "parens": 0,
-          "view": "p"
+          "view": "p",
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "view",
+             "gen/Opener.subject.hpp:4026"
+            ]
+           ]
+          }
          },
          "cast": false,
          "same": true
@@ -189,6 +200,7 @@
          "name": "Mark",
          "qual": "Mark",
          "place": "Opener.subject.hpp:25:7",
+         "decl": "gen/Opener.subject.hpp:2698",
          "is_function": false,
          "fields": [
           {
@@ -241,6 +253,7 @@
             "is_bool": false
            },
            "place": "Opener.subject.hpp:45:12",
+           "decl": "gen/Opener.subject.hpp:3230",
            "params": [
             {
              "~": "tuple",
@@ -417,7 +430,16 @@
                   "cast": false,
                   "same": true
                  },
-                 "lit": null
+                 "lit": null,
+                 "decls": {
+                  "~": "dict",
+                  "items": [
+                   [
+                    "field",
+                    "gen/Opener.subject.hpp:3561"
+                   ]
+                  ]
+                 }
                 },
                 "cast": false,
                 "same": false
@@ -461,7 +483,16 @@
            "unread": null,
            "usr": "c:@S@Mark@F@at#l#1",
            "dtor": false,
-           "throws_said": null
+           "throws_said": null,
+           "param_decls": {
+            "~": "dict",
+            "items": [
+             [
+              "i",
+              "gen/Opener.subject.hpp:3243"
+             ]
+            ]
+           }
           }
          ],
          "public": [
@@ -492,6 +523,7 @@
            "public": true,
            "result": null,
            "place": "Opener.subject.hpp:28:3",
+           "decl": "gen/Opener.subject.hpp:2793",
            "params": [
             {
              "~": "tuple",
@@ -558,7 +590,16 @@
                  "~": "Size",
                  "place": "Opener.subject.hpp:30:10",
                  "parens": 0,
-                 "view": "s"
+                 "view": "s",
+                 "decls": {
+                  "~": "dict",
+                  "items": [
+                   [
+                    "view",
+                    "gen/Opener.subject.hpp:2811"
+                   ]
+                  ]
+                 }
                 },
                 "cast": false,
                 "same": true
@@ -608,6 +649,15 @@
                "width": 32,
                "written": "4",
                "converted": null
+              },
+              "decls": {
+               "~": "dict",
+               "items": [
+                [
+                 "field",
+                 "gen/Opener.subject.hpp:3561"
+                ]
+               ]
               }
              },
              {
@@ -638,7 +688,20 @@
               },
               "src_obj": null,
               "dst_num": null,
-              "src_num": null
+              "src_num": null,
+              "decls": {
+               "~": "dict",
+               "items": [
+                [
+                 "field",
+                 "gen/Opener.subject.hpp:3561"
+                ],
+                [
+                 "src_view",
+                 "gen/Opener.subject.hpp:2811"
+                ]
+               ]
+              }
              }
             ]
            },
@@ -696,7 +759,20 @@
            "dtor": false,
            "throws_said": [
             "std::length_error"
-           ]
+           ],
+           "param_decls": {
+            "~": "dict",
+            "items": [
+             [
+              "s",
+              "gen/Opener.subject.hpp:2811"
+             ],
+             [
+              "n",
+              "gen/Opener.subject.hpp:2823"
+             ]
+            ]
+           }
           },
           {
            "~": "Method",
@@ -705,6 +781,7 @@
            "public": true,
            "result": null,
            "place": "Opener.subject.hpp:38:3",
+           "decl": "gen/Opener.subject.hpp:3062",
            "params": [
             {
              "~": "tuple",
@@ -738,7 +815,16 @@
               "place": "Opener.subject.hpp:40:5",
               "parens": 0,
               "field": "bytes",
-              "byte": 0
+              "byte": 0,
+              "decls": {
+               "~": "dict",
+               "items": [
+                [
+                 "field",
+                 "gen/Opener.subject.hpp:3561"
+                ]
+               ]
+              }
              },
              {
               "~": "Set",
@@ -758,7 +844,16 @@
                 "written": "11",
                 "converted": null
                },
-               "lit": 11
+               "lit": 11,
+               "decls": {
+                "~": "dict",
+                "items": [
+                 [
+                  "field",
+                  "gen/Opener.subject.hpp:3561"
+                 ]
+                ]
+               }
               },
               "value": {
                "~": "Conv",
@@ -896,7 +991,16 @@
            "unread": null,
            "usr": "c:@S@Mark@F@Mark#i#",
            "dtor": false,
-           "throws_said": null
+           "throws_said": null,
+           "param_decls": {
+            "~": "dict",
+            "items": [
+             [
+              "b",
+              "gen/Opener.subject.hpp:3077"
+             ]
+            ]
+           }
           }
          ],
          "factories": [],
@@ -971,7 +1075,16 @@
                  "written": "0",
                  "converted": null
                 },
-                "lit": 0
+                "lit": 0,
+                "decls": {
+                 "~": "dict",
+                 "items": [
+                  [
+                   "field",
+                   "gen/Opener.subject.hpp:3561"
+                  ]
+                 ]
+                }
                },
                "cast": false,
                "same": false
@@ -1041,7 +1154,16 @@
                  "written": "1",
                  "converted": null
                 },
-                "lit": 1
+                "lit": 1,
+                "decls": {
+                 "~": "dict",
+                 "items": [
+                  [
+                   "field",
+                   "gen/Opener.subject.hpp:3561"
+                  ]
+                 ]
+                }
                },
                "cast": false,
                "same": false
@@ -1112,7 +1234,16 @@
                 "written": "2",
                 "converted": null
                },
-               "lit": 2
+               "lit": 2,
+               "decls": {
+                "~": "dict",
+                "items": [
+                 [
+                  "field",
+                  "gen/Opener.subject.hpp:3561"
+                 ]
+                ]
+               }
               },
               "cast": false,
               "same": false
@@ -1183,7 +1314,16 @@
                "written": "3",
                "converted": null
               },
-              "lit": 3
+              "lit": 3,
+              "decls": {
+               "~": "dict",
+               "items": [
+                [
+                 "field",
+                 "gen/Opener.subject.hpp:3561"
+                ]
+               ]
+              }
              },
              "cast": false,
              "same": false
@@ -1269,14 +1409,32 @@
            "is_bool": false
           }
          },
-         "field": null
+         "field": null,
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "view",
+            "gen/Opener.subject.hpp:4026"
+           ]
+          ]
+         }
         }
        ],
        "ctor": {
         "~": "ref",
         "to": 6
        },
-       "changed": false
+       "changed": false,
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/Opener.subject.hpp:4174"
+         ]
+        ]
+       }
       },
       {
        "~": "Set",
@@ -1383,7 +1541,16 @@
              "~": "Size",
              "place": "Opener.subject.hpp:86:47",
              "parens": 0,
-             "view": "p"
+             "view": "p",
+             "decls": {
+              "~": "dict",
+              "items": [
+               [
+                "view",
+                "gen/Opener.subject.hpp:4026"
+               ]
+              ]
+             }
             },
             "cast": false,
             "same": true
@@ -1405,7 +1572,20 @@
           }
          ]
         }
-       ]
+       ],
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/Opener.subject.hpp:4228"
+         ],
+         [
+          "spans.0.1",
+          "gen/Opener.subject.hpp:4026"
+         ]
+        ]
+       }
       },
       {
        "~": "Ret",
@@ -1486,7 +1666,20 @@
     "dtor": false,
     "throws_said": [
      "std::length_error"
-    ]
+    ],
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "p",
+       "gen/Opener.subject.hpp:4026"
+      ],
+      [
+       "n",
+       "gen/Opener.subject.hpp:4038"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -1496,6 +1689,7 @@
     "public": true,
     "result": null,
     "place": "Opener.subject.hpp:91:14",
+    "decl": "gen/Opener.subject.hpp:4362",
     "params": [
      {
       "~": "tuple",
@@ -1626,14 +1820,32 @@
            "is_bool": false
           }
          },
-         "field": "last"
+         "field": "last",
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "field",
+            "gen/Opener.subject.hpp:4706"
+           ]
+          ]
+         }
         }
        ],
        "ctor": {
         "~": "ref",
         "to": 6
        },
-       "changed": false
+       "changed": false,
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/Opener.subject.hpp:4503"
+         ]
+        ]
+       }
       },
       {
        "~": "Gives",
@@ -1676,7 +1888,20 @@
           }
          ]
         }
-       ]
+       ],
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/Opener.subject.hpp:4535"
+         ],
+         [
+          "spans.0.0",
+          "gen/Opener.subject.hpp:4706"
+         ]
+        ]
+       }
       },
       {
        "~": "Ret",
@@ -1747,7 +1972,16 @@
     "dtor": false,
     "throws_said": [
      "std::length_error"
-    ]
+    ],
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "n",
+       "gen/Opener.subject.hpp:4378"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -1762,6 +1996,7 @@
      "is_bool": false
     },
     "place": "Opener.subject.hpp:101:12",
+    "decl": "gen/Opener.subject.hpp:4604",
     "params": [],
     "declared": [],
     "lengths": {
@@ -1869,6 +2104,7 @@
     "public": true,
     "result": null,
     "place": "Opener.subject.hpp:76:3",
+    "decl": "gen/Opener.subject.hpp:3841",
     "params": [],
     "declared": [],
     "lengths": {
@@ -1901,7 +2137,16 @@
       "place": "Opener.subject.hpp:76:23",
       "parens": 0,
       "field": "last",
-      "value": null
+      "value": null,
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Opener.subject.hpp:4706"
+        ]
+       ]
+      }
      },
      {
       "~": "Init",
@@ -1921,6 +2166,15 @@
         "signed": false,
         "is_bool": false
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Opener.subject.hpp:4727"
+        ]
+       ]
       }
      }
     ],

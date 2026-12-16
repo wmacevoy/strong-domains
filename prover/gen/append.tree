@@ -6,6 +6,7 @@
   "name": "append",
   "qual": "append",
   "place": "append.subject.hpp:25:13",
+  "decl": "gen/append.subject.hpp:2686",
   "is_function": true,
   "fields": [],
   "field": {
@@ -34,6 +35,7 @@
      "is_bool": true
     },
     "place": "append.subject.hpp:25:13",
+    "decl": "gen/append.subject.hpp:2686",
     "params": [
      {
       "~": "tuple",
@@ -140,7 +142,16 @@
          "~": "Size",
          "place": "append.subject.hpp:27:13",
          "parens": 0,
-         "view": "to"
+         "view": "to",
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "view",
+            "gen/append.subject.hpp:2772"
+           ]
+          ]
+         }
         },
         "signed": false
        },
@@ -170,7 +181,16 @@
          "~": "Size",
          "place": "append.subject.hpp:28:8",
          "parens": 0,
-         "view": "from"
+         "view": "from",
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "view",
+            "gen/append.subject.hpp:2733"
+           ]
+          ]
+         }
         },
         "b": {
          "~": "Bin",
@@ -181,7 +201,16 @@
           "~": "Size",
           "place": "append.subject.hpp:28:22",
           "parens": 0,
-          "view": "to"
+          "view": "to",
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "view",
+             "gen/append.subject.hpp:2772"
+            ]
+           ]
+          }
          },
          "b": {
           "~": "Conv",
@@ -268,9 +297,36 @@
          "~": "Size",
          "place": "append.subject.hpp:29:15",
          "parens": 0,
-         "view": "from"
+         "view": "from",
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "view",
+            "gen/append.subject.hpp:2733"
+           ]
+          ]
+         }
         },
-        "field": null
+        "field": null,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "view",
+           "gen/append.subject.hpp:2733"
+          ]
+         ]
+        }
+       },
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "view",
+          "gen/append.subject.hpp:2772"
+         ]
+        ]
        }
       },
       {
@@ -321,7 +377,16 @@
          "~": "Size",
          "place": "append.subject.hpp:30:13",
          "parens": 0,
-         "view": "from"
+         "view": "from",
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "view",
+            "gen/append.subject.hpp:2733"
+           ]
+          ]
+         }
         }
        }
       },
@@ -408,7 +473,24 @@
     "unread": null,
     "usr": "c:@F@append#$@N@Strong@S@subarray>#*1c#v#$@N@Strong@S@subarray>#*c#v#&l#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "from",
+       "gen/append.subject.hpp:2733"
+      ],
+      [
+       "to",
+       "gen/append.subject.hpp:2772"
+      ],
+      [
+       "at",
+       "gen/append.subject.hpp:2786"
+      ]
+     ]
+    }
    }
   ],
   "public": [

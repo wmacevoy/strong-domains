@@ -6,6 +6,7 @@
   "name": "Histogram",
   "qual": "Stats::Histogram",
   "place": "Histogram.subject.hpp:27:7",
+  "decl": "gen/Histogram.subject.hpp:2720",
   "is_function": false,
   "fields": [
    {
@@ -112,6 +113,7 @@
      "is_bool": true
     },
     "place": "Histogram.subject.hpp:37:8",
+    "decl": "gen/Histogram.subject.hpp:2850",
     "params": [
      {
       "~": "tuple",
@@ -217,7 +219,16 @@
             },
             "known": true
            },
-           "lit": null
+           "lit": null,
+           "decls": {
+            "~": "dict",
+            "items": [
+             [
+              "field",
+              "gen/Histogram.subject.hpp:2795"
+             ]
+            ]
+           }
           },
           "cast": false,
           "same": false
@@ -263,7 +274,16 @@
     "unread": null,
     "usr": "c:@N@Stats@S@Histogram@F@full#i#1",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "bin",
+       "gen/Histogram.subject.hpp:2865"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -273,6 +293,7 @@
     "public": false,
     "result": null,
     "place": "Histogram.subject.hpp:38:8",
+    "decl": "gen/Histogram.subject.hpp:2928",
     "params": [
      {
       "~": "tuple",
@@ -354,7 +375,16 @@
          },
          "known": true
         },
-        "lit": null
+        "lit": null,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "field",
+           "gen/Histogram.subject.hpp:2795"
+          ]
+         ]
+        }
        },
        "value": {
         "~": "Lit",
@@ -416,7 +446,16 @@
     "unread": null,
     "usr": "c:@N@Stats@S@Histogram@F@bump#i#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "bin",
+       "gen/Histogram.subject.hpp:2943"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -431,6 +470,7 @@
      "is_bool": true
     },
     "place": "Histogram.subject.hpp:48:8",
+    "decl": "gen/Histogram.subject.hpp:3170",
     "params": [
      {
       "~": "tuple",
@@ -642,7 +682,16 @@
     "unread": null,
     "usr": "c:@N@Stats@S@Histogram@F@add#i#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "value",
+       "gen/Histogram.subject.hpp:3184"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -657,6 +706,7 @@
      "is_bool": false
     },
     "place": "Histogram.subject.hpp:59:12",
+    "decl": "gen/Histogram.subject.hpp:3405",
     "params": [
      {
       "~": "tuple",
@@ -889,7 +939,16 @@
             "cast": false,
             "same": true
            },
-           "lit": null
+           "lit": null,
+           "decls": {
+            "~": "dict",
+            "items": [
+             [
+              "field",
+              "gen/Histogram.subject.hpp:2795"
+             ]
+            ]
+           }
           },
           "cast": false,
           "same": false
@@ -995,7 +1054,20 @@
     "unread": null,
     "usr": "c:@N@Stats@S@Histogram@F@share#i#i#1",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "bin",
+       "gen/Histogram.subject.hpp:3421"
+      ],
+      [
+       "parts",
+       "gen/Histogram.subject.hpp:3435"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -1010,6 +1082,7 @@
      "is_bool": false
     },
     "place": "Histogram.subject.hpp:67:12",
+    "decl": "gen/Histogram.subject.hpp:3578",
     "params": [],
     "declared": [],
     "lengths": {
@@ -1048,7 +1121,16 @@
          "is_bool": false
         }
        },
-       "word": "uint32_t"
+       "word": "uint32_t",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/Histogram.subject.hpp:3626"
+         ]
+        ]
+       }
       },
       {
        "~": "ForLoop",
@@ -1079,7 +1161,16 @@
           "is_bool": false
          }
         },
-        "word": "uint32_t"
+        "word": "uint32_t",
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "x",
+           "gen/Histogram.subject.hpp:3655"
+          ]
+         ]
+        }
        },
        "c": {
         "~": "Cmp",
@@ -1201,7 +1292,16 @@
               "cast": false,
               "same": true
              },
-             "lit": null
+             "lit": null,
+             "decls": {
+              "~": "dict",
+              "items": [
+               [
+                "field",
+                "gen/Histogram.subject.hpp:2795"
+               ]
+              ]
+             }
             },
             "cast": false,
             "same": false
@@ -1300,7 +1400,16 @@
                 "cast": false,
                 "same": true
                },
-               "lit": null
+               "lit": null,
+               "decls": {
+                "~": "dict",
+                "items": [
+                 [
+                  "field",
+                  "gen/Histogram.subject.hpp:2795"
+                 ]
+                ]
+               }
               },
               "cast": false,
               "same": false
@@ -1415,6 +1524,7 @@
     "public": true,
     "result": null,
     "place": "Histogram.subject.hpp:78:8",
+    "decl": "gen/Histogram.subject.hpp:3779",
     "params": [],
     "declared": [],
     "lengths": {
@@ -1433,7 +1543,16 @@
        "place": "Histogram.subject.hpp:80:5",
        "parens": 0,
        "field": "count",
-       "byte": 0
+       "byte": 0,
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "field",
+          "gen/Histogram.subject.hpp:2795"
+         ]
+        ]
+       }
       },
       {
        "~": "Set",
@@ -1556,6 +1675,7 @@
     "public": true,
     "result": null,
     "place": "Histogram.subject.hpp:45:3",
+    "decl": "gen/Histogram.subject.hpp:3009",
     "params": [],
     "declared": [],
     "lengths": {
@@ -1588,7 +1708,16 @@
       "place": "Histogram.subject.hpp:45:26",
       "parens": 0,
       "field": "count",
-      "value": null
+      "value": null,
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Histogram.subject.hpp:2795"
+        ]
+       ]
+      }
      },
      {
       "~": "Init",
@@ -1608,6 +1737,15 @@
         "signed": false,
         "is_bool": false
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Histogram.subject.hpp:2819"
+        ]
+       ]
       }
      },
      {
@@ -1620,6 +1758,15 @@
        "place": "Histogram.subject.hpp:45:56",
        "parens": 0,
        "value": false
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Histogram.subject.hpp:2833"
+        ]
+       ]
       }
      }
     ],
@@ -1732,7 +1879,16 @@
              "written": "0",
              "converted": null
             },
-            "lit": 0
+            "lit": 0,
+            "decls": {
+             "~": "dict",
+             "items": [
+              [
+               "field",
+               "gen/Histogram.subject.hpp:2795"
+              ]
+             ]
+            }
            },
            "cast": false,
            "same": false
@@ -1767,7 +1923,16 @@
              "written": "1",
              "converted": null
             },
-            "lit": 1
+            "lit": 1,
+            "decls": {
+             "~": "dict",
+             "items": [
+              [
+               "field",
+               "gen/Histogram.subject.hpp:2795"
+              ]
+             ]
+            }
            },
            "cast": false,
            "same": false
@@ -1803,7 +1968,16 @@
             "written": "2",
             "converted": null
            },
-           "lit": 2
+           "lit": 2,
+           "decls": {
+            "~": "dict",
+            "items": [
+             [
+              "field",
+              "gen/Histogram.subject.hpp:2795"
+             ]
+            ]
+           }
           },
           "cast": false,
           "same": false
@@ -1839,7 +2013,16 @@
            "written": "3",
            "converted": null
           },
-          "lit": 3
+          "lit": 3,
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "field",
+             "gen/Histogram.subject.hpp:2795"
+            ]
+           ]
+          }
          },
          "cast": false,
          "same": false
@@ -1875,7 +2058,16 @@
           "written": "4",
           "converted": null
          },
-         "lit": 4
+         "lit": 4,
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "field",
+            "gen/Histogram.subject.hpp:2795"
+           ]
+          ]
+         }
         },
         "cast": false,
         "same": false
@@ -1911,7 +2103,16 @@
          "written": "5",
          "converted": null
         },
-        "lit": 5
+        "lit": 5,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "field",
+           "gen/Histogram.subject.hpp:2795"
+          ]
+         ]
+        }
        },
        "cast": false,
        "same": false
@@ -1947,7 +2148,16 @@
         "written": "6",
         "converted": null
        },
-       "lit": 6
+       "lit": 6,
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "field",
+          "gen/Histogram.subject.hpp:2795"
+         ]
+        ]
+       }
       },
       "cast": false,
       "same": false
@@ -1983,7 +2193,16 @@
        "written": "7",
        "converted": null
       },
-      "lit": 7
+      "lit": 7,
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Histogram.subject.hpp:2795"
+        ]
+       ]
+      }
      },
      "cast": false,
      "same": false

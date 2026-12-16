@@ -6,6 +6,7 @@
   "name": "Fuse",
   "qual": "Fuse",
   "place": "Fuse.hpp:12:7",
+  "decl": "model/Fuse.hpp:420",
   "is_function": false,
   "fields": [
    {
@@ -58,6 +59,7 @@
      "is_bool": false
     },
     "place": "Fuse.hpp:17:12",
+    "decl": "model/Fuse.hpp:533",
     "params": [],
     "declared": [],
     "lengths": {
@@ -298,6 +300,7 @@
      "is_bool": false
     },
     "place": "Fuse.hpp:27:12",
+    "decl": "model/Fuse.hpp:705",
     "params": [],
     "declared": [],
     "lengths": {
@@ -393,6 +396,7 @@
     "public": true,
     "result": null,
     "place": "Fuse.hpp:14:3",
+    "decl": "model/Fuse.hpp:437",
     "params": [],
     "declared": [],
     "lengths": {
@@ -438,6 +442,15 @@
         "signed": false,
         "is_bool": false
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "model/Fuse.hpp:816"
+        ]
+       ]
       }
      }
     ],

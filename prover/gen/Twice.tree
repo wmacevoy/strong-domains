@@ -6,6 +6,7 @@
   "name": "Twice",
   "qual": "Outside::Twice",
   "place": "Twice.subject.hpp:28:7",
+  "decl": "gen/Twice.subject.hpp:2801",
   "is_function": false,
   "fields": [
    {
@@ -102,6 +103,7 @@
      "is_bool": true
     },
     "place": "Twice.subject.hpp:39:8",
+    "decl": "gen/Twice.subject.hpp:3056",
     "params": [],
     "declared": [],
     "lengths": {
@@ -265,9 +267,39 @@
            }
           ]
          ]
+        },
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "name",
+           "gen/Twice.subject.hpp:2654"
+          ],
+          [
+           "args.0.0",
+           "gen/Twice.subject.hpp:2678"
+          ],
+          [
+           "args.1.0",
+           "gen/Twice.subject.hpp:2692"
+          ],
+          [
+           "args.0.2.0",
+           "gen/Twice.subject.hpp:2834"
+          ]
+         ]
         }
        },
-       "word": "int"
+       "word": "int",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/Twice.subject.hpp:3092"
+         ]
+        ]
+       }
       },
       {
        "~": "Decl",
@@ -419,9 +451,39 @@
            }
           ]
          ]
+        },
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "name",
+           "gen/Twice.subject.hpp:2654"
+          ],
+          [
+           "args.0.0",
+           "gen/Twice.subject.hpp:2678"
+          ],
+          [
+           "args.1.0",
+           "gen/Twice.subject.hpp:2692"
+          ],
+          [
+           "args.0.2.0",
+           "gen/Twice.subject.hpp:2861"
+          ]
+         ]
         }
        },
-       "word": "int"
+       "word": "int",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/Twice.subject.hpp:3126"
+         ]
+        ]
+       }
       },
       {
        "~": "Ite",
@@ -777,6 +839,7 @@
     "public": true,
     "result": null,
     "place": "Twice.subject.hpp:51:8",
+    "decl": "gen/Twice.subject.hpp:3305",
     "params": [],
     "declared": [],
     "lengths": {
@@ -908,6 +971,23 @@
            }
           ]
          ]
+        },
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "name",
+           "gen/Twice.subject.hpp:2702"
+          ],
+          [
+           "args.0.0",
+           "gen/Twice.subject.hpp:2742"
+          ],
+          [
+           "args.0.2.0",
+           "gen/Twice.subject.hpp:2834"
+          ]
+         ]
         }
        }
       }
@@ -956,6 +1036,7 @@
     "public": true,
     "result": null,
     "place": "Twice.subject.hpp:54:42",
+    "decl": "gen/Twice.subject.hpp:3469",
     "params": [],
     "declared": [],
     "lengths": {
@@ -997,7 +1078,20 @@
           }
          ]
         }
-       ]
+       ],
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/Twice.subject.hpp:3551"
+         ],
+         [
+          "spans.0.0",
+          "gen/Twice.subject.hpp:2861"
+         ]
+        ]
+       }
       },
       {
        "~": "Ret",
@@ -1058,6 +1152,7 @@
      "is_bool": false
     },
     "place": "Twice.subject.hpp:60:12",
+    "decl": "gen/Twice.subject.hpp:3598",
     "params": [],
     "declared": [],
     "lengths": {
@@ -1161,6 +1256,7 @@
     "public": true,
     "result": null,
     "place": "Twice.subject.hpp:36:3",
+    "decl": "gen/Twice.subject.hpp:2900",
     "params": [],
     "declared": [],
     "lengths": {
@@ -1193,14 +1289,32 @@
       "place": "Twice.subject.hpp:36:22",
       "parens": 0,
       "field": "first",
-      "value": null
+      "value": null,
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Twice.subject.hpp:2834"
+        ]
+       ]
+      }
      },
      {
       "~": "Init",
       "place": "Twice.subject.hpp:36:31",
       "parens": 0,
       "field": "second",
-      "value": null
+      "value": null,
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Twice.subject.hpp:2861"
+        ]
+       ]
+      }
      },
      {
       "~": "Init",
@@ -1220,6 +1334,15 @@
         "signed": false,
         "is_bool": false
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Twice.subject.hpp:2884"
+        ]
+       ]
       }
      }
     ],

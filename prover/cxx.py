@@ -10,6 +10,7 @@ and the model's comments say it. Where spike-tree/Cxx.lean names a node, the nam
 """
 
 from dataclasses import dataclass, field, fields
+from types import MappingProxyType
 
 from cxxtypes import dom_type, given_args, given_binders, lean_name, part_states
 
@@ -20,6 +21,11 @@ class Node:
     # How many parentheses stand around it in the text where the tree has no Paren: around a
     # condition, which the writers do not need, and spike-tree/tree.py writes back as words.
     parens: int = field(default=0, kw_only=True)
+    # Of each attribute that holds a name as a string (NAMED, below), the declaration C++ binds it to,
+    # as Name.decl has it: {attribute: "FILE:OFFSET"}; an element of a list or tuple, "attribute.i",
+    # and of a tuple in one, "attribute.i.j". Set by the reader, never changed in place (not a field
+    # of the dataclass: a node with none holds none, and the tree file writes none).
+    decls = MappingProxyType({})
 
 
 def walk(node):
@@ -618,6 +624,7 @@ class Method:
 
     def __init__(self, name, const, public, result, place=""):
         self.name, self.const, self.public, self.result, self.place = name, const, public, result, place
+        self.decl = ""              # its declaration (clang_edge.declared_at), set by the reader
         self.params = []
         self.declared = []          # the parameters' names as declared, in order, a view's length among them
         self.lengths = {}
@@ -646,6 +653,7 @@ class Closed:
 
     def __init__(self, name, place=""):
         self.name, self.place = name, place
+        self.decl = ""          # its base's declaration (clang_edge.declared_at), set by the reader
         self.subs = []
         self.methods = []
 
@@ -661,6 +669,7 @@ class Klass:
 
     def __init__(self, name, qual, place=""):
         self.name, self.qual, self.place = name, qual, place
+        self.decl = ""                  # its declaration (clang_edge.declared_at), set by the reader
         self.is_function = False
         self.fields = []
         self.field = {}                 # the fields by name
@@ -745,6 +754,18 @@ class Klass:
     @property
     def ga(self):
         return ("".join(" " + lean_name(v) for v in self.generic[1]) if self.generic else "") + given_args(self.name)
+
+
+# The attributes of the class's own nodes that hold a name as a string, each the name of a field of
+# the class (FIELD_NAMED) or of a parameter of the method it is in (PARAM_NAMED): unique there, so the
+# reader binds each after the method is read (reader.bind_names). Every other name a node holds as a
+# string (a local's, a method's, a closed set's, a function's outside) is bound where it is read.
+FIELD_NAMED = {Sorted: ("field", "count"), Elem: ("field",), Count: ("field",), TextSize: ("field",),
+               TextAt: ("field",), TextElem: ("field",), Every: ("field",), TextPush: ("field",),
+               TextClear: ("field",), TextFrom: ("field", "src"), Memset: ("field",), Fill: ("field",),
+               Memcpy: ("field", "src_field"), Sub: ("field",), FieldDo: ("field",), Init: ("field",)}
+PARAM_NAMED = {Size: ("view",), Byte: ("view",), Sub: ("view",), WinSet: ("view",), WinSwap: ("view",),
+               WinPut: ("view",), ViewDecl: ("of",), Memcpy: ("src_view",)}
 
 
 # ---- a proof file (model/forall.h): read by claims_reader.py, written by claims.py as what is owed.

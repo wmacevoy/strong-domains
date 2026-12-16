@@ -6,6 +6,7 @@
   "name": "Envelope",
   "qual": "Envelope",
   "place": "Envelope.subject.hpp:25:7",
+  "decl": "gen/Envelope.subject.hpp:2681",
   "is_function": false,
   "fields": [
    {
@@ -168,6 +169,7 @@
      "is_bool": false
     },
     "place": "Envelope.subject.hpp:41:12",
+    "decl": "gen/Envelope.subject.hpp:3234",
     "params": [
      {
       "~": "tuple",
@@ -214,9 +216,27 @@
         "~": "Size",
         "place": "Envelope.subject.hpp:43:24",
         "parens": 0,
-        "view": "data"
+        "view": "data",
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "view",
+           "gen/Envelope.subject.hpp:3279"
+          ]
+         ]
+        }
        },
-       "word": "const"
+       "word": "const",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/Envelope.subject.hpp:3318"
+         ]
+        ]
+       }
       },
       {
        "~": "Set",
@@ -478,7 +498,16 @@
            "view": "data",
            "index": null,
            "lit": 0,
-           "whole": false
+           "whole": false,
+           "decls": {
+            "~": "dict",
+            "items": [
+             [
+              "view",
+              "gen/Envelope.subject.hpp:3279"
+             ]
+            ]
+           }
           },
           "cast": false,
           "same": false
@@ -558,7 +587,16 @@
          "view": "data",
          "index": null,
          "lit": 1,
-         "whole": false
+         "whole": false,
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "view",
+            "gen/Envelope.subject.hpp:3279"
+           ]
+          ]
+         }
         },
         "cast": false,
         "same": false
@@ -629,7 +667,16 @@
              "view": "data",
              "index": null,
              "lit": 2,
-             "whole": false
+             "whole": false,
+             "decls": {
+              "~": "dict",
+              "items": [
+               [
+                "view",
+                "gen/Envelope.subject.hpp:3279"
+               ]
+              ]
+             }
             },
             "cast": false,
             "same": false
@@ -664,7 +711,16 @@
           "view": "data",
           "index": null,
           "lit": 3,
-          "whole": false
+          "whole": false,
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "view",
+             "gen/Envelope.subject.hpp:3279"
+            ]
+           ]
+          }
          },
          "cast": false,
          "same": false
@@ -746,7 +802,16 @@
                "view": "data",
                "index": null,
                "lit": 4,
-               "whole": false
+               "whole": false,
+               "decls": {
+                "~": "dict",
+                "items": [
+                 [
+                  "view",
+                  "gen/Envelope.subject.hpp:3279"
+                 ]
+                ]
+               }
               },
               "cast": false,
               "same": false
@@ -806,7 +871,16 @@
                "view": "data",
                "index": null,
                "lit": 5,
-               "whole": false
+               "whole": false,
+               "decls": {
+                "~": "dict",
+                "items": [
+                 [
+                  "view",
+                  "gen/Envelope.subject.hpp:3279"
+                 ]
+                ]
+               }
               },
               "cast": false,
               "same": false
@@ -867,7 +941,16 @@
               "view": "data",
               "index": null,
               "lit": 6,
-              "whole": false
+              "whole": false,
+              "decls": {
+               "~": "dict",
+               "items": [
+                [
+                 "view",
+                 "gen/Envelope.subject.hpp:3279"
+                ]
+               ]
+              }
              },
              "cast": false,
              "same": false
@@ -903,7 +986,16 @@
           "view": "data",
           "index": null,
           "lit": 7,
-          "whole": false
+          "whole": false,
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "view",
+             "gen/Envelope.subject.hpp:3279"
+            ]
+           ]
+          }
          },
          "cast": false,
          "same": false
@@ -1161,7 +1253,16 @@
     "unread": null,
     "usr": "c:@S@Envelope@F@read#$@N@Strong@S@subarray>#*1c#v#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "data",
+       "gen/Envelope.subject.hpp:3279"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -1176,6 +1277,7 @@
      "is_bool": false
     },
     "place": "Envelope.subject.hpp:62:12",
+    "decl": "gen/Envelope.subject.hpp:3835",
     "params": [],
     "declared": [],
     "lengths": {
@@ -1257,6 +1359,7 @@
      "is_bool": false
     },
     "place": "Envelope.subject.hpp:63:12",
+    "decl": "gen/Envelope.subject.hpp:3894",
     "params": [],
     "declared": [],
     "lengths": {
@@ -1338,6 +1441,7 @@
      "is_bool": false
     },
     "place": "Envelope.subject.hpp:64:12",
+    "decl": "gen/Envelope.subject.hpp:3957",
     "params": [],
     "declared": [],
     "lengths": {
@@ -1441,6 +1545,7 @@
     "public": true,
     "result": null,
     "place": "Envelope.subject.hpp:36:3",
+    "decl": "gen/Envelope.subject.hpp:2934",
     "params": [],
     "declared": [],
     "lengths": {
@@ -1486,6 +1591,15 @@
         "signed": false,
         "is_bool": false
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Envelope.subject.hpp:2712"
+        ]
+       ]
       }
      },
      {
@@ -1506,6 +1620,15 @@
         "signed": false,
         "is_bool": false
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Envelope.subject.hpp:2758"
+        ]
+       ]
       }
      },
      {
@@ -1526,6 +1649,15 @@
         "signed": false,
         "is_bool": false
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Envelope.subject.hpp:2810"
+        ]
+       ]
       }
      },
      {
@@ -1546,6 +1678,15 @@
         "signed": false,
         "is_bool": false
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Envelope.subject.hpp:2879"
+        ]
+       ]
       }
      },
      {
@@ -1566,6 +1707,15 @@
         "signed": false,
         "is_bool": false
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Envelope.subject.hpp:2896"
+        ]
+       ]
       }
      },
      {
@@ -1586,6 +1736,15 @@
         "signed": false,
         "is_bool": false
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Envelope.subject.hpp:2915"
+        ]
+       ]
       }
      }
     ],

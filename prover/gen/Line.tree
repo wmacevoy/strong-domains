@@ -6,6 +6,7 @@
   "name": "Line",
   "qual": "Line",
   "place": "Line.subject.hpp:25:7",
+  "decl": "gen/Line.subject.hpp:2673",
   "is_function": false,
   "fields": [
    {
@@ -90,6 +91,7 @@
      "is_bool": false
     },
     "place": "Line.subject.hpp:32:12",
+    "decl": "gen/Line.subject.hpp:2780",
     "params": [],
     "declared": [],
     "lengths": {
@@ -171,6 +173,7 @@
      "is_bool": false
     },
     "place": "Line.subject.hpp:35:12",
+    "decl": "gen/Line.subject.hpp:2904",
     "params": [
      {
       "~": "tuple",
@@ -337,7 +340,16 @@
           "cast": false,
           "same": true
          },
-         "lit": null
+         "lit": null,
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "field",
+            "gen/Line.subject.hpp:3896"
+           ]
+          ]
+         }
         },
         "cast": false,
         "same": false
@@ -376,7 +388,16 @@
     "unread": null,
     "usr": "c:@S@Line@F@at#i#1",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "place",
+       "gen/Line.subject.hpp:2917"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -391,6 +412,7 @@
      "is_bool": true
     },
     "place": "Line.subject.hpp:42:8",
+    "decl": "gen/Line.subject.hpp:3113",
     "params": [
      {
       "~": "tuple",
@@ -636,7 +658,16 @@
              }
             }
            },
-           "lit": null
+           "lit": null,
+           "decls": {
+            "~": "dict",
+            "items": [
+             [
+              "field",
+              "gen/Line.subject.hpp:3896"
+             ]
+            ]
+           }
           },
           "cast": false,
           "same": true
@@ -693,7 +724,16 @@
          "cast": false,
          "same": true
         },
-        "lit": null
+        "lit": null,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "field",
+           "gen/Line.subject.hpp:3896"
+          ]
+         ]
+        }
        },
        "value": {
         "~": "Conv",
@@ -855,7 +895,16 @@
     "unread": null,
     "usr": "c:@S@Line@F@add#i#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "t",
+       "gen/Line.subject.hpp:3127"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -870,6 +919,7 @@
      "is_bool": false
     },
     "place": "Line.subject.hpp:52:12",
+    "decl": "gen/Line.subject.hpp:3396",
     "params": [],
     "declared": [],
     "lengths": {
@@ -997,12 +1047,30 @@
           "written": "0",
           "converted": null
          },
-         "lit": 0
+         "lit": 0,
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "field",
+            "gen/Line.subject.hpp:3896"
+           ]
+          ]
+         }
         },
         "cast": false,
         "same": true
        },
-       "word": "uint32_t"
+       "word": "uint32_t",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/Line.subject.hpp:3462"
+         ]
+        ]
+       }
       },
       {
        "~": "ForLoop",
@@ -1033,7 +1101,16 @@
           "is_bool": false
          }
         },
-        "word": "uint32_t"
+        "word": "uint32_t",
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "x",
+           "gen/Line.subject.hpp:3500"
+          ]
+         ]
+        }
        },
        "c": {
         "~": "Cmp",
@@ -1172,7 +1249,16 @@
              }
             }
            },
-           "lit": null
+           "lit": null,
+           "decls": {
+            "~": "dict",
+            "items": [
+             [
+              "field",
+              "gen/Line.subject.hpp:3896"
+             ]
+            ]
+           }
           },
           "value": {
            "~": "Conv",
@@ -1222,7 +1308,16 @@
              "cast": false,
              "same": true
             },
-            "lit": null
+            "lit": null,
+            "decls": {
+             "~": "dict",
+             "items": [
+              [
+               "field",
+               "gen/Line.subject.hpp:3896"
+              ]
+             ]
+            }
            },
            "cast": false,
            "same": true
@@ -1432,6 +1527,7 @@
     "public": true,
     "result": null,
     "place": "Line.subject.hpp:30:3",
+    "decl": "gen/Line.subject.hpp:2726",
     "params": [],
     "declared": [],
     "lengths": {
@@ -1464,7 +1560,16 @@
       "place": "Line.subject.hpp:30:21",
       "parens": 0,
       "field": "ticket",
-      "value": null
+      "value": null,
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Line.subject.hpp:3896"
+        ]
+       ]
+      }
      },
      {
       "~": "Init",
@@ -1484,6 +1589,15 @@
         "signed": false,
         "is_bool": false
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Line.subject.hpp:3921"
+        ]
+       ]
       }
      }
     ],
@@ -1553,7 +1667,20 @@
     "parens": 0,
     "field": "ticket",
     "count": "count",
-    "op": "<"
+    "op": "<",
+    "decls": {
+     "~": "dict",
+     "items": [
+      [
+       "field",
+       "gen/Line.subject.hpp:3896"
+      ],
+      [
+       "count",
+       "gen/Line.subject.hpp:3921"
+      ]
+     ]
+    }
    }
   },
   "inv_words": [

@@ -6,6 +6,7 @@
   "name": "append_number",
   "qual": "append_number",
   "place": "append_number.subject.hpp:41:13",
+  "decl": "gen/append_number.subject.hpp:3125",
   "is_function": true,
   "fields": [],
   "field": {
@@ -34,6 +35,7 @@
      "is_bool": true
     },
     "place": "append_number.subject.hpp:41:13",
+    "decl": "gen/append_number.subject.hpp:3125",
     "params": [
      {
       "~": "tuple",
@@ -121,6 +123,7 @@
           "name": "decimal_digits",
           "qual": "decimal_digits",
           "place": "append_number.subject.hpp:25:17",
+          "decl": "gen/append_number.subject.hpp:2728",
           "is_function": true,
           "fields": [],
           "field": {
@@ -149,6 +152,7 @@
              "is_bool": false
             },
             "place": "append_number.subject.hpp:25:17",
+            "decl": "gen/append_number.subject.hpp:2728",
             "params": [
              {
               "~": "tuple",
@@ -955,7 +959,16 @@
             "unread": null,
             "usr": "c:@F@decimal_digits#i#",
             "dtor": false,
-            "throws_said": null
+            "throws_said": null,
+            "param_decls": {
+             "~": "dict",
+             "items": [
+              [
+               "n",
+               "gen/append_number.subject.hpp:2753"
+              ]
+             ]
+            }
            }
           ],
           "public": [
@@ -1020,9 +1033,27 @@
          }
         ],
         "fn": true,
-        "field": false
+        "field": false,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "obj",
+           "gen/append_number.subject.hpp:2728"
+          ]
+         ]
+        }
        },
-       "word": "uint64_t"
+       "word": "uint64_t",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/append_number.subject.hpp:3226"
+         ]
+        ]
+       }
       },
       {
        "~": "Ite",
@@ -1064,7 +1095,16 @@
          "~": "Size",
          "place": "append_number.subject.hpp:44:13",
          "parens": 0,
-         "view": "to"
+         "view": "to",
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "view",
+            "gen/append_number.subject.hpp:3185"
+           ]
+          ]
+         }
         },
         "signed": false
        },
@@ -1126,7 +1166,16 @@
           "~": "Size",
           "place": "append_number.subject.hpp:45:17",
           "parens": 0,
-          "view": "to"
+          "view": "to",
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "view",
+             "gen/append_number.subject.hpp:3185"
+            ]
+           ]
+          }
          },
          "b": {
           "~": "Conv",
@@ -1209,7 +1258,16 @@
         "cast": false,
         "same": true
        },
-       "word": "uint32_t"
+       "word": "uint32_t",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/append_number.subject.hpp:3352"
+         ]
+        ]
+       }
       },
       {
        "~": "ForLoop",
@@ -1240,7 +1298,16 @@
           "is_bool": false
          }
         },
-        "word": "uint64_t"
+        "word": "uint64_t",
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "x",
+           "gen/append_number.subject.hpp:3379"
+          ]
+         ]
+        }
        },
        "c": {
         "~": "Cmp",
@@ -1551,6 +1618,15 @@
            },
            "cast": true,
            "same": true
+          },
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "view",
+             "gen/append_number.subject.hpp:3185"
+            ]
+           ]
           }
          },
          {
@@ -1816,7 +1892,24 @@
     "unread": null,
     "usr": "c:@F@append_number#i#$@N@Strong@S@subarray>#*c#v#&l#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "n",
+       "gen/append_number.subject.hpp:3149"
+      ],
+      [
+       "to",
+       "gen/append_number.subject.hpp:3185"
+      ],
+      [
+       "at",
+       "gen/append_number.subject.hpp:3199"
+      ]
+     ]
+    }
    }
   ],
   "public": [

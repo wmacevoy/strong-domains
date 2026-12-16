@@ -29,7 +29,7 @@ import sys
 
 import clang.cindex as ci
 
-from clang_edge import configure_libclang, probe, Unsupported   # noqa: E402
+from clang_edge import READ_AS, configure_libclang, probe, Unsupported   # noqa: E402
 from cxxtypes import ABI_V4, OPTIONS, READ, naming, tree_naming
 import reader
 from model import emit_model
@@ -147,6 +147,7 @@ def main():
         if read is not None:        # what is read, where a method says pre(...): beside the text itself
             header = name.rsplit(".", 2 if wanted else 1)[0] + ".read.hpp"
             written.append((header, read))
+            READ_AS[here] = os.path.abspath(os.path.join(args.out, header))     # (a declaration in it is said in that text)
         READ["text"] = (read or text).encode("utf-8")
         OPTIONS["term_file"] = here         # where subject_text wrote trusted/term.h, if it did (reader.in_term_h)
         tu = index.parse(here, args=flags + PRE_FLAGS, unsaved_files=[(here, read or text)])

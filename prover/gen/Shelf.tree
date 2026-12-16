@@ -6,6 +6,7 @@
   "name": "Shelf",
   "qual": "Stats::Shelf",
   "place": "Shelf.subject.hpp:26:7",
+  "decl": "gen/Shelf.read.hpp:2693",
   "is_function": false,
   "fields": [
    {
@@ -21,7 +22,7 @@
     "count": 8,
     "chars": false,
     "buffer": null,
-    "decl": "gen/Shelf.subject.hpp:2721"
+    "decl": "gen/Shelf.read.hpp:2721"
    },
    {
     "~": "Field",
@@ -36,7 +37,7 @@
     "count": null,
     "chars": false,
     "buffer": null,
-    "decl": "gen/Shelf.subject.hpp:2742"
+    "decl": "gen/Shelf.read.hpp:2742"
    }
   ],
   "field": {
@@ -75,6 +76,7 @@
     "public": true,
     "result": null,
     "place": "Shelf.subject.hpp:35:8",
+    "decl": "gen/Shelf.read.hpp:2808",
     "params": [
      {
       "~": "tuple",
@@ -139,12 +141,21 @@
           "parens": 0,
           "x": "used",
           "what": "field",
-          "decl": "gen/Shelf.subject.hpp:2742"
+          "decl": "gen/Shelf.read.hpp:2742"
          },
          "cast": false,
          "same": true
         },
-        "lit": null
+        "lit": null,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "field",
+           "gen/Shelf.read.hpp:2721"
+          ]
+         ]
+        }
        },
        "value": {
         "~": "Conv",
@@ -168,7 +179,7 @@
          "parens": 0,
          "x": "v",
          "what": "param",
-         "decl": "gen/Shelf.subject.hpp:2822"
+         "decl": "gen/Shelf.read.hpp:2822"
         },
         "cast": false,
         "same": true
@@ -185,7 +196,7 @@
         "parens": 0,
         "x": "used",
         "what": "field",
-        "decl": "gen/Shelf.subject.hpp:2742"
+        "decl": "gen/Shelf.read.hpp:2742"
        },
        "value": {
         "~": "Lit",
@@ -232,7 +243,7 @@
         "parens": 0,
         "x": "used",
         "what": "field",
-        "decl": "gen/Shelf.subject.hpp:2742"
+        "decl": "gen/Shelf.read.hpp:2742"
        },
        "cast": false,
        "same": true
@@ -287,7 +298,16 @@
     "unread": null,
     "usr": "c:@N@Stats@S@Shelf@F@add#i#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "v",
+       "gen/Shelf.read.hpp:2822"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -302,6 +322,7 @@
      "is_bool": false
     },
     "place": "Shelf.subject.hpp:41:12",
+    "decl": "gen/Shelf.read.hpp:2921",
     "params": [
      {
       "~": "tuple",
@@ -382,12 +403,21 @@
            "parens": 0,
            "x": "i",
            "what": "param",
-           "decl": "gen/Shelf.subject.hpp:2934"
+           "decl": "gen/Shelf.read.hpp:2934"
           },
           "cast": false,
           "same": true
          },
-         "lit": null
+         "lit": null,
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "field",
+            "gen/Shelf.read.hpp:2721"
+           ]
+          ]
+         }
         },
         "cast": false,
         "same": false
@@ -423,7 +453,7 @@
         "parens": 0,
         "x": "i",
         "what": "param",
-        "decl": "gen/Shelf.subject.hpp:2934"
+        "decl": "gen/Shelf.read.hpp:2934"
        },
        "cast": false,
        "same": true
@@ -450,7 +480,7 @@
         "parens": 0,
         "x": "used",
         "what": "field",
-        "decl": "gen/Shelf.subject.hpp:2742"
+        "decl": "gen/Shelf.read.hpp:2742"
        },
        "cast": false,
        "same": false
@@ -486,7 +516,16 @@
     "unread": null,
     "usr": "c:@N@Stats@S@Shelf@F@at#i#1",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "i",
+       "gen/Shelf.read.hpp:2934"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -501,6 +540,7 @@
      "is_bool": false
     },
     "place": "Shelf.subject.hpp:43:12",
+    "decl": "gen/Shelf.read.hpp:3016",
     "params": [],
     "declared": [],
     "lengths": {
@@ -545,7 +585,7 @@
           "parens": 0,
           "x": "used",
           "what": "field",
-          "decl": "gen/Shelf.subject.hpp:2742"
+          "decl": "gen/Shelf.read.hpp:2742"
          },
          "cast": false,
          "same": false
@@ -683,6 +723,7 @@
     "public": true,
     "result": null,
     "place": "Shelf.subject.hpp:33:3",
+    "decl": "gen/Shelf.read.hpp:2759",
     "params": [],
     "declared": [],
     "lengths": {
@@ -715,7 +756,16 @@
       "place": "Shelf.subject.hpp:33:22",
       "parens": 0,
       "field": "slots",
-      "value": null
+      "value": null,
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Shelf.read.hpp:2721"
+        ]
+       ]
+      }
      },
      {
       "~": "Init",
@@ -735,6 +785,15 @@
         "signed": false,
         "is_bool": false
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Shelf.read.hpp:2742"
+        ]
+       ]
       }
      }
     ],
@@ -777,7 +836,7 @@
      "parens": 0,
      "x": "used",
      "what": "field",
-     "decl": "gen/Shelf.subject.hpp:2742"
+     "decl": "gen/Shelf.read.hpp:2742"
     },
     "cast": false,
     "same": false

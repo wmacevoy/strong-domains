@@ -6,6 +6,7 @@
   "name": "Head",
   "qual": "Head",
   "place": "Head.subject.hpp:26:7",
+  "decl": "gen/Head.subject.hpp:2705",
   "is_function": false,
   "fields": [
    {
@@ -207,6 +208,7 @@
     "public": true,
     "result": null,
     "place": "Head.subject.hpp:42:8",
+    "decl": "gen/Head.subject.hpp:2883",
     "params": [
      {
       "~": "tuple",
@@ -1027,7 +1029,16 @@
     "unread": null,
     "usr": "c:@S@Head@F@set#l#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "n",
+       "gen/Head.subject.hpp:2897"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -1037,6 +1048,7 @@
     "public": true,
     "result": null,
     "place": "Head.subject.hpp:55:8",
+    "decl": "gen/Head.subject.hpp:3297",
     "params": [
      {
       "~": "tuple",
@@ -1087,7 +1099,16 @@
         "view": "w",
         "index": null,
         "lit": 0,
-        "whole": true
+        "whole": true,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "view",
+           "gen/Head.subject.hpp:3309"
+          ]
+         ]
+        }
        }
       },
       {
@@ -1109,7 +1130,16 @@
         "view": "w",
         "index": null,
         "lit": 1,
-        "whole": true
+        "whole": true,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "view",
+           "gen/Head.subject.hpp:3309"
+          ]
+         ]
+        }
        }
       },
       {
@@ -1131,7 +1161,16 @@
         "view": "w",
         "index": null,
         "lit": 2,
-        "whole": true
+        "whole": true,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "view",
+           "gen/Head.subject.hpp:3309"
+          ]
+         ]
+        }
        }
       },
       {
@@ -1153,7 +1192,16 @@
         "view": "w",
         "index": null,
         "lit": 3,
-        "whole": true
+        "whole": true,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "view",
+           "gen/Head.subject.hpp:3309"
+          ]
+         ]
+        }
        }
       },
       {
@@ -1175,7 +1223,16 @@
         "view": "w",
         "index": null,
         "lit": 4,
-        "whole": true
+        "whole": true,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "view",
+           "gen/Head.subject.hpp:3309"
+          ]
+         ]
+        }
        }
       },
       {
@@ -1197,7 +1254,16 @@
         "view": "w",
         "index": null,
         "lit": 5,
-        "whole": true
+        "whole": true,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "view",
+           "gen/Head.subject.hpp:3309"
+          ]
+         ]
+        }
        }
       },
       {
@@ -1219,7 +1285,16 @@
         "view": "w",
         "index": null,
         "lit": 6,
-        "whole": true
+        "whole": true,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "view",
+           "gen/Head.subject.hpp:3309"
+          ]
+         ]
+        }
        }
       },
       {
@@ -1241,7 +1316,16 @@
         "view": "w",
         "index": null,
         "lit": 7,
-        "whole": true
+        "whole": true,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "view",
+           "gen/Head.subject.hpp:3309"
+          ]
+         ]
+        }
        }
       }
      ]
@@ -1334,7 +1418,16 @@
     "unread": null,
     "usr": "c:@S@Head@F@load#$@N@Strong@S@fixed>#Vl8#v#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "w",
+       "gen/Head.subject.hpp:3309"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -1349,6 +1442,7 @@
      "is_bool": false
     },
     "place": "Head.subject.hpp:68:12",
+    "decl": "gen/Head.subject.hpp:3539",
     "params": [],
     "declared": [],
     "lengths": {
@@ -2146,6 +2240,7 @@
      "is_bool": false
     },
     "place": "Head.subject.hpp:76:12",
+    "decl": "gen/Head.subject.hpp:3970",
     "params": [
      {
       "~": "tuple",
@@ -2244,7 +2339,16 @@
                  "view": "w",
                  "index": null,
                  "lit": 0,
-                 "whole": true
+                 "whole": true,
+                 "decls": {
+                  "~": "dict",
+                  "items": [
+                   [
+                    "view",
+                    "gen/Head.subject.hpp:3982"
+                   ]
+                  ]
+                 }
                 },
                 "cast": false,
                 "same": false
@@ -2325,7 +2429,16 @@
                  "view": "w",
                  "index": null,
                  "lit": 1,
-                 "whole": true
+                 "whole": true,
+                 "decls": {
+                  "~": "dict",
+                  "items": [
+                   [
+                    "view",
+                    "gen/Head.subject.hpp:3982"
+                   ]
+                  ]
+                 }
                 },
                 "cast": false,
                 "same": false
@@ -2407,7 +2520,16 @@
                 "view": "w",
                 "index": null,
                 "lit": 2,
-                "whole": true
+                "whole": true,
+                "decls": {
+                 "~": "dict",
+                 "items": [
+                  [
+                   "view",
+                   "gen/Head.subject.hpp:3982"
+                  ]
+                 ]
+                }
                },
                "cast": false,
                "same": false
@@ -2489,7 +2611,16 @@
                "view": "w",
                "index": null,
                "lit": 3,
-               "whole": true
+               "whole": true,
+               "decls": {
+                "~": "dict",
+                "items": [
+                 [
+                  "view",
+                  "gen/Head.subject.hpp:3982"
+                 ]
+                ]
+               }
               },
               "cast": false,
               "same": false
@@ -2571,7 +2702,16 @@
               "view": "w",
               "index": null,
               "lit": 4,
-              "whole": true
+              "whole": true,
+              "decls": {
+               "~": "dict",
+               "items": [
+                [
+                 "view",
+                 "gen/Head.subject.hpp:3982"
+                ]
+               ]
+              }
              },
              "cast": false,
              "same": false
@@ -2653,7 +2793,16 @@
              "view": "w",
              "index": null,
              "lit": 5,
-             "whole": true
+             "whole": true,
+             "decls": {
+              "~": "dict",
+              "items": [
+               [
+                "view",
+                "gen/Head.subject.hpp:3982"
+               ]
+              ]
+             }
             },
             "cast": false,
             "same": false
@@ -2735,7 +2884,16 @@
             "view": "w",
             "index": null,
             "lit": 6,
-            "whole": true
+            "whole": true,
+            "decls": {
+             "~": "dict",
+             "items": [
+              [
+               "view",
+               "gen/Head.subject.hpp:3982"
+              ]
+             ]
+            }
            },
            "cast": false,
            "same": false
@@ -2817,7 +2975,16 @@
            "view": "w",
            "index": null,
            "lit": 7,
-           "whole": true
+           "whole": true,
+           "decls": {
+            "~": "dict",
+            "items": [
+             [
+              "view",
+              "gen/Head.subject.hpp:3982"
+             ]
+            ]
+           }
           },
           "cast": false,
           "same": false
@@ -3018,7 +3185,16 @@
     "unread": null,
     "usr": "c:@S@Head@F@same#$@N@Strong@S@fixed>#Vl8#v#1",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "w",
+       "gen/Head.subject.hpp:3982"
+      ]
+     ]
+    }
    }
   ],
   "public": [
@@ -3055,6 +3231,7 @@
     "public": true,
     "result": null,
     "place": "Head.subject.hpp:29:3",
+    "decl": "gen/Head.subject.hpp:2722",
     "params": [],
     "declared": [],
     "lengths": {

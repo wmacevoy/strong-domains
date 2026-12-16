@@ -6,6 +6,7 @@
   "name": "Mix",
   "qual": "Mix",
   "place": "Mix.subject.hpp:26:7",
+  "decl": "gen/Mix.subject.hpp:2692",
   "is_function": false,
   "fields": [
    {
@@ -58,6 +59,7 @@
      "is_bool": false
     },
     "place": "Mix.subject.hpp:32:12",
+    "decl": "gen/Mix.subject.hpp:2794",
     "params": [
      {
       "~": "tuple",
@@ -189,7 +191,16 @@
     "unread": null,
     "usr": "c:@S@Mix@F@flip#l#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "x",
+       "gen/Mix.subject.hpp:2809"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -204,6 +215,7 @@
      "is_bool": true
     },
     "place": "Mix.subject.hpp:39:8",
+    "decl": "gen/Mix.subject.hpp:2933",
     "params": [
      {
       "~": "tuple",
@@ -289,7 +301,16 @@
         "cast": false,
         "same": false
        },
-       "word": "bool"
+       "word": "bool",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/Mix.subject.hpp:2983"
+         ]
+        ]
+       }
       },
       {
        "~": "Ret",
@@ -349,7 +370,16 @@
     "unread": null,
     "usr": "c:@S@Mix@F@nonzero#i#1",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "x",
+       "gen/Mix.subject.hpp:2951"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -364,6 +394,7 @@
      "is_bool": false
     },
     "place": "Mix.subject.hpp:46:12",
+    "decl": "gen/Mix.subject.hpp:3105",
     "params": [
      {
       "~": "tuple",
@@ -448,7 +479,16 @@
     "unread": null,
     "usr": "c:@S@Mix@F@little#l#1",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "x",
+       "gen/Mix.subject.hpp:3122"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -463,6 +503,7 @@
      "is_bool": false
     },
     "place": "Mix.subject.hpp:49:12",
+    "decl": "gen/Mix.subject.hpp:3255",
     "params": [
      {
       "~": "tuple",
@@ -516,7 +557,16 @@
          "is_bool": false
         }
        },
-       "word": "uint64_t"
+       "word": "uint64_t",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/Mix.subject.hpp:3306"
+         ]
+        ]
+       }
       },
       {
        "~": "Decl",
@@ -543,7 +593,16 @@
          "is_bool": false
         }
        },
-       "word": "uint64_t"
+       "word": "uint64_t",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/Mix.subject.hpp:3326"
+         ]
+        ]
+       }
       },
       {
        "~": "WhileLoop",
@@ -940,7 +999,16 @@
     "unread": null,
     "usr": "c:@S@Mix@F@ones#l#1",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "x",
+       "gen/Mix.subject.hpp:3270"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -955,6 +1023,7 @@
      "is_bool": false
     },
     "place": "Mix.subject.hpp:61:12",
+    "decl": "gen/Mix.subject.hpp:3566",
     "params": [
      {
       "~": "tuple",
@@ -1011,7 +1080,16 @@
          "is_bool": false
         }
        },
-       "word": "uint64_t"
+       "word": "uint64_t",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/Mix.subject.hpp:3657"
+         ]
+        ]
+       }
       },
       {
        "~": "ForLoop",
@@ -1042,7 +1120,16 @@
           "is_bool": false
          }
         },
-        "word": "uint64_t"
+        "word": "uint64_t",
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "x",
+           "gen/Mix.subject.hpp:3686"
+          ]
+         ]
+        }
        },
        "c": {
         "~": "Cmp",
@@ -1080,7 +1167,16 @@
          "~": "Size",
          "place": "Mix.subject.hpp:64:31",
          "parens": 0,
-         "view": "data"
+         "view": "data",
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "view",
+            "gen/Mix.subject.hpp:3618"
+           ]
+          ]
+         }
         },
         "signed": false
        },
@@ -1162,7 +1258,16 @@
               "same": true
              },
              "lit": null,
-             "whole": false
+             "whole": false,
+             "decls": {
+              "~": "dict",
+              "items": [
+               [
+                "view",
+                "gen/Mix.subject.hpp:3618"
+               ]
+              ]
+             }
             },
             "cast": false,
             "same": false
@@ -1243,7 +1348,16 @@
               "same": true
              },
              "lit": null,
-             "whole": false
+             "whole": false,
+             "decls": {
+              "~": "dict",
+              "items": [
+               [
+                "view",
+                "gen/Mix.subject.hpp:3618"
+               ]
+              ]
+             }
             },
             "cast": false,
             "same": false
@@ -1439,7 +1553,16 @@
     "unread": null,
     "usr": "c:@S@Mix@F@before_zero#$@N@Strong@S@subarray>#*1c#v#1",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "data",
+       "gen/Mix.subject.hpp:3618"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -1454,6 +1577,7 @@
      "is_bool": false
     },
     "place": "Mix.subject.hpp:73:12",
+    "decl": "gen/Mix.subject.hpp:3929",
     "params": [
      {
       "~": "tuple",
@@ -1552,7 +1676,16 @@
     "unread": null,
     "usr": "c:@S@Mix@F@top#i#1",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "x",
+       "gen/Mix.subject.hpp:3943"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -1567,6 +1700,7 @@
      "is_bool": false
     },
     "place": "Mix.subject.hpp:76:12",
+    "decl": "gen/Mix.subject.hpp:4068",
     "params": [
      {
       "~": "tuple",
@@ -1652,7 +1786,16 @@
         "cast": false,
         "same": false
        },
-       "word": "int"
+       "word": "int",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/Mix.subject.hpp:4117"
+         ]
+        ]
+       }
       },
       {
        "~": "Ret",
@@ -1753,7 +1896,16 @@
     "unread": null,
     "usr": "c:@S@Mix@F@widened#i#1",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "x",
+       "gen/Mix.subject.hpp:4086"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -1768,6 +1920,7 @@
      "is_bool": true
     },
     "place": "Mix.subject.hpp:83:8",
+    "decl": "gen/Mix.subject.hpp:4233",
     "params": [
      {
       "~": "tuple",
@@ -1853,7 +2006,16 @@
         "cast": false,
         "same": false
        },
-       "word": "int"
+       "word": "int",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/Mix.subject.hpp:4283"
+         ]
+        ]
+       }
       },
       {
        "~": "Ret",
@@ -1936,7 +2098,16 @@
     "unread": null,
     "usr": "c:@S@Mix@F@negative#i#1",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "x",
+       "gen/Mix.subject.hpp:4252"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -1951,6 +2122,7 @@
      "is_bool": false
     },
     "place": "Mix.subject.hpp:90:12",
+    "decl": "gen/Mix.subject.hpp:4404",
     "params": [
      {
       "~": "tuple",
@@ -2042,7 +2214,16 @@
     "unread": null,
     "usr": "c:@S@Mix@F@down#i#1",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "x",
+       "gen/Mix.subject.hpp:4419"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -2057,6 +2238,7 @@
      "is_bool": false
     },
     "place": "Mix.subject.hpp:93:12",
+    "decl": "gen/Mix.subject.hpp:4525",
     "params": [
      {
       "~": "tuple",
@@ -2190,7 +2372,16 @@
     "unread": null,
     "usr": "c:@S@Mix@F@truth#i#1",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "x",
+       "gen/Mix.subject.hpp:4541"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -2205,6 +2396,7 @@
      "is_bool": false
     },
     "place": "Mix.subject.hpp:100:12",
+    "decl": "gen/Mix.subject.hpp:4698",
     "params": [
      {
       "~": "tuple",
@@ -2304,7 +2496,16 @@
     "unread": null,
     "usr": "c:@S@Mix@F@after#i#1",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "x",
+       "gen/Mix.subject.hpp:4714"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -2319,6 +2520,7 @@
      "is_bool": false
     },
     "place": "Mix.subject.hpp:106:12",
+    "decl": "gen/Mix.subject.hpp:4776",
     "params": [
      {
       "~": "tuple",
@@ -2458,7 +2660,20 @@
     "unread": null,
     "usr": "c:@S@Mix@F@sum#i#i#1",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "x",
+       "gen/Mix.subject.hpp:4790"
+      ],
+      [
+       "y",
+       "gen/Mix.subject.hpp:4802"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -2473,6 +2688,7 @@
      "is_bool": false
     },
     "place": "Mix.subject.hpp:112:12",
+    "decl": "gen/Mix.subject.hpp:4867",
     "params": [],
     "declared": [],
     "lengths": {
@@ -2612,6 +2828,7 @@
     "public": true,
     "result": null,
     "place": "Mix.subject.hpp:29:3",
+    "decl": "gen/Mix.subject.hpp:2708",
     "params": [],
     "declared": [],
     "lengths": {
@@ -2657,6 +2874,15 @@
         "signed": false,
         "is_bool": false
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Mix.subject.hpp:4969"
+        ]
+       ]
       }
      }
     ],

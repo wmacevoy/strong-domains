@@ -6,6 +6,7 @@
   "name": "Latch",
   "qual": "Latch",
   "place": "Latch.subject.hpp:26:7",
+  "decl": "gen/Latch.subject.hpp:2694",
   "is_function": false,
   "fields": [
    {
@@ -75,6 +76,7 @@
     "public": true,
     "result": null,
     "place": "Latch.subject.hpp:35:8",
+    "decl": "gen/Latch.subject.hpp:2870",
     "params": [
      {
       "~": "tuple",
@@ -193,7 +195,16 @@
          "cast": false,
          "same": true
         },
-        "lit": null
+        "lit": null,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "field",
+           "gen/Latch.subject.hpp:2712"
+          ]
+         ]
+        }
        },
        "value": {
         "~": "Lit",
@@ -260,7 +271,16 @@
     "unread": null,
     "usr": "c:@S@Latch@F@see#i#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "at",
+       "gen/Latch.subject.hpp:2884"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -270,6 +290,7 @@
     "public": true,
     "result": null,
     "place": "Latch.subject.hpp:43:8",
+    "decl": "gen/Latch.subject.hpp:3018",
     "params": [
      {
       "~": "tuple",
@@ -357,7 +378,16 @@
         },
         "known": true
        },
-       "word": "uint32_t"
+       "word": "uint32_t",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/Latch.subject.hpp:3064"
+         ]
+        ]
+       }
       },
       {
        "~": "End",
@@ -449,7 +479,16 @@
          "cast": false,
          "same": true
         },
-        "lit": null
+        "lit": null,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "field",
+           "gen/Latch.subject.hpp:2712"
+          ]
+         ]
+        }
        },
        "value": {
         "~": "Lit",
@@ -523,7 +562,16 @@
     "unread": null,
     "usr": "c:@S@Latch@F@mark#i#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "at",
+       "gen/Latch.subject.hpp:3033"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -538,6 +586,7 @@
      "is_bool": true
     },
     "place": "Latch.subject.hpp:51:8",
+    "decl": "gen/Latch.subject.hpp:3141",
     "params": [
      {
       "~": "tuple",
@@ -696,7 +745,16 @@
               "cast": false,
               "same": true
              },
-             "lit": null
+             "lit": null,
+             "decls": {
+              "~": "dict",
+              "items": [
+               [
+                "field",
+                "gen/Latch.subject.hpp:2712"
+               ]
+              ]
+             }
             },
             "cast": false,
             "same": false
@@ -748,7 +806,16 @@
     "unread": null,
     "usr": "c:@S@Latch@F@saw#i#1",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "at",
+       "gen/Latch.subject.hpp:3155"
+      ]
+     ]
+    }
    }
   ],
   "public": [
@@ -781,6 +848,7 @@
     "public": true,
     "result": null,
     "place": "Latch.subject.hpp:32:3",
+    "decl": "gen/Latch.subject.hpp:2751",
     "params": [],
     "declared": [],
     "lengths": {
@@ -813,7 +881,16 @@
       "place": "Latch.subject.hpp:32:22",
       "parens": 0,
       "field": "seen",
-      "value": null
+      "value": null,
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Latch.subject.hpp:2712"
+        ]
+       ]
+      }
      },
      {
       "~": "Init",
@@ -833,6 +910,15 @@
         "signed": false,
         "is_bool": false
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Latch.subject.hpp:2733"
+        ]
+       ]
       }
      }
     ],

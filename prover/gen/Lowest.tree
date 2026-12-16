@@ -6,6 +6,7 @@
   "name": "Lowest",
   "qual": "Lowest",
   "place": "Lowest.subject.hpp:52:7",
+  "decl": "gen/Lowest.subject.hpp:3193",
   "is_function": false,
   "fields": [
    {
@@ -21,6 +22,7 @@
       "name": "Pile",
       "qual": "Pile",
       "place": "Lowest.subject.hpp:25:7",
+      "decl": "gen/Lowest.subject.hpp:2698",
       "is_function": false,
       "fields": [
        {
@@ -90,6 +92,7 @@
         "public": true,
         "result": null,
         "place": "Lowest.subject.hpp:30:8",
+        "decl": "gen/Lowest.subject.hpp:2768",
         "params": [
          {
           "~": "tuple",
@@ -304,7 +307,16 @@
         "unread": null,
         "usr": "c:@S@Pile@F@add#i#",
         "dtor": false,
-        "throws_said": null
+        "throws_said": null,
+        "param_decls": {
+         "~": "dict",
+         "items": [
+          [
+           "x",
+           "gen/Lowest.subject.hpp:2782"
+          ]
+         ]
+        }
        },
        {
         "~": "Method",
@@ -319,6 +331,7 @@
          "is_bool": false
         },
         "place": "Lowest.subject.hpp:36:12",
+        "decl": "gen/Lowest.subject.hpp:2869",
         "params": [],
         "declared": [],
         "lengths": {
@@ -460,6 +473,7 @@
         "public": true,
         "result": null,
         "place": "Lowest.subject.hpp:28:3",
+        "decl": "gen/Lowest.subject.hpp:2715",
         "params": [],
         "declared": [],
         "lengths": {
@@ -497,6 +511,15 @@
            "place": "Lowest.subject.hpp:28:28",
            "parens": 0,
            "value": false
+          },
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "field",
+             "gen/Lowest.subject.hpp:3100"
+            ]
+           ]
           }
          },
          {
@@ -517,6 +540,15 @@
             "signed": false,
             "is_bool": false
            }
+          },
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "field",
+             "gen/Lowest.subject.hpp:3118"
+            ]
+           ]
           }
          }
         ],
@@ -652,6 +684,7 @@
     "public": true,
     "result": null,
     "place": "Lowest.subject.hpp:57:8",
+    "decl": "gen/Lowest.subject.hpp:3250",
     "params": [
      {
       "~": "tuple",
@@ -721,7 +754,16 @@
          "cast": false,
          "same": true
         }
-       ]
+       ],
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "field",
+          "gen/Lowest.subject.hpp:3434"
+         ]
+        ]
+       }
       }
      ]
     },
@@ -748,7 +790,16 @@
     "unread": null,
     "usr": "c:@S@Lowest@F@add#i#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "x",
+       "gen/Lowest.subject.hpp:3264"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -763,6 +814,7 @@
      "is_bool": false
     },
     "place": "Lowest.subject.hpp:59:12",
+    "decl": "gen/Lowest.subject.hpp:3308",
     "params": [],
     "declared": [],
     "lengths": {
@@ -795,7 +847,16 @@
         },
         "args": [],
         "fn": false,
-        "field": true
+        "field": true,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "obj",
+           "gen/Lowest.subject.hpp:3434"
+          ]
+         ]
+        }
        }
       }
      ]
@@ -862,6 +923,7 @@
     "public": true,
     "result": null,
     "place": "Lowest.subject.hpp:55:3",
+    "decl": "gen/Lowest.subject.hpp:3212",
     "params": [],
     "declared": [],
     "lengths": {
@@ -907,6 +969,15 @@
         "~": "ref",
         "to": 7
        }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Lowest.subject.hpp:3434"
+        ]
+       ]
       }
      }
     ],

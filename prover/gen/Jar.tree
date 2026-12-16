@@ -6,6 +6,7 @@
   "name": "Jar",
   "qual": "Jar",
   "place": "Jar.subject.hpp:25:7",
+  "decl": "gen/Jar.subject.hpp:2670",
   "is_function": false,
   "fields": [
    {
@@ -53,6 +54,7 @@
     "public": true,
     "result": null,
     "place": "Jar.subject.hpp:31:8",
+    "decl": "gen/Jar.subject.hpp:2779",
     "params": [
      {
       "~": "tuple",
@@ -139,7 +141,16 @@
          "same": true
         }
        },
-       "word": "uint32_t"
+       "word": "uint32_t",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/Jar.subject.hpp:2823"
+         ]
+        ]
+       }
       },
       {
        "~": "Ite",
@@ -371,7 +382,16 @@
     "unread": null,
     "usr": "c:@S@Jar@F@add#i#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "n",
+       "gen/Jar.subject.hpp:2793"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -386,6 +406,7 @@
      "is_bool": false
     },
     "place": "Jar.subject.hpp:40:12",
+    "decl": "gen/Jar.subject.hpp:2926",
     "params": [],
     "declared": [],
     "lengths": {
@@ -467,6 +488,7 @@
      "is_bool": false
     },
     "place": "Jar.subject.hpp:43:12",
+    "decl": "gen/Jar.subject.hpp:3020",
     "params": [
      {
       "~": "tuple",
@@ -553,7 +575,16 @@
          "same": false
         }
        },
-       "word": "uint32_t"
+       "word": "uint32_t",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/Jar.subject.hpp:3074"
+         ]
+        ]
+       }
       },
       {
        "~": "Ite",
@@ -723,7 +754,16 @@
     "unread": null,
     "usr": "c:@S@Jar@F@roomFor#i#1",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "n",
+       "gen/Jar.subject.hpp:3038"
+      ]
+     ]
+    }
    }
   ],
   "public": [
@@ -756,6 +796,7 @@
     "public": true,
     "result": null,
     "place": "Jar.subject.hpp:28:3",
+    "decl": "gen/Jar.subject.hpp:2686",
     "params": [],
     "declared": [],
     "lengths": {

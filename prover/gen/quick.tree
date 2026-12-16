@@ -6,6 +6,7 @@
   "name": "quick",
   "qual": "quick",
   "place": "quick.subject.hpp:25:13",
+  "decl": "gen/quick.subject.hpp:2684",
   "is_function": true,
   "fields": [],
   "field": {
@@ -29,6 +30,7 @@
     "public": true,
     "result": null,
     "place": "quick.subject.hpp:25:13",
+    "decl": "gen/quick.subject.hpp:2684",
     "params": [
      {
       "~": "tuple",
@@ -79,9 +81,27 @@
         "~": "Size",
         "place": "quick.subject.hpp:27:16",
         "parens": 0,
-        "view": "w"
+        "view": "w",
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "view",
+           "gen/quick.subject.hpp:2724"
+          ]
+         ]
+        }
        },
-       "word": "uint64_t"
+       "word": "uint64_t",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/quick.subject.hpp:2775"
+         ]
+        ]
+       }
       },
       {
        "~": "Ite",
@@ -207,9 +227,27 @@
          }
         },
         "lit": null,
-        "whole": false
+        "whole": false,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "view",
+           "gen/quick.subject.hpp:2724"
+          ]
+         ]
+        }
        },
-       "word": "unsigned"
+       "word": "unsigned",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/quick.subject.hpp:2828"
+         ]
+        ]
+       }
       },
       {
        "~": "Decl",
@@ -236,7 +274,16 @@
          "is_bool": false
         }
        },
-       "word": "uint64_t"
+       "word": "uint64_t",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/quick.subject.hpp:2862"
+         ]
+        ]
+       }
       },
       {
        "~": "ForLoop",
@@ -267,7 +314,16 @@
           "is_bool": false
          }
         },
-        "word": "uint64_t"
+        "word": "uint64_t",
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "x",
+           "gen/quick.subject.hpp:2890"
+          ]
+         ]
+        }
        },
        "c": {
         "~": "Cmp",
@@ -428,7 +484,16 @@
               "same": true
              },
              "lit": null,
-             "whole": false
+             "whole": false,
+             "decls": {
+              "~": "dict",
+              "items": [
+               [
+                "view",
+                "gen/quick.subject.hpp:2724"
+               ]
+              ]
+             }
             },
             "cast": false,
             "same": false
@@ -544,6 +609,15 @@
               },
               "cast": false,
               "same": true
+             },
+             "decls": {
+              "~": "dict",
+              "items": [
+               [
+                "view",
+                "gen/quick.subject.hpp:2724"
+               ]
+              ]
              }
             },
             {
@@ -691,6 +765,15 @@
           "is_bool": false
          }
         }
+       },
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "view",
+          "gen/quick.subject.hpp:2724"
+         ]
+        ]
        }
       },
       {
@@ -739,7 +822,16 @@
            "cast": false,
            "same": true
           },
-          "field": null
+          "field": null,
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "view",
+             "gen/quick.subject.hpp:2724"
+            ]
+           ]
+          }
          }
         ]
        }
@@ -889,7 +981,16 @@
             }
            }
           },
-          "field": null
+          "field": null,
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "view",
+             "gen/quick.subject.hpp:2724"
+            ]
+           ]
+          }
          }
         ]
        }
@@ -1036,7 +1137,16 @@
     "unread": null,
     "usr": "c:@F@quick#$@N@Strong@S@subarray>#*c#v#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "w",
+       "gen/quick.subject.hpp:2724"
+      ]
+     ]
+    }
    }
   ],
   "public": [

@@ -6,6 +6,7 @@
   "name": "Mark",
   "qual": "Mark",
   "place": "Mark.subject.hpp:27:7",
+  "decl": "gen/Mark.subject.hpp:2713",
   "is_function": false,
   "fields": [
    {
@@ -58,6 +59,7 @@
      "is_bool": false
     },
     "place": "Mark.subject.hpp:47:12",
+    "decl": "gen/Mark.subject.hpp:3245",
     "params": [
      {
       "~": "tuple",
@@ -234,7 +236,16 @@
            "cast": false,
            "same": true
           },
-          "lit": null
+          "lit": null,
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "field",
+             "gen/Mark.subject.hpp:3576"
+            ]
+           ]
+          }
          },
          "cast": false,
          "same": false
@@ -278,7 +289,16 @@
     "unread": null,
     "usr": "c:@S@Mark@F@at#l#1",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "i",
+       "gen/Mark.subject.hpp:3258"
+      ]
+     ]
+    }
    }
   ],
   "public": [
@@ -308,6 +328,7 @@
     "public": true,
     "result": null,
     "place": "Mark.subject.hpp:30:3",
+    "decl": "gen/Mark.subject.hpp:2808",
     "params": [
      {
       "~": "tuple",
@@ -374,7 +395,16 @@
           "~": "Size",
           "place": "Mark.subject.hpp:32:10",
           "parens": 0,
-          "view": "s"
+          "view": "s",
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "view",
+             "gen/Mark.subject.hpp:2826"
+            ]
+           ]
+          }
          },
          "cast": false,
          "same": true
@@ -424,6 +454,15 @@
         "width": 32,
         "written": "4",
         "converted": null
+       },
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "field",
+          "gen/Mark.subject.hpp:3576"
+         ]
+        ]
        }
       },
       {
@@ -454,7 +493,20 @@
        },
        "src_obj": null,
        "dst_num": null,
-       "src_num": null
+       "src_num": null,
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "field",
+          "gen/Mark.subject.hpp:3576"
+         ],
+         [
+          "src_view",
+          "gen/Mark.subject.hpp:2826"
+         ]
+        ]
+       }
       }
      ]
     },
@@ -512,7 +564,20 @@
     "dtor": false,
     "throws_said": [
      "std::length_error"
-    ]
+    ],
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "s",
+       "gen/Mark.subject.hpp:2826"
+      ],
+      [
+       "n",
+       "gen/Mark.subject.hpp:2838"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -521,6 +586,7 @@
     "public": true,
     "result": null,
     "place": "Mark.subject.hpp:40:3",
+    "decl": "gen/Mark.subject.hpp:3077",
     "params": [
      {
       "~": "tuple",
@@ -554,7 +620,16 @@
        "place": "Mark.subject.hpp:42:5",
        "parens": 0,
        "field": "bytes",
-       "byte": 0
+       "byte": 0,
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "field",
+          "gen/Mark.subject.hpp:3576"
+         ]
+        ]
+       }
       },
       {
        "~": "Set",
@@ -574,7 +649,16 @@
          "written": "11",
          "converted": null
         },
-        "lit": 11
+        "lit": 11,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "field",
+           "gen/Mark.subject.hpp:3576"
+          ]
+         ]
+        }
        },
        "value": {
         "~": "Conv",
@@ -712,7 +796,16 @@
     "unread": null,
     "usr": "c:@S@Mark@F@Mark#i#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "b",
+       "gen/Mark.subject.hpp:3092"
+      ]
+     ]
+    }
    }
   ],
   "factories": [],
@@ -787,7 +880,16 @@
           "written": "0",
           "converted": null
          },
-         "lit": 0
+         "lit": 0,
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "field",
+            "gen/Mark.subject.hpp:3576"
+           ]
+          ]
+         }
         },
         "cast": false,
         "same": false
@@ -857,7 +959,16 @@
           "written": "1",
           "converted": null
          },
-         "lit": 1
+         "lit": 1,
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "field",
+            "gen/Mark.subject.hpp:3576"
+           ]
+          ]
+         }
         },
         "cast": false,
         "same": false
@@ -928,7 +1039,16 @@
          "written": "2",
          "converted": null
         },
-        "lit": 2
+        "lit": 2,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "field",
+           "gen/Mark.subject.hpp:3576"
+          ]
+         ]
+        }
        },
        "cast": false,
        "same": false
@@ -999,7 +1119,16 @@
         "written": "3",
         "converted": null
        },
-       "lit": 3
+       "lit": 3,
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "field",
+          "gen/Mark.subject.hpp:3576"
+         ]
+        ]
+       }
       },
       "cast": false,
       "same": false

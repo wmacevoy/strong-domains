@@ -6,6 +6,7 @@
   "name": "Zeros",
   "qual": "Zeros",
   "place": "Zeros.hpp:12:7",
+  "decl": "model/Zeros.hpp:400",
   "is_function": false,
   "fields": [
    {
@@ -75,6 +76,7 @@
     "public": true,
     "result": null,
     "place": "Zeros.hpp:20:8",
+    "decl": "model/Zeros.hpp:480",
     "params": [
      {
       "~": "tuple",
@@ -135,7 +137,16 @@
           "is_bool": false
          }
         },
-        "word": "uint64_t"
+        "word": "uint64_t",
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "x",
+           "model/Zeros.hpp:528"
+          ]
+         ]
+        }
        },
        "c": {
         "~": "Cmp",
@@ -173,7 +184,16 @@
          "~": "Size",
          "place": "Zeros.hpp:22:30",
          "parens": 0,
-         "view": "data"
+         "view": "data",
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "view",
+            "model/Zeros.hpp:491"
+           ]
+          ]
+         }
         },
         "signed": false
        },
@@ -300,7 +320,16 @@
               "same": true
              },
              "lit": null,
-             "whole": false
+             "whole": false,
+             "decls": {
+              "~": "dict",
+              "items": [
+               [
+                "view",
+                "model/Zeros.hpp:491"
+               ]
+              ]
+             }
             },
             "cast": false,
             "same": false
@@ -505,7 +534,16 @@
     "unread": null,
     "usr": "c:@S@Zeros@F@take#$@S@Bytes#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "data",
+       "model/Zeros.hpp:491"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -520,6 +558,7 @@
      "is_bool": false
     },
     "place": "Zeros.hpp:28:12",
+    "decl": "model/Zeros.hpp:656",
     "params": [],
     "declared": [],
     "lengths": {
@@ -601,6 +640,7 @@
      "is_bool": false
     },
     "place": "Zeros.hpp:33:12",
+    "decl": "model/Zeros.hpp:720",
     "params": [],
     "declared": [],
     "lengths": {
@@ -700,6 +740,7 @@
     "public": true,
     "result": null,
     "place": "Zeros.hpp:14:3",
+    "decl": "model/Zeros.hpp:418",
     "params": [],
     "declared": [],
     "lengths": {

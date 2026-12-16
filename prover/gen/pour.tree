@@ -6,6 +6,7 @@
   "name": "pour",
   "qual": "pour",
   "place": "pour.subject.hpp:58:17",
+  "decl": "gen/pour.subject.hpp:3309",
   "is_function": true,
   "fields": [],
   "field": {
@@ -34,6 +35,7 @@
      "is_bool": false
     },
     "place": "pour.subject.hpp:58:17",
+    "decl": "gen/pour.subject.hpp:3309",
     "params": [
      {
       "~": "tuple",
@@ -48,6 +50,7 @@
          "name": "Jar",
          "qual": "Jar",
          "place": "pour.subject.hpp:25:7",
+         "decl": "gen/pour.subject.hpp:2696",
          "is_function": false,
          "fields": [
           {
@@ -95,6 +98,7 @@
            "public": true,
            "result": null,
            "place": "pour.subject.hpp:31:8",
+           "decl": "gen/pour.subject.hpp:2805",
            "params": [
             {
              "~": "tuple",
@@ -181,7 +185,16 @@
                 "same": true
                }
               },
-              "word": "uint32_t"
+              "word": "uint32_t",
+              "decls": {
+               "~": "dict",
+               "items": [
+                [
+                 "x",
+                 "gen/pour.subject.hpp:2849"
+                ]
+               ]
+              }
              },
              {
               "~": "Ite",
@@ -413,7 +426,16 @@
            "unread": null,
            "usr": "c:@S@Jar@F@add#i#",
            "dtor": false,
-           "throws_said": null
+           "throws_said": null,
+           "param_decls": {
+            "~": "dict",
+            "items": [
+             [
+              "n",
+              "gen/pour.subject.hpp:2819"
+             ]
+            ]
+           }
           },
           {
            "~": "Method",
@@ -428,6 +450,7 @@
             "is_bool": false
            },
            "place": "pour.subject.hpp:40:12",
+           "decl": "gen/pour.subject.hpp:2952",
            "params": [],
            "declared": [],
            "lengths": {
@@ -509,6 +532,7 @@
             "is_bool": false
            },
            "place": "pour.subject.hpp:43:12",
+           "decl": "gen/pour.subject.hpp:3046",
            "params": [
             {
              "~": "tuple",
@@ -595,7 +619,16 @@
                 "same": false
                }
               },
-              "word": "uint32_t"
+              "word": "uint32_t",
+              "decls": {
+               "~": "dict",
+               "items": [
+                [
+                 "x",
+                 "gen/pour.subject.hpp:3100"
+                ]
+               ]
+              }
              },
              {
               "~": "Ite",
@@ -765,7 +798,16 @@
            "unread": null,
            "usr": "c:@S@Jar@F@roomFor#i#1",
            "dtor": false,
-           "throws_said": null
+           "throws_said": null,
+           "param_decls": {
+            "~": "dict",
+            "items": [
+             [
+              "n",
+              "gen/pour.subject.hpp:3064"
+             ]
+            ]
+           }
           }
          ],
          "public": [
@@ -798,6 +840,7 @@
            "public": true,
            "result": null,
            "place": "pour.subject.hpp:28:3",
+           "decl": "gen/pour.subject.hpp:2712",
            "params": [],
            "declared": [],
            "lengths": {
@@ -1038,9 +1081,27 @@
          }
         ],
         "fn": false,
-        "field": false
+        "field": false,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "obj",
+           "gen/pour.subject.hpp:3326"
+          ]
+         ]
+        }
        },
-       "word": "uint32_t"
+       "word": "uint32_t",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/pour.subject.hpp:3397"
+         ]
+        ]
+       }
       },
       {
        "~": "Decl",
@@ -1129,9 +1190,27 @@
          }
         ],
         "fn": false,
-        "field": false
+        "field": false,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "obj",
+           "gen/pour.subject.hpp:3344"
+          ]
+         ]
+        }
        },
-       "word": "uint32_t"
+       "word": "uint32_t",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/pour.subject.hpp:3435"
+         ]
+        ]
+       }
       },
       {
        "~": "Ret",
@@ -1243,7 +1322,24 @@
     "unread": null,
     "usr": "c:@F@pour#&1$@S@Jar#S0_#&1i#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "first",
+       "gen/pour.subject.hpp:3326"
+      ],
+      [
+       "second",
+       "gen/pour.subject.hpp:3344"
+      ],
+      [
+       "want",
+       "gen/pour.subject.hpp:3368"
+      ]
+     ]
+    }
    }
   ],
   "public": [

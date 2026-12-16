@@ -6,6 +6,7 @@
   "name": "FramedSender",
   "qual": "FramedSender",
   "place": "FramedSender.subject.hpp:150:7",
+  "decl": "gen/FramedSender.subject.hpp:9966",
   "is_function": false,
   "fields": [
    {
@@ -55,6 +56,7 @@
      "~": "TermT"
     },
     "place": "FramedSender.subject.hpp:158:16",
+    "decl": "gen/FramedSender.subject.hpp:10054",
     "params": [
      {
       "~": "tuple",
@@ -164,7 +166,16 @@
              }
             }
            ],
-           "gives": "term"
+           "gives": "term",
+           "decls": {
+            "~": "dict",
+            "items": [
+             [
+              "name",
+              "gen/FramedSender.subject.hpp:5004"
+             ]
+            ]
+           }
           }
          }
         ]
@@ -215,7 +226,16 @@
             "same": false
            }
           ],
-          "gives": "term"
+          "gives": "term",
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "name",
+             "gen/FramedSender.subject.hpp:5004"
+            ]
+           ]
+          }
          },
          {
           "~": "TermOp",
@@ -257,7 +277,16 @@
               "same": false
              }
             ],
-            "gives": "term"
+            "gives": "term",
+            "decls": {
+             "~": "dict",
+             "items": [
+              [
+               "name",
+               "gen/FramedSender.subject.hpp:5004"
+              ]
+             ]
+            }
            },
            {
             "~": "TermOp",
@@ -286,7 +315,16 @@
                 }
                }
               ],
-              "gives": "term"
+              "gives": "term",
+              "decls": {
+               "~": "dict",
+               "items": [
+                [
+                 "name",
+                 "gen/FramedSender.subject.hpp:5004"
+                ]
+               ]
+              }
              },
              {
               "~": "Name",
@@ -297,13 +335,40 @@
               "decl": "gen/FramedSender.subject.hpp:10085"
              }
             ],
-            "gives": "term"
+            "gives": "term",
+            "decls": {
+             "~": "dict",
+             "items": [
+              [
+               "name",
+               "gen/FramedSender.subject.hpp:5226"
+              ]
+             ]
+            }
            }
           ],
-          "gives": "term"
+          "gives": "term",
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "name",
+             "gen/FramedSender.subject.hpp:5226"
+            ]
+           ]
+          }
          }
         ],
-        "gives": "term"
+        "gives": "term",
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "name",
+           "gen/FramedSender.subject.hpp:5226"
+          ]
+         ]
+        }
        }
       }
      ]
@@ -379,7 +444,16 @@
     "unread": null,
     "usr": "c:@S@FramedSender@F@act_gives#&1$@N@Strong@S@Term#1",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "given",
+       "gen/FramedSender.subject.hpp:10085"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -389,6 +463,7 @@
     "public": true,
     "result": null,
     "place": "FramedSender.subject.hpp:166:8",
+    "decl": "gen/FramedSender.subject.hpp:10322",
     "params": [
      {
       "~": "tuple",
@@ -569,7 +644,16 @@
     "unread": null,
     "usr": "c:@S@FramedSender@F@act#&1$@N@Strong@S@Term#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "given",
+       "gen/FramedSender.subject.hpp:10364"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -581,6 +665,7 @@
      "~": "TermT"
     },
     "place": "FramedSender.subject.hpp:173:16",
+    "decl": "gen/FramedSender.subject.hpp:10469",
     "params": [
      {
       "~": "tuple",
@@ -633,7 +718,16 @@
           }
          }
         ],
-        "gives": "term"
+        "gives": "term",
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "name",
+           "gen/FramedSender.subject.hpp:5004"
+          ]
+         ]
+        }
        }
       }
      ]
@@ -662,7 +756,16 @@
     "unread": null,
     "usr": "c:@S@FramedSender@F@receive_gives#&1$@N@Strong@S@Term#1",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "got",
+       "gen/FramedSender.subject.hpp:10521"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -672,6 +775,7 @@
     "public": true,
     "result": null,
     "place": "FramedSender.subject.hpp:178:8",
+    "decl": "gen/FramedSender.subject.hpp:10587",
     "params": [
      {
       "~": "tuple",
@@ -716,7 +820,16 @@
     "unread": null,
     "usr": "c:@S@FramedSender@F@receive#&1$@N@Strong@S@Term#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "got",
+       "gen/FramedSender.subject.hpp:10633"
+      ]
+     ]
+    }
    }
   ],
   "public": [
@@ -753,6 +866,7 @@
     "public": true,
     "result": null,
     "place": "FramedSender.subject.hpp:153:3",
+    "decl": "gen/FramedSender.subject.hpp:9991",
     "params": [],
     "declared": [],
     "lengths": {

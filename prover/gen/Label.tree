@@ -6,6 +6,7 @@
   "name": "Label",
   "qual": "Label",
   "place": "Label.subject.hpp:29:7",
+  "decl": "gen/Label.subject.hpp:2753",
   "is_function": false,
   "fields": [
    {
@@ -58,6 +59,7 @@
      "is_bool": false
     },
     "place": "Label.subject.hpp:56:12",
+    "decl": "gen/Label.subject.hpp:3518",
     "params": [],
     "declared": [],
     "lengths": {
@@ -91,7 +93,16 @@
         "written": null,
         "converted": null
        },
-       "word": "uint64_t"
+       "word": "uint64_t",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/Label.subject.hpp:3559"
+         ]
+        ]
+       }
       },
       {
        "~": "Memcpy",
@@ -127,7 +138,20 @@
          64
         ]
        },
-       "src_num": null
+       "src_num": null,
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "dst_num.0",
+          "gen/Label.subject.hpp:3559"
+         ],
+         [
+          "src_field",
+          "gen/Label.subject.hpp:3640"
+         ]
+        ]
+       }
       },
       {
        "~": "Ret",
@@ -236,6 +260,7 @@
     "public": true,
     "result": null,
     "place": "Label.subject.hpp:32:3",
+    "decl": "gen/Label.subject.hpp:2825",
     "params": [
      {
       "~": "tuple",
@@ -308,7 +333,16 @@
          "same": true
         }
        },
-       "word": "uint64_t"
+       "word": "uint64_t",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/Label.subject.hpp:2871"
+         ]
+        ]
+       }
       },
       {
        "~": "Fill",
@@ -325,6 +359,15 @@
         "width": 32,
         "written": "4",
         "converted": null
+       },
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "field",
+          "gen/Label.subject.hpp:3640"
+         ]
+        ]
        }
       },
       {
@@ -360,6 +403,19 @@
         "items": [
          "big",
          64
+        ]
+       },
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "src_num.0",
+          "gen/Label.subject.hpp:2871"
+         ],
+         [
+          "field",
+          "gen/Label.subject.hpp:3640"
+         ]
         ]
        }
       }
@@ -410,7 +466,16 @@
     "unread": null,
     "usr": "c:@S@Label@F@Label#l#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "v",
+       "gen/Label.subject.hpp:2841"
+      ]
+     ]
+    }
    },
    {
     "~": "Method",
@@ -419,6 +484,7 @@
     "public": true,
     "result": null,
     "place": "Label.subject.hpp:40:3",
+    "decl": "gen/Label.subject.hpp:3027",
     "params": [
      {
       "~": "tuple",
@@ -485,7 +551,16 @@
           "~": "Size",
           "place": "Label.subject.hpp:42:10",
           "parens": 0,
-          "view": "s"
+          "view": "s",
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "view",
+             "gen/Label.subject.hpp:3046"
+            ]
+           ]
+          }
          },
          "cast": false,
          "same": true
@@ -535,6 +610,15 @@
         "width": 32,
         "written": "4",
         "converted": null
+       },
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "field",
+          "gen/Label.subject.hpp:3640"
+         ]
+        ]
        }
       },
       {
@@ -565,7 +649,20 @@
        },
        "src_obj": null,
        "dst_num": null,
-       "src_num": null
+       "src_num": null,
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "field",
+          "gen/Label.subject.hpp:3640"
+         ],
+         [
+          "src_view",
+          "gen/Label.subject.hpp:3046"
+         ]
+        ]
+       }
       }
      ]
     },
@@ -623,7 +720,20 @@
     "dtor": false,
     "throws_said": [
      "std::length_error"
-    ]
+    ],
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "s",
+       "gen/Label.subject.hpp:3046"
+      ],
+      [
+       "n",
+       "gen/Label.subject.hpp:3058"
+      ]
+     ]
+    }
    }
   ],
   "factories": [],

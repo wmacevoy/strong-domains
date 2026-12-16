@@ -6,6 +6,7 @@
   "name": "fits",
   "qual": "fits",
   "place": "fits.subject.hpp:25:17",
+  "decl": "gen/fits.subject.hpp:2685",
   "is_function": true,
   "fields": [],
   "field": {
@@ -34,6 +35,7 @@
      "is_bool": false
     },
     "place": "fits.subject.hpp:25:17",
+    "decl": "gen/fits.subject.hpp:2685",
     "params": [
      {
       "~": "tuple",
@@ -236,7 +238,20 @@
     "unread": null,
     "usr": "c:@F@fits#i#i#",
     "dtor": false,
-    "throws_said": null
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "n",
+       "gen/fits.subject.hpp:2700"
+      ],
+      [
+       "room",
+       "gen/fits.subject.hpp:2712"
+      ]
+     ]
+    }
    }
   ],
   "public": [
