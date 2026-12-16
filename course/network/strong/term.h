@@ -59,15 +59,30 @@ inline Term second( const Term& t ) noexcept { return t.kind() == Term::PAIR ? t
 inline bool is_pub( const Term& t ) noexcept { return t.kind() == Term::PUB; }
 /* The number of a public term; of anything else, 0. */
 inline uint64_t number( const Term& t ) noexcept { return t.kind() == Term::PUB ? t.n() : 0; }
-/* `plain` sealed under `key` and `nonce`. */
+/* A user's value k (Network.given): never the key, so secret( 0 ) is pub( 0 ). A codec's alone (an
+   adopter's frame codec, frames.h): exchange.py refuses an end, or a part of one, calling it or secret_number. */
+inline Term secret( uint64_t k ) noexcept { return k == 0 ? pub( 0 ) : Term::make( Term::SECRET, k ); }
+inline bool is_pair( const Term& t ) noexcept { return t.kind() == Term::PAIR; }
+/* Whether t is a user's value (not the key). */
+inline bool is_secret( const Term& t ) noexcept { return t.kind() == Term::SECRET && t.n() != 0; }
+/* The number of a user's value; of anything else, 0. */
+inline uint64_t secret_number( const Term& t ) noexcept { return is_secret( t ) ? t.n() : 0; }
+/* What may be a seal's key and nonce (Network.Ops.sealable): the nonce a public term, the key the key
+   or a public term; never a user's value, so no comparison of opens() is of two users' values. Not an
+   end's to call (the generator does not read it). */
+inline bool sealable( const Term& key, const Term& nonce ) noexcept
+{
+  return nonce.kind() == Term::PUB && ( key.kind() == Term::PUB || ( key.kind() == Term::SECRET && key.n() == 0 ) );
+}
+/* `plain` sealed under `key` and `nonce`; pub( 0 ) if they may not be (sealable). */
 inline Term seal( const Term& key, const Term& nonce, const Term& plain ) noexcept
 {
-  return Term::make( Term::SEAL, key, nonce, plain );
+  return sealable( key, nonce ) ? Term::make( Term::SEAL, key, nonce, plain ) : pub( 0 );
 }
-/* Whether `t` was sealed under this key and nonce. */
+/* Whether `t` was sealed under this key and nonce, which may be (sealable). */
 inline bool opens( const Term& key, const Term& nonce, const Term& t ) noexcept
 {
-  return t.kind() == Term::SEAL && t.part( 0 ) == key && t.part( 1 ) == nonce;
+  return sealable( key, nonce ) && t.kind() == Term::SEAL && t.part( 0 ) == key && t.part( 1 ) == nonce;
 }
 /* What `t` was sealed from, if it was sealed under this key and nonce; otherwise pub( 0 ). As the
    cipher: nothing is opened without its key. */

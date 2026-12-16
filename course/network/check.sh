@@ -1,7 +1,7 @@
 #!/bin/sh
 # Lesson 12's red cases (course/12-the-network-is-a-player.md): each a version of Alice and Bob the
 # prover must refuse, seen failing.
-#   (a) red/nonce:  Alice uses each message as its own nonce
+#   (a) red/nonce:  Alice uses one nonce for every message
 #   (b) red/replay: Bob answers a message handed again
 #   (c) red/echo:   Bob takes his own answer, echoed back, as Alice's
 #   (d) red/guess:  Alice's key is a number the network can guess
