@@ -97,7 +97,7 @@ def statement(path, name, as_name, flags):
         and k.extent.start.offset <= c.location.offset < k.extent.end.offset
     if any(c.kind == K.MACRO_INSTANTIATION and within(c) for c in tu.cursor.get_children()):
         raise No("a macro used in the class")
-    if any(t.spelling == "#" for t in tu.get_tokens(extent=k.extent)):
+    if any(t.spelling in ("#", "%:") for t in tu.get_tokens(extent=k.extent)):    # (`%:` its digraph)
         raise No("a preprocessor directive in the class")
     fields, ctors, methods = [], [], []
     for m in classes[0].get_children():

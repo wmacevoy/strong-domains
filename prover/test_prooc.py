@@ -3010,6 +3010,7 @@ READING_REDS = [
 READING_REFUSED = [
     ("a macro used in the class", "#define T32 level = 5; uint32_t\n", "T32 x = 1;", ""),
     ("a preprocessor directive in the class", "", "uint32_t x = 1;", "#if 1\n#endif\n"),
+    ("a preprocessor directive in the class", "", "uint32_t x = 1;", "%:if 0\n  uint32_t g() noexcept { return 1; }\n%:endif\n"),
     ("the field level is a bit-field", "", "uint32_t x = 1;", ""),
 ]
 
