@@ -8,6 +8,7 @@ so that of a class with several faults, the first refused is the one it always w
 import clang.cindex as ci
 from clang.cindex import CursorKind as CK, TypeKind as TK
 
+import os
 import re
 import sys
 
@@ -2080,7 +2081,9 @@ class BodyReader:
                            ref.exception_specification_kind == ci.ExceptionSpecificationKind.BASIC_NOEXCEPT)
         rt = ref.result_type.get_canonical()
         result = None if rt.kind == TK.VOID else (int_of(rt, c).width, int_of(rt, c).signed)
-        return OutCall(ref.spelling, args, result, lengths=lengths, nth=nth, place=where(c), contract=contract)
+        # (the contract as the tree holds it: its file relative to where the prover runs, so the tree is the same on every machine)
+        held = dict(contract, file=os.path.relpath(contract["file"]) if contract["file"] else None)
+        return OutCall(ref.spelling, args, result, lengths=lengths, nth=nth, place=where(c), contract=held)
 
     def buffer_call(self, c, which):
         """The buffer field whose data method (which 0) or length method (1) this calls; else None."""

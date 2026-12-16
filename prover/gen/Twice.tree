@@ -219,7 +219,7 @@
           ],
           [
            "file",
-           "/home/paradox/projects/sd-tree/prover/sample/outside/twice.h"
+           "sample/outside/twice.h"
           ],
           [
            "of",
@@ -373,7 +373,7 @@
           ],
           [
            "file",
-           "/home/paradox/projects/sd-tree/prover/sample/outside/twice.h"
+           "sample/outside/twice.h"
           ],
           [
            "of",
@@ -869,7 +869,7 @@
           ],
           [
            "file",
-           "/home/paradox/projects/sd-tree/prover/sample/outside/twice.h"
+           "sample/outside/twice.h"
           ],
           [
            "of",
