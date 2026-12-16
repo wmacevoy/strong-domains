@@ -73,10 +73,14 @@ MODEL_GLOBALS = {"Prooc", "ProocCore", "Network", "NetworkFacts", "Frames", "Bit
                  "Inhabited", "Decidable", "LE", "DecidableLE"}       # (each seen in gen/, 2026-12-16)
 
 
-def apart(cursor, name, klass):
-    """A local's or a parameter's name, refused where the model writes the same name as a global."""
-    if name in MODEL_GLOBALS or name in (klass.name, OPTIONS.get("as")) or name in USED or name in USED_FN or name in CLOSED \
-            or name in OPTIONS.get("of", {}):
+def apart(cursor, name, klass, method=None):
+    """A local's or a parameter's name, refused where the model writes the same name as a global: and the
+    method's own, as its loops are called `m.loopN` (fresh review, 2026-12-16); and a domain's state type,
+    `D_S`, and a closed set's subclasses."""
+    domains = {klass.name, OPTIONS.get("as")} | set(USED) | set(USED_FN) | set(CLOSED) | set(OPTIONS.get("of", {})) \
+        | {s.name for z in CLOSED.values() for s in z.subs}
+    if name in MODEL_GLOBALS or name in domains or (name.endswith("_S") and name[:-2] in domains) \
+            or (method is not None and name == method.name):
         refuse(cursor, "a local or a parameter named '%s', as the model names something of its own (Lean's, the "
                        "prelude's, or a domain of the set): choose another" % name)
     return name
@@ -573,7 +577,7 @@ class BodyReader:
             refuse(fn, "a function whose parameters are named otherwise where its body is than where it is declared: "
                        "the model names them as declared")
         for x in params:
-            self.bound[x] = (apart(x, x.spelling, klass), "param")
+            self.bound[x] = (apart(x, x.spelling, klass, method), "param")
             self.visible.append(x.spelling)
         assert fn is not None or method is None or not method.params, "a body with parameters read with no cursor to bind them by"
         decl = {x.spelling: x for x in params}
@@ -1599,7 +1603,7 @@ class BodyReader:
         if name in self.visible:
             refuse(cursor, "the name '%s' is declared twice in one method: give the inner one its own name" % name)
         self.visible.append(name)
-        self.bound[cursor] = (apart(cursor, name, self.k), "local")
+        self.bound[cursor] = (apart(cursor, name, self.k, self.m), "local")
         if carried:
             self.scope.append(name)
 
@@ -3339,6 +3343,7 @@ def every_of(loop):
     field = unparen(held[0]) if len(held) == 1 else None
     if (len(sides) != 2 or tokens_after(test, sides[0]) != "<" or unparen(sides[0]).kind != CK.DECL_REF_EXPR
             or unparen(sides[0]).referenced != var[0] or field is None or field.kind != CK.MEMBER_REF_EXPR
+            or not all(x.kind == CK.CXX_THIS_EXPR for x in field.get_children())     # (this object's field, not another's)
             or words(inc) not in ([v, "++"], ["++", v]) or body.kind != CK.IF_STMT
             or bare_words(body)[-2:] != ["return", "false"]):
         refuse(loop, shape)
@@ -3470,8 +3475,12 @@ def read_whole(cursor, closed=None):
             if kind == CK.VAR_DECL and c.type.is_const_qualified():
                 value = [x for x in c.get_children() if x.kind != CK.TYPE_REF]
                 lit = plain_literal(value[0]) if len(value) == 1 else None
-                if lit is not None and lit >= 0:
-                    k.constants[c.spelling] = lit
+                try:
+                    it = int_of(c.type, c)
+                except Unsupported:
+                    it = None       # (not a number the model knows: not one a method may read)
+                if lit is not None and lit >= 0 and it is not None and (not it.signed or lit < (1 << (it.width - 1))):
+                    k.constants[c.spelling] = lit % (1 << it.width)      # as C++ has it in its type (fresh review, 2026-12-16)
                     k.constant_usrs[c.get_usr()] = c.spelling
                 continue
         if kind in (CK.CXX_ACCESS_SPEC_DECL, CK.TEMPLATE_TYPE_PARAMETER, CK.TEMPLATE_NON_TYPE_PARAMETER,

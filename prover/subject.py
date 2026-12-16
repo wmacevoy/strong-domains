@@ -228,6 +228,14 @@ def subject_text(index, path, name, std, builtin, function=False, uses=(), needs
         raise Unsupported("%s: %d definitions of a %s %s (one is wanted)" % (path, len(found), "function" if function else "class", name))
     c, spaces = found[0]
     USR_FOUND.append(c.get_usr())
+    # what each name the class reads from outside it binds to in its own file, as C++ binds it there: a
+    # `needs` name must bring that declaration, not another of its spelling (fresh review, 2026-12-16)
+    outer = {}
+    for x in c.walk_preorder():
+        r = x.referenced
+        if x.kind in (CK.DECL_REF_EXPR, CK.TYPE_REF, CK.TEMPLATE_REF) and r is not None and r.location.file is not None \
+                and not (os.path.abspath(r.location.file.name) == here and c.extent.start.offset <= r.extent.start.offset < c.extent.end.offset):
+            outer.setdefault(r.spelling, set()).add(r.canonical.get_usr())
     data = open(path, "rb").read()
     text = data[c.extent.start.offset:c.extent.end.offset].decode("utf-8")
     lines = "lines %d to %d of %s" % (c.extent.start.line, c.extent.end.line, os.path.basename(path))
@@ -251,7 +259,11 @@ def subject_text(index, path, name, std, builtin, function=False, uses=(), needs
         OPTIONS.setdefault("used_usr", {})[uname] = USR_FOUND[-1]
         out += [USES_BEGIN % uname] + utext.split("\n")[1 + len(PRELUDE):] + [USES_END % uname]
     for npath, nname in [n for n in dict.fromkeys(needs) if n not in brought]:     # and the names it is written with, each as it stands, once (a class it uses brought its own)
-        out += needed_text(index, npath, nname, std, builtin)
+        got = []
+        out += needed_text(index, npath, nname, std, builtin, usrs=got)
+        if nname in outer and outer[nname] != set(got):
+            raise Unsupported("%s: `needs %s %s` brings a %s that is not the one the class reads where it stands, as C++ binds it "
+                              "there" % (os.path.basename(path), os.path.relpath(npath, os.environ.get("SUBJECT", ".")), nname, nname))
     for oname, o in ([] if alone or name in OPTIONS["buffers"] else OPTIONS["outside"].items()):     # the functions outside, declared
         if o["of"] is None:     # (a method of what a field holds: its class is declared by `needs` or `includes`)
             usrs = []

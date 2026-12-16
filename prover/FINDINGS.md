@@ -28,7 +28,16 @@ a body's locals and parameters in one table keyed by declaration (`BodyReader.bo
 declaration alone; every use through `decl_of`/`local`; every table of locals keyed by declaration);
 fields by their class (`this_member`); methods by USR (`method_of`; of a template's instance, the
 template's own); a used class and a function of the set by the USR subject.py found where `uses` says;
-Strong::wipe by its USR; the invariant's loop and memset's sizeof by declaration. A name is declared
+Strong::wipe by its USR; the invariant's loop and memset's sizeof by declaration. Two fresh reviews of
+that (3b9f943) found the same cause outside the bodies, each PROVED false or read wrong there: a claims
+file's own `r::fits`, `r::Percent` or `r::leaves_nothing` read as the set's (claims_reader.py bound them
+by spelling); a `defined` file's methods of another class of the spelling, or bodies reading a name
+the .cc declares, read as the header's (subject.py); a gives method's overload by ref-qualifier. Now
+claims.py binds each domain of the set to its one definition in the file it was read from (prove.sh
+hands `--file NAME=FILE`), HOLDS and leaves_nothing to forall.h's by USR, exchange_claims.py refuses a
+second class of an end's spelling; a `defined` file may declare nothing but the class's methods; two
+methods of one name read in a class are refused; a local named as a global the model writes (Prooc,
+BitVec, a domain of the set) is refused. A name is declared
 again only where none of its spelling is in scope (now of objects, views and values given back too).
 Red, each seen failing on 88ebf8b: the six above in `test_prooc.py`; `binding_guard`, which fails if
 reader.py indexes a table of locals or methods by a spelling (26 lines on 88ebf8b); `hunt_code.py`, a

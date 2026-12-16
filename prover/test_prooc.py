@@ -1200,6 +1200,31 @@ RED += [("names: a claim's call of a function of the set's spelling, its own: wa
                           "  const unsigned char* data() const && noexcept { return bytes; }"), READ_ONLY="1"),
          2, "two methods named 'data' read")]
 
+# Round two of the reviews (2026-12-16), each read on 873db33 and on 88ebf8b.
+def needs_other(work):
+    """A class reading K, which C++ binds to ns::K (0) where it stands, and `needs` bringing ::K (1)."""
+    os.makedirs(os.path.join(work, "sample", "nb"))
+    open(os.path.join(work, "sample", "nb", "outer.h"), "w").write("#pragma once\n#include <cstdint>\nconst uint32_t K = 1;\n")
+    open(os.path.join(work, "sample", "nb", "inner.h"), "w").write("#pragma once\n#include <cstdint>\nnamespace ns { const uint32_t K = 0; }\n")
+    open(os.path.join(work, "sample", "nb", "part.h"), "w").write(
+        '#pragma once\n#include <cstdint>\n#include "nb/outer.h"\n#include "nb/inner.h"\nnamespace ns {\nclass Part\n{\npublic:\n'
+        "  Part() noexcept : n( 7 ) {}\n  uint32_t part() const noexcept { return n / K; }\n  bool invariant() const { return true; }\n"
+        "private:\n  uint32_t n;\n};\n}\n")
+    open(os.path.join(work, "from", "Part"), "w").write("nb/part.h\nneeds nb/outer.h K\n")
+
+
+RED += [("names: a `needs` name of another declaration than the class reads where it stands: was read (n / 1, C++ n / 0); now refused",
+         "Part", with_env(needs_other, READ_ONLY="1"), 2, "is not the one the class reads where it stands"),
+        ("names: the invariant's every-element loop bounded by another object's field: was read as this one's; now refused", "Tags",
+         with_env(replace("sample/closed/tags.h", "for ( uint64_t i = 0; i < tag.size(); i++ )", "for ( uint64_t i = 0; i < Tags().tag.size(); i++ )"),
+                  READ_ONLY="1"), 2, "prooc: refused"),
+        ("names: a local named as its method, whose loops the model calls largest.loop1: was read; now refused", "Histogram",
+         with_env(replace("sample/stats/histogram.h", "    uint32_t most = 0;\n    for ( uint32_t i = 0; i < BINS; i++ ) {\n"
+                          "      if ( count[i] > most ) {\n        most = count[i];\n      }\n    }\n    return most;",
+                          "    uint32_t largest = 0;\n    for ( uint32_t i = 0; i < BINS; i++ ) {\n"
+                          "      if ( count[i] > largest ) {\n        largest = count[i];\n      }\n    }\n    return largest;"),
+                  READ_ONLY="1"), 2, "a local or a parameter named 'largest'")]
+
 RED += [("names: an overload of Strong::wipe in the program's own file: was read as the wipe; now refused", "Key",
          with_env(wipe_twin, READ_ONLY="1"), 2, "prooc: refused")]
 REFUSED_AS = {"nested": "a name that shadows another is not read", "global": "`x`, a number not declared in the claim where it is read"}
