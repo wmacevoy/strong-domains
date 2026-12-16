@@ -431,6 +431,7 @@ def main():
             usr = the_one(tu, files, name, cxx, kind == "function")
             if usr is not None:
                 (functions if kind == "function" else classes)[usr] = name
+        claims_reader.no_specializations(tu, set(classes) | set(functions))
         read = claims_reader.read(tu, args.source, args.klass, classes, functions)
     except claims_reader.Refused as e:
         sys.exit("proofs: REFUSED: %s" % e)

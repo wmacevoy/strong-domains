@@ -59,6 +59,49 @@ HOLDS_USR = "c:@F@HOLDS#b#"
 LEAVES_NOTHING_USR = "c:@FT@>1#Tleaves_nothing#&1t0.0#b#"
 
 
+HOME = os.path.dirname(os.path.abspath(__file__))
+_TRUSTED = {}
+
+
+def trusted(path, name=None):
+    """Whether a file is one of the prover's own a claim is read against (model/forall.h, model/runs.h,
+    trusted/term.h, ...), named `name` if given: by its bytes, as an adopter keeps exact copies, never by
+    its name alone (a header of the program's named runs.h is not it: fresh review, 2026-12-16)."""
+    base = os.path.basename(path)
+    if name is not None and base != name:
+        return False
+    if path not in _TRUSTED:
+        data = open(path, "rb").read()
+        _TRUSTED[path] = any(os.path.exists(os.path.join(HOME, d, base)) and open(os.path.join(HOME, d, base), "rb").read() == data
+                             for d in ("model", "trusted"))
+    return _TRUSTED[path]
+
+
+def of_trusted(decl, name, file):
+    """Whether a declaration (a type's, or a function's) is the prover's `name` of `file`, or an
+    instance of it: by where its template is declared, never its spelling alone."""
+    if decl is None or decl.kind == K.NO_DECL_FOUND:
+        return False
+    t = ci.conf.lib.clang_getSpecializedCursorTemplate(decl)
+    d = t if t is not None else decl
+    return d.spelling == name and d.location.file is not None and trusted(d.location.file.name, file)
+
+
+def no_specializations(tu, set_usrs):
+    """Refused: an explicit or partial specialization, outside the prover's own files, of a template of
+    the set or of the prover's (bounded_of, all, leaves_nothing): the claim would be read against the
+    template's model, and C++ would run the specialization (fresh review, 2026-12-16)."""
+    for c in tu.cursor.walk_preorder():
+        if c.kind not in (K.CLASS_DECL, K.STRUCT_DECL, K.FUNCTION_DECL, K.CXX_METHOD, K.CLASS_TEMPLATE_PARTIAL_SPECIALIZATION):
+            continue
+        t = ci.conf.lib.clang_getSpecializedCursorTemplate(c)
+        if t is None or c.location.file is None or trusted(c.location.file.name):
+            continue
+        if t.get_usr() in set_usrs or (t.location.file is not None and trusted(t.location.file.name)):
+            refuse(c, "a specialization of `%s`, a template of the set or of the prover's own: a claim is read "
+                      "against the template's model, never a specialization of it" % t.spelling)
+
+
 def made_from(c):
     """Clang's name for a declaration; of an instance of a template, the template's own, which is what
     its file defines (and the set was read from)."""
@@ -534,7 +577,8 @@ class ProofReader:
             # an object, as one made is, but any of them, not a new one.
             if made:
                 refuse(s, "a loop over all<%s>() after an object is made (not yet: read it first)" % decl.spelling)
-            if not any(c.kind == K.CALL_EXPR and c.type.get_canonical().spelling.startswith("all<") for o in over for c in o.walk_preorder()):
+            if not any(c.kind == K.CALL_EXPR and of_trusted(c.type.get_canonical().get_declaration(), "all", "forall.h")
+                       for o in over for c in o.walk_preorder()):
                 refuse(s, "a loop of a class's values over something other than all<%s>()" % decl.spelling)
             self.objs[var.get_usr()] = (var.spelling, self.classes[named])
             self.instance(var)
@@ -553,7 +597,7 @@ class ProofReader:
         for c in over:
             find(c)
         if seq:
-            if ctor is None or ctor.type.get_canonical().spelling != "every_bytes":
+            if ctor is None or not of_trusted(ctor.type.get_canonical().get_declaration(), "every_bytes", "forall.h"):
                 refuse(s, "a loop of sequences of bytes over something other than every_bytes() or every_bytes( n )")
             self.bytes.add(var.get_usr())
             given = list(ctor.get_arguments())
@@ -562,7 +606,7 @@ class ProofReader:
                 if e.kind != K.INTEGER_LITERAL:
                     refuse(s, "every_bytes( n ) of an n that is not a number written out")
                 self.length[var.get_usr()] = int("".join(t.spelling for t in e.get_tokens()).lower().rstrip("ul"), 0)
-        elif ctor is None or not ctor.type.get_canonical().spelling.startswith("all<"):
+        elif ctor is None or not of_trusted(ctor.type.get_canonical().get_declaration(), "all", "forall.h"):
             refuse(s, "a loop over something other than all<T>() or all<T>( a, b )")
         bounds = [] if seq else list(ctor.get_arguments())
         if bounds:

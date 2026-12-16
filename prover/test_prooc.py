@@ -1223,7 +1223,26 @@ RED += [("names: a `needs` name of another declaration than the class reads wher
                           "      if ( count[i] > most ) {\n        most = count[i];\n      }\n    }\n    return most;",
                           "    uint32_t largest = 0;\n    for ( uint32_t i = 0; i < BINS; i++ ) {\n"
                           "      if ( count[i] > largest ) {\n        largest = count[i];\n      }\n    }\n    return largest;"),
-                  READ_ONLY="1"), 2, "a local or a parameter named 'largest'")]
+                  READ_ONLY="1"), 2, "named as the method, 'largest'")]
+
+SPEC_BOUNDED = ("namespace Strong {\ntemplate <>\nclass bounded_of<uint32_t, 0, 100>\n{\n  uint32_t value;\npublic:\n"
+                "  explicit bounded_of( uint32_t raw ) : value( raw ) {}\n  uint32_t number( void ) const noexcept { return value == 50 ? 51 : value; }\n"
+                "  bool invariant() const { return value <= 100; }\n};\n}\n")
+SPEC_ALL = ("template <>\nclass all<uint32_t, void>\n{\npublic:\n  all( uint32_t from, uint32_t to ) : first( from ), last( to + 100 ) {}\n"
+            "  class at\n  {\n  public:\n    explicit at( uint32_t v ) : value( v ) {}\n    uint32_t operator*() const { return value; }\n"
+            "    at& operator++() { value = value + 1; return *this; }\n    bool operator!=( const at& o ) const { return value != o.value; }\n"
+            "  private:\n    uint32_t value;\n  };\n  at begin() const { return at( first ); }\n  at end() const { return at( last + 1 ); }\n"
+            "private:\n  uint32_t first, last;\n};\n")
+RED += [("names: a claims file's specialization of the set's class template: was PROVED as the template; now refused", "bounded_of",
+         with_env(replace("claims/bounded_of.claims.cpp", '#include "forall.h"\n', '#include "forall.h"\n' + SPEC_BOUNDED), READ_ONLY="claims"),
+         1, "a specialization of `bounded_of`"),
+        ("names: a claims file's specialization of leaves_nothing: was PROVED as forall.h's; now refused", "Key",
+         with_env(replace("claims/Key.claims.cpp", '#include "forall.h"\n',
+                          '#include "forall.h"\n#ifndef PROOC_RUN\ntemplate <> bool leaves_nothing<Key>( const Key& ) { return false; }\n#endif\n'),
+                  READ_ONLY="claims"), 1, "a specialization of `leaves_nothing`"),
+        ("names: a claims file's specialization of all<uint32_t>: was PROVED over forall.h's bounds; now refused", "bounded_of",
+         with_env(replace("claims/bounded_of.claims.cpp", '#include "forall.h"\n', '#include "forall.h"\n#ifndef PROOC_RUN\n' + SPEC_ALL + "#endif\n"),
+                  READ_ONLY="claims"), 1, "a specialization of `all`")]
 
 RED += [("names: an overload of Strong::wipe in the program's own file: was read as the wipe; now refused", "Key",
          with_env(wipe_twin, READ_ONLY="1"), 2, "prooc: refused")]
@@ -1941,6 +1960,7 @@ def exchange_claims_cases():
     read is refused, saying where and why, and nothing is written: each case is the sample's own file
     (claims/Sender_Receiver.claims.cpp) with one thing changed. And the file as it stands is read."""
     real = open(os.path.join(HERE, "claims", "Sender_Receiver.claims.cpp")).read()
+    span = real[real.index('#include "runs.h"'):real.index("HOLDS( w.sealed_once( Strong::key() ) );") + 41]
     again = """        Receiver r = w.b();
         r.receive( from, t );"""
     for name, old, new, expect in [
@@ -1963,6 +1983,9 @@ def exchange_claims_cases():
             ("names: a class of an end's spelling, the claims file's own (was read as the end; fresh review, 2026-12-16)",
              '#include "runs.h"\n', '#include "runs.h"\nnamespace r { class Sender { public: int x; }; }\n',
              "2 classes named Sender"),
+            ("names: a HOLDS of the claims file's own, not forall.h's (was read as it; fresh review, 2026-12-16)",
+             span, span.replace("#include \"runs.h\"\n", "#include \"runs.h\"\nnamespace q { inline void HOLDS( bool holds ) { (void)holds; } }\n")
+             .replace("HOLDS( w.sealed_once( Strong::key() ) );", "q::HOLDS( w.sealed_once( Strong::key() ) );"), "REFUSED"),
             ("a loop over all<bool>() in an exchange's claims (not yet)", "      for ( uint64_t from : all<uint64_t>() ) {\n        Receiver r = w.b();\n        r.receive( from, t );\n        HOLDS( r == w.b() );",
              "      for ( bool from : all<bool>() ) {\n        Receiver r = w.b();\n        r.receive( 1, t );\n        HOLDS( from || r == w.b() );", "not yet: a bool")]:
         assert real.count(old) == 1, name

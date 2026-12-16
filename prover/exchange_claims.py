@@ -39,7 +39,8 @@ import clang.cindex as ci
 from clang.cindex import CursorKind as K, TypeKind as TK
 
 from clang_edge import configure_libclang, operator_of, probe
-from claims_reader import strip, width
+import claims_reader   # noqa: E402
+from claims_reader import HOLDS_USR, no_specializations, of_trusted, strip, trusted, width
 
 TERM_OPS = {"pub": ["bv64"], "key": [], "pair": ["term", "term"], "first": ["term"], "second": ["term"],
             "is_pub": ["term"], "number": ["term"], "seal": ["term", "term", "term"],
@@ -60,7 +61,7 @@ def refuse(c, why):
 def in_file(c, name):
     d = c.referenced if c.referenced is not None else c
     f = d.location.file
-    return f is not None and os.path.basename(f.name) == name
+    return f is not None and trusted(f.name, name)       # (by its bytes, not its name alone: claims_reader.trusted)
 
 
 def lean(name):
@@ -284,7 +285,7 @@ class Claim:
         if not cursors:
             return "True"
         c, rest = strip(cursors[0]), cursors[1:]
-        if c.kind == K.CALL_EXPR and c.referenced is not None and c.referenced.spelling == "HOLDS" and c.referenced.kind == K.FUNCTION_DECL:
+        if c.kind == K.CALL_EXPR and c.referenced is not None and c.referenced.get_usr() == HOLDS_USR:
             t, opt = self.prop(list(c.get_arguments())[0])
             p = "Network.Holds %s" % t if opt else t
             after = self.stmts(rest, outer)
@@ -396,7 +397,7 @@ class Claim:
             for ch in c.get_children():
                 find(ch)
         find(over)
-        if ctor is not None and ctor.type.get_canonical().spelling.startswith("all<") and not list(ctor.get_arguments()):
+        if ctor is not None and of_trusted(ctor.type.get_canonical().get_declaration(), "all", "forall.h") and not list(ctor.get_arguments()):
             ty = self.type_of(var.type, var)
             if not ty.startswith("bv"):
                 refuse(s, "a loop over all<T>() of other than an unsigned number, in an exchange's claims (not yet: a bool)")
@@ -450,11 +451,12 @@ def main():
     here = os.path.realpath(args.source)
     claims = []
     try:
+        no_specializations(tu, set())
         for c in tu.cursor.get_children():
             if (c.kind == K.FUNCTION_DECL and c.is_definition() and c.spelling.startswith("claim_")
                     and c.location.file and os.path.realpath(c.location.file.name) == here):
                 claims.append((c.spelling[len("claim_"):], c.location.line, Claim(c, ends, models).read()))
-    except Refused as e:
+    except (Refused, claims_reader.Refused) as e:
         sys.exit("exchange claims: REFUSED: %s" % e)
     if not claims:
         sys.exit("exchange claims: %s has no CLAIM( name ) { ... }" % args.source)

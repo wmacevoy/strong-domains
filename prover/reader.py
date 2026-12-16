@@ -74,13 +74,13 @@ MODEL_GLOBALS = {"Prooc", "ProocCore", "Network", "NetworkFacts", "Frames", "Bit
 
 
 def apart(cursor, name, klass, method=None):
-    """A local's or a parameter's name, refused where the model writes the same name as a global: and the
-    method's own, as its loops are called `m.loopN` (fresh review, 2026-12-16); and a domain's state type,
-    `D_S`, and a closed set's subclasses."""
+    """A local's or a parameter's name, refused where the model writes the same name as a global: a
+    domain's state type, `D_S`, and a closed set's subclasses too (and the method's own, where it has a
+    loop: BodyReader.loop)."""
     domains = {klass.name, OPTIONS.get("as")} | set(USED) | set(USED_FN) | set(CLOSED) | set(OPTIONS.get("of", {})) \
         | {s.name for z in CLOSED.values() for s in z.subs}
     if name in MODEL_GLOBALS or name in domains or (name.endswith("_S") and name[:-2] in domains) \
-            or (method is not None and name == method.name):
+            :
         refuse(cursor, "a local or a parameter named '%s', as the model names something of its own (Lean's, the "
                        "prelude's, or a domain of the set): choose another" % name)
     return name
@@ -1654,6 +1654,10 @@ class BodyReader:
         test = self.cond(cond)
         self.loops.append(inc)
         inside = self.stmt(body)
+        if self.m is not None and self.m.name in [n for n, _ in self.bound.values()]:
+            # (the model calls a loop `m.loopN`, unqualified, where a local of the method's name would be read
+            # as that local's field: fresh review, 2026-12-16)
+            refuse(c, "a loop in a method with a local or a parameter named as the method, '%s': choose another" % self.m.name)
         del self.scope[carried:]
         del self.visible[seen_first:]
         step = self.stmt(inc) if inc is not None else None
