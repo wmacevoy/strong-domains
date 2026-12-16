@@ -240,8 +240,10 @@ def hunt(args, d, made, shadowing, plain, start):
     shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("build", "gen", "__pycache__"))
     env = dict(os.environ, LEAN=lean, PYTHON=python, SUBJECT=os.path.join(work, "sample"))
     claims_file = os.path.join(work, "claims", "Key.claims.cpp")
-    head = ('#include <cstdint>\n\n#include "made/key.h"\n\n#include "forall.h"\n\n'
-            "namespace q {\n%s}\n\n" % "".join("const uint64_t %s = %d;\n" % (n, QV) for n in POOL))
+    # the names outside a claim, in the set's header (a claims file declares nothing: its grammar)
+    with open(os.path.join(work, "sample", "made", "key.h"), "a") as f:
+        f.write("\nnamespace q {\n%s}\n" % "".join("const uint64_t %s = %d;\n" % (n, QV) for n in POOL))
+    head = '#include <cstdint>\n\n#include "made/key.h"\n\n#include "forall.h"\n\n'
     failures = []
 
     def read(text):
