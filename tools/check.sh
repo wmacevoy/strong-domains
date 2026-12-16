@@ -21,6 +21,16 @@
 # Measured 2026-12-13: --narrow 80 s with no NAME, 162 s with quick, 270 MB; --lite 979 s, 660 MB;
 # --gosh-lint 210 s cold, 710 MB.
 #
+# On the burst server (a bigger machine by the hour; `burst run --isolated`), the heavy runs go from
+# copies that hold no ci/keys/: this project from a clone of it, and gosh only from a copy gosh's
+# tools/burst-push made (its files at one commit of its own, ci/keys/ left out), never a checkout of gosh
+# there. Inside each isolated copy of this project, and only there: GOSH names that gosh copy, and
+# tools/gosh.commit is set to the copy's one commit (whose tree is the gosh commit gosh.commit names
+# here), with .tools and .pixi linked from a checkout on the server that has them. So, 2026-12-16:
+#     ln -sfn ~/projects/sd-names/.tools .tools; ln -sfn ~/projects/sd-names/.pixi .pixi
+#     echo fba1cf37704634b32cbb2cc2be6600607b7730c2 > tools/gosh.commit    # ~/projects/gosh-823: gosh 823bf95
+#     GOSH=$HOME/projects/gosh-823 tools/check.sh --gosh
+#
 # gosh's proofs stand in gosh, beside its classes, and gosh runs them by its tools/proofs.sh with
 # its own copy of the prover (since 2026-11-21). Here the same proofs are run by this prover, so
 # that a change to it is seen on gosh before gosh takes it. gosh is read, never changed (a copy of it is built here): what the
