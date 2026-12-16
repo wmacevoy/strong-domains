@@ -481,7 +481,8 @@ def subject_text(index, path, name, std, builtin, function=False, uses=(), needs
                                "the bodies of %s in %s read where they stand" % (uname, os.path.basename(f))))
             out += dtext
             out += ["}" for _ in uspaces] + [USES_END % uname]
-    if not alone:     # every use in what is carried as it stands binds as it does there
+    if not alone and stands:     # every use in what is carried as it stands binds as it does there (a class that does not
+        # compile where it stands, carrying nothing of the program's but itself and what it uses, is not paired: FINDINGS, open)
         model = os.path.join(os.path.dirname(os.path.abspath(__file__)), "model")
         flags = ["-x", "c++", "-std=" + std, "-Wno-pragma-once-outside-header", "-iquote" + os.path.dirname(os.path.abspath(path)),
                  "-I" + model] + builtin + PRE_FLAGS      # (as prooc.py compiles the text read)
