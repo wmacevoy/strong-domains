@@ -1854,6 +1854,10 @@
   "declared": {
    "~": "dict",
    "items": []
-  }
+  },
+  "seen_by_laws": [
+   "decimal_digits"
+  ],
+  "laws_self": false
  }
 }

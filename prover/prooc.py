@@ -30,7 +30,7 @@ import sys
 import clang.cindex as ci
 
 from clang_edge import configure_libclang, probe, Unsupported   # noqa: E402
-from cxxtypes import ABI_V4, OPTIONS, READ, ClassT
+from cxxtypes import ABI_V4, OPTIONS, READ, naming, tree_naming
 import reader
 from model import emit_model
 from owed import emit_owed, owed_fields
@@ -170,22 +170,21 @@ def main():
             k.qual = qual or k.name
             if wanted and args.as_name:
                 k.name = args.as_name       # the Lean names and the files; the C++ is written with k.qual
+            k.seen_by_laws = list(args.laws)        # what it sees through their laws alone, and whether it has laws: in the tree
+            k.laws_self = args.laws_self
             tree = treefile.write(k)
             written.append((k.name + ".tree", tree))
             k = treefile.read(tree)     # what follows writes from the tree as the file holds it
-            OPTIONS["templates"] = {u for u, uk in k.uses.items() if uk.generic}
-            OPTIONS["seen"] = {k.name: args.laws}
-            OPTIONS["parts"] = {k.name: [u for u in args.laws if any(isinstance(f.type, ClassT) and f.type.k.name == u for f in k.fields)]}    # each of its definitions is given their states (cxxtypes.given_binders)
-            OPTIONS["laws"] = {u: "%s_S" % u for u in args.laws}     # seen by their laws: the model and what is owed
-            written += [(k.name + "Model.lean", emit_model(k, said)),
-                        (k.name + "Owed.lean", emit_owed(k, said))]
-            OPTIONS["laws"] = {}        # the comparison runs the real thing: each such domain's model, as its ABI
-            if args.laws_self:
-                written += laws.emit(k, owed_fields)
-            written += [(k.name + "Diff.lean", "".join("import %sInstance\n" % u for u in args.laws) +
-                         (emit_diff_lean_generic(k) if k.generic else emit_diff_lean(k))),
-                        (k.name + "_diff.cpp", emit_diff_cpp_generic(k, header) if k.generic else emit_diff_cpp(k, header)),
-                        (k.name + ".script", emit_script(k, args.steps))]
+            with naming(**tree_naming(k, by_laws=True)):       # the model and what is owed: each such domain by its laws
+                written += [(k.name + "Model.lean", emit_model(k, said)),
+                            (k.name + "Owed.lean", emit_owed(k, said))]
+            with naming(**tree_naming(k, by_laws=False)):      # the comparison runs the real thing: each such domain's model, as its ABI
+                if k.laws_self:
+                    written += laws.emit(k, owed_fields)
+                written += [(k.name + "Diff.lean", "".join("import %sInstance\n" % u for u in k.seen_by_laws) +
+                             (emit_diff_lean_generic(k) if k.generic else emit_diff_lean(k))),
+                            (k.name + "_diff.cpp", emit_diff_cpp_generic(k, header) if k.generic else emit_diff_cpp(k, header)),
+                            (k.name + ".script", emit_script(k, args.steps))]
     os.makedirs(args.out, exist_ok=True)       # everything is read before anything is written
     for name, text in written:
         open(os.path.join(args.out, name), "w").write(text)

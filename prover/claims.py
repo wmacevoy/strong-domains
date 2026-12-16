@@ -63,7 +63,8 @@ import clang.cindex as ci
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from clang_edge import configure_libclang, probe   # noqa: E402
-from cxxtypes import LEAN_WORDS, OPTIONS, dom_op, dom_type, given_args, owed_over_laws, seen_by_laws   # noqa: E402
+from cxxtypes import LEAN_WORDS, dom_op, dom_type, given_args, naming, owed_over_laws, seen_by_laws   # noqa: E402
+import treefile   # noqa: E402
 
 
 def op(name, what):
@@ -386,11 +387,6 @@ def main():
     ap.add_argument("-I", dest="include", action="append", default=[])
     ap.add_argument("-D", dest="define", action="append", default=[], help="a macro, as the compiler is given it (prove.sh: pre and post as nothing)")
     ap.add_argument("--std", default="c++17")
-    ap.add_argument("--laws", action="append", default=[], metavar="NAME",
-                    help="a domain proved before this one that is seen through its laws alone (gen/NAMELaws.lean), never its model")
-    ap.add_argument("--laws-self", action="store_true",
-                    help="the class has laws: write its claims said of its ABI too (gen/CLaws.claims.part, for laws.py)")
-    ap.add_argument("--model", help="the class's model, to know which methods take fuel (default: OUT/CModel.lean)")
     ap.add_argument("--with", dest="also", action="append", default=[], metavar="NAME[:CXXNAME[:function]]",
                     help="a domain proved before this one, which the proof may use: a class it may make objects of, "
                          "or (`:function`) a function it may call; CXXNAME, its name in the C++ if not NAME; its model is OUT/NAMEModel.lean")
@@ -408,14 +404,15 @@ def main():
     errors = [d for d in tu.diagnostics if d.severity >= ci.Diagnostic.Error]
     if errors:
         sys.exit("proofs: %s does not compile: %s" % (args.source, errors[0].spelling))
-    def fuelled_of(name, model):
-        return re.findall(r"^def (\w+) \(fuel : Nat\)", open(model).read(), flags=re.M) if os.path.exists(model) else []
-    def thrown_of(name, model):
-        # a method whose model gives a Prooc.Outcome: it may throw (or end), and gives what it gave there
-        return re.findall(r"^def «?(\w+)»? .*: Option \(\w+ × Prooc\.Outcome\b", open(model).read(), flags=re.M) if os.path.exists(model) else []
-    own = args.model or os.path.join(args.out, "%sModel.lean" % args.klass)
-    fuelled = {args.klass: fuelled_of(args.klass, own)}
-    thrown = {args.klass: thrown_of(args.klass, own)}
+    def tree_of(name):
+        # each domain of the set as prooc.py read it (gen/NAME.tree): which methods take fuel, which may
+        # throw or end (their model gives a Prooc.Outcome), and what it sees through their laws
+        path = os.path.join(args.out, "%s.tree" % name)
+        if not os.path.exists(path):
+            sys.exit("proofs: %s: no %s (prooc.py writes it, before the claims are read)" % (name, path))
+        return treefile.read(open(path, encoding="utf-8").read())
+    trees = {args.klass: tree_of(args.klass)}
+    fuelled, thrown = {}, {}
     files = dict(f.split("=", 1) for f in args.file)
     classes, functions = {}, {}
     try:
@@ -426,8 +423,10 @@ def main():
             name, cxx = parts[0], "::".join(p for p in (parts[1:-1] if kind else parts[1:]) if p) or parts[0]
             own.append((name, cxx, kind))
             if name != args.klass:
-                fuelled[name] = fuelled_of(name, os.path.join(args.out, "%sModel.lean" % name))
-                thrown[name] = thrown_of(name, os.path.join(args.out, "%sModel.lean" % name))
+                trees[name] = tree_of(name)
+        for name, k in trees.items():
+            fuelled[name] = [m.name for m in k.public if m.fuel]
+            thrown[name] = [m.name for m in k.public if m.throws or m.ends]
         claims_reader.grammar(tu, args.source, files.values())
         for name, cxx, kind in own:
             usr = the_one(tu, files, name, cxx, kind == "function")
@@ -437,21 +436,19 @@ def main():
         read = claims_reader.read(tu, args.source, args.klass, classes, functions)
     except claims_reader.Refused as e:
         sys.exit("proofs: REFUSED: %s" % e)
-    owed, proofs = [], len(read)
-    for p in read:
-        owed += Owed(p, args.klass, fuelled, thrown).write()
-    if args.laws_self:      # the same claims, of every state that has its operations (`S`): its laws
-        OPTIONS["laws"] = {args.klass: "S"}
-        lawful = []
-        for p in read:
-            lawful += Owed(p, args.klass, fuelled, thrown).write()
-        OPTIONS["laws"] = {}
-    OPTIONS["seen"] = {args.klass: args.laws}
-    OPTIONS["laws"] = {u: "%s_S" % u for u in args.laws}
-    if OPTIONS["laws"]:     # a domain seen through its laws: named by its ABI, of the state U_S
-        owed = []
-        for p in read:
-            owed += Owed(p, args.klass, fuelled, thrown).write()
+    laws, laws_self = list(trees[args.klass].seen_by_laws), trees[args.klass].laws_self
+    proofs = len(read)
+    if laws_self:      # the same claims, of every state that has its operations (`S`): its laws
+        with naming(laws={args.klass: "S"}):
+            lawful = [o for p in read for o in Owed(p, args.klass, fuelled, thrown).write()]
+    # a domain seen through its laws: named by its ABI, of the state U_S
+    with naming(laws={u: "%s_S" % u for u in laws}, seen={args.klass: laws}):
+        owed = [o for p in read for o in Owed(p, args.klass, fuelled, thrown).write()]
+        the_file(args, read, owed, laws, laws_self, lawful if laws_self else None, proofs)
+
+
+def the_file(args, read, owed, laws, laws_self, lawful, proofs):
+    """Writes gen/CClaimsOwed.lean (and, of a class with laws, gen/CLaws.claims.part)."""
     # the domains the file uses beside its own, whose models it imports, in the order given
     used = set()
     def walk(n):
@@ -469,7 +466,7 @@ def main():
     if not owed:
         sys.exit("claims: %s has no CLAIM( name ) { ... }" % args.source)
     C = args.klass
-    us = seen_by_laws(list(dict.fromkeys(args.laws + beside)))     # (what the class sees by laws, and what is beside it)
+    us = seen_by_laws(list(dict.fromkeys(laws + beside)))     # (what the class sees by laws, and what is beside it)
     L = ["import %sModel" % C] + ["import %s%s" % (u, "Laws" if u in us else "Model") for u in beside] + ["",
          "/-! GENERATED by prover/claims.py from %s. Do not edit." % os.path.basename(args.source),
          "WHAT MUST BE PROVEN for every HOLDS of that file to hold in every round of its loops, were it",
@@ -484,7 +481,7 @@ def main():
     for name, what, text in owed:
         fields += ["  /-- %s. -/" % what, "  %s : %s" % (name, text)]
     L += owed_over_laws("%sClaims.Owed" % C, us, fields)
-    if args.laws_self:
+    if laws_self:
         # A claim that names another domain of the set (Jar's of {Jar, fits}) is a claim of the set,
         # not of D alone: it is proved (DClaimsProof) but is not one of D's laws, which say D's ABI alone.
         others = [w.split(":")[0] for w in args.also if w.split(":")[0] != args.klass]

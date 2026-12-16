@@ -1124,6 +1124,8 @@
      }
     ]
    ]
-  }
+  },
+  "seen_by_laws": [],
+  "laws_self": false
  }
 }

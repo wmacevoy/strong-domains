@@ -3,7 +3,9 @@ their variants for a class template, and the script.
 """
 
 import re
-from cxxtypes import OPTIONS, BytesT, ClassT, GenT, Int, TermT, lean_name
+from cxx import OutCall
+from cxxtypes import BytesT, ClassT, GenT, Int, TermT, lean_name
+import treefile
 
 
 # The model and the C++ are driven by one script: a line is a method's number, then its arguments,
@@ -209,19 +211,27 @@ def emit_diff_lean(k):
     return "\n".join(L) + "\n"
 
 
-def outside_stand_ins():
+def outside_called(k):
+    """Each function outside the program that the tree k calls, by name: its contract as the tree holds
+    it (OutCall.contract), in the order the contracts were given."""
+    called = {}
+    for x in treefile.objects(k):
+        if isinstance(x, OutCall):
+            called.setdefault(x.name, x.contract)
+    return dict(sorted(called.items(), key=lambda c: c[1]["index"]))
+
+
+def outside_stand_ins(k):
     """For each function outside the program the class calls: a stand-in that keeps its contract,
     answering by the world the model is handed here (Prooc.seeded): it writes what the contract
     says it may, and gives back what it may give."""
-    if not any("sig" in o for o in OPTIONS["outside"].values()):
+    if not outside_called(k):
         return []
     L = ["static uint64_t prooc_seeded(uint64_t i) {",
          "  uint64_t z = (i + 1) * 0x9E3779B97F4A7C15ULL; z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;",
          "  z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL; return z ^ (z >> 31);", "}",
          "static uint64_t prooc_calls = 0;     /* calls outside made in the method driven: the j-th answers by its own world (Prooc.nth) */"]
-    for name, o in OPTIONS["outside"].items():
-        if "sig" not in o:
-            continue
+    for name, o in outside_called(k).items():
         if o["of"] is not None:
             continue        # a method of what a field holds: no stand-in can be made of it here, and the class is
                             # not compared (from/: `compared no REASON`); were it, its link would fail, loudly
@@ -259,7 +269,7 @@ def emit_diff_cpp(k, header):
     L += ["#define prooc_pre(x) do { if (!(x)) throw 0; } while (0)", "#define STRONG_CHECK( condition, from ) do { (void)( from ); if ( !( condition ) ) throw 0; } while ( 0 )", "#include <new>"]
     L += ['#include "%s"' % header, "#include <cstdint>", "#include <cstdio>", "#include <cstdlib>",
          "#include <sstream>", "#include <iostream>", "#include <string>", "#include <vector>", ""]
-    L += outside_stand_ins()
+    L += outside_stand_ins(k)
     L += TERM_CPP if has_terms(k) else []
     L += [
          "[[maybe_unused]] static std::vector<uint8_t> unhex(const std::string &h) {",
@@ -288,7 +298,7 @@ def emit_diff_cpp(k, header):
         L += ['    if (!at && which < %d) { std::printf("no object\\n"); continue; }' % len(k.public)]
     for i, m in enumerate(k.public):
         L.append("    if (which == %d) {" % i)
-        if any("sig" in o and o["of"] is None for o in OPTIONS["outside"].values()):
+        if any(o["of"] is None for o in outside_called(k).values()):
             L.append("      prooc_calls = 0;")
         L.append("      try {" if pre else "      {")
         args = []

@@ -1,10 +1,12 @@
 """What the modules of the prover share, and none of it asks Clang: the names Lean is written with,
 and the types a C++ class's numbers, views and parameters are read as (the reader makes them, from
-Clang's types; the writers only look at them). Three pieces of state are kept here, as they were:
-USED, OPTIONS and READ.
+Clang's types; the writers only look at them). Three pieces of state are kept here for the reader,
+as they were: USED, OPTIONS and READ; nothing after the reader reads them (docs/QUEUE.md item 62).
+A fourth, NAMING, is how the file being written names each domain, set only by `naming`.
 """
 
 import os
+from contextlib import contextmanager
 
 # REQUIREMENTS_v5 SHAPE-4: no `_checked`, no STRONG_CHECK; a throw is declared by THROWS( E, ... ) in the
 # declaration. STRONG_ABI=v4 reads a program written by v4's rule (a `_checked` way in, which tests with
@@ -91,10 +93,43 @@ class CipherT:
         return "Network.Term"
 
 
+# How the file being written names each domain (docs/QUEUE.md item 62): not a fact of the program
+# but which file it is (a model and what is owed see a domain through its laws; the comparison runs
+# its model). Set only by `naming`, from the tree the file is written from (tree_naming), never from
+# the command line:
+#   laws       {domain: the state it is seen by}: `U_S` in a user, `S` in its own laws
+#   seen       {class: [U, ...]}, the domains each class sees through their laws
+#   parts      {class: [U, ...]}, of those, the ones it has as fields: its structure is of their states
+#   templates  the names of the class templates among what the class uses
+NAMING = {"laws": {}, "seen": {}, "parts": {}, "templates": set()}
+
+
+@contextmanager
+def naming(laws=None, seen=None, parts=None, templates=()):
+    """NAMING, for what is written inside the `with`; as it was, after."""
+    saved = dict(NAMING)
+    NAMING.update(laws=dict(laws or {}), seen=dict(seen or {}), parts=dict(parts or {}), templates=set(templates))
+    try:
+        yield
+    finally:
+        NAMING.clear()
+        NAMING.update(saved)
+
+
+def tree_naming(k, by_laws):
+    """naming()'s arguments for a file written from the tree k: the domains it sees through their laws
+    are the tree's (Klass.seen_by_laws); `by_laws`, whether they are named so (a model, what is owed)
+    or by their models (the comparison)."""
+    seen = list(getattr(k, "seen_by_laws", ()))
+    return {"laws": {u: "%s_S" % u for u in seen} if by_laws else {}, "seen": {k.name: seen},
+            "parts": {k.name: [u for u in seen if any(isinstance(f.type, ClassT) and f.type.k.name == u for f in k.fields)]},
+            "templates": {u for u, uk in k.uses.items() if uk.generic}}
+
+
 def laws_var(name):
     """The state a domain is seen by, where it is seen through its laws (issue #7, step 2): `U_S` in a
-    user, `S` in its own laws; None where its model is meant. OPTIONS["laws"]: {domain: that state}."""
-    return OPTIONS.get("laws", {}).get(name)
+    user, `S` in its own laws; None where its model is meant (NAMING's laws)."""
+    return NAMING["laws"].get(name)
 
 
 def dom_type(name):
@@ -110,36 +145,35 @@ def dom_op(name, op):
 
 
 def state_kind(u):
-    """What U_S is: a type; of a class template, a type of each type (`bounded_of_S T`).
-    OPTIONS["templates"]: the names of the class templates among what the class uses."""
-    return "Type → Type" if u in OPTIONS.get("templates", ()) else "Type"
+    """What U_S is: a type; of a class template, a type of each type (`bounded_of_S T`)."""
+    return "Type → Type" if u in NAMING["templates"] else "Type"
 
 
 def part_states(name):
     """Of the domains a class sees through their laws, those it has as parts (fields): its structure
-    is of their states. OPTIONS["parts"]: {class: [U, ...]}."""
-    return OPTIONS.get("parts", {}).get(name, [])
+    is of their states."""
+    return NAMING["parts"].get(name, [])
 
 
 def given_binders(name):
     """What each of a class's definitions is given, where the class sees a domain U through its laws:
     the state `U_S` and its operations. Written into every definition, as a class template's type is,
-    so that none depends on whether Lean finds U_S in its body. OPTIONS["seen"]: {class: [U, ...]}."""
-    return "".join(" {%s_S : %s} [%s.ABI %s_S]" % (u, state_kind(u), u, u) for u in OPTIONS.get("seen", {}).get(name, []))
+    so that none depends on whether Lean finds U_S in its body."""
+    return "".join(" {%s_S : %s} [%s.ABI %s_S]" % (u, state_kind(u), u, u) for u in NAMING["seen"].get(name, []))
 
 
 def given_args(name):
     """The state each such U is, handed to a definition of the class by name: `U_S` where it is seen
     by its laws (the model, what is owed), U's model where the real thing runs (the comparison)."""
-    return "".join(" (%s_S := %s)" % (u, dom_type(u)) for u in OPTIONS.get("seen", {}).get(name, []))
+    return "".join(" (%s_S := %s)" % (u, dom_type(u)) for u in NAMING["seen"].get(name, []))
 
 
 def seen_by_laws(uses, name=None):
     """Of the domains a class uses, those it sees through their laws alone, in order; with its name,
     also each it reaches only through another (greater, Bounds through imp_greater), which is given
     to each of its definitions as well (given_binders)."""
-    more = [u for u in OPTIONS.get("seen", {}).get(name, []) if u not in uses] if name else []
-    return [u for u in list(uses) + more if OPTIONS.get("laws", {}).get(u) == "%s_S" % u]
+    more = [u for u in NAMING["seen"].get(name, []) if u not in uses] if name else []
+    return [u for u in list(uses) + more if NAMING["laws"].get(u) == "%s_S" % u]
 
 
 def laws_binders(us):

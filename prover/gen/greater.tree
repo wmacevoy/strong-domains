@@ -1629,6 +1629,11 @@
   "declared": {
    "~": "dict",
    "items": []
-  }
+  },
+  "seen_by_laws": [
+   "Bounds",
+   "imp_greater"
+  ],
+  "laws_self": false
  }
 }

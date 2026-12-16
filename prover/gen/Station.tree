@@ -2159,6 +2159,11 @@
   "declared": {
    "~": "dict",
    "items": []
-  }
+  },
+  "seen_by_laws": [
+   "Water",
+   "Tray"
+  ],
+  "laws_self": false
  }
 }

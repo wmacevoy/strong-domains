@@ -82,6 +82,30 @@ def write(k):
     return json.dumps({"tree": VERSION, "class": k.name, "klass": out(k)}, indent=1, ensure_ascii=False) + "\n"
 
 
+def objects(k):
+    """Every object of the tree k (a node, a type, a Klass, a Method, a Field), once each, in the order
+    write() meets them: what a stage after the reader asks of the whole tree, it asks of these."""
+    seen, out = set(), []
+
+    def go(x):
+        if isinstance(x, (list, tuple, set, frozenset)):
+            for y in x:
+                go(y)
+        elif isinstance(x, dict):
+            for a, b in x.items():
+                go(a)
+                go(b)
+        elif KINDS.get(type(x).__name__) is type(x) and id(x) not in seen:
+            seen.add(id(x))
+            out.append(x)
+            for a, v in vars(x).items():
+                if (type(x).__name__, a) not in READERS_OWN:
+                    go(v)
+
+    go(k)
+    return out
+
+
 def read(text):
     """The Klass a text written by write() holds, its objects shared as they were."""
     doc = json.loads(text)

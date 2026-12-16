@@ -2689,6 +2689,8 @@
   "declared": {
    "~": "dict",
    "items": []
-  }
+  },
+  "seen_by_laws": [],
+  "laws_self": false
  }
 }
