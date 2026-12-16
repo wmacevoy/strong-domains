@@ -4142,6 +4142,8 @@
    "items": []
   },
   "seen_by_laws": [],
-  "laws_self": false
+  "laws_self": false,
+  "said": "Receiver, lines 18 to 121 of receiver.h",
+  "header": "Receiver.subject.hpp"
  }
 }

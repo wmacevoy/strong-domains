@@ -962,6 +962,8 @@
   "seen_by_laws": [
    "Pile"
   ],
-  "laws_self": false
+  "laws_self": false,
+  "said": "least_or_throw, lines 46 to 51 of pile.h",
+  "header": "least_or_throw.subject.hpp"
  }
 }

@@ -931,6 +931,8 @@
    "items": []
   },
   "seen_by_laws": [],
-  "laws_self": true
+  "laws_self": true,
+  "said": "Jar, lines 8 to 37 of jar.h",
+  "header": "Jar.subject.hpp"
  }
 }

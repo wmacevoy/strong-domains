@@ -383,6 +383,8 @@
    "items": []
   },
   "seen_by_laws": [],
-  "laws_self": true
+  "laws_self": true,
+  "said": "Score, lines 18 to 32 of grade.h",
+  "header": "Score.read.hpp"
  }
 }

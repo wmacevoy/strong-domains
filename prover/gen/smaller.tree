@@ -966,6 +966,8 @@
   "seen_by_laws": [
    "Pile"
   ],
-  "laws_self": false
+  "laws_self": false,
+  "said": "smaller, lines 38 to 44 of pile.h",
+  "header": "smaller.subject.hpp"
  }
 }

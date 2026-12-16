@@ -2336,6 +2336,8 @@
   "seen_by_laws": [
    "Mark"
   ],
-  "laws_self": false
+  "laws_self": false,
+  "said": "Keeper, lines 15 to 39 of keeper.h",
+  "header": "Keeper.subject.hpp"
  }
 }

@@ -1527,6 +1527,8 @@
   "seen_by_laws": [
    "Bounds"
   ],
-  "laws_self": false
+  "laws_self": false,
+  "said": "larger, lines 43 to 49 of bounds.h",
+  "header": "larger.read.hpp"
  }
 }

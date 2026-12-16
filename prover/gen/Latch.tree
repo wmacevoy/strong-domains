@@ -952,6 +952,8 @@
    ]
   },
   "seen_by_laws": [],
-  "laws_self": false
+  "laws_self": false,
+  "said": "Latch, lines 11 to 37 of latch.h",
+  "header": "Latch.subject.hpp"
  }
 }

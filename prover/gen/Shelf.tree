@@ -872,6 +872,8 @@
    "items": []
   },
   "seen_by_laws": [],
-  "laws_self": false
+  "laws_self": false,
+  "said": "Shelf, lines 60 to 85 of grade.h",
+  "header": "Shelf.read.hpp"
  }
 }

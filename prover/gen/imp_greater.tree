@@ -1527,6 +1527,8 @@
   "seen_by_laws": [
    "Bounds"
   ],
-  "laws_self": true
+  "laws_self": true,
+  "said": "Measure::imp::greater, lines 19 to 25 of greater.h",
+  "header": "imp_greater.read.hpp"
  }
 }

@@ -1421,6 +1421,8 @@
    "items": []
   },
   "seen_by_laws": [],
-  "laws_self": false
+  "laws_self": false,
+  "said": "FramedReceiver, lines 14 to 77 of receiver.h",
+  "header": "FramedReceiver.subject.hpp"
  }
 }

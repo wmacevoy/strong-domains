@@ -283,6 +283,8 @@
    "items": []
   },
   "seen_by_laws": [],
-  "laws_self": false
+  "laws_self": false,
+  "said": "fits, lines 7 to 11 of fits.h",
+  "header": "fits.subject.hpp"
  }
 }

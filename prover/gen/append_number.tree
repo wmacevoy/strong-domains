@@ -1951,6 +1951,8 @@
   "seen_by_laws": [
    "decimal_digits"
   ],
-  "laws_self": false
+  "laws_self": false,
+  "said": "append_number, lines 43 to 55 of append.h",
+  "header": "append_number.subject.hpp"
  }
 }

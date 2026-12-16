@@ -1213,6 +1213,8 @@
   "seen_by_laws": [
    "bounded_of"
   ],
-  "laws_self": false
+  "laws_self": false,
+  "said": "Inbox, lines 17 to 43 of inbox.h",
+  "header": "Inbox.read.hpp"
  }
 }

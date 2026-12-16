@@ -535,6 +535,8 @@
    ]
   },
   "seen_by_laws": [],
-  "laws_self": true
+  "laws_self": true,
+  "said": "bounded_of, lines 46 to 69 of bounded.h",
+  "header": "bounded_of.read.hpp"
  }
 }

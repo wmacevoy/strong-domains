@@ -30,14 +30,10 @@ import sys
 import clang.cindex as ci
 
 from clang_edge import READ_AS, configure_libclang, probe, Unsupported   # noqa: E402
-from cxxtypes import ABI_V4, OPTIONS, READ, naming, tree_naming
+from cxxtypes import ABI_V4, OPTIONS, READ
 import reader
-from model import emit_model
-from owed import emit_owed, owed_fields
-import laws
+import stage
 import treefile
-from compare import (emit_diff_cpp, emit_diff_cpp_generic, emit_diff_lean, emit_diff_lean_generic,
-                     emit_script)
 from subject import PRE_FLAGS, file_scope, named_as, spaces_of, subject_text, with_pre
 
 
@@ -173,19 +169,12 @@ def main():
                 k.name = args.as_name       # the Lean names and the files; the C++ is written with k.qual
             k.seen_by_laws = list(args.laws)        # what it sees through their laws alone, and whether it has laws: in the tree
             k.laws_self = args.laws_self
+            k.said, k.header = said, header         # what it was read from, as the model says it; what the comparison's C++ includes
             tree = treefile.write(k)
             written.append((k.name + ".tree", tree))
-            k = treefile.read(tree)     # what follows writes from the tree as the file holds it
-            with naming(**tree_naming(k, by_laws=True)):       # the model and what is owed: each such domain by its laws
-                written += [(k.name + "Model.lean", emit_model(k, said)),
-                            (k.name + "Owed.lean", emit_owed(k, said))]
-            with naming(**tree_naming(k, by_laws=False)):      # the comparison runs the real thing: each such domain's model, as its ABI
-                if k.laws_self:
-                    written += laws.emit(k, owed_fields)
-                written += [(k.name + "Diff.lean", "".join("import %sInstance\n" % u for u in k.seen_by_laws) +
-                             (emit_diff_lean_generic(k) if k.generic else emit_diff_lean(k))),
-                            (k.name + "_diff.cpp", emit_diff_cpp_generic(k, header) if k.generic else emit_diff_cpp(k, header)),
-                            (k.name + ".script", emit_script(k, args.steps))]
+            k = treefile.read(tree)     # what follows writes from the tree as the file holds it (stage.py: each stage alone)
+            for s in stage.STAGES:
+                written += stage.written(k, s, args.steps)
     os.makedirs(args.out, exist_ok=True)       # everything is read before anything is written
     for name, text in written:
         open(os.path.join(args.out, name), "w").write(text)

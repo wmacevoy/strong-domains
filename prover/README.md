@@ -38,7 +38,7 @@ LEAN=/path/to/lean pixi run python prover/test_prooc.py                # 49 refu
 | `prooc.py` | the generator |
 | `ProocCore.lean` | the neutral core of the primitives, of no language: failure as `none`, how a loop says what happened, what a loop and a recursion rest on, what a method gives, a collection and the bridge; written by hand, once |
 | `Prooc.lean` | C++'s primitives over the core (it imports `ProocCore`): its numbers, its views of bytes, its copies; what a model imports; written by hand, once |
-| `gen/C.tree` | generated: what the reader read of the class, as JSON (`treefile.py`); each name with the declaration Clang bound it to, as file and offset. The model, what is owed and the comparison are written from the tree read back from this text, and an exchange's claims read their ends' trees (docs/QUEUE.md item 62) |
+| `gen/C.tree` | generated: what the reader read of the class, as JSON (`treefile.py`); each name with the declaration Clang bound it to, as file and offset (a `Name`'s `decl`, and a node's `decls` for the names it holds as strings). Every stage after the reader reads it and nothing else of the class: the model, what is owed, the laws and the comparison (`stage.py`, each alone), the claims, an exchange and its claims; none reads `cxxtypes.OPTIONS` or generated Lean (docs/QUEUE.md item 62) |
 | `gen/CModel.lean` | generated: each method as a function, or `none` for a memory error; and the invariant, from `invariant()` |
 | `gen/COwed.lean` | generated: **what is owed**, one statement, `C.Owed`. It imports the model and nothing written by hand |
 | `proofs/CProof.lean` | by hand (or an agent): the proof, ending in `C.Proof.owed`, a proof of `C.Owed`. Trusted for nothing |
@@ -62,11 +62,12 @@ prover ... it will get too big to reason about too"). One boundary matters more 
 | `model.py` | the tree, as the model in Lean | no | no |
 | `owed.py` | the tree, as what must be proved | no | no |
 | `compare.py` | the tree, as the two programs and the script that compare model and C++ | no | no |
+| `stage.py` | each stage after the reader (model, owed, laws, compare), run alone from a saved `gen/C.tree`: what `prooc.py` writes of it, by the same functions | no | no |
 | `subject.py` | a class where it stands in another program: its text, and `pre(...)` at the head of the body | yes | yes |
 | `claims_reader.py`, `claims.py` | a claims file read into the tree; and what is owed of it | the reader | the reader |
 | `hunt_names.py` | claims made at random (seeded) to confuse the translation of names and loops, each false at a value run small does not take: each refused, or what it owes shown false by Lean (part of `test_prooc.py`'s full run) | yes | no |
 | `hunt_code.py` | C++ written at random (seeded) to confuse the reader's binding of names: a function or a method beside namespace objects, variables and constants, static members, using-declarations, a class of a used class's spelling, fields and nested scopes of the same spellings; each refused or read as C++ binds it, by what the generator knows each use names, and read the same when every declaration is renamed (part of `test_prooc.py`'s full run; no Lean) | yes | no |
-| `exchange.py`, `exchange_claims.py` | two classes as the ends of an exchange; and a claims file of the exchange (`model/runs.h`) read into what is owed of every run | no; yes | yes |
+| `exchange.py`, `exchange_claims.py` | two classes as the ends of an exchange, from their trees; and a claims file of the exchange (`model/runs.h`) read into what is owed of every run | no; yes | yes |
 | `lint.py`, `rules/` | the command, and one file per rule, each with its own state | yes | the rules |
 | `ingress.py` | the rule between proved and unproved code, by words | no | yes |
 | `prooc.py`, `prove.sh`, `judge.sh` | the commands: read then write; the order of the steps; and that nothing written has changed by a byte | | |

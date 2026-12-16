@@ -2230,6 +2230,8 @@
   "seen_by_laws": [
    "Mark"
   ],
-  "laws_self": false
+  "laws_self": false,
+  "said": "Opener, lines 16 to 50 of opener.h",
+  "header": "Opener.subject.hpp"
  }
 }

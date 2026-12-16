@@ -883,6 +883,8 @@
    "items": []
   },
   "seen_by_laws": [],
-  "laws_self": true
+  "laws_self": true,
+  "said": "decimal_digits, lines 29 to 41 of append.h",
+  "header": "decimal_digits.subject.hpp"
  }
 }

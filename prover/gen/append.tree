@@ -522,6 +522,8 @@
    "items": []
   },
   "seen_by_laws": [],
-  "laws_self": false
+  "laws_self": false,
+  "said": "append, lines 19 to 26 of append.h",
+  "header": "append.subject.hpp"
  }
 }

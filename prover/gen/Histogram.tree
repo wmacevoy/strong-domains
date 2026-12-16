@@ -2263,6 +2263,8 @@
    "items": []
   },
   "seen_by_laws": [],
-  "laws_self": false
+  "laws_self": false,
+  "said": "Histogram, lines 23 to 82 of histogram.h",
+  "header": "Histogram.subject.hpp"
  }
 }

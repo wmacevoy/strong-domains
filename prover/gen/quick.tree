@@ -1178,6 +1178,8 @@
    "items": []
   },
   "seen_by_laws": [],
-  "laws_self": false
+  "laws_self": false,
+  "said": "quick, lines 23 to 38 of quick.h",
+  "header": "quick.subject.hpp"
  }
 }

@@ -2904,6 +2904,52 @@ def tree_names(gen=os.path.join(HERE, "gen")):
           "%d not: %s" % (len(bad), "; ".join(bad[:6])))
 
 
+def stages_alone(gen=os.path.join(HERE, "gen")):
+    """Each stage after the reader, run alone from the saved trees in a directory that holds nothing
+    else (docs/QUEUE.md item 62), writes what is in gen/, byte for byte: stage.py's model, owed, laws
+    and compare of every class; laws.py --domain of each with laws (and its claims part); exchange.py of
+    the two exchanges. (Seen red, 2026-12-16: a model whose header the tree did not hold.)"""
+    trees = sorted(f for f in os.listdir(gen) if f.endswith(".tree"))
+    with tempfile.TemporaryDirectory() as d:
+        for f in trees:
+            shutil.copy(os.path.join(gen, f), d)
+        for s in ("model", "owed", "laws", "compare"):
+            out = os.path.join(d, s)
+            r = subprocess.run([sys.executable, os.path.join(HERE, "stage.py"), s] + [os.path.join(d, f) for f in trees] + ["-o", out],
+                               capture_output=True, text=True)
+            made = sorted(os.listdir(out)) if os.path.isdir(out) else []
+            differ = [m for m in made if not os.path.exists(os.path.join(gen, m))
+                      or open(os.path.join(out, m), "rb").read() != open(os.path.join(gen, m), "rb").read()]
+            check("stage %s alone, from the %d trees: %d files, each as gen/ has it" % (s, len(trees), len(made)),
+                  r.returncode == 0 and made and not differ, (r.stdout + r.stderr)[-300:] + " differ: %s" % differ[:5])
+        lawful = [f[:-len("Laws.owed.part")] for f in os.listdir(gen) if f.endswith("Laws.owed.part")]
+        out = os.path.join(d, "domain")
+        os.makedirs(out)
+        bad = []
+        for c in sorted(lawful):
+            shutil.copy(os.path.join(gen, c + ".tree"), out)
+            if os.path.exists(os.path.join(gen, c + "Laws.claims.part")):
+                shutil.copy(os.path.join(gen, c + "Laws.claims.part"), out)
+            r = subprocess.run([sys.executable, os.path.join(HERE, "laws.py"), "--domain", c, "-o", out], capture_output=True, text=True)
+            for m in ("Laws.lean", "LawsOwed.lean", "LawsProof.lean"):
+                if r.returncode != 0 or open(os.path.join(out, c + m), "rb").read() != open(os.path.join(gen, c + m), "rb").read():
+                    bad.append(c + m + (" " + (r.stdout + r.stderr)[-200:] if r.returncode else ""))
+        check("laws.py --domain alone, from the tree and the claims part, of %d classes: as gen/ has it" % len(lawful),
+              lawful and not bad, "; ".join(bad[:5]))
+        out = os.path.join(d, "exchange")
+        os.makedirs(out)
+        bad = []
+        for a, b, more in (("Sender", "Receiver", ["--codec", "Head"]), ("FramedSender", "FramedReceiver", ["--frames"])):
+            for c in (a, b, more[1] if more[0] == "--codec" else None):
+                if c:
+                    shutil.copy(os.path.join(gen, c + ".tree"), out)
+            r = subprocess.run([sys.executable, os.path.join(HERE, "exchange.py"), a, b] + more + ["-o", out], capture_output=True, text=True)
+            x = "%s_%sExchange.lean" % (a, b)
+            if r.returncode != 0 or open(os.path.join(out, x), "rb").read() != open(os.path.join(gen, x), "rb").read():
+                bad.append(x + " " + (r.stdout + r.stderr)[-200:])
+        check("exchange.py alone, from the ends' trees: as gen/ has it", not bad, "; ".join(bad))
+
+
 def binding_guard(path=os.path.join(HERE, "reader.py")):
     lines = [(i + 1, l) for i, l in enumerate(open(path).read().split("\n")) if any(p.search(l) for p in SPELLED)]
     check("names: reader.py binds no local, parameter or method by its spelling (%d lines do)" % len(lines), not lines,
@@ -2935,8 +2981,9 @@ if os.environ.get("ONLY") == "scope":
 elif os.environ.get("ONLY") == "ingress":     # (while working: the ingress rule's cases alone)
     ingress_cases()
     RED = []
-elif sys.argv[1:2] == ["--trees"]:      # (while working: the trees' names alone)
+elif sys.argv[1:2] == ["--trees"]:      # (while working: the trees' names, and each stage alone from them)
     tree_names()
+    stages_alone()
     RED = []
 elif sys.argv[1:2] == ["--frames"]:     # frames/check.sh: the rule's cases alone
     frames_cases()
@@ -2944,6 +2991,7 @@ elif sys.argv[1:2] == ["--frames"]:     # frames/check.sh: the rule's cases alon
 elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every case that needs no Lean, and the red cases of NAME...
     names = set(sys.argv[2:])
     tree_names()
+    stages_alone()
     binding_guard()
     refusals()
     fixed_windows()
@@ -2964,6 +3012,7 @@ elif len(sys.argv) > 1:      # only the red cases whose names have one of these 
     RED = [c for c in RED if any(w in c[0] for w in sys.argv[1:])]
 else:
     tree_names()
+    stages_alone()
     binding_guard()
     refusals()
     lean_words()

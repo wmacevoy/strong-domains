@@ -687,6 +687,8 @@
    "items": []
   },
   "seen_by_laws": [],
-  "laws_self": true
+  "laws_self": true,
+  "said": "Tray, lines 7 to 27 of tray.h",
+  "header": "Tray.read.hpp"
  }
 }

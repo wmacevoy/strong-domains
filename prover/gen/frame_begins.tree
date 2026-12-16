@@ -734,6 +734,8 @@
    "items": []
   },
   "seen_by_laws": [],
-  "laws_self": false
+  "laws_self": false,
+  "said": "frame_begins, lines 20 to 28 of frame.h",
+  "header": "frame_begins.subject.hpp"
  }
 }
