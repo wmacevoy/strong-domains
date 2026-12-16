@@ -1,15 +1,17 @@
-> **Notice (2026-12-15): the prover's translation of names and loops could prove false claims.** Four
-> shapes, each shown proving a claim false in C++ at a value run small does not take: a kept result's
-> name leaking into a later loop; a loop's bounds reaching what follows it; a loop variable or object
-> captured by a fresh name (`∃ r2` of a call's result; `k1` and `k` both made `k11`); an inner loop
-> variable shadowing an outer one and taking its bounds. Found in
-> `docs/reviews/2026-12-15-fresh-review-batch-g14-g16.md` and `...-fixes.md`. Those four are not proved
-> or refused since 2026-12-16 (`prover-name-hygiene`, merged over its fifth review's HOLD). **Still open:** names
-> are resolved by their spelling, not by clang's declaration, so another variable of a local object's
-> spelling is read as that local (`larger` with `q::bounds`, PROVED, divides by zero on call 100002:
-> `docs/reviews/2026-12-15-fresh-review-name-hygiene-5.md`). What was proved with this prover is being
-> re-checked; this notice comes down when names are resolved by declaration and the re-check is done.
-> See `prover/FINDINGS.md`.
+> **Notice (2026-12-16): names are now bound by Clang's declaration, not their spelling; three
+> remainders are open.** The prover's translation of names and loops could prove false claims
+> (2026-12-15: four shapes, refused since `prover-name-hygiene`). The last open one, a variable read
+> as a local of its spelling (`larger` with `q::bounds`, PROVED, divides by zero on call 100002), and
+> the family it belongs to are now refused: every name in a body is bound by the declaration Clang
+> gives it (`prover-names-by-decl`; `docs/PROPOSAL_names-by-declaration.md`), and
+> what three rounds of fresh reviews found in claims files, `defined` files, macros, specializations
+> and out-of-line definitions is refused, each seen read or PROVED before. **Still open:** a
+> `defined` file's `#include`s are not carried into the text read, so a header only it includes may
+> change what a name in a body means; a local of a used class declared in a loop; a claims file's own
+> `#define` may make the text a person audits say other than what is proved; and round 3's fixes have
+> not been reviewed again. A design that would close the file-level ones as a class, not one shape at
+> a time, is proposed in `docs/PROPOSAL_allow-list.md`. This notice comes down when those are closed
+> and reviewed. See `prover/FINDINGS.md`.
 
 # prover — a spike: C++ is the source, and the product is a proof
 
