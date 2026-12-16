@@ -69,6 +69,64 @@ int main() {
     }
     if (which == 5) {
       try {
+      unsigned long long n0; in >> n0;
+      uint32_t a0 = (uint32_t)n0;
+      unsigned long long r = me.top(a0);
+      std::printf("top %llu inv=%d\n", r, (int)me.invariant());
+      } catch (int) { std::printf("top pre\n"); }
+    }
+    if (which == 6) {
+      try {
+      unsigned long long n0; in >> n0;
+      uint32_t a0 = (uint32_t)n0;
+      unsigned long long r = me.widened(a0);
+      std::printf("widened %llu inv=%d\n", r, (int)me.invariant());
+      } catch (int) { std::printf("widened pre\n"); }
+    }
+    if (which == 7) {
+      try {
+      unsigned long long n0; in >> n0;
+      uint32_t a0 = (uint32_t)n0;
+      unsigned long long r = me.negative(a0);
+      std::printf("negative %llu inv=%d\n", r, (int)me.invariant());
+      } catch (int) { std::printf("negative pre\n"); }
+    }
+    if (which == 8) {
+      try {
+      unsigned long long n0; in >> n0;
+      uint32_t a0 = (uint32_t)n0;
+      unsigned long long r = me.down(a0);
+      std::printf("down %llu inv=%d\n", r, (int)me.invariant());
+      } catch (int) { std::printf("down pre\n"); }
+    }
+    if (which == 9) {
+      try {
+      unsigned long long n0; in >> n0;
+      uint32_t a0 = (uint32_t)n0;
+      unsigned long long r = me.truth(a0);
+      std::printf("truth %llu inv=%d\n", r, (int)me.invariant());
+      } catch (int) { std::printf("truth pre\n"); }
+    }
+    if (which == 10) {
+      try {
+      unsigned long long n0; in >> n0;
+      uint32_t a0 = (uint32_t)n0;
+      unsigned long long r = me.after(a0);
+      std::printf("after %llu inv=%d\n", r, (int)me.invariant());
+      } catch (int) { std::printf("after pre\n"); }
+    }
+    if (which == 11) {
+      try {
+      unsigned long long n0; in >> n0;
+      uint32_t a0 = (uint32_t)n0;
+      unsigned long long n1; in >> n1;
+      uint32_t a1 = (uint32_t)n1;
+      unsigned long long r = me.sum(a0, a1);
+      std::printf("sum %llu inv=%d\n", r, (int)me.invariant());
+      } catch (int) { std::printf("sum pre\n"); }
+    }
+    if (which == 12) {
+      try {
       unsigned long long r = me.get();
       std::printf("get %llu inv=%d\n", r, (int)me.invariant());
       } catch (int) { std::printf("get pre\n"); }

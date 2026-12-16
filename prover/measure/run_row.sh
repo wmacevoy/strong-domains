@@ -69,7 +69,7 @@ for c in $L1 $L2; do
     echo "$ROW $c changed=$changed model=$st_model proof=$st_proof claims=$st_claims laws=$st_laws compare=$st_cmp"
 done
 [ "$redo" = " " ] && echo "$ROW - no-class-changed"
-if grep -q "meaning red $ROW (true)" test_prooc.py; then
+if grep -q "(\"$ROW\", " test_prooc.py; then      # a row of MEANING (test_prooc.py)
     "$PYTHON" test_prooc.py "meaning red $ROW (true)" > "$T/meaning" 2>&1
     if grep -q "^FAIL: [1-9]" "$T/meaning"; then echo "$ROW meaning-red=CAUGHT"; else echo "$ROW meaning-red=missed"; fi
 fi

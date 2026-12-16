@@ -36,7 +36,49 @@ partial def run (me : Mix) (stdin : IO.FS.Stream) : IO Unit := do
       IO.println s!"before_zero {r.toNat} inv={if Mix.Inv me then 1 else 0}"
       run me stdin
     | none => IO.println "before_zero MEMORY ERROR"
-  | ["5"] =>
+  | ["5", a0] =>
+    match Mix.top me (BitVec.ofNat 32 a0.toNat!) with
+    | some (me, r) =>
+      IO.println s!"top {r.toNat} inv={if Mix.Inv me then 1 else 0}"
+      run me stdin
+    | none => IO.println "top MEMORY ERROR"
+  | ["6", a0] =>
+    match Mix.widened me (BitVec.ofNat 32 a0.toNat!) with
+    | some (me, r) =>
+      IO.println s!"widened {r.toNat} inv={if Mix.Inv me then 1 else 0}"
+      run me stdin
+    | none => IO.println "widened MEMORY ERROR"
+  | ["7", a0] =>
+    match Mix.negative me (BitVec.ofNat 32 a0.toNat!) with
+    | some (me, r) =>
+      IO.println s!"negative {r.toNat} inv={if Mix.Inv me then 1 else 0}"
+      run me stdin
+    | none => IO.println "negative MEMORY ERROR"
+  | ["8", a0] =>
+    match Mix.down me (BitVec.ofNat 32 a0.toNat!) with
+    | some (me, r) =>
+      IO.println s!"down {r.toNat} inv={if Mix.Inv me then 1 else 0}"
+      run me stdin
+    | none => IO.println "down MEMORY ERROR"
+  | ["9", a0] =>
+    match Mix.truth me (BitVec.ofNat 32 a0.toNat!) with
+    | some (me, r) =>
+      IO.println s!"truth {r.toNat} inv={if Mix.Inv me then 1 else 0}"
+      run me stdin
+    | none => IO.println "truth MEMORY ERROR"
+  | ["10", a0] =>
+    match Mix.after me (BitVec.ofNat 32 a0.toNat!) with
+    | some (me, r) =>
+      IO.println s!"after {r.toNat} inv={if Mix.Inv me then 1 else 0}"
+      run me stdin
+    | none => IO.println "after MEMORY ERROR"
+  | ["11", a0, a1] =>
+    match Mix.sum me (BitVec.ofNat 32 a0.toNat!) (BitVec.ofNat 32 a1.toNat!) with
+    | some (me, r) =>
+      IO.println s!"sum {r.toNat} inv={if Mix.Inv me then 1 else 0}"
+      run me stdin
+    | none => IO.println "sum MEMORY ERROR"
+  | ["12"] =>
     match Mix.get me with
     | some (me, r) =>
       IO.println s!"get {r.toNat} inv={if Mix.Inv me then 1 else 0}"

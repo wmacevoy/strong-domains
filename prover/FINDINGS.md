@@ -19,8 +19,13 @@ here, and an open K4 of the prover's (below).
   one line per method and constructor at each edge (every bit set, only the top bit, 256), its bytes
   the edge's low byte; the comparison's bytes never a null pointer.
 - *prove.sh*: the comparison's C++ under ASan and UBSan, as the claims are run small.
-- *Mix* (sample/rows/mix.h): `~`, a number made bool, htole64, `while`, `break`, `continue`, proved
-  (four loop statements by Haiku agents, one each) and compared: the six rows that had no sample.
+- *Mix* (sample/rows/mix.h): `~`, a number made bool, htole64, `while`, `break`, `continue` (the six
+  rows that had no sample), and a method each for the edges no other sample's values reach (a literal's
+  top bit, a sign widened and compared, `>>` of a top bit, 256 as a condition, `++` and `+=` at the
+  top), proved (four loop statements by Haiku agents, one each) and compared, the edge lines meeting
+  each. The edge lines alone moved no row in the other samples: there the edge is not reached by
+  any argument (A26's conditions are all bools), so those mutants are equivalent there.
+- *Lesson 12* is read again (Alice_Bob PROVED, its red cases refused).
 - *reader.py*: `volatile` refused, by its word and by its type (four refusal cases, each read before).
 - *Lesson 12*: its term.h the prover's own; red/nonce is now a nonce reused, which Frames round 7 still
   lets through and the network turns into the key (course/network/check.sh).

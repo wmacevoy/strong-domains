@@ -10,8 +10,7 @@
 > includes may change what a name in a body means (binding equality, which would close it, needs the
 > file's compile flags in `from/`: the owner's call); a local of a used class declared in a loop; and
 > this batch's last fixes (no preprocessor line in carried text; `needs`, outside and closed-set text
-> checked) have not been reviewed again. Lesson 12 (`course/network`) is not read: its copy of `term.h`
-> predates Frames round 7 (FINDINGS). This notice comes down when those are closed and reviewed. See
+> checked) have not been reviewed again. This notice comes down when those are closed and reviewed. See
 > `prover/FINDINGS.md`.
 
 # prover — a spike: C++ is the source, and the product is a proof
