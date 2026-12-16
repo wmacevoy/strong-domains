@@ -3408,6 +3408,7 @@ def read(cursor):
     comparison needs of a class template."""
     del ABI_FOUND[:]
     CLOSED.clear()
+    no_volatile(cursor)
     if cursor.kind == CK.FUNCTION_DECL:
         k = read_function(cursor)
     else:
@@ -3418,6 +3419,27 @@ def read(cursor):
     if k.sets and k.generic:
         refuse(cursor, "a closed set in a class template (not yet)")
     return k
+
+
+def no_volatile(cursor):
+    """`volatile` refused wherever it is read. Its settled meaning (docs/STRONG_DOMAINS.md, "Threads: as if
+    single-threaded", 2026-11-22): each read of a volatile is an input, any value of its type, and a
+    write is not dropped. The model reads one as a plain variable (`x - x` is 0, two reads are one),
+    which is false of it, so it is refused until that meaning is modelled (queue item 53). By its word
+    and by its type, so a typedef that hides it is refused too. Strong::wipe, whose stores are
+    volatile, is read by its declaration as the wipe (reader.wipe), never by its body."""
+    for t in cursor.get_tokens():
+        if t.spelling == "volatile":
+            refuse(t.cursor, "`volatile`: a read of one is an input, any value of its type, which the model "
+                             "does not say yet (a thread-safe method, docs/STRONG_DOMAINS.md; queue item 53)")
+    for c in cursor.walk_preorder():
+        try:
+            spelled = c.type.get_canonical().spelling
+        except Exception:
+            continue
+        if re.search(r"\bvolatile\b", spelled):
+            refuse(c, "a volatile type (%s): a read of one is an input, any value of its type, which the model "
+                      "does not say yet (a thread-safe method, docs/STRONG_DOMAINS.md; queue item 53)" % spelled)
 
 
 def read_class_for_read(cursor):
