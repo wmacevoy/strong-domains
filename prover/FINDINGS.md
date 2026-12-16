@@ -47,7 +47,14 @@ an exchange claims file's own `q::HOLDS`, and model/ and trusted/ headers known 
 `needs` name must bring the declaration the class reads (subject.py), constants are as their type has
 them, the loop's field is this object's, such a loop is refused, an explicit or partial specialization
 of a template of the set or of the prover's own outside the prover's files is refused, `all` and
-`every_bytes` are forall.h's by declaration, and the prover's headers are known by their bytes. A name is declared
+`every_bytes` are forall.h's by declaration, and the prover's headers are known by their bytes. A
+third round (d671b3d) found two more, each PROVED false there: a claims file defining a constructor of
+the set out of line with its parameters named the other way (the claim named the other constructor),
+and a macro of the program's (`#define most 0xFFFFFFFFu` in the `defined` file; `#define PARTS 0`
+beside a function) that the compiler expands and the text read does not carry. Now a constructor is
+named by its declaration in the class, a claims file may declare no member of a class of the set, and
+a macro of the program's own in the text read, or defined in a `defined` file, is refused. Not
+re-reviewed after that round (three rounds, as briefed); what remains is in the merge report. A name is declared
 again only where none of its spelling is in scope (now of objects, views and values given back too).
 Red, each seen failing on 88ebf8b: the six above in `test_prooc.py`; `binding_guard`, which fails if
 reader.py indexes a table of locals or methods by a spelling (26 lines on 88ebf8b); `hunt_code.py`, a
