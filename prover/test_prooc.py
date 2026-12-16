@@ -227,6 +227,17 @@ REFUSED += [
                             "class E final : public D { public: uint32_t n() const noexcept override { return 1; } };\n"), "field"),
 ]
 
+# `volatile` (docs/STRONG_DOMAINS.md, "Threads: as if single-threaded"): a read of one is an input, any
+# value of its type. Each of these was read as a plain variable before (`x - x` made 0): now refused.
+REFUSED += [
+    ("a volatile field", gauge(fields="private:\n  volatile uint32_t level;\n  uint32_t limit;"), "`volatile`"),
+    ("a volatile local", gauge(extra="  uint32_t twice() const { volatile uint32_t x = level; return x - x; }"), "`volatile`"),
+    ("a volatile parameter", gauge(extra="  uint32_t gap( volatile uint32_t& x ) const { return x - x; }"), "`volatile`"),
+    ("a volatile type by another name, outside the class",
+     gauge(extra="  uint32_t gap( vu& x ) const { return x - x; }").replace("class Gauge {", "typedef volatile uint32_t vu;\nclass Gauge {"),
+     "a volatile type"),
+]
+
 
 def refusals():
     for name, source, expect in REFUSED:
@@ -1409,6 +1420,351 @@ REFUSED_AS = {"nested": "a name that shadows another is not read", "global": "na
 RED += [("names: %s: was PROVED, false at 5000; now %s" % (n, "refused" if n in REFUSED_AS else "not proved"), "Key", key_claim(c, f), 1,
          REFUSED_AS.get(n, "a HOLDS of claims/Key.claims.cpp is not proved"))
         for n, c, f in NAME_CAPTURES]
+
+
+
+# Meaning reds (docs/MEASURE_comparison.md, QUEUE item 64): a row whose meaning is `none` (a bound, a
+# division by 0, a signed overflow, a shift too wide, a `pre`), or the invariant, is out of the
+# comparison's reach on any class that is proved: the proof shows the case never reached, so no run
+# reaches it. Each pair below is a class that does reach it. At the true meaning its proof fails
+# (draft.py leaves the statement); with the row's mutation (measure/mutate.py, the measurement's own),
+# the same class is PROVED. The second half is the pin: were the row's Lean ever relaxed so, this red
+# would say PROVED where it said not proved. Each class is written into the copy, said not compared
+# (what is pinned is the proof, not the run), and proved by draft.py alone, with no proof file but
+# Rising's and Spill's (the draft does not prove a loop over neighbours, or use a part's laws).
+def meaning_class(name, file, text, more="", klass=""):
+    """sample/meaning/FILE holding TEXT, and from/NAME reading it (a function if NAME is lower case),
+    NOT COMPARED; and each other name of KLASS that has no from/ file, a class of the same FILE."""
+    def edit(work):
+        os.makedirs(os.path.join(work, "sample", "meaning"), exist_ok=True)
+        open(os.path.join(work, "sample", "meaning", file), "w").write(text)
+        why = "compared no a meaning red: it reaches what its row makes none\n"
+        open(os.path.join(work, "from", name), "w").write(
+            "meaning/%s%s\n%s%s" % (file, " function" if name[0].islower() else "", more, why))
+        for other in klass.split():
+            if other != name and not os.path.exists(os.path.join(work, "from", other)):
+                open(os.path.join(work, "from", other), "w").write("meaning/%s\n%s" % (file, why))
+    return edit
+
+
+def mutant(row):
+    """The prover in the copy changed by ROW's mutation (measure/mutate.py)."""
+    def edit(work):
+        sys.path.insert(0, os.path.join(work, "measure"))
+        try:
+            import mutate
+            mutate.apply(row, work)
+        finally:
+            sys.path.pop(0)
+            sys.modules.pop("mutate", None)
+    return edit
+
+
+def meaning(head, body, includes="#include <cstdint>\n"):
+    return "#pragma once\n%s\n%s\n" % (includes, body) if head is None else \
+        "#pragma once\n%s\nclass %s\n{\n%s\n};\n" % (includes, head, body)
+
+
+# The draft does not prove a loop over neighbours: Rising's proof is given, the same at both meanings.
+RISING_PROOF = """import RisingOwed
+
+/-! A meaning red's proof (test_prooc.py, D6): of Rising's invariant read with `≤`, the row's mutant
+meaning; at the true meaning (`<`), add_inv's last step fails, since add lets in an equal. -/
+
+namespace Rising
+namespace Proof
+
+theorem new_safe : Rising.new.isSome := by
+  simp [Rising.new]
+
+theorem new_inv : ∀ (me : Rising), Rising.new = some me → Rising.Inv me := by
+  intro me h
+  simp only [Rising.new, Rising.raw] at h
+  cases h
+  exact ⟨by decide, fun i _ hc => by simp at hc⟩
+
+theorem add_safe : ∀ (me : Rising) (t : BitVec 32), Rising.Inv me → (Rising.add me t).isSome := by
+  intro me t hv
+  have hc := hv.1
+  have hk : me.count = 0#32 ∨ me.count = 1#32 ∨ 2#32 ≤ me.count := by bv_omega
+  rcases hk with h0 | h1 | h2
+  · simp [Rising.add, h0, Prooc.set_of_lt]
+  · simp only [Rising.add, h1]
+    simp [Prooc.get_of_lt, Prooc.set_of_lt]
+    split <;> simp
+  · simp [Rising.add, show me.count ≥ 2#32 from h2]
+
+theorem add_inv : ∀ (me : Rising) (t : BitVec 32) (me' : Rising) (r : BitVec 8), Rising.Inv me → Rising.add me t = some (me', r) → Rising.Inv me' := by
+  intro me t me' r hv h
+  obtain ⟨hc, hs⟩ := hv
+  have hk : me.count = 0#32 ∨ me.count = 1#32 ∨ 2#32 ≤ me.count := by bv_omega
+  rcases hk with h0 | h1 | h2
+  · simp [Rising.add, h0, Prooc.set_of_lt] at h
+    obtain ⟨rfl, -⟩ := h
+    exact ⟨by simp, fun i _ hc' => by simp at hc'⟩
+  · have hlt : ¬ (2#32 ≤ me.count) := by bv_omega
+    simp only [Rising.add, h1] at h
+    simp [Prooc.get_of_lt, Prooc.set_of_lt] at h
+    split at h
+    · obtain ⟨rfl, -⟩ := h
+      exact ⟨hc, hs⟩
+    · rename_i hn
+      obtain ⟨rfl, -⟩ := h
+      refine ⟨by simp, fun i hi hc' => ?_⟩
+      simp at hc'
+      have : i = 0 := by omega
+      subst this
+      simp
+      bv_omega
+  · simp [Rising.add, show me.count ≥ 2#32 from h2] at h
+    obtain ⟨rfl, -⟩ := h
+    exact ⟨hc, hs⟩
+
+/-- Everything owed. -/
+theorem owed : Rising.Owed :=
+  { new_safe, new_inv, add_safe, add_inv }
+
+end Proof
+end Rising
+"""
+# Spill's again_safe needs Mark's laws, which the draft does not give: its proof is given (Opener's).
+SPILL_PROOF = """import SpillOwed
+
+/-! A meaning red's proof (test_prooc.py, C34): again_safe as Opener's. At the row's mutant meaning (the
+bytes of a value given back not checked) it holds; at the true meaning, of 17 of 16 bytes, it fails. -/
+
+namespace Spill
+namespace Proof
+
+section
+variable {Mark_S : Type} [Mark.ABI Mark_S] [laws_Mark : Mark.Laws Mark_S]
+include laws_Mark
+
+theorem new_safe : (Spill.new (Mark_S := Mark_S)).isSome := by
+  simp [Spill.new]
+
+theorem new_inv : ∀ (me : Spill), Spill.new (Mark_S := Mark_S) = some me → Spill.Inv (Mark_S := Mark_S) me := by
+  intros; simp [Spill.Inv]
+
+theorem again_safe : ∀ (me : Spill) (n : BitVec 64), Spill.Inv (Mark_S := Mark_S) me → (Spill.again (Mark_S := Mark_S) me n).isSome := by
+  intros
+  have hs := fun (s : Prooc.Bytes) => Mark.Laws.new_s_safe (S := Mark_S) s
+  simp_all [Spill.again, Prooc.Bytes.ofArray, Prooc.span, BitVec.lt_def, BitVec.le_def, Option.bind] <;> (try split) <;> (try split at *) <;> grind
+
+theorem again_inv : ∀ (me : Spill) (n : BitVec 64) (me' : Spill) (r : Prooc.Outcome (Unit)), Spill.Inv (Mark_S := Mark_S) me → Spill.again (Mark_S := Mark_S) me n = some (me', r) → Spill.Inv (Mark_S := Mark_S) me' := by
+  intros; simp [Spill.Inv]
+
+end
+
+/-- Everything owed, of every implementation of what it uses that keeps its laws. -/
+theorem owed : Spill.Owed :=
+  fun Mark_S _ _ => { new_safe := new_safe (Mark_S := Mark_S), new_inv := new_inv (Mark_S := Mark_S), again_safe := again_safe (Mark_S := Mark_S), again_inv := again_inv (Mark_S := Mark_S) }
+
+end Proof
+end Spill
+"""
+STANDS_VIEW = "stands a meaning red: a pointer and its number\n"
+SUBARRAY = '#include <cstdint>\n#include "strong/subarray.h"\n'
+MEANING = [
+    ("A12", "`p[i]` of a view read at its size", "PastView", "pastview.h", meaning("PastView", """  uint32_t last;
+
+public:
+  PastView() noexcept : last( 0 ) {}
+  bool invariant() const { return true; }
+  uint32_t end( const unsigned char* p, uint64_t n ) noexcept
+  {
+    last = p[n];
+    return last;
+  }"""), STANDS_VIEW, "PastView"),
+    ("A13", "`a[i]` of an array of the class read at its count", "PastArray", "pastarray.h", meaning("PastArray", """  uint32_t a[4];
+
+public:
+  PastArray() noexcept : a() {}
+  bool invariant() const { return true; }
+  uint32_t get( uint32_t i ) const noexcept
+  {
+    if ( i > 4 ) return 0;
+    return a[i];
+  }"""), "", "PastArray"),
+    ("A14", "`at( i )` of a window read at its size", "PastAt", "pastat.h", meaning("PastAt", """  uint32_t last;
+
+public:
+  PastAt() noexcept : last( 0 ) {}
+  bool invariant() const { return true; }
+  uint32_t end( Strong::subarray<const unsigned char*> data ) noexcept
+  {
+    last = data.at( data.size() );
+    return last;
+  }""", SUBARRAY), "", "PastAt"),
+    ("A17", "`int - int` that overflows", "Under", "under.h", meaning("Under", """  uint64_t body;
+
+public:
+  Under() noexcept : body( 0 ) {}
+  bool invariant() const { return true; }
+  uint64_t carried( uint64_t n ) noexcept
+  {
+    int body_len = n - 8;
+    int pt_len = body_len - 16;
+    body = (uint64_t)pt_len;
+    return body;
+  }"""), "", "Under"),
+    ("A19", "`/` by a value that may be 0", "Share", "share.h", meaning("Share", """  uint32_t last;
+
+public:
+  Share() noexcept : last( 0 ) {}
+  bool invariant() const { return true; }
+  uint32_t per( uint32_t a, uint32_t b ) noexcept
+  {
+    last = a / b;
+    return last;
+  }"""), "", "Share"),
+    ("A21", "`>>` by a value that may be the width", "Wide", "wide.h", meaning("Wide", """  uint64_t word;
+
+public:
+  Wide() noexcept : word( 0 ) {}
+  bool invariant() const { return true; }
+  uint64_t down( uint64_t n ) const noexcept
+  {
+    if ( n > 64 ) return 0;
+    return word >> n;
+  }"""), "", "Wide"),
+    ("B8", "text's `f[i]` read at its length", "PastText", "pasttext.h", meaning("PastText", """  std::wstring text;
+
+public:
+  PastText() noexcept : text() {}
+  bool invariant() const
+  {
+    if ( !( text.size() <= 8 ) ) return false;
+    return true;
+  }
+  wchar_t at( uint64_t i ) const noexcept
+  {
+    if ( i > text.size() ) return 0;
+    return text[i];
+  }""", "#include <cstdint>\n#include <string>\n"), "", "PastText"),
+    ("C1", "an element written at the array's count", "PastSet", "pastset.h", meaning("PastSet", """  uint32_t a[4];
+
+public:
+  PastSet() noexcept : a() {}
+  bool invariant() const { return true; }
+  void put( uint32_t i, uint32_t x ) noexcept
+  {
+    if ( i > 4 ) return;
+    a[i] = x;
+  }"""), "", "PastSet"),
+    ("C27", "a written window's `set` at its size", "past_window", "pastwindow.h", meaning(None, """inline void past_window( Strong::subarray<unsigned char*> to ) noexcept
+{
+  to.set( to.size(), 1 );
+}""", SUBARRAY), "", "past_window"),
+    ("D8", "a method of a used class called outside its `pre`", "none_given", "once.h", meaning(None, """#ifndef __cpp_contracts
+#define pre( condition )
+#endif
+
+class Once
+{
+public:
+  Once() noexcept : given( false ), v( 0 ) {}
+  void give( uint32_t x ) noexcept
+  {
+    v = x;
+    given = true;
+  }
+  bool any() const noexcept { return given; }
+  uint32_t value() const pre( any() ) { return v; }
+  bool invariant() const { return true; }
+
+private:
+  bool given;
+  uint32_t v;
+};
+
+inline uint32_t none_given() noexcept
+{
+  Once once;
+  return once.value();
+}"""), "uses Once\n", "Once none_given"),
+    ("C34", "a value given back of 17 of 16 bytes kept (Opener's `again`, let take 17)", "Spill", "spill.h", """#pragma once
+#include "made/mark.h"
+#include "made/note.h"
+#include <cstdint>
+#include <stdexcept>
+#include "../../trusted/throws.h"
+#include <string>
+
+class Spill
+{
+public:
+  Spill() noexcept : last() {}
+
+  const Note again( uint64_t n ) THROWS( std::length_error )
+  {
+    if ( n > 17 ) {
+      throw std::length_error( "16 bytes are kept" );
+    }
+    Mark mark( last, 8 );
+    const Note ret( mark, std::string( last, n ) );
+    return ret;
+  }
+
+  bool invariant() const { return true; }
+
+private:
+  char last[16];
+};
+""", "uses Mark\nneeds made/note.h Note\n", "Mark Spill", SPILL_PROOF),
+    ("D5", "a method that breaks the invariant", "Over", "over.h", meaning("Over", """  uint32_t n;
+
+public:
+  Over() noexcept : n( 0 ) {}
+  bool invariant() const { return n < 10; }
+  void bump() noexcept
+  {
+    if ( n > 9 ) return;
+    n = n + 1;
+  }"""), "", "Over"),
+    ("D6", "a method that lets in an equal neighbour, where the invariant's loop says less", "Rising", "rising.h", meaning("Rising", """  uint32_t v[2];
+  uint32_t count;
+
+public:
+  Rising() noexcept : v(), count( 0 ) {}
+  bool add( uint32_t t ) noexcept
+  {
+    if ( count >= 2 ) return false;
+    if ( count > 0 && t < v[count - 1] ) return false;
+    v[count] = t;
+    count = count + 1;
+    return true;
+  }
+  bool invariant() const
+  {
+    if ( !( count <= 2 ) ) return false;
+    for ( uint32_t i = 1; i < count; i++ )
+      if ( !( v[i - 1] < v[i] ) ) return false;
+    return true;
+  }"""), "", "Rising", RISING_PROOF),
+]
+
+
+def meaning_reds():
+    out = []
+    for row, what, name, file, text, more, klass, *proof in MEANING:
+        cls = meaning_class(name, file, text, more, klass)
+        if proof:
+            cls = both(cls, lambda work, name=name, text=proof[0]: open(os.path.join(work, "proofs", name + "Proof.lean"), "w").write(text))
+        out.append(("meaning red %s (true): %s: at the true meaning a statement is not proved" % (row, what), klass, cls, 1,
+                    "FAIL: %s: a proof does not hold" % name if proof else "FAIL: %s: 1 statements LEFT by draft.py" % name))
+        out.append(("meaning red %s (mutant): %s: at the row's mutant meaning, PROVED (the pin)" % (row, what), klass,
+                    both(cls, mutant(row)), 0, "PROVED %s" % name))
+    return out
+
+
+RED += meaning_reds() + [
+    # D16: a part's invariant cannot be broken from the whole (its state is private, changed by its own
+    # proved methods alone), so no class reaches the case; the pin is the other way: with the parts'
+    # invariants left out of the whole's, what the whole's proof rests on is gone, and it fails.
+    ("meaning red D16 (mutant): the invariant of a class with parts, the parts' own left out: Station's proof fails", "Water Tray Station",
+     mutant("D16"), 1, "FAIL: Station: a proof does not hold"),
+]
 
 
 def red():
