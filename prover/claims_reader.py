@@ -102,6 +102,23 @@ def no_specializations(tu, set_usrs):
                       "against the template's model, never a specialization of it" % t.spelling)
 
 
+def no_members_here(tu, source, set_usrs):
+    """Refused: a claims file's own declaration of a member of a class of the set (a constructor or a
+    method defined out of line): C++ would run it, and the claim would be read against the model of the
+    class's own (fresh review, 2026-12-16)."""
+    here = os.path.realpath(source)
+    def walk(c):
+        for x in c.get_children():
+            if x.location.file is None or os.path.realpath(x.location.file.name) != here:
+                continue
+            if x.kind == K.NAMESPACE:
+                walk(x)
+            elif x.semantic_parent is not None and made_from(x.semantic_parent) in set_usrs:
+                refuse(x, "a member of `%s`, a class of the set, declared in the claims file: a claim uses the set's "
+                          "classes as their files have them" % x.semantic_parent.spelling)
+    walk(tu.cursor)
+
+
 def made_from(c):
     """Clang's name for a declaration; of an instance of a template, the template's own, which is what
     its file defines (and the set was read from)."""
@@ -431,7 +448,7 @@ class ProofReader:
                 refuse(e, "the object is asked something before it is made")
             return AskInv(*self.objs[obj][:1], self.objs[obj][1])
         if e.kind == K.CALL_EXPR and e.referenced is not None and e.referenced.kind == K.FUNCTION_DECL \
-                and made_from(e.referenced) == LEAVES_NOTHING_USR:
+                and made_from(e.referenced) == LEAVES_NOTHING_USR and of_trusted(e.referenced, "leaves_nothing", "forall.h"):
             # what the object's destructor would leave of it (model/forall.h; docs/QUEUE.md item 60)
             args = [strip(a) for a in e.get_arguments()]
             o = args[0] if len(args) == 1 else None
@@ -479,7 +496,8 @@ class ProofReader:
             return "make", s
         if s.kind == K.CXX_FOR_RANGE_STMT:
             return "loop", s
-        if s.kind == K.CALL_EXPR and s.referenced is not None and s.referenced.get_usr() == HOLDS_USR:
+        if s.kind == K.CALL_EXPR and s.referenced is not None and s.referenced.get_usr() == HOLDS_USR \
+                and of_trusted(s.referenced, "HOLDS", "forall.h"):
             return "prove", s
         if self.generic and s.kind == K.CALL_EXPR and s.referenced is None and next(s.get_tokens()).spelling == "HOLDS":
             return "prove", s       # (in a template, Clang leaves HOLDS unresolved: its argument's type is not yet known)
@@ -547,7 +565,8 @@ class ProofReader:
             ctor = by[0].referenced if by else None
             ctors = [x for x in ctor.semantic_parent.get_children() if x.kind == K.CONSTRUCTOR
                      and not (x.is_copy_constructor() or x.is_move_constructor())] if ctor is not None else []
-            name = "new_" + "_".join(p.spelling for p in ctor.get_arguments()) if len(ctors) > 1 and args else "new"
+            # (named by its declaration in the class, as the model is: never a redeclaration's names)
+            name = "new_" + "_".join(p.spelling for p in ctor.canonical.get_arguments()) if len(ctors) > 1 and args else "new"
             return Make(v[0].spelling, args, self.classes[named], name), made | {v[0].get_usr()}
         if k == "prove":
             return Prove(self.cond(list(s.get_arguments())[0], made)), made

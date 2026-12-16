@@ -1244,6 +1244,44 @@ RED += [("names: a claims file's specialization of the set's class template: was
          with_env(replace("claims/bounded_of.claims.cpp", '#include "forall.h"\n', '#include "forall.h"\n#ifndef PROOC_RUN\n' + SPEC_ALL + "#endif\n"),
                   READ_ONLY="claims"), 1, "a specialization of `all`")]
 
+def twin(work):
+    """Round three (2026-12-16): a claims file defining a constructor of the set out of line, its
+    parameters named the other way, so that the claim named the other constructor (PROVED on d671b3d)."""
+    os.makedirs(os.path.join(work, "sample", "twin"))
+    open(os.path.join(work, "sample", "twin", "twin.h"), "w").write(
+        "#pragma once\n#include <cstdint>\n\nclass Twin {\npublic:\n  Twin() noexcept : x( 0 ), y( false ) {}\n"
+        "  Twin( bool a, uint8_t b ) noexcept;\n  Twin( uint8_t b, bool a ) noexcept : x( b ), y( a ) {}\n"
+        "  uint8_t get() const noexcept { return x; }\n  bool invariant() const noexcept { return true; }\nprivate:\n"
+        "  uint8_t x;\n  bool y;\n};\n")
+    open(os.path.join(work, "sample", "twin", "twin.cc"), "w").write(
+        '#include "twin.h"\n\nTwin::Twin( bool a, uint8_t b ) noexcept : x( b ), y( a ) {}\n')
+    open(os.path.join(work, "from", "Twin"), "w").write("twin/twin.h\ndefined twin/twin.cc\n")
+    open(os.path.join(work, "claims", "Twin.claims.cpp"), "w").write(
+        '#include <cstdint>\n#include "twin/twin.h"\n#include "forall.h"\n\n'
+        "Twin::Twin( bool b, uint8_t a ) noexcept : x( a ), y( b ) {}\n\n"
+        "CLAIM( made_of_true )\n{\n  for ( uint8_t v : all<uint8_t>() ) {\n    Twin t( true, v );\n"
+        "    HOLDS( t.get() == 1 || ( ( v < 8 || v > 247 ) && t.get() == v ) );\n  }\n}\n")
+
+
+RED += [("names: a claims file's own definition of a constructor of the set: was PROVED, as the other constructor; now refused",
+         "Twin", with_env(twin, READ_ONLY="claims"), 1, "declared in the claims file")]
+
+def macro_share(work):
+    """Round three (2026-12-16): a function reading PARTS, a macro (0) where it stands, a constant (4)
+    as `needs` brings it: read on d671b3d as a / 4; C++ divides by 0."""
+    os.makedirs(os.path.join(work, "sample", "rv"))
+    open(os.path.join(work, "sample", "rv", "t3.h"), "w").write(
+        "#pragma once\n#include <cstdint>\nconst uint32_t PARTS = 4;\n#define PARTS 0\n"
+        "inline uint32_t share( uint32_t a ) noexcept\n{\n  return a / PARTS;\n}\n")
+    open(os.path.join(work, "from", "share"), "w").write("rv/t3.h function\nneeds rv/t3.h PARTS\n")
+
+
+RED += [("names: a macro of the program's in the text read, its definition not carried: was read as the constant; now refused",
+         "share", with_env(macro_share, READ_ONLY="1"), 2, "the macro PARTS, the program's own"),
+        ("names: a macro defined in the `defined` file, read in its bodies: was PROVED as the field; now refused", "Meter",
+         with_env(replace("sample/split/meter.cc", "using namespace Split;\n", "using namespace Split;\n#define most 0xFFFFFFFFu\n"),
+                  READ_ONLY="1"), 2, "a declaration in meter.cc beside")]
+
 RED += [("names: an overload of Strong::wipe in the program's own file: was read as the wipe; now refused", "Key",
          with_env(wipe_twin, READ_ONLY="1"), 2, "prooc: refused")]
 REFUSED_AS = {"nested": "a name that shadows another is not read", "global": "`x`, a number not declared in the claim where it is read"}

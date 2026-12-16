@@ -37,7 +37,17 @@ claims.py binds each domain of the set to its one definition in the file it was 
 hands `--file NAME=FILE`), HOLDS and leaves_nothing to forall.h's by USR, exchange_claims.py refuses a
 second class of an end's spelling; a `defined` file may declare nothing but the class's methods; two
 methods of one name read in a class are refused; a local named as a global the model writes (Prooc,
-BitVec, a domain of the set) is refused. A name is declared
+BitVec, a domain of the set) is refused. A second round (873db33) found, each read or PROVED there: a
+`needs` line bringing a declaration of the spelling other than the one the class binds where it stands
+(n / 1 read, C++ n / 0); a constant under `only` not wrapped to its type (300 read for an unsigned
+char's 44); the invariant's every-element loop bounded by another object's field; a loop in a method
+with a local of the method's name (`largest.loop1`); and on the claims side a specialization, in the
+claims file, of the set's template, of `all` or of `leaves_nothing` (each PROVED as the template),
+an exchange claims file's own `q::HOLDS`, and model/ and trusted/ headers known by their names. Now a
+`needs` name must bring the declaration the class reads (subject.py), constants are as their type has
+them, the loop's field is this object's, such a loop is refused, an explicit or partial specialization
+of a template of the set or of the prover's own outside the prover's files is refused, `all` and
+`every_bytes` are forall.h's by declaration, and the prover's headers are known by their bytes. A name is declared
 again only where none of its spelling is in scope (now of objects, views and values given back too).
 Red, each seen failing on 88ebf8b: the six above in `test_prooc.py`; `binding_guard`, which fails if
 reader.py indexes a table of locals or methods by a spelling (26 lines on 88ebf8b); `hunt_code.py`, a

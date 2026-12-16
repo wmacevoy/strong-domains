@@ -8,6 +8,7 @@ import re
 from clang.cindex import CursorKind as CK
 
 from clang_edge import Unsupported
+import claims_reader
 from cxxtypes import OPTIONS
 from reader import named_as, named_in, outer_constant, refuse, spaces_of
 
@@ -220,7 +221,7 @@ def subject_text(index, path, name, std, builtin, function=False, uses=(), needs
     # (with where its includes are, under SUBJECT: a function that takes a window is not found by its
     # declaration where the window's header is not)
     include = [("-I" + os.environ["SUBJECT"])] if os.environ.get("SUBJECT") else []
-    tu = index.parse(path, args=["-x", "c++", "-std=" + std] + builtin + include + PRE_FLAGS, options=0x200)     # keep going past errors
+    tu = index.parse(path, args=["-x", "c++", "-std=" + std] + builtin + include + PRE_FLAGS, options=0x201)     # keep going past errors; and macros
     here = os.path.abspath(path)
     found = [(c, sp) for c, sp in find_class(tu.cursor, name, function=function)
              if c.location.file and os.path.abspath(c.location.file.name) == here]
@@ -228,6 +229,7 @@ def subject_text(index, path, name, std, builtin, function=False, uses=(), needs
         raise Unsupported("%s: %d definitions of a %s %s (one is wanted)" % (path, len(found), "function" if function else "class", name))
     c, spaces = found[0]
     USR_FOUND.append(c.get_usr())
+    no_program_macros(tu, here, [c.extent])
     # what each name the class reads from outside it binds to in its own file, as C++ binds it there: a
     # `needs` name must bring that declaration, not another of its spelling (fresh review, 2026-12-16)
     outer = {}
@@ -327,6 +329,25 @@ def standard_headers(path):
     return [l.strip() for l in open(path, encoding="utf-8") if re.match(r"\s*#\s*include\s*<[^>]+>\s*$", l)]
 
 
+def no_program_macros(tu, here, extents):
+    """Refused: a macro of the program's own (not the compiler's, a system header's or the prover's) used
+    in the text read, within `extents` of the file `here`. That text is carried as it is written, not as
+    the preprocessor makes it, and the macro's definition is not carried: a `#define most 0xFFFFFFFFu`
+    beside it would mean one thing to the compiler and another to the reader (fresh review, 2026-12-16)."""
+    for m in tu.cursor.get_children():
+        if m.kind != CK.MACRO_INSTANTIATION or m.location.file is None or os.path.abspath(m.location.file.name) != here:
+            continue
+        if not any(e.start.offset <= m.extent.start.offset < e.end.offset for e in extents):
+            continue
+        d = m.referenced
+        f = d.location.file if d is not None else None
+        if f is None or d.location.is_in_system_header or claims_reader.trusted(f.name):
+            continue
+        raise Unsupported("%s:%d: the macro %s, the program's own (%s:%d), in the text read: it is read as written, and its "
+                          "definition is not carried (not yet)" % (os.path.basename(here), m.location.line, m.spelling,
+                                                                   os.path.basename(f.name), d.location.line))
+
+
 def defined_text(index, path, name, std, builtin, only=False, usr=None):
     """The definitions, in a source file, of the methods and constructors of class `name` (the class
     whose USR is `usr`: never another of its spelling) that are read (all of them, or those `only`
@@ -335,7 +356,7 @@ def defined_text(index, path, name, std, builtin, only=False, usr=None):
     else (beside its includes and its using-directives at file scope, which are carried), as a name it
     declared would mean there what it does not where the bodies are read (fresh reviews, 2026-12-16)."""
     include = [("-I" + os.environ["SUBJECT"])] if os.environ.get("SUBJECT") else []
-    tu = index.parse(path, args=["-x", "c++", "-std=" + std] + builtin + include + PRE_FLAGS, options=0x200)
+    tu = index.parse(path, args=["-x", "c++", "-std=" + std] + builtin + include + PRE_FLAGS, options=0x201)
     here = os.path.abspath(path)
     data = open(path, "rb").read()
     out = ["/* defined in %s: */" % os.path.basename(path)]
@@ -350,6 +371,8 @@ def defined_text(index, path, name, std, builtin, only=False, usr=None):
         for x in c.get_children():
             if not (x.location.file and os.path.abspath(x.location.file.name) == here):
                 continue
+            if x.kind in (CK.INCLUSION_DIRECTIVE, CK.MACRO_INSTANTIATION):
+                continue        # (a macro used is no_program_macros's)
             if x.kind == CK.NAMESPACE and x.spelling:
                 walk(x, False)
             elif not (ours(x) or (top and x.kind == CK.USING_DIRECTIVE)):
@@ -357,6 +380,8 @@ def defined_text(index, path, name, std, builtin, only=False, usr=None):
                                   "read where the class is, where a name it declares would mean otherwise)"
                                   % (os.path.basename(path), x.location.line, os.path.basename(path), name))
     walk(tu.cursor, True)
+    no_program_macros(tu, here, [c.extent for c in tu.cursor.walk_preorder() if ours(c) and c.location.file
+                                 and os.path.abspath(c.location.file.name) == here])
     for c in tu.cursor.walk_preorder():
         if (c.kind in (CK.CXX_METHOD, CK.CONSTRUCTOR) and c.is_definition() and c.location.file
                 and os.path.abspath(c.location.file.name) == here and ours(c) and c.lexical_parent.kind != CK.CLASS_DECL):

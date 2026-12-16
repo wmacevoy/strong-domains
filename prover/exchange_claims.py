@@ -285,7 +285,8 @@ class Claim:
         if not cursors:
             return "True"
         c, rest = strip(cursors[0]), cursors[1:]
-        if c.kind == K.CALL_EXPR and c.referenced is not None and c.referenced.get_usr() == HOLDS_USR:
+        if c.kind == K.CALL_EXPR and c.referenced is not None and c.referenced.get_usr() == HOLDS_USR \
+                and of_trusted(c.referenced, "HOLDS", "forall.h"):
             t, opt = self.prop(list(c.get_arguments())[0])
             p = "Network.Holds %s" % t if opt else t
             after = self.stmts(rest, outer)
@@ -452,6 +453,8 @@ def main():
     claims = []
     try:
         no_specializations(tu, set())
+        claims_reader.no_members_here(tu, args.source, {claims_reader.made_from(d) for d in tu.cursor.walk_preorder()
+                                                        if d.kind in (K.CLASS_DECL, K.STRUCT_DECL) and d.spelling in (a, b) and d.is_definition()})
         for c in tu.cursor.get_children():
             if (c.kind == K.FUNCTION_DECL and c.is_definition() and c.spelling.startswith("claim_")
                     and c.location.file and os.path.realpath(c.location.file.name) == here):

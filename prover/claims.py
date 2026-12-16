@@ -432,6 +432,7 @@ def main():
             if usr is not None:
                 (functions if kind == "function" else classes)[usr] = name
         claims_reader.no_specializations(tu, set(classes) | set(functions))
+        claims_reader.no_members_here(tu, args.source, set(classes))
         read = claims_reader.read(tu, args.source, args.klass, classes, functions)
     except claims_reader.Refused as e:
         sys.exit("proofs: REFUSED: %s" % e)
