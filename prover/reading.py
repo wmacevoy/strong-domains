@@ -83,18 +83,29 @@ def statement(path, name, as_name, flags):
     """The text of gen/Reading/COwed.lean, or No."""
     configure_libclang()
     index = ci.Index.create()
-    tu = index.parse(path, args=flags)
+    tu = index.parse(path, args=flags, options=ci.TranslationUnit.PARSE_DETAILED_PROCESSING_RECORD)
     if [d for d in tu.diagnostics if d.severity >= ci.Diagnostic.Error]:
         raise No("%s does not compile as read here" % path)
     classes = [c for c in tu.cursor.walk_preorder() if c.kind in (K.CLASS_DECL, K.STRUCT_DECL) and c.is_definition()
                and c.spelling == name and c.location.file and os.path.abspath(c.location.file.name) == path]
     if len(classes) != 1:
         raise No("%d definitions of a class %s in %s" % (len(classes), name, path))
+    # The tokens are as written, not as the preprocessor makes them: a macro or a directive in the
+    # class would let a tree match words that do not mean what they say (the review of 2026-12-16).
+    k = classes[0]
+    within = lambda c: c.location.file and os.path.abspath(c.location.file.name) == path \
+        and k.extent.start.offset <= c.location.offset < k.extent.end.offset
+    if any(c.kind == K.MACRO_INSTANTIATION and within(c) for c in tu.cursor.get_children()):
+        raise No("a macro used in the class")
+    if any(t.spelling == "#" for t in tu.get_tokens(extent=k.extent)):
+        raise No("a preprocessor directive in the class")
     fields, ctors, methods = [], [], []
     for m in classes[0].get_children():
         if m.kind == K.CXX_ACCESS_SPEC_DECL:
             continue
         if m.kind == K.FIELD_DECL:
+            if m.is_bitfield():
+                raise No("the field %s is a bit-field" % m.spelling)
             t = tag(m.type)
             if t not in LEAN:
                 raise No("the field %s is of a type outside family 1 (%s)" % (m.spelling, t))

@@ -3001,6 +3001,16 @@ READING_REDS = [
     ("Bits", "A15: the model's `|` and `^` swapped (put)", mutant("A15"), "Proof", "put_agrees"),
     ("Gauge", "the tree's `>` copied as `>=` (set)", None, "Proof", "set_text"),
     ("Gauge", "the tree binds `value` in set to setLimit's parameter", None, "Proof", "set_text"),
+    # The review of 2026-12-16 (each was a false "reading checked" before Cxx.lean's printer held it):
+    ("Gauge", "the tree takes set's `level = value` into its `if`, with no braces", None, "Proof", "set_text"),
+    ("Gauge", "the tree puts all of set's body in its qualifiers, and none in its body", None, "Proof", "set_text"),
+]
+
+# What reading.py must refuse to state (the review of 2026-12-16): words that mean other than they say.
+READING_REFUSED = [
+    ("a macro used in the class", "#define T32 level = 5; uint32_t\n", "T32 x = 1;", ""),
+    ("a preprocessor directive in the class", "", "uint32_t x = 1;", "#if 1\n#endif\n"),
+    ("the field level is a bit-field", "", "uint32_t x = 1;", ""),
 ]
 
 
@@ -3016,7 +3026,13 @@ def reading_reds():
             subprocess.run(["sh", os.path.join(HERE, "capped.sh"), LEAN, "-o", m + ".olean", m + ".lean"], cwd=pre,
                            env=dict(os.environ, LEAN_PATH="."), capture_output=True, check=True)
         tree_edits = {"the tree's `>` copied as `>=` (set)": ('(.bin .gt (.name "value" 462)', '(.bin .ge (.name "value" 462)'),
-                      "the tree binds `value` in set to setLimit's parameter": ('(.set "level" 804 (.name "value" 462))', '(.set "level" 804 (.name "value" 569))')}
+                      "the tree binds `value` in set to setLimit's parameter": ('(.set "level" 804 (.name "value" 462))', '(.set "level" 804 (.name "value" 569))'),
+                      "the tree takes set's `level = value` into its `if`, with no braces": (
+                          '(.block (.seq (.ite (.bin .gt (.name "value" 462) (.name "limit" 822)) (.set "value" 462 (.name "limit" 822)) false Cxx.Stmt.skip) (.set "level" 804 (.name "value" 462))))',
+                          '(.block (.ite (.bin .gt (.name "value" 462) (.name "limit" 822)) (.seq (.set "value" 462 (.name "limit" 822)) (.set "level" 804 (.name "value" 462))) false Cxx.Stmt.skip))'),
+                      "the tree puts all of set's body in its qualifiers, and none in its body": (
+                          'quals := ["noexcept"]\n  body := (.block (.seq (.ite (.bin .gt (.name "value" 462) (.name "limit" 822)) (.set "value" 462 (.name "limit" 822)) false Cxx.Stmt.skip) (.set "level" 804 (.name "value" 462))))',
+                          'quals := tokens_set.drop 8\n  body := Cxx.Stmt.skip')}
         for i, (klass, what, edit, part, theorem) in enumerate([(c, "as it is", None, None, None) for c in ("Gauge", "Bits")] + READING_REDS):
             work = os.path.join(d, "w%d" % i)
             shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("build", "gen", "__pycache__"))
@@ -3056,6 +3072,15 @@ def reading_reds():
             else:
                 want = "%s%s, at %s" % (klass, part, theorem)
                 check("reading red: %s: %s: refused (%s)" % (klass, what, failed), failed == want, out[-300:])
+        for i, (why, define, decl, directive) in enumerate(READING_REFUSED):
+            src = os.path.join(d, "R%d.hpp" % i)
+            field = "uint32_t level : 4;" if "bit-field" in why else "uint32_t level;"
+            open(src, "w").write("#pragma once\n#include <cstdint>\n%sclass R\n{\npublic:\n  R() noexcept { level = 0; }\n"
+                                 "%s  uint32_t h() noexcept { %s return level; }\n  bool invariant() const { return true; }\n"
+                                 "private:\n  %s\n};\n" % (define, directive, decl, field))
+            r = subprocess.run([sys.executable, os.path.join(HERE, "reading.py"), src, "--class", "R", "-o", os.path.join(d, "o%d" % i)],
+                               capture_output=True, text=True)
+            check("reading refused: %s" % why, r.returncode == 3 and why in r.stdout + r.stderr, (r.stdout + r.stderr)[-200:])
 
 
 def laws_from_source(gen=os.path.join(HERE, "gen")):

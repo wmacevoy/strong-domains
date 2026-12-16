@@ -65,11 +65,16 @@ Decided by the worker within the owner's shape, for the owner to overrule; built
    ([conv.prom], [expr.arith.conv], [expr.ass], [stmt.return]) from the checked types, so the Lean tree
    has no conversion nodes and the reader's `Conv`s are trusted for nothing; and the printer puts in
    every parenthesis C++'s precedence needs ([expr]) and an `if`'s braces where an `else` would bind to
-   it ([stmt.if]), so two trees print one text alike only if they are one parse.
+   it ([stmt.if]), and a branch that is not one statement prints as no text does, so two trees print one
+   text alike only if they are one parse. The words a tree gives no meaning to (a type's, a method's
+   qualifiers) are each one of a few type and qualifier words, or print as no text does; and
+   reading.py refuses a class with a macro, a directive or a bit-field in it, since its tokens are as
+   written, not as preprocessed. (These five came from the fresh review before the first merge: each
+   was a wrong reading that reached "reading checked", and each is now a red in `reading_reds`.)
 5. *What stays trusted.* Cxx.lean (each definition cites its clause: the K4, "Cxx.exec says what C++
    says", read by a person), reading.py (Clang's tokens and binding, the statement), and the words the
-   tree gives no meaning to (a type's words, `const`, `noexcept`): checked equal to the text, used by no
-   construct of family 1; what `const` and `noexcept` mean for what is owed is rows D10 and D12, still
+   tree gives no meaning to (a type's words, `const`, `noexcept`): checked equal to the text and to a
+   short list of such words, used by no construct of family 1; what `const` and `noexcept` mean for what is owed is rows D10 and D12, still
    the reader's.
 
 Built (branch `prover-cxx-exec`): `prove.sh` says per class `READING C: reading checked` or `READING C:

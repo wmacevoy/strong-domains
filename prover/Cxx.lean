@@ -241,7 +241,8 @@ def exec (rt : Option Ty) : Stmt → St → Option Flow
   | .set _ d e, s => assign d e s
   | .decl _ _ d t e, s => (eval s e).bind fun v =>
       if (s.locals.find d).isSome then none else some (.go { s with locals := s.locals ++ [⟨d, t, some (v.conv t)⟩] })
-  | .ite c t _ e, s => (eval s c).bind fun v => if v.truth then exec rt t s else exec rt e s
+  | .ite c t hasElse e, s => (eval s c).bind fun v =>
+      if v.truth then exec rt t s else if hasElse then exec rt e s else some (.go s)
   | .ret none, s => match rt with
       | none => some (.back s.fields none)
       | some _ => none
@@ -341,19 +342,41 @@ def Stmt.dangles : Stmt → Bool
   | .ite _ _ true e => e.dangles
   | _ => false
 
+/-- Words a tree may give that its meaning does not read: a type's words (the type itself is the
+declaration's `:` tag, which Clang gives), and a method's qualifiers. Each is one of a few words that
+no expression or statement of the family is made of, so no code can be hidden in them; any other
+prints as a word no text has (the review of 2026-12-16: a `quals` that took the whole body). -/
+def typeWords : List String :=
+  ["bool", "void", "int", "unsigned", "signed", "char", "short", "long", "const", "std", "::",
+   "uint8_t", "uint16_t", "uint32_t", "uint64_t", "int8_t", "int16_t", "int32_t", "int64_t"]
+
+def qualWords : List String := ["const", "noexcept"]
+
+def only (allowed : List String) (ws : List String) : List String :=
+  ws.map fun w => if allowed.elem w then w else "⟨not one of the words allowed here⟩"
+
+/-- A branch of an `if` is one statement ([stmt.if]/1): a tree that has a sequence, or nothing,
+there prints as no text does (else `if (c) a; b;` would print alike as `a` and `b` both in the branch
+and `b` after it: the review of 2026-12-16). -/
+def branch (s : Stmt) (ws : List String) : List String :=
+  match s with
+  | .seq _ _ | .skip => ["⟨not one statement⟩"]
+  | _ => ws
+
 def Stmt.tokens : Stmt → List String
   | .skip => []
   | .seq a b => a.tokens ++ b.tokens
   | .block s => ["{"] ++ s.tokens ++ ["}"]
   | .set x d e => [x, "@" ++ toString d, "="] ++ e.tokens ++ [";"]
-  | .decl type x d t e => type ++ declared x d t.tag ++ ["="] ++ e.tokens ++ [";"]
+  | .decl type x d t e => only typeWords type ++ declared x d t.tag ++ ["="] ++ e.tokens ++ [";"]
   | .ite c t hasElse e =>
       ["if", "("] ++ c.tokens ++ [")"] ++
-      (if hasElse then (if t.dangles then ["{"] ++ t.tokens ++ ["}"] else t.tokens) ++ ["else"] ++ e.tokens else t.tokens)
+      (if hasElse then (if t.dangles then ["{"] ++ branch t t.tokens ++ ["}"] else branch t t.tokens) ++ ["else"] ++ branch e e.tokens
+       else branch t t.tokens)
   | .ret none => ["return", ";"]
   | .ret (some e) => ["return"] ++ e.tokens ++ [";"]
 
-def Param.tokens (p : Param) : List String := p.type ++ declared p.word p.d p.t.tag
+def Param.tokens (p : Param) : List String := only typeWords p.type ++ declared p.word p.d p.t.tag
 
 def Param.list : List Param → List String
   | [] => []
@@ -361,8 +384,9 @@ def Param.list : List Param → List String
   | p :: ps => p.tokens ++ [","] ++ Param.list ps
 
 def Method.tokens (m : Method) : List String :=
-  m.result ++ declared m.name m.d (match m.rt with | some t => t.tag | none => "void") ++
-  ["("] ++ Param.list m.params ++ [")"] ++ m.quals ++ m.body.tokens
+  only typeWords m.result ++ declared m.name m.d (match m.rt with | some t => t.tag | none => "void") ++
+  ["("] ++ Param.list m.params ++ [")"] ++ only qualWords m.quals ++
+  (match m.body with | .block _ => m.body.tokens | _ => ["⟨not a body⟩"])
 
 /-! For the kernel to be shown that a tree's meaning is a model: unfold both, and take each branch on
 both sides. -/
