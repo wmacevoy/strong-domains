@@ -293,6 +293,38 @@ differed), C28 (nothing printed reads what a destructor leaves; Key's claims cat
 | D13 | none needed beyond C28 (the measurement's mutation did not reach) | - |
 | E1-E9, F1-F17 | out of the comparison's reach: each needs a meaning red of its own (the audit pins the form of E, three claims reds pin F3, F10, F14) | meaning red |
 
+## After the batch (2026-12-16, branch prover-meaning-reds)
+
+The rows the batch targeted, measured again by the committed harness (`prover/measure/`, which now
+also runs each row's meaning reds on its mutant), on the burst server, against the branch's own
+baseline (`judge.sh`). "Caught" is now caught by the comparison **or by the row's meaning red** (a red
+case of test_prooc.py that fails on the mutant): two instruments, said apart below.
+
+| Row | Before | After | By |
+|---|---|---|---|
+| A12 A13 A14 A17 A19 A21 B8 C1 C27 C34 D8 | missed (a `none` relaxed) | caught | meaning red: a class reaching the case, PROVED on the mutant |
+| D5 D6 | missed (invariant weakened) | caught | meaning red: a class breaking its invariant |
+| D16 | missed by the comparison; Station's and Lowest's proofs fail | the same, now held by a red case | `meaning red D16 (mutant)`: Station's proof seen failing |
+| C13 | caught at Ration only | caught at Ration, Keeper, Opener, Pile | the outcome's word (`ended`); Lowest, smaller, least_or_throw (users) still agree, Courier not compared |
+| C18 | missed | caught at Lowest, least_or_throw | the outcome's word; smaller still agrees |
+| A7 A22 A29 C11 C12 | no sample | caught | Mix, compared (C11, C12 its proof fails too) |
+| C9 | no sample | its proof fails (Mix) | the comparison agrees: Mix's `while` always runs once, where do-while is the same |
+| A1 A5 A20 A23s A26 C2 | missed (values never at the edge) | caught at Mix | Mix's edge methods and the edge lines; the other classes unchanged (each mutant equivalent there: e.g. A26's conditions are all bools) |
+| C3 | missed | caught at Mix | run alone: the row's full run was ended by its 2 GB cap in Mix's proof (exit 143), twice; Mix's comparison then run by hand on the mutant, and differs at line 52 |
+| A16 | caught at Key | the same; Mix's proof fails | Mix has no `+` that overflows outside a loop's count |
+| C28, B3, B4, C29 | missed | missed | not done (below) |
+
+**Counts.** Caught, of 126: 31 before; after, **56** (31, and 13 by meaning reds, C18, A7 A22 A29 C11
+C12, A1 A5 A20 A26 C2 C3), and C9 and D16 seen by a proof failing. Of the worst cases (PROVED and not
+caught) the table above lists: every `none` relaxed and both weakened invariants are now pinned, and
+`.ended` for `.thrown` is printed. Still PROVED and not caught at some class: C13 and C18 at the
+classes that only pass a throw on (Lowest's users), A16, C2 at Latch, C29, B4, A10, A15, A25, A27, C4, C6,
+C14, D2 (not targeted). E and F (26) are still out of the comparison's reach, as before.
+
+**Not done:** C28 (the comparison prints nothing a destructor leaves; Key's claims catch it); B3, B4,
+C29 (a script line each, in greater, Twice, Gather: not reached by an edge line, left); the D5 row's
+"each conjunct printed" (pinned by its red instead).
+
 ## What was not done
 
 - The exchange claims (`exchange_claims.py`, `model/runs.h`) are not enumerated in the proposal and
