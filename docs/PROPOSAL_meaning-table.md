@@ -1,8 +1,39 @@
 # Proposal: a meaning table, and the prover's toolchain as claim-boundary domains
 
 Written by Claude Opus 5.5 on 2026-12-16 for the principal, on the owner's word (below). A time-boxed
-proposal (2.5 agent hours): read and counted, nothing built. Status: **proposed**. It proposes a
-change of the prover's fundamental shape (SE1/D14, SE1/W14), which is the owner's to decide.
+proposal (2.5 agent hours): read and counted, nothing built. Status: **decided in shape, 2026-12-16**
+(below), nothing built. It proposed a change of the prover's fundamental shape (SE1/D14, SE1/W14),
+which the owner has decided.
+
+## Decided
+
+The owner, 2026-12-16, verbatim: "i agree with the previous idea of the shape", and he asked for
+"the row-by-row measurement". "The previous idea of the shape" is the principal's, put to him with
+this proposal: the C++ subset's meaning said once, in Lean, as `Cxx.exec` (undefined behaviour is
+`none`); the reader made untrusted, its tree checked by the kernel (the tree printed back equals the
+tokens clang gave, and the model equals `Cxx.exec` of the tree); the meaning table below as its index.
+
+| Part of this proposal | Under the decision |
+|---|---|
+| Part 1, the meaning table (rows A to F, the counts) | **adopted, as the index** of `Cxx.exec`: a row names a construct and where its meaning is said, and is what proofs and reports cite. It is no longer the trusted text itself |
+| A row's Lean template, filled by a trusted emitter (Part 2, *Emission*; *Where the table should live*, "the emitter's Lean ... read from it") | **replaced by `Cxx.exec`**: the meaning is said once, in Lean, and the model is checked equal to it by the kernel, not produced by trusted templates |
+| The row check (each node matched against its row's pattern and the clang cursor, ~1,100-1,700 lines trusted) | **replaced** by the kernel's two checks: printed back, the tree equals the tokens; the model equals `Cxx.exec` of the tree. The K4 left is "`Cxx.exec` says what C++ says", one clause per construct, read by a person |
+| Find untrusted, check trusted (Part 2): the reader leaves the audit | **adopted**, in the semantics' form |
+| The tree serialised as the seam (`gen/C.tree`), binding by clang's declaration plus file and offset, not USR alone | **adopted, as the first step** (queue item 62) |
+| For the owner, 3(a): mutate each row's Lean once and record what the comparison misses | **asked for**: "the row-by-row measurement" (queue item 64, started 2026-12-16) |
+| For the owner, 3(b) (the comparison under UBSan) and 4 (compile flags in `from/`) | not decided by this |
+| The trusted-line estimates (6,500 to 8,500) | made for the template shape; not re-estimated for `Cxx.exec` |
+
+The start is `prover/spike-tree/` (oopc, 2026-11-18): `Cxx.lean` (262 lines) and `tree.py`, Gauge
+and Climb checked by the kernel, 18 breaks refused (`sh prover/spike-tree/red.sh`). Queue item 25
+was this idea's first statement; items 62 to 64 are its form, decided:
+
+1. **The tree as the single seam** (item 62): written to a file, each name as clang's declaration
+   plus file and offset; every later stage reads it, not `cxxtypes.OPTIONS` or regexes over generated
+   Lean; the generated Lean byte-identical.
+2. **`Cxx.exec`, construct family by family** (item 63): each class reported "reading checked" or
+   "reading trusted".
+3. **The row-by-row measurement** (item 64): what the whole-sample comparison notices, row by row.
 
 The owner, 2026-12-16: "proving the prover seems like where the auditing effort should go. I don't
 know how much of that makes sense; it seems like mostly k4 to me: this in C++ means that in Lean. It
