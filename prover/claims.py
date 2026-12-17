@@ -64,7 +64,7 @@ import clang.cindex as ci
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from clang_edge import configure_libclang, probe   # noqa: E402
-from cxxtypes import LEAN_WORDS, dom_op, dom_type, given_args, naming, owed_over_laws, seen_by_laws   # noqa: E402
+from cxxtypes import LEAN_WORDS, convert, dom_op, dom_type, given_args, naming, owed_over_laws, seen_by_laws   # noqa: E402
 import treefile   # noqa: E402
 
 
@@ -74,7 +74,7 @@ def op(name, what):
     given = given_args(name)
     return "(%s%s)" % (dom_op(name, what), given) if given else dom_op(name, what)
 import claims_reader   # noqa: E402
-from cxx import (Bin, Cmp, Lit, LNot, Logic, Name,   # noqa: E402
+from cxx import (Bin, Cmp, Conv, Lit, LNot, Logic, Name,   # noqa: E402
                  AllBytes, AllOf, Ask, AskInv, CallDo, CallFn, Choose, Do, LeavesNothing, Make, Prove, SeqByte, SeqSize, Window, walk)
 
 # A C++ name is written as itself, or, where Lean would read it as one of its own words or as a name a
@@ -156,6 +156,8 @@ class Owed:
             args = "".join(" (%s)" % self.argument(a, state, gets) for a in (e.args or []))
             gets.append((fuel.split() + [r], "%s %s%s%s = some (%s, %s)" % (self.oop(e.obj, e.klass, e.method), fuel, me, args, me, self.gave(e.klass, e.method, r))))
             return r
+        if isinstance(e, Conv):       # a conversion, to its type's width (claims_reader.value)
+            return convert(self.number(e.e, state, gets), e.src, e.dst)
         if isinstance(e, Bin):        # + - % & on one unsigned type: modulo 2^w, as C++ (claims_reader.number)
             return "(%s %s %s)" % (self.number(e.a, state, gets), {"&": "&&&"}.get(e.op, e.op), self.number(e.b, state, gets))
         if isinstance(e, CallFn):

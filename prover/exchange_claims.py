@@ -41,7 +41,7 @@ from clang.cindex import CursorKind as K, TypeKind as TK
 from clang_edge import configure_libclang, operator_of, probe
 import claims_reader   # noqa: E402
 import treefile
-from claims_reader import HOLDS_USR, no_specializations, of_trusted, strip, trusted, width
+from claims_reader import HOLDS_USR, conversion, int_type, no_specializations, of_trusted, strip, trusted, width
 
 TERM_OPS = {"pub": ["bv64"], "key": [], "pair": ["term", "term"], "first": ["term"], "second": ["term"],
             "is_pub": ["term"], "number": ["term"], "seal": ["term", "term", "term"],
@@ -128,6 +128,22 @@ class Claim:
 
     def expr(self, e, want=None):
         e = strip(e)
+        x = conversion(e)
+        if x is not None:
+            # a conversion is read only where it changes nothing a claim could tell (a bool made a bool),
+            # or of a literal, as C++ converts it; else refused (docs/QUEUE.md item 69: a cast was read as
+            # nothing, `static_cast<uint8_t>( x )` as x)
+            dst = self.type_of(e.type, e)
+            if dst == "bool" and x.type.get_canonical().kind == TK.BOOL:
+                return self.expr(x, want)
+            lit = strip(x)
+            if dst.startswith("bv") and lit.kind == K.INTEGER_LITERAL:
+                n = int("".join(t.spelling for t in lit.get_tokens()).lower().rstrip("ul"), 0)
+                return "(%d#%s)" % (n % (1 << int(dst[2:])), dst[2:]), dst, False
+            if lit.kind != K.INTEGER_LITERAL:
+                refuse(e, "a conversion of `%s` to `%s`, in an exchange's claims (not yet: compare numbers of one type)"
+                          % (x.type.spelling, e.type.spelling))
+            e = lit     # (a literal made other than a number: refused below)
         if e.kind == K.INTEGER_LITERAL:
             w = want or (self.type_of(e.type, e) if e.type.kind != TK.INT else None)
             if w is None or not w.startswith("bv"):
@@ -160,8 +176,13 @@ class Claim:
 
     def compare(self, e, op, a, b, whole=False):
         """`whole`: an end's operator== that is `= default` (G5): two ends compared whole, every field."""
+        a, b = self.unwidened(a), self.unwidened(b)
         ta, tb = self.peek(a), self.peek(b)
         w = ta if ta and ta.startswith("bv") else tb if tb and tb.startswith("bv") else None
+        for x in (a, b):
+            if w and strip(x).kind == K.INTEGER_LITERAL and \
+                    int("".join(t.spelling for t in strip(x).get_tokens()).lower().rstrip("ul"), 0) >> int(w[2:]):
+                refuse(x, "a literal compared with a number of %s bits that does not hold it" % w[2:])
         xa, xb = self.expr(a, w), self.expr(b, w)
         ya = xa[1]
         if whole and ya == xb[1] and ya.startswith("obj:"):
@@ -177,6 +198,26 @@ class Claim:
         t, o = self.bind([xa, xb], lambda v: "(%s %s %s)" % (v[0], lop, v[1]))
         return t, "prop", o
 
+    @staticmethod
+    def unwidened(e):
+        """A side of a comparison without the conversions that change no value of it, which C++ makes to
+        compare two numbers as one type: of an unsigned number or a bool to a type at least as wide (to an
+        int, wider), and of a literal."""
+        while True:
+            e = strip(e)
+            x = conversion(e)
+            if x is None or e.type.get_canonical().kind == TK.BOOL:
+                return e
+            dst = int_type(e.type, e)
+            if strip(x).kind == K.INTEGER_LITERAL:
+                if int("".join(t.spelling for t in strip(x).get_tokens()).lower().rstrip("ul"), 0) >> (dst.width - dst.signed):
+                    return e
+            else:
+                src = int_type(x.type, x)
+                if src.signed or dst.width < src.width or (dst.signed and dst.width == src.width):
+                    return e
+            e = x
+
     def peek(self, e):
         e = strip(e)
         if e.kind == K.INTEGER_LITERAL:
@@ -188,9 +229,13 @@ class Claim:
 
     def operands(self, e):
         """The operands of a call, as written: of an operator method, both sides."""
+        def callee(c):      # (the operator, through the decay of a function to its pointer: no value of the claim's)
+            while c.kind in (K.UNEXPOSED_EXPR, K.PAREN_EXPR) and len(list(c.get_children())) == 1:
+                c = list(c.get_children())[0]
+            return c
         return [c for c in e.get_children()
-                if not (strip(c).kind == K.DECL_REF_EXPR and strip(c).referenced is not None
-                        and strip(c).referenced.kind in (K.CXX_METHOD, K.FUNCTION_DECL))]
+                if not (callee(c).kind == K.DECL_REF_EXPR and callee(c).referenced is not None
+                        and callee(c).referenced.kind in (K.CXX_METHOD, K.FUNCTION_DECL))]
 
     def on(self, e):
         """The object a method is called on, as an expression."""
