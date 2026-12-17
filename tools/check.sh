@@ -10,6 +10,8 @@
 #                                and the proofs and red cases of each NAME changed (a sample, a class of
 #                                the prover's own, or a lesson's). 80 s with no NAME, 162 s with quick
 #     tools/check.sh --lite      the prover's own tests alone
+#     (--narrow, --lite and the whole check first run tools/consumer-names.sh: no consumer named under
+#     prover/ outside prover/FINDINGS.md, REQ13/CON-1)
 #     tools/check.sh --gosh-lint gosh's lint by this prover: gosh read and linted, nothing proved, no Lean
 #     tools/check.sh --gosh      gosh's proofs by this prover alone: with --lite, the whole check in two
 #                                runs, for a machine that cannot hold both lanes at once (2026-12-13: the
@@ -71,6 +73,7 @@ prover_lane() {
     # 1. The prover's own tests: first the judge (what it writes of its own classes is what is committed;
     # not run here until 2026-11-29, when it was found failing on main), then the red cases.
     mkdir -p build
+    sh tools/consumer-names.sh || { echo "check: FAIL: a consumer named in the prover (tools/consumer-names.sh)"; exit 1; }
     PATH="$(dirname "$LEAN"):$PATH" sh prover/judge.sh || { echo "check: FAIL: the judge (prover/judge.sh)"; exit 1; }
     PATH="$(dirname "$LEAN"):$PATH" "$PYTHON" prover/test_prooc.py > build/prover-tests.log 2>&1 || { tail -n 20 build/prover-tests.log; echo "check: FAIL: the prover's own tests (log: build/prover-tests.log)"; exit 1; }
     echo "prover: its own tests pass ($(grep -c . build/prover-tests.log) lines: build/prover-tests.log)"
@@ -138,6 +141,7 @@ if [ "$MODE" = narrow ]; then
     [ -n "$NAMES" ] || echo "narrow: no NAME given: no proof run, only what reaches every sample"
     start=$(date +%s)
     mkdir -p build
+    sh tools/consumer-names.sh || { echo "check: FAIL: a consumer named in the prover (tools/consumer-names.sh)"; exit 1; }
     classes=$(sed -n 's/^sh prove.sh \(.*\) >>\{0,1\} build\/judge.log.*/\1/p' prover/judge.sh | tr '\n' ' ')
     (cd prover && READ_ONLY=claims SUBJECT=$PWD/sample sh prove.sh $classes) > build/narrow-read.log 2>&1 \
         || { tail -n 5 build/narrow-read.log; echo "check: FAIL: a class of the prover's own is no longer read as it was (log: build/narrow-read.log)"; exit 1; }

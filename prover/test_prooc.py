@@ -578,9 +578,9 @@ RED = [
      replace("sample/strong/tank.h", "bounded<0, FULL, uint32_t>", "bounded<-1, FULL, uint32_t>"), 1, "cannot be narrowed"),
     ("checked's test lets the lower bound go: the template's own proof fails", "bounded_of",
      replace("sample/strong/bounded.h", "if ( !( A <= raw && raw <= B ) ) {", "if ( !( raw <= B ) ) {"), 1, "bounded_ofProof.lean"),
-    ("checked tests nothing: one is made of anything, and the template's own proof fails, so no class that takes one may rest on its bounds (from gosh, 2026-11-26)", "bounded_of",
+    ("checked tests nothing: one is made of anything, and the template's own proof fails, so no class that takes one may rest on its bounds (a consumer's case, 2026-11-26: prover/FINDINGS.md, 2026-12-17)", "bounded_of",
      replace("sample/strong/bounded.h", "if ( !( A <= raw && raw <= B ) ) {", "if ( !( raw <= raw ) ) {"), 1, "bounded_ofProof.lean"),
-    ("a class names what a class it uses brings already (out_of_bounds, of bounded_of): written once, and proved (from gosh, 2026-12-04: Session and CryptoException)", "bounded_of Tank",
+    ("a class names what a class it uses brings already (out_of_bounds, of bounded_of): written once, and proved (a consumer's case, 2026-12-04: prover/FINDINGS.md, 2026-12-17)", "bounded_of Tank",
      lambda work: open(os.path.join(work, "from", "Tank"), "a").write("needs strong/bounded.h out_of_bounds\n"), 0, "PROVED Tank"),
     ("checked says nothing of what it throws: refused", "bounded_of",
      replace("sample/strong/bounded.h", "static bounded_of checked( T raw ) THROWS( out_of_bounds )", "static bounded_of checked( T raw )"), 2, "THROWS( E )"),
@@ -589,7 +589,7 @@ RED = [
     ("a proved method tests what it is given when the program runs (STRONG_CHECK): refused", "bounded_of Tank",
      replace("sample/strong/tank.h", "    Level to( n % 101 );", "    STRONG_CHECK( n <= FULL, caller() );\n    Level to( n );"), 2, "REQUIREMENTS_v5 has none"),
     # A claim of every instance (CLAIM_OF_EVERY), and a class over bounded_of's laws that rests on it at an
-    # instance of its own (gosh's counter window, 2026-12-14: its take_ends was false over the laws).
+    # instance of its own (a consumer's case, 2026-12-14, its take_ends false over the laws: prover/FINDINGS.md, 2026-12-17).
     ("as it is, a class over bounded_of's laws keeps the number a bounded one of 2^62 - 1 gives: proved by the claim of every instance", "bounded_of Latest",
      lambda work: None, 0, "PROVED Latest"),
     ("bounded_of claims its range of Tank's instance alone (its claim of every instance taken out): Latest, of another, is not proved", "bounded_of Latest",
@@ -2352,8 +2352,8 @@ def lint_cases():
 
 def lean_words():
     """A C++ name that is a word of Lean's is written escaped (cxxtypes.LEAN_WORDS): a definition named
-    by each, so written, is read by Lean; and seal, written bare, is not (a method named seal, gosh's
-    Session::seal, 2026-12-08)."""
+    by each, so written, is read by Lean; and seal, written bare, is not (a method named seal, a
+    consumer's, 2026-12-08: prover/FINDINGS.md, 2026-12-17)."""
     sys.path.insert(0, HERE)
     from cxxtypes import LEAN_WORDS, lean_name
     with tempfile.TemporaryDirectory() as d:
@@ -2564,8 +2564,8 @@ def exchange_claims_cases():
 
 
 def fixed_windows():
-    """A Strong::fixed<N, of> is a window of N bytes by its type (the PRELUDE says it, as gosh's
-    subarray.h does): read at an index written out below N, so the model reads it with no failure,
+    """A Strong::fixed<N, of> is a window of N bytes by its type (the PRELUDE says it, as
+    trusted/subarray.h does): read at an index written out below N, so the model reads it with no failure,
     and its size() is N. Any other index is refused, not modelled."""
     reader = """#pragma once
 #include <cstdint>

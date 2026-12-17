@@ -289,8 +289,8 @@ is that every `i` is below it. A `const char*` (signed bytes) is read through a
 on. **Trusted:** that the caller's pointer does point to that many bytes.
 
 **A class proved under another name** (`from/C` with the words `class NAME` after the path): the
-class is called NAME where it stands, in its namespaces (gosh: `Strong::Meetup::Header`), and C is
-the name it is proved under here (`MeetupHeader`): the Lean names and the files are C's, the C++ the
+class is called NAME where it stands, in its namespaces (say `Strong::Wire::Header`), and C is
+the name it is proved under here (say `WireHeader`): the Lean names and the files are C's, the C++ the
 comparison is compiled with is the class's own. So two parts' classes of one name are two domains.
 
 **A function that is not a method** (`from/C` with the word `function`) is read as a class with no
@@ -678,7 +678,7 @@ another class's method of the same name, and cannot see a value made through a n
 not proved which names what is proved: "the point is to make it strong, and weak code is evident."
 (the client, 2026-11-18) Each is a place still to be made strong. Under REQUIREMENTS_v4 these were
 the `_checked` names, and no other name was let through; v5 has no `_checked` (`STRONG_ABI=v4` reads
-a program written by v4's rule, as gosh is until it moves).
+a program written by v4's rule, as a consumer may be until it moves).
 
 **Where what is proved stands.** With `STRONG=dir`, `ingress.py` also holds that what is proved is
 under that directory and in the namespace of its name (`strong/`, `Strong`), and that nothing else
@@ -738,7 +738,7 @@ changed while it reads (`sample/outside/twice.h`). The samples `Checksum` and `K
 are read so; and the program this was built for. A `Strong::fixed<N, of>` (the same `subarray.h`) is a window of N bytes by
 its type: it is read only at an index written out below N, and any other index is refused, so its
 reads cannot fail and nothing is owed of them; its `size()` is N. Whoever makes one keeps that the
-N bytes are there (gosh: `src/meetup/sealed.h`, where the length has just been found N).
+N bytes are there (say, just after it has found the length to be N).
 
 **A term** (since 2026-12-12, `sample/exchange/`: `Sender` and `Receiver`, the toy exchange's two
 ends; REQ8/PRO-1). A `Strong::Term` (`trusted/term.h`) may be a field, a local, a parameter (by value

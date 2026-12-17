@@ -98,7 +98,11 @@ three questions in the two-contributors proposal").
   and a queue item in that consumer's repository. Why: a refusal found at a pin move is found by
   the wrong person, late (REQ13/CON-2).
 - **No consumer's names, parts or reasons in the prover.** A general construct is named for what it
-  is, not for the program that met it first. Why: each consumer's specifics raise every other
+  is, not for the program that met it first. A consumer is named only in history, where a source
+  must be checkable (`prover/FINDINGS.md`, `docs/FINDINGS.md`, `docs/reviews/`, `docs/QUEUE.md`,
+  proposals, commit messages; the owner, 2026-12-17: "yes, history only, do it"); a note in the
+  prover says "a consumer" and points to `prover/FINDINGS.md`. `tools/consumer-names.sh` holds it,
+  and its list is where a new consumer's names go. Why: each consumer's specifics raise every other
   consumer's carry (REQ13/CON-1).
 - **Pins both ways.** Each consumer pins the prover (its own `tools/prover.commit`) and moves it on its
   own day; this repository pins each consumer it has a lane for (`tools/<consumer>.commit`, today

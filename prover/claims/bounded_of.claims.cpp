@@ -1,7 +1,7 @@
 /*
   Its laws' claims (issue #7, step 2; approved by the owner, 2026-12-14): what bounded_of promises, as Tank and Inbox see
   it. A class template's law is of every A and B: CLAIM_OF_EVERY says a claim of every instance, for
-  every T, A and B, so a user of any instance may rest on it (gosh's counter of 2^62 - 1 could not
+  every T, A and B, so a user of any instance may rest on it (a consumer's counter of 2^62 - 1 could not
   rest on a claim of 0 to 100). A plain CLAIM is of one instance, written out: Tank's,
   bounded<0, 100, uint32_t>, read as `(bounded_of (BitVec 32))` at 0 and 100.
   The range claimed of Tank's instance alone was taken out (the owner, 2026-12-14): the claim of
