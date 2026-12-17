@@ -405,13 +405,51 @@ reads and writes nothing, and a `memcpy` from it (`memcpy( kept, head.data(), 12
 array of that value, owed within it as a copy from the class's own array is.
 
 **A class proved once is not proved again** (since 2026-11-29: "development that checks n domains
-for the n+1 domain is O(n^2) and it shows"). `prove.sh` keeps, beside what it builds, each class's
-key: a hash of everything its proof rests on (the Lean that checks it, the prover's own files, what
-was generated of the class from its text that run, its proof, claims file, script and `from/`
-lines, and the keys of the classes it uses). A class whose key is as when it was last proved is
-said PROVED, as when last proved, and Lean is not run for it; any input changed is a new key, and
-it is proved as ever. Its text is still read each time (that is what the key is of). A failed proof
-leaves no key. `PROOF_CACHE=off` proves every class again.
+for the n+1 domain is O(n^2) and it shows"), and since 2026-12-17 each check of it is keyed by what
+decides its verdict and nothing else ("if an old proof works, then it does work"). Each time, a
+class's text is read and everything is generated (its model, what it owes, its reading, what its
+claims and laws owe, the comparison's script); then each check has a key (`replay.py`), kept beside
+what it builds, and a check whose key is as when it last passed here is not made again:
+
+- `build/C.lean.key`, **the kernel's verdict** (and the audit's, and leanchecker's) on all of C's
+  Lean: Lean's version, the audit's rules (`Audit.lean`), and the text of every Lean file that C's
+  modules import, followed to the end: its generated Lean (`gen/`), its proofs (`proofs/`), the
+  prover's library (`ProocCore`, `Prooc`, `Network`, `NetworkFacts`, `Frames`, `Cxx`), and the
+  Lean of the classes it uses. Said `KERNEL C: ... not checked again`.
+- `build/C.compare.key`, **the comparison**: the Lean program it runs (its `Diff` and all it
+  imports), the C++ it compiles (every file the compiler's own `-M` list says it includes, system
+  headers too, but the text of a class it sees by its laws, whose own checks stand for it, queue
+  item 49), the compiler's version and flags, and the script. Said `COMPARED C: ...`.
+- `build/C.run.key`, **the claims run small**: the C++ it compiles, every file included, the
+  compiler's version and flags. Said `RAN C: ...`.
+
+Every key hit: `PROVED C: as when it was last proved here`. An exchange has the first and the last.
+So a change to the prover's Python that leaves what it generates byte for byte as it was makes no
+check again; one to a library file makes again every class that imports it, and no other; a
+consumer's lane makes again only the classes whose generated Lean, proofs or C++ changed. A failure
+leaves no key. `PROOF_CACHE=off` makes every check again (a release does). Red cases:
+`test_prooc.py`, `replay_key_cases`.
+
+*Why a verdict cannot depend on what is outside its key.* The kernel's verdict on a module is a
+function of the module's text, the environment its imports make, and Lean itself. The key holds the
+text of every file in the import closure, so the environment is made from text the key holds,
+provided each imported `.olean` was made from that text. That is held two ways: what C compiles
+itself is compiled again whenever the key misses; what another check made (a used class's model,
+an exchange's ends) is used under the key only if `build/M.olean.src`, written by that check when it
+passed (and removed when it starts again), names the hash of the text closure M has now; else there
+is no key, and the check is made as ever (and makes no key, and no stamp, after). The imports are
+found from each file's header by `replay.py`, never listed by hand, and a header it does not
+understand makes no key; `replay_key_cases` holds its reading to Lean's own (`lean --deps`) on
+every Lean file it proves. The audit and leanchecker read the same compiled modules, and the audit
+is compiled from `Audit.lean` by the same Lean. What would break this, each a K4 written down: a
+Lean file read at elaboration that is not imported (`include_str`, or IO run by `#eval`, `run_cmd`,
+`initialize` in a proof: none of the prover's proofs or generated Lean does, and a file in the
+closure that says any of these words makes no key, so is checked every time; a `Diff` program, whose
+reading of its script is the comparison, is the one allowed); an environment variable that changes what Lean does (`LEAN_PATH`
+is set by `prove.sh`; no other is read); a Lean that says the same `--version` but is another build;
+a `build/` edited by hand. The comparison and run small rest likewise on the compiler's own `-M`
+list, on its `--version` for the compiler itself, and on the script's text; what a run reads that
+is not one of those (none does) is outside the key.
 
 **A view handed to another of the class's methods** (since 2026-11-29, `sample/view/digits.h`).
 A method may call one of its own class's that takes a view, handing it a view as a pointer and its

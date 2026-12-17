@@ -1,0 +1,243 @@
+#!/usr/bin/env python3
+"""replay.py: the key of each check prove.sh makes, of exactly what decides its verdict and nothing
+else; so that a check whose key is as when it last passed here is not made again (prover/README.md,
+"What a verdict is keyed by", says why each key is enough).
+
+    replay.py lean --home H --lib M,... [--own M=FILE ...] [--program] ROOT...
+        the key of the kernel's verdict (and the audit's, and leanchecker's) on the modules ROOT...:
+        Lean's version, the audit's rules (H/Audit.lean), and the text of every Lean file the roots
+        import, followed to the end, each found from its `import` lines, never listed by hand. A
+        module is the prover's library (one of --lib: H/M.lean), the check's own (--own), Lean's own
+        (Init, Std, Lean, Lake: its version), or one another check made (gen/M.lean or proofs/M.lean,
+        exactly one): that one only if build/M.olean.src says it was made from the text it has now.
+        A file that may read the world at elaboration (include_str, #eval, IO...) makes no key;
+        --program: the roots are programs run by `lean --run`, whose IO is theirs to do.
+    replay.py stamp --home H --lib M,... M=FILE ...
+        after a check passed: build/M.olean.src, the hash of the text each module of its own was
+        made from, read by the key of every later check that imports it.
+    replay.py cxx [--without U ...] [--input FILE ...] -- COMPILER FLAGS... SOURCE
+        the key of a run of the C++ compiled from SOURCE: the compiler's version, its flags, every
+        file the compiler itself says the source includes (its -M list, system headers too), and each
+        --input (a script it reads). --without U: in a file of gen/, the text of the class U that is
+        seen through its laws, as subject.py marks it, is left out (its own checks stand for it).
+
+Each prints the key, one line. Exit 3, and why on stderr, when no key can be made (an import not
+found, an olean made from another text, a file of the check missing): the check is then made as ever.
+Run where prove.sh runs (the domain's directory).
+"""
+import hashlib
+import os
+import re
+import subprocess
+import sys
+
+TOOLCHAIN = ("Init", "Std", "Lean", "Lake")
+# What lets Lean's elaboration read the world outside the file's text and its imports: a file that says
+# any of it makes no key (a Diff program, run by `lean --run` on its script, is the one allowed: its
+# input is in the comparison's key).
+OUTSIDE = re.compile(rb"include_str|#eval|run_cmd|run_elab|run_meta|initialize|\bIO\b|System\.|getEnv")
+
+
+class NoKey(Exception):
+    pass
+
+
+def read(path):
+    try:
+        with open(path, "rb") as f:
+            return f.read()
+    except OSError:
+        raise NoKey("%s: not there" % path)
+
+
+def imports(text, path):
+    """The modules a Lean file imports: its header, the lines before anything else, which Lean
+    requires imports to be. Anything in the header not understood here makes no key: a key that
+    missed an import would not change when that import's text does."""
+    s = text.decode("utf-8")
+    found = []
+    i = 0
+    while i < len(s):
+        if s[i].isspace():
+            i += 1
+        elif s.startswith("--", i):
+            j = s.find("\n", i)
+            i = len(s) if j < 0 else j + 1
+        elif s.startswith("/-", i):
+            depth, i = 1, i + 2
+            while depth and i < len(s):
+                if s.startswith("/-", i):
+                    depth, i = depth + 1, i + 2
+                elif s.startswith("-/", i):
+                    depth, i = depth - 1, i + 2
+                else:
+                    i += 1
+            if depth:
+                raise NoKey("%s: a comment in its header does not end" % path)
+        else:
+            m = re.match(r"(prelude|import)\b", s[i:])
+            if not m:
+                return found       # the header ends: the first line that is not an import
+            if m.group(1) == "prelude":
+                i += m.end()
+                continue
+            j = s.find("\n", i)
+            line = s[i:len(s) if j < 0 else j]
+            words = line.split()[1:]
+            if not words or not all(re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*(\.[A-Za-z_][A-Za-z_0-9]*)*", w) for w in words):
+                raise NoKey("%s: an import line not read here: %r" % (path, line))
+            found.extend(words)
+            i = len(s) if j < 0 else j + 1
+    return found
+
+
+class Lean:
+    def __init__(self, home, lib, own):
+        self.home, self.lib, self.own = home, set(lib), dict(own)
+        self.cache = {}
+
+    def source(self, m):
+        """(where M's text is, and whether another check made it), or None for Lean's own."""
+        if m.split(".")[0] in TOOLCHAIN:
+            return None
+        if m in self.own:
+            return self.own[m], False
+        if m in self.lib:
+            return os.path.join(self.home, m + ".lean"), False
+        rel = m.replace(".", "/") + ".lean"
+        there = [p for p in (os.path.join("gen", rel), os.path.join("proofs", rel)) if os.path.isfile(p)]
+        if len(there) != 1:
+            raise NoKey("import %s: %s" % (m, "found in both gen/ and proofs/" if there else "not found in gen/, proofs/ or the prover's library"))
+        return there[0], True
+
+    def closure(self, roots):
+        """Every module the roots import, followed to the end: {module: (path, text, made elsewhere)}."""
+        seen, todo = {}, list(roots)
+        while todo:
+            m = todo.pop()
+            if m in seen:
+                continue
+            src = self.source(m)
+            if src is None:
+                continue
+            path, external = src
+            text = read(path)
+            seen[m] = (path, text, external)
+            todo.extend(imports(text, path))
+        return seen
+
+    def text_hash(self, m):
+        """The hash of the text M was made from: its own, and of all it imports."""
+        if m not in self.cache:
+            h = hashlib.sha256()
+            for n, (path, text, _) in sorted(self.closure([m]).items()):
+                h.update(b"== %s %s\n" % (n.encode(), path.encode()))
+                h.update(text)
+            self.cache[m] = h.hexdigest()
+        return self.cache[m]
+
+    def key(self, roots, program=False):
+        lean = os.environ.get("LEAN", "lean")
+        h = hashlib.sha256()
+        h.update(subprocess.run([lean, "--version"], capture_output=True, check=True).stdout)
+        h.update(b"== the audit's rules\n" + read(os.path.join(self.home, "Audit.lean")))
+        for n, (path, text, external) in sorted(self.closure(roots).items()):
+            if not (program and n in roots) and OUTSIDE.search(text):
+                raise NoKey("%s: it may read what is outside its text and imports at elaboration (%s)" % (path, OUTSIDE.search(text).group(0).decode()))
+            if external:
+                stamp = os.path.join("build", n.replace(".", "/") + ".olean.src")
+                if not os.path.isfile(stamp) or open(stamp).read().strip() != self.text_hash(n):
+                    raise NoKey("build/%s.olean: not made from the text %s has now (no %s that says so)" % (n.replace(".", "/"), path, stamp))
+            h.update(b"== %s %s\n" % (n.encode(), path.encode()))
+            h.update(text)
+        return h.hexdigest()
+
+
+def without_text_of(text, seen):
+    """TEXT, less the text of each class named in SEEN, as subject.py marks it (prove.sh's without_text_of)."""
+    out, skip = [], None
+    begins = {"/* uses %s: its text, as it stands */" % u: u for u in seen}
+    for line in text.decode("utf-8").split("\n"):
+        if skip is None and line in begins:
+            skip = begins[line]
+        elif skip is not None:
+            if line == "/* uses %s: end */" % skip:
+                skip = None
+        else:
+            out.append(line)
+    return "\n".join(out).encode("utf-8")
+
+
+def cxx_key(command, without, inputs):
+    h = hashlib.sha256()
+    h.update(subprocess.run([command[0], "--version"], capture_output=True, check=True).stdout)
+    h.update(("== flags %r\n" % command[1:]).encode())
+    r = subprocess.run(command + ["-M", "-MF", "/dev/stdout", "-o", "/dev/null"], capture_output=True)
+    if r.returncode != 0:
+        raise NoKey("%s: its includes not listed by the compiler: %s" % (command[-1], r.stderr.decode(errors="replace").strip()[-200:]))
+    files = r.stdout.decode().replace("\\\n", " ").split(":", 1)[1].split()
+    for f in sorted(set(files)):
+        text = read(f)
+        if without and os.path.normpath(f).startswith("gen" + os.sep):
+            text = without_text_of(text, without)
+        h.update(b"== %s\n" % f.encode())
+        h.update(text)
+    for f in inputs:
+        h.update(b"== input %s\n" % f.encode())
+        h.update(read(f))
+    return h.hexdigest()
+
+
+def pairs(args):
+    out = []
+    for a in args:
+        m, _, path = a.partition("=")
+        out.append((m, path))
+    return out
+
+
+def main(argv):
+    mode, rest = argv[0], argv[1:]
+    program = "--program" in rest
+    rest = [a for a in rest if a != "--program"]
+    opts = {"--home": None, "--lib": "", "--own": [], "--without": [], "--input": []}
+    plain, command = [], []
+    i = 0
+    while i < len(rest):
+        a = rest[i]
+        if a == "--":
+            command = rest[i + 1:]
+            break
+        if a in opts:
+            if isinstance(opts[a], list):
+                opts[a].append(rest[i + 1])
+            else:
+                opts[a] = rest[i + 1]
+            i += 2
+        else:
+            plain.append(a)
+            i += 1
+    if mode == "lean":
+        return Lean(opts["--home"], opts["--lib"].split(","), pairs(opts["--own"])).key(plain, program)
+    if mode == "stamp":
+        own = pairs(plain)
+        lean = Lean(opts["--home"], opts["--lib"].split(","), own)
+        for m, _ in own:
+            stamp = os.path.join("build", m.replace(".", "/") + ".olean.src")
+            os.makedirs(os.path.dirname(stamp), exist_ok=True)
+            with open(stamp, "w") as f:
+                f.write(lean.text_hash(m) + "\n")
+        return ""
+    if mode == "cxx":
+        return cxx_key(command, opts["--without"], opts["--input"])
+    raise SystemExit("replay.py: lean, stamp or cxx")
+
+
+if __name__ == "__main__":
+    try:
+        out = main(sys.argv[1:])
+    except NoKey as e:
+        print("replay.py: no key: %s" % e, file=sys.stderr)
+        sys.exit(3)
+    if out:
+        print(out)

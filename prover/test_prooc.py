@@ -2293,6 +2293,64 @@ def contract_cache_cases():
               "(exit %d) %s" % (got, out.strip()[-400:]))
 
 
+def replay_key_cases():
+    """The replay keyed by what each check reads (prover/README.md, "What a verdict is keyed by"; the
+    owner, 2026-12-17: "if an old proof works, then it does work"): a check is made again when what
+    decides its verdict changed, and only then. Tally's reading is trusted, so it imports no Cxx.lean;
+    Bits's and Gauge's are checked, and do. And the key's reading of a Lean file's imports is Lean's own
+    (`lean --deps`) on every file proved here, so that no import is missed by the key."""
+    import replay
+    names = ["Tally", "Bits", "Gauge"]
+    with tempfile.TemporaryDirectory() as d:
+        work = os.path.join(d, "w")
+        shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("build", "gen", "__pycache__"))
+        env = dict(os.environ, LEAN=LEAN, PYTHON=sys.executable, SUBJECT=os.path.join(work, "sample"), PROOF_CACHE="on")
+
+        def run():
+            r = subprocess.run(["sh", os.path.join(work, "prove.sh")] + names, capture_output=True, text=True, env=env)
+            out = r.stdout + r.stderr
+            return r.returncode, out, [c for c in names if ("PROVED %s: as when it was last proved here" % c) in out
+                                       or ("KERNEL %s: its Lean as when" % c) in out]
+        got, out, kept = run()
+        check("replay: as it is: Tally, Bits and Gauge proved", got == 0 and kept == [], out.strip()[-300:])
+        if got:
+            return
+        # the key's imports are Lean's: every Lean file proved here, read by replay.py and by `lean --deps`
+        differ, read = [], 0
+        for top in ("gen", "gen/Reading", "proofs", "."):
+            for f in sorted(os.listdir(os.path.join(work, top))):
+                path = os.path.join(work, top, f)
+                if not f.endswith(".lean") or f == "Audit.lean":
+                    continue
+                r = subprocess.run([LEAN, "--deps", path], capture_output=True, text=True, cwd=work, env=dict(env, LEAN_PATH=os.path.join(work, "build")))
+                if r.returncode:
+                    continue        # (a file of a class not proved here: what it imports is not built)
+                built = os.path.join(work, "build") + os.sep
+                lean = sorted(set(l[len(built):-len(".olean")].replace(os.sep, ".") for l in r.stdout.split() if l.startswith(built)))
+                ours = sorted(set(m for m in replay.imports(open(path, "rb").read(), path) if m.split(".")[0] not in replay.TOOLCHAIN))
+                read += 1
+                if lean != ours:
+                    differ.append("%s: Lean %s, replay.py %s" % (f, lean, ours))
+        check("replay: the imports the key follows are those Lean reads, on every Lean file proved here", read > 10 and not differ, "(%d read) %s" % (read, "; ".join(differ[:3])))
+        replace("prooc.py", "import argparse\n", "import argparse\n# a comment: what is generated is as it was\n")(work)
+        got, out, kept = run()
+        check("replay: a change to the prover's Python that leaves what it generates as it was: nothing proved again",
+              got == 0 and kept == names, "(exit %d, kept %s) %s" % (got, kept, out.strip()[-300:]))
+        replace("proofs/BitsProof.lean", "import BitsOwed\n", "import BitsOwed\n-- a comment: the proof file changed\n")(work)
+        got, out, kept = run()
+        check("replay: a proof file changed: its class's Lean checked again, the others as they were",
+              got == 0 and kept == ["Tally", "Gauge"], "(exit %d, kept %s) %s" % (got, kept, out.strip()[-300:]))
+        with open(os.path.join(work, "Cxx.lean"), "a") as f:
+            f.write("\n-- a comment: a library file that Bits's and Gauge's readings import\n")
+        got, out, kept = run()
+        check("replay: a library file changed (Cxx.lean): every class that imports it checked again, and no other",
+              got == 0 and kept == ["Tally"], "(exit %d, kept %s) %s" % (got, kept, out.strip()[-300:]))
+        replace("model/Gauge.hpp", "if (value > limit) value = limit;", "if (value >= limit) value = limit;")(work)
+        got, out, kept = run()
+        check("replay: a class's statement changed (Gauge's model): that class checked again, and no other",
+              kept == ["Tally", "Bits"] and ("PROVED Gauge:" in out or "FAIL: Gauge" in out), "(exit %d, kept %s) %s" % (got, kept, out.strip()[-300:]))
+
+
 def lint_cache_cases():
     """The lint's cache: a file is read as it was before only if nothing it rests on has changed,
     and a copy of the program elsewhere reads what another copy read."""
@@ -3303,6 +3361,9 @@ def code_hunt():
 if os.environ.get("ONLY") == "scope":
     claims_scope_cases()
     RED = []
+elif os.environ.get("ONLY") == "replay":      # (while working: the replay's cases alone)
+    replay_key_cases()
+    RED = []
 elif os.environ.get("ONLY") == "ingress":     # (while working: the ingress rule's cases alone)
     ingress_cases()
     RED = []
@@ -3363,6 +3424,7 @@ else:
     lint_cache_cases()
     domain_cases()
     contract_cache_cases()
+    replay_key_cases()
 red()
 print("FAIL: %d" % len(failures) if failures else "PASS")
 sys.exit(1 if failures else 0)

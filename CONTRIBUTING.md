@@ -113,6 +113,29 @@ three questions in the two-contributors proposal").
   goshlib MIT, lwext4 said to be BSD (not checked). A sample the prover needs is written for it, not
   copied from a consumer. Why: the licences differ (REQ13/CON-1).
 
+## Replay, then repair
+
+When a prover change reaches a proof, the old proof is replayed first, and repaired only where it
+fails (the owner, 2026-12-17: "if an old proof works, then it does work ... if it fails then, well,
+give the old proof and ask for a fix").
+
+- **Replay unchanged first.** A check whose key is as when it last passed is not made again
+  (`prover/README.md`, *What a verdict is keyed by*); the rest are made with the proof files as they
+  stand. Why: the kernel's verdict depends on the Lean it checks and nothing else, so a proof that
+  checks holds, however it was written.
+- **It checks: it holds.** No rewrite for style, and no re-proof because the prover changed. Why: a
+  proof is judged by the kernel, not by how it reads.
+- **It fails: the fixer gets the old proof, the new statement and the error,** and makes the smallest
+  fix: one agent (Haiku) per failing statement, as `draft.py`'s briefs give it. Why: the old proof is
+  nearly right far more often than a fresh one is; a statement Haiku cannot fix is a refactor signal
+  for the prover, not a hand proof.
+- **Re-prove from scratch only by a stated judgement** that a better way now exists (a shorter proof,
+  a lemma the prelude now has), written in the commit that does it. Why: re-proving costs attention
+  and risks nothing gained.
+- **A refusal is announced** under REQ13/CON-2 (*Two or more contributors*): a statement that no longer
+  holds, or that the prover now refuses, is a line in `prover/FINDINGS.md` and a queue item in the
+  consumer it reaches.
+
 ## What AGENTS.md's words mean here
 
 | AGENTS.md says | In this repository |
