@@ -252,6 +252,22 @@ What they mean:
   meaning a function of its own construct and its children's meanings, with no dependence on
   context.
 
+The owner, 2026-12-17, verbatim, continuing:
+
+> "composition is tested the same way: A; B;"
+
+What it means:
+
+- **Sequencing is a row like any other:** `⟦A; B⟧ = ⟦A⟧ ; ⟦B⟧`, witnessed by value-pinning C++ with
+  A and B as simple as possible, so that each misreading gives a different value:
+  `uint32_t seq() { uint32_t y = 1; y = y * 3; y = y + 5; return y; }` with `seq() == 8`; B before
+  A gives 18, A dropped gives 6, B dropped gives 3. (`*` and `+` are their own rows.)
+- **So composition is witnessed, not assumed.** Statements compose through the sequencing row;
+  expressions compose through each row's child slots (a row's witnesses put simple children in its
+  slots, and the static check shows every child is used). With every row, sequencing included,
+  witnessed and the translation compositional, a combination's meaning follows; no separate
+  combination check is needed.
+
 #### Proposed (awaiting the owner): compositionality as the rule, and amendment (4)
 
 Under the owner's rule, every place the translation depends on context is a refactor signal. The
@@ -262,16 +278,19 @@ name the loop variable. Each such place is to be made compositional, or its cont
 row with its own witnesses.
 
 Recommendation (the principal): compositionality becomes the rule, and a requirement of the meaning
-table. Amendment (4), per-claim translation validation, is kept only as the check that finds
-non-compositional places, run until none remain, then dropped. Queue item 74's done sentence would
-change accordingly; drafted here, not applied to the queue:
+table. Amendment (4), per-claim translation validation, becomes only the search for
+non-compositional places (the three the review found, above), run until none remain, then dropped:
+it is not a check on combinations, since composition is witnessed by the sequencing row and the
+child slots, the owner's "composition is tested the same way: A; B;". Queue item 74's done sentence
+would change accordingly; drafted here, not applied to the queue:
 
 > every context-dependent place in `claims_reader.py` (the review's finding 4: `compare`'s widening
 > peel and literal re-width, `value`'s same-width drop, `carried`'s position rule) is made
 > compositional or is its own row with its own witnesses; per-claim translation validation (each
 > number-valued subterm of each `HOLDS` evaluated in C++ and by `decide` on the owed term at seeded
-> middle values) runs on every consumer claim until it finds none, and is then removed; item 69's
-> claim with item 69's fix taken out is seen red while it runs
+> middle values) runs on every consumer claim, as the search for non-compositional places and not as
+> a check on combinations, until it finds none, and is then removed; item 69's claim with item 69's
+> fix taken out is seen red while it runs
 
 ## The owner's words
 
@@ -448,6 +467,9 @@ Ranges, in agent time, inferred from the sizes above, not measured:
    boundary values, witnesses run whole on both sides with no expected verdict, and the comparing
    tool compares C++ and owed statement pointwise; per-claim translation validation, coverage from
    the reader's branches and the trust layer's added seams are queue items 74 to 76 (not estimated).
+
+Among the rows, the first witnesses are item 69's cast, `if`, and sequencing (`A; B`, "Rows are
+compositional"), since every combination's meaning rests on sequencing and the child slots.
 
 The static part can land first, and alone: it needs no Lean and no compiler run. All of it is a
 prover change, so it is batched after the batches in flight (prover-needs-typedef,
