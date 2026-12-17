@@ -3236,6 +3236,74 @@ def claims_shake_cases():
               len(ran) == 2 * n and got == want, "C++ %s, Lean %s %s" % (want, got, r.stderr[-200:]))
 
 
+# The no-drop check (docs/QUEUE.md item 70, docs/PROPOSAL_tree-shake.md): every cursor the claims reader
+# parses is consumed by a node of the tree it reads, or is a step that changes no value, else the claim is
+# refused. Each case below plants one fault in a copy of claims_reader.py, a way to drop a node, and sees
+# the check refuse at that node; each planted reader reads the claim without the check (seen red so,
+# 2026-12-17). The step whose reason the fault breaks is named in the case.
+STATIC_CAST = "    HOLDS( static_cast<uint8_t>( value ) != 77 || value < 1000 );\n"
+# (Clang puts the narrowing inside the cast, as an implicit node of uint8_t; the cast itself is of its child's type)
+NARROWED = "`value` is parsed but read into nothing owed (UNEXPOSED_EXPR, of type `uint8_t`)"
+NO_DROP = [
+    ("item 69's fix taken out (strip steps every cast and implicit node, as before d571fd4)",
+     ("claims_reader.py", "if x is None or not (e.kind == K.PAREN_EXPR or (e.kind == K.UNEXPOSED_EXPR and bare(e.type) == bare(x.type))):",
+      "if x is None or e.kind not in (K.UNEXPOSED_EXPR, K.PAREN_EXPR, K.CXX_FUNCTIONAL_CAST_EXPR, K.CXX_STATIC_CAST_EXPR):"),
+     "Key", "CLAIM( dropped )\n{\n  for ( uint32_t value : all<uint32_t>() ) {\n" + STATIC_CAST + "  }\n}\n",
+     NARROWED),
+    ("same type: an implicit conversion of another type stepped (a 64-bit number handed as 32)",
+     ("claims_reader.py", "if src.width == dst.width and (src.is_bool or not dst.is_bool):",
+      "if e.kind == K.UNEXPOSED_EXPR or (src.width == dst.width and (src.is_bool or not dst.is_bool)):"),
+     "Mark", "CLAIM( dropped )\n{\n  for ( uint64_t v : all<uint64_t>() ) {\n    Mark m( v );\n    HOLDS( m.at( 11 ) == ( v & 255 ) );\n  }\n}\n",
+     "`v` is parsed but read into nothing owed (UNEXPOSED_EXPR"),
+    ("same bits: a conversion into a bool stepped as one of the same width",
+     ("claims_reader.py", "if src.width == dst.width and (src.is_bool or not dst.is_bool):", "if src.width == dst.width:"),
+     "Key", "CLAIM( dropped )\n{\n  for ( uint8_t b : all<uint8_t>() ) {\n    HOLDS( static_cast<bool>( b ) == 1 || b == 0 );\n  }\n}\n",
+     "`b` is parsed but read into nothing owed (UNEXPOSED_EXPR, of type `bool`)"),
+    ("widened to compare: a narrowing under a comparison stepped",
+     ("claims_reader.py", "while isinstance(n, Conv) and n.dst.width >= n.src.width and not n.dst.is_bool:",
+      "while isinstance(n, Conv) and not n.dst.is_bool:"),
+     "Key", "CLAIM( dropped )\n{\n  for ( uint32_t value : all<uint32_t>() ) {\n" + STATIC_CAST + "  }\n}\n",
+     NARROWED),
+    ("part of a type: a constructor's argument is not its type's",
+     ("claims_reader.py", "if by and list(by[0].get_arguments()):", "if False:"),
+     "Mark", "CLAIM( dropped )\n{\n  for ( uint32_t b : all<uint32_t>() ) {\n    Mark m( b );\n    HOLDS( m.at( 11 ) == ( b & 255 ) );\n  }\n}\n",
+     "`b` is parsed but read into nothing owed (DECL_REF_EXPR"),
+    # and one the reader as it stands dropped (seen read on 3554678 as a Mark made of nothing): made by a
+    # conversion, `Mark m = b;`, whose constructor's call is not the declaration's child
+    ("a Mark made by a conversion (`Mark m = b;`), not by its constructor's call", None,
+     "Mark", "CLAIM( dropped )\n{\n  for ( uint32_t b : all<uint32_t>() ) {\n    Mark m = b;\n    HOLDS( m.at( 11 ) == ( b & 255 ) );\n  }\n}\n",
+     "`b` is parsed but read into nothing owed (CALL_EXPR")]
+
+
+def read_claims(name, claims, fault=None):
+    """`claims` added to the end of claims/NAME.claims.cpp, in a copy of the prover with `fault` (a
+    replacement) made, read only: (exit code, its output, gen/NAMEClaimsOwed.lean)."""
+    with tempfile.TemporaryDirectory() as d:
+        work = os.path.join(d, "w")
+        shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("build", "gen", "__pycache__"))
+        if fault is not None:
+            replace(*fault)(work)
+        with open(os.path.join(work, "claims", name + ".claims.cpp"), "a") as f:
+            f.write("\n" + claims)
+        r = subprocess.run(["sh", os.path.join(work, "prove.sh"), name], capture_output=True, text=True,
+                           env=dict(os.environ, LEAN=LEAN, PYTHON=sys.executable, SUBJECT=os.path.join(work, "sample"), READ_ONLY="claims"))
+        path = os.path.join(work, "gen", name + "ClaimsOwed.lean")
+        return r.returncode, r.stdout + r.stderr, open(path).read() if os.path.exists(path) else ""
+
+
+def claims_no_drop_cases():
+    """docs/QUEUE.md item 70: each planted way to drop a node is refused by the no-drop check, at the
+    node; and a parenthesis that groups nothing leaves what is owed as it was. Read only, no Lean."""
+    for name, fault, klass, claims, expect in NO_DROP:
+        rc, out, _ = read_claims(klass, claims, fault)
+        check("claims: no drop: refused: " + name, rc != 0 and expect in out, "(exit %d) %s" % (rc, out.strip()[-300:]))
+    rc, _, owed = read_claims("Key", "CLAIM( grouped )\n{\n  for ( uint32_t value : all<uint32_t>() ) {\n    HOLDS( ( value ) < 1000 );\n  }\n}\n\n"
+                                     "CLAIM( bare )\n{\n  for ( uint32_t value : all<uint32_t>() ) {\n    HOLDS( value < 1000 );\n  }\n}\n")
+    said = {n: next((l.strip()[len(n):] for l in owed.split("\n") if l.strip().startswith(n + " :")), None) for n in ("grouped_loop1", "bare_loop1")}
+    check("claims: no drop: a parenthesis that groups nothing leaves what is owed as it was",
+          rc == 0 and said["grouped_loop1"] is not None and said["grouped_loop1"] == said["bare_loop1"], str(said))
+
+
 # A use of a local, a parameter or a method is bound by Clang's declaration (BodyReader.local, decl_of,
 # method_of), never its spelling (the owner, 2026-12-16). Seen failing on 88ebf8b's reader.py (26 lines).
 SPELLED = [re.compile(r"self\.(objects|made|views|raw|closed_locals|unread|filled)\b[^\n]*\.spelling\b"),
@@ -3574,7 +3642,11 @@ elif os.environ.get("ONLY") == "replay":      # (while working: the replay's cas
 elif os.environ.get("ONLY") == "conversions":     # (while working: docs/QUEUE.md item 69's cases alone)
     claims_conversion_cases()
     claims_shake_cases()
+    claims_no_drop_cases()
     exchange_claims_cases()
+    RED = []
+elif os.environ.get("ONLY") == "nodrop":     # (while working: docs/QUEUE.md item 70's cases alone)
+    claims_no_drop_cases()
     RED = []
 elif os.environ.get("ONLY") == "ingress":     # (while working: the ingress rule's cases alone)
     ingress_cases()
@@ -3602,6 +3674,7 @@ elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every c
     exchange_claims_cases()
     claims_scope_cases()
     claims_conversion_cases()
+    claims_no_drop_cases()
     looping_asks()
     window_asks()
     if os.environ.get("NARROW_INGRESS"):    # (97 s: only when ingress.py or a sample changed)
@@ -3630,6 +3703,7 @@ else:
     claims_scope_cases()
     claims_conversion_cases()
     claims_shake_cases()
+    claims_no_drop_cases()
     name_hunt()
     code_hunt()
     looping_asks()

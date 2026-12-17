@@ -14,6 +14,10 @@ or made by C++ unasked (a promotion, a narrowing where a value is handed on, a n
 is read as the conversion it is, to its type's width, or refused (docs/QUEUE.md item 69). A bool is a byte that is
 0 or 1, as in the model (docs/QUEUE.md item 56, G13): `width` gives it 8, `true` is 1, and a loop over
 all<bool>() is over 0 and 1 alone, as run small it is.
+
+Nothing parsed is dropped (docs/QUEUE.md item 70): after a claim is read, every cursor of its body must
+be consumed by a node of the tree read, or be one of four steps that change no value, each step's reason
+checked from Clang's types; else the claim is refused (no_drop, and the notes above it).
 """
 
 import os
@@ -24,6 +28,7 @@ from clang.cindex import CursorKind as K, TypeKind as TK
 
 from clang_edge import declared_at, in_system, operator_of
 from cxxtypes import Int
+from cxx import walk
 from cxx import (Bin, Cmp, Conv, Lit, LNot, Logic, Name,
                  AllBytes, AllOf, AllValues, Ask, AskInv, CallDo, CallFn, Choose, Do, LeavesNothing, Make, Proof, Prove, SeqByte, SeqSize, Window)
 
@@ -89,6 +94,138 @@ def made_by(e):
     while e.kind == K.CXX_FUNCTIONAL_CAST_EXPR and only_child(e) is not None and bare(e.type) == bare(only_child(e).type):
         e = strip(only_child(e))
     return e
+
+
+# The no-drop check (docs/PROPOSAL_tree-shake.md, docs/QUEUE.md item 70) ---------------------------------
+# Every cursor of a claim's body is consumed, or is one of the steps below, or the claim is refused.
+# Consumed: the reader made a node at it (ProofReader.made) and that node is in the tree the claim is
+# read into; so a reading made and then set aside (item 69's cast, read and dropped) consumes nothing.
+# A step is judged here, from Clang's types, never from what the reader did; each step's reason:
+#   same type     a node of one child, of that child's type, `const` aside: a parenthesis, a read of a
+#                 variable, a temporary kept, a cast to the type it has. The value is the child's.
+#   same bits     a conversion between unsigned types of one width (a bool a byte that is 0 or 1), not
+#                 into a bool from another type. The value is the child's.
+#   widened to compare
+#                 a conversion to a type at least as wide, of a value that is not negative, under a
+#                 comparison (through other steps of these three): C++ compares the two converted values, and the
+#                 reader compares the two values unconverted at a width that holds both (compare), the
+#                 same for values not negative. (A step a comparison makes, not a node's own meaning: a
+#                 place docs/QUEUE.md item 74 is to make compositional.)
+#   part of a type
+#                 a reference to a type, template or namespace, or what stands in a declared type before
+#                 the declared name (`bounded_of<uint32_t, 0, 100> b`): it is read as its parent's type,
+#                 so it is consumed where that parent is.
+# What stays assumed (the review's finding 5): that a node made at a cursor says what that cursor means
+# (its operator, its value, its name), and that claims.py writes every part of every node in the tree.
+# The first is what the witnesses (items 72, 73) test; the second is claims.py's, read, not checked here.
+
+TYPE_PARTS = (K.TYPE_REF, K.TEMPLATE_REF, K.NAMESPACE_REF)
+COMPARES = ("<=", "<", ">=", ">", "==", "!=")
+STEPPED = CASTS + (K.UNEXPOSED_EXPR, K.PAREN_EXPR)
+
+
+def kind_of(t):
+    return t.get_canonical().kind
+
+
+def not_negative(e):
+    """Whether every value C++ gives `e` is not negative, by its type and how it is made: an unsigned
+    number, a bool, an integer literal, or one of these converted to its own type or a wider one."""
+    if kind_of(e.type) in UNSIGNED + (TK.BOOL,) or e.kind == K.INTEGER_LITERAL:
+        return True
+    x = only_child(e)
+    return x is not None and e.kind in STEPPED and e.type.get_size() >= x.type.get_size() and not_negative(x)
+
+
+def widening(c):
+    """A conversion to a number at least as wide of a value that is not negative (not into a bool)."""
+    x = only_child(c)
+    return x is not None and c.kind in STEPPED and (kind_of(c.type) in UNSIGNED or kind_of(c.type) in SIGNED) \
+        and c.type.get_size() >= x.type.get_size() and not_negative(x)
+
+
+def step(c, up):
+    """The step `c` is (above), or None. `up`: the cursors above c, nearest last, each with why it
+    stands (judged)."""
+    x = only_child(c)
+    if x is None or c.kind not in STEPPED:
+        return None
+    if bare(c.type) == bare(x.type):
+        return "same type"
+    if c.kind == K.PAREN_EXPR:
+        return None
+    k, kx = kind_of(c.type), kind_of(x.type)
+    if k in UNSIGNED + (TK.BOOL,) and kx in UNSIGNED + (TK.BOOL,) and c.type.get_size() == x.type.get_size() \
+            and (k != TK.BOOL or kx == TK.BOOL):
+        return "same bits"
+    if widening(c):
+        for p, why in reversed(up):
+            if why == "consumed" and p.kind == K.BINARY_OPERATOR and operator_of(p) in COMPARES:
+                return "widened to compare"
+            if why not in ("same type", "same bits", "widened to compare"):
+                break
+    return None
+
+
+def key(c):
+    """A cursor, as one node of Clang's tree whatever way it was reached (libclang's `==` tells apart a
+    call's argument from the same node reached as the call's child)."""
+    return c.hash, c.kind, c.extent.start.offset, c.extent.end.offset
+
+
+def opened(call):
+    """Where the arguments of a call by a type's name begin: its first `(` or `{` outside the type's
+    `< >` (a template's; libclang does not say where, of a call it has not resolved)."""
+    depth = 0
+    for t in call.get_tokens():
+        depth += {"<": 1, ">": -1, ">>": -2}.get(t.spelling, 0)
+        if depth == 0 and t.spelling in ("(", "{"):
+            return t.extent.start.offset
+    return -1
+
+
+def in_type(c, up):
+    """Whether `c` stands in a type as written, under a parent that stands: a reference to a type, a
+    template or a namespace; in a declaration, before the declared name; of a call of a constructor, a
+    child that is not one of its arguments (`all<bounded_of<T, A, B>>()`'s A and B: of a call in a
+    template, which libclang leaves unresolved, one before its arguments begin); of a functional cast
+    (`Strong::fixed<27, T>( ... )`), one before its `(`; or under one of these."""
+    if not up or up[-1][1] is None:
+        return False
+    p, why = up[-1]
+    if why == "part of a type" or c.kind in TYPE_PARTS or (p.kind == K.VAR_DECL and c.extent.end.offset <= p.location.offset):
+        return True
+    if p.kind == K.CXX_FUNCTIONAL_CAST_EXPR:
+        return c.extent.end.offset <= opened(p)
+    if p.kind != K.CALL_EXPR:
+        return False
+    if p.referenced is not None:
+        return p.referenced.kind == K.CONSTRUCTOR and key(c) not in {key(a) for a in p.get_arguments()}
+    return c.extent.end.offset <= opened(p)
+
+
+def judged(c, up, used):
+    """Why `c` may stand in a claim read: "consumed", "part of a type", a step's name (above); or None."""
+    if key(c) in used:
+        return "consumed"
+    if in_type(c, up):
+        return "part of a type"
+    return step(c, up)
+
+
+def no_drop(body, used, where):
+    """Refused: a cursor under `body` that is not in `used` (consumed) and is not a step (above).
+    `where`: the claim's name, for the message."""
+    def check(c, up):
+        why = judged(c, up, used)
+        if why is None:
+            text = " ".join(t.spelling for t in c.get_tokens()) or "(no text: made by C++ unasked)"
+            refuse(c, "in CLAIM( %s ), `%s` is parsed but read into nothing owed (%s, of type `%s`): every part of "
+                      "a claim is read, or is a step that changes no value (docs/QUEUE.md item 70)"
+                      % (where, text, c.kind.name, c.type.spelling))
+        for x in c.get_children():
+            check(x, up + [(c, why)])
+    check(body, [])
 
 
 def int_type(t, c):
@@ -318,6 +455,49 @@ class ProofReader:
         # again inside is refused, as what is owed reads a name by its spelling (fresh review, 2026-12-15, 2)
         self.scopes = [set([self.generic[0]] + self.generic[1]) if self.generic else set()]
         self.own = set()                # the USRs of what the claim itself declares: the only numbers it reads by name
+        self.at = {}                    # of each node made, by id: (the node, the cursors it is made at), for no_drop
+
+    def made(self, node, *at):
+        """`node`, made at the cursors `at`: they are consumed if, and only if, it is in the tree read."""
+        self.at.setdefault(id(node), (node, []))[1].extend(c for c in at if c is not None)
+        return node
+
+    def again(self, node, old, *at):
+        """`node`, made of `old` read again (a literal at another width): at what old was made at, and `at`."""
+        return self.made(node, *(self.at.get(id(old), (None, []))[1] + list(at)))
+
+    @staticmethod
+    def member(e):
+        """Of a call of a method, `obj.m( ... )`: the member reference and the object it names."""
+        ch = list(e.get_children())
+        if ch and ch[0].kind == K.MEMBER_REF_EXPR and list(ch[0].get_children()):
+            return [ch[0], strip(list(ch[0].get_children())[0])]
+        return []
+
+    @staticmethod
+    def each(var):
+        """Of a loop's variable, what C++ makes it each round of the range, unasked (`*__begin`): every
+        cursor of its initializer, if none has text other than the loop's `:`; else none, so that what
+        is written there is refused as not read (a conversion is refused before, by same_as_all)."""
+        parts = [x for c in var.get_children() if c.extent.start.offset > var.location.offset for x in c.walk_preorder()]
+        return parts if all([t.spelling for t in x.get_tokens()] == [":"] for x in parts) else []
+
+    @staticmethod
+    def callee(e):
+        """Of a call of a function by its name, `f( ... )`: what names f, through the conversion C++ makes
+        of a function to its address. Nothing else beside the arguments is the callee's."""
+        args = list(e.get_arguments())
+        out = []
+        for c in e.get_children():
+            if c in args:
+                continue
+            while c is not None and c.kind in (K.UNEXPOSED_EXPR, K.PAREN_EXPR):
+                out.append(c)
+                c = only_child(c)
+            if c is not None and c.kind in (K.DECL_REF_EXPR, K.OVERLOADED_DECL_REF):
+                # (in a template, a name not yet resolved: the DECL_REF_EXPR holds what it may name)
+                out += [c] + [x for x in c.get_children() if x.kind == K.OVERLOADED_DECL_REF]
+        return out
 
     def declare(self, c, name):
         if any(name in s for s in self.scopes):
@@ -393,42 +573,42 @@ class ProofReader:
             if dst.signed and (e.kind != K.UNEXPOSED_EXPR or src.width > dst.width or (src.width == dst.width and not src.signed)):
                 refuse(e, "a conversion to a signed type (`%s`): a number of a claim is unsigned" % e.type.spelling)
             if isinstance(n, Lit):
-                return Lit((1 if n.value else 0) if dst.is_bool else n.value % (1 << dst.width), dst.width), dst
+                return self.again(Lit((1 if n.value else 0) if dst.is_bool else n.value % (1 << dst.width), dst.width), n, e), dst
             if src.width == dst.width and (src.is_bool or not dst.is_bool):
                 return n, dst       # (the same bits: a value not negative of a signed type, or a bool as a byte)
-            return Conv(src, dst, n, cast=e.kind != K.UNEXPOSED_EXPR), dst
+            return self.made(Conv(src, dst, n, cast=e.kind != K.UNEXPOSED_EXPR), e), dst
         t = int_type(e.type, e)
         if t.signed and e.kind != K.INTEGER_LITERAL:
             refuse(e, "a number of a signed type (`%s`) that is not a literal: a number of a claim is unsigned" % e.type.spelling)
         if e.kind == K.INTEGER_LITERAL:
             text = "".join(t.spelling for t in e.get_tokens()).lower().rstrip("ul")
-            return Lit(int(text, 0), t.width), t
+            return self.made(Lit(int(text, 0), t.width), e), t
         if e.kind == K.CXX_BOOL_LITERAL_EXPR:
-            return Lit(1 if next(iter(e.get_tokens())).spelling == "true" else 0, 8), t
+            return self.made(Lit(1 if next(iter(e.get_tokens())).spelling == "true" else 0, 8), e), t
         if e.kind == K.DECL_REF_EXPR and e.referenced.kind == K.VAR_DECL and e.referenced.get_usr() not in self.objs:
             # a name is written by its spelling, so it must be one the claim declares: `q::x` or a global
             # `x` would be read as the claim's own `x` (fresh review of the name hygiene, 2026-12-15, 1)
             if e.referenced.get_usr() not in self.own:
                 refuse(e, "`%s`, a number not declared in the claim where it is read (a loop's variable or a kept result, declared "
                           "before; what a loop's body ends by saying is read at the loop, before the body): write its value" % e.spelling)
-            return Name(e.spelling, "var", decl=declared_at(e.referenced)), t
+            return self.made(Name(e.spelling, "var", decl=declared_at(e.referenced)), e), t
         if e.kind == K.CALL_EXPR and e.referenced is not None and e.referenced.spelling == "size":
             ch = list(e.get_children())
             on = strip(list(ch[0].get_children())[0]) if ch and ch[0].kind == K.MEMBER_REF_EXPR and list(ch[0].get_children()) else None
             if on is not None and on.kind == K.DECL_REF_EXPR and on.referenced.get_usr() in self.bytes:
-                return SeqSize(on.spelling), t
+                return self.made(SeqSize(on.spelling), e, *self.member(e)), t
         if e.kind == K.CALL_EXPR and e.referenced is not None and e.referenced.spelling == "operator[]":
             ch = [strip(x) for x in e.get_children()]
             if len(ch) != 3 or ch[0].kind != K.DECL_REF_EXPR or ch[0].referenced.get_usr() not in self.bytes:
                 refuse(e, "`[ i ]` of something that is not a loop's sequence of bytes")
-            return SeqByte(ch[0].spelling, self.number(list(e.get_children())[2], 64, made)), t
+            return self.made(SeqByte(ch[0].spelling, self.number(list(e.get_children())[2], 64, made)), e, ch[0], *self.callee(e)), t
         if e.kind == K.CALL_EXPR and e.referenced is not None and e.referenced.kind == K.FUNCTION_DECL:
             f = made_from(e.referenced)
             if f not in self.functions:
                 refuse(e, "a call of `%s`, which is not a function of the set proved before this file (%s), as C++ "
                           "binds it" % (e.referenced.spelling, self.set_names()))
             params = list(e.referenced.get_arguments())
-            return CallFn(self.functions[f], [self.lent(a, p, made) for a, p in zip(e.get_arguments(), params)]), t
+            return self.made(CallFn(self.functions[f], [self.lent(a, p, made) for a, p in zip(e.get_arguments(), params)]), e, *self.callee(e)), t
         if e.kind == K.CALL_EXPR:
             m, obj = self.method(e)
             if not m.is_const_method():
@@ -437,10 +617,10 @@ class ProofReader:
                 refuse(e, "the object is asked something before it is made")
             params = list(m.get_arguments())
             args = [self.argument(a, p, made) for a, p in zip(e.get_arguments(), params)]     # a number, or a window
-            return Ask(m.spelling, *self.objs[obj][:1], self.objs[obj][1], args or None), t
+            return self.made(Ask(m.spelling, *self.objs[obj][:1], self.objs[obj][1], args or None), e, *self.member(e)), t
         if e.kind == K.CONDITIONAL_OPERATOR:
             c, a, b = list(e.get_children())
-            return Choose(self.cond(c, made), self.number(a, t.width, made), self.number(b, t.width, made)), t
+            return self.made(Choose(self.cond(c, made), self.number(a, t.width, made), self.number(b, t.width, made)), e), t
         if e.kind == K.BINARY_OPERATOR and operator_of(e) in ("+", "-", "%", "&"):
             # arithmetic on one unsigned type, as C++ does it: modulo 2^w, which BitVec is. Of 32 bits
             # or more only: a narrower one is promoted to int first, which is signed. And `%` by a
@@ -453,7 +633,7 @@ class ProofReader:
             na, nb = self.number(a, bw, made), self.number(b, bw, made)
             if op == "%" and not (isinstance(nb, Lit) and nb.value != 0):
                 refuse(e, "`%` by other than a number written out that is not 0")
-            return Bin(op, na, nb), t
+            return self.made(Bin(op, na, nb), e), t
         refuse(e, "a number this does not read (a loop's variable, a literal, a const method of an object, a function of the set, `?:`, + - % & of them, a conversion of one)")
 
     def compare(self, op, a, b, made):
@@ -471,7 +651,7 @@ class ProofReader:
         out = []
         for n, need, t in sides:
             if isinstance(n, Lit):
-                out.append(Lit(n.value, w))
+                out.append(self.again(Lit(n.value, w), n))
             elif t.width < w:
                 out.append(Conv(t, Int(w), n))
             else:
@@ -485,7 +665,7 @@ class ProofReader:
         T, vs = self.generic
         if e.kind == K.DECL_REF_EXPR and e.referenced is not None and e.referenced.kind == K.TEMPLATE_NON_TYPE_PARAMETER \
                 and e.spelling in vs:
-            return Name(e.spelling, "var", decl=declared_at(e.referenced))
+            return self.made(Name(e.spelling, "var", decl=declared_at(e.referenced)), e)
         if e.kind == K.CALL_EXPR and e.referenced is None:
             m, obj = self.method_of_every(e)
             params = [p for p in m.semantic_parent.get_children() if p.kind == K.TEMPLATE_TYPE_PARAMETER]
@@ -494,7 +674,7 @@ class ProofReader:
                 refuse(e, "in a claim of every instance, a method that is not const, takes something, or gives other than T (not yet)")
             if obj not in made:
                 refuse(e, "the object is asked something before it is made")
-            return Ask(m.spelling, *self.objs[obj][:1], self.objs[obj][1], None)
+            return self.made(Ask(m.spelling, *self.objs[obj][:1], self.objs[obj][1], None), e, *self.member(e))
         refuse(e, "in a claim of every instance, a number that is not one of its parameters (%s) or what a const "
                   "method of an object gives" % ", ".join(vs))
 
@@ -530,7 +710,7 @@ class ProofReader:
             refuse(a, "a value of a class handed to a function that is not an object of the claim, by its name")
         if o.referenced.get_usr() not in made:
             refuse(a, "the object is handed on before it is made")
-        return Name(self.objs[o.referenced.get_usr()][0], "object", decl=declared_at(o.referenced))
+        return self.made(Name(self.objs[o.referenced.get_usr()][0], "object", decl=declared_at(o.referenced)), o)
 
     def method(self, e):
         """A call of a method of an object made here: (the method, the object's USR)."""
@@ -566,11 +746,33 @@ class ProofReader:
             if len(found) != 1 or self.length.get(found[0].referenced.get_usr()) != n \
                     or not made_of.endswith("(%s.data())" % found[0].spelling):
                 refuse(a, "a fixed window of %d bytes that is not `W( b.data() )` of one loop's sequence of every_bytes( %d )" % (n, n))
-            return Window(found[0].spelling)
+            return self.made(Window(found[0].spelling), *self.window(a))
         if len(found) != 2 or found[0].referenced != found[1].referenced or found[0].referenced.get_usr() not in self.bytes \
                 or not made_of.endswith("(%s.data(),%s.size())" % (found[0].spelling, found[0].spelling)):
             refuse(a, "a window that is not `W( b.data(), b.size() )` of one loop's sequence of bytes")
-        return Window(found[0].spelling)
+        return self.made(Window(found[0].spelling), *self.window(a))
+
+    @staticmethod
+    def window(a):
+        """Of a window handed on, `W( b.data(), b.size() )` or `W( b.data() )`: the constructor's call
+        (through steps), and of each of its arguments, the call of data() or size() and its object,
+        through what C++ makes of a pointer to bytes unasked (`const` added). Nothing else is the
+        window's: what else is written there is refused as not read."""
+        c, out = made_by(a), []
+        if c.kind == K.CXX_FUNCTIONAL_CAST_EXPR:        # `Strong::fixed<27, T>( ... )`: its template's arguments beside the call
+            calls = [x for x in c.get_children() if x.kind == K.CALL_EXPR and bare(x.type) == bare(c.type)]
+            out, c = [c], (calls[0] if len(calls) == 1 else c)
+        if c.kind != K.CALL_EXPR or c.referenced is None or c.referenced.kind != K.CONSTRUCTOR:
+            return []
+        out.append(c)
+        for x in c.get_arguments():
+            x = strip(x)
+            while x.kind == K.UNEXPOSED_EXPR and only_child(x) is not None and x.type.get_canonical().kind == TK.POINTER:
+                out.append(x)
+                x = strip(only_child(x))
+            if x.kind == K.CALL_EXPR and x.referenced is not None and x.referenced.spelling in ("data", "size"):
+                out += [x] + ProofReader.member(x)
+        return out
 
     def lend(self, s):
         """`f( W( b.data(), b.size() ), ... );`: a function of the set, called as a statement, lent a
@@ -603,7 +805,7 @@ class ProofReader:
         if f not in self.functions:
             refuse(s, "a call of `%s`, which is not a function of the set proved before this file (%s), as C++ binds it"
                       % (s.referenced.spelling, self.set_names()))
-        return CallDo(self.functions[f], args, lent)
+        return self.made(CallDo(self.functions[f], args, lent), s, *self.callee(s))
 
     # conditions ---------------------------------------------------------------------------------
     def cond(self, e, made):
@@ -612,17 +814,17 @@ class ProofReader:
             a, b = list(e.get_children())
             op = operator_of(e)
             if op in ("&&", "||"):
-                return Logic(op, self.cond(a, made), self.cond(b, made))
+                return self.made(Logic(op, self.cond(a, made), self.cond(b, made)), e)
             if self.generic and op in ("<", ">"):
                 # (of T, a claim of every instance knows `<=` alone, as the template's proof does)
                 refuse(e, "in a claim of every instance, `%s`: write it with `<=` and `!`" % op)
             if op in ("<=", "<", ">=", ">", "==", "!="):
                 if self.generic:
-                    return Cmp(op, self.number(a, None, made), self.number(b, None, made), False)
-                return self.compare(op, a, b, made)
+                    return self.made(Cmp(op, self.number(a, None, made), self.number(b, None, made), False), e)
+                return self.made(self.compare(op, a, b, made), e)
             refuse(e, "the operator `%s` in a condition" % op)
         if e.kind == K.UNARY_OPERATOR and next(iter(e.get_tokens())).spelling == "!":
-            return LNot(self.cond(list(e.get_children())[0], made))
+            return self.made(LNot(self.cond(list(e.get_children())[0], made)), e)
         if self.generic and e.kind == K.CALL_EXPR and e.referenced is None \
                 and list(e.get_children()) and list(e.get_children())[0].kind == K.MEMBER_REF_EXPR:
             m, obj = self.method_of_every(e)
@@ -630,7 +832,7 @@ class ProofReader:
                 refuse(e, "in a claim of every instance, a condition of a method other than `invariant()` (not yet)")
             if obj not in made:
                 refuse(e, "the object is asked something before it is made")
-            return AskInv(*self.objs[obj][:1], self.objs[obj][1])
+            return self.made(AskInv(*self.objs[obj][:1], self.objs[obj][1]), e, *self.member(e))
         if e.kind == K.CALL_EXPR and e.referenced is not None and e.referenced.kind == K.FUNCTION_DECL \
                 and made_from(e.referenced) == LEAVES_NOTHING_USR and of_trusted(e.referenced, "leaves_nothing", "forall.h"):
             # what the object's destructor would leave of it (model/forall.h; docs/QUEUE.md item 60)
@@ -644,26 +846,26 @@ class ProofReader:
             if not any(x.kind == K.DESTRUCTOR and any(b.kind == K.COMPOUND_STMT and list(b.get_children()) for b in x.get_children())
                        for x in d.get_children()):
                 refuse(e, "leaves_nothing( %s ) of a class whose destructor does nothing (it leaves the object as it is)" % o.spelling)
-            return LeavesNothing(*self.objs[o.referenced.get_usr()][:1], self.objs[o.referenced.get_usr()][1])
+            return self.made(LeavesNothing(*self.objs[o.referenced.get_usr()][:1], self.objs[o.referenced.get_usr()][1]), e, o, *self.callee(e))
         if e.kind == K.CALL_EXPR and e.referenced is not None and e.referenced.kind == K.CXX_METHOD \
                 and e.referenced.spelling == "invariant":
             _, obj = self.method(e)
             if obj not in made:
                 refuse(e, "the object is asked something before it is made")
-            return AskInv(*self.objs[obj][:1], self.objs[obj][1])
+            return self.made(AskInv(*self.objs[obj][:1], self.objs[obj][1]), e, *self.member(e))
         x = None if self.generic else conversion(e)
         if x is not None and e.type.get_canonical().kind == TK.BOOL:
             # a number made a bool (`HOLDS( x )`, `!x`, `static_cast<bool>( x )`): true where it is not 0
             if x.type.get_canonical().kind == TK.BOOL:
                 return self.cond(x, made)
             n, t = self.value(x, made)
-            return Cmp("!=", n, Lit(0, t.width), False)
+            return self.made(Cmp("!=", n, Lit(0, t.width), False), e)
         if e.kind == K.DECL_REF_EXPR and e.type.get_canonical().kind == TK.BOOL:
             # a loop's bool: true where it is not 0
-            return Cmp("!=", self.number(e, 8, made), Lit(0, 8), False)
+            return self.made(Cmp("!=", self.number(e, 8, made), Lit(0, 8), False), e)
         if e.kind == K.CALL_EXPR and e.type.get_canonical().kind == TK.BOOL:
             # a const method that gives a bool: true where it gives other than 0 (a bool is a byte in the model)
-            return Cmp("!=", self.number(e, 8, made), Lit(0, 8), False)
+            return self.made(Cmp("!=", self.number(e, 8, made), Lit(0, 8), False), e)
         refuse(e, "a condition this does not read (comparisons, `&&`, `||`, `!`, `invariant()`, a method giving a bool)")
 
     # statements ---------------------------------------------------------------------------------
@@ -737,7 +939,7 @@ class ProofReader:
                 refuse(s, "a static, extern or thread_local declaration: it is made once, not in each round")
             if len(v) == 1 and v[0].type.get_canonical().kind in UNSIGNED + (TK.BOOL,):
                 self.declare(v[0], v[0].spelling)
-                return self.kept(v[0], made), made
+                return self.made(self.kept(v[0], made), s), made
             named = made_from(v[0].type.get_canonical().get_declaration()) if len(v) == 1 else None
             if len(v) != 1 or named not in self.classes:
                 refuse(s, "what is made here is not one object of a class of the set (%s)" % self.set_names())
@@ -758,9 +960,9 @@ class ProofReader:
                      and not (x.is_copy_constructor() or x.is_move_constructor())] if ctor is not None else []
             # (named by its declaration in the class, as the model is: never a redeclaration's names)
             name = "new_" + "_".join(p.spelling for p in ctor.canonical.get_arguments()) if len(ctors) > 1 and args else "new"
-            return Make(v[0].spelling, args, self.classes[named], name), made | {v[0].get_usr()}
+            return self.made(Make(v[0].spelling, args, self.classes[named], name), s, v[0], *by[:1]), made | {v[0].get_usr()}
         if k == "prove":
-            return Prove(self.cond(list(s.get_arguments())[0], made)), made
+            return self.made(Prove(self.cond(list(s.get_arguments())[0], made)), s, *self.callee(s)), made
         if k == "call":
             if s.referenced is not None and s.referenced.kind == K.FUNCTION_DECL:
                 return self.lend(s), made
@@ -770,14 +972,15 @@ class ProofReader:
             params = list(m.get_arguments())
             args = [self.argument(a, p, made) for a, p in zip(s.get_arguments(), params)]
             name, klass = self.objs[obj]
-            return Do(m.spelling, m.result_type.get_canonical().kind == TK.VOID, args, name, klass), made
+            return self.made(Do(m.spelling, m.result_type.get_canonical().kind == TK.VOID, args, name, klass), s, *self.member(s)), made
         # a loop
         parts = list(s.get_children())
         var = [c for c in parts if c.kind == K.VAR_DECL]
         body = [c for c in parts if c.kind == K.COMPOUND_STMT]
         if len(var) != 1 or len(body) != 1:
             refuse(s, "a loop that is not `for ( T x : all<T>() ) { ... }`")
-        var, body = var[0], list(body[0].get_children())
+        var, body_at = var[0], body[0]
+        body = list(body_at.get_children())
         over = [c for c in parts if c.kind not in (K.VAR_DECL, K.COMPOUND_STMT)]
         seq = "vector<unsigned char" in var.type.get_canonical().spelling
         decl = var.type.get_canonical().get_declaration()
@@ -795,11 +998,11 @@ class ProofReader:
             self.objs[var.get_usr()] = (var.spelling, self.classes[named])
             self.instance(var)
             inside, _ = self.stmts(body, made | {var.get_usr()}, [(var.spelling, var)])
-            return AllOf(var.spelling, self.classes[named], inside, s.location.line), made
+            return self.made(AllOf(var.spelling, self.classes[named], inside, s.location.line), s, var, body_at, alls[0], *self.each(var)), made
         if self.generic:
             refuse(s, "in a claim of every instance, a loop over other than all<D>() (not yet)")
         w = None if seq else width(var.type, var)
-        ctor = None
+        ctor = length = None
         def find(c):
             nonlocal ctor
             if c.kind == K.CALL_EXPR and c.referenced is not None and c.referenced.kind == K.CONSTRUCTOR and ctor is None:
@@ -820,6 +1023,7 @@ class ProofReader:
                 if not isinstance(n, Lit):
                     refuse(s, "every_bytes( n ) of an n that is not a number written out")
                 self.length[var.get_usr()] = n.value
+                length = n
         elif ctor is None or not of_trusted(ctor.type.get_canonical().get_declaration(), "all", "forall.h"):
             refuse(s, "a loop over something other than all<T>() or all<T>( a, b )")
         else:
@@ -832,10 +1036,10 @@ class ProofReader:
         keep = [self.cond(c, made) for c in self.carried(body, var)] if made else []
         inside, _ = self.stmts(body, made, [(var.spelling, var)])
         if seq:
-            node = AllBytes(var.spelling, inside, keep, s.location.line, self.length.get(var.get_usr()))
+            node = self.again(AllBytes(var.spelling, inside, keep, s.location.line, self.length.get(var.get_usr())), length)
         else:
             node = AllValues(var.spelling, w, bounds, inside, keep, s.location.line)
-        return node, made
+        return self.made(node, s, var, body_at, ctor, *self.each(var)), made
 
     @staticmethod
     def same_as_all(s, var, over):
@@ -865,11 +1069,13 @@ class ProofReader:
         width(v.type, v)
         args = [self.argument(a, p, made) for a, p in zip(c.get_arguments(), list(m.get_arguments()))]
         name, klass = self.objs[obj]
-        return Do(m.spelling, False, args, name, klass, keep=v.spelling)
+        return self.made(Do(m.spelling, False, args, name, klass, keep=v.spelling), v, c, *self.member(c))
 
     def read(self):
         body = [c for c in self.fn.get_children() if c.kind == K.COMPOUND_STMT]
         if len(body) != 1:
             refuse(self.fn, "a CLAIM with no body")
         stmts, _ = self.stmts(list(body[0].get_children()), frozenset())
-        return Proof(self.fn.spelling[len("claim_"):], stmts, dict(self.instances), self.generic)
+        proof = self.made(Proof(self.fn.spelling[len("claim_"):], stmts, dict(self.instances), self.generic), body[0])
+        no_drop(body[0], {key(c) for n in walk(proof) for c in self.at.get(id(n), (None, []))[1]}, proof.name)
+        return proof
