@@ -2,7 +2,8 @@
 
 Written by Claude Opus 5.5 on 2026-12-17 for the principal, on the owner's word (below). A time-boxed
 proposal (1 agent hour): read, not built, nothing run but `./se --doctor`. Status: **the shake
-accepted, 2026-12-17**, and its broadest form (below); its four questions open (queue item 70).
+accepted, 2026-12-17**, its broadest form, and witnesses in C++ (below); its five questions open
+(queue item 70).
 
 ## Decided
 
@@ -11,7 +12,7 @@ generator auditable." So the shake is accepted, and its aim is stated: **auditab
 check and the shake are what let a reader trust the claims generator (and, after it, the class
 reader) without reading it line by line: the check refuses any part of the C++ the generator did not
 use, and the shake shows, by running both, that what it did use moves the statement as the C++
-moves. Not decided: the four questions at the end, each still open with its recommendation.
+moves. Not decided: the five questions at the end, each still open with its recommendation.
 
 ### The broadest form (the owner, 2026-12-17)
 
@@ -60,6 +61,50 @@ What it means, checked against this proposal and `docs/PROPOSAL_meaning-table.md
   readings are checked, so a witness there tests `Cxx.lean` alone), then the rest of `reader.py`.
   Done, for the claims reader, is every construct it accepts with a flipping witness or on the
   no-change list with a staying one (queue item 70).
+
+### Witnesses in C++ (the owner, 2026-12-17)
+
+The owner, 2026-12-17, verbatim, on the witness set above: "that's probabaly a lot of proofs, but it
+sounds parallelizable, and it seems like the artifact in sight: a cleanly auditable system. One more
+lift: if the tests were C++, the auditor does not need to know lean; they need to read C++. This is a
+real win."
+
+So the aim is named: **the artifact in sight is a cleanly auditable system**, and its first instance
+is this: an auditor who reads C++ only can audit the meaning of the claims generator. What it means,
+checked against this proposal and `prover/README.md` (read, not run):
+
+- **Witnesses are written in C++**, in the vocabulary of a claims file (`model/forall.h`: `CLAIM`,
+  `all<T>()`, `HOLDS`), which an auditor already reads to know what is proved of a class. Per
+  witness: a C++ claim, its shaken twin, and each one's expected verdict in C++ terms: *holds*, or
+  *fails*, and where (`HOLDS( ... )` at `value = 1101`). The tooling runs the prover on each and
+  checks that its verdict matches: PROVED for *holds*; for *fails*, `¬ Owed` proved by Lean (as
+  `hunt_names.py` does today) and the C++, run at the named values, false at the named `HOLDS`. The
+  auditor reads only C++: whether each expected verdict is right, which they can also check by
+  running it. The owed Lean statements are checked by the kernel and need never be read for the
+  meaning audit.
+- **The asymmetry.** Running C++ can show *false* (one counterexample) over any domain, but *true*
+  over a large domain only by running all of it. So a flipping witness is chosen so that its false
+  side is shown by a C++ counterexample it names, or lies over a domain small enough to run whole
+  (a `uint8_t`, `all<bool>()`, `all<T>( a, b )` with a short range); its true side is the prover's
+  PROVED, and the C++ run at the edges run small takes today and at seeded middle values (question 3)
+  finds no counterexample. Naming the counterexample matters: item 69's 1101 is not among the edges
+  run small takes, so a witness that only sampled would depend on luck.
+- **What the auditor then trusts that is not C++:** the Lean kernel; the audit of axioms (that the
+  proofs use only the axioms the audit allows); and the tool that compares verdicts, which is small
+  and is itself a candidate for witnesses (a witness whose expected verdict is wrong on purpose must
+  be reported).
+- **Parallel.** Each witness is independent: one per construct property, generated and checked in
+  parallel; Haiku per witness where a proof of `¬ Owed` or of the true side is needed (the draft
+  proves most, as it does claims today), and `burst run --isolated` for the runs. Rough size for the
+  claims reader, inferred from the meaning table's F section (17 rows) and the constructs
+  `claims_reader.py` accepts in `cond` and `number` (six comparisons, `&&` `||` `!`, `+ - % &`, `?:`,
+  literals, the casts `strip` steps, five unsigned widths and `bool`), not counted by a tool: **30 to
+  40 witnesses** at one per row, **80 to 150** at one per property the row depends on (question 4).
+  Cost in agent time, in parallel, inferred: 2 to 4 agent hours for the verdict-comparing tool and
+  the first witnesses (item 69's), then 2 to 6 agent hours for the claims reader's set, most of it
+  run at once; `reader.py`'s rows (A to D, 100 rows) are more, family by family, not estimated.
+- **Where they live** is a proposal (question 5): one C++ file per meaning-table row, its claim and
+  shaken twin each with its expected verdict.
 
 ## The owner's words
 
@@ -225,8 +270,12 @@ Ranges, in agent time, inferred from the sizes above, not measured:
 3. **The shake harness** (the generator per construct, the Lean evaluation of a statement at values,
    the C++ run; for classes through `compare.py`): range 1 to 3 agent days, the claims half first.
    Under the broadest form (Decided) its output is the witness set, recorded per row of the meaning
-   table, starting from item 69's three shakes; a witness per row of the rest of the table is more
-   work beyond this range, family by family (not estimated).
+   table, starting from item 69's three shakes. Witnesses are C++ files (Decided, *Witnesses in
+   C++*): the harness writes each claim and its shaken twin with its expected verdict, and a small
+   tool compares the prover's verdicts with them; for the claims reader, 30 to 40 witnesses at one
+   per row, 80 to 150 at one per property, 2 to 6 agent hours in parallel after the tool (inferred).
+   A witness per row of the rest of the table is more work beyond this range, family by family (not
+   estimated).
 
 The static part can land first, and alone: it needs no Lean and no compiler run. All of it is a
 prover change, so it is batched after the batches in flight (prover-needs-typedef,
@@ -237,7 +286,8 @@ their pins (replay, then repair).
 
 Questions 1 and 2 change what is built first (the shape of the static check, and which reader gets
 it first); question 3 changes only where the checks run, though its last part is the cheapest first
-step of all; question 4 changes how many witnesses a row needs.
+step of all; question 4 changes how many witnesses a row needs; question 5 where they live and how
+an expected verdict is written.
 
 1. **Is the rule over nodes, with a short list of identity steps (a parenthesis; a conversion to
    the same type; a pointer cast; a member that holds no state), each stated in the meaning table
@@ -257,3 +307,13 @@ step of all; question 4 changes how many witnesses a row needs.
    pattern names (the meaning table's check 3 already asks every property be named or refused), so
    the witness set and the allow-list of properties are the same list; one per row as the first
    step, item 69's first.
+5. **Where do the C++ witnesses live, and how is an expected verdict written?** A new directory is
+   the owner's to accept. Recommendation: `prover/witness/`, one file per meaning-table row named by
+   its ID (`F8.cpp`, `A5.cpp`), each a claims file of the row's claims and their shaken twins. A
+   claims file may hold at file scope only `#include` and `CLAIM` (`prover/README.md`, notice of
+   2026-12-16), so the expected verdict cannot be a new file-scope line without a grammar change.
+   Recommendation: the verdict as a macro in the claim's body that `model/forall.h` defines, `EXPECT
+   ( holds )` or `EXPECT( fails, value == 1101 )`, read by the comparing tool and, run small, run as
+   the check that the named values are taken and the claim fails there: a change to the claims
+   grammar, batched with the shake (a prover change). The other way, a fixed comment form beside
+   each `CLAIM`, needs no prover change but puts the verdict where the prover does not read it.
