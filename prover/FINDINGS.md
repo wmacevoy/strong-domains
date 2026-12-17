@@ -1,3 +1,24 @@
+## 2026-12-17 — announced to goshlib: a claim's signed number, `c ? 1 : 0` among them, refused (QUEUE item 69)
+
+**What happened.** Before the merge of QUEUE item 69 (the entry below), each consumer's claims were
+read by the batch's prover (REQ13/CON-2). gosh at its pin (8d08e5d): every generated file the same.
+goshlib at its unmerged run 16 (origin/run16, 2886c92; its main is pinned at 873f6ba, older):
+`REFUSED: LinkState.claims.cpp:74: a number of a signed type (`int`) that is not a literal: a number
+of a claim is unsigned`, from `goshlib::Nonce before( s.takes( n, 4 ) ? 1 : 0 );`, also
+`proofs/LinkState.claims.cpp` 91 and `proofs/LinkState.waiting.claims.cpp` 40 and 57 (`asked`).
+`c ? 1 : 0` is an `int`-valued conditional converted to the `Nonce`'s width; d571fd4 refuses a
+signed number that is not a literal, and this is one. With `? 1u : 0u` every part reads, and two
+statements change, `a_number_refused_stays_refused_loop4` and `_loop11`: `Nonce.new_value ((if (r'6
+≠ 0#8) then 1#64 else 0#64))` becomes `Nonce.new_value ((((if (r'6 ≠ 0#8) then 1#32 else
+0#32)).setWidth 64))`, the conversion's reading applied to the conditional's.
+
+**What it changed.** The prover stays as the batch has it (the principal's decision, 2026-12-17,
+reversible): reading the conditional "at the target's width" would make its meaning depend on where
+it stands, and rows are compositional (the owner, 2026-12-17: "the combination is not there. it is
+implied by the proofs of the others"; docs/PROPOSAL_tree-shake.md). Announced in goshlib's
+CONTRACT-CHANGES.md, item 88 (a16ff46): the four lines written `? 1u : 0u`, the two proofs replayed
+and repaired by the simplest fix. goshlib's main breaks nothing until its pin moves past item 69.
+
 ## 2026-12-17 — a conversion in a claim read as nothing: a false PROVED found by a blind Haiku in play (row 35)
 
 **What happened.** In play (docs/play/2026-12-17-fool-the-prover.md), a fresh Claude Haiku that had
