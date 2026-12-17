@@ -4,7 +4,8 @@ Written by Claude Opus 5.5 on 2026-12-17 for the principal, on the owner's word 
 proposal (1 agent hour): read, not built, nothing run but `./se --doctor`. Status: **the shake
 accepted, 2026-12-17**, its broadest form, and witnesses in C++ (below); **the amendments of a
 soundness review (docs/reviews/2026-12-17-tree-shake-soundness.md) accepted, 2026-12-17**; question
-2 answered; open questions 1, 3, 4, 5 (queue items 70 to 76).
+2 answered; open questions 1, 3, 4, 5 (queue items 70 to 76); **rows are compositional, 2026-12-17**
+(below), with a proposal on amendment (4) awaiting the owner.
 
 ## Decided
 
@@ -37,6 +38,9 @@ What it means, checked against this proposal and `docs/PROPOSAL_meaning-table.md
 
   Amended: see "Amended after review", (1, 2) and (4): flip-ability is neither necessary nor
   sufficient as the test of meaning; `uint8_t → uint16_t` flips pointwise at 1101, not as a verdict.
+
+  Amended: see "Rows are compositional (the owner, 2026-12-17)": a row is one construct, witnessed
+  alone; combinations are not witnessed but follow by composition.
 - **The executable K4.** "This in C++ means this in Lean" cannot be proved: the C++ standard is
   prose, and the compiler, run, is the judge (SE1/T11). It is a K4. The set of witnesses *is* that
   K4 made executable: per accepted construct, a pair (a C++ claim, its owed Lean statement) with the
@@ -198,6 +202,9 @@ part an amendment changes; where the two disagree, this section wins. Proposed o
   drop, `carried`'s position rule). *Changes:* "The broadest form" ("The rule": "a node that no shake
   can flip any verdict through is meaning dropped", read as the test of meaning) and its done sentence
   for the claims reader. Queue item 74.
+
+  Amended: see "Rows are compositional (the owner, 2026-12-17)": combinations follow by composition,
+  not by this check; the proposed note there would keep (4) only to find non-compositional places.
 - **(5) Coverage derived from the reader.** Branch coverage of `claims_reader.py` under the witnesses,
   and per consumer claim, the branches it took that no witness took. *Reason:* the meaning table is
   hand-made, so a reader branch with no row is silent, and a node "consumed" may still have its value
@@ -219,6 +226,52 @@ part an amendment changes; where the two disagree, this section wins. Proposed o
   69) is the search no witness set replaces, and is kept. *Reason:* witnesses check the cases someone
   imagined. *Changes:* "The executable K4" and the aim "a cleanly auditable system" in "Witnesses in
   C++", which says what the suite does not do.
+
+### Rows are compositional (the owner, 2026-12-17)
+
+The owner, 2026-12-17, verbatim, two lines on this proposal's meaning rows, in reply to the
+principal's example of an `if` row whose meaning was wrongly given as "if ⟦c⟧ then ⟦A⟧ else ⟦B⟧" for
+`if (c) A; B`:
+
+> "it seems the fundamental claim is on if (c) A; B. which does not mean if [c] then [A] else [B] (no else in the C++). The > parse is a different claim."
+
+> "the combination is not there. it is implied by the proofs of the others."
+
+What they mean:
+
+- **A row is one construct, its meaning in terms of its children's meanings only.** As the
+  principal now states the example: `⟦if (c) A; B⟧ = (if ⟦c⟧ then ⟦A⟧ else skip) ; ⟦B⟧`. "then …
+  else B" holds only when A leaves (a `return`): a consequence of two rows (`if`, `return`), not the
+  meaning of `if`. A row's witnesses hold every other construct as simple as possible (a bool
+  condition, an A that does not leave):
+  `uint32_t step( bool c ) { uint32_t y = 1; if ( c ) y = 2; return y + 10; }` with
+  `step( false ) == 11` and `step( true ) == 12`, which separate the correct meaning from "else B",
+  A always, A never, and inverted. `>` is its own row with its own witnesses.
+- **Combinations are not witnessed: they follow by composition** from the rows' meanings, as the
+  Lean semantics composes. That holds exactly when the translation is compositional: each node's
+  meaning a function of its own construct and its children's meanings, with no dependence on
+  context.
+
+#### Proposed (awaiting the owner): compositionality as the rule, and amendment (4)
+
+Under the owner's rule, every place the translation depends on context is a refactor signal. The
+review (finding 4) found the claims reader context-dependent today, on `prover-claims-casts`:
+`compare` peels widening conversions and re-widths literals by the other side; `value` drops
+same-width conversions; `carried` reads a loop's trailing `HOLDS` by position and by whether they
+name the loop variable. Each such place is to be made compositional, or its context made its own
+row with its own witnesses.
+
+Recommendation (the principal): compositionality becomes the rule, and a requirement of the meaning
+table. Amendment (4), per-claim translation validation, is kept only as the check that finds
+non-compositional places, run until none remain, then dropped. Queue item 74's done sentence would
+change accordingly; drafted here, not applied to the queue:
+
+> every context-dependent place in `claims_reader.py` (the review's finding 4: `compare`'s widening
+> peel and literal re-width, `value`'s same-width drop, `carried`'s position rule) is made
+> compositional or is its own row with its own witnesses; per-claim translation validation (each
+> number-valued subterm of each `HOLDS` evaluated in C++ and by `decide` on the owed term at seeded
+> middle values) runs on every consumer claim until it finds none, and is then removed; item 69's
+> claim with item 69's fix taken out is seen red while it runs
 
 ## The owner's words
 
