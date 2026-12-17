@@ -741,8 +741,12 @@ class BodyReader:
                 if lit < 0:
                     refuse(n, "text from a negative index")
                 return TextFrom(f.name, g.name, Lit(lit, 64, place=where(n)), place=at)
+            # through the conversion to the iterator's (signed) step, to the first number of 64 bits
+            # unsigned: what is under it is read by expr, every conversion as C++ makes it (docs/QUEUE.md
+            # item 69: `+ static_cast<uint64_t>( static_cast<uint8_t>( i ) )` was read as i)
             inner = unparen(n)
-            while inner.kind in (CK.UNEXPOSED_EXPR, CK.CSTYLE_CAST_EXPR, CK.CXX_STATIC_CAST_EXPR) and \
+            while inner.type.get_canonical().kind not in (TK.ULONG, TK.ULONGLONG) and \
+                    inner.kind in (CK.UNEXPOSED_EXPR, CK.CSTYLE_CAST_EXPR, CK.CXX_STATIC_CAST_EXPR) and \
                     len([y for y in inner.get_children() if y.kind != CK.TYPE_REF]) == 1:
                 inner = [y for y in inner.get_children() if y.kind != CK.TYPE_REF][0]
             it = int_of(inner.type, inner)
@@ -2131,6 +2135,7 @@ class BodyReader:
             c = unparen([x for x in c.get_children() if x.kind != CK.TYPE_REF][0])
         k = None
         if c.kind == CK.BINARY_OPERATOR and tokens_after(c, list(c.get_children())[0]) == "+":
+            in_bytes(c)
             c, off = list(c.get_children())
             c = unparen(c)
             if int_of(off.type, off).signed and self.literal(off) is None:
@@ -2269,6 +2274,7 @@ class BodyReader:
             c = unparen([x for x in c.get_children() if x.kind != CK.TYPE_REF][0])
         k = None
         if c.kind == CK.BINARY_OPERATOR and tokens_after(c, list(c.get_children())[0]) == "+":
+            in_bytes(c)
             c, off = list(c.get_children())
             c = unparen(c)
             if int_of(off.type, off).signed and self.literal(off) is None:
@@ -2554,6 +2560,7 @@ class BodyReader:
                 and len([x for x in c.get_children() if x.kind != CK.TYPE_REF]) == 1:
             c = unparen([x for x in c.get_children() if x.kind != CK.TYPE_REF][0])
         if c.kind == CK.BINARY_OPERATOR and tokens_after(c, list(c.get_children())[0]) == "+":
+            in_bytes(c)
             return self.literal(list(c.get_children())[1])
         return 0
 
@@ -2583,6 +2590,16 @@ def filled_next(decl, nxt):
         return None
     x = unparen(list(to.get_children())[0])
     return vs[0] if x.kind == CK.DECL_REF_EXPR and x.referenced == vs[0] else None
+
+
+def in_bytes(c):
+    """Refused: `P + k` of a pointer P to other than a byte: C++ moves it k elements, k times their
+    size in bytes, and a place memcpy or memset is handed is read as moved k bytes. The casts read
+    through to find the place are of the pointer, so this is asked of the `+` itself (docs/QUEUE.md
+    item 69: `(uint32_t*)bytes + 2` was read as bytes + 2, where C++ writes from byte 8)."""
+    t = c.type.get_canonical()
+    if t.kind != TK.POINTER or t.get_pointee().get_size() != 1:
+        refuse(c, "a place moved by `+` as a `%s`, in steps of other than one byte: move it as bytes" % c.type.spelling)
 
 
 def plain_type(t):
