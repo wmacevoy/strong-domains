@@ -125,10 +125,13 @@ give the old proof and ask for a fix").
   checks holds, however it was written.
 - **It checks: it holds.** No rewrite for style, and no re-proof because the prover changed. Why: a
   proof is judged by the kernel, not by how it reads.
-- **It fails: the fixer gets the old proof, the new statement and the error,** and makes the smallest
-  fix: one agent (Haiku) per failing statement, as `draft.py`'s briefs give it. Why: the old proof is
-  nearly right far more often than a fresh one is; a statement Haiku cannot fix is a refactor signal
-  for the prover, not a hand proof.
+- **It fails: the fixer gets the old proof, the new statement and the error,** and is asked for the
+  **simplest** fix, not the smallest diff (the owner, 2026-12-17: "i think asking for the smallest fix
+  is different from the simplest fix"): one a reader can follow, and that will survive the next
+  prover move. One agent (Haiku) per failing statement, as `draft.py`'s briefs give it. Why: the old
+  proof is nearly right far more often than a fresh one is, and a patch that only just closes the
+  goal breaks again at the next change; a statement Haiku cannot fix is a refactor signal for the
+  prover, not a hand proof.
 - **Re-prove from scratch only by a stated judgement** that a better way now exists (a shorter proof,
   a lemma the prelude now has), written in the commit that does it. Why: re-proving costs attention
   and risks nothing gained.
