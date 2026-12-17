@@ -456,6 +456,7 @@ seen). The comparison and run small rest likewise on the compiler's own `-M`
 list, on its `--version` for the compiler itself, and on the script's text; what a run reads that
 is not one of those (none does) is outside the key, and so are the shared libraries it loads (the
 sanitizers', libstdc++), taken to change only with the compiler.
+To be replaced by a check: QUEUE 78 (the owner, 2026-12-17).
 
 **A view handed to another of the class's methods** (since 2026-11-29, `sample/view/digits.h`).
 A method may call one of its own class's that takes a view, handing it a view as a pointer and its
