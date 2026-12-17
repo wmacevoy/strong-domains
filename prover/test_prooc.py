@@ -3514,6 +3514,67 @@ def claims_window_cases():
               len(conv) == 1 and (key(conv[0]) in stepped) == want, "%d conversions, %s" % (len(conv), [x.type.spelling for x in conv]))
 
 
+# docs/QUEUE.md item 71: the class reader's no-drop check (reader.no_drop). Each case is a sample edited
+# to write a cast or an operand the reader must read, and a fault planted in reader.py that drops it, as
+# the reader did before item 69 (the first three: the proposal's "possibly the same hole" sites, by what
+# they read; the last two, two other ways to drop). Each is seen read with the fault and the check taken
+# out (the drop, unseen), refused with the fault and the check, and as `now` says with neither.
+NO_CHECK = ("reader.py", "    used = {cursor_key(c) for c in also}\n", "    return\n")
+DROPPED = "is parsed but read into nothing in the model"
+READER_DROPS = [
+    ("the index of text from a string: a narrowing cast in it", "Tags",
+     ("sample/closed/tags.h", "last.assign( tag.begin() + 1, tag.end() );",
+      "last.assign( tag.begin() + static_cast<uint64_t>( static_cast<uint8_t>( tag.size() ) ), tag.end() );"),
+     [("reader.py", "            inner, stepped = n, []\n            while inner.kind in (CK.UNEXPOSED_EXPR, CK.PAREN_EXPR) and len(list(inner.get_children())) == 1 \\\n"
+                    "                    and (inner.kind == CK.PAREN_EXPR or inner.type.get_canonical().kind in SIGNED):\n"
+                    "                stepped.append(inner)\n                inner = list(inner.get_children())[0]\n",
+       "            inner, stepped = unparen(n), []\n            while inner.kind in (CK.UNEXPOSED_EXPR, CK.CSTYLE_CAST_EXPR, CK.CXX_STATIC_CAST_EXPR) and \\\n"
+       "                    len([y for y in inner.get_children() if y.kind != CK.TYPE_REF]) == 1:\n"
+       "                inner = [y for y in inner.get_children() if y.kind != CK.TYPE_REF][0]\n")],
+     DROPPED, "read"),
+    ("an assert's test: a cast the assert's text writes", "Latch",
+     ("sample/made/latch.h", "    assert( at < 16 );", "    assert( static_cast<bool>( static_cast<uint8_t>( at < 16 ) ) );"),
+     [("reader.py", "        if test.kind != CK.PAREN_EXPR and not (test.type.get_canonical().kind == TK.BOOL and inner.type.get_canonical().kind == TK.BOOL):\n"
+                    "            break\n", "")],
+     DROPPED, "read"),
+    ("a method that gives a field's bytes: a pointer cast to another pointee", "Mark",
+     ("sample/made/mark.h", "{ return bytes; }", "{ return reinterpret_cast<const unsigned char*>( reinterpret_cast<const char*>( bytes ) ); }"),
+     [("reader.py", "    f = value[0] if len(value) == 1 else None\n", "    f = unparen(value[0]) if len(value) == 1 else None\n"),
+      ("reader.py", "    while f is not None and only_child(f) is not None and (decays(f) or step(f, []) is not None):\n"
+                    "        decayed += [f] if decays(f) else []\n        f = only_child(f)\n",
+       "    while f is not None and f.kind in (CK.UNEXPOSED_EXPR, CK.CSTYLE_CAST_EXPR, CK.CXX_REINTERPRET_CAST_EXPR, CK.CXX_STATIC_CAST_EXPR) \\\n"
+       "            and len([x for x in f.get_children() if x.kind != CK.TYPE_REF]) == 1 \\\n"
+       "            and [x for x in f.get_children() if x.kind != CK.TYPE_REF][0].type.get_canonical().kind in (TK.POINTER, TK.CONSTANTARRAY):\n"
+       "        f = unparen([x for x in f.get_children() if x.kind != CK.TYPE_REF][0])\n")],
+     DROPPED, "refused"),
+    ("a number: a static_cast read as what it casts", "Latch",
+     ("sample/made/latch.h", "    seen[at] = 1;\n    count++;", "    seen[at] = 1;\n    count = count + static_cast<uint8_t>( at );"),
+     [("reader.py", "            e = self.expr(inner[0])\n            return Conv(",
+       "            if k == CK.CXX_STATIC_CAST_EXPR:\n                return self.expr(unparen(inner[0]))\n            e = self.expr(inner[0])\n            return Conv(")],
+     DROPPED, "read"),
+    ("a condition: the right side of && left out", "Latch",
+     ("sample/made/latch.h", "    assert( at < 16 );", "    assert( at < 16 && at != 3 );"),
+     [("reader.py", "                x = self.cond(a)\n                return Logic(op, x, self.cond(b), place=at)",
+       "                x = self.cond(a)\n                return x")],
+     DROPPED, "read"),
+]
+
+
+def reader_no_drop_cases():
+    """docs/QUEUE.md item 71 (READER_DROPS, above). Read only, no Lean."""
+    for what, klass, sample, faults, expect, now in READER_DROPS:
+        edit = replace(*sample)
+        planted = [replace(*f) for f in faults]
+        rc, out = prove(with_env(both(edit, *planted, replace(*NO_CHECK)), READ_ONLY="1"), klass)
+        check("reader: no drop: %s: planted, and the check out: read" % what, rc == 0 and "READ " + klass in out,
+              "(exit %d) %s" % (rc, out.strip()[-300:]))
+        rc, out = prove(with_env(both(edit, *planted), READ_ONLY="1"), klass)
+        check("reader: no drop: %s: planted: refused" % what, rc != 0 and expect in out, "(exit %d) %s" % (rc, out.strip()[-300:]))
+        rc, out = prove(with_env(edit, READ_ONLY="1"), klass)
+        check("reader: no drop: %s: as the reader is: %s" % (what, now),
+              (rc == 0 and "READ " + klass in out) if now == "read" else rc != 0, "(exit %d) %s" % (rc, out.strip()[-300:]))
+
+
 # A use of a local, a parameter or a method is bound by Clang's declaration (BodyReader.local, decl_of,
 # method_of), never its spelling (the owner, 2026-12-16). Seen failing on 88ebf8b's reader.py (26 lines).
 SPELLED = [re.compile(r"self\.(objects|made|views|raw|closed_locals|unread|filled)\b[^\n]*\.spelling\b"),
@@ -3884,6 +3945,7 @@ elif os.environ.get("ONLY") == "conversions":     # (while working: docs/QUEUE.m
 elif os.environ.get("ONLY") == "nodrop":     # (while working: docs/QUEUE.md items 70 and 71's cases alone)
     claims_no_drop_cases()
     claims_window_cases()
+    reader_no_drop_cases()
     RED = []
 elif os.environ.get("ONLY") == "ingress":     # (while working: the ingress rule's cases alone)
     ingress_cases()
@@ -3913,6 +3975,7 @@ elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every c
     claims_conversion_cases()
     claims_no_drop_cases()
     claims_window_cases()
+    reader_no_drop_cases()
     looping_asks()
     window_asks()
     allowlist_cases()
@@ -3945,6 +4008,7 @@ else:
     claims_shake_cases()
     claims_no_drop_cases()
     claims_window_cases()
+    reader_no_drop_cases()
     name_hunt()
     code_hunt()
     looping_asks()
