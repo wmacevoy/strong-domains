@@ -15,7 +15,19 @@ reader reads rightly by Clang's tree: a range-for's `*__begin` (C++'s, at the `:
 (`all<bounded_of<T, A, B>>()`, `Strong::fixed<27, Register>( ... )`, gosh's Meetup claims), and an
 unresolved `HOLDS` in a template.
 
-**What it changed.** `Mark m = b;` is refused (claims_no_drop_cases). Nothing a consumer holds is newly
+A fresh review (Opus, 2026-12-17, docs/reviews/2026-12-17-no-drop-check.md; asked "can a node the claims
+reader parses still have no effect on the owed statement?") found two classes the check let through,
+each run, each read on c0e8d0b: a cast to a reference, which reads an object's bytes as another type
+(`HOLDS( (bool&) b )` owed `b ≠ 0`, true at 256, where the C++ reads 0; `(uint64_t&) b == b` reads 8
+bytes of 4), taken for a value conversion since Clang gives its type without the `&`; and an attribute
+before a declared name (`__attribute__(( cleanup( free ) )) Mark m( b );`, which calls free at the
+scope's end) taken as part of the declared type. Not shown PROVED: the first is false at 256, which
+run small may or may not reach.
+
+**What it changed.** `Mark m = b;` is refused (claims_no_drop_cases). A cast to a reference is refused
+(`claims_reader.to_reference`: an `&` among the cast's own tokens, or a type it names that is one; never
+a step), and so is any attribute in a claim, by its tokens as well as its cursor (libclang shows only
+some as cursors); each with its red case, seen read on c0e8d0b first. Nothing a consumer holds is newly
 refused, and every generated file is as it was: gosh's 161, goshlib run16's 130, and the 72 written of
 main's claims before main's Opening.claims.cpp is refused at the grammar (a `static_assert` at file
 scope), by today's prover and this one alike. So nothing is announced under REQ13/CON-2. What the check

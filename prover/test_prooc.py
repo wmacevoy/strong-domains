@@ -3272,7 +3272,25 @@ NO_DROP = [
     # conversion, `Mark m = b;`, whose constructor's call is not the declaration's child
     ("a Mark made by a conversion (`Mark m = b;`), not by its constructor's call", None,
      "Mark", "CLAIM( dropped )\n{\n  for ( uint32_t b : all<uint32_t>() ) {\n    Mark m = b;\n    HOLDS( m.at( 11 ) == ( b & 255 ) );\n  }\n}\n",
-     "`b` is parsed but read into nothing owed (CALL_EXPR")]
+     "`b` is parsed but read into nothing owed (CALL_EXPR"),
+    # The fresh review (Opus, 2026-12-17), each seen read on c0e8d0b: a cast to a reference reads the
+    # object's bytes as another type, not its value converted (`(bool&) b` is 0 at 256, owed b ≠ 0)
+    ("a cast to a reference, made a bool (the review, 1a)", None,
+     "Key", "CLAIM( dropped )\n{\n  for ( uint32_t b : all<uint32_t>( 1, 300 ) ) {\n    HOLDS( (bool&) b );\n  }\n}\n",
+     "a cast to a reference"),
+    ("a cast to a reference, by a type that names one (the review, 1a)", None,
+     "Key", "CLAIM( dropped )\n{\n  for ( uint32_t b : all<uint32_t>( 1, 300 ) ) {\n    HOLDS( std::add_lvalue_reference<bool>::type( b ) );\n  }\n}\n",
+     "a cast to a reference"),
+    ("a cast to a reference, wider, compared (the review, 1b)", None,
+     "Key", "CLAIM( dropped )\n{\n  for ( uint32_t b : all<uint32_t>( 1, 300 ) ) {\n    HOLDS( (uint64_t&) b == b );\n  }\n}\n",
+     "a cast to a reference"),
+    # and an attribute before a declared name, which is not its type (`cleanup` runs a call at the scope's end)
+    ("an attribute before an object's name (the review, 2)", None,
+     "Mark", "CLAIM( dropped )\n{\n  for ( uint32_t b : all<uint32_t>( 0, 9 ) ) {\n    __attribute__(( cleanup( free ) )) Mark m( b );\n    HOLDS( m.at( 11 ) == b );\n  }\n}\n",
+     "an attribute"),
+    ("an attribute before a loop's variable (the review, 2)", None,
+     "Mark", "CLAIM( dropped )\n{\n  for ( [[gnu::cleanup( free )]] uint32_t b : all<uint32_t>( 0, 9 ) ) {\n    Mark m( b );\n    HOLDS( m.at( 11 ) == b );\n  }\n}\n",
+     "an attribute")]
 
 
 def read_claims(name, claims, fault=None):

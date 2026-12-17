@@ -75,12 +75,32 @@ def strip(e):
         e = x
 
 
+REFERENCES = (TK.LVALUEREFERENCE, TK.RVALUEREFERENCE)
+
+
+def to_reference(e):
+    """Whether `e` is a cast in words to a reference type: `(T&) x`, `static_cast<T&>( x )`, `R( x )` of
+    an R that names one. It reads x's bytes as a T, not x's value converted; Clang gives its type without
+    the `&` (the fresh review of QUEUE item 70: `(bool&) b` is 0 at 256, and was read as b ≠ 0). Known
+    by an `&` among the cast's own tokens (not its operand's), or a type it names that is a reference."""
+    if e.kind not in CASTS:
+        return False
+    x = only_child(e)
+    inner = (x.extent.start.offset, x.extent.end.offset) if x is not None else (0, 0)
+    own = [t.spelling for t in e.get_tokens() if not inner[0] <= t.extent.start.offset < inner[1]]
+    return "&" in own or "&&" in own or any(c.kind == K.TYPE_REF and c.type.get_canonical().kind in REFERENCES
+                                            for c in e.get_children())
+
+
 def conversion(e):
     """What a conversion converts: of a cast in words (static_cast, `T( x )`, `(T)x`), or an implicit
-    node of another type than its child's; else None."""
+    node of another type than its child's; else None. Refused: a cast to a reference (to_reference)."""
     x = only_child(e)
     if x is None:
         return None
+    if to_reference(e):
+        refuse(e, "a cast to a reference (`%s`): it reads the bytes of what it is given as another type, "
+                  "not its value converted; write `static_cast<T>( x )`" % " ".join(t.spelling for t in e.get_tokens()))
     if e.kind in CASTS or (e.kind == K.UNEXPOSED_EXPR and bare(e.type) != bare(x.type)):
         return x
     return None
@@ -140,7 +160,7 @@ def not_negative(e):
 def widening(c):
     """A conversion to a number at least as wide of a value that is not negative (not into a bool)."""
     x = only_child(c)
-    return x is not None and c.kind in STEPPED and (kind_of(c.type) in UNSIGNED or kind_of(c.type) in SIGNED) \
+    return x is not None and c.kind in STEPPED and not to_reference(c) and (kind_of(c.type) in UNSIGNED or kind_of(c.type) in SIGNED) \
         and c.type.get_size() >= x.type.get_size() and not_negative(x)
 
 
@@ -152,6 +172,8 @@ def step(c, up):
         return None
     if bare(c.type) == bare(x.type):
         return "same type"
+    if to_reference(c):
+        return None
     if c.kind == K.PAREN_EXPR:
         return None
     k, kx = kind_of(c.type), kind_of(x.type)
@@ -190,8 +212,8 @@ def in_type(c, up):
     child that is not one of its arguments (`all<bounded_of<T, A, B>>()`'s A and B: of a call in a
     template, which libclang leaves unresolved, one before its arguments begin); of a functional cast
     (`Strong::fixed<27, T>( ... )`), one before its `(`; or under one of these."""
-    if not up or up[-1][1] is None:
-        return False
+    if not up or up[-1][1] is None or c.kind.is_attribute():
+        return False        # (an attribute is not a type: `cleanup( f )` calls f at the scope's end)
     p, why = up[-1]
     if why == "part of a type" or c.kind in TYPE_PARTS or (p.kind == K.VAR_DECL and c.extent.end.offset <= p.location.offset):
         return True
@@ -214,8 +236,17 @@ def judged(c, up, used):
 
 
 def no_drop(body, used, where):
-    """Refused: a cursor under `body` that is not in `used` (consumed) and is not a step (above).
+    """Refused: a cursor under `body` that is not in `used` (consumed) and is not a step (above); and any
+    attribute, written as `__attribute__`, `[[ ]]`, `alignas` or `__declspec`, which libclang shows as a
+    cursor only for some (the fresh review: `cleanup( free )` before a name was taken as its type).
     `where`: the claim's name, for the message."""
+    toks = list(body.get_tokens())
+    for i, t in enumerate(toks):
+        if t.spelling in ("__attribute__", "alignas", "_Alignas", "__declspec") or \
+                (t.spelling == "[" and i + 1 < len(toks) and toks[i + 1].spelling == "["):
+            raise Refused("%s:%d: in CLAIM( %s ), an attribute (`%s`): a claim's C++ is read as written, and an "
+                          "attribute is not read" % (os.path.basename(t.location.file.name), t.location.line, where, t.spelling))
+
     def check(c, up):
         why = judged(c, up, used)
         if why is None:
