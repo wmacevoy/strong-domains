@@ -246,6 +246,10 @@ Chosen on purpose (SE1/U4), and all of it outside the proof:
   writes over what it is checked against, and no more than that: a proof from a stranger is checked
   in a sandbox.
 
+What an auditor of the meaning trusts once witnesses are written in C++ (the Lean kernel, the axiom
+audit, the verdict-comparing tool, the C++ compiler and run, each witness's expected verdict, and the
+list of what is unwitnessed) is in `docs/PROPOSAL_tree-shake.md`, "The trust layer".
+
 ## The subset
 
 Unsigned integers of 8 to 64 bits and `bool`, arrays of them with a fixed size, `static const`

@@ -106,6 +106,28 @@ checked against this proposal and `prover/README.md` (read, not run):
 - **Where they live** is a proposal (question 5): one C++ file per meaning-table row, its claim and
   shaken twin each with its expected verdict.
 
+### The trust layer (the owner, 2026-12-17)
+
+The owner, 2026-12-17, verbatim, on witnesses in C++: "The trust layer: there is a lean proof of
+this (or counterexample). Like the C++ compiler, you would need to trust the lean executor, but you
+don't have to read the proof. It is not perfect, but the seams are pretty small, and auditable in
+tiny parts."
+
+The seams an auditor of the meaning then trusts, each checked against the repository on 2026-12-17
+(read, not run; *(inferred)* where nothing yet exists to check):
+
+| Seam | What it is, and where | Size | Audited in a tiny part by |
+|---|---|---|---|
+| 1. The Lean kernel | Trusted as the C++ compiler is: not read. Pinned to Lean 4.36.0 by version and SHA-256 per platform (`tools/lean.sh`); `prover/prove.sh` has the kernel check each proof a second time with `leanchecker` (line 121) | Lean's kernel, not ours | its version pin and digest, one line each; a change of Lean is a change to `tools/lean.sh`, seen in review |
+| 2. The axiom audit | Which axioms a proof may rest on: `allowed` in `prover/Audit.lean` (line 19), `propext`, `Classical.choice`, `Quot.sound`; so no `sorry`, no axiom of the proof's own, no `native_decide` or `bv_decide` | `Audit.lean`, 70 lines, written by hand once | reading those 70 lines; `prover/judge.sh` holds the compiled audit to the interpreted one, word for word, on every proof it audits |
+| 3. The verdict-comparing tool | Checks the prover's verdict against each witness's expected one: PROVED for *holds*; `¬ Owed` proved and the C++ false at the named `HOLDS` for *fails*. Not built: QUEUE item 70 (d) | small *(inferred: not written yet)* | a witness whose expected verdict is wrong on purpose, which the tool must report |
+| 4. The C++ compiler and run | The judge of the C++ side (SE1/T11): the claims are compiled and run small under `-fsanitize=address,undefined -fno-sanitize-recover=all` (`prover/prove.sh`, lines 108, 304, 369). `$CXX` defaults to `c++` (line 18) and is not pinned | the compiler, not ours, as for any C++ | running the witness's C++ oneself, at the values it names; the sanitizers stop a run on undefined behaviour or a memory error rather than let it print an answer |
+| 5. Each witness's expected verdict | *holds* or *fails* (and where), written in C++ in a claims file's vocabulary (`model/forall.h`: `CLAIM`, `all<T>()`, `HOLDS`). Where they live is open question 5 (one C++ file per meaning-table row, proposed) | a few lines a witness; 30 to 40 witnesses for the claims reader *(inferred, above)* | the auditor reads each one in C++, and may run it |
+| 6. Coverage | Each construct a reader accepts with no witness is listed as unwitnessed, never silent: the meaning table (`docs/PROPOSAL_meaning-table.md`, 126 rows) gains a witness set per row and a count of rows with none, as "The counts" there counts rows with no meaning red today. Not built *(inferred: the column does not exist yet)* | one count, and the list behind it | reading the list: a construct on it is accepted on trust, by name |
+
+No longer in the auditor's path: reading any Lean proof (the kernel and the audit stand for it),
+and, once QUEUE item 70 is done, reading the claims generator's Python line by line.
+
 ## The owner's words
 
 The owner, 2026-12-17, verbatim, on the false PROVED found in play (a cast in a claim dropped by
