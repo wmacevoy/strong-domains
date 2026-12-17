@@ -1092,8 +1092,9 @@ loop (the last line above); take it away, and the loop is not proved (`test_proo
 **What is trusted for this, besides what is trusted above:** that `claims.py` reads the test
 rightly. It is 300 lines, reads a small subset and refuses the rest. Nothing can run a claims file
 whole, but it can be run small (since 2026-11-21): compiled with `PROOC_RUN`, `model/forall.h` takes
-each loop over whole numbers at its first and last 8 values, and each over bytes at a fixed seeded
-sample, and a false `HOLDS` says which and where. `prove.sh` runs it so, with the byte view checked
+each loop over whole numbers at its first and last 8 values and up to 1,024 values between them drawn
+from a fixed seed (32 in a loop inside another, none in a third: since 2026-12-17, docs/QUEUE.md item
+69, so a falsehood in the middle of a range is tried), and each over bytes at a fixed seeded sample, and a false `HOLDS` says which and where. `prove.sh` runs it so, with the byte view checked
 and under the sanitizers, after `claims.py` has read the file (what it does not know is refused, not
 run) and before Lean: a claim that is false when run is not proved, and fails in a second. That sets the reading against a run; it does not prove the reading.
 

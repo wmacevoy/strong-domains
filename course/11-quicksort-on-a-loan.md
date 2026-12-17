@@ -161,7 +161,7 @@ c++ -std=c++17 -O1 -DPROOC_RUN -DPROOC_CHECKED -fsanitize=address,undefined -Ipr
     course/quicksort/quick.claims.cpp -o build/quick_run && build/quick_run
 ```
 
-With the code as it is, it prints `1 claims run, 161536 HOLDS held`; with `>`, the line above
+With the code as it is, it prints `1 claims run, 31499520 HOLDS held (each loop over numbers at its ends' 8 values and up to 1024 between, seed 0x69c0ffee69c0ffee)` (in about 4 s); with `>`, the line above
 (a test, both times: it proves nothing).
 
 ## Exercises

@@ -2700,9 +2700,15 @@ def assert_of(c):
     if not tests:
         refuse(c, "an assert compiled away (NDEBUG): what follows may not rest on it, since it is not tested")
     test = list(tests[0].get_children())[0]
+    # through the macro's own cast to bool, and parentheses: a step from a bool to a bool alone, which
+    # changes no value; a cast the assert's text writes of a number is left for cond, which reads it or
+    # refuses it (docs/QUEUE.md item 69: every cast was stepped through, to whatever was under it)
     while test.kind in (CK.CXX_STATIC_CAST_EXPR, CK.UNEXPOSED_EXPR, CK.PAREN_EXPR, CK.CSTYLE_CAST_EXPR) and len(
             [x for x in test.get_children() if x.kind != CK.TYPE_REF]) == 1:
-        test = [x for x in test.get_children() if x.kind != CK.TYPE_REF][0]
+        inner = [x for x in test.get_children() if x.kind != CK.TYPE_REF][0]
+        if test.kind != CK.PAREN_EXPR and not (test.type.get_canonical().kind == TK.BOOL and inner.type.get_canonical().kind == TK.BOOL):
+            break
+        test = inner
     return test
 
 
@@ -3318,8 +3324,11 @@ def gives_bytes(cursor, k):
         return None
     value = list(only[0].get_children())
     f = unparen(value[0]) if len(value) == 1 else None
+    # through casts from a pointer to a pointer alone, which keep the address ([expr.static.cast]/13,
+    # [conv.ptr]/2); not through a number, which may not (docs/QUEUE.md item 69)
     while f is not None and f.kind in (CK.UNEXPOSED_EXPR, CK.CSTYLE_CAST_EXPR, CK.CXX_REINTERPRET_CAST_EXPR, CK.CXX_STATIC_CAST_EXPR) \
-            and len([x for x in f.get_children() if x.kind != CK.TYPE_REF]) == 1:
+            and len([x for x in f.get_children() if x.kind != CK.TYPE_REF]) == 1 \
+            and [x for x in f.get_children() if x.kind != CK.TYPE_REF][0].type.get_canonical().kind in (TK.POINTER, TK.CONSTANTARRAY):
         f = unparen([x for x in f.get_children() if x.kind != CK.TYPE_REF][0])
     if f is None or f.kind != CK.MEMBER_REF_EXPR or f.referenced is None or f.referenced.kind != CK.FIELD_DECL:
         return None
