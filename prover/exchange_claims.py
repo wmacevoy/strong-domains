@@ -140,10 +140,12 @@ class Claim:
             if dst.startswith("bv") and lit.kind == K.INTEGER_LITERAL:
                 n = int("".join(t.spelling for t in lit.get_tokens()).lower().rstrip("ul"), 0)
                 return "(%d#%s)" % (n % (1 << int(dst[2:])), dst[2:]), dst, False
-            if lit.kind != K.INTEGER_LITERAL:
+            if lit.kind != K.INTEGER_LITERAL or want is not None:
+                # (a literal made a bool where a number is wanted, `x == (bool)5`, is 1, not 5: refused, as
+                # is any conversion of a number: the review of item 69)
                 refuse(e, "a conversion of `%s` to `%s`, in an exchange's claims (not yet: compare numbers of one type)"
                           % (x.type.spelling, e.type.spelling))
-            e = lit     # (a literal made other than a number: refused below)
+            e = lit     # (a literal made a bool, alone: refused below, its width unsaid)
         if e.kind == K.INTEGER_LITERAL:
             w = want or (self.type_of(e.type, e) if e.type.kind != TK.INT else None)
             if w is None or not w.startswith("bv"):
@@ -446,6 +448,8 @@ class Claim:
             for ch in c.get_children():
                 find(ch)
         find(over)
+        if ctor is not None and claims_reader.made_by(over) != ctor:
+            refuse(s, "a loop whose range is not one all<T>(), written as itself (the review of docs/QUEUE.md item 69)")
         if ctor is not None and of_trusted(ctor.type.get_canonical().get_declaration(), "all", "forall.h") and not list(ctor.get_arguments()):
             ty = self.type_of(var.type, var)
             if not ty.startswith("bv"):
