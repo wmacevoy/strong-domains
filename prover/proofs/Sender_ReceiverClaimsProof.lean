@@ -704,8 +704,6 @@ theorem a_term_again_changes_nothing :
   · exact e
   · exact (hC ⟨c1, c2, c3, c4⟩).elim
 
-#print axioms Sender_ReceiverClaims.Proof.a_term_again_changes_nothing
-
 theorem nothing_the_network_makes_is_kept_but_what_was_given : 
     ∀ «w» : Network.World Sender Receiver, Network.Reach Sender_Receiver.sender Sender_Receiver.receiver «w» →
       ∀ «t» : Network.Term, Network.Knows «w».seen «t» →

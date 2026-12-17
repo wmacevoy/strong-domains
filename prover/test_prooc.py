@@ -361,6 +361,22 @@ run_cmd liftCoreM <| addDecl (.thmDecl
 """)(work)
 
 
+def no_allowlist(edit):
+    """`edit`, with the copy's allowlist.py made to allow every proof file: what stands behind it, the
+    seal, the audit, the kernel asked again, seen to refuse alone (QUEUE 78)."""
+    def both(work):
+        edit(work)
+        open(os.path.join(work, "allowlist.py"), "w").write("import sys\nsys.exit(0)\n")
+    return both
+
+
+# A proof that writes a stamp into build/ by a macro of its own (QUEUE 78): what it writes would feed
+# the key of a later check, and that check would not be made.
+STAMP = """macro "stamp" : command => `(command| #eval (IO.FS.writeFile "build/Gauge.lean.key" "forged" : IO Unit))
+stamp
+namespace Gauge
+"""
+
 RED = [
     ("as it is: proved", "Gauge", lambda work: None, 0, "PROVED Gauge"),
     ("as it is: proved", "Tally", lambda work: None, 0, "PROVED Tally"),
@@ -483,18 +499,25 @@ RED = [
      replace("proofs/GaugeProof.lean", "theorem getLimit_safe", "theorem getLimit_safe_renamed"), 1, "a proof does not hold"),
     ("a claim proved of something weaker: the proof of what is owed does not compile", "Gauge",
      replace("proofs/GaugeProof.lean", "theorem set_safe : ∀ (me : Gauge) (value : BitVec 32), Inv me → (Gauge.set me value).isSome := by\n  intro me value _; simp [Gauge.set]; split <;> simp", "theorem set_safe : ∀ (me : Gauge), Inv me → (Gauge.set me 0#32).isSome := by\n  intro me _; simp [Gauge.set]"), 1, "a proof does not hold"),
-    ("the proof takes what is owed as an axiom of their own: the audit refuses", "Gauge",
-     replace("proofs/GaugeProof.lean", OWED, "axiom cheat : Gauge.Owed\ntheorem owed : Gauge.Owed := cheat\n"), 1, "it rests on [Gauge.Proof.cheat]"),
+    ("the proof takes what is owed as an axiom of their own: the audit refuses (the allow-list, which refuses `axiom` first, made to allow it)", "Gauge",
+     no_allowlist(replace("proofs/GaugeProof.lean", OWED, "axiom cheat : Gauge.Owed\ntheorem owed : Gauge.Owed := cheat\n")), 1, "it rests on [Gauge.Proof.cheat]"),
     ("the proof proves a statement by compiled code, which it could have swapped: the audit refuses", "Gauge",
      replace("proofs/GaugeProof.lean", "theorem new_safe : Gauge.new.isSome := by\n  simp [Gauge.new]", "theorem new_safe : Gauge.new.isSome := by\n  native_decide"), 1, "the audit refused"),
     ("the proof's `owed` is a proof of something else: the audit refuses", "Gauge",
      replace("proofs/GaugeProof.lean", OWED, "theorem owed : True := trivial\n"), 1, "is not a proof of `Gauge.Owed`"),
     ("the proof has no `owed`: the audit refuses", "Gauge",
      replace("proofs/GaugeProof.lean", OWED, ""), 1, "the proof does not have"),
-    ("the proof puts in a false proof with the kernel switched off: the kernel, asked again, refuses", "Gauge",
-     kernel_off, 1, "Lean's kernel, asked again, does not accept"),
-    ("the proof writes over what is owed while it is checked: found", "Gauge",
-     replace("proofs/GaugeProof.lean", "namespace Gauge\n", "#eval (do IO.FS.writeFile \"build/other\" \"\"; IO.FS.rename \"build/other\" \"build/GaugeOwed.olean\" : IO Unit)\nnamespace Gauge\n"), 1, "changed what it is checked against"),
+    ("the proof puts in a false proof with the kernel switched off: the kernel, asked again, refuses (the allow-list, which refuses `import Lean` and `run_cmd` first, made to allow them)", "Gauge",
+     no_allowlist(kernel_off), 1, "Lean's kernel, asked again, does not accept"),
+    ("the proof puts in a false proof with the kernel switched off: refused before Lean runs (QUEUE 78)", "Gauge",
+     kernel_off, 1, "FAIL: Gauge: the proof says what a proof may not"),
+    # Before QUEUE 78 the write went through, and "the proof changed what it is checked against" found it after.
+    ("the proof writes over what is owed while it is checked: its write fails, all but its own directory read-only (the allow-list made to allow its #eval; QUEUE 78)", "Gauge",
+     no_allowlist(replace("proofs/GaugeProof.lean", "namespace Gauge\n", "#eval (do IO.FS.writeFile \"build/other\" \"\"; IO.FS.rename \"build/other\" \"build/GaugeOwed.olean\" : IO Unit)\nnamespace Gauge\n")), 1, "read-only file system"),
+    ("the proof writes a stamp into build/ by a macro of its own: refused before Lean runs (QUEUE 78)", "Gauge",
+     replace("proofs/GaugeProof.lean", "namespace Gauge\n", STAMP), 1, "FAIL: Gauge: the proof says what a proof may not"),
+    ("the proof writes a stamp into build/ by a macro of its own, the allow-list made to allow it: its write fails (QUEUE 78)", "Gauge",
+     no_allowlist(replace("proofs/GaugeProof.lean", "namespace Gauge\n", STAMP)), 1, "read-only file system"),
     ("as it is: proved", "Zeros", lambda work: None, 0, "PROVED Zeros"),
     ("the C++ loop reads one byte past the view: the proof fails", "Zeros",
      replace("model/Zeros.hpp", "i < data.size()", "i <= data.size()"), 1, "ZerosProof.lean"),
@@ -2586,6 +2609,75 @@ def lean_words():
         check("seal, bare, names no definition, and it is listed", r.returncode != 0 and "seal" in LEAN_WORDS, r.stdout[-200:])
 
 
+def allowlist_cases():
+    """What a proof file may say (allowlist.py; docs/QUEUE.md item 78): each refused form refused, with
+    its own reason, before Lean runs; each way a refused word might hide from the reading (a string, a
+    «» name, a comment, a number before it) refused or read; what the proofs say allowed. Its words
+    are those Lean (Commands.lean) says begin a command, Init's alone (the library adds none)."""
+    with tempfile.TemporaryDirectory() as d:
+        words = os.path.join(d, "commands")
+        with open(words, "w") as out:
+            r = subprocess.run([LEAN, "--run", os.path.join(HERE, "Commands.lean")], stdout=out, stderr=subprocess.PIPE, text=True)
+        check("allow-list: Lean says the words that begin a command (%d)" % len(open(words).read().split()),
+              r.returncode == 0 and "#eval" in open(words).read().split(), r.stderr[-200:])
+        os.makedirs(os.path.join(d, "gen"))
+        open(os.path.join(d, "gen", "GaugeOwed.lean"), "w").write("")
+
+        def said(text, *flags):
+            open(os.path.join(d, "P.lean"), "w").write(text)
+            r = subprocess.run([sys.executable, os.path.join(HERE, "allowlist.py"), "--commands", words] + list(flags) + ["P.lean"],
+                               capture_output=True, text=True, cwd=d)
+            return r.returncode, r.stdout + r.stderr
+
+        head = "import GaugeOwed\nnamespace Gauge\n"
+        tail = "theorem t : True := trivial\nend Gauge\n"
+        for name, text, why in [
+            ("a new syntax", "syntax \"go\" : tactic\n", "`syntax`"),
+            ("a macro that writes a stamp", "macro \"stamp\" : command => `(#eval (IO.FS.writeFile \"build/Gauge.lean.key\" \"\" : IO Unit))\nstamp\n", "`macro`"),
+            ("macro_rules", "macro_rules | `(tactic| trivial) => `(tactic| rfl)\n", "`macro_rules`"),
+            ("an elaborator", "elab \"go\" : term => return default\n", "`elab`"),
+            ("elab_rules", "elab_rules : tactic | `(tactic| trivial) => pure ()\n", "`elab_rules`"),
+            ("run_cmd", "run_cmd pure ()\n", "`run_cmd`"),
+            ("#eval", "#eval 1\n", "`#eval`"),
+            ("another # command, #print", "#print axioms t\n", "`#print`"),
+            ("initialize", "initialize pure ()\n", "`initialize`"),
+            ("a meta definition", "meta def m : Nat := 1\n", "`meta`"),
+            ("an unsafe definition", "unsafe def u : Nat := 1\n", "`unsafe`"),
+            ("a partial definition", "partial def p (n : Nat) : Nat := p n\n", "`partial`"),
+            ("an attribute not listed, of a definition", "@[implemented_by t] def f : Nat := 1\n", "an attribute not on the list"),
+            ("an attribute not listed, by the command", "attribute [instance] t\n", "an attribute not on the list"),
+            ("a set_option not listed", "set_option debug.skipKernelTC true in\n", "a set_option not on the list"),
+            ("an instance, not listed", "instance : Inhabited Nat := ⟨0⟩\n", "`instance`"),
+            ("unsafe as a term", "def f : Nat := unsafe (unsafeCast 0)\n", "`unsafe`"),
+            ("run_tac, a program run as a tactic", "theorem r : True := by run_tac pure ()\n", "`run_tac`"),
+            ("by_elab, a program run as a term", "def b : Nat := by_elab return default\n", "`by_elab`"),
+            ("include_str, a file read", "def i := include_str x\n", "`include_str`"),
+            ("idbg, a socket opened", "def g : Nat := idbg 1; 2\n", "`idbg`"),
+            # ways a refused word might hide from the reading
+            ("#eval after a string with a comment's mark in it", "def s := \"--\" #eval 1\n", "a string literal"),
+            ("#eval after a «» name with a comment's mark in it", "def «s--» := 1 #eval 1\n", "a name in «»"),
+            ("#eval between characters that would open a «» name", "def c := '«' #eval 1\ndef e := '»'\n", "a name in «»"),
+            ("#eval after a nested comment closes", "/- /- -/ -/ #eval 1\n", "`#eval`"),
+            ("initialize after a number, `0xfinitialize`", "def n := 0xfinitialize pure ()\n", "`initialize`"),
+            ("macro after a dot of its own, `..macro`", "def n := x..macro\n", "`macro`")]:
+            code, out = said(head + text + tail, "--any-import")
+            check("allow-list: %s: refused before Lean runs" % name, code == 1 and why in out, out[-300:])
+        code, out = said("import Lean\n" + tail)
+        check("allow-list: an import of Lean's own: refused", code == 1 and "import Lean: not the prover's library" in out, out[-300:])
+        for name, text in [
+            ("a refused word in a comment, nested", "/- /- #eval 1 -/ macro -/\n-- syntax\n/-- elab -/\n"),
+            ("a word of Lean's escaped, and a name's part (`«seal»`, `Ops.seal`, `x.seal`)", "def «seal» := 1\ndef y := Network.Ops.seal\ndef z := x.seal\n"),
+            ("names that hold a word (`is_macro`, `α_elab`, `syntax'`)", "def is_macro := 1\ndef α_elab := 1\ndef syntax' := 1\n"),
+            ("the listed attributes and options", "@[simp, reducible] def f := 1\nattribute [-simp] f\nset_option maxHeartbeats 400000 in\nset_option linter.unusedVariables false\n"),
+            ("variable, include, open ... in, section", "section\nvariable {T : Type} [h : Inhabited T]\ninclude h\nopen Nat in\ntheorem u : True := trivial\nend\n")]:
+            code, out = said(head + text + tail)
+            check("allow-list: %s: allowed" % name, code == 0, out[-300:])
+        proofs = [os.path.join("proofs", p) for p in sorted(os.listdir(os.path.join(HERE, "proofs"))) if p.endswith(".lean")]
+        r = subprocess.run([sys.executable, os.path.join(HERE, "allowlist.py"), "--commands", words] + proofs,
+                           capture_output=True, text=True, cwd=HERE)
+        check("allow-list: every proof of the prover's own (%d) says only what it allows" % len(proofs), r.returncode == 0, r.stdout[-300:])
+
+
 TERMS = """#pragma once
 #include <cstdint>
 #include <utility>
@@ -3621,9 +3713,28 @@ def capped_lean():
             for m in re.finditer(r'"\$(LEAN|audit|bin/leanchecker)"( |$)', l):
                 if "--version" in l[m.end():m.end() + 10]:
                     continue
-                if not re.search(r'capped(\.sh"?)?$', l[:m.start()].rstrip()):
+                if not re.search(r'(capped(\.sh"?)?|capped --writes "\$\w+"|sealed)$', l[:m.start()].rstrip()):
                     loose.append("%s:%d" % (f, i))
     check("capped: prove.sh, judge.sh and the network, exchange and Frames checks start no Lean uncapped", not loose, ", ".join(loose[:5]))
+    # (QUEUE 78) and prove.sh runs Lean on a proof, the audit and leanchecker only sealed: each writes its own directory alone
+    text = open(os.path.join(HERE, "prove.sh")).read().split("\n")
+    open_ = ["prove.sh:%d" % i for i, l in enumerate(text, 1) if not l.lstrip().startswith("#") and (
+        re.search(r'"\$LEAN" -o \S+ "proofs/', l) or re.search(r'(?<!sealed )"\$(audit|bin/leanchecker)" ', l))]
+    check("sealed: prove.sh runs Lean on a proof, the audit and leanchecker with every file read-only but their own (%d places)"
+          % sum(1 for l in text if re.search(r'^\s*(proof_lean|sealed) ', l)), not open_, ", ".join(open_[:5]))
+    if os.environ.get("LEAN_CAP") == "none":
+        return
+    with tempfile.TemporaryDirectory() as d:
+        own, other = os.path.join(d, "own"), os.path.join(d, "other")
+        os.makedirs(own)
+        os.makedirs(other)
+        r = subprocess.run(["sh", os.path.join(HERE, "capped.sh"), "--writes", own, "sh", "-c",
+                            'echo x > "$0/made" && { echo x > "$1/made" || echo refused; } && { mount -o remount,rw / 2> /dev/null || echo unmounted; }'
+                            ' && { unshare -U -r -m mount -o remount,bind,rw "$1" 2> /dev/null || echo still; }', own, other],
+                           capture_output=True, text=True)
+        check("sealed: capped.sh --writes DIR writes DIR, not another, and cannot mount again, nor in a namespace of its own",
+              r.returncode == 0 and r.stdout.split() == ["refused", "unmounted", "still"] and os.path.exists(os.path.join(own, "made"))
+              and not os.path.exists(os.path.join(other, "made")), (r.stdout + r.stderr)[-300:])
 
 
 def binding_guard(path=os.path.join(HERE, "reader.py")):
@@ -3654,6 +3765,10 @@ def code_hunt():
 if os.environ.get("ONLY") == "scope":
     claims_scope_cases()
     RED = []
+elif os.environ.get("ONLY") == "allowlist":      # (while working: the allow-list's cases alone)
+    allowlist_cases()
+    capped_lean()
+    RED = [c for c in RED if "QUEUE 78" in c[0]]
 elif os.environ.get("ONLY") == "replay":      # (while working: the replay's cases alone)
     replay_key_cases()
     RED = []
@@ -3695,6 +3810,7 @@ elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every c
     claims_no_drop_cases()
     looping_asks()
     window_asks()
+    allowlist_cases()
     if os.environ.get("NARROW_INGRESS"):    # (97 s: only when ingress.py or a sample changed)
         ingress_cases()
     lint_cases()
@@ -3710,6 +3826,7 @@ else:
     binding_guard()
     laws_from_source()
     capped_lean()
+    allowlist_cases()
     reading_reds()
     refusals()
     lean_words()

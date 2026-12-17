@@ -35,12 +35,13 @@ if [ -z "$READ_ONLY" ]; then
     # Prooc compiled, and the audit compiled to a program by the same Lean (`lean -c`, `leanc`), not
     # elaborated again and interpreted at each proof. What the audit asks is its text, as before;
     # judge.sh holds the program to the interpreted audit on every class it proves.
-    cache=${PROVER_CACHE:-$home/build/cache}/$( (cat "$home/ProocCore.lean" "$home/Prooc.lean" "$home/Network.lean" "$home/NetworkFacts.lean" "$home/Frames.lean" "$home/Cxx.lean" "$home/Audit.lean"; "$LEAN" --version) | sha256sum | cut -c1-16)
-    if [ ! -x "$cache/audit" ]; then
+    cache=${PROVER_CACHE:-$home/build/cache}/$( (cat "$home/ProocCore.lean" "$home/Prooc.lean" "$home/Network.lean" "$home/NetworkFacts.lean" "$home/Frames.lean" "$home/Cxx.lean" "$home/Audit.lean" "$home/Commands.lean"; "$LEAN" --version) | sha256sum | cut -c1-16)
+    if [ ! -x "$cache/audit" ] || [ ! -s "$cache/commands" ]; then
         mkdir -p "$(dirname "$cache")"
         made=$(mktemp -d "$cache.part.XXXXXX")
-        cp "$home/ProocCore.lean" "$home/Prooc.lean" "$home/Network.lean" "$home/NetworkFacts.lean" "$home/Frames.lean" "$home/Cxx.lean" "$home/Audit.lean" "$made/"
-        (cd "$made" && export LEAN_PATH=. && capped "$LEAN" -o ProocCore.olean ProocCore.lean && capped "$LEAN" -o Prooc.olean Prooc.lean && capped "$LEAN" -o Network.olean Network.lean && capped "$LEAN" -o NetworkFacts.olean NetworkFacts.lean && capped "$LEAN" -o Frames.olean Frames.lean && capped "$LEAN" -o Cxx.olean Cxx.lean && capped "$LEAN" -c Audit.c Audit.lean && "$bin/leanc" Audit.c -o audit) \
+        cp "$home/ProocCore.lean" "$home/Prooc.lean" "$home/Network.lean" "$home/NetworkFacts.lean" "$home/Frames.lean" "$home/Cxx.lean" "$home/Audit.lean" "$home/Commands.lean" "$made/"
+        (cd "$made" && export LEAN_PATH=. && capped "$LEAN" -o ProocCore.olean ProocCore.lean && capped "$LEAN" -o Prooc.olean Prooc.lean && capped "$LEAN" -o Network.olean Network.lean && capped "$LEAN" -o NetworkFacts.olean NetworkFacts.lean && capped "$LEAN" -o Frames.olean Frames.lean && capped "$LEAN" -o Cxx.olean Cxx.lean && capped "$LEAN" -c Audit.c Audit.lean && "$bin/leanc" Audit.c -o audit \
+            && capped "$LEAN" --run Commands.lean ProocCore Prooc Network NetworkFacts Frames Cxx > commands) \
             || { rm -rf "$made"; echo "FAIL: the prelude, the network or the audit does not compile"; exit 1; }
         mv -T "$made" "$cache" 2>/dev/null || rm -rf "$made"      # another run made it first: the same
     fi
@@ -52,6 +53,21 @@ if [ -z "$READ_ONLY" ]; then
     cp "$cache/Cxx.olean" build/Cxx.olean                       # (what the C++ means: a class's reading is checked against it, queue item 63)
     audit=$cache/audit
 fi
+# A proof file is trusted for nothing, and Lean runs what it says as it checks it (QUEUE item 78;
+# README, *What a proof file may say*). So it may say only what allowlist.py allows, read before Lean
+# runs; and Lean on it, the audit and leanchecker run with every file read-only but a directory of
+# their own (capped.sh --writes), from which the proof's .olean alone is moved into build/.
+allowed() { "$PYTHON" "$home/allowlist.py" --commands "$cache/commands" "$1" || { echo "FAIL: $2: the proof says what a proof may not ($1; prover/README.md, What a proof file may say)"; exit 1; }; }
+proof_lean() {      # proof_lean OUT.olean PROOF.lean
+    own_dir=$(mktemp -d "$PWD/build/.writes.XXXXXX")
+    r=0; capped --writes "$own_dir" "$LEAN" -o "$own_dir/out.olean" "$2" && mv "$own_dir/out.olean" "$1" || r=1
+    rm -rf "$own_dir"; return $r
+}
+sealed() {          # sealed PROGRAM ARGS...: the audit or leanchecker, which write nothing
+    own_dir=$(mktemp -d "$PWD/build/.writes.XXXXXX")
+    r=0; capped --writes "$own_dir" "$@" || r=$?
+    rm -rf "$own_dir"; return $r
+}
 # "ends NAME: why", in a class's from/C (or declares/C, for one of model/): that method or constructor
 # may end the process. A throw is declared by THROWS( E, ... ) in its declaration (REQUIREMENTS_v5);
 # "throws NAME: why" here is read only under STRONG_ABI=v4. What can and is not declared is owed never to.
@@ -129,12 +145,13 @@ prove_exchange() {
     # No proof yet: draft.py writes a first one, as of a class (`sorry` marked LEFT where it did not close).
     [ -f "proofs/${x}ClaimsProof.lean" ] || "$PYTHON" "$home/draft.py" --exchange "$x"
     fixed=$(sha256sum build/ProocCore.olean build/Prooc.olean build/Network.olean build/NetworkFacts.olean "build/${ea}Model.olean" "build/${eb}Model.olean" $codecolean "build/${x}Exchange.olean" "build/${x}ClaimsOwed.olean")
-    capped "$LEAN" -o "build/${x}ClaimsProof.olean" "proofs/${x}ClaimsProof.lean" || { echo "FAIL: $x: a HOLDS of claims/$x.claims.cpp is not proved (proofs/${x}ClaimsProof.lean)"; exit 1; }
+    allowed "proofs/${x}ClaimsProof.lean" "$x"
+    proof_lean "build/${x}ClaimsProof.olean" "proofs/${x}ClaimsProof.lean" || { echo "FAIL: $x: a HOLDS of claims/$x.claims.cpp is not proved (proofs/${x}ClaimsProof.lean)"; exit 1; }
     [ "$fixed" = "$(sha256sum build/ProocCore.olean build/Prooc.olean build/Network.olean build/NetworkFacts.olean "build/${ea}Model.olean" "build/${eb}Model.olean" $codecolean "build/${x}Exchange.olean" "build/${x}ClaimsOwed.olean")" ] || { echo "FAIL: $x: the proof changed what it is checked against"; exit 1; }
     left=$(grep -c -- '-- LEFT: the automatic proof' "proofs/${x}ClaimsProof.lean" || true)
     [ "$left" = 0 ] || { echo "FAIL: $x: $left statements LEFT by draft.py in proofs/${x}ClaimsProof.lean: prove them there"; exit 1; }
-    capped "$audit" "${x}Claims" > "build/${x}Claims.audit" || { cat "build/${x}Claims.audit"; echo "FAIL: $x: the audit refused the proof (proofs/${x}ClaimsProof.lean)"; exit 1; }
-    capped "$bin/leanchecker" "${x}ClaimsProof" || { echo "FAIL: $x: Lean's kernel, asked again, does not accept the proof of its claims"; exit 1; }
+    sealed "$audit" "${x}Claims" > "build/${x}Claims.audit" || { cat "build/${x}Claims.audit"; echo "FAIL: $x: the audit refused the proof (proofs/${x}ClaimsProof.lean)"; exit 1; }
+    sealed "$bin/leanchecker" "${x}ClaimsProof" || { echo "FAIL: $x: Lean's kernel, asked again, does not accept the proof of its claims"; exit 1; }
     fi
     {   echo "exchange $x: $ea and $eb, as their classes were proved above"; "$LEAN" --version
         (cd "$home" && sha256sum exchange.py exchange_claims.py treefile.py cxx.py cxxtypes.py ProocCore.lean Prooc.lean Network.lean NetworkFacts.lean Audit.lean model/forall.h model/runs.h trusted/term.h Frames.lean trusted/frames.h)
@@ -343,12 +360,13 @@ for c in "$@"; do
     # `sorry` marked LEFT where it did not close (a person or an agent proves those).
     [ -f "proofs/${c}Proof.lean" ] || "$PYTHON" "$home/draft.py" "$c"
     fixed=$(sha256sum build/ProocCore.olean build/Prooc.olean build/Network.olean "build/${c}Model.olean" "build/${c}Owed.olean" $used)
-    capped "$LEAN" -o "build/${c}Proof.olean" "proofs/${c}Proof.lean" || { echo "FAIL: $c: a proof does not hold (proofs/${c}Proof.lean)"; exit 1; }
+    allowed "proofs/${c}Proof.lean" "$c"
+    proof_lean "build/${c}Proof.olean" "proofs/${c}Proof.lean" || { echo "FAIL: $c: a proof does not hold (proofs/${c}Proof.lean)"; exit 1; }
     [ "$fixed" = "$(sha256sum build/ProocCore.olean build/Prooc.olean build/Network.olean "build/${c}Model.olean" "build/${c}Owed.olean" $used)" ] || { echo "FAIL: $c: the proof changed what it is checked against"; exit 1; }
     left=$(grep -c -- '-- LEFT: the automatic proof' "proofs/${c}Proof.lean" || true)
     [ "$left" = 0 ] || { echo "FAIL: $c: $left statements LEFT by draft.py in proofs/${c}Proof.lean: prove them there"; exit 1; }
-    capped "$audit" "$c" > "build/$c.audit" || { cat "build/$c.audit"; echo "FAIL: $c: the audit refused the proof (proofs/${c}Proof.lean)"; exit 1; }
-    capped "$bin/leanchecker" "${c}Proof" || { echo "FAIL: $c: Lean's kernel, asked again, does not accept the proof"; exit 1; }
+    sealed "$audit" "$c" > "build/$c.audit" || { cat "build/$c.audit"; echo "FAIL: $c: the audit refused the proof (proofs/${c}Proof.lean)"; exit 1; }
+    sealed "$bin/leanchecker" "${c}Proof" || { echo "FAIL: $c: Lean's kernel, asked again, does not accept the proof"; exit 1; }
     fi
     if [ -z "$uncompared" ] && [ -n "$compare_hit" ]; then
         echo "COMPARED $c: as when it was last compared here, the Lean it runs and the C++ it compiles the same (build/$c.compare.key)"
@@ -394,8 +412,8 @@ for c in "$@"; do
             capped "$LEAN" -o "build/Reading/${c}Proof.olean" "gen/Reading/${c}Proof.lean" \
                 || { echo "FAIL: $c: its reading is refused by the kernel (gen/Reading/${c}Proof.lean): the tree the model was written from is not the C++'s words, or does not mean by Cxx.lean what the model does"; exit 1; }
             [ "$fixed" = "$(sha256sum build/Cxx.olean "build/${c}Model.olean" "build/Reading/${c}Owed.olean")" ] || { echo "FAIL: $c: the reading's proof changed what it is checked against"; exit 1; }
-            capped "$audit" "Reading.$c" > "build/Reading.$c.audit" || { cat "build/Reading.$c.audit"; echo "FAIL: $c: the audit refused its reading's proof"; exit 1; }
-            capped "$bin/leanchecker" "Reading.${c}Proof" || { echo "FAIL: $c: Lean's kernel, asked again, does not accept its reading's proof"; exit 1; }
+            sealed "$audit" "Reading.$c" > "build/Reading.$c.audit" || { cat "build/Reading.$c.audit"; echo "FAIL: $c: the audit refused its reading's proof"; exit 1; }
+            sealed "$bin/leanchecker" "Reading.${c}Proof" || { echo "FAIL: $c: Lean's kernel, asked again, does not accept its reading's proof"; exit 1; }
         fi
         { echo "and its reading, checked by the kernel against Cxx.lean (QUEUE item 63)"; (cd "$home" && sha256sum Cxx.lean reading.py)
           sha256sum "gen/Reading/${c}Owed.lean" "gen/Reading/${c}Proof.lean"; cat "build/Reading.$c.audit"; } >> "build/$c.bundle"
@@ -421,10 +439,11 @@ for c in "$@"; do
         if [ -z "$lean_hit" ]; then
             capped "$LEAN" -o "build/${c}ClaimsOwed.olean" "gen/${c}ClaimsOwed.lean"
             fixed=$(sha256sum build/ProocCore.olean build/Prooc.olean build/Network.olean "build/${c}Model.olean" $beside "build/${c}ClaimsOwed.olean")
-            capped "$LEAN" -o "build/${c}ClaimsProof.olean" "proofs/${c}ClaimsProof.lean" || { echo "FAIL: $c: a HOLDS of claims/$c.claims.cpp is not proved (proofs/${c}ClaimsProof.lean)"; exit 1; }
+            allowed "proofs/${c}ClaimsProof.lean" "$c"
+            proof_lean "build/${c}ClaimsProof.olean" "proofs/${c}ClaimsProof.lean" || { echo "FAIL: $c: a HOLDS of claims/$c.claims.cpp is not proved (proofs/${c}ClaimsProof.lean)"; exit 1; }
             [ "$fixed" = "$(sha256sum build/ProocCore.olean build/Prooc.olean build/Network.olean "build/${c}Model.olean" $beside "build/${c}ClaimsOwed.olean")" ] || { echo "FAIL: $c: the proof changed what it is checked against"; exit 1; }
-            capped "$audit" "${c}Claims" > "build/${c}Claims.audit" || { cat "build/${c}Claims.audit"; echo "FAIL: $c: the audit refused the proof (proofs/${c}ClaimsProof.lean)"; exit 1; }
-            capped "$bin/leanchecker" "${c}ClaimsProof" || { echo "FAIL: $c: Lean's kernel, asked again, does not accept the proof of its claims"; exit 1; }
+            sealed "$audit" "${c}Claims" > "build/${c}Claims.audit" || { cat "build/${c}Claims.audit"; echo "FAIL: $c: the audit refused the proof (proofs/${c}ClaimsProof.lean)"; exit 1; }
+            sealed "$bin/leanchecker" "${c}ClaimsProof" || { echo "FAIL: $c: Lean's kernel, asked again, does not accept the proof of its claims"; exit 1; }
         fi
         {   echo "and of the same class: what claims/$c.claims.cpp claims"
             sha256sum "claims/$c.claims.cpp" "gen/${c}ClaimsOwed.lean" "proofs/${c}ClaimsProof.lean"; (cd "$home" && sha256sum claims.py claims_reader.py model/forall.h)
@@ -436,8 +455,8 @@ for c in "$@"; do
         if [ -z "$lean_hit" ]; then
             for f in Laws Instance LawsOwed; do capped "$LEAN" -o "build/${c}$f.olean" "gen/${c}$f.lean" || { echo "FAIL: $c: gen/${c}$f.lean does not compile"; exit 1; }; done
             capped "$LEAN" -o "build/${c}LawsProof.olean" "gen/${c}LawsProof.lean" || { echo "FAIL: $c: its model does not keep its laws (gen/${c}LawsProof.lean)"; exit 1; }
-            capped "$audit" "${c}Laws" > "build/${c}Laws.audit" || { cat "build/${c}Laws.audit"; echo "FAIL: $c: the audit refused its laws' proof"; exit 1; }
-            capped "$bin/leanchecker" "${c}LawsProof" || { echo "FAIL: $c: Lean's kernel, asked again, does not accept its laws' proof"; exit 1; }
+            sealed "$audit" "${c}Laws" > "build/${c}Laws.audit" || { cat "build/${c}Laws.audit"; echo "FAIL: $c: the audit refused its laws' proof"; exit 1; }
+            sealed "$bin/leanchecker" "${c}LawsProof" || { echo "FAIL: $c: Lean's kernel, asked again, does not accept its laws' proof"; exit 1; }
         fi
         { echo "and its laws, which a user sees and nothing else of it"; sha256sum "gen/$c.abi" "gen/${c}Laws.lean" "gen/${c}LawsProof.lean"; cat "build/${c}Laws.audit"; } >> "build/$c.bundle"
         echo "LAWS $c: $lawn laws and operations over its ABI (gen/$c.abi), kept by its model"

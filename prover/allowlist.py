@@ -1,0 +1,212 @@
+#!/usr/bin/env python3
+"""allowlist.py: what a proof file may say, checked before Lean runs on it (docs/QUEUE.md item 78;
+prover/README.md, *What a proof file may say*).
+
+    allowlist.py --commands FILE [--any-import] PROOF.lean...
+
+FILE is the words at which Lean begins a command (Commands.lean prints them). A proof file may hold
+comments; a header of `import`s, each of the prover's library or of a module another check made (its
+text gen/M.lean or proofs/M.lean here); and commands that begin with `theorem`, `def`, `abbrev`, `open`,
+`namespace`, `section`, `end`, `variable`, `include`, `set_option` (of OPTIONS) and attributes (of
+ATTRIBUTES, by `@[...]` or `attribute [...]`). Every other command, and every other word of FILE, is
+refused wherever it stands: Lean may begin a command at any word, not only at a line's start. With
+--any-import, an import is not looked for here (a consumer's files read where its gen/ is not).
+Prints each refusal, `FILE:LINE: refused: why`; exit 1 if there is any, 0 if none.
+
+How it reads the file without Lean's elaboration, or its parser: comments are found exactly as Lean's
+whitespace and comment-body functions find them (nested `/- -/`, doc comments `/--` and `/-!`, `--` to
+the line's end) and blanked; and everything else is read as code, so a refused word in it is refused
+even where Lean would not see it (inside a name, say). Only what Lean reads as other than code could
+hide a word from that, so each such form is refused or made code: a string literal (`"`: refused, with
+it `s!"..."` and `r"..."`); a name in «» (a name, so no word in it is a keyword; and only letters,
+digits, spaces, `_` and `·` in it, so that `'«'`, a character, which would else seem to open one, is
+refused); a character literal holds one character between its quotes, so no comment's mark, nor any
+word, can be made of it.
+"""
+import re
+import sys
+
+LIBRARY = {"ProocCore", "Prooc", "Network", "NetworkFacts", "Frames", "Cxx"}
+# the commands a proof may begin (`@[`, `attribute` and `set_option` with what follows them read
+# below); `/--` and `/-!` are comments, blanked before. `lemma` is no command of Lean without Mathlib.
+COMMANDS = {"import", "theorem", "def", "abbrev", "open", "namespace", "section", "end", "variable",
+            "include", "set_option", "attribute", "@[", "/--", "/-!"}
+# `$` and `?` begin no command a file can hold: an antiquotation outside a quotation is an error, and
+# `?` begins only `binder_predicate` (refused); as terms they are Lean's (`f $ x`, `?_`).
+NOT_COMMANDS = {"$", "?"}
+# A term or tactic of Lean's that runs a term of the proof's own as a program, or reads the world
+# (Lean 4.36.0's builtin elaborators that call `evalTerm`/`evalConst` on the syntax they are given, or
+# open a file or a socket): `run_tac`, `by_elab` (whose program, typed by a `TacticM` the file could
+# declare, is handed Lean's own state), `include_str`, `idbg`. Refused wherever they stand.
+TERMS = {"run_tac", "by_elab", "include_str", "idbg"}
+ATTRIBUTES = {"simp", "reducible", "irreducible"}
+OPTIONS = {"maxHeartbeats", "maxRecDepth", "linter.unusedSimpArgs", "linter.unusedVariables"}
+IDENT_REST = re.compile(r"[A-Za-z0-9_'!?]")
+WORD = re.compile(r"[A-Za-z0-9_'!?]*")
+
+
+def blank(text):
+    """(the text with every comment blanked, as Lean finds comments, newlines kept so that lines are as
+    they were; and refusals, as (line, why)): of a string literal, a «» name that is not a plain word,
+    and a comment not ended. Past a refusal the reading is a best guess: the file is refused anyway."""
+    out = list(text)
+    refused = []
+    i, n = 0, len(text)
+
+    def line(at):
+        return text.count("\n", 0, at) + 1
+
+    while i < n:
+        c = text[i]
+        if text.startswith("--", i):
+            j = text.find("\n", i)
+            j = n if j < 0 else j
+        elif text.startswith("/-", i):
+            start = i
+            j = i + (3 if i + 2 < n and text[i + 2] in "-!" else 2)        # a doc comment's body begins after `/--` or `/-!`
+            depth = 1
+            while depth:
+                if j >= n:
+                    refused.append((line(start), "a comment that does not end"))
+                    break
+                if text.startswith("-/", j):
+                    depth, j = depth - 1, j + 2
+                elif text.startswith("/-", j):
+                    depth, j = depth + 1, j + 2
+                else:
+                    j += 1
+            i = start
+        elif c == '"':
+            refused.append((line(i), "a string literal: a proof has none, and one could hide words from this reading"))
+            j = i + 1
+            while j < n and text[j] != '"':
+                j += 2 if text[j] == "\\" else 1
+            j = min(j + 1, n)
+        elif c == "«":
+            m = re.compile(r"«[A-Za-z0-9_· ]+»").match(text, i)
+            if not m:
+                refused.append((line(i), "a name in «» that is not letters, digits, spaces, _ and ·"))
+                i += 1
+                continue
+            for k in range(i, m.end()):            # a name, whatever it says: no word in it is a keyword
+                out[k] = "x"
+            i = m.end()
+            continue
+        else:
+            i += 1
+            continue
+        for k in range(i, j):
+            if out[k] != "\n":
+                out[k] = " "
+        i = j
+    return "".join(out), refused
+
+
+def at(code, word):
+    """Each place Lean may read `word` as a token in `code`, and some more: an occurrence is passed
+    over only where Lean would read it as part of a name. Before a word, that is a run of name
+    characters that begins with a letter or `_` (a run that begins with a digit or a quote may be a
+    number or a character, after which Lean begins a new token), or a `.`; after it, any name
+    character."""
+    for m in re.finditer(re.escape(word), code):
+        p, e = m.start(), m.end()
+        if re.match(r"[A-Za-z_]", word):
+            k = p
+            while k > 0 and IDENT_REST.match(code[k - 1]):
+                k -= 1
+            if k < p and re.match(r"[A-Za-z_]", code[k]):
+                continue
+            # after a `.` (a name's next part, `Network.Ops.seal`, or a field, `.seal`, `x.seal`) Lean
+            # reads a name, never a keyword; but not after `..`, `...` or `|>.`, tokens of their own
+            if p > 0 and code[p - 1] == "." and (p < 2 or code[p - 2] not in ".>"):
+                continue
+            if e < len(code) and IDENT_REST.match(code[e]):
+                continue
+        yield p
+
+
+def check(path, text, commands, any_import, exists):
+    """The refusals of one proof file, as (line, why)."""
+    code, found = blank(text)
+
+    def line(p):
+        return code.count("\n", 0, p) + 1
+
+    for word in sorted(commands - COMMANDS - NOT_COMMANDS):
+        for p in at(code, word):
+            found.append((line(p), "`%s`: a command a proof may not say (it may say %s)" % (word, ", ".join(sorted(COMMANDS - {"/--", "/-!"})))))
+    for word in sorted(TERMS):
+        for p in at(code, word):
+            found.append((line(p), "`%s`: Lean runs a term of the proof's own as a program there, or reads the world" % word))
+    for word in ("prelude", "module"):
+        for p in at(code, word):
+            found.append((line(p), "`%s`: a header a proof may not have" % word))
+    # attributes, of a declaration or of the `attribute` command
+    for word, opening in (("@[", ""), ("attribute", "[")):
+        for p in at(code, word):
+            q = p + len(word)
+            while q < len(code) and code[q].isspace():
+                q += 1
+            if not code.startswith(opening, q):
+                found.append((line(p), "`attribute` not followed by `[`"))
+                continue
+            q += len(opening)
+            close = code.find("]", q)
+            inside = code[q:close] if close >= 0 else code[q:]
+            names = set(re.findall(r"[^\s,\-←]+", inside))
+            if close < 0 or names - ATTRIBUTES:
+                found.append((line(p), "an attribute not on the list (%s): %s" % (", ".join(sorted(ATTRIBUTES)), " ".join(sorted(names - ATTRIBUTES)) or "not closed")))
+    for p in at(code, "set_option"):
+        m = re.compile(r"set_option\s+([A-Za-z_][A-Za-z0-9_.]*)\s+(\d+|true|false)(?![A-Za-z0-9_'!?.])").match(code, p)
+        if not m or m.group(1) not in OPTIONS:
+            found.append((line(p), "a set_option not on the list (%s): %s" % (", ".join(sorted(OPTIONS)), code[p:code.find("\n", p)].strip())))
+    # the header: `import`s alone, before anything else
+    header = re.compile(r"(?:\s*import(?:[ \t]+[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)+[ \t]*(?=\n|$))*").match(code).end()
+    for p in at(code, "import"):
+        if p >= header:
+            found.append((line(p), "an import past the header, or one not read here"))
+    if not any_import:
+        for m in re.finditer(r"[A-Za-z_][A-Za-z0-9_.]*", code[:header]):
+            name = m.group(0)
+            if name != "import" and name not in LIBRARY and not exists(name):
+                found.append((line(m.start()), "import %s: not the prover's library, nor a module another check made (gen/ or proofs/ here)" % name))
+    return sorted(set(found))
+
+
+def main(argv):
+    commands, any_import, files = None, False, []
+    i = 0
+    while i < len(argv):
+        if argv[i] == "--commands":
+            commands = set(w for w in open(argv[i + 1], encoding="utf-8").read().split("\n") if w)
+            i += 2
+        elif argv[i] == "--any-import":
+            any_import, i = True, i + 1
+        else:
+            files.append(argv[i])
+            i += 1
+    if not commands or not files:
+        print("allowlist: cannot start: give --commands FILE (Commands.lean's words) and the proof files", file=sys.stderr)
+        return 2
+
+    def exists(m):
+        import os
+        rel = m.replace(".", "/") + ".lean"
+        return os.path.isfile(os.path.join("gen", rel)) or os.path.isfile(os.path.join("proofs", rel))
+
+    bad = 0
+    for path in files:
+        try:
+            text = open(path, "rb").read().decode("utf-8")
+        except UnicodeDecodeError:
+            print("%s:1: refused: not UTF-8" % path)
+            bad += 1
+            continue
+        for n, why in check(path, text, commands, any_import, exists):
+            print("%s:%d: refused: %s" % (path, n, why))
+            bad += 1
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

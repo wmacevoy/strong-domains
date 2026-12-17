@@ -43,6 +43,7 @@ LEAN=/path/to/lean pixi run python prover/test_prooc.py                # 49 refu
 | `gen/COwed.lean` | generated: **what is owed**, one statement, `C.Owed`. It imports the model and nothing written by hand |
 | `proofs/CProof.lean` | by hand (or an agent): the proof, ending in `C.Proof.owed`, a proof of `C.Owed`. Trusted for nothing |
 | `Audit.lean` | written by hand, once: what is asked of a compiled proof file before it counts |
+| `allowlist.py`, `Commands.lean` | what a proof file may say, read before Lean runs on it; and the words at which this Lean begins a command, from Lean itself (*What a proof file may say*) |
 | `gen/CDiff.lean`, `gen/C_diff.cpp`, `gen/C.script` | generated: the model and the C++ run on the same seeded calls |
 | `scripts/C.py` | by hand, if the seeded calls would not reach far: more calls for the comparison |
 | `build/C.bundle` | the product: hashes of the texts, Lean's version, what the audit found, and the axioms the proof rests on |
@@ -71,7 +72,7 @@ prover ... it will get too big to reason about too"). One boundary matters more 
 | `lint.py`, `rules/` | the command, and one file per rule, each with its own state | yes | the rules |
 | `ingress.py` | the rule between proved and unproved code, by words | no | yes |
 | `prooc.py`, `prove.sh`, `judge.sh` | the commands: read then write; the order of the steps; and that nothing written has changed by a byte | | |
-| `capped.sh` | each run of Lean, `leanchecker` and the audit that the prover starts, under a 2 GB cap of its own (a user systemd scope; refused where there is none, unless `LEAN_CAP=none`) | no | no |
+| `capped.sh` | each run of Lean, `leanchecker` and the audit that the prover starts, under a 2 GB cap of its own (a user systemd scope; refused where there is none, unless `LEAN_CAP=none`); with `--writes DIR`, every file read-only to it but DIR (a mount namespace: *What a proof file may say*) | no | no |
 | `Cxx.lean` | what the C++ of the subset means, said once (`Cxx.exec`; undefined behaviour `none`), and how a tree prints back as words: trusted, each definition citing its clause (docs/QUEUE.md item 63) | no | no |
 | `reading.py` | what must be proved for a class's reading to be checked, from Clang alone (`gen/Reading/COwed.lean`): its tokens, each name with its declaration and each declaration with its type. Trusted; imports nothing of the reader | yes | says what it does not state |
 | `cxxtree.py` | the class's tree as `Cxx.lean`'s, and the proof that it is the reading (`gen/Reading/CProof.lean`): untrusted, checked by the kernel and audited; `prove.sh` says `READING C: reading checked`, or `reading trusted` and the meaning table's rows it lacks | yes (words with no meaning) | says what it does not reach |
@@ -93,6 +94,10 @@ is committed: run it after any change here, then `test_prooc.py`.
    class's own `bool invariant() const`, one `return` of a condition on the fields: a class that
    has none is refused, and one that claims nothing says `return true;`.
 3. **Audits the proof, as something nobody trusts** (`prove.sh`, `Audit.lean`):
+   - before Lean runs on it, the proof file is held to a list of what it may say (`allowlist.py`),
+     so that nothing it says is a program of its own that Lean runs; and Lean runs on it, as the
+     audit and leanchecker do, with every file read-only but a directory of its own (*What a proof
+     file may say*);
    - what is owed is compiled before the proof is looked at, and the compiled files are compared
      after, since Lean runs what a proof file says while it checks it;
    - the proof is never read as text again. Of its compiled form: `C.Proof.owed` is a theorem,
@@ -412,7 +417,8 @@ claims and laws owe, the comparison's script); then each check has a key (`repla
 what it builds, and a check whose key is as when it last passed here is not made again:
 
 - `build/C.lean.key`, **the kernel's verdict** (and the audit's, and leanchecker's) on all of C's
-  Lean: Lean's version, the audit's rules (`Audit.lean`), and the text of every Lean file that C's
+  Lean: Lean's version, the audit's rules (`Audit.lean`), what a proof file may say
+  (`allowlist.py`, `Commands.lean`), and the text of every Lean file that C's
   modules import, followed to the end: its generated Lean (`gen/`), its proofs (`proofs/`), the
   prover's library (`ProocCore`, `Prooc`, `Network`, `NetworkFacts`, `Frames`, `Cxx`), and the
   Lean of the classes it uses. Said `KERNEL C: ... not checked again`.
@@ -445,18 +451,83 @@ understand makes no key; `replay_key_cases` holds its reading to Lean's own (`le
 every Lean file it proves. The audit and leanchecker read the same compiled modules, and the audit
 is compiled from `Audit.lean` by the same Lean. What would break this, each a K4 written down: a
 Lean file read at elaboration that is not imported (`include_str`, or IO run by `#eval`, `run_cmd`,
-`initialize` in a proof: none of the prover's proofs or generated Lean does, and a file in the
-closure that says any of these words makes no key, so is checked every time; a `Diff` program, whose
-reading of its script is the comparison, is the one allowed); an environment variable that changes what Lean does (`LEAN_PATH`
-is set by `prove.sh`; no other is read); a Lean that says the same `--version` but is another build;
-a `build/` edited by hand, or written by a proof's elaboration (a proof that says one of the words
-above is compiled, though never keyed); a file edited while Lean runs (the key is taken again
+`initialize`: a proof file may say none of these, *What a proof file may say*; no generated Lean
+does; and a file in the closure that says any of these words makes no key, so is checked every
+time; a `Diff` program, whose reading of its script is the comparison, is the one allowed); an
+environment variable that changes what Lean does (`LEAN_PATH` is set by `prove.sh`; no other is
+read); a Lean that says the same `--version` but is another build; a `build/` edited by hand; a file
+edited while Lean runs (the key is taken again
 before it is written, and none is written if it differs; a change in the moment between is not
 seen). The comparison and run small rest likewise on the compiler's own `-M`
 list, on its `--version` for the compiler itself, and on the script's text; what a run reads that
 is not one of those (none does) is outside the key, and so are the shared libraries it loads (the
 sanitizers', libstdc++), taken to change only with the compiler.
-To be replaced by a check: QUEUE 78 (the owner, 2026-12-17).
+A `build/` written by a proof's elaboration, a K4 here until 2026-12-17, is refused by a check
+(QUEUE 78): *What a proof file may say*.
+
+**What a proof file may say** (since 2026-12-17, QUEUE 78; the owner, 2026-12-17: "ok.", to "is this
+a white-list set of allows?"). A proof is allow-listed as a proof by the audit and the kernel: its
+type exactly `C.Owed`, its axioms the three. But Lean runs what a proof file says while it checks it,
+and a file can say a program (`#eval`, `initialize`, a macro or an elaborator of its own) that writes
+into `build/`, where what it writes feeds the key of a later check (a stamp, a key): a check fed by
+what it checks. So the file is held, before Lean runs on it, to a list of what it may say
+(`allowlist.py`, at each of `prove.sh`'s three compiles of a proof), and Lean runs on it with
+nowhere to write but its own output:
+
+- **The list.** A header of `import`s, each of the prover's library or of a module another check
+  made (`gen/M.lean` or `proofs/M.lean`): never Lean's own (`import Lean` would bring Lean's
+  elaborators in reach of the proof's code). Then commands that begin `theorem`, `def`, `abbrev`,
+  `open`, `namespace`, `section`, `end`, `variable`, `include` (with `variable`), `set_option` of
+  `maxHeartbeats`, `maxRecDepth`, `linter.unusedSimpArgs` and `linter.unusedVariables`, and the
+  attributes `simp`, `reducible` and `irreducible` (`@[...]`, `attribute [...]`); and comments.
+  Every other word at which Lean begins a command is refused, wherever it stands: Lean may begin a
+  command at any word, not only at a line's start. Those words are Lean's own: `Commands.lean` asks
+  this Lean for the first tokens of its `command` parsers (137 in Lean 4.36.0, the library adds
+  none), made once with the audit, so a command a later Lean adds is refused until listed. Among them:
+  `syntax`, `macro`, `macro_rules`, `notation`, `elab`, `elab_rules`, `run_cmd`, `run_elab`,
+  `run_meta`, `initialize`, every `#` command, `instance`, `axiom`, and the modifiers `meta`,
+  `unsafe`, `partial`, `private`, `local`, `scoped`. A string literal is refused, and so a macro's
+  name. Refused too, wherever they stand, the four terms and tactics of Lean's whose builtin
+  elaborators run a term of the file as a program or reach the world (found in Lean 4.36.0's source,
+  each that calls `evalTerm` or `evalConst` on what it is given or opens a file or a socket):
+  `run_tac`, `by_elab`, `include_str`, `idbg`. So no syntax, macro, elaborator, attribute or
+  initializer of the proof's own is ever made, and nothing it says is run as a program but by Lean's
+  standard tactics, which are trusted as part of Lean. What they run of the proof's own definitions
+  (a tactic's `(config := ...)`, evaluated as data; `native_decide`, which the audit refuses after) is
+  code that is not `unsafe`, and so cannot reach the file system: `IO.RealWorld` has no value it
+  could make (Lean's design: not shown here).
+- **How it is read, without Lean.** Comments are found as Lean's whitespace and comment-body
+  functions find them (nested `/- -/`, doc comments `/--` and `/-!`, whose body begins after their
+  third character, `--` to the line's end) and blanked; everything else is code, and a refused word
+  in code is refused unless Lean would read it as part of a name: after a run of name characters
+  that begins with a letter or `_`, or after a `.` (`Network.Ops.seal`, `x.seal`: Lean reads a name
+  there), and before a name character. That over-refuses (a word after `α` is refused), never under:
+  after a number (`0xfinitialize`) or a character Lean begins a new token, and the reading refuses
+  there. Only a form Lean reads as other than code could hide a word: a string literal is refused
+  (with it `s!"..."`, `r"..."`); a name in `«»` must be letters, digits, spaces, `_` and `·`, and is
+  then a name, no word of it a keyword, so `'«'`, a character that would seem to open one, is
+  refused; a character literal holds one character between its quotes, so no comment's mark and no
+  word is made of it. Unicode: no keyword has a character that is not ASCII, and a name character
+  that is not ASCII ends the run before a word, so the word is refused.
+- **Nowhere to write.** Lean on a proof, the audit and leanchecker run with every file system
+  read-only but a directory of their own (`capped.sh --writes`: a mount namespace, made inside the
+  run's 2 GB scope, `ro=recursive` from `/`, the directory bound writable, and no capability left
+  to mount again, nor in a namespace the run makes inside, where the mounts are locked); the proof's
+  `.olean` is written there and moved into `build/` by `prove.sh`. So a route the list misses still
+  writes nothing: not `build/`, nor the prover's cache (the compiled audit), nor Lean. A scope cannot
+  be given `ReadOnlyPaths=`: systemd does not start a scope's process. Under `LEAN_CAP=none` (a CI
+  container, with neither a user systemd nor a user namespace) Lean runs neither capped nor sealed:
+  there the list holds alone, with the comparison of what is owed before and after the proof, on a
+  `build/` the run began empty.
+
+Red cases (`test_prooc.py`, `allowlist_cases`, `capped_lean` and the Gauge cases marked QUEUE 78):
+each refused form refused before Lean runs (a syntax, a macro that writes a stamp, `macro_rules`, an
+elaborator, `elab_rules`, `run_cmd`, `#eval`, `#print`, `initialize`, `meta`, `unsafe` and
+`partial` definitions, an attribute and a `set_option` not listed, an instance, `unsafe` as a term,
+`run_tac`, `by_elab`, `include_str`, `idbg`, `import Lean`), each
+way a word might hide from the reading, and the prover's own proofs allowed; a proof that writes a
+stamp into `build/` by a macro of its own refused, and with the list made to allow it, its write
+failing; the seal writing its own directory and no other, and refusing to mount again.
 
 **A view handed to another of the class's methods** (since 2026-11-29, `sample/view/digits.h`).
 A method may call one of its own class's that takes a view, handing it a view as a pointer and its
