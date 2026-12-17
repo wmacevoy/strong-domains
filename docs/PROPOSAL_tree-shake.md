@@ -2,9 +2,9 @@
 
 Written by Claude Opus 5.5 on 2026-12-17 for the principal, on the owner's word (below). A time-boxed
 proposal (1 agent hour): read, not built, nothing run but `./se --doctor`. Status: **the shake
-accepted, 2026-12-17**, its broadest form, and witnesses in C++ (below); its five questions open
-(queue item 70); a soundness review
-(docs/reviews/2026-12-17-tree-shake-soundness.md) proposes amendments, awaiting the owner.
+accepted, 2026-12-17**, its broadest form, and witnesses in C++ (below); **the amendments of a
+soundness review (docs/reviews/2026-12-17-tree-shake-soundness.md) accepted, 2026-12-17**; question
+2 answered; open questions 1, 3, 4, 5 (queue items 70 to 76).
 
 ## Decided
 
@@ -14,6 +14,8 @@ check and the shake are what let a reader trust the claims generator (and, after
 reader) without reading it line by line: the check refuses any part of the C++ the generator did not
 use, and the shake shows, by running both, that what it did use moves the statement as the C++
 moves. Not decided: the five questions at the end, each still open with its recommendation.
+
+Amended: question 2 is answered; see "Amended after review" below and "For the owner".
 
 ### The broadest form (the owner, 2026-12-17)
 
@@ -32,12 +34,18 @@ What it means, checked against this proposal and `docs/PROPOSAL_meaning-table.md
   could flip anything. The no-change steps of point 2 (a parenthesis that groups nothing, a read, a
   copy) and the rename of point 4 are exactly the ones whose shake must *not* flip: each is
   witnessed by a pair that stays the same, verdict for verdict, in the C++ and in Lean.
+
+  Amended: see "Amended after review", (1, 2) and (4): flip-ability is neither necessary nor
+  sufficient as the test of meaning; `uint8_t → uint16_t` flips pointwise at 1101, not as a verdict.
 - **The executable K4.** "This in C++ means this in Lean" cannot be proved: the C++ standard is
   prose, and the compiler, run, is the judge (SE1/T11). It is a K4. The set of witnesses *is* that
   K4 made executable: per accepted construct, a pair (a C++ claim, its owed Lean statement) with the
   shake that flips it, both verdicts checked, the Lean by the kernel and the C++ by running it. It
   is never finished (no set of witnesses proves the K4), but each witness is a place it could have
   been seen false and was not, and a construct with no witness is one where it could not have been.
+
+  Amended: see "Amended after review", (7) and "Framing": the limits no witness reaches, and the
+  witness set as a regression suite beside adversarial play.
 - **The meaning table.** Each row gains its witness set beside `Green` and `Meaning red`: a row
   cited `C24@2` names the witnesses it was checked by, and a new version of the row runs them again.
   A row with no witness is a construct whose meaning is unwitnessed: accepted on trust, and
@@ -46,6 +54,9 @@ What it means, checked against this proposal and `docs/PROPOSAL_meaning-table.md
   changes the C++ and asks the verdict to follow. `prover/measure/mutate.py`'s mutations of a row
   then measure its witnesses too: a mutant that no witness of its row flips the verdict of is a
   witness set too weak (`docs/MEASURE_comparison.md` measured the comparison the same way).
+
+  Amended: see "Amended after review", (5): coverage is derived from the reader's branches, not only
+  from the hand-made table's rows.
 - **The READING line.** `reading checked` proves the tree is the tokens (`M_text`) and the model is
   `Cxx.exec` of the tree (`M_agrees`), so what is left is the K4 itself, one clause of `Cxx.lean` per
   construct; the witnesses test exactly those clauses. `reading trusted` leaves the reader in too,
@@ -62,6 +73,9 @@ What it means, checked against this proposal and `docs/PROPOSAL_meaning-table.md
   readings are checked, so a witness there tests `Cxx.lean` alone), then the rest of `reader.py`.
   Done, for the claims reader, is every construct it accepts with a flipping witness or on the
   no-change list with a staying one (queue item 70).
+
+  Amended: see "Amended after review", (1, 2) and (4): `uint8_t → uint16_t` is not a flipping
+  witness, and the claims reader's done is the amended one (queue items 70 to 76).
 
 ### Witnesses in C++ (the owner, 2026-12-17)
 
@@ -83,6 +97,10 @@ checked against this proposal and `prover/README.md` (read, not run):
   auditor reads only C++: whether each expected verdict is right, which they can also check by
   running it. The owed Lean statements are checked by the kernel and need never be read for the
   meaning audit.
+
+  Amended: see "Amended after review", (1, 2) and (3): witnesses pin values, run whole on both
+  sides, with pointwise agreement as the oracle and no expected verdict from the prover or the
+  author; `∀` witnesses are readable exemplars only.
 - **The asymmetry.** Running C++ can show *false* (one counterexample) over any domain, but *true*
   over a large domain only by running all of it. So a flipping witness is chosen so that its false
   side is shown by a C++ counterexample it names, or lies over a domain small enough to run whole
@@ -90,6 +108,9 @@ checked against this proposal and `prover/README.md` (read, not run):
   PROVED, and the C++ run at the edges run small takes today and at seeded middle values (question 3)
   finds no counterexample. Naming the counterexample matters: item 69's 1101 is not among the edges
   run small takes, so a witness that only sampled would depend on luck.
+
+  Amended: see "Amended after review", (3): both sides run whole in C++; the true side is no longer
+  the prover's PROVED.
 - **What the auditor then trusts that is not C++:** the Lean kernel; the audit of axioms (that the
   proofs use only the axioms the audit allows); and the tool that compares verdicts, which is small
   and is itself a candidate for witnesses (a witness whose expected verdict is wrong on purpose must
@@ -106,6 +127,8 @@ checked against this proposal and `prover/README.md` (read, not run):
   run at once; `reader.py`'s rows (A to D, 100 rows) are more, family by family, not estimated.
 - **Where they live** is a proposal (question 5): one C++ file per meaning-table row, its claim and
   shaken twin each with its expected verdict.
+
+Amended: see "Amended after review", "Framing": the aim also says what the witness set does not do.
 
 ### The trust layer (the owner, 2026-12-17)
 
@@ -129,19 +152,30 @@ The seams an auditor of the meaning then trusts, each checked against the reposi
 No longer in the auditor's path: reading any Lean proof (the kernel and the audit stand for it),
 and, once QUEUE item 70 is done, reading the claims generator's Python line by line.
 
-## Proposed after review (awaiting the owner)
+Amended: see "Amended after review", (1, 2), (3), (5) and (6): seam 3 compares pointwise, not by
+verdict; seam 4's compiler is pinned; seam 5 holds no expected verdict; seam 6's coverage comes from
+the reader's branches; and the table gains the review's seams. And (7): the limits are stated beside
+"No longer in the auditor's path".
+
+### Amended after review (the owner, 2026-12-17: "accept.")
+
+The owner, 2026-12-17, verbatim: "accept." It answered the principal's recommendation: "accept the
+amendments, and let (a) start in the claims reader as soon as the casts fix merges." Here (a) is the
+static check (queue item 70), and the casts fix is item 69's, on the branch `prover-claims-casts`.
 
 An independent soundness review (Claude Fable, 2026-12-17, given this proposal and the code, not the
 principal's conclusions; `docs/reviews/2026-12-17-tree-shake-soundness.md`) found the static check
-sound and the witness set, as decided, not sufficient: a C++-only auditor can be shown an all-green
-witness set over a reader that misreads the witnessed construct. Each finding below is mapped to one
-amendment, its reason, and the decided text it would change. None is in force: the Decided section
-above stands until the owner says otherwise.
+sound and the witness set, as first decided, not sufficient: a C++-only auditor can be shown an
+all-green witness set over a reader that misreads the witnessed construct. Each finding below is
+mapped to one amendment, its reason, and the decided text it changes. All are in force from
+2026-12-17. The decided text above is left as written, as history, with an "Amended" line under each
+part an amendment changes; where the two disagree, this section wins. Proposed on 2026-12-17 as
+"Proposed after review (awaiting the owner)".
 
 - **First, unchanged (what the review found strong).** Land the static no-drop check over nodes
   first, as decided: it is universal, runs on the real claim, needs no Lean, and would have refused
   item 69. *Changes:* nothing; it sets the order in "Cost and order" (the static check before any
-  witness).
+  witness). Queue items 70 (the claims reader) and 71 (`reader.py`).
 - **(1, 2) The oracle: pin values, not verdicts.** Witnesses run on fully run domains (singleton or
   small ranges, at seeded and boundary points, e.g. `all<uint32_t>( 1101, 1101 )` and 1229), and the
   oracle is pointwise agreement of the C++ and the owed statement there; `∀` witnesses are kept as
@@ -149,12 +183,13 @@ above stands until the owner says otherwise.
   bit, and a 16-bit or 7-bit misreading of a cast passes item 69's witness as decided; the
   `uint8_t → uint16_t` twin fails too, at 65613, so it flips pointwise, not as a verdict.
   *Changes:* "Witnesses in C++" (the per-witness verdict and "The asymmetry"), seam 3's row, and
-  "flipping" for `uint8_t → uint16_t` in "The broadest form", "Cost and order".
+  "flipping" for `uint8_t → uint16_t` in "The broadest form", "Cost and order". Queue items 72
+  and 73.
 - **(3) Both sides run whole.** Every witness, both twins, runs whole in C++ (2^32 is seconds), so no
   expected verdict comes from the prover or the author; LEFT counts as red. *Reason:* only "fails"
   bears on soundness; a "holds" checked by PROVED rests on the generator under audit and the author's
   reading, and authors keep what proves. *Changes:* "The asymmetry" ("its true side is the prover's
-  PROVED"), seams 3 and 5.
+  PROVED"), seams 3 and 5. Queue item 73.
 - **(4) Per-claim translation validation.** On every consumer claim, each number-valued subterm of each
   `HOLDS` is evaluated in C++ and by `decide` on the owed term at seeded middle values; flip-ability
   is stated to be neither necessary nor sufficient, and combinations of constructs are covered by this,
@@ -162,12 +197,13 @@ above stands until the owner says otherwise.
   universal; the reader is context-dependent by design (`compare`'s `at_least`, `value`'s same-width
   drop, `carried`'s position rule). *Changes:* "The broadest form" ("The rule": "a node that no shake
   can flip any verdict through is meaning dropped", read as the test of meaning) and its done sentence
-  for the claims reader.
+  for the claims reader. Queue item 74.
 - **(5) Coverage derived from the reader.** Branch coverage of `claims_reader.py` under the witnesses,
   and per consumer claim, the branches it took that no witness took. *Reason:* the meaning table is
   hand-made, so a reader branch with no row is silent, and a node "consumed" may still have its value
-  ignored. *Changes:* seam 6's row (coverage by meaning-table rows) and "The meaning table".
-- **(6) Seams added to the trust layer, as proposed rows.** `prover/claims.py` (tree to Lean) and
+  ignored. *Changes:* seam 6's row (coverage by meaning-table rows) and "The meaning table". Queue
+  item 75.
+- **(6) Seams added to the trust layer, as rows (queue item 76).** `prover/claims.py` (tree to Lean) and
   `prover/ProocCore.lean` / `prover/Prooc.lean`; the class reading behind `Ask`; that the proved
   theorem is exactly `¬ Owed` / `Owed` of that file; the reader's hash in the bundle, so witnesses and
   the consumer's proof ran the same reader bytes; the compiler pinned and the platform named (an LP64
@@ -177,11 +213,12 @@ above stands until the owner says otherwise.
   implementation-defined behaviour the sanitizers miss; a `HOLDS` never reached at run time, which
   counts as "holds"; vacuity, where a misread bound or carried hypothesis makes every "holds" green and
   only a "fails" twin in that same context catches it. *Reason:* an unstated limit reads as coverage.
-  *Changes:* "The executable K4" (adds the list) and "No longer in the auditor's path".
+  *Changes:* "The executable K4" (adds the list) and "No longer in the auditor's path". Queue item
+  76.
 - **Framing.** The witness set is a regression suite for the K4; adversarial play (which found item
   69) is the search no witness set replaces, and is kept. *Reason:* witnesses check the cases someone
   imagined. *Changes:* "The executable K4" and the aim "a cleanly auditable system" in "Witnesses in
-  C++", which would say what the suite does not do.
+  C++", which says what the suite does not do.
 
 ## The owner's words
 
@@ -354,17 +391,22 @@ Ranges, in agent time, inferred from the sizes above, not measured:
    A witness per row of the rest of the table is more work beyond this range, family by family (not
    estimated).
 
+   Amended: see "Amended after review": the harness's oracle is pointwise agreement at seeded and
+   boundary values, witnesses run whole on both sides with no expected verdict, and the comparing
+   tool compares C++ and owed statement pointwise; per-claim translation validation, coverage from
+   the reader's branches and the trust layer's added seams are queue items 74 to 76 (not estimated).
+
 The static part can land first, and alone: it needs no Lean and no compiler run. All of it is a
 prover change, so it is batched after the batches in flight (prover-needs-typedef,
 prover-replay-key, consumer-names, prover-claims-casts), and replayed against consumers' proofs at
 their pins (replay, then repair).
 
-## For the owner (open)
+## For the owner (open: 1, 3, 4, 5)
 
-Questions 1 and 2 change what is built first (the shape of the static check, and which reader gets
-it first); question 3 changes only where the checks run, though its last part is the cheapest first
-step of all; question 4 changes how many witnesses a row needs; question 5 where they live and how
-an expected verdict is written.
+Question 2 is answered (below). Question 1 changes what is built first (the shape of the static
+check); question 3 changes only where the checks run, though its last part is the cheapest first
+step of all; question 4 changes how many witnesses a row needs; question 5 where they live. Each
+was re-read against the amendments on 2026-12-17; where a recommendation changed, it says so.
 
 1. **Is the rule over nodes, with a short list of identity steps (a parenthesis; a conversion to
    the same type; a pointer cast; a member that holds no state), each stated in the meaning table
@@ -373,10 +415,22 @@ an expected verdict is written.
 2. **May the static check land first, in `claims_reader.py` with item 69's fix, and `reader.py`
    after?** Recommendation: yes. The claims reader is where the hole was found and is 760 lines;
    `reader.py` is 4,022 and will refuse some consumer code, which has to be announced.
+
+   **Answered**, the owner, 2026-12-17: "accept.", to the principal's recommendation: "accept the
+   amendments, and let (a) start in the claims reader as soon as the casts fix merges." So the
+   static check lands first in `claims_reader.py` once `prover-claims-casts` (item 69's fix) merges
+   (queue item 70), and in `reader.py` after (queue item 71).
 3. **Is the shake a check on every run, or a test in the full run like the hunts?** Recommendation:
    the static check on every run; the shake in `test_prooc.py`'s full run, seeded; and, separately and
    cheaply, run small of a claim taking seeded middle values too, on every run, which alone would
    have caught item 69.
+
+   Recommendation changed by amendment (4), 2026-12-17: the last part becomes the per-claim
+   translation validation (queue item 74), on every proof of a consumer claim: each number-valued
+   subterm of each `HOLDS` evaluated in C++ and by `decide` on the owed term at seeded middle values.
+   It does what run small at middle values would have done, and more, and it runs where a false
+   PROVED is made. The static check stays on every run; the shake and the witnesses, which run whole
+   (amendment (3)), stay in the full run, seeded.
 4. **Is one flipping witness per row enough, or one per property the row's pattern depends on?** A
    row is a construct kind, but its meaning turns on properties (a cast's target width, a type's
    signedness, `volatile`): item 69's cast would have a witness at `uint32_t → uint8_t` and still
@@ -384,6 +438,13 @@ an expected verdict is written.
    pattern names (the meaning table's check 3 already asks every property be named or refused), so
    the witness set and the allow-list of properties are the same list; one per row as the first
    step, item 69's first.
+
+   Recommendation changed by amendments (1, 2), (4) and (5), 2026-12-17: the question is no longer
+   one *flipping* witness, since flip-ability is neither necessary nor sufficient. Still one per
+   property the pattern names, now as value-pinning witnesses whose seeded and boundary points tell
+   the properties apart (for a cast's width, 1101 and 1229 separate 8, 7 and 16 bits); and "enough"
+   is then read off the reader, not the row: the branches of `claims_reader.py` no witness took
+   (queue item 75). One per row first, item 69's first, as before.
 5. **Where do the C++ witnesses live, and how is an expected verdict written?** A new directory is
    the owner's to accept. Recommendation: `prover/witness/`, one file per meaning-table row named by
    its ID (`F8.cpp`, `A5.cpp`), each a claims file of the row's claims and their shaken twins. A
@@ -394,3 +455,10 @@ an expected verdict is written.
    the check that the named values are taken and the claim fails there: a change to the claims
    grammar, batched with the shake (a prover change). The other way, a fixed comment form beside
    each `CLAIM`, needs no prover change but puts the verdict where the prover does not read it.
+
+   Recommendation changed by amendment (3), 2026-12-17: no expected verdict is written, by the
+   author or the prover; both twins run whole in C++ and the tool compares each with its owed
+   statement pointwise. So no `EXPECT` macro and no change to the claims grammar for it. Still
+   `prover/witness/` (a new directory, the owner's to accept), one file per meaning-table row named
+   by its ID, each a claims file of the row's value-pinning claims (singleton or small ranges, as
+   `all<uint32_t>( 1101, 1101 )`) and their shaken twins.
