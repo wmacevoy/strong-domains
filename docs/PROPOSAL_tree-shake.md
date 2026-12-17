@@ -3,8 +3,8 @@
 Written by Claude Opus 5.5 on 2026-12-17 for the principal, on the owner's word (below). A time-boxed
 proposal (1 agent hour): read, not built, nothing run but `./se --doctor`. Status: **the shake
 accepted, 2026-12-17**, its broadest form, and witnesses in C++ (below); **the amendments of a
-soundness review (docs/reviews/2026-12-17-tree-shake-soundness.md) accepted, 2026-12-17**; question
-2 answered; open questions 1, 3, 4, 5 (queue items 70 to 76); **rows are compositional, 2026-12-17**
+soundness review (docs/reviews/2026-12-17-tree-shake-soundness.md) accepted, 2026-12-17**; questions
+1 and 2 answered; open questions 3, 4, 5 (queue items 70 to 76, 86); **rows are compositional, 2026-12-17**
 (below), with a proposal on amendment (4) awaiting the owner.
 
 ## Decided
@@ -292,6 +292,25 @@ would change accordingly; drafted here, not applied to the queue:
 > a check on combinations, until it finds none, and is then removed; item 69's claim with item 69's
 > fix taken out is seen red while it runs
 
+### The identity steps (the owner, 2026-12-17; question 1)
+
+Asked question 1 ("Is the rule over nodes, with a short list of identity steps … each stated in the
+meaning table with its reason?"), the owner, 2026-12-17, verbatim: "yes." Before answering he asked of
+the pointer cast: "proven correct?"; and of the parenthesis: "i agree about parenthesis". The answer
+was given on these terms, as the principal put them to him:
+
+- **The rule is over nodes.** Every cursor a reader parses is consumed by a node of the tree read, or
+  is an identity step of the list below, or the read is refused.
+- **The identity list** is a parenthesis, plus the four steps queue item 70 built in
+  `prover/claims_reader.py` `step()`: *same type* (`const` aside), *same bits*, *widened to compare*,
+  *part of a type*.
+- **No general pointer cast.** A pointer conversion is an identity step only when the pointee type is
+  the same apart from `const` (the address kept, nothing read as another type); any other (to a base,
+  to `void*`, between unrelated types) is consumed by a node that says it, or refused.
+- **Each step gets a witness** (queue items 72 to 76) and, where `Cxx.lean` can state it, a
+  kernel-checked lemma (queue item 86). "A member that holds no state", in the question as asked, is
+  not on the list.
+
 ## The owner's words
 
 The owner, 2026-12-17, verbatim, on the false PROVED found in play (a cast in a claim dropped by
@@ -476,9 +495,9 @@ prover change, so it is batched after the batches in flight (prover-needs-typede
 prover-replay-key, consumer-names, prover-claims-casts), and replayed against consumers' proofs at
 their pins (replay, then repair).
 
-## For the owner (open: 1, 3, 4, 5)
+## For the owner (open: 3, 4, 5)
 
-Question 2 is answered (below). Question 1 changes what is built first (the shape of the static
+Questions 1 and 2 are answered (below). Question 1 changes what is built first (the shape of the static
 check); question 3 changes only where the checks run, though its last part is the cheapest first
 step of all; question 4 changes how many witnesses a row needs; question 5 where they live. Each
 was re-read against the amendments on 2026-12-17; where a recommendation changed, it says so.
@@ -487,6 +506,11 @@ was re-read against the amendments on 2026-12-17; where a recommendation changed
    the same type; a pointer cast; a member that holds no state), each stated in the meaning table
    with its reason?** Recommendation: yes. Over tokens alone it misses implicit conversions (point
    1); with no identity steps it refuses every parenthesis and every read of a variable (point 2).
+
+   **Answered**, the owner, 2026-12-17: "yes.", on the terms in *Decided*, *The identity steps*: over
+   nodes; a parenthesis and item 70's four steps; no general pointer cast (a pointer conversion only
+   to the same pointee apart from `const`); a witness per step and, where `Cxx.lean` can state it, a
+   kernel-checked lemma (queue item 86).
 2. **May the static check land first, in `claims_reader.py` with item 69's fix, and `reader.py`
    after?** Recommendation: yes. The claims reader is where the hole was found and is 760 lines;
    `reader.py` is 4,022 and will refuse some consumer code, which has to be announced.
