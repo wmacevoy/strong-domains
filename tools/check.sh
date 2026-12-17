@@ -89,7 +89,7 @@ prover_lane() {
 gosh_lane() {
     # 2. gosh's proofs, by this prover: every domain, the lint of all of gosh, and each broken. Of gosh at
     # the commit tools/gosh.commit names, in a copy of its own (build/gosh-at-COMMIT: a clone sharing the
-    # objects of the checkout at $GOSH, and of its core), built once per commit: so gosh may be worked on
+    # objects of the checkout at $GOSH, and of its submodules), built once per commit: so gosh may be worked on
     # while this runs, and a result here names the gosh it was had of. A prover change gosh needs moves
     # both pins, this one and gosh's tools/prover.commit.
     [ -d "$GOSH/.git" ] || { echo "check: cannot start: no checkout of gosh at $GOSH (set GOSH)"; exit 2; }
@@ -101,8 +101,11 @@ gosh_lane() {
         rm -rf "$G"
         git clone -q --shared --no-checkout "$GOSH" "$G"
         git -C "$G" checkout -q --detach "$GOSH_COMMIT"
-        git clone -q --shared --no-checkout "$GOSH/core" "$G/core.part" && mv "$G/core.part/.git" "$G/core/.git" && rmdir "$G/core.part"
-        git -C "$G/core" checkout -q --detach "$(git -C "$G" rev-parse HEAD:core)"
+        # each submodule the commit has, cloned from the checkout's own: core, and goshlib, which gosh's build.sh needs
+        for m in $(git -C "$G" ls-tree HEAD | awk '$1 == "160000" { print $4 }'); do
+            git clone -q --shared --no-checkout "$GOSH/$m" "$G/$m.part" && mv "$G/$m.part/.git" "$G/$m/.git" && rmdir "$G/$m.part"
+            git -C "$G/$m" checkout -q --detach "$(git -C "$G" rev-parse HEAD:$m)"
+        done
         [ ! -d "$GOSH/.deps" ] || ln -s "$GOSH/.deps" "$G/.deps"     # what the core builds with, where gosh fetched it (tools/deps.sh): the machine's, not a commit's
         # (GOSH unset: gosh's own scripts take it for the gosh they work on, which would be the checkout,
         # not this copy of it)
