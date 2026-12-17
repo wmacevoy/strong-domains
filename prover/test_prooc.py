@@ -650,9 +650,9 @@ RED = [
     ("a throw declared in a file of options (throws least: ...), as v4 did: refused (REQUIREMENTS_v5: by THROWS, and nowhere else)", "Pile",
      replace("from/Pile", "thrown/pile.h\n", "thrown/pile.h\nthrows least: asked before any number was given\n"),
      2, "declares a throw by THROWS"),
-    ("Pile::least's THROWS is taken out: it is owed never to throw, which is not so: not proved", "Pile",
+    ("Pile::least's THROWS is taken out: it is owed never to throw, which is not so: refused (since 2026-12-17, by the compiler, -Werror=terminate, at its claims, before Lean: the claims are read before any key)", "Pile",
      replace("sample/thrown/pile.h", "  uint32_t least() const THROWS( std::logic_error )", "  uint32_t least() const noexcept"),
-     1, "PileProof.lean"),
+     1, "claims/Pile.claims.cpp does not compile"),
     ("a call that may throw, inside an expression: refused (its throw is passed on only from a statement of its own)", "Pile smaller",
      replace("sample/thrown/pile.h", "  pile.add( b );\n  return pile.least();", "  pile.add( b );\n  return pile.least() + 0;"),
      2, "where its throw is not passed on"),
@@ -725,9 +725,11 @@ RED = [
     ("the C++ says a stronger invariant than its methods keep: the invariant's proof fails", "Gauge",
      replace("model/Gauge.hpp", "return level <= limit;", "return level < limit;"), 1, "GaugeProof.lean"),
     ("as it is: proved, a constructor that tests what it is given and throws, and fills and copies its bytes", "Mark", lambda work: None, 0, "PROVED Mark"),
-    ("the constructor drops its test of the view's length: the copy may pass the view's end, and its safety proof fails", "Mark",
-     lambda work: (replace("sample/made/mark.h", "    if ( n != 8 ) {\n      throw std::length_error( \"a mark is made of 8 bytes\" );\n    }\n", "")(work),
-                   replace("sample/made/mark.h", "  Mark( const char* s, uint64_t n ) THROWS( std::length_error )", "  Mark( const char* s, uint64_t n ) noexcept")(work)),
+    # (Until 2026-12-17 the test was dropped whole and the constructor made noexcept; now the claims are
+    # compiled before Lean, and that mutant is refused there first: its length unused, -Werror. So the
+    # test is weakened instead, and the proof is what refuses it, as ever.)
+    ("the constructor tests only that the view is not longer than 8: a shorter one, and the copy passes the view's end, and its safety proof fails", "Mark",
+     replace("sample/made/mark.h", "    if ( n != 8 ) {", "    if ( n > 8 ) {"),
      1, "MarkProof.lean"),
     ("the constructor fills its head with ones: a new object breaks the invariant, and its proof fails", "Mark",
      replace("sample/made/mark.h", "memset( bytes, 0, 4 );", "memset( bytes, 1, 4 );"), 1, "MarkProof.lean"),
@@ -2279,17 +2281,20 @@ def contract_cache_cases():
             r = subprocess.run(["sh", os.path.join(work, "prove.sh"), "max", "MinMax", "spread"], capture_output=True, text=True, env=env)
             return r.returncode, r.stdout + r.stderr
         cached = lambda out, c: ("PROVED %s: as when it was last proved here" % c) in out
+        # (since 2026-12-17 each check has its key: spread's proof is as it was, its kernel's verdict reused,
+        # and its comparison and run small, which run MinMax's code, are made again)
+        kept = lambda out, c: cached(out, c) or ("KERNEL %s: its Lean as when" % c) in out
         got, out = run()
         check("cache by contract: as it is: max, MinMax and spread proved", got == 0, out.strip()[-300:])
         replace("sample/src/strong/minmax.h", "if ( !given || x < lo ) lo = x;", "if ( !given || lo > x ) lo = x;")(work)
         got, out = run()
-        check("cache by contract: a change inside MinMax that keeps its ABI and claims: MinMax proved again, spread as it was",
-              got == 0 and not cached(out, "MinMax") and "PROVED MinMax:" in out and cached(out, "spread"),
+        check("cache by contract: a change inside MinMax that keeps its ABI and claims: MinMax proved again, spread's proof as it was",
+              got == 0 and not kept(out, "MinMax") and "PROVED MinMax:" in out and kept(out, "spread"),
               "(exit %d) %s" % (got, out.strip()[-400:]))
         replace("claims/MinMax.claims.cpp", "HOLDS( !( m.any() ) );", "HOLDS( !( m.any() ) );\n  HOLDS( !( m.any() ) );")(work)
         got, out = run()
         check("cache by contract: a claim of MinMax said twice: its laws change, and spread is proved again",
-              not cached(out, "spread") and ("PROVED spread" in out or "FAIL: spread" in out),
+              not kept(out, "spread") and ("PROVED spread" in out or "FAIL: spread" in out),
               "(exit %d) %s" % (got, out.strip()[-400:]))
 
 

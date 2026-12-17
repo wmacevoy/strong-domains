@@ -15,12 +15,10 @@ else; so that a check whose key is as when it last passed here is not made again
     replay.py stamp --home H --lib M,... M=FILE ...
         after a check passed: build/M.olean.src, the hash of the text each module of its own was
         made from, read by the key of every later check that imports it.
-    replay.py cxx [--without U ...] [--input FILE ...] -- COMPILER FLAGS... SOURCE
+    replay.py cxx [--input FILE ...] -- COMPILER FLAGS... SOURCE
         the key of a run of the C++ compiled from SOURCE: the compiler's version, its flags, every
         file the compiler itself says the source includes (its -M list, system headers too), and each
-        --input (a script it reads). --without U: in a file of gen/, the text of the class U that is
-        seen through its laws, as subject.py marks it, is left out (its own checks stand for it).
-
+        --input (a script it reads).
 Each prints the key, one line. Exit 3, and why on stderr, when no key can be made (an import not
 found, an olean made from another text, a file of the check missing): the check is then made as ever.
 Run where prove.sh runs (the domain's directory).
@@ -159,22 +157,7 @@ class Lean:
         return h.hexdigest()
 
 
-def without_text_of(text, seen):
-    """TEXT, less the text of each class named in SEEN, as subject.py marks it (prove.sh's without_text_of)."""
-    out, skip = [], None
-    begins = {"/* uses %s: its text, as it stands */" % u: u for u in seen}
-    for line in text.decode("utf-8").split("\n"):
-        if skip is None and line in begins:
-            skip = begins[line]
-        elif skip is not None:
-            if line == "/* uses %s: end */" % skip:
-                skip = None
-        else:
-            out.append(line)
-    return "\n".join(out).encode("utf-8")
-
-
-def cxx_key(command, without, inputs):
+def cxx_key(command, inputs):
     h = hashlib.sha256()
     h.update(subprocess.run([command[0], "--version"], capture_output=True, check=True).stdout)
     h.update(("== flags %r\n" % command[1:]).encode())
@@ -183,11 +166,8 @@ def cxx_key(command, without, inputs):
         raise NoKey("%s: its includes not listed by the compiler: %s" % (command[-1], r.stderr.decode(errors="replace").strip()[-200:]))
     files = r.stdout.decode().replace("\\\n", " ").split(":", 1)[1].split()
     for f in sorted(set(files)):
-        text = read(f)
-        if without and os.path.normpath(f).startswith("gen" + os.sep):
-            text = without_text_of(text, without)
         h.update(b"== %s\n" % f.encode())
-        h.update(text)
+        h.update(read(f))
     for f in inputs:
         h.update(b"== input %s\n" % f.encode())
         h.update(read(f))
@@ -206,7 +186,7 @@ def main(argv):
     mode, rest = argv[0], argv[1:]
     program = "--program" in rest
     rest = [a for a in rest if a != "--program"]
-    opts = {"--home": None, "--lib": "", "--own": [], "--without": [], "--input": []}
+    opts = {"--home": None, "--lib": "", "--own": [], "--input": []}
     plain, command = [], []
     i = 0
     while i < len(rest):
@@ -235,7 +215,7 @@ def main(argv):
                 f.write(lean.text_hash(m) + "\n")
         return ""
     if mode == "cxx":
-        return cxx_key(command, opts["--without"], opts["--input"])
+        return cxx_key(command, opts["--input"])
     raise SystemExit("replay.py: lean, stamp or cxx")
 
 

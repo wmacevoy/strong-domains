@@ -297,8 +297,7 @@ for c in "$@"; do
     #   Lean and its proofs, and every Lean file they import, followed to the end, the prover's library
     #   and the classes it uses among them; Lean's version; the audit's rules;
     # - the comparison, by the Lean program it runs (its Diff and all it imports), the C++ it compiles
-    #   (every file the compiler says it includes, less the text of a class it sees by its laws, whose
-    #   own proof and comparison stand for it), the compiler and its flags, and the script;
+    #   (every file the compiler says it includes), the compiler and its flags, and the script;
     # - the claims run small, by the C++ it compiles, the compiler and its flags.
     # So a change to the prover that leaves what it generates byte for byte as it was proves nothing
     # again. PROOF_CACHE=off makes every check again (a release does).
@@ -312,10 +311,9 @@ for c in "$@"; do
     compare_hit=1; ckey=""
     if [ -z "$uncompared" ]; then
         compare_hit=""
-        laws_seen=""; for u in $( [ -f "from/$c" ] && sed -n 's/^uses //p' "from/$c" || true); do [ ! -f "from/$u" ] || ! grep -q '^laws$' "from/$u" || laws_seen="$laws_seen --without $u"; done
         compareflags="-std=c++20 -O1 -g -Wall -Wextra -Werror -DPROOC_CHECKED -fsanitize=address,undefined -fno-sanitize-recover=all -Imodel -Igen -I$home/model"
         dkey=$(replay lean --home "$home" --lib "$LIB" $own --own "${c}Diff=gen/${c}Diff.lean" --program "${c}Diff") \
-            && xkey=$(replay cxx $laws_seen --input "build/$c.script" -- "$CXX" $compareflags "gen/${c}_diff.cpp") && ckey="$dkey $xkey"
+            && xkey=$(replay cxx --input "build/$c.script" -- "$CXX" $compareflags "gen/${c}_diff.cpp") && ckey="$dkey $xkey"
         ! cached "$c.compare.key" "$ckey" || [ ! -f "build/$c.cpp.out" ] || compare_hit=1
     fi
     run_hit=1; rkey=""

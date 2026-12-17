@@ -418,8 +418,10 @@ what it builds, and a check whose key is as when it last passed here is not made
   Lean of the classes it uses. Said `KERNEL C: ... not checked again`.
 - `build/C.compare.key`, **the comparison**: the Lean program it runs (its `Diff` and all it
   imports), the C++ it compiles (every file the compiler's own `-M` list says it includes, system
-  headers too, but the text of a class it sees by its laws, whose own checks stand for it, queue
-  item 49), the compiler's version and flags, and the script. Said `COMPARED C: ...`.
+  headers too), the compiler's version and flags, and the script. Said `COMPARED C: ...`. A class
+  it sees by its laws is in its proof by those laws alone (queue item 49), so a change inside that
+  class keeps C's kernel verdict; but C's comparison and run small run that class's code, and are
+  made again (seconds, not a proof).
 - `build/C.run.key`, **the claims run small**: the C++ it compiles, every file included, the
   compiler's version and flags. Said `RAN C: ...`.
 
@@ -450,9 +452,7 @@ is set by `prove.sh`; no other is read); a Lean that says the same `--version` b
 a `build/` edited by hand, or written by a proof's elaboration (a proof that says one of the words
 above is compiled, though never keyed); a file edited while Lean runs (the key is taken again
 before it is written, and none is written if it differs; a change in the moment between is not
-seen); a class seen by its laws and not named in the run, whose text has changed since it was proved
-(its own checks, which stand for it in its user's comparison, are then of its old text, as before
-this key). The comparison and run small rest likewise on the compiler's own `-M`
+seen). The comparison and run small rest likewise on the compiler's own `-M`
 list, on its `--version` for the compiler itself, and on the script's text; what a run reads that
 is not one of those (none does) is outside the key, and so are the shared libraries it loads (the
 sanitizers', libstdc++), taken to change only with the compiler.
