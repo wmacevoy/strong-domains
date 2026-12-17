@@ -132,7 +132,7 @@ the claim as a statement about every round instead. It first runs the claim at s
 asks Lean for a proof:
 
 ```
-RAN max, claims/max.claims.cpp at small bounds: 1 claims run, 99840 HOLDS held (each loop over numbers at its ends' 8 values and up to 1024 between, seed 0x69c0ffee69c0ffee) (a test: it proves nothing)
+RAN max, claims/max.claims.cpp at small bounds: 1 claims run, 512 HOLDS held (a test: it proves nothing)
 PROVED max, as claims/max.claims.cpp says it: 2 HOLDS in 1 claims, every round of every loop
 ```
 
@@ -276,7 +276,7 @@ where it threw. Two numbers were given first, so it does not. With a second clai
 state, so each claim is computed, and the tests in `add` are taken both ways.
 
 ```
-RAN MinMax, claims/MinMax.claims.cpp at small bounds: 2 claims run, 150800 HOLDS held (each loop over numbers at its ends' 8 values and up to 1024 between, seed 0x69c0ffee69c0ffee) (a test: it proves nothing)
+RAN MinMax, claims/MinMax.claims.cpp at small bounds: 2 claims run, 784 HOLDS held (a test: it proves nothing)
 PROVED MinMax, as claims/MinMax.claims.cpp says it: 4 HOLDS in 2 claims, every round of every loop
 ```
 

@@ -788,13 +788,15 @@ RED = [
      with_env(replace("sample/made/label.h", "const char* data() const noexcept { return bytes; }",
                       "const char* data() const noexcept { return (const char*)(uint8_t)(uintptr_t)bytes; }"), READ_ONLY="1"),
      2, "is not one the model knows"),
-    # docs/QUEUE.md item 69: run small tries seeded values in the middle of a range, not only its ends: the
-    # play's claim, false at 1101 alone of the first and last 8 of a uint32_t, fails when run, before Lean
-    # (with the 8 ends alone it ran clean, and a reader that dropped the cast proved it)
-    ("run small, the middle: a claim false only between the ends fails when run", "Key",
+    # docs/QUEUE.md item 69: the play's claim, false at 1101 alone of a uint32_t and true at its first and
+    # last 8, is not proved: what it owes, read with the cast, is false. Run small passes it (the ends alone:
+    # item 69's seeded middle values were taken out by item 82, sampling is not a proof); a reader that
+    # dropped the cast would prove it, and that is claims_conversion_cases' to refuse (QUEUE item 82 lists
+    # it as a meaning gap for the tree shake's value-pinning witnesses)
+    ("a claim false only between the ends of its range, a cast in it: not proved", "Key",
      replace("claims/Key.claims.cpp", "/* Whatever key it was", "CLAIM( low_byte )\n{\n  for ( uint32_t value : all<uint32_t>() ) {\n"
              "    HOLDS( static_cast<uint8_t>( value ) != 77 || value < 1000 );\n  }\n}\n\n/* Whatever key it was"),
-     1, "false when run at small bounds"),
+     1, "a HOLDS of claims/Key.claims.cpp is not proved (proofs/KeyClaimsProof.lean)"),
     ("the number is read from byte 5, not 4: the copy passes the array's end, and the safety proof fails", "Label",
      replace("sample/made/label.h", "memcpy( &v, bytes + 4, 8 );", "memcpy( &v, bytes + 5, 8 );"), 1, "LabelProof.lean"),
     ("9 bytes are copied from a number of 8: the copy passes the number's end, and the safety proof fails", "Label",
@@ -943,10 +945,10 @@ RED += [
      drafted("bounded_of"), 0, "PROVED bounded_of, as claims/bounded_of.claims.cpp says it"),
     ("Water's claims, 1000 - n among them: proved", "Water", drafted("Water"), 0, "PROVED Water, as claims/Water.claims.cpp says it"),
     ("Percent's claims, n % 101 among them: proved", "Percent", drafted("Percent"), 0, "PROVED Percent, as claims/Percent.claims.cpp says it"),
-    ("Water's claim made wrong away from the ends of its range (the level is never 523): false run small", "Water",
+    ("Water's claim made wrong where the run small does not look (the level is never 523): its proof fails", "Water",
      drafted("Water", replace("claims/Water.claims.cpp", "HOLDS( w.level() == 1000 - n );",
                               "HOLDS( w.level() == 1000 - n && w.level() + 477 != 1000 );")), 1,
-     "false when run at small bounds"),   # (until QUEUE item 69 run small tried only the ends and this failed at the proof; its middle values find 523 first: earlier is fine)
+     "a HOLDS of claims/Water.claims.cpp is not proved (proofs/WaterClaimsProof.lean)"),
     ("Percent's claim made wrong, n % 100 for n % 101: false, and it fails when run small", "Percent",
      drafted("Percent", replace("claims/Percent.claims.cpp", "HOLDS( p.number() == n % 101 );", "HOLDS( p.number() == n % 100 );")), 1,
      "run at small bounds, it is false"),

@@ -37,7 +37,7 @@ interfaces.
 | Assumed | Why it is reasonable | What would show it wrong |
 |---|---|---|
 | **The prover reads the C++ rightly.** | Each method's model is compared with the compiled C++ on 2,001 seeded calls; the prover has its own suite of over 150 cases, each seen failing | A call on which model and C++ disagree: then `prove.sh` fails, saying so |
-| **`claims.py` reads the claims file rightly.** | It reads a small subset and refuses the rest; and the claims file is also **run at small bounds** before anything is proved (each loop over numbers at its first and last 8 values and up to 1,024 between drawn from a fixed seed, over bytes a fixed sample), so a claim that is false when run fails at once (`RAN Bottle ... 1748240 HOLDS held`) | A run and a proof that disagree. A run that passes shows only the values it ran. |
+| **`claims.py` reads the claims file rightly.** | It reads a small subset and refuses the rest; and the claims file is also **run at small bounds** before anything is proved (each loop over numbers at its first and last 8 values, over bytes a fixed sample), so a claim that is false when run fails at once (`RAN Bottle ... 8976 HOLDS held`) | A run and a proof that disagree. A run that passes shows only the values it ran. |
 | **The hand-read primitives** (`Bytes.hpp`, and in gosh `subarray.h`) | A few lines each, read by a person; each keeps a pointer | A pointer and a length that do not match |
 | **Lean's kernel and its three standard axioms.** | A small kernel, checked again by `leanchecker` | A bug in Lean's kernel |
 

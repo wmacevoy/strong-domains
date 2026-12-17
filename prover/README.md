@@ -1174,11 +1174,19 @@ loop (the last line above); take it away, and the loop is not proved (`test_proo
 **What is trusted for this, besides what is trusted above:** that `claims.py` reads the test
 rightly. It is 300 lines, reads a small subset and refuses the rest. Nothing can run a claims file
 whole, but it can be run small (since 2026-11-21): compiled with `PROOC_RUN`, `model/forall.h` takes
-each loop over whole numbers at its first and last 8 values and up to 1,024 values between them drawn
-from a fixed seed (32 in a loop inside another, none in a third: since 2026-12-17, docs/QUEUE.md item
-69, so a falsehood in the middle of a range is tried), and each over bytes at a fixed seeded sample, and a false `HOLDS` says which and where. `prove.sh` runs it so, with the byte view checked
+each loop over whole numbers at its first and last 8 values, and each over bytes at a fixed seeded
+sample, and a false `HOLDS` says which and where. `prove.sh` runs it so, with the byte view checked
 and under the sanitizers, after `claims.py` has read the file (what it does not know is refused, not
 run) and before Lean: a claim that is false when run is not proved, and fails in a second. That sets the reading against a run; it does not prove the reading.
+**Run small is a test, not a proof:** it checks the compiled C++ against the claims at the edge
+values, and may refuse (a veto), but PROVED never rests on it; only the kernel passes (SE1/U10: a
+proxy may veto; only the judge may pass). From 2026-12-17 to QUEUE item 82 it also took up to 1,024
+seeded values between the ends (item 69); they were taken out because, the owner: "the small values
+thing is another kind of fuzzing; certainly not a proof, which retires a fear without reducing the
+risk" and "fuzzing is tests. proofs are proofs" (SE1/P4), and because in the proving step their
+counts multiplied in nested loops (a consumer's claim with three nested whole-number loops: about
+195 times the rounds, a run small of under a minute held past an hour; `prover/FINDINGS.md`, row 37).
+Sampling between the ends belongs to a separate fuzz lane that can only report (QUEUE item 83).
 
 A class read from another program has its claims file in that domain (`claims/C.claims.cpp`, which
 includes the program's own header). And a loop may be over every sequence of bytes there is,
