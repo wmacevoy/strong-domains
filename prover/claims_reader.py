@@ -16,7 +16,7 @@ is read as the conversion it is, to its type's width, or refused (docs/QUEUE.md 
 all<bool>() is over 0 and 1 alone, as run small it is.
 
 Nothing parsed is dropped (docs/QUEUE.md item 70): after a claim is read, every cursor of its body must
-be consumed by a node of the tree read, or be one of four steps that change no value, each step's reason
+be consumed by a node of the tree read, or be one of five steps that change no value, each step's reason
 checked from Clang's types; else the claim is refused (no_drop, and the notes above it).
 """
 
@@ -49,9 +49,15 @@ SIGNED = {TK.SCHAR: 8, TK.SHORT: 16, TK.INT: 32, TK.LONG: 64, TK.LONGLONG: 64}
 
 
 def bare(t):
-    """A type as Clang says it in full, without the `const` or `volatile` of its own."""
+    """A type as Clang says it in full, without the `const` or `volatile` of its own: of a pointer,
+    those after its `*` (`unsigned char *const`), not its pointee's (`const unsigned char *` is another
+    type; a conversion to it is same_pointee's step, `const` alone, not `volatile`)."""
     t = t.get_canonical()
     s = t.spelling
+    if t.kind == TK.POINTER:
+        while s.endswith((" const", " volatile")):
+            s = s.rsplit(" ", 1)[0]
+        return t.kind, s
     while s.startswith(("const ", "volatile ")):
         s = s.split(" ", 1)[1]
     return t.kind, s
@@ -106,6 +112,36 @@ def conversion(e):
     return None
 
 
+def same_pointee(t, u):
+    """Whether t and u are pointers to one type, `const` aside: a conversion between them keeps the
+    address and reads nothing as another type, so it is a step (the owner, 2026-12-17, question 1 of
+    docs/PROPOSAL_tree-shake.md: no general pointer cast). Not one: an array decayed to a pointer (its
+    child is no pointer), to a base, to `void*`. Of a window's argument only the first is reachable today:
+    every window type the class reader takes (reader.subarray_of, fixed_of, model/Bytes.hpp) is made of
+    a pointer to (`const`) unsigned char, which no pointer to a class converts to, nor `void*` unasked."""
+    t, u = t.get_canonical(), u.get_canonical()
+    if t.kind != TK.POINTER or u.kind != TK.POINTER:
+        return False
+    def unconst(p):
+        s = p.get_pointee().get_canonical().spelling
+        return s[len("const "):] if s.startswith("const ") else s
+    return unconst(t) == unconst(u)
+
+
+def byte_vector(t):
+    """Whether t, `const` and a reference aside, is the standard library's std::vector<unsigned char>,
+    whose data() and size() the reader takes for the loop's bytes. By its declaration in a system header,
+    not by its spelling: until 2026-12-17 any type whose spelling held `vector<unsigned char` was taken,
+    and `Foo<std::vector<unsigned char>>`, made from each sequence, had its own data() read as the loop's
+    bytes (QUEUE item 71, found with the window's pointer step)."""
+    t = t.get_canonical()
+    if t.kind in REFERENCES:
+        t = t.get_pointee().get_canonical()
+    d = t.get_declaration()
+    return d.kind != K.NO_DECL_FOUND and d.spelling == "vector" and in_system(d.location) \
+        and re.fullmatch(r"(const )?std::vector<unsigned char(, std::allocator<unsigned char>)?>", t.spelling) is not None
+
+
 def made_by(e):
     """The call a loop's range is made by: `e` itself, through what changes no value and a functional
     cast of a class to itself (`every_bytes( 16 )`); not a call found anywhere under it (the review of
@@ -131,6 +167,9 @@ def made_by(e):
 #                 reader compares the two values unconverted at a width that holds both (compare), the
 #                 same for values not negative. (A step a comparison makes, not a node's own meaning: a
 #                 place docs/QUEUE.md item 74 is to make compositional.)
+#   same pointee  an implicit conversion between pointers to one type, `const` aside (same_pointee): the
+#                 address kept, nothing read as another type. No other pointer conversion is a step (the
+#                 owner, 2026-12-17, question 1 of docs/PROPOSAL_tree-shake.md: "no general pointer cast").
 #   part of a type
 #                 a reference to a type, template or namespace, or what stands in a declared type before
 #                 the declared name (`bounded_of<uint32_t, 0, 100> b`): it is read as its parent's type,
@@ -174,6 +213,8 @@ def step(c, up):
         return "same type"
     if to_reference(c):
         return None
+    if c.kind == K.UNEXPOSED_EXPR and same_pointee(c.type, x.type):
+        return "same pointee"
     if c.kind == K.PAREN_EXPR:
         return None
     k, kx = kind_of(c.type), kind_of(x.type)
@@ -787,8 +828,8 @@ class ProofReader:
     def window(a):
         """Of a window handed on, `W( b.data(), b.size() )` or `W( b.data() )`: the constructor's call
         (through steps), and of each of its arguments, the call of data() or size() and its object,
-        through what C++ makes of a pointer to bytes unasked (`const` added). Nothing else is the
-        window's: what else is written there is refused as not read."""
+        through what C++ makes of a pointer to bytes unasked, `const` added alone (same_pointee). Nothing
+        else is the window's: what else is written there is refused as not read."""
         c, out = made_by(a), []
         if c.kind == K.CXX_FUNCTIONAL_CAST_EXPR:        # `Strong::fixed<27, T>( ... )`: its template's arguments beside the call
             calls = [x for x in c.get_children() if x.kind == K.CALL_EXPR and bare(x.type) == bare(c.type)]
@@ -798,7 +839,7 @@ class ProofReader:
         out.append(c)
         for x in c.get_arguments():
             x = strip(x)
-            while x.kind == K.UNEXPOSED_EXPR and only_child(x) is not None and x.type.get_canonical().kind == TK.POINTER:
+            while x.kind == K.UNEXPOSED_EXPR and only_child(x) is not None and same_pointee(x.type, only_child(x).type):
                 out.append(x)
                 x = strip(only_child(x))
             if x.kind == K.CALL_EXPR and x.referenced is not None and x.referenced.spelling in ("data", "size"):
@@ -1013,7 +1054,10 @@ class ProofReader:
         var, body_at = var[0], body[0]
         body = list(body_at.get_children())
         over = [c for c in parts if c.kind not in (K.VAR_DECL, K.COMPOUND_STMT)]
-        seq = "vector<unsigned char" in var.type.get_canonical().spelling
+        seq = byte_vector(var.type)
+        if not seq and "vector<unsigned char" in var.type.get_canonical().spelling:
+            refuse(var, "a loop's variable `%s` of type `%s`: a sequence of bytes is a std::vector<unsigned char>, "
+                        "whose data() and size() are the bytes (byte_vector)" % (var.spelling, var.type.spelling))
         decl = var.type.get_canonical().get_declaration()
         named = made_from(decl) if decl.kind != K.NO_DECL_FOUND else None
         if named in self.classes:

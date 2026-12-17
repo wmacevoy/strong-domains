@@ -3420,6 +3420,100 @@ def claims_no_drop_cases():
           rc == 0 and said["grouped_loop1"] is not None and said["grouped_loop1"] == said["bare_loop1"], str(said))
 
 
+# A class whose method takes a window, and a type made from each sequence of every_bytes() whose data()
+# is an array of its own (decayed to a pointer where the window is made): docs/QUEUE.md item 71.
+WINDOW_HPP = """#pragma once
+#include <cstdint>
+#include "%s"
+template <typename V> struct Foo {
+  unsigned char a[4] = { 0, 0, 0, 0 };
+  Foo( const V& ) {}
+  unsigned char ( &data() )[4] { return a; }
+  uint64_t size() const { return 4; }
+};
+class W {
+public:
+  W() noexcept : n( 0 ) {}
+  uint64_t first( Strong::subarray<const unsigned char*> d ) const noexcept { if ( d.size() == 0 ) { return 1; } return 0; }
+  bool invariant() const { return true; }
+private:
+  uint64_t n;
+};
+"""
+WINDOW_CLAIM = """#include <cstdint>
+#include <vector>
+#include "W.hpp"
+#include "forall.h"
+CLAIM( c )
+{
+  for ( %s b : every_bytes() ) {
+    W w;
+    HOLDS( w.first( Strong::subarray<const unsigned char*>( b.data(), b.size() ) ) == 1 || b.size() != 0 );
+  }
+}
+"""
+BYTE_VECTOR = ("claims_reader.py", "        seq = byte_vector(var.type)\n        if not seq and",
+               "        seq = \"vector<unsigned char\" in var.type.get_canonical().spelling\n        if False and")
+
+
+def read_window_claim(seq, faults=()):
+    """W.claims.cpp of a loop over `seq` read against W (WINDOW_HPP), by a copy of the prover with each
+    fault made; read only, no Lean: (exit code, output)."""
+    with tempfile.TemporaryDirectory() as d:
+        work = os.path.join(d, "w")
+        shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("build", "gen", "__pycache__"))
+        for f in faults:
+            replace(*f)(work)
+        open(os.path.join(d, "W.hpp"), "w").write(WINDOW_HPP % os.path.join(work, "trusted", "subarray.h"))
+        open(os.path.join(d, "W.claims.cpp"), "w").write(WINDOW_CLAIM % seq)
+        out = ""
+        for step in [[sys.executable, os.path.join(work, "prooc.py"), os.path.join(d, "W.hpp"), "--class", "W", "-o", "gen"],
+                     [sys.executable, os.path.join(work, "claims.py"), os.path.join(d, "W.claims.cpp"), "--class", "W", "--named", "W",
+                      "--file", "W=" + os.path.join(d, "W.hpp"), "-I" + d, "-I" + os.path.join(work, "model"), "-o", "gen"]]:
+            r = subprocess.run(step, capture_output=True, text=True, cwd=d)
+            out = r.stdout + r.stderr
+            if r.returncode != 0:
+                break
+        return r.returncode, out
+
+
+def claims_window_cases():
+    """docs/QUEUE.md item 71, and the owner's answer to question 1 of docs/PROPOSAL_tree-shake.md ("no
+    general pointer cast"): a window's argument steps a pointer conversion only to the same pointee,
+    `const` aside (claims_reader.same_pointee), and a loop's sequence of bytes is std::vector<unsigned
+    char> by its declaration (claims_reader.byte_vector). Each seen read on 8affdf0 (the window
+    `W( b.data(), b.size() )` of Foo's own four bytes owed as every Bytes). Read only, no Lean."""
+    rc, out = read_window_claim("const std::vector<unsigned char>&")
+    check("claims: window: a sequence's bytes, `const` added where the window is made, read", rc == 0, out.strip()[-300:])
+    rc, out = read_window_claim("Foo<std::vector<unsigned char>>")
+    check("claims: window: a type made from each sequence is not the sequence (byte_vector)",
+          rc != 0 and "a sequence of bytes is a std::vector<unsigned char>" in out, "(exit %d) %s" % (rc, out.strip()[-300:]))
+    rc, out = read_window_claim("Foo<std::vector<unsigned char>>", [BYTE_VECTOR])
+    check("claims: window: an array decayed to a pointer is no step (same_pointee; byte_vector taken out)",
+          rc != 0 and "`b . data ( )` is parsed but read into nothing owed (UNEXPOSED_EXPR" in out, "(exit %d) %s" % (rc, out.strip()[-300:]))
+    # Not reachable in a claim (same_pointee's docstring says why): a pointer to a base, and to void*.
+    # Planted in plain C++, each conversion is seen not stepped by window(), and the one that adds
+    # `const` alone stepped.
+    import clang.cindex as ci
+    from claims_reader import ProofReader, key
+    text = ("struct B {}; struct D : B {};\n"
+            "struct ToBase { ToBase( const B* p ) {} }; struct ToVoid { ToVoid( const void* p ) {} };\n"
+            "struct ToConst { ToConst( const unsigned char* p ) {} };\n"
+            "void f( D* d, unsigned char* u ) { ToBase x( d ); ToVoid y( u ); ToConst z( u ); }\n")
+    tu = ci.Index.create().parse("planted.cpp", args=["-x", "c++", "-std=c++20"], unsaved_files=[("planted.cpp", text)])
+    calls = [c for c in tu.cursor.walk_preorder() if c.kind == ci.CursorKind.CALL_EXPR and c.referenced is not None
+             and c.referenced.kind == ci.CursorKind.CONSTRUCTOR and c.location.line == 4]
+    check("claims: window: planted, three constructors' calls found", sorted(c.spelling for c in calls) == ["ToBase", "ToConst", "ToVoid"],
+          str([c.spelling for c in calls]))
+    for c in calls:
+        conv = [x for x in c.walk_preorder() if x.kind == ci.CursorKind.UNEXPOSED_EXPR and x.type.get_canonical().kind == ci.TypeKind.POINTER
+                and len(list(x.get_children())) == 1 and list(x.get_children())[0].type.get_canonical().spelling != x.type.get_canonical().spelling]
+        stepped = {key(x) for x in ProofReader.window(c)}
+        want = c.spelling == "ToConst"
+        check("claims: window: planted, %s's pointer conversion %s" % (c.spelling, "stepped" if want else "not stepped"),
+              len(conv) == 1 and (key(conv[0]) in stepped) == want, "%d conversions, %s" % (len(conv), [x.type.spelling for x in conv]))
+
+
 # A use of a local, a parameter or a method is bound by Clang's declaration (BodyReader.local, decl_of,
 # method_of), never its spelling (the owner, 2026-12-16). Seen failing on 88ebf8b's reader.py (26 lines).
 SPELLED = [re.compile(r"self\.(objects|made|views|raw|closed_locals|unread|filled)\b[^\n]*\.spelling\b"),
@@ -3787,8 +3881,9 @@ elif os.environ.get("ONLY") == "conversions":     # (while working: docs/QUEUE.m
     claims_no_drop_cases()
     exchange_claims_cases()
     RED = []
-elif os.environ.get("ONLY") == "nodrop":     # (while working: docs/QUEUE.md item 70's cases alone)
+elif os.environ.get("ONLY") == "nodrop":     # (while working: docs/QUEUE.md items 70 and 71's cases alone)
     claims_no_drop_cases()
+    claims_window_cases()
     RED = []
 elif os.environ.get("ONLY") == "ingress":     # (while working: the ingress rule's cases alone)
     ingress_cases()
@@ -3817,6 +3912,7 @@ elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every c
     claims_scope_cases()
     claims_conversion_cases()
     claims_no_drop_cases()
+    claims_window_cases()
     looping_asks()
     window_asks()
     allowlist_cases()
@@ -3848,6 +3944,7 @@ else:
     claims_conversion_cases()
     claims_shake_cases()
     claims_no_drop_cases()
+    claims_window_cases()
     name_hunt()
     code_hunt()
     looping_asks()
