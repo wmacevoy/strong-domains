@@ -1,5 +1,15 @@
 ## 2026-12-17 — what a proof file may say: an allow-list before Lean, and Lean sealed (QUEUE item 78); a consumer's proof refused
 
+**First: a false PROVED on main before this batch** (row 36 of the table below). On origin/main
+`3554678` a proof file may say `#eval` with IO, and Lean runs it while it checks the proof, as the
+user, with every file the user may write. Shown 2026-12-17: the sample's `GaugeProof.lean` replaced
+by a `#eval` that rewrites the cached audit (`build/cache/HASH/audit`, a program prove.sh runs after
+every proof) into a script printing an audit's lines, and `theorem owed : Gauge.Owed := sorry`:
+`prove.sh Gauge` printed `PROVED Gauge` (the only sign, a warning "declaration uses `sorry`"). The
+cache outlives the run, so every later proof checked by that cache passed its audit too, until the
+cache's key changed. What refuses it now: the allow-list (`#eval` refused before Lean runs) and the
+seal (the cache read-only to Lean on a proof, the audit, leanchecker), each seen red.
+
 **What happened.** A proof is allow-listed as a proof (its type exactly `C.Owed`, its axioms the
 three, checked by the kernel twice), but Lean runs what the file says while it checks it, and what
 it could run was guarded by a deny-list of words (replay.py's `OUTSIDE`, which only withheld a key).
@@ -11,8 +21,9 @@ Before the merge every consumer's proofs were read by the batch's allow-list, re
   `src/meetup/strong/MeetupHeader.proof.lean:36`, `macro "walk" : tactic => ...`, a tactic
   abbreviation used three times (refused as `macro` and as a string literal, its name). With the
   three uses written out (`iterate 8 (...)`, `all_goals (try simp_all [Inv])`, `all_goals (try
-  bv_omega)`) nothing of gosh's is outside the list. gosh's lane fails at its pin until gosh carries
-  that change and the pin moves.
+  bv_omega)`) nothing of gosh's is outside the list. gosh carries that change (901675d, made by this
+  batch's worker, proved by gosh's `tools/proofs.sh` at its own pin and at this prover), and the
+  pin moves to it in this batch.
 - **goshlib** at main (a16ff46) and at run 16 (2886c92), 21 Lean files each: every proof the prover
   compiles passes. `proofs/red/Attacks.lean:14`, `macro "run_simp" : tactic`, is outside the list,
   but goshlib's `tools/proofs.sh` compiles it with Lean itself, not by the prover: unaffected.
@@ -27,8 +38,8 @@ word at which this Lean begins a command refused wherever it stands (the words f
 `Commands.lean`), with string literals and `run_tac`, `by_elab`, `include_str`, `idbg`. And Lean on a
 proof, the audit and leanchecker run with every file system read-only but a directory of their own
 (`capped.sh --writes`). The README's K4 is struck; red cases in `test_prooc.py` (`allowlist_cases`,
-`capped_lean`, the Gauge cases marked QUEUE 78), each seen red first. The consumer's change is the
-consumer's to make (a proof edit, no requirement or wire byte moves).
+`capped_lean`, the Gauge cases marked QUEUE 78), each seen red first. The consumer's change, a proof edit
+that moves no claim, was made by this batch's worker (CONTRIBUTING, *Two or more contributors*).
 
 **The fresh review** (Opus, 2026-12-17, did not write it; "can a proof file still run code of its
 own, or write into build/?"): yes, four ways, each shown, each fixed as its class and seen red first.
@@ -332,6 +343,7 @@ longer proved, by what the last column says.
 | 33 | 2026-12-15 Frames soundness review | equality of users' values reached the clear | Frames round 7: the bytes opaque, only a pub a nonce; Sound.lean |
 | 34 | 2026-12-16 a consumer's `needs` of a typedef | a `needs` name whose type is another where the class stands (`ns::Strong::subarray`), a name a used class brought, or a check of nothing where the class did not compile: read, not run to PROVED; could have been (the class's real `size()`, or its 8-bit `Span`, is not the model's) | every use carried paired with the same use where it stands, and the class compiled there (subject.py `bound_as_it_stands`, `compiles`) |
 | 35 | 2026-12-17 play, a blind Haiku (QUEUE item 69) | a conversion in a claim stepped through as parentheses: `static_cast<uint8_t>( value ) != 77` owed `value ≠ 77#32` | each conversion read to its type's width (Conv) or refused; run small tries seeded middle values; claims_conversion_cases, claims_shake_cases |
+| 36 | 2026-12-17 QUEUE item 78, and its fresh review | a proof's elaboration ran IO as the user: a `#eval` rewrote the cached audit, and a proof by `sorry` printed PROVED (on main `3554678`, shown; the review reached the same through the systemd bus from the batch's first seal) | the allow-list before Lean (allowlist.py); Lean, the audit and leanchecker sealed (`capped.sh --writes`); allowlist_cases, capped_lean, the Gauge cases marked QUEUE 78 |
 
 None was found by this batch: the measurement's worst cases are mutants, meanings not on main.
 

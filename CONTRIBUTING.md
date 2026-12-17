@@ -97,6 +97,11 @@ three questions in the two-contributors proposal").
   the prover's changelog (`prover/CHANGELOG.md`, once it exists; until then `prover/FINDINGS.md`)
   and a queue item in that consumer's repository. Why: a refusal found at a pin move is found by
   the wrong person, late (REQ13/CON-2).
+- **A consumer's proof that blocks a prover change is changed by the batch's worker.** When a
+  consumer's proof fails a prover change under REQ13/CON-2, the prover batch's worker makes the
+  consumer's edit (the simplest that keeps its claims), merges it to the consumer first, then moves
+  the pin in the batch (the principal, 2026-12-17, for QUEUE item 78). Why: the batch is blocked
+  until it does, and the worker already holds the refusal and its fix.
 - **No consumer's names, parts or reasons in the prover.** A general construct is named for what it
   is, not for the program that met it first. A consumer is named only in history, where a source
   must be checkable (`prover/FINDINGS.md`, `prover/CHANGELOG.md`, `docs/FINDINGS.md`, `docs/reviews/`, `docs/QUEUE.md`,
