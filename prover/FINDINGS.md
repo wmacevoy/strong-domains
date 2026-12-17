@@ -1,3 +1,28 @@
+## 2026-12-17 — nothing a claim parses is dropped: the static check, and what it found (QUEUE item 70)
+
+**What happened.** The tree shake's static part (docs/PROPOSAL_tree-shake.md, (a)) went into the
+claims reader: after a claim is read, every cursor of its body is consumed by a node in the tree read,
+or is one of four steps whose reason is checked from Clang's types, or the claim is refused
+(`claims_reader.no_drop`). Run on every claim the prover's suite, gosh (at its pin, 8d08e5d) and
+goshlib (run16, 2886c92; and main's claims files, a16ff46, laid over run16, as main itself is refused
+at its Key class by today's prover before any claim) hold, it found one drop in the reader as it stood:
+an object made by a conversion, `Mark m = b;`, read as a Mark made of nothing (its constructor's call
+stands under an implicit node, not as the declaration's child, and `stmt` takes only a child); seen read
+on 3554678, not shown PROVED (Mark has no constructor of nothing, so a proof would have failed; a class
+with one would have been read as made by it). It also refused, before it learned them, four things the
+reader reads rightly by Clang's tree: a range-for's `*__begin` (C++'s, at the `:`), a window's
+`b.data()` and `b.size()`, a written type's template arguments inside an expression
+(`all<bounded_of<T, A, B>>()`, `Strong::fixed<27, Register>( ... )`, gosh's Meetup claims), and an
+unresolved `HOLDS` in a template.
+
+**What it changed.** `Mark m = b;` is refused (claims_no_drop_cases). Nothing a consumer holds is newly
+refused, and every generated file is as it was: gosh's 161, goshlib run16's 130, and the 72 written of
+main's claims before main's Opening.claims.cpp is refused at the grammar (a `static_assert` at file
+scope), by today's prover and this one alike. So nothing is announced under REQ13/CON-2. What the check
+does not see, and is left to items 74 and 72 to 73: `compare`'s widening peel (allowed only as the step
+"widened to compare"), `value`'s same-width drop ("same bits"), `carried`'s second reading of a body's
+last `HOLDS`; and whether a node made at a cursor says what the cursor means (the witnesses).
+
 ## 2026-12-17 — announced to goshlib: a claim's signed number, `c ? 1 : 0` among them, refused (QUEUE item 69)
 
 **What happened.** Before the merge of QUEUE item 69 (the entry below), each consumer's claims were
