@@ -702,7 +702,7 @@ RED = [
      "false when run at small bounds: HOLDS( now != on )"),
     ("a changing call's result kept as another type than it gives: refused", "Lamp",
      replace("claims/Lamp.claims.cpp", "bool now = lamp.toggle();", "uint32_t now = lamp.toggle();"), 1,
-     "keep it as what the method gives"),
+     "a number of the claim's own given by other than a call of a method"),   # (since QUEUE item 69 the bool-to-number conversion hides the call: refused earlier, which is fine)
     ("a number of the claim's own given by other than a method's call: refused", "Lamp",
      replace("claims/Lamp.claims.cpp", "bool now = lamp.toggle();", "bool now = !on;"), 1,
      "a number of the claim's own given by other than a call of a method"),
@@ -920,10 +920,10 @@ RED += [
      drafted("bounded_of"), 0, "PROVED bounded_of, as claims/bounded_of.claims.cpp says it"),
     ("Water's claims, 1000 - n among them: proved", "Water", drafted("Water"), 0, "PROVED Water, as claims/Water.claims.cpp says it"),
     ("Percent's claims, n % 101 among them: proved", "Percent", drafted("Percent"), 0, "PROVED Percent, as claims/Percent.claims.cpp says it"),
-    ("Water's claim made wrong where the run small does not look (the level is never 523): its proof fails", "Water",
+    ("Water's claim made wrong away from the ends of its range (the level is never 523): false run small", "Water",
      drafted("Water", replace("claims/Water.claims.cpp", "HOLDS( w.level() == 1000 - n );",
                               "HOLDS( w.level() == 1000 - n && w.level() + 477 != 1000 );")), 1,
-     "a HOLDS of claims/Water.claims.cpp is not proved (proofs/WaterClaimsProof.lean)"),
+     "false when run at small bounds"),   # (until QUEUE item 69 run small tried only the ends and this failed at the proof; its middle values find 523 first: earlier is fine)
     ("Percent's claim made wrong, n % 100 for n % 101: false, and it fails when run small", "Percent",
      drafted("Percent", replace("claims/Percent.claims.cpp", "HOLDS( p.number() == n % 101 );", "HOLDS( p.number() == n % 100 );")), 1,
      "run at small bounds, it is false"),
