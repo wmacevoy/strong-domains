@@ -11,7 +11,7 @@
 #                                the prover's own, or a lesson's). 80 s with no NAME, 162 s with quick
 #     tools/check.sh --lite      the prover's own tests alone
 #     (--narrow, --lite and the whole check first run tools/consumer-names.sh: no consumer named under
-#     prover/ outside prover/FINDINGS.md, REQ13/CON-1)
+#     prover/ outside prover/FINDINGS.md and prover/CHANGELOG.md, REQ13/CON-1)
 #     tools/check.sh --gosh-lint gosh's lint by this prover: gosh read and linted, nothing proved, no Lean
 #     tools/check.sh --gosh      gosh's proofs by this prover alone: with --lite, the whole check in two
 #                                runs, for a machine that cannot hold both lanes at once (2026-12-13: the
