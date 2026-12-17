@@ -1,6 +1,6 @@
 /*
   prover sample: a class that keeps, in a field of its own, the number a bounded one it is handed
-  gives, as gosh's counter window keeps its top (2026-12-14). Latest's invariant is the bound of
+  gives, as a consumer's counter keeps its top (2026-12-14; prover/FINDINGS.md, 2026-12-17). Latest's invariant is the bound of
   what it takes, and Latest sees bounded_of through its laws alone: so `take` keeps the invariant
   only because bounded_of claims of every instance that its number is within its bounds. Count is
   not Tank's instance (bounded<0, 100, uint32_t>), the one alone of which that was claimed before.

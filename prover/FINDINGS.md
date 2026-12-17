@@ -1,3 +1,32 @@
+## 2026-12-17 — a consumer named only in history: where the cases from gosh came from
+
+**What happened.** REQ13/CON-1 keeps every consumer's names, parts and reasons out of the prover;
+notes saying a case came from gosh stood in five files under `prover/` (QUEUE row 68). The owner,
+2026-12-17, asked whether such a note may name its consumer: "yes, history only, do it". So a
+consumer is named only in history, where a source must be checkable (this file, docs/FINDINGS.md,
+docs/reviews/, docs/QUEUE.md, proposals, commit messages), and the notes in the prover say "a
+consumer" and point here. The origins, as they were written:
+
+| Where (now "a consumer's") | The origin | Commit |
+| --- | --- | --- |
+| `test_prooc.py`, "checked tests nothing" | gosh, 2026-11-26: a `bounded_of::checked` that tests nothing would let a class rest on bounds never held | e4983d2 |
+| `test_prooc.py`, "a class names what a class it uses brings already" | gosh's check, 2026-12-04: `Session`'s `CryptoException` written twice | 9d6463d |
+| `test_prooc.py`, the claim of every instance; `sample/strong/latest.h`; `claims/bounded_of.claims.cpp` | gosh's `CounterWindow`, 2026-12-14: a counter of 2^62 - 1 kept as its top, whose `take_ends` was false over bounded_of's laws while they claimed Tank's instance (0 to 100) alone | 7393335 |
+| `test_prooc.py`, `lean_words` | gosh's `Session::seal`, 2026-12-08: a method named by a word of Lean's (queue item 29) | fd64baa |
+| `test_prooc.py`, `fixed_windows`; `README.md`, the window of N bytes | gosh's `src/meetup/sealed.h`, which makes a `Strong::fixed` where the length has just been found N; gosh's copy of `trusted/subarray.h` (the docstring now names the prover's own) | |
+| `README.md`, a class proved under another name | gosh's `Strong::Meetup::Header`, proved as `MeetupHeader` (now a made-up `Strong::Wire::Header`) | |
+| `README.md`, `STRONG_ABI=v4`; `trusted/README.md`, `caller.h` | gosh, written by v4's rule until it moves to v5 | |
+| `trusted/README.md`, the copy checked byte for byte | gosh's `tools/proofs.sh`, at its `tools/prover.commit` (now `course/hello/tools/proofs.sh`, which checks its copy so) | |
+| `trusted/README.md`, `bounded.h` | gosh's `CounterWindow`, a class resting on bounded_of's proof (now `sample/strong/latest.h`) | |
+
+**What it changed.** The five files say "a consumer" or describe the case itself; this entry keeps the
+origins. `tools/consumer-names.sh` fails when a consumer's name, or a part's name that identifies it,
+appears in a file git tracks under `prover/` other than this one: its list of names is the one place
+to add a consumer (lwext4 is on it already). `tools/check.sh` runs it first in `--narrow`, `--lite` and
+the whole check. Seen red at the five files as they were, and at a name planted in a sample
+(`// from GOSH` in `sample/strong/tank.h`) and in `judge.sh`. REQ13/CON-1 is held, and
+CONTRIBUTING's rule says where a consumer may be named.
+
 ## 2026-12-16 — a `needs` of a typedef refused for its USR; the check said yes where the class did not compile
 
 **What happened.** A consumer's run (at 058f0d1) was refused for ten classes: `needs FILE Span`, where

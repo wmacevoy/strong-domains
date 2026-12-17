@@ -378,11 +378,14 @@ boundaries are tested and fuzzed, and none is proved.
   proposal's rules 4 and 8, under question 1). Why: a consumer's specifics in a shared prover raise
   every other consumer's carry and make it read as one program's; and the licences differ (*Security,
   law, and ethics*). Seen from outside: no file under `prover/` that is read or run (its code, trusted
-  headers, samples, claims, suite) names a consumer or one of its parts. *Not yet held:* notes that
-  say a case came from gosh stand in `prover/test_prooc.py`, `prover/README.md`,
-  `prover/sample/strong/latest.h`, `prover/claims/bounded_of.claims.cpp` and
-  `prover/trusted/README.md` (the proposal called such notes "why, not what"; whether they stay is
-  the owner's to say; queue).
+  headers, samples, claims, suite) names a consumer or one of its parts. A consumer is named only in
+  history, where a source must be checkable: `prover/FINDINGS.md`, `docs/FINDINGS.md`,
+  `docs/reviews/`, `docs/QUEUE.md`, proposals and commit messages; never in the prover's code,
+  samples, tests, trusted files or `prover/README.md` (the owner, 2026-12-17, asked whether a note of
+  a case's origin may name its consumer: "yes, history only, do it"). *Held since 2026-12-17:* the
+  notes that said a case came from gosh say "a consumer", their origins in `prover/FINDINGS.md`
+  (2026-12-17), and `tools/consumer-names.sh`, run by `tools/check.sh`, fails when a consumer's name
+  appears under `prover/` outside `prover/FINDINGS.md` (QUEUE row 68).
 - **CON-2** *(since v13)* A merge to main that changes `prover/` passes every consumer's proofs at
   that consumer's pin; a merge that does not change `prover/` is held to the narrow check
   (`CONTRIBUTING.md`). It supersedes, for merges that change `prover/` only, "yes, narrow check per
