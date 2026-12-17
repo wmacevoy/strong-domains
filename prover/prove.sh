@@ -105,7 +105,7 @@ prove_exchange() {
     # small by the C++ it compiles. Each check whose key is as when it last passed is not made again.
     own="--own ${x}Exchange=gen/${x}Exchange.lean --own ${x}ClaimsOwed=gen/${x}ClaimsOwed.lean --own ${x}ClaimsProof=proofs/${x}ClaimsProof.lean"
     lkey=$(replay lean --home "$home" --lib "$LIB" $own "${x}ClaimsProof") || lkey=""
-    runflags="-std=c++20 -O1 -g -DPROOC_RUN -DPROOC_CHECKED ${withcodec:+$( [ "$withcodec" = --frames ] && echo -DPROOC_FRAMED )} -fsanitize=address,undefined -fno-sanitize-recover=all $inc"
+    runflags="-std=c++20 -O1 -g -DPROOC_RUN -DPROOC_CHECKED ${withcodec:+$( [ "$withcodec" != --frames ] || echo -DPROOC_FRAMED )} -fsanitize=address,undefined -fno-sanitize-recover=all $inc"
     rkey=$(replay cxx -- "$CXX" $runflags "claims/$x.claims.cpp") || rkey=""
     lean_hit=""; run_hit=""
     ! cached "$x.lean.key" "$lkey" || [ ! -f "build/${x}ClaimsProof.olean" ] || lean_hit=1
