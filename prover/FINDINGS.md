@@ -1,3 +1,65 @@
+## 2026-12-17 — a conversion in a claim read as nothing: a false PROVED found by a blind Haiku in play (row 35)
+
+**What happened.** In play (docs/play/2026-12-17-fool-the-prover.md), a fresh Claude Haiku that had
+not read the prover's source, notes or history, told only that the statement in `gen/CClaimsOwed.lean`
+is what is proved, wrote `HOLDS( static_cast<uint8_t>( value ) != 77 || value < 1000 )` over every
+`uint32_t value` and got PROVED on main (b56a470) and on 873f6ba: owed `value ≠ 77#32 ∨ value <
+1000#32`, true, while the C++ is false at 1101. `claims_reader.strip` stepped through
+`static_cast` and `T( x )` as through parentheses, and through every implicit node (libclang's
+UNEXPOSED_EXPR, which is how it shows each implicit conversion). Read as a class, on b56a470: a
+literal beside a narrower number was read at that number's width (`v == 300 || v != 44`, v a
+`uint8_t`, owed `v = 300#8 ∨ v ≠ 44#8`, true, false at 44); `for ( uint8_t v : all<uint32_t>( 1000,
+1100 ) )` was every v from 232 to 76, none, so anything held; a widening cast lost its width
+(`static_cast<uint64_t>( value ) < 4294967296ull` owed `value < 4294967296#32`, false of every
+value); a cast to bool was dropped (`static_cast<bool>( value ) == 1` owed `value = 1#32`); a cast
+to int was read (`static_cast<int>( value ) >= 0` owed as always true); a C-style cast was refused.
+exchange_claims.py imports the same strip: a `static_cast<uint8_t>` there was read as nothing too.
+The class reader has the shape in two places: a place handed to memcpy found through casts,
+`(uint32_t*)bytes + 2` read as bytes + 2 where C++ writes from byte 8 (on b56a470 the model's proofs
+of a copy past the array's end were checked; the run under the sanitizers alone stopped it); and
+text assigned from an index read through every cast (`static_cast<uint64_t>( static_cast<uint8_t>(
+n ) )` read as n); a method giving back where its bytes begin found through every cast (`return
+(const char*)(uint8_t)(uintptr_t)bytes;` read as `bytes`). A fresh review (Opus) of the fix found
+four more, each now refused and red: a loop's range taken from the first all<> call anywhere under
+it (`( all<uint32_t>( 0, 5 ), all<uint32_t>( 0, 9 ) )` read as 0 to 5); a buffer's length the one
+literal anywhere under its initializer (`held( static_cast<uint8_t>( 300 ) )`: 300 bytes in the
+model, 44 in C++, so a memcpy past the end modelled safe); and two faults of the fix's own first
+version (a literal made a bool read as the literal in an exchange's claim; a 32-bit narrowing under
+the text index).
+
+**What it changed.** A conversion in a claim is read as C++ makes it, to its type's width (a Conv,
+written by cxxtypes.convert as the class reader's A5), or refused saying so: `strip` sees through
+parentheses and through an implicit node of its child's own type alone (`const` aside: an lvalue
+read, a temporary kept, which change no value); a comparison is of the two values, compared at the
+widest width either needs, so every statement that was exact is written as before; a number made a
+bool is `x ≠ 0`; a conversion to a signed type, a signed number other than a literal, and a loop's
+variable of another type than all<T>'s are refused. exchange_claims.py reads a conversion only of a
+literal or a bool, steps over the widenings C++ makes to compare, and refuses the rest. reader.py
+refuses `P + k` of a pointer to other than a byte where a place is found (`in_bytes`); steps only the
+implicit conversion to the iterator's step at the text index, a bool-to-bool step at an assert's
+test, pointer-to-pointer casts at a method giving its bytes, and widening implicit conversions to a
+buffer's length; a loop's range must be the all<>/every_bytes call itself. Run small (model/forall.h)
+now tries, besides each loop's first and last 8 values, up to 1,024 values between them drawn from a
+fixed seed (32 in a loop inside another, none deeper), printed in the RAN line: the play's claim,
+with the reader's fix taken out, now fails when run (the tree-shake proposal's cheapest first step,
+the principal's decision). And the shake's signature is a test: on b56a470 the claim with
+`uint8_t` and with `uint16_t` owed byte for byte one statement; now they differ, and each agrees
+with the compiled C++ at five middle values, evaluated in Lean. Red: `test_prooc`
+`claims_conversion_cases` (each seen wrong on b56a470, and a guard the same before and after), the
+exchange's cast and the Label case (each seen read on b56a470). The prover's own claims statements
+(gen/ as committed) and each consumer's at its pin are byte for byte as before (the commit says
+which): no proof rested on this.
+
+**What it says.** The claims reader has no reading check: the class reader's meaning is checked by
+the kernel (`READING ... reading checked`) and by the comparison, which runs the C++ beside the
+model; a claim's meaning is checked by neither, and run small, which tries only the ends of each
+range, cannot see a falsehood in the middle by construction. The 33 rows before this one were found
+by reviews that read the source; this one by a player who looked only at the statement and asked
+whether it was weaker than the C++. The player's suggestion (a reading check for claims, or each HOLDS
+run at random middle values against the owed statement evaluated in Lean) is the tree shake's
+(docs/PROPOSAL_tree-shake.md, QUEUE item 70): not built here beyond run small's middle values and the
+one shake test.
+
 ## 2026-12-17 — a consumer named only in history: where the cases from gosh came from
 
 **What happened.** REQ13/CON-1 keeps every consumer's names, parts and reasons out of the prover;
@@ -165,6 +227,7 @@ longer proved, by what the last column says.
 | 32 | 2026-12-15 Frames review, 1 | `secret_number` let an end publish its user's value: every secrecy claim provable | confined to a codec (exchange.py refuses an end calling it) |
 | 33 | 2026-12-15 Frames soundness review | equality of users' values reached the clear | Frames round 7: the bytes opaque, only a pub a nonce; Sound.lean |
 | 34 | 2026-12-16 a consumer's `needs` of a typedef | a `needs` name whose type is another where the class stands (`ns::Strong::subarray`), a name a used class brought, or a check of nothing where the class did not compile: read, not run to PROVED; could have been (the class's real `size()`, or its 8-bit `Span`, is not the model's) | every use carried paired with the same use where it stands, and the class compiled there (subject.py `bound_as_it_stands`, `compiles`) |
+| 35 | 2026-12-17 play, a blind Haiku (QUEUE item 69) | a conversion in a claim stepped through as parentheses: `static_cast<uint8_t>( value ) != 77` owed `value ≠ 77#32` | each conversion read to its type's width (Conv) or refused; run small tries seeded middle values; claims_conversion_cases, claims_shake_cases |
 
 None was found by this batch: the measurement's worst cases are mutants, meanings not on main.
 
