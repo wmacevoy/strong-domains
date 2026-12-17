@@ -575,7 +575,7 @@ RED = [
     ("the bounds are wider than the class's array (0 to 101): its proof fails", "bounded_of Tank",
      replace("sample/strong/tank.h", "static const uint32_t FULL = 100;", "static const uint32_t FULL = 101;"), 1, "TankProof.lean"),
     ("a bound the type cannot hold (-1, of an unsigned type): the compiler refuses it", "bounded_of Tank",
-     replace("sample/strong/tank.h", "bounded<0, FULL, uint32_t>", "bounded<-1, FULL, uint32_t>"), 1, "cannot be narrowed"),
+     replace("sample/strong/tank.h", "bounded<0, FULL, uint32_t>", "bounded<-1, FULL, uint32_t>"), 2, "cannot be narrowed"),     # (since 2026-12-16 refused where it stands, before the compiler: earlier is fine)
     ("checked's test lets the lower bound go: the template's own proof fails", "bounded_of",
      replace("sample/strong/bounded.h", "if ( !( A <= raw && raw <= B ) ) {", "if ( !( raw <= B ) ) {"), 1, "bounded_ofProof.lean"),
     ("checked tests nothing: one is made of anything, and the template's own proof fails, so no class that takes one may rest on its bounds (from gosh, 2026-11-26)", "bounded_of",
@@ -587,7 +587,8 @@ RED = [
     ("checked makes one of what it was not given: refused", "bounded_of",
      replace("sample/strong/bounded.h", "return bounded_of( raw );", "return bounded_of( A );"), 2, "its parameters as they were given"),
     ("a proved method tests what it is given when the program runs (STRONG_CHECK): refused", "bounded_of Tank",
-     replace("sample/strong/tank.h", "    Level to( n % 101 );", "    STRONG_CHECK( n <= FULL, caller() );\n    Level to( n );"), 2, "REQUIREMENTS_v5 has none"),
+     replace("sample/strong/tank.h", "    Level to( n % 101 );", "    STRONG_CHECK( n <= FULL, caller() );\n    Level to( n );"), 2,
+     "does not compile where it stands"),     # (since 2026-12-16: `caller` is not declared where tank.h stands; was "REQUIREMENTS_v5 has none")
     # A claim of every instance (CLAIM_OF_EVERY), and a class over bounded_of's laws that rests on it at an
     # instance of its own (gosh's counter window, 2026-12-14: its take_ends was false over the laws).
     ("as it is, a class over bounded_of's laws keeps the number a bounded one of 2^62 - 1 gives: proved by the claim of every instance", "bounded_of Latest",
@@ -703,7 +704,7 @@ RED = [
     ("as it is, a function that calls a function of the set, each named with its namespaces: proved", "Bounds imp_greater greater",
      lambda work: None, 0, "PROVED greater"),
     ("the boundary's from/ file leaves out `uses imp_greater`: the function it calls is not in its text, which does not compile: refused", "Bounds imp_greater greater",
-     replace("from/greater", "uses imp_greater\n", ""), 1, "use of undeclared identifier 'imp'"),
+     replace("from/greater", "uses imp_greater\n", ""), 2, "use of undeclared identifier 'imp'"),     # (since 2026-12-16 refused by subject.py's own compile: earlier is fine)
     ("a function named by its spelling alone, which two functions have: refused, not guessed", "Bounds imp_greater greater",
      replace("from/greater", "function Measure::greater", "function greater"), 2, "2 definitions of a function greater"),
     ("the station is named before a part it has: refused, not guessed", "Water Station Tray",
