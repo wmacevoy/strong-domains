@@ -743,6 +743,19 @@ RED = [
     ("a place moved by `+` as a uint32_t*, 4 bytes a step, read as 1: refused", "Label",
      replace("sample/made/label.h", "    memset( bytes, 0, 4 );\n    memcpy( bytes + 4, &big, 8 );", "    memset( bytes, 0, 12 );\n    memcpy( (uint32_t*)bytes + 2, &big, 8 );"),
      2, "in steps of other than one byte"),
+    # docs/QUEUE.md item 69: `return (const char*)(uint8_t)(uintptr_t)bytes;` was read as where bytes begin,
+    # through a number that drops the address's high bytes (read so on b56a470)
+    ("a pointer given back through a number, read as the array it was made of: refused", "Label",
+     with_env(replace("sample/made/label.h", "const char* data() const noexcept { return bytes; }",
+                      "const char* data() const noexcept { return (const char*)(uint8_t)(uintptr_t)bytes; }"), READ_ONLY="1"),
+     2, "is not one the model knows"),
+    # docs/QUEUE.md item 69: run small tries seeded values in the middle of a range, not only its ends: the
+    # play's claim, false at 1101 alone of the first and last 8 of a uint32_t, fails when run, before Lean
+    # (with the 8 ends alone it ran clean, and a reader that dropped the cast proved it)
+    ("run small, the middle: a claim false only between the ends fails when run", "Key",
+     replace("claims/Key.claims.cpp", "/* Whatever key it was", "CLAIM( low_byte )\n{\n  for ( uint32_t value : all<uint32_t>() ) {\n"
+             "    HOLDS( static_cast<uint8_t>( value ) != 77 || value < 1000 );\n  }\n}\n\n/* Whatever key it was"),
+     1, "false when run at small bounds"),
     ("the number is read from byte 5, not 4: the copy passes the array's end, and the safety proof fails", "Label",
      replace("sample/made/label.h", "memcpy( &v, bytes + 4, 8 );", "memcpy( &v, bytes + 5, 8 );"), 1, "LabelProof.lean"),
     ("9 bytes are copied from a number of 8: the copy passes the number's end, and the safety proof fails", "Label",
@@ -2960,6 +2973,53 @@ def claims_conversion_cases():
               r.returncode == 0 and ".setWidth 8" in line, line or r.stdout[-300:])
 
 
+# The shake (docs/QUEUE.md item 69, to fit the owner's "any non-comment code parsed must move the tree, and a
+# test shows the movement correct"): the cast's type changed, uint8_t to uint16_t, must move what is owed,
+# and each statement must agree with the C++ at values in the middle of the range, not only at its ends.
+# On b56a470 the two statements were byte for byte one (`value ≠ 77#32 ∨ value < 1000#32`): the cast moved nothing.
+SHAKE_VALUES = [1101, 65613, 123456, 2147483725, 4294901837]     # low byte 77; low 16 bits 77; neither; ...
+
+
+def claims_shake_cases():
+    """Each statement evaluated by Lean (`decide`, core alone) at SHAKE_VALUES, against the C++ compiled and run at them."""
+    owed = {}
+    for t in ("uint8_t", "uint16_t"):
+        claim = ("CLAIM( shaken )\n{\n  for ( uint32_t value : all<uint32_t>() ) {\n"
+                 "    HOLDS( static_cast<%s>( value ) != 77 || value < 1000 );\n  }\n}\n\n" % t)
+        with tempfile.TemporaryDirectory() as d:
+            work = os.path.join(d, "w")
+            shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("build", "gen", "__pycache__"))
+            replace("claims/Key.claims.cpp", "/* Whatever key it was", claim + "/* Whatever key it was")(work)
+            subprocess.run(["sh", os.path.join(work, "prove.sh"), "Key"], capture_output=True, text=True,
+                           env=dict(os.environ, LEAN=LEAN, PYTHON=sys.executable, SUBJECT=os.path.join(work, "sample"), READ_ONLY="claims"))
+            path = os.path.join(work, "gen", "KeyClaimsOwed.lean")
+            text = open(path).read() if os.path.exists(path) else ""
+            owed[t] = next((l.strip() for l in text.split("\n") if l.strip().startswith("shaken_loop1 :")), "")
+    check("claims: shake: the cast's type changed moves what is owed", owed["uint8_t"] and owed["uint16_t"] and owed["uint8_t"] != owed["uint16_t"],
+          " / ".join(owed.values()))
+    with tempfile.TemporaryDirectory() as d:
+        cpp = os.path.join(d, "c.cpp")
+        open(cpp, "w").write("#include <cstdint>\n#include <cstdio>\n#include <initializer_list>\nint main() {\n  for ( uint32_t value : { %s } ) {\n"
+                             "    std::printf( \"%%d %%d\\n\", (int)( static_cast<uint8_t>( value ) != 77 || value < 1000 ),"
+                             " (int)( static_cast<uint16_t>( value ) != 77 || value < 1000 ) );\n  }\n}\n"
+                             % ", ".join("%du" % v for v in SHAKE_VALUES))
+        built = subprocess.run(["c++", "-std=c++17", "-o", os.path.join(d, "c"), cpp], capture_output=True, text=True)
+        ran = subprocess.run([os.path.join(d, "c")], capture_output=True, text=True).stdout.split() if built.returncode == 0 else []
+        said = "∀ (value : BitVec 32), "
+        lean = os.path.join(d, "e.lean")
+        lines = []
+        for t in ("uint8_t", "uint16_t"):
+            body = owed[t][owed[t].index(said) + len(said):] if said in owed[t] else "False"
+            lines += ["#eval decide (let value : BitVec 32 := %d#32; %s)" % (v, body) for v in SHAKE_VALUES]
+        open(lean, "w").write("\n".join(lines) + "\n")
+        r = subprocess.run([LEAN, lean], capture_output=True, text=True)
+        got = r.stdout.split()
+        n = len(SHAKE_VALUES)
+        want = [("true" if x == "1" else "false") for x in ran[0::2] + ran[1::2]]
+        check("claims: shake: each statement agrees with the C++ at the middle values (%s)" % ", ".join(map(str, SHAKE_VALUES)),
+              len(ran) == 2 * n and got == want, "C++ %s, Lean %s %s" % (want, got, r.stderr[-200:]))
+
+
 # A use of a local, a parameter or a method is bound by Clang's declaration (BodyReader.local, decl_of,
 # method_of), never its spelling (the owner, 2026-12-16). Seen failing on 88ebf8b's reader.py (26 lines).
 SPELLED = [re.compile(r"self\.(objects|made|views|raw|closed_locals|unread|filled)\b[^\n]*\.spelling\b"),
@@ -3294,6 +3354,7 @@ if os.environ.get("ONLY") == "scope":
     RED = []
 elif os.environ.get("ONLY") == "conversions":     # (while working: docs/QUEUE.md item 69's cases alone)
     claims_conversion_cases()
+    claims_shake_cases()
     exchange_claims_cases()
     RED = []
 elif os.environ.get("ONLY") == "ingress":     # (while working: the ingress rule's cases alone)
@@ -3349,6 +3410,7 @@ else:
     exchange_claims_cases()
     claims_scope_cases()
     claims_conversion_cases()
+    claims_shake_cases()
     name_hunt()
     code_hunt()
     looping_asks()

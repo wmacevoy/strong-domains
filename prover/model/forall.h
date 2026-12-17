@@ -33,8 +33,10 @@
   a and b are finite. That is why a claim says its bounds.
 
   RUN SMALL. Compiled with PROOC_RUN, the same file is a test that can be run, at small bounds:
-  each all<T>() of whole numbers steps through its first PROOC_EDGE values and its last PROOC_EDGE,
-  and each every_bytes() through a fixed, seeded sample (the short sequences of a few edge bytes,
+  each all<T>() of whole numbers steps through its first PROOC_EDGE values, then up to PROOC_MIDDLE
+  values between, drawn from a fixed seed (PROOC_SEED) and in order (fewer in a loop inside another,
+  none in a third: so a falsehood in the middle of a range, which the ends cannot see, is tried, and
+  the same each run), then its last PROOC_EDGE; and each every_bytes() through a fixed, seeded sample (the short sequences of a few edge bytes,
   then a few of each length). HOLDS then says which one is false, and where, and the run ends with
   a failure. prove.sh runs it, with the byte view checked and under the sanitizers, before anything
   is proved: so a claim that is false is found in a second, and what claims.py makes of the file,
@@ -42,6 +44,7 @@
   only the values it ran; it proves nothing.
 */
 #pragma once
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -52,8 +55,16 @@
 #include <vector>
 
 #ifdef PROOC_RUN
-/* How many values at each end of a loop over whole numbers a run takes. */
+/* How many values at each end of a loop over whole numbers a run takes; and between them, in a loop
+   inside none, one, or two others, how many drawn from the seed (docs/QUEUE.md item 69). */
 static const unsigned long long PROOC_EDGE = 8;
+static const unsigned long long PROOC_MIDDLE[] = { 1024, 32, 0 };
+static const unsigned long long PROOC_SEED = 0x69c0ffee69c0ffeeULL;
+inline int& prooc_depth()       /* how many loops over whole numbers are running, this one among them */
+{
+  static int depth = 0;
+  return depth;
+}
 #endif
 
 template <typename T, typename = void>
@@ -72,12 +83,24 @@ public:
     {
       if ( value == last_of ) {
         past = true;
+#ifdef PROOC_RUN
+        if ( counted ) {
+          prooc_depth() = prooc_depth() - 1;
+          counted = false;
+        }
+#endif
         return *this;
       }
 #ifdef PROOC_RUN
       if constexpr ( std::is_integral<T>::value && !std::is_same<T, bool>::value ) {
         typedef typename std::make_unsigned<T>::type U;
         taken = taken + 1;
+        if ( taken == PROOC_EDGE && !middle.empty() ) {
+          value = static_cast<T>( middle.back() ); /* the middle values, from the seed */
+          middle.pop_back();
+          taken = taken - 1;
+          return *this;
+        }
         const U left = static_cast<U>( static_cast<U>( last_of ) - static_cast<U>( value ) );
         if ( taken == PROOC_EDGE && left > PROOC_EDGE ) {
           value = static_cast<T>( static_cast<U>( last_of ) - static_cast<U>( PROOC_EDGE - 1 ) ); /* the last values */
@@ -104,6 +127,36 @@ public:
     bool past;
 #ifdef PROOC_RUN
     unsigned long long taken = 0;
+
+  public:
+    bool counted = false;
+    std::vector<unsigned long long> middle; /* still to run, the next last */
+    /* Between the first PROOC_EDGE from `from` and the last PROOC_EDGE to `to`, PROOC_MIDDLE[ depth ]
+       values (fewer if there are not so many), each drawn by splitmix64 from PROOC_SEED: the same every run. */
+    void draw( T from, T to, int depth )
+    {
+      if constexpr ( std::is_integral<T>::value && !std::is_same<T, bool>::value ) {
+        typedef typename std::make_unsigned<T>::type U;
+        const unsigned long long want = depth < 3 ? PROOC_MIDDLE[ depth ] : 0;
+        const U span = static_cast<U>( static_cast<U>( to ) - static_cast<U>( from ) );
+        if ( want == 0 || span < 2 * PROOC_EDGE + 1 ) {
+          return;
+        }
+        const U lo = static_cast<U>( static_cast<U>( from ) + static_cast<U>( PROOC_EDGE ) );
+        const U width = static_cast<U>( span - static_cast<U>( 2 * PROOC_EDGE - 1 ) ); /* lo .. lo + width - 1 */
+        unsigned long long x = PROOC_SEED;
+        for ( unsigned long long i = 0; i < want; i++ ) {
+          x += 0x9e3779b97f4a7c15ULL;
+          unsigned long long z = x;
+          z = ( z ^ ( z >> 30 ) ) * 0xbf58476d1ce4e5b9ULL;
+          z = ( z ^ ( z >> 27 ) ) * 0x94d049bb133111ebULL;
+          z = z ^ ( z >> 31 );
+          middle.push_back( static_cast<U>( lo + static_cast<U>( z % static_cast<unsigned long long>( width ) ) ) );
+        }
+        std::sort( middle.begin(), middle.end(), []( unsigned long long a, unsigned long long b ) { return a > b; } );
+        middle.erase( std::unique( middle.begin(), middle.end() ), middle.end() );
+      }
+    }
 #endif
   };
 
@@ -111,6 +164,13 @@ public:
   {
     at a( first, !( first <= last ) );
     a.last_of = last;
+#ifdef PROOC_RUN
+    if ( !( first == last ) && first <= last ) {
+      a.draw( first, last, prooc_depth() );
+      a.counted = true;
+      prooc_depth() = prooc_depth() + 1;
+    }
+#endif
     return a;
   }
   at end() const
@@ -357,7 +417,8 @@ int main()
       std::exit( 1 );
     }
   }
-  std::printf( "%zu claims run, %llu HOLDS held\n", prooc_proofs().size(), prooc_held() );
+  std::printf( "%zu claims run, %llu HOLDS held (each loop over numbers at its ends' %llu values and up to %llu "
+               "between, seed %#llx)\n", prooc_proofs().size(), prooc_held(), PROOC_EDGE, PROOC_MIDDLE[ 0 ], PROOC_SEED );
   return 0;
 }
 #endif
