@@ -81,6 +81,16 @@ def conversion(e):
     return None
 
 
+def made_by(e):
+    """The call a loop's range is made by: `e` itself, through what changes no value and a functional
+    cast of a class to itself (`every_bytes( 16 )`); not a call found anywhere under it (the review of
+    docs/QUEUE.md item 69: `( all<uint32_t>( 0, 5 ), all<uint32_t>( 0, 9 ) )` was read as 0 to 5)."""
+    e = strip(e)
+    while e.kind == K.CXX_FUNCTIONAL_CAST_EXPR and only_child(e) is not None and bare(e.type) == bare(only_child(e).type):
+        e = strip(only_child(e))
+    return e
+
+
 def int_type(t, c):
     """A number's type in a claim, as an Int: unsigned, or a bool (a byte), or signed (an int a literal
     is, or a promotion makes); refused if it is none of them."""
@@ -779,7 +789,7 @@ class ProofReader:
                 refuse(s, "a loop over all<%s>() after an object is made (not yet: read it first)" % decl.spelling)
             alls = [c for o in over for c in o.walk_preorder()
                     if c.kind == K.CALL_EXPR and of_trusted(c.type.get_canonical().get_declaration(), "all", "forall.h")]
-            if not alls:
+            if not alls or not (len(over) == 1 and made_by(over[0]) == alls[0]):
                 refuse(s, "a loop of a class's values over something other than all<%s>()" % decl.spelling)
             self.same_as_all(s, var, alls[0].type)
             self.objs[var.get_usr()] = (var.spelling, self.classes[named])
@@ -798,6 +808,8 @@ class ProofReader:
                 find(ch)
         for c in over:
             find(c)
+        if ctor is not None and not (len(over) == 1 and made_by(over[0]) == ctor):
+            refuse(s, "a loop whose range is not one all<T>(), all<T>( a, b ), every_bytes() or every_bytes( n ), written as itself")
         if seq:
             if ctor is None or not of_trusted(ctor.type.get_canonical().get_declaration(), "every_bytes", "forall.h"):
                 refuse(s, "a loop of sequences of bytes over something other than every_bytes() or every_bytes( n )")

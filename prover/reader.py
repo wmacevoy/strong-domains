@@ -741,14 +741,14 @@ class BodyReader:
                 if lit < 0:
                     refuse(n, "text from a negative index")
                 return TextFrom(f.name, g.name, Lit(lit, 64, place=where(n)), place=at)
-            # through the conversion to the iterator's (signed) step, to the first number of 64 bits
+            # through the implicit conversion to the iterator's (signed) step alone, to a number of 64 bits
             # unsigned: what is under it is read by expr, every conversion as C++ makes it (docs/QUEUE.md
-            # item 69: `+ static_cast<uint64_t>( static_cast<uint8_t>( i ) )` was read as i)
-            inner = unparen(n)
-            while inner.type.get_canonical().kind not in (TK.ULONG, TK.ULONGLONG) and \
-                    inner.kind in (CK.UNEXPOSED_EXPR, CK.CSTYLE_CAST_EXPR, CK.CXX_STATIC_CAST_EXPR) and \
-                    len([y for y in inner.get_children() if y.kind != CK.TYPE_REF]) == 1:
-                inner = [y for y in inner.get_children() if y.kind != CK.TYPE_REF][0]
+            # item 69: `+ static_cast<uint64_t>( static_cast<uint8_t>( i ) )` was read as i; and, its
+            # review, `+ static_cast<uint32_t>( k )` as k)
+            inner = n
+            while inner.kind in (CK.UNEXPOSED_EXPR, CK.PAREN_EXPR) and len(list(inner.get_children())) == 1 \
+                    and (inner.kind == CK.PAREN_EXPR or inner.type.get_canonical().kind in SIGNED):
+                inner = list(inner.get_children())[0]
             it = int_of(inner.type, inner)
             if it.signed or it.width != 64:
                 refuse(n, "text from an index that is not an unsigned number of 64 bits")
@@ -2951,7 +2951,8 @@ def buffer_lengths(k, ctor):
         if c.kind != CK.MEMBER_REF or c.spelling not in k.field or not k.field[c.spelling].buffer:
             continue
         init = parts[i + 1] if i + 1 < len(parts) and parts[i + 1].kind != CK.MEMBER_REF else None
-        made = [x for x in unparen(init).walk_preorder() if x.kind in (CK.INTEGER_LITERAL, CK.DECL_REF_EXPR)] if init is not None else []
+        made = [length_of(init)] if init is not None else []
+        made = [x for x in made if x is not None]
         n = None
         if len(made) == 1 and made[0].kind == CK.INTEGER_LITERAL:
             n = plain_literal(made[0])
@@ -2959,12 +2960,40 @@ def buffer_lengths(k, ctor):
                 and made[0].referenced.type.is_const_qualified():
             value = [x for x in made[0].referenced.get_children() if x.kind != CK.TYPE_REF]
             n = plain_literal(value[0]) if len(value) == 1 else None
+            t = made[0].referenced.type.get_canonical()
+            if n is not None and n >= 1 << (t.get_size() * 8 - (t.kind in SIGNED)):
+                n = None        # a constant whose literal C++ converts to its type (`const uint8_t R = 300;` is 44)
         if n is None or n < 0:
             refuse(c, "a buffer made of a number of bytes that is not a literal or a constant")
         k.field[c.spelling].count = n
     for f in k.fields:
         if f.buffer and f.count is None:
             refuse(ctor, "a buffer the constructor does not make: '%s'" % f.name)
+
+
+def length_of(init):
+    """What a buffer is made of, `held( N )`: the literal or the name N, reached through the constructor's
+    call and implicit conversions that widen (a number not negative keeps its value); else None
+    (docs/QUEUE.md item 69's review: the one literal anywhere under the initializer was taken, through a
+    narrowing cast or an operator, `held( static_cast<uint8_t>( 300 ) )` read as 300 bytes, C++'s 44)."""
+    e = init
+    while e.kind in (CK.UNEXPOSED_EXPR, CK.PAREN_EXPR) and len(list(e.get_children())) == 1 \
+            and e.type.get_canonical().kind == TK.RECORD:
+        e = list(e.get_children())[0]
+    if e.kind == CK.CALL_EXPR and e.referenced is not None and e.referenced.kind == CK.CONSTRUCTOR:
+        args = list(e.get_arguments())
+        if len(args) != 1:
+            return None
+        e = args[0]
+    while e.kind in (CK.UNEXPOSED_EXPR, CK.PAREN_EXPR) and len(list(e.get_children())) == 1:
+        inner = list(e.get_children())[0]
+        if e.kind == CK.UNEXPOSED_EXPR:
+            a, b = e.type.get_canonical(), inner.type.get_canonical()
+            wide = (a.kind in UNSIGNED or a.kind in SIGNED) and (b.kind in UNSIGNED or b.kind in SIGNED) and a.get_size() >= b.get_size()
+            if not (a.kind == b.kind or wide):
+                return None
+        e = inner
+    return e if e.kind in (CK.INTEGER_LITERAL, CK.DECL_REF_EXPR) else None
 
 
 def read_field(cursor, klass):

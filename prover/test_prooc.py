@@ -743,6 +743,14 @@ RED = [
     ("a place moved by `+` as a uint32_t*, 4 bytes a step, read as 1: refused", "Label",
      replace("sample/made/label.h", "    memset( bytes, 0, 4 );\n    memcpy( bytes + 4, &big, 8 );", "    memset( bytes, 0, 12 );\n    memcpy( (uint32_t*)bytes + 2, &big, 8 );"),
      2, "in steps of other than one byte"),
+    # item 69's review: a buffer's length, the one literal anywhere under its initializer, taken through a
+    # narrowing cast: 300 bytes in the model, C++'s 44 (read so on b56a470); and a constant narrowed as it is made
+    ("a buffer made of a literal narrowed by a cast: refused", "Holder",
+     with_env(replace("sample/held/holder.h", "held( ROOM )", "held( static_cast<uint8_t>( 300 ) )"), READ_ONLY="1"),
+     2, "not a literal or a constant"),
+    ("a buffer made of a constant its type narrows (300 as a uint8_t, 44): refused", "Holder",
+     with_env(replace("sample/held/holder.h", "static const uint64_t ROOM = 64;", "static const uint8_t ROOM = 300;"), READ_ONLY="1"),
+     2, "not a literal or a constant"),
     # docs/QUEUE.md item 69: `return (const char*)(uint8_t)(uintptr_t)bytes;` was read as where bytes begin,
     # through a number that drops the address's high bytes (read so on b56a470)
     ("a pointer given back through a number, read as the array it was made of: refused", "Label",
@@ -2539,6 +2547,9 @@ def exchange_claims_cases():
              "      for ( uint64_t from : all<uint64_t>() ) {\n        Receiver r = w.b();\n        r.receive( from, t );\n        HOLDS( r == w.b() );",
              "      for ( uint64_t from : all<uint64_t>() ) {\n        Receiver r = w.b();\n        r.receive( from, t );\n        HOLDS( static_cast<uint8_t>( from ) != 7 || from < 1000 );",
              "a conversion of"),
+            ("a literal made a bool, compared with a number (was read as the literal: item 69's review)",
+             "HOLDS( r.last() == Strong::pub( 7 ) && r.replies_to() == 5 );",
+             "HOLDS( r.last() == Strong::pub( 7 ) && r.replies_to() == (bool)5 );", "a conversion of"),
             ("a loop over all<bool>() in an exchange's claims (not yet)", "      for ( uint64_t from : all<uint64_t>() ) {\n        Receiver r = w.b();\n        r.receive( from, t );\n        HOLDS( r == w.b() );",
              "      for ( bool from : all<bool>() ) {\n        Receiver r = w.b();\n        r.receive( 1, t );\n        HOLDS( from || r == w.b() );", "not yet: a bool")]:
         assert real.count(old) == 1, name
@@ -2923,6 +2934,9 @@ CONV_REFUSED = [
     ("a loop's variable narrower than all<T>'s (an implicit narrowing as it is made)",
      "CLAIM( narrowed )\n{\n  for ( uint8_t v : all<uint32_t>( 1000, 1100 ) ) {\n    HOLDS( v != 0 );\n  }\n}\n\n",
      "C++ converts each value as the variable is made"),
+    ("a loop's range made by a call under a comma, the first of two (item 69's review: read as 0 to 5)",
+     "CLAIM( comma )\n{\n  for ( uint32_t x : ( all<uint32_t>( 0, 5 ), all<uint32_t>( 0, 9 ) ) ) {\n    HOLDS( x <= 5 );\n  }\n}\n\n",
+     "written as itself"),
     ("a cast to a signed type",
      "CLAIM( signed_cast )\n{\n  for ( uint32_t value : all<uint32_t>() ) {\n    HOLDS( static_cast<int>( value ) >= 0 || value < 5 );\n  }\n}\n\n",
      "a conversion to a signed type")]
@@ -2971,6 +2985,15 @@ def claims_conversion_cases():
         line = next((l for l in model.split("\n") if "Prooc.dropFrom me.tag" in l), "")
         check("conversions: text from an index under two casts, each read (the class reader)",
               r.returncode == 0 and ".setWidth 8" in line, line or r.stdout[-300:])
+    with tempfile.TemporaryDirectory() as d:     # (the review: `static_cast<uint32_t>( k )` was read as k)
+        work = os.path.join(d, "w")
+        shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("build", "gen", "__pycache__"))
+        replace("sample/closed/tags.h", "last.assign( tag.begin() + 1, tag.end() );",
+                "last.assign( tag.begin() + static_cast<uint32_t>( tag.size() ), tag.end() );")(work)
+        r = subprocess.run(["sh", os.path.join(work, "prove.sh"), "Tags"], capture_output=True, text=True,
+                           env=dict(os.environ, LEAN=LEAN, PYTHON=sys.executable, SUBJECT=os.path.join(work, "sample"), READ_ONLY="1"))
+        check("conversions: text from an index narrowed to 32 bits: refused (the class reader)",
+              r.returncode != 0 and "not an unsigned number of 64 bits" in r.stdout + r.stderr, (r.stdout + r.stderr)[-300:])
 
 
 # The shake (docs/QUEUE.md item 69, to fit the owner's "any non-comment code parsed must move the tree, and a
