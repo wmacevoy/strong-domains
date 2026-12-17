@@ -1,0 +1,201 @@
+# Proposal: the tree shake (nothing parsed may be dropped, and a test shows it moves rightly)
+
+Written by Claude Opus 5.5 on 2026-12-17 for the principal, on the owner's word (below). A time-boxed
+proposal (1 agent hour): read, not built, nothing run but `./se --doctor`. Status: **the shake
+accepted, 2026-12-17** (below); its three questions open (queue item 70).
+
+## Decided
+
+The owner, 2026-12-17, verbatim, on reading this proposal: "that is worth doing; it makes the claims
+generator auditable." So the shake is accepted, and its aim is stated: **auditable**. The static
+check and the shake are what let a reader trust the claims generator (and, after it, the class
+reader) without reading it line by line: the check refuses any part of the C++ the generator did not
+use, and the shake shows, by running both, that what it did use moves the statement as the C++
+moves. Not decided: the three questions at the end, each still open with its recommendation.
+
+## The owner's words
+
+The owner, 2026-12-17, verbatim, on the false PROVED found in play (a cast in a claim dropped by
+`prover/claims_reader.py`'s `strip`: queue item 69; `docs/play/2026-12-17-fool-the-prover.md` on the
+branch `play-fool-the-prover`):
+
+> "ok, the hole---to me---is the tree shake idea, any non-comment code parsed must move the tree, and a test shows the movement correct."
+
+> "i have not talked about this before, but dart does this for dependency inclusion."
+
+## The idea in three sentences
+
+Dart's tree shaking keeps only the code reachable from the entry point and drops the rest; here it
+is turned around: **nothing the reader parses may be dropped**. Every part of the C++ that a reader
+turns into a statement must reach a node the translation *uses*, and anything it steps through,
+skips or ignores is refused unless the step is one of a short list whose meaning is stated and
+checked (a static check, on every run). And **a test shakes the C++**: per kind of construct, change
+one thing (a type, an operator, a literal, a cast), and the owed statement must move, and move to
+what the moved C++ does when both are run at seeded values in the middle of each range as well as
+at its ends.
+
+## The principal's reading, checked against the code
+
+The principal's reading (in the brief) holds in outline. Four places where the code says otherwise:
+
+1. **Tokens are not enough; it has to be nodes.** An implicit conversion has no tokens: libclang
+   gives it as an `UNEXPOSED_EXPR` whose extent is its child's. A rule over tokens alone ("every
+   non-comment token reaches a used node") sees every token of `uint8_t b = value;` used by the
+   declaration and the name, and misses the narrowing between them. So the rule is over cursors:
+   every cursor in the read extent is consumed, and a cursor's *own* tokens (its extent less its
+   children's: a cast's `static_cast < uint8_t > ( )`, a paren's `( )`) are covered by it. The
+   owner's words ("any non-comment code parsed must move the tree") read this way already: code
+   parsed is the tree, not only the text. (In claims, the one place a claim's own number is made,
+   `kept`, compares the variable's type to the method's result and refuses a difference
+   (`claims_reader.py` line 746), so the narrowing through a local is closed there: read, not run.)
+
+2. **"Stepped through is refused" is too strong as worded.** Read strictly it refuses every
+   parenthesis and every read of a variable (an lvalue-to-rvalue `UNEXPOSED_EXPR` of the same type).
+   The rule that fits the code: a step-through is allowed only as one of a few *identity* steps,
+   each with a stated reason that is checked, not assumed:
+   - *a parenthesis*: its only meaning is grouping ([expr.prim.paren]/1), and Clang has already put
+     the grouping into the tree's shape. Shown, not assumed, in two ways: where the reading is
+     checked, `Cxx.lean` says it in one clause (`.paren e => eval s e`) and `M_text` proves the tree
+     prints the parentheses where the text has them, so a tree of another grouping cannot pass; where
+     it is trusted, the shake (below) drops a parenthesis that matters (`(a + b) * c`) and must see
+     the statement move, and drops one that does not (`(a) + b`) and must see it stay.
+   - *an `UNEXPOSED_EXPR` of one child whose canonical type is the child's*: a read, a temporary's
+     cleanup, a copy. Checked by comparing the two types; of another type it is a conversion and is
+     read as one (`Conv`, as `reader.py` does) or refused. `reader.py` already records this (`Conv(...,
+     same=...)`); `claims_reader.py` does not look.
+   - *a member skipped by kind with a reason* (`reader.py` around line 3593: access specifiers,
+     typedefs, `static_assert`, `final`): consumed as "no state", each kind named in one list.
+   Every other step is refused. A cast is never an identity step: it is read as the conversion it is
+   (meaning table A5) or refused.
+
+3. **A byte-identical statement is the hole's signature only when the shaken C++ runs otherwise.**
+   Dropping a parenthesis that changes nothing must leave the statement identical, and that is right.
+   And not every shake of the play's claim catches it: `77 → 78` and `!= → ==` both move the statement
+   (`77#32` becomes `78#32`), so they pass. The shakes that catch item 69 are *drop the cast* and
+   *`uint8_t → uint16_t`*: the C++ changes at 1101 (false before, true after), the statement does not. So the
+   test is: if the shaken C++ differs from the original at some sampled value, the statement must
+   differ; and, stronger, each statement must agree with its C++ at every sampled value. Agreement
+   implies movement wherever the samples see a difference; the byte-identical check is the cheap
+   filter that needs no Lean run. Agreement alone, on the claim unshaken, would also have caught item
+   69: about one random `uint32_t` in 256 has low byte 77, and almost all are past 1000.
+
+4. **Where the reading is checked, the rule is a property of `Cxx.lean`, not of a reader.** For a
+   class whose reading is checked (`READING C: reading checked`, family 1: Gauge, Bits, Jar), `M_text`
+   proves the tree prints as the method's tokens, so every token is under a node; and `Cxx.eval` /
+   `Cxx.exec` are total over the tree's constructors, so every node is consumed. A cast has no
+   constructor in `Cxx.Expr`, so no tree prints its tokens and the reading stays trusted (read, not
+   run). The rule there becomes "every field of every constructor of `Cxx.Expr` and `Cxx.Stmt` is used
+   by `eval` or `exec`, or is printed only", and it has one intended exception: `Expr.name`'s `word`
+   is printed but not used by `eval`, which uses the declaration `d`. That is right, and it is the
+   shake's dual: renaming every declaration together must *not* move the meaning (`hunt_code.py`
+   already checks that the reader reads such a rename the same).
+
+## Where the readers step through nodes today
+
+Read, not run; "possibly the same hole" means a construct read by the same line as item 69's that
+no run has shown proved falsely.
+
+| Where | What it steps through | Under the rule |
+|---|---|---|
+| `claims_reader.py` `strip` (line 38), used at 19 places | `UNEXPOSED_EXPR`, `PAREN_EXPR`, `CXX_STATIC_CAST_EXPR`, `CXX_FUNCTIONAL_CAST_EXPR`, past `TYPE_REF`s | casts: refused, or read as a conversion to the type's width (item 69's fix); `UNEXPOSED_EXPR`: an identity step only at the same canonical type; paren: an identity step. Item 69 is refused statically: the cast's own tokens are covered by no consumed cursor |
+| `reader.py` `expr` (lines 1377 to 1393) | nothing: `Paren` and `Conv(cast=...)` are nodes | conforms; consumption is already recorded in the node (`place=`) |
+| `reader.py` `cond` (lines 1570 to 1583) | a paren (counted, `parens += 1`); a bool conversion (read as `NonZero`); in a class template, an `UNEXPOSED_EXPR` of unknown type stepped (line 1576) | the first two conform; the third needs a stated reason or a refusal |
+| `reader.py` line 745 (the index of text from a string) | casts and `UNEXPOSED_EXPR`, then requires the inner value to be 64-bit unsigned | a narrowing cast of a 64-bit value would be stepped and dropped: possibly the same hole |
+| `reader.py` line 2686 (an `assert`'s test) | `static_cast`, C-style casts, parens, `UNEXPOSED_EXPR` | the assert macro's own cast to `bool` is an identity at a `bool` test; a cast the user wrote inside the assert would be dropped: possibly the same hole |
+| `reader.py` line 3304 (a method that returns a field) | casts of every kind, `UNEXPOSED_EXPR` | `return static_cast<uint8_t>( f )` may be taken for a getter of `f`: possibly the same hole |
+| `reader.py` lines 2059, 2129, 2267, 2407, 2553, 2580 (places handed to `memcpy`, `memset`, a function's state) | pointer casts, C-style, `reinterpret_cast` | a cast of an object pointer keeps the address ([expr.static.cast]/13, [conv.ptr]/2): an identity step if the type is a pointer, refused if not (through an integer, say) |
+| `reader.py` one-child `UNEXPOSED_EXPR` loops (lines 693, 1334, 1750, 1757, 2162, 2215, 2249, 2513, 2525, 2531, 2596, `bare` at 2918) | temporaries' cleanups, reads | an identity step at the same canonical type; refused otherwise |
+| `reader.py` one-child `CALL_EXPR` (lines 1091, 1827, 1901, 2173) | an implicit copy or move construction | an identity step at the same class |
+| attributes | `reader.py` reads `CXX_FINAL_ATTR` alone (line 3598); what it does with `[[nodiscard]]`, `[[likely]]` and the like (libclang gives most as `UNEXPOSED_ATTR` or not at all) is not known: not checked | each consumed by a named list ("means nothing to the model") or refused |
+| `reading.py` / `cxxtree.py` (checked) | nothing a token can hide in: `M_text` | conforms; the rule is the property of `Cxx.lean` in point 4 |
+
+How to record consumption, cheaply: `reader.py`'s nodes already carry `place=where(c)` (153 places);
+if a node kept its cursor's extent rather than only its line and column, the consumed set is the
+nodes' places, and the check is one pass at the end of a read: every non-comment token of the read
+extent lies in some consumed cursor's own tokens, and every cursor in the extent is consumed or is
+an identity step of the list. `claims_reader.py` keeps no places (0 `place=`) and would gain them.
+
+## A test shows the movement correct
+
+Per kind of construct the readers read (the meaning table's rows are the list), a few shakes, each a
+one-token or one-node change of a seed C++ text:
+
+| Shake | Example | The statement must |
+|---|---|---|
+| a type's word | `uint8_t → uint16_t`, `uint32_t → uint64_t` | move, and agree |
+| an operator | `!= → ==`, `+ → -`, `< → <=` | move, and agree |
+| a literal | `77 → 78` | move, and agree |
+| drop or add a cast | `static_cast<uint8_t>( v ) → v` | move where the cast narrows; agree |
+| drop or add a parenthesis | `(a + b) * c → a + b * c`; `(a) + b → a + b` | move in the first; stay in the second |
+| rename every declaration together | `value → v2` throughout | stay (the dual; `hunt_code.py`'s rename) |
+
+The oracle is not the reader. Both texts, original and shaken, are compiled and run at seeded
+values: each range's ends (what run small takes now) **and** random values from its middle; and the
+owed statement of each is evaluated in Lean at the same values (`decide` of the instance of each
+`∀`). The test passes when, for each text, statement and C++ agree at every value; and it records
+whether the statement moved, so that a shake whose C++ differs and whose statement is identical is
+reported as such without running Lean. For classes, `compare.py` already runs the model against the
+C++ on a seeded script with half the numbers large; a shake there is the same run on the shaken
+class. For claims nothing does this today: the shake's agreement is the comparison claims lack.
+
+## Relation to what exists
+
+- **`M_text`** shows every token is *in* the tree; it does not show the meaning *uses* it. With
+  `Cxx.exec` total over the tree it does, so for checked readings the static consumed-node check is
+  redundant: it is for the trusted readers (`reader.py` beyond family 1, `claims_reader.py`).
+- **`M_agrees`** shows the model is `Cxx.exec` of the tree; the shake tests the other half, that
+  `Cxx.exec` (or a trusted reader) says what C++ does, by running C++. So the shake is also a test of
+  the one K4 the meaning table leaves, "`Cxx.exec` says what C++ says".
+- **The `READING` line** says which classes are checked. A claims file has no such line; the play
+  note suggests "reading checked" for claims. If claims are one day read checked, the static check
+  becomes redundant for them too, and the shake stays as the test of the semantics.
+- **`compare.py`** is the shake's oracle for classes, already. The shake adds the input's mutation;
+  it would not make `compare.py` redundant.
+- **Mutation testing (SE1/T10)**: `prover/measure/mutate.py` mutates the *meaning* (a row's Lean) and
+  asks whether the comparison notices; the shake mutates the *input* and asks whether the statement
+  notices. They are the two sides of one measurement, and neither replaces the other.
+- **The hunts**: `hunt_names.py` asks Lean for `¬ Owed` at the values that make a seeded claim false;
+  `hunt_code.py` checks a rename reads the same. Each is a shake harness for names. The shake
+  generalises them to every construct; they become two of its generators, not redundant.
+- **The meaning table** gives the list of construct kinds to shake, and is where the identity steps
+  of point 2 belong, each as a row with its clause of the standard.
+
+What it would make redundant: nothing that exists now. What it would make unnecessary to find again
+by play or review: every dropped node of a trusted reader (statically), and every reader whose
+statement does not follow its C++ at a middle value (by the shake).
+
+## Cost and order
+
+Ranges, in agent time, inferred from the sizes above, not measured:
+
+1. **The static check in `claims_reader.py`** (places kept, the consumed set, the identity list, red
+   cases for each of `strip`'s four kinds): range 2 to 4 agent hours. It lands with or just after
+   queue item 69's fix, which it would have caught.
+2. **The static check in `reader.py`** (about 40 sites above, extents in `place=`): range 1 to 2
+   agent days. It will refuse some consumer code that reads today (a cast stepped at line 745, 2686
+   or 3304): announced as a refusal (REQ13/CON-2; a MAJOR version under queue item 66).
+3. **The shake harness** (the generator per construct, the Lean evaluation of a statement at values,
+   the C++ run; for classes through `compare.py`): range 1 to 3 agent days, the claims half first.
+
+The static part can land first, and alone: it needs no Lean and no compiler run. All of it is a
+prover change, so it is batched after the batches in flight (prover-needs-typedef,
+prover-replay-key, consumer-names, prover-claims-casts), and replayed against consumers' proofs at
+their pins (replay, then repair).
+
+## For the owner (open)
+
+Questions 1 and 2 change what is built first (the shape of the static check, and which reader gets
+it first); question 3 changes only where the checks run, though its last part is the cheapest first
+step of all.
+
+1. **Is the rule over nodes, with a short list of identity steps (a parenthesis; a conversion to
+   the same type; a pointer cast; a member that holds no state), each stated in the meaning table
+   with its reason?** Recommendation: yes. Over tokens alone it misses implicit conversions (point
+   1); with no identity steps it refuses every parenthesis and every read of a variable (point 2).
+2. **May the static check land first, in `claims_reader.py` with item 69's fix, and `reader.py`
+   after?** Recommendation: yes. The claims reader is where the hole was found and is 760 lines;
+   `reader.py` is 4,022 and will refuse some consumer code, which has to be announced.
+3. **Is the shake a check on every run, or a test in the full run like the hunts?** Recommendation:
+   the static check on every run; the shake in `test_prooc.py`'s full run, seeded; and, separately and
+   cheaply, run small of a claim taking seeded middle values too, on every run, which alone would
+   have caught item 69.
