@@ -447,9 +447,15 @@ Lean file read at elaboration that is not imported (`include_str`, or IO run by 
 closure that says any of these words makes no key, so is checked every time; a `Diff` program, whose
 reading of its script is the comparison, is the one allowed); an environment variable that changes what Lean does (`LEAN_PATH`
 is set by `prove.sh`; no other is read); a Lean that says the same `--version` but is another build;
-a `build/` edited by hand. The comparison and run small rest likewise on the compiler's own `-M`
+a `build/` edited by hand, or written by a proof's elaboration (a proof that says one of the words
+above is compiled, though never keyed); a file edited while Lean runs (the key is taken again
+before it is written, and none is written if it differs; a change in the moment between is not
+seen); a class seen by its laws and not named in the run, whose text has changed since it was proved
+(its own checks, which stand for it in its user's comparison, are then of its old text, as before
+this key). The comparison and run small rest likewise on the compiler's own `-M`
 list, on its `--version` for the compiler itself, and on the script's text; what a run reads that
-is not one of those (none does) is outside the key.
+is not one of those (none does) is outside the key, and so are the shared libraries it loads (the
+sanitizers', libstdc++), taken to change only with the compiler.
 
 **A view handed to another of the class's methods** (since 2026-11-29, `sample/view/digits.h`).
 A method may call one of its own class's that takes a view, handing it a view as a pointer and its

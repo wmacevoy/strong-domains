@@ -143,7 +143,7 @@ prove_exchange() {
         echo "the kernel, asked again (leanchecker): accepted"
     } > "build/$x.bundle"
     echo "PROVED $x, as claims/$x.claims.cpp says it: $(grep -c -E 'HOLDS\(' "claims/$x.claims.cpp") HOLDS in $(grep -c -E '^CLAIM\(' "claims/$x.claims.cpp") claims, in every run the network can make of $ea and $eb"
-    [ -n "$lean_hit" ] || [ -z "$lkey" ] || { echo "$lkey" > "build/$x.lean.key"; replay stamp --home "$home" --lib "$LIB" ${x}Exchange=gen/${x}Exchange.lean ${x}ClaimsOwed=gen/${x}ClaimsOwed.lean ${x}ClaimsProof=proofs/${x}ClaimsProof.lean || true; }
+    [ -n "$lean_hit" ] || [ -z "$lkey" ] || [ "$lkey" != "$(replay lean --home "$home" --lib "$LIB" $own "${x}ClaimsProof" || true)" ] || { echo "$lkey" > "build/$x.lean.key"; replay stamp --home "$home" --lib "$LIB" ${x}Exchange=gen/${x}Exchange.lean ${x}ClaimsOwed=gen/${x}ClaimsOwed.lean ${x}ClaimsProof=proofs/${x}ClaimsProof.lean || true; }
     [ -z "$rkey" ] || echo "$rkey" > "build/$x.run.key"
 }
 files=""       # --file NAME=FILE of each domain read so far in this run (claims.py)
@@ -447,7 +447,8 @@ for c in "$@"; do
     # Each check made has passed: its key, and the stamps of the Lean it made (replay.py), which the key
     # of a later check that imports any of it reads.
     # (No key, no stamps: what it imported was not shown to be made from the text it has now.)
-    [ -n "$lean_hit" ] || [ -z "$lkey" ] || { echo "$lkey" > "build/$c.lean.key"; replay stamp --home "$home" --lib "$LIB" $(echo "$own" | sed 's/--own //g') || true; }
+    # (And only if the text is still what the key was taken of: a file edited while Lean ran makes none.)
+    [ -n "$lean_hit" ] || [ -z "$lkey" ] || [ "$lkey" != "$(replay lean --home "$home" --lib "$LIB" $own $mods || true)" ] || { echo "$lkey" > "build/$c.lean.key"; replay stamp --home "$home" --lib "$LIB" $(echo "$own" | sed 's/--own //g') || true; }
     [ -z "$ckey" ] || echo "$ckey" > "build/$c.compare.key"
     [ -z "$rkey" ] || echo "$rkey" > "build/$c.run.key"
     before="$before $c:${cname:-$c}:${kind:-class}"

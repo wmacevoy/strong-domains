@@ -35,7 +35,7 @@ TOOLCHAIN = ("Init", "Std", "Lean", "Lake")
 # What lets Lean's elaboration read the world outside the file's text and its imports: a file that says
 # any of it makes no key (a Diff program, run by `lean --run` on its script, is the one allowed: its
 # input is in the comparison's key).
-OUTSIDE = re.compile(rb"include_str|#eval|run_cmd|run_elab|run_meta|initialize|\bIO\b|System\.|getEnv")
+OUTSIDE = re.compile(rb"include_str|#eval|run_cmd|run_elab|run_meta|initialize|\bIO\b|System\b|getEnv|FilePath|writeModule|liftIO|BaseIO|\bEIO\b")
 
 
 class NoKey(Exception):
@@ -77,7 +77,13 @@ def imports(text, path):
         else:
             m = re.match(r"(prelude|import)\b", s[i:])
             if not m:
-                return found       # the header ends: the first line that is not an import
+                # The header ends: the first line that is not an import. The module system's header
+                # (`module`, `public import`, `meta import`), a BOM, or an import past the header is
+                # not read here: no key, rather than a key that misses an import.
+                if re.match(r"﻿|(module|public|meta|private)\b", s[i:]) or \
+                        re.search(r"^[ \t]*((public|meta|private)[ \t]+)*import\b", s[i:], re.M):
+                    raise NoKey("%s: a header not read here (the module system, or an import past the header)" % path)
+                return found
             if m.group(1) == "prelude":
                 i += m.end()
                 continue
