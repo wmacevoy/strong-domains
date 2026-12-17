@@ -21,6 +21,9 @@ change that makes a line here untrue updates it in the same change.
     a copy of its own (`build/gosh-at-COMMIT`), built there once per commit (`tools/build.sh`,
     a few minutes; its log `build/gosh-build.log`). So gosh may be worked on while it runs. A
     prover change gosh needs moves both pins: this one, and gosh's `tools/prover.commit`.
+  - **For goshlib's lane (`tools/check.sh --goshlib`), a checkout of goshlib** (`../goshlib`, or
+    set `GOSHLIB`) that has the commit `tools/goshlib.commit` names, or can fetch it. goshlib is
+    private, so this lane runs only where someone with access has put a copy (see *Check it*).
 - **The image** (`tools/image/Dockerfile`): Lean (what the prover uses of it, `tools/lean-slim.sh`:
   about nine tenths of the release, leanc and its clang included), the Python with libclang
   (pinned, `libclang==18.1.1`), a C++ compiler and git, on Ubuntu 24.04. A program's CI runs its proofs in it, so nothing is fetched
@@ -42,9 +45,25 @@ change that makes a line here untrue updates it in the same change.
   2026-12-16 a merge that changes `prover/` is held to more (next line). Why: 160 lands on main since 2026-11-18, about 5 a day since 12-01; the checks before a merge are recorded catching 3 things (627616c, 8f48cff, 9d6463d), each cheap to patch after; main reaches nothing until gosh moves its pin.
 - **A merge that changes `prover/`** (REQ13/CON-2, the owner, 2026-12-16): the narrow check and
   every consumer's lane at its pin: `tools/check.sh --gosh` (gosh's proofs at `tools/gosh.commit`;
-  its time not yet measured) today; goshlib's and lwext4's lanes when they land (`docs/QUEUE.md`).
+  its time not yet measured) and `tools/check.sh --goshlib` (goshlib's proofs at
+  `tools/goshlib.commit`, next line); lwext4's lane when it lands (`docs/QUEUE.md`).
   Why: gosh's lane was red from `566e504` until `5c3ac32` and no one saw, and a refusal of
   `volatile` passed gosh's lane and would have broken goshlib, which had no lane.
+- **goshlib's lane:** `tools/check.sh --goshlib` runs goshlib's own `tools/proofs.sh` (every part
+  it proves, and its red cases) in a copy of goshlib at `tools/goshlib.commit`
+  (`build/goshlib-at-COMMIT`), with this prover put where that script looks for its pinned one, so
+  goshlib is proved by the prover as it stands here. Measured 2026-12-17, goshlib at `0c565e3` (19 parts and 13 red cases): 480 s on make (2 cores), 1.97 GB peak (the summed resident memory of the lane's processes, sampled each second); on burst (cpx51) 635 s and 2.06 GB: the lane runs one part after another, so more cores do not shorten it. Seen red once on purpose: a scratch commit of the prover (never merged) that refused `Strong::wipe` failed it at goshlib's Key ("check: FAIL: goshlib's proofs").
+  **Its limit:** goshlib is private (`wmacevoy/goshlib`), so GitHub's runners, which run this public
+  repository's CI, cannot fetch it, and no secret that could is given to CI: the lane is not in CI
+  and not in the full check, and is run by hand, on make or on burst, before a merge that changes
+  `prover/`. No credential goes to a burst server either, so there it does not fetch: send a copy
+  from a machine that has goshlib, and name it: e.g. on make
+  `git -C ../goshlib bundle create goshlib.bundle origin/main` (a ref whose history holds the pin),
+  copy the bundle over, and there `git init -q goshlib-copy && git -C goshlib-copy fetch -q
+  ../goshlib.bundle refs/remotes/origin/main:refs/heads/main` (a clone of it takes branches only),
+  then `GOSHLIB=$HOME/projects/goshlib-copy tools/check.sh --goshlib`, as `--gosh` takes `GOSH=`.
+  When goshlib moves its prover pin to a commit whose proofs pass, `tools/goshlib.commit` may move
+  to that goshlib commit (rule *Pins both ways*, below).
 - **When gosh moves its prover pin:** the full check: `tools/check.sh --lite` (979 s, 660 MB) and
   `tools/check.sh --gosh-lint` (gosh read and linted by this prover, nothing proved: 210 s cold,
   710 MB), or gosh's own proofs by it, in gosh's own check.
@@ -111,7 +130,7 @@ three questions in the two-contributors proposal").
   consumer's carry (REQ13/CON-1).
 - **Pins both ways.** Each consumer pins the prover (its own `tools/prover.commit`) and moves it on its
   own day; this repository pins each consumer it has a lane for (`tools/<consumer>.commit`, today
-  `tools/gosh.commit`). Why: each side changes when it is ready, and a lane tests a named commit
+  `tools/gosh.commit` and `tools/goshlib.commit`). Why: each side changes when it is ready, and a lane tests a named commit
   (REQ13/CON-2).
 - **One rented machine, shared.** One burst server at a time. A worker that did not bring it up uses
   only `burst run --isolated`, and never runs `burst extend` or `burst down` on it; the worker that

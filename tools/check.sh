@@ -16,9 +16,17 @@
 #     tools/check.sh --gosh      gosh's proofs by this prover alone: with --lite, the whole check in two
 #                                runs, for a machine that cannot hold both lanes at once (2026-12-13: the
 #                                whole check was killed at a 4 GB cap with the two lanes side by side)
+#     tools/check.sh --goshlib   goshlib's proofs by this prover: its tools/proofs.sh, at the commit
+#                                tools/goshlib.commit names, in a copy of its own, with this prover in
+#                                place of the one goshlib pins. goshlib is private: the checkout at
+#                                $GOSHLIB (default ../goshlib) is all it needs, so it runs where that is,
+#                                and not on GitHub's runners (CONTRIBUTING.md, *Check it*). Not in the
+#                                whole check, which a reader without goshlib must be able to run
 #
-# What a merge is held to: --narrow (the owner, 2026-12-13: "yes, narrow check per merge, full at pin moves"; until then --lite
-# and --gosh-lint). The full check (--lite, which runs the judge, and --gosh-lint, or gosh's own proofs)
+# What a merge is held to (REQ13/CON-2): a merge that changes prover/ passes every consumer's lane at its
+# pin, --gosh and --goshlib, with --narrow; a merge that does not change prover/ is held to --narrow alone
+# (the owner, 2026-12-13: "yes, narrow check per merge, full at pin moves"; superseded for merges that
+# change prover/ by REQ13/CON-2, the owner, 2026-12-16; until 2026-12-13 --lite and --gosh-lint). The full check (--lite, which runs the judge, and --gosh-lint, or gosh's own proofs)
 # runs when gosh moves its prover pin. Why: 160 lands on main since 2026-11-18, about 5 a day since 12-01; the checks before a merge are recorded catching 3 things (627616c, 8f48cff, 9d6463d), each cheap to patch after; main reaches nothing until gosh moves its pin.
 # Measured 2026-12-13: --narrow 80 s with no NAME, 162 s with quick, 270 MB; --lite 979 s, 660 MB;
 # --gosh-lint 210 s cold, 710 MB.
@@ -46,14 +54,15 @@ for a in "$@"; do
         --lite) MODE=lite ;;
         --gosh) MODE=gosh ;;
         --gosh-lint) MODE=gosh-lint ;;
+        --goshlib) MODE=goshlib ;;
         --narrow) MODE=narrow ;;
-        -*) echo "check: cannot start: $a is not --narrow, --lite, --gosh or --gosh-lint"; exit 2 ;;
+        -*) echo "check: cannot start: $a is not --narrow, --lite, --gosh, --gosh-lint or --goshlib"; exit 2 ;;
         *) [ "$MODE" = narrow ] || { echo "check: cannot start: $a: a name is given only after --narrow"; exit 2; }
            NAMES="$NAMES $a" ;;
     esac
 done
 LEAN_VERSION=4.36.0
-: "${LEAN:=$PWD/.tools/lean-$LEAN_VERSION-linux/bin/lean}" "${PYTHON:=$PWD/.pixi/envs/default/bin/python}" "${GOSH:=$PWD/../gosh}"
+: "${LEAN:=$PWD/.tools/lean-$LEAN_VERSION-linux/bin/lean}" "${PYTHON:=$PWD/.pixi/envs/default/bin/python}" "${GOSH:=$PWD/../gosh}" "${GOSHLIB:=$PWD/../goshlib}"
 export LEAN PYTHON
 [ -x "$LEAN" ] || { echo "check: cannot start: no Lean at $LEAN (tools/lean.sh fetches it; or set LEAN)"; exit 2; }
 case "$("$LEAN" --version)" in
@@ -134,6 +143,32 @@ gosh_lane() {
     echo "gosh: its proofs pass, by this prover (at $GOSH_COMMIT)"
 }
 
+goshlib_lane() {
+    # 3. goshlib's proofs, by this prover: its tools/proofs.sh (every part it proves, and its red cases),
+    # of goshlib at the commit tools/goshlib.commit names, in a copy of its own (build/goshlib-at-COMMIT:
+    # a clone sharing the objects of the checkout at $GOSHLIB). goshlib's proofs.sh proves with the
+    # prover it finds at build/prover-PIN in its own tree, taken from its pin only when none is there;
+    # this lane puts this prover there first, as goshlib's proofs.sh would take it (without FINDINGS.md
+    # and test_prooc.py), so its proofs are run by this prover and not by the one it pins. goshlib is
+    # read, never changed: what changes is the copy's build/.
+    [ -d "$GOSHLIB/.git" ] || [ -f "$GOSHLIB/.git" ] || { echo "check: cannot start: no checkout of goshlib at $GOSHLIB (set GOSHLIB)"; exit 2; }
+    GOSHLIB_COMMIT=$(cat tools/goshlib.commit)
+    git -C "$GOSHLIB" cat-file -e "$GOSHLIB_COMMIT^{commit}" 2>/dev/null || git -C "$GOSHLIB" fetch -q origin "$GOSHLIB_COMMIT" \
+        || { echo "check: cannot start: $GOSHLIB has no commit $GOSHLIB_COMMIT (tools/goshlib.commit), and could not fetch it"; exit 2; }
+    L=$PWD/build/goshlib-at-$GOSHLIB_COMMIT
+    if [ ! -d "$L/.git" ]; then
+        rm -rf "$L"
+        git clone -q --shared --no-checkout "$GOSHLIB" "$L"
+        git -C "$L" checkout -q --detach "$GOSHLIB_COMMIT"
+    fi
+    [ -f "$L/tools/proofs.sh" ] || { echo "check: cannot start: goshlib at $GOSHLIB_COMMIT has no tools/proofs.sh"; exit 2; }
+    LP=$L/build/prover-$(cat "$L/tools/prover.commit")
+    rm -rf "$L/build" && mkdir -p "$LP" && cp -R prover/. "$LP/" && rm -rf "$LP/build" && rm -f "$LP/FINDINGS.md" "$LP/test_prooc.py"
+    (cd "$L" && STRONG_DOMAINS=$OLDPWD LEAN=$LEAN PYTHON=$PYTHON sh tools/proofs.sh) > build/goshlib-lane.log 2>&1 \
+        || { tail -n 20 build/goshlib-lane.log; echo "check: FAIL: goshlib's proofs (at $GOSHLIB_COMMIT), by this prover (log: build/goshlib-lane.log)"; exit 1; }
+    echo "goshlib: $(tail -n 1 build/goshlib-lane.log), by this prover (at $GOSHLIB_COMMIT; log: build/goshlib-lane.log)"
+}
+
 if [ "$MODE" = narrow ]; then
     # What a merge is held to (the owner, 2026-12-13: "yes, narrow check per merge, full at pin moves"):
     # (1) every class and claims file of the prover's own read again, no Lean, and what is generated
@@ -183,6 +218,12 @@ mkdir -p build
 if [ "$MODE" = gosh ]; then
     gosh_lane
     echo "check: PASS (gosh: gosh's proofs by this prover; NOT run here: the prover's own tests, which are --lite)"
+    exit 0
+fi
+if [ "$MODE" = goshlib ]; then
+    start=$(date +%s)
+    goshlib_lane
+    echo "check: PASS (goshlib: goshlib's proofs by this prover, $(( $(date +%s) - start )) s; NOT run here: the prover's own tests (--lite), gosh's (--gosh))"
     exit 0
 fi
 if [ "$MODE" = gosh-lint ]; then

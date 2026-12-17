@@ -393,8 +393,8 @@ boundaries are tested and fuzzed, and none is proved.
   merge, full at pin moves" (the owner, 2026-12-13). Why: the neighbouring ring gives the verdict on
   a change inside (SE1/D15), and a consumer that finds a break at its own pin move finds it late and
   is the wrong one to find it. Seen from outside: a prover change that breaks a consumer's proof at
-  its pin fails the merge's check, naming the consumer. *Not yet held:* gosh alone has a lane in the
-  check; goshlib's and lwext4's are queued.
+  its pin fails the merge's check, naming the consumer. *Not yet held:* lwext4's lane is queued; gosh's
+  and goshlib's are in the check (`--gosh`; `--goshlib` since 2026-12-17, QUEUE row 65).
 - **CON-3** *(since v13)* lwext4's principal files queue items here (`docs/QUEUE.md`) and holds no
   part of the prover's shape; the owner holds it (*Fundamental shape*), and a third principal holds
   any only if the owner says so. *(inferred)* The same holds for the principal of any consumer that
