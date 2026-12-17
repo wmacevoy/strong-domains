@@ -737,6 +737,12 @@ RED = [
     ("13 bytes are copied from a mark of 12: the copy passes its array's end, and the safety proof fails", "Mark Keeper",
      replace("sample/made/keeper.h", "memcpy( kept, head.data(), 12 );", "memcpy( kept, head.data(), 13 );"), 1, "KeeperProof.lean"),
     ("as it is: proved, a number's bytes in the other order, copied in and out, constructors read under `only`", "Label", lambda work: None, 0, "PROVED Label"),
+    # docs/QUEUE.md item 69: a place moved as a pointer to 4-byte numbers was read as moved that many bytes:
+    # C++ writes bytes 8 to 15 of 12, and the model 2 to 9 (on b56a470 the model's proofs were checked; the
+    # run under the sanitizers alone stopped it, at the overflow)
+    ("a place moved by `+` as a uint32_t*, 4 bytes a step, read as 1: refused", "Label",
+     replace("sample/made/label.h", "    memset( bytes, 0, 4 );\n    memcpy( bytes + 4, &big, 8 );", "    memset( bytes, 0, 12 );\n    memcpy( (uint32_t*)bytes + 2, &big, 8 );"),
+     2, "in steps of other than one byte"),
     ("the number is read from byte 5, not 4: the copy passes the array's end, and the safety proof fails", "Label",
      replace("sample/made/label.h", "memcpy( &v, bytes + 4, 8 );", "memcpy( &v, bytes + 5, 8 );"), 1, "LabelProof.lean"),
     ("9 bytes are copied from a number of 8: the copy passes the number's end, and the safety proof fails", "Label",
@@ -2516,6 +2522,10 @@ def exchange_claims_cases():
             ("names: a HOLDS of the claims file's own, not forall.h's (was read as it; fresh review, 2026-12-16)",
              span, span.replace("#include \"runs.h\"\n", "#include \"runs.h\"\nnamespace q { inline void HOLDS( bool holds ) { (void)holds; } }\n")
              .replace("HOLDS( w.sealed_once( Strong::key() ) );", "q::HOLDS( w.sealed_once( Strong::key() ) );"), "REFUSED"),
+            ("a cast in an exchange's claim (was read as nothing: docs/QUEUE.md item 69)",
+             "      for ( uint64_t from : all<uint64_t>() ) {\n        Receiver r = w.b();\n        r.receive( from, t );\n        HOLDS( r == w.b() );",
+             "      for ( uint64_t from : all<uint64_t>() ) {\n        Receiver r = w.b();\n        r.receive( from, t );\n        HOLDS( static_cast<uint8_t>( from ) != 7 || from < 1000 );",
+             "a conversion of"),
             ("a loop over all<bool>() in an exchange's claims (not yet)", "      for ( uint64_t from : all<uint64_t>() ) {\n        Receiver r = w.b();\n        r.receive( from, t );\n        HOLDS( r == w.b() );",
              "      for ( bool from : all<bool>() ) {\n        Receiver r = w.b();\n        r.receive( 1, t );\n        HOLDS( from || r == w.b() );", "not yet: a bool")]:
         assert real.count(old) == 1, name
@@ -2839,6 +2849,115 @@ def claims_scope_cases():
               r.returncode == 0 and "(x < 1000#64)" in line["shadowed_loop3"] and "x3 < 1000" not in line["shadowed_loop3"], line["shadowed_loop3"] or r.stdout[-300:])
         check("claims: review 2: an earlier loop's bounds are not said of what follows it",
               r.returncode == 0 and "≤ a" not in line["leaked_loop2"] and "(x < 1000#64)" in line["leaked_loop2"], line["leaked_loop2"] or r.stdout[-300:])
+
+
+# docs/QUEUE.md item 69 (play, 2026-12-17, docs/play/2026-12-17-fool-the-prover.md): a conversion in a claim,
+# each claim false in C++ at a value run small does not try. Before the fix the claims reader stepped
+# through a cast as through parentheses: `static_cast<uint8_t>( value ) != 77 || value < 1000` owed
+# `value ≠ 77#32 ∨ value < 1000#32`, true, and was PROVED; false at 1101.
+CONV_CLAIMS = """CLAIM( cast_static )
+{
+  for ( uint32_t value : all<uint32_t>() ) {
+    HOLDS( static_cast<uint8_t>( value ) != 77 || value < 1000 );
+  }
+}
+
+CLAIM( cast_functional )
+{
+  for ( uint32_t value : all<uint32_t>() ) {
+    HOLDS( uint8_t( value ) != 77 || value < 1000 );
+  }
+}
+
+CLAIM( literal_wider )
+{
+  for ( uint8_t v : all<uint8_t>() ) {
+    HOLDS( v == 300 || v != 44 );
+  }
+}
+
+CLAIM( cast_wider )
+{
+  for ( uint32_t value : all<uint32_t>() ) {
+    HOLDS( static_cast<uint64_t>( value ) < 4294967296ull );
+  }
+}
+
+CLAIM( cast_wider_same )
+{
+  for ( uint32_t value : all<uint32_t>() ) {
+    HOLDS( static_cast<uint64_t>( value ) <= 4294967295ull );
+  }
+}
+
+CLAIM( cast_bool )
+{
+  for ( uint32_t value : all<uint32_t>() ) {
+    HOLDS( static_cast<bool>( value ) == 1 || value == 0 );
+  }
+}
+
+"""
+CONV_C = """CLAIM( cast_c )
+{
+  for ( uint32_t value : all<uint32_t>() ) {
+    HOLDS( (uint8_t)value != 77 || value < 1000 );
+  }
+}
+
+"""
+CONV_REFUSED = [
+    ("a loop's variable narrower than all<T>'s (an implicit narrowing as it is made)",
+     "CLAIM( narrowed )\n{\n  for ( uint8_t v : all<uint32_t>( 1000, 1100 ) ) {\n    HOLDS( v != 0 );\n  }\n}\n\n",
+     "C++ converts each value as the variable is made"),
+    ("a cast to a signed type",
+     "CLAIM( signed_cast )\n{\n  for ( uint32_t value : all<uint32_t>() ) {\n    HOLDS( static_cast<int>( value ) >= 0 || value < 5 );\n  }\n}\n\n",
+     "a conversion to a signed type")]
+
+
+def claims_conversion_cases():
+    """docs/QUEUE.md item 69: every conversion in a claim is read as C++ makes it, to its type's width, or
+    refused. Each statement below is the one owed after the fix; before it, cast_static, cast_functional and
+    literal_wider were each true of every value (cast_static was PROVED, false at 1101), cast_wider was false
+    of every value (`value < 4294967296#32`), cast_bool said `value = 1#32`, cast_c was refused (a number
+    not read), and the two refused here were read (the first as every v from 232 to 76, none, so anything
+    held). cast_wider_same is a guard, the same before and after. Read only (READ_ONLY=claims), no Lean."""
+    want = {"cast_static_loop1": "((((value).setWidth 8) ≠ 77#8) ∨ (value < 1000#32))",
+            "cast_functional_loop1": "((((value).setWidth 8) ≠ 77#8) ∨ (value < 1000#32))",
+            "literal_wider_loop1": "((((v).setWidth 16) = 300#16) ∨ (v ≠ 44#8))",
+            "cast_wider_loop1": "(((value).setWidth 64) < 4294967296#64)",
+            "cast_wider_same_loop1": "((value ≤ 4294967295#32) ∧ True)",
+            "cast_bool_loop1": "(((if value = 0#32 then 0#8 else 1#8) = 1#8) ∨ (value = 0#32))"}
+    c_style = {"cast_c_loop1": "((((value).setWidth 8) ≠ 77#8) ∨ (value < 1000#32))"}
+    for name, claims, expect in [(None, CONV_CLAIMS, want), (None, CONV_C, c_style)] + CONV_REFUSED:
+        with tempfile.TemporaryDirectory() as d:
+            work = os.path.join(d, "w")
+            shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("build", "gen", "__pycache__"))
+            replace("claims/Key.claims.cpp", "/* Whatever key it was", claims + "/* Whatever key it was")(work)
+            r = subprocess.run(["sh", os.path.join(work, "prove.sh"), "Key"], capture_output=True, text=True,
+                               env=dict(os.environ, LEAN=LEAN, PYTHON=sys.executable, SUBJECT=os.path.join(work, "sample"), READ_ONLY="claims"))
+            if name is not None:
+                check("claims: conversions: refused: " + name, r.returncode != 0 and expect in r.stdout + r.stderr,
+                      "(exit %d) %s" % (r.returncode, (r.stdout + r.stderr).strip()[-300:]))
+                continue
+            owed = open(os.path.join(work, "gen", "KeyClaimsOwed.lean")).read() if os.path.exists(os.path.join(work, "gen", "KeyClaimsOwed.lean")) else ""
+            for n, text in expect.items():
+                line = next((l for l in owed.split("\n") if l.strip().startswith(n + " :")), "")
+                check("claims: conversions: %s owes the conversion C++ makes" % n, r.returncode == 0 and text in line,
+                      line or r.stdout[-300:])
+    # The class reader, the same shape: text assigned from an index read through every cast to the iterator's
+    # step, `+ static_cast<uint64_t>( static_cast<uint8_t>( n ) )` read as n (seen so on b56a470). Read only.
+    with tempfile.TemporaryDirectory() as d:
+        work = os.path.join(d, "w")
+        shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("build", "gen", "__pycache__"))
+        replace("sample/closed/tags.h", "last.assign( tag.begin() + 1, tag.end() );",
+                "last.assign( tag.begin() + static_cast<uint64_t>( static_cast<uint8_t>( tag.size() + 255 ) ), tag.end() );")(work)
+        r = subprocess.run(["sh", os.path.join(work, "prove.sh"), "Tags"], capture_output=True, text=True,
+                           env=dict(os.environ, LEAN=LEAN, PYTHON=sys.executable, SUBJECT=os.path.join(work, "sample"), READ_ONLY="1"))
+        model = open(os.path.join(work, "gen", "TagsModel.lean")).read() if os.path.exists(os.path.join(work, "gen", "TagsModel.lean")) else ""
+        line = next((l for l in model.split("\n") if "Prooc.dropFrom me.tag" in l), "")
+        check("conversions: text from an index under two casts, each read (the class reader)",
+              r.returncode == 0 and ".setWidth 8" in line, line or r.stdout[-300:])
 
 
 # A use of a local, a parameter or a method is bound by Clang's declaration (BodyReader.local, decl_of,
@@ -3173,6 +3292,10 @@ def code_hunt():
 if os.environ.get("ONLY") == "scope":
     claims_scope_cases()
     RED = []
+elif os.environ.get("ONLY") == "conversions":     # (while working: docs/QUEUE.md item 69's cases alone)
+    claims_conversion_cases()
+    exchange_claims_cases()
+    RED = []
 elif os.environ.get("ONLY") == "ingress":     # (while working: the ingress rule's cases alone)
     ingress_cases()
     RED = []
@@ -3198,6 +3321,7 @@ elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every c
     frames_cases()
     exchange_claims_cases()
     claims_scope_cases()
+    claims_conversion_cases()
     looping_asks()
     window_asks()
     if os.environ.get("NARROW_INGRESS"):    # (97 s: only when ingress.py or a sample changed)
@@ -3224,6 +3348,7 @@ else:
     frames_cases()
     exchange_claims_cases()
     claims_scope_cases()
+    claims_conversion_cases()
     name_hunt()
     code_hunt()
     looping_asks()
