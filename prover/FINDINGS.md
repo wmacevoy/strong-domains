@@ -53,6 +53,13 @@ paired, but a missing #include can bind a use to another declaration that is vis
 compile on purpose; a `defined` file may include a header its build generates). Whether every class and
 `defined` file must compile where it stands (it needs the file's compile flags in from/, already open
 above) is the owner's call. A `defined` file is chosen at link time, which this check cannot see (K4).
+Also changed by it: a class that includes caller.h and uses STRONG_CHECK is refused at the STRONG_CHECK's
+line by the pairing (the prelude reads it as prooc_pre, caller.h as a test when the program runs), before
+the reader's "STRONG_CHECK: REQUIREMENTS_v5 has none", which only a class that does not compile where it
+stands reached; refused either way, the message is less plain (test_prooc's STRONG_CHECK case says so).
+And gosh's red cases copied only the files a case names, so a class whose header includes another (Nonce:
+crypto.h, imp/ocb.h) did not compile in the copy and was refused there, not at its fault: gosh's
+tools/proofs-red.py now copies the include closure (gosh at tools/gosh.commit).
 
 ## 2026-12-16 — the comparison's gaps closed by kind: meaning reds, the outcome's word, edge values, Mix, sanitizers, volatile
 

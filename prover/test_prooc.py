@@ -587,8 +587,13 @@ RED = [
     ("checked makes one of what it was not given: refused", "bounded_of",
      replace("sample/strong/bounded.h", "return bounded_of( raw );", "return bounded_of( A );"), 2, "its parameters as they were given"),
     ("a proved method tests what it is given when the program runs (STRONG_CHECK): refused", "bounded_of Tank",
-     replace("sample/strong/tank.h", "    Level to( n % 101 );", "    STRONG_CHECK( n <= FULL, caller() );\n    Level to( n );"), 2,
-     "does not compile where it stands"),     # (since 2026-12-16: `caller` is not declared where tank.h stands; was "REQUIREMENTS_v5 has none")
+     lambda work: (replace("sample/strong/tank.h", '#include "strong/bounded.h"', '#include "strong/bounded.h"\n#include "strong/caller.h"')(work),
+                   replace("sample/strong/tank.h", "    Level to( n % 101 );", "    STRONG_CHECK( n <= FULL, caller() );\n    Level to( n );")(work)), 2,
+     "tank.h: the text read brings a __builtin_assume that is not the one the class reads where it stands, as C++ binds it there (tank.h:40"),
+     # (with caller.h included, as a program that uses STRONG_CHECK does, tank.h compiles where it stands, and
+     # STRONG_CHECK is refused at its own line, tank.h:40: the prelude reads it as prooc_pre, caller.h makes it
+     # a test when the program runs, and the two are paired. Before 2026-12-16 it reached the reader's
+     # "REQUIREMENTS_v5 has none", which a class that compiles where it stands no longer reaches: FINDINGS)
     # A claim of every instance (CLAIM_OF_EVERY), and a class over bounded_of's laws that rests on it at an
     # instance of its own (gosh's counter window, 2026-12-14: its take_ends was false over the laws).
     ("as it is, a class over bounded_of's laws keeps the number a bounded one of 2^62 - 1 gives: proved by the claim of every instance", "bounded_of Latest",
