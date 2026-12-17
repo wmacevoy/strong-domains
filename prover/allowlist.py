@@ -18,7 +18,8 @@ whitespace and comment-body functions find them (nested `/- -/`, doc comments `/
 the line's end) and blanked; and everything else is read as code, so a refused word in it is refused
 even where Lean would not see it (inside a name, say). Only what Lean reads as other than code could
 hide a word from that, so each such form is refused or made code: a string literal (`"`: refused, with
-it `s!"..."` and `r"..."`); a name in «» (a name, so no word in it is a keyword; and only letters,
+it `s!"..."` and `r"..."`); a name in «» (a name, so no word in it is a keyword, and it ends at its
+`»`, after which Lean may begin a word; only letters,
 digits, spaces, `_` and `·` in it, so that `'«'`, a character, which would else seem to open one, is
 refused); a character literal holds one character between its quotes, so no comment's mark, nor any
 word, can be made of it.
@@ -30,7 +31,11 @@ LIBRARY = {"ProocCore", "Prooc", "Network", "NetworkFacts", "Frames", "Cxx"}
 # the commands a proof may begin (`@[`, `attribute` and `set_option` with what follows them read
 # below); `/--` and `/-!` are comments, blanked before. `lemma` is no command of Lean without Mathlib.
 COMMANDS = {"import", "theorem", "def", "abbrev", "open", "namespace", "section", "end", "variable",
-            "include", "set_option", "attribute", "@[", "/--", "/-!"}
+            "include", "set_option", "attribute", "@[", "/--", "/-!",
+            # `seal` and `unseal` make a definition irreducible or not, and run nothing; listed since a
+            # term's constructor is often named `seal` (`.seal`), and a word after a lone `.` is read as
+            # a command where Lean resumes after an error there
+            "seal", "unseal"}
 # `$` and `?` begin no command a file can hold: an antiquotation outside a quotation is an error, and
 # `?` begins only `binder_predicate` (refused); as terms they are Lean's (`f $ x`, `?_`).
 NOT_COMMANDS = {"$", "?"}
@@ -88,7 +93,7 @@ def blank(text):
                 refused.append((line(i), "a name in «» that is not letters, digits, spaces, _ and ·"))
                 i += 1
                 continue
-            for k in range(i, m.end()):            # a name, whatever it says: no word in it is a keyword
+            for k in range(i + 1, m.end() - 1):    # a name, whatever it says: no word in it is a keyword
                 out[k] = "x"
             i = m.end()
             continue
@@ -102,12 +107,34 @@ def blank(text):
     return "".join(out), refused
 
 
+def dotted(code, q):
+    """Whether the `.` at q is inside a name Lean reads whole (`Network.Ops.seal`, `«w».seal`): each
+    part before it a run of name characters that begins with a letter or `_`, or a «» name, back to
+    one that nothing of a name stands before. Not after a number (`1.macro`: Lean reads `1.`, then
+    the word), `..`, `)` or anything else, where Lean may begin a new token."""
+    while True:
+        if q > 0 and code[q - 1] == "»":
+            start = code.rfind("«", 0, q - 1)
+            if start < 0:
+                return False
+        else:
+            start = q
+            while start > 0 and IDENT_REST.match(code[start - 1]):
+                start -= 1
+            if start == q or not re.match(r"[A-Za-z_]", code[start]):
+                return False
+        if start > 0 and code[start - 1] == ".":
+            q = start - 1
+            continue
+        return start == 0 or not (IDENT_REST.match(code[start - 1]) or code[start - 1] in "«»")
+
+
 def at(code, word):
     """Each place Lean may read `word` as a token in `code`, and some more: an occurrence is passed
     over only where Lean would read it as part of a name. Before a word, that is a run of name
     characters that begins with a letter or `_` (a run that begins with a digit or a quote may be a
-    number or a character, after which Lean begins a new token), or a `.`; after it, any name
-    character."""
+    number or a character, after which Lean begins a new token; a «» name ends at its `»`), or a `.`
+    inside a dotted name (`dotted`); after it, any name character."""
     for m in re.finditer(re.escape(word), code):
         p, e = m.start(), m.end()
         if re.match(r"[A-Za-z_]", word):
@@ -116,9 +143,7 @@ def at(code, word):
                 k -= 1
             if k < p and re.match(r"[A-Za-z_]", code[k]):
                 continue
-            # after a `.` (a name's next part, `Network.Ops.seal`, or a field, `.seal`, `x.seal`) Lean
-            # reads a name, never a keyword; but not after `..`, `...` or `|>.`, tokens of their own
-            if p > 0 and code[p - 1] == "." and (p < 2 or code[p - 2] not in ".>"):
+            if p > 0 and code[p - 1] == "." and dotted(code, p - 1):
                 continue
             if e < len(code) and IDENT_REST.match(code[e]):
                 continue

@@ -1,3 +1,49 @@
+## 2026-12-17 — what a proof file may say: an allow-list before Lean, and Lean sealed (QUEUE item 78); a consumer's proof refused
+
+**What happened.** A proof is allow-listed as a proof (its type exactly `C.Owed`, its axioms the
+three, checked by the kernel twice), but Lean runs what the file says while it checks it, and what
+it could run was guarded by a deny-list of words (replay.py's `OUTSIDE`, which only withheld a key).
+A K4 in the README: a proof's elaboration could write into `build/`, where a stamp or a key it wrote
+would feed a later check. The owner asked "what prevents a program from simulating being a proof;
+is this a white-list set of allows?" and said "ok." to failing such a proof outright (2026-12-17).
+Before the merge every consumer's proofs were read by the batch's allow-list, read only (REQ13/CON-2):
+- **gosh at its pin** (`tools/gosh.commit`, 8d08e5d), 29 proof files: one refused,
+  `src/meetup/strong/MeetupHeader.proof.lean:36`, `macro "walk" : tactic => ...`, a tactic
+  abbreviation used three times (refused as `macro` and as a string literal, its name). With the
+  three uses written out (`iterate 8 (...)`, `all_goals (try simp_all [Inv])`, `all_goals (try
+  bv_omega)`) nothing of gosh's is outside the list. gosh's lane fails at its pin until gosh carries
+  that change and the pin moves.
+- **goshlib** at main (a16ff46) and at run 16 (2886c92), 21 Lean files each: every proof the prover
+  compiles passes. `proofs/red/Attacks.lean:14`, `macro "run_simp" : tactic`, is outside the list,
+  but goshlib's `tools/proofs.sh` compiles it with Lean itself, not by the prover: unaffected.
+- **the prover's own**: the sample's `GaugeClaimsProof.lean` and lesson 5's
+  `Bottle.claims-proof.lean`, each a `macro` (now `constructor` then `all_goals`), and a `#print
+  axioms` left in `Sender_ReceiverClaimsProof.lean` (removed).
+
+**What it changed.** `allowlist.py`, before each of prove.sh's compiles of a proof: imports of the
+library and of generated or proved modules; `theorem`, `def`, `abbrev`, `open`, `namespace`,
+`section`, `end`, `variable`, `include`, four `set_option`s, three attributes, comments; every other
+word at which this Lean begins a command refused wherever it stands (the words from Lean itself,
+`Commands.lean`), with string literals and `run_tac`, `by_elab`, `include_str`, `idbg`. And Lean on a
+proof, the audit and leanchecker run with every file system read-only but a directory of their own
+(`capped.sh --writes`). The README's K4 is struck; red cases in `test_prooc.py` (`allowlist_cases`,
+`capped_lean`, the Gauge cases marked QUEUE 78), each seen red first. The consumer's change is the
+consumer's to make (a proof edit, no requirement or wire byte moves).
+
+**The fresh review** (Opus, 2026-12-17, did not write it; "can a proof file still run code of its
+own, or write into build/?"): yes, four ways, each shown, each fixed as its class and seen red first.
+(1) A word right after a «» name (`«a»macro_rules`) and (2) after a number's dot (`1.macro_rules`,
+where Lean resumes after the error and runs it) were read as a name's tail: the reading now ends a
+name at `»` and passes over a word after `.` only inside a dotted name every part of which is a name
+(so `.seal`, a term's constructor, is read as the command it would be after an error: `seal` and
+`unseal`, which run nothing, are listed). (3) The seal was escaped through the user's systemd bus
+(`systemd-run --user` from inside wrote outside, and a PROVED with `sorry` replaced the cached
+audit): the seal now has no network, no other process, and empty `/run`, `/tmp`, `/var/tmp`,
+`/dev/shm` but for the run's own directories. (4) A Lean run on a file that imports a proof (the
+laws' proof) was not sealed: every Lean run after the library's is, with judge.sh's interpreted audit
+and draft.py's tries. Left, risks the review named and not shown: the compiled audit is trusted by
+its path (now unwritable by a proof); a proof's output reaches prove.sh's stdout (a caller reads the
+exit code); `maxHeartbeats 0` may stall a run (no verdict changes); a socket under `$HOME` (none).
 ## 2026-12-17 — nothing a claim parses is dropped: the static check, and what it found (QUEUE item 70)
 
 **What happened.** The tree shake's static part (docs/PROPOSAL_tree-shake.md, (a)) went into the

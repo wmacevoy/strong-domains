@@ -26,6 +26,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 
 # The primitives a model is written with, and the facts of BitVec the arithmetic needs: unfolded
 # or used by the automatic proof, beside the class's own definitions.
@@ -290,9 +291,10 @@ CAPPED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "capped.sh")
 
 
 def run_lean(lean, path, timeout=None):
-    """One run of Lean on the file at path, from the domain's build/, under a 2 GB cap of its own
-    (capped.sh): several run at once (`alone`)."""
-    return subprocess.run(["sh", CAPPED, lean, path], capture_output=True, text=True, env=dict(os.environ, LEAN_PATH="build"), timeout=timeout)
+    """One run of Lean on the file at path, from the domain's build/, under a 2 GB cap of its own,
+    writing nothing (capped.sh --writes): several run at once (`alone`)."""
+    with tempfile.TemporaryDirectory(dir="build" if os.path.isdir("build") else ".") as own:      # sealed, as prove.sh's: it imports proofs
+        return subprocess.run(["sh", CAPPED, "--writes", own, lean, path], capture_output=True, text=True, env=dict(os.environ, LEAN_PATH="build"), timeout=timeout)
 
 
 def failing(lean, path, owed, timeout=None):

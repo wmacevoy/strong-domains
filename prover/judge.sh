@@ -18,8 +18,10 @@ sh prove.sh Inbox Latch fits Jar Water Tray Station Bounds larger Pile Lowest sm
 n=0
 for a in build/*.audit; do
     c=$(basename "$a" .audit)
-    LEAN_PATH=build sh capped.sh "$LEAN" --run build/Audit.lean "$c" 2>&1 | cmp -s - "$a" \
+    own=$(mktemp -d "$PWD/build/.writes.XXXXXX")     # (sealed: it imports a proof, prove.sh)
+    LEAN_PATH=build sh capped.sh --writes "$own" "$LEAN" --run build/Audit.lean "$c" 2>&1 | cmp -s - "$a" \
         || { echo "judge: FAIL: the compiled audit and the interpreted one differ on $c ($a)"; exit 1; }
+    rm -rf "$own"
     n=$((n + 1))
 done
 changed=$(git status --porcelain -- gen)

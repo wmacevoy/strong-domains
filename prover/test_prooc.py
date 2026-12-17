@@ -2659,7 +2659,11 @@ def allowlist_cases():
             ("#eval between characters that would open a «» name", "def c := '«' #eval 1\ndef e := '»'\n", "a name in «»"),
             ("#eval after a nested comment closes", "/- /- -/ -/ #eval 1\n", "`#eval`"),
             ("initialize after a number, `0xfinitialize`", "def n := 0xfinitialize pure ()\n", "`initialize`"),
-            ("macro after a dot of its own, `..macro`", "def n := x..macro\n", "`macro`")]:
+            ("macro after a dot of its own, `..macro`", "def n := x..macro\n", "`macro`"),
+            # (the fresh review of QUEUE 78, 2026-12-17: each read as a name's tail, each a command to Lean)
+            ("macro_rules right after a «» name, `«a»macro_rules`", "def b := «a»macro_rules | `(tactic| rfl) => `(tactic| rfl)\n", "`macro_rules`"),
+            ("macro_rules after a number's dot, `1.macro_rules`", "def b := 1.macro_rules | `(tactic| rfl) => `(tactic| rfl)\n", "`macro_rules`"),
+            ("macro_rules after a dot after a parenthesis, `(x).macro_rules`", "def b := (x).macro_rules\n", "`macro_rules`")]:
             code, out = said(head + text + tail, "--any-import")
             check("allow-list: %s: refused before Lean runs" % name, code == 1 and why in out, out[-300:])
         code, out = said("import Lean\n" + tail)
@@ -3713,15 +3717,15 @@ def capped_lean():
             for m in re.finditer(r'"\$(LEAN|audit|bin/leanchecker)"( |$)', l):
                 if "--version" in l[m.end():m.end() + 10]:
                     continue
-                if not re.search(r'(capped(\.sh"?)?|capped --writes "\$\w+"|sealed)$', l[:m.start()].rstrip()):
+                if not re.search(r'(capped(\.sh"?)?( --writes "\$\w+")?|sealed)$', l[:m.start()].rstrip()):
                     loose.append("%s:%d" % (f, i))
     check("capped: prove.sh, judge.sh and the network, exchange and Frames checks start no Lean uncapped", not loose, ", ".join(loose[:5]))
-    # (QUEUE 78) and prove.sh runs Lean on a proof, the audit and leanchecker only sealed: each writes its own directory alone
+    # (QUEUE 78) and prove.sh runs every Lean after the library's, the audit and leanchecker only sealed
     text = open(os.path.join(HERE, "prove.sh")).read().split("\n")
-    open_ = ["prove.sh:%d" % i for i, l in enumerate(text, 1) if not l.lstrip().startswith("#") and (
-        re.search(r'"\$LEAN" -o \S+ "proofs/', l) or re.search(r'(?<!sealed )"\$(audit|bin/leanchecker)" ', l))]
-    check("sealed: prove.sh runs Lean on a proof, the audit and leanchecker with every file read-only but their own (%d places)"
-          % sum(1 for l in text if re.search(r'^\s*(proof_lean|sealed) ', l)), not open_, ", ".join(open_[:5]))
+    open_ = ["prove.sh:%d" % i for i, l in enumerate(text, 1) if not l.lstrip().startswith("#")
+             and re.search(r'capped "\$(LEAN|audit|bin/leanchecker)"', l) and "ProocCore.olean" not in l and "Commands.lean" not in l]
+    check("sealed: prove.sh runs every Lean on what a proof is or may be imported by, the audit and leanchecker, sealed (%d places)"
+          % sum(1 for l in text if re.search(r'^\s*(sealed_lean|sealed) |; do sealed_lean ', l)), not open_, ", ".join(open_[:5]))
     if os.environ.get("LEAN_CAP") == "none":
         return
     with tempfile.TemporaryDirectory() as d:
@@ -3730,10 +3734,13 @@ def capped_lean():
         os.makedirs(other)
         r = subprocess.run(["sh", os.path.join(HERE, "capped.sh"), "--writes", own, "sh", "-c",
                             'echo x > "$0/made" && { echo x > "$1/made" || echo refused; } && { mount -o remount,rw / 2> /dev/null || echo unmounted; }'
-                            ' && { unshare -U -r -m mount -o remount,bind,rw "$1" 2> /dev/null || echo still; }', own, other],
+                            ' && { unshare -U -r -m mount -o remount,bind,rw "$1" 2> /dev/null || echo still; }'
+                            ' && { systemd-run --user --wait touch "$1/made" > /dev/null 2>&1 || echo nobus; }'
+                            ' && { [ "$(ls /proc | grep -c "^[0-9]")" -lt 5 ] && echo alone; }'
+                            ' && { [ "$(ip -o link 2> /dev/null | grep -vc " lo:")" = 0 ] && echo nonet; }', own, other],
                            capture_output=True, text=True)
-        check("sealed: capped.sh --writes DIR writes DIR, not another, and cannot mount again, nor in a namespace of its own",
-              r.returncode == 0 and r.stdout.split() == ["refused", "unmounted", "still"] and os.path.exists(os.path.join(own, "made"))
+        check("sealed: capped.sh --writes DIR writes DIR, not another, cannot mount again (nor in a namespace of its own), reaches no systemd (the review's escape), sees no other process, has no network",
+              r.returncode == 0 and r.stdout.split() == ["refused", "unmounted", "still", "nobus", "alone", "nonet"] and os.path.exists(os.path.join(own, "made"))
               and not os.path.exists(os.path.join(other, "made")), (r.stdout + r.stderr)[-300:])
 
 

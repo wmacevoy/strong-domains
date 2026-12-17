@@ -477,7 +477,9 @@ nowhere to write but its own output:
 - **The list.** A header of `import`s, each of the prover's library or of a module another check
   made (`gen/M.lean` or `proofs/M.lean`): never Lean's own (`import Lean` would bring Lean's
   elaborators in reach of the proof's code). Then commands that begin `theorem`, `def`, `abbrev`,
-  `open`, `namespace`, `section`, `end`, `variable`, `include` (with `variable`), `set_option` of
+  `open`, `namespace`, `section`, `end`, `variable`, `include` (with `variable`), `seal` and `unseal`
+  (which make a definition irreducible or not and run nothing: a term's constructor is often named
+  `seal`, and Lean, resuming after a parse error, reads a word after a lone `.` as a command), `set_option` of
   `maxHeartbeats`, `maxRecDepth`, `linter.unusedSimpArgs` and `linter.unusedVariables`, and the
   attributes `simp`, `reducible` and `irreducible` (`@[...]`, `attribute [...]`); and comments.
   Every other word at which Lean begins a command is refused, wherever it stands: Lean may begin a
@@ -500,8 +502,11 @@ nowhere to write but its own output:
   functions find them (nested `/- -/`, doc comments `/--` and `/-!`, whose body begins after their
   third character, `--` to the line's end) and blanked; everything else is code, and a refused word
   in code is refused unless Lean would read it as part of a name: after a run of name characters
-  that begins with a letter or `_`, or after a `.` (`Network.Ops.seal`, `x.seal`: Lean reads a name
-  there), and before a name character. That over-refuses (a word after `α` is refused), never under:
+  that begins with a letter or `_`, or after a `.` inside a dotted name whose every part is such a
+  run or a `«»` name (`Network.Ops.seal`, `«w».seal`), and before a name character. Not after `»`
+  (`«a»macro_rules`: Lean ends the name there), a number's `.` (`1.macro_rules`), `)` or `..`: the
+  fresh review of this change (2026-12-17) showed each of those running a `macro_rules` past the
+  first reading. That over-refuses (a word after `α` is refused), never under:
   after a number (`0xfinitialize`) or a character Lean begins a new token, and the reading refuses
   there. Only a form Lean reads as other than code could hide a word: a string literal is refused
   (with it `s!"..."`, `r"..."`); a name in `«»` must be letters, digits, spaces, `_` and `·`, and is
@@ -509,12 +514,18 @@ nowhere to write but its own output:
   refused; a character literal holds one character between its quotes, so no comment's mark and no
   word is made of it. Unicode: no keyword has a character that is not ASCII, and a name character
   that is not ASCII ends the run before a word, so the word is refused.
-- **Nowhere to write.** Lean on a proof, the audit and leanchecker run with every file system
-  read-only but a directory of their own (`capped.sh --writes`: a mount namespace, made inside the
-  run's 2 GB scope, `ro=recursive` from `/`, the directory bound writable, and no capability left
-  to mount again, nor in a namespace the run makes inside, where the mounts are locked); the proof's
-  `.olean` is written there and moved into `build/` by `prove.sh`. So a route the list misses still
-  writes nothing: not `build/`, nor the prover's cache (the compiled audit), nor Lean. A scope cannot
+- **Nowhere to write, no one to ask.** Every Lean run `prove.sh` makes after the library's (on a
+  proof, or on a file that may import one, where a macro a compiled proof held would act), the
+  audit, leanchecker, a `Diff` program, `judge.sh`'s interpreted audit and `draft.py`'s tries run
+  sealed (`capped.sh --writes`, inside the run's 2 GB scope): namespaces of its own with no network
+  and no other process to see or trace; `/run`, `/tmp`, `/var/tmp` and `/dev/shm`, where other
+  programs' sockets are, empty (the review reached the user's systemd through its bus and had it
+  write outside, 2026-12-17), but for the run's own directories; every file system read-only
+  (`ro=recursive`) but a directory of its own; and no capability left to mount again, nor in a
+  namespace the run makes inside, where the mounts are locked. The `.olean` is written there and
+  moved into `build/` by `prove.sh`. So a route the list misses still writes nothing: not `build/`,
+  nor the prover's cache (the compiled audit), nor Lean. Left, a K4: a socket elsewhere (under
+  `$HOME`; none today). A scope cannot
   be given `ReadOnlyPaths=`: systemd does not start a scope's process. Under `LEAN_CAP=none` (a CI
   container, with neither a user systemd nor a user namespace) Lean runs neither capped nor sealed:
   there the list holds alone, with the comparison of what is owed before and after the proof, on a
