@@ -2,7 +2,7 @@
 
 Written by Claude Opus 5.5 on 2026-12-17 for the principal, on the owner's word (below). A time-boxed
 proposal (1 agent hour): read, not built, nothing run but `./se --doctor`. Status: **the shake
-accepted, 2026-12-17** (below); its three questions open (queue item 70).
+accepted, 2026-12-17**, and its broadest form (below); its four questions open (queue item 70).
 
 ## Decided
 
@@ -11,7 +11,55 @@ generator auditable." So the shake is accepted, and its aim is stated: **auditab
 check and the shake are what let a reader trust the claims generator (and, after it, the class
 reader) without reading it line by line: the check refuses any part of the C++ the generator did not
 use, and the shake shows, by running both, that what it did use moves the statement as the C++
-moves. Not decided: the three questions at the end, each still open with its recommendation.
+moves. Not decided: the four questions at the end, each still open with its recommendation.
+
+### The broadest form (the owner, 2026-12-17)
+
+The owner, 2026-12-17, verbatim, extending the shake: "the broadest form is every parsed (accepted)
+sequence produces a tree that can change a proof (make it proved false, proved true). The set of
+these is the executable k4 of the meaning of "this in C++ means this in lean"."
+
+What it means, checked against this proposal and `docs/PROPOSAL_meaning-table.md` (read, not run):
+
+- **The rule.** For every sequence the readers accept, there is a context in which shaking it flips
+  a verdict: a claim that was PROVED becomes proved false (Lean proves `¬ Owed`, as `hunt_names.py`
+  does), or the reverse; and the C++, run, flips the same way. A node that no shake can flip any
+  verdict through is meaning dropped. Item 69's cast was one: `static_cast<uint8_t>( value ) != 77
+  || value < 1000` is false at 1101 and its shake without the cast is true there, so the right
+  verdicts are proved false and PROVED; the reader gave both one statement, so no shake of the cast
+  could flip anything. The no-change steps of point 2 (a parenthesis that groups nothing, a read, a
+  copy) and the rename of point 4 are exactly the ones whose shake must *not* flip: each is
+  witnessed by a pair that stays the same, verdict for verdict, in the C++ and in Lean.
+- **The executable K4.** "This in C++ means this in Lean" cannot be proved: the C++ standard is
+  prose, and the compiler, run, is the judge (SE1/T11). It is a K4. The set of witnesses *is* that
+  K4 made executable: per accepted construct, a pair (a C++ claim, its owed Lean statement) with the
+  shake that flips it, both verdicts checked, the Lean by the kernel and the C++ by running it. It
+  is never finished (no set of witnesses proves the K4), but each witness is a place it could have
+  been seen false and was not, and a construct with no witness is one where it could not have been.
+- **The meaning table.** Each row gains its witness set beside `Green` and `Meaning red`: a row
+  cited `C24@2` names the witnesses it was checked by, and a new version of the row runs them again.
+  A row with no witness is a construct whose meaning is unwitnessed: accepted on trust, and
+  countable, as the table counts rows with no meaning red today. The two columns are the two sides
+  of one check: a meaning red changes the row's Lean and asks the comparison to notice; a witness
+  changes the C++ and asks the verdict to follow. `prover/measure/mutate.py`'s mutations of a row
+  then measure its witnesses too: a mutant that no witness of its row flips the verdict of is a
+  witness set too weak (`docs/MEASURE_comparison.md` measured the comparison the same way).
+- **The READING line.** `reading checked` proves the tree is the tokens (`M_text`) and the model is
+  `Cxx.exec` of the tree (`M_agrees`), so what is left is the K4 itself, one clause of `Cxx.lean` per
+  construct; the witnesses test exactly those clauses. `reading trusted` leaves the reader in too,
+  and there a witness tests the reader and the row together. Neither line says today whether the
+  rows a class rests on are witnessed; the bundle could list the rows it cites with none
+  (a suggestion, not decided).
+- **The hunts.** `hunt_names.py` already makes the "proved false" half: `¬ Owed` at the values that
+  make a seeded claim false. `hunt_code.py`'s consistent rename is a staying witness for every name,
+  generated. Both become generators of the witness set, as above.
+- **Cost and order.** The shake's harness is unchanged by this; what changes is what it is for and
+  how it is counted. The witness set starts as item 69's: drop the cast and `uint8_t → uint16_t`
+  (flipping), a parenthesis that groups nothing (staying). It grows per construct family, the
+  claims reader's rows (F, and the A rows it reads) first, then family 1 of `Cxx.exec` (whose
+  readings are checked, so a witness there tests `Cxx.lean` alone), then the rest of `reader.py`.
+  Done, for the claims reader, is every construct it accepts with a flipping witness or on the
+  no-change list with a staying one (queue item 70).
 
 ## The owner's words
 
@@ -176,6 +224,9 @@ Ranges, in agent time, inferred from the sizes above, not measured:
    or 3304): announced as a refusal (REQ13/CON-2; a MAJOR version under queue item 66).
 3. **The shake harness** (the generator per construct, the Lean evaluation of a statement at values,
    the C++ run; for classes through `compare.py`): range 1 to 3 agent days, the claims half first.
+   Under the broadest form (Decided) its output is the witness set, recorded per row of the meaning
+   table, starting from item 69's three shakes; a witness per row of the rest of the table is more
+   work beyond this range, family by family (not estimated).
 
 The static part can land first, and alone: it needs no Lean and no compiler run. All of it is a
 prover change, so it is batched after the batches in flight (prover-needs-typedef,
@@ -186,7 +237,7 @@ their pins (replay, then repair).
 
 Questions 1 and 2 change what is built first (the shape of the static check, and which reader gets
 it first); question 3 changes only where the checks run, though its last part is the cheapest first
-step of all.
+step of all; question 4 changes how many witnesses a row needs.
 
 1. **Is the rule over nodes, with a short list of identity steps (a parenthesis; a conversion to
    the same type; a pointer cast; a member that holds no state), each stated in the meaning table
@@ -199,3 +250,10 @@ step of all.
    the static check on every run; the shake in `test_prooc.py`'s full run, seeded; and, separately and
    cheaply, run small of a claim taking seeded middle values too, on every run, which alone would
    have caught item 69.
+4. **Is one flipping witness per row enough, or one per property the row's pattern depends on?** A
+   row is a construct kind, but its meaning turns on properties (a cast's target width, a type's
+   signedness, `volatile`): item 69's cast would have a witness at `uint32_t → uint8_t` and still
+   none at `uint64_t → uint32_t` if one per row were the rule. Recommendation: one per property the
+   pattern names (the meaning table's check 3 already asks every property be named or refused), so
+   the witness set and the allow-list of properties are the same list; one per row as the first
+   step, item 69's first.
