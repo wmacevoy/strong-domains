@@ -1041,9 +1041,12 @@ and its length. Its bytes are copied into one of the class's arrays by `copy( to
 memcpy from the view (owed: both within); and it is handed on by `sub( i, n )`, a window of its own,
 or whole, to a method of the class's own or to a part's constructor, read as a view handed on
 (owed: within it). A constructor may take one. A method may give one back, made of the class's
-bytes or of a view, `const Strong::subarray<T> w( p, n ); return w;` (since 2026-12-08): owed that
-its n bytes at p lie within the array (or the view); one that may be written is of the class's array,
-not a view. What its caller does with it after is the caller's to keep: that the array is not
+bytes or of a view, `const Strong::subarray<const unsigned char*> w( p, n ); return w;` (since 2026-12-08): owed that
+its n bytes at p lie within the array (or the view). One that may be written (`subarray<unsigned char*>`) is
+refused as what a method gives back (since 2026-12-18, the Fable review of 2cf947c, finding 8: what is given
+back is not read, so the model left the class as it was, and its caller wrote the byte its invariant keeps
+below 4); a window to write is lent to a method, not given back by one. What its caller does with one it
+reads after is the caller's to keep: that the array is not
 changed while it reads (`sample/outside/twice.h`). The samples `Checksum` and `Kept` (`sample/view/`)
 are read so; and the program this was built for. A `Strong::fixed<N, of>` (the same `subarray.h`) is a window of N bytes by
 its type: it is read only at an index written out below N, and any other index is refused, so its
@@ -1190,18 +1193,37 @@ refused, in two places. **The class rule (`exchange.py`, every form):** a public
 method that is not const but a step or such a method (`model.changed_in`, what the model writes
 `me := ...` by; a plain end's `take`, which calls `receive` and `write_head`, passes: its user may
 call the step itself). Such a method hands a step only its parameters, literals and what steps gave
-back: it reads no field of the end and calls no method but those, since the model runs `act` of any
-input and `receive` of any term the network knows, any number of times in any order
+back: it reads no field of the end and calls no method but those, since the model runs `act` of what
+the user hands it and `receive` of any term the network knows, any number of times in any order
 (`Network.Reach`), but never `receive` of a term made of the end itself (red/rv103-take refused;
 rv103-act2, `act` called twice, accepted). So `write_head`, writing only the window it is lent, passes, and `rewind()` is refused. Held of
 every claim, not only the nonce's (a receiver's `forget()` taking a term again is refused alike). And
 an end has no constructor that takes something: a run starts from the end as its constructor of no
-arguments makes it. **The program lint (`lint.py`, `EXCHANGE_ENDS=A:B`, the ends' classes; `CLAIMS`,
+arguments makes it. An end is read whole, never under `only`: a method `only` leaves unread is in no
+tree, and no rule here sees it (since 2026-12-18, the Fable review of 2cf947c, finding 3: a `rewind()`
+left unread). No public or protected method but a step seals or opens with the end's cipher or key, names
+the cipher, or calls a method (of its own, or of a part holding a key) that does, const or not: what it
+seals is in no run (finding 7: a const `stamp( n, t )` sealed any term under any nonce its user named, and
+nonce 0 was sealed twice). **What the user hands `act`** (a plain or wire end; a wire end's `send` too) is,
+in the model, a secret atom alone (`Network.given i`), as a consumer's contract has it of a handle
+(`prover/FINDINGS.md`: "the end never reads, computes with or compares the handle beyond carrying it"). So
+`act` and `send` may only carry it (`carries_only`): into a local, a pair, the plain text of a seal, what
+they give back, or (`send`) a call of `act`; what holds it only sealed may be taken apart and asked of
+(term.h's functions read nothing of a seal's plain text) but not opened; it is never asked of (`is_pub`,
+`first`, `number`, ...), never a key or a nonce, never kept in a field (since 2026-12-18, finding 4: an
+`act` that sent a public term without moving its count on was PROVED, as no run of the model hands one).
+Then the end does the same whatever term it is handed: a run of the C++ is a run of the model with that
+term put for the atom, and every claim of what the end does (its nonces, its state) holds of it. **Trusted
+(a K4):** that what the user hands is a value the network does not know; a claim of what the network
+knows of `given_a` rests on it. **The program lint (`lint.py`, `EXCHANGE_ENDS=A:B`, the ends' classes; `CLAIMS`,
 the directories of the claims files):** nothing copies or moves an end, nor what holds one (a class
 with an end as a field, an element or a base): no constructor of it handed one, no `operator=`, no
 variable or braced list made from one that is there already, no structured binding or lambda that
-copies one, no function template handed one (`std::swap`, the program's own), no system template
-made of one (`std::optional<E>`), no class derived from one; but in the claims files, whose copies
+copies one or is made of one by an init capture (`[c = s]`), no function template or member of a class
+template's instance handed one (`std::swap`, the program's own `Cloner<E>::clone`), no system template
+made of one (`std::optional<E>`), no class derived from one, an instance of the program's own class
+template made of one (`Box<E>`) holding one as any class does (the last three since 2026-12-18, the Fable
+review of 2cf947c, finding 6); but in the claims files, whose copies
 say what a run holds. Unset, it checks nothing (`lint.py`'s head says what it does not see).
 **Trusted:** one pair of ends to a key, in one session: two ends of one name each made fresh seal
 from the same first nonce (seen by the fresh review of QUEUE 103; kept as stated trust, with no lint

@@ -3671,6 +3671,13 @@ def read_method(cursor, klass):
     if term is None and std_held(rt):
         refuse(cursor, "a method that gives back text (not yet: a copy of it, by value)")
     unread = rt.get_canonical().kind == TK.RECORD and term is None
+    if written_of(rt):
+        # What is given back is not read, so its model leaves the object as it was; a window that may be
+        # written lets the caller write the class's own bytes after, past its invariant (the Fable review of
+        # 2cf947c, finding 8: `place()` gave back the byte the invariant keeps below 4, set to 200).
+        refuse(cursor, "a method that gives back a window that may be written (`%s`): what it gives back is not "
+                       "read, and its caller may write the bytes it reaches, the class's own among them; give "
+                       "back a window of `const unsigned char*`, or take one lent" % rt.spelling)
     m = cxx.Method(cursor.spelling, cursor.is_const_method(), cursor.access_specifier == ci.AccessSpecifier.PUBLIC,
                    None if rt.get_canonical().kind == TK.VOID or unread else term or typ(klass, rt, cursor), place=where(cursor))
     m.decl = declared_at(cursor)
