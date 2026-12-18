@@ -1,0 +1,2 @@
+fable/p99/wide.h
+needs fable/p99/word.h word

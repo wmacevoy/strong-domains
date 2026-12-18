@@ -3334,6 +3334,12 @@ def pre_of(cursor, body, name):
     if tested and "_checked" not in name:
         refuse(cursor, "STRONG_CHECK in '%s', which is not a `_checked` way in: what is proved is called by "
                        "what is proved, and tests nothing when the program runs" % name)
+    if said and not tested and throws_said(cursor) is None and cursor.exception_specification_kind in (
+            ci.ExceptionSpecificationKind.BASIC_NOEXCEPT, ci.ExceptionSpecificationKind.COMPUTED_NOEXCEPT,
+            ci.ExceptionSpecificationKind.DYNAMIC_NONE):
+        # (the comparison tests a pre by a throw, which noexcept would make an end: the Fable review of 2c30391)
+        refuse(cursor, "'%s' says noexcept and pre( ... ): a contract its caller may break is not noexcept (what "
+                       "breaking it does is not said by `nothing is thrown`); say one" % name)
     return said, tested
 
 

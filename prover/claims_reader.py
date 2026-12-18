@@ -472,16 +472,23 @@ def no_specializations(tu, set_usrs):
     the set or of the prover's (bounded_of, all, leaves_nothing): the claim would be read against the
     template's model, and C++ would run the specialization (fresh review, 2026-12-16). In the claims
     file itself the grammar refuses it first; this is for the headers it includes, which the grammar
-    does not reach."""
+    does not reach. A member of a class template explicitly specialized for one instance (`template <>
+    bool kept_of<uint32_t, 0, 100>::least() ...`) is one too: its template is the member, whose class is
+    the set's (the Fable review of 2c30391, finding 2), so the template and each class around it are asked."""
     for c in tu.cursor.walk_preorder():
-        if c.kind not in (K.CLASS_DECL, K.STRUCT_DECL, K.FUNCTION_DECL, K.CXX_METHOD, K.CLASS_TEMPLATE_PARTIAL_SPECIALIZATION):
+        if c.kind not in (K.CLASS_DECL, K.STRUCT_DECL, K.FUNCTION_DECL, K.CXX_METHOD, K.CLASS_TEMPLATE_PARTIAL_SPECIALIZATION,
+                          K.CONSTRUCTOR, K.DESTRUCTOR, K.CONVERSION_FUNCTION, K.VAR_DECL, K.FUNCTION_TEMPLATE):
             continue
         t = ci.conf.lib.clang_getSpecializedCursorTemplate(c)
         if t is None or c.location.file is None or trusted(c.location.file.name):
             continue
-        if t.get_usr() in set_usrs or (t.location.file is not None and trusted(t.location.file.name)):
-            refuse(c, "a specialization of `%s`, a template of the set or of the prover's own: a claim is read "
-                      "against the template's model, never a specialization of it" % t.spelling)
+        x = t
+        while x is not None and x.kind not in (K.TRANSLATION_UNIT, K.NAMESPACE):     # (classes around it, not its namespace)
+            if x.get_usr() in set_usrs or (x.location.file is not None and trusted(x.location.file.name)):
+                refuse(c, "a specialization of `%s`, a template of the set or of the prover's own%s: a claim is read "
+                          "against the template's model, never a specialization of it"
+                          % (x.spelling, "" if x == t else " (its member `%s`)" % t.spelling))
+            x = x.semantic_parent
 
 
 def made_from(c):
@@ -890,8 +897,10 @@ class ProofReader:
             op = operator_of(e)
             if op in ("&&", "||"):
                 return self.made(Logic(op, self.cond(a, made), self.cond(b, made)), e)
-            if self.generic and op in ("<", ">"):
-                # (of T, a claim of every instance knows `<=` alone, as the template's proof does)
+            if self.generic and op in ("<", ">", ">=", "==", "!="):     # (`>=`: a T's own, not `<=` turned round)
+                # (of T, a claim of every instance knows `<=` alone, as the template's proof does: Lean's `=`
+                # is not C++'s `==` of every T, which at a floating T's NaN is false of a value and itself:
+                # the Fable review of 2c30391, finding 5)
                 refuse(e, "in a claim of every instance, `%s`: write it with `<=` and `!`" % op)
             if op in ("<=", "<", ">=", ">", "==", "!="):
                 if self.generic:

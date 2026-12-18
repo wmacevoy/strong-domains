@@ -8,7 +8,7 @@ import re
 import clang.cindex as ci
 from clang.cindex import CursorKind as CK
 
-from clang_edge import Unsupported, directive_marks, in_system, trigraph_at
+from clang_edge import Unsupported, compiler_chosen, directive_marks, in_system, system_roots, trigraph_at
 import claims_reader
 from cxxtypes import OPTIONS
 from reader import named_as, named_in, outer_constant, refuse, spaces_of
@@ -366,6 +366,7 @@ def subject_text(index, path, name, std, builtin, function=False, uses=(), needs
     # declaration where the window's header is not)
     include = ([("-I" + os.environ["SUBJECT"])] if os.environ.get("SUBJECT") else []) + TRUSTED_LAST
     tu = index.parse(path, args=["-x", "c++", "-std=" + std] + builtin + include + PRE_FLAGS, options=0x201)     # keep going past errors; and macros
+    compiler_free(tu)
     here = os.path.abspath(path)
     found = [(c, sp) for c, sp in find_class(tu.cursor, name, function=function)
              if c.location.file and os.path.abspath(c.location.file.name) == here]
@@ -373,6 +374,7 @@ def subject_text(index, path, name, std, builtin, function=False, uses=(), needs
         raise Unsupported("%s: %d definitions of a %s %s (one is wanted)" % (path, len(found), "function" if function else "class", name))
     c, spaces = found[0]
     USR_FOUND.append(c.get_usr())
+    no_specialization_of(tu, c)
     carried(tu, here, [c.extent])
     stands = not [d for d in tu.diagnostics if d.severity >= ci.Diagnostic.Error]
     if chunks is None:
@@ -490,12 +492,34 @@ def subject_text(index, path, name, std, builtin, function=False, uses=(), needs
     return "\n".join(out) + "\n", lines, "::".join(spaces + (name,))
 
 
+def compiler_free(tu):
+    """The file a TU was parsed from (whatever it is) and every file of the program's it includes (not a
+    system header, not the prover's own), held to clang_edge.compiler_chosen: no text that the compiler, its flags or a
+    header not read chooses (the Fable review of 2c30391, finding 3)."""
+    files = [os.path.realpath(i.include.name) for i in tu.get_includes()]
+    compiler_chosen(tu, [os.path.realpath(tu.spelling)] + [f for f in dict.fromkeys(files) if not claims_reader.trusted(f)
+                                                            and not any(f.startswith(r + os.sep) for r in system_roots())], COMMAND_LINE)
+
+
+def no_specialization_of(tu, c):
+    """Refused: of a class template read, a specialization of it, or of a member of it, anywhere in what
+    the file read includes (`template <> bool kept_of<uint32_t, 0, 100>::least() ...`): the class is
+    proved of every instance from the template's text, and C++ runs the specialization for that one (the
+    Fable review of 2c30391, finding 2). A claims file is held to the same (claims_reader.no_specializations)."""
+    if c.kind == CK.CLASS_TEMPLATE:
+        try:
+            claims_reader.no_specializations(tu, {c.get_usr()})
+        except claims_reader.Refused as e:
+            raise Unsupported(str(e))
+
+
 def closed_text(index, path, base, std, builtin, classes=None):
     """A closed set (since 2026-12-14; docs/QUEUE.md item 45, gap k): its base, the class `base` of the
     file, and every class of that file whose base it is, each as it stands, in its namespaces, in the
     order of the file. The reader takes the set to be the subclasses in the text read: these."""
     include = ([("-I" + os.environ["SUBJECT"])] if os.environ.get("SUBJECT") else []) + TRUSTED_LAST
     tu = index.parse(path, args=["-x", "c++", "-std=" + std] + builtin + include + PRE_FLAGS, options=0x201)
+    compiler_free(tu)
     here = os.path.abspath(path)
     found = [(c, sp) for c, sp in find_class(tu.cursor, base) if c.location.file and os.path.abspath(c.location.file.name) == here]
     if len(found) != 1:
@@ -584,6 +608,7 @@ def defined_text(index, path, name, std, builtin, only=False, usr=None, bodies=N
     the file binds to nothing there, not compiling, is refused)."""
     include = ([("-I" + os.environ["SUBJECT"])] if os.environ.get("SUBJECT") else []) + TRUSTED_LAST
     tu = index.parse(path, args=["-x", "c++", "-std=" + std] + builtin + include + PRE_FLAGS, options=0x201)
+    compiler_free(tu)
     here = os.path.abspath(path)
     data = open(path, "rb").read()
     if trigraph_at(data) is not None:

@@ -2017,6 +2017,17 @@ RED += [("fable 1 (t3): a zeroed byte ticked in a loop is never 20: was PROVED, 
          "Lamp clear step3", fable("c1"), 1, NOT_PROVED % "step3"),
         ("review 1, planted: a cleared byte stepped by 3 under each of five values is 0 after: was PROVED, false (15); now not proved",
          "Five clear step3", fable("p1"), 1, NOT_PROVED % "step3")]
+# The Fable review of 2c30391 (docs/reviews/2026-12-18-fable-soundness-2.md; QUEUE items 97 to 102): each
+# review case was PROVED on bc29f3c (its proofs the review's), and is refused now. Finding 1 (QUEUE 97):
+# an end whose receive or act says pre( ... ), whose broken-pre steps the network's runs left out.
+RED += [("fable2 1 (x3): an end's receive says pre( addr < 100 ): was PROVED, the key known at address 666; now refused",
+         "Teller Desk Teller_Desk", fable("x3"), 1, "Desk's receive says pre( ... )"),
+        ("fable2 1 (x4): an end's act says pre( count < 255 ): was PROVED, a nonce sealed twice at the 257th; now refused",
+         "Sealer Sink Sealer_Sink", fable("x4"), 1, "Sealer's act says pre( ... )"),
+        # (finding 1's note, QUEUE 102: a pre of a parameter Lean writes «from» made a model Lean refused)
+        ("fable2 note (fc-from): a pre of a parameter named from: was refused by Lean (the model's Decidable); now PROVED",
+         "Desk", fable("fc-from"), 0, "PROVED Desk"),
+        ("fable2 note, planted: a pre of a parameter named given: now PROVED", "Desk", fable("p102a"), 0, "PROVED Desk")]
 RED += meaning_reds() + [
     # D16: a part's invariant cannot be broken from the whole (its state is private, changed by its own
     # proved methods alone), so no class reaches the case; the pin is the other way: with the parts'
@@ -3217,7 +3228,15 @@ def frames_cases():
                               .replace('#include "../strong/term.h"', '#include "%s/strong/term.h"\n#include "%s/strong/subarray.h"' % (sample, sample))
                               .replace("class FramedSender", "class Peeking").replace("FramedSender()", "Peeking()")
                               .replace("  bool invariant() const", "  void peek( [[maybe_unused]] Strong::subarray<const unsigned char*> in ) noexcept {}\n\n  bool invariant() const"))
+        # (planted beside the Fable review of 2c30391, finding 1: an end over Strong::Frames whose act says pre)
+        expecting = os.path.join(d, "expecting.h")
+        open(expecting, "w").write(open(os.path.join(sample, "frames", "sender.h")).read()
+                                   .replace('#include "../strong/term.h"', '#include "%s/strong/term.h"' % sample)
+                                   .replace("class FramedSender", "class Expecting").replace("FramedSender()", "Expecting()")
+                                   .replace("void act( [[maybe_unused]] const Strong::Term& given ) noexcept",
+                                            "void act( [[maybe_unused]] const Strong::Term& given ) pre( count < 1000 )"))
         for f, c in (("frames/sender.h", "FramedSender"), ("frames/receiver.h", "FramedReceiver"), ("exchange/sender.h", "Sender"), (peek, "Peeking"),
+                     (expecting, "Expecting"),
                      ("frames/red/leak.h", "FramedLeak"), ("frames/fields.h", "Fields")):
             r = subprocess.run([sys.executable, os.path.join(HERE, "prooc.py"), os.path.join(sample, f), "--class", c, "--as", c,
                                 "--invariant-may-be-absent", "-o", gen], capture_output=True, text=True, cwd=HERE)
@@ -3226,7 +3245,8 @@ def frames_cases():
                                 ("Sender", "holds the key or a handle of the cipher (the rule: an end's bytes only through Strong::Frames", 1),
                                 ("Peeking", "takes or gives a byte window (the rule: an end's bytes only through Strong::Frames)", 1),
                                 # (docs/reviews/2026-12-15-fresh-review-frames.md, 1: its user's value's number as the nonce, in the clear)
-                                ("FramedLeak", "FramedLeak calls secret or secret_number (a codec's alone", 1)):
+                                ("FramedLeak", "FramedLeak calls secret or secret_number (a codec's alone", 1),
+                                ("Expecting", "Expecting's act says pre( ... )", 1)):
             r = subprocess.run([sys.executable, os.path.join(HERE, "exchange.py"), a, "FramedReceiver", "--frames", "-o", gen],
                                capture_output=True, text=True)
             check("frames: exchange.py --frames of %s: %s" % (a, "accepted" if code == 0 else "refused"),
@@ -3732,9 +3752,12 @@ REVIEWED_71 = [
 # The Fable review of 2026-12-18: the cases read alone (no Lean), FABLE above.
 FABLE_READS = [
     ("3 (t8): a #if after a comment on its line, in a claims file", "Box", "t8", "claims", 1, "a `#if` line"),
-    ("3 (t9): a #if after a comment on its line, in the class", "Box", "t9", "1", 2, "a preprocessor line in the text read"),
+    # (since QUEUE 99, refused earlier, by the conditional's name no file defines: compiler_chosen finds the
+    # directive by the same directive_marks, so the line after a comment is still seen)
+    ("3 (t9): a #if after a comment on its line, in the class", "Box", "t9", "1", 2,
+     "box.h:11: #if tests __glibc_clang_prereq, which no file of the program read here defines"),
     ("3, planted: a %:ifdef (the digraph) after a comment on its line, in the class", "Gate", "p91", "1", 2,
-     "a preprocessor line in the text read"),
+     "gate.h:14: #ifdef tests PROOC_RUN, which no file of the program read here defines"),
     ("5 (reader-7): a memset of a bool array with 2", "Flags", "reader-7", "1", 2, "a memset of an array of bool with the byte 2"),
     ("5, planted: a memset of part of a bool array with 7", "Bits", "p93", "1", 2, "the bytes of an array of bool"),
     ("7 (reader-10): a throw of runtime_error under THROWS( std::logic_error )", "N2", "reader-10", "1", 2,
@@ -3753,6 +3776,89 @@ FABLE_READS = [
     ("review 6, planted: THROWS( Fault ), Fault a member typedef, ::Fault thrown", "N7", "p6a", "1", 2,
      "`Fault` is not found as one class defined in the text read"),
 ]
+
+
+# The Fable review of 2c30391 (QUEUE items 98, 99, 101, 102), read alone (no Lean): each review case was read
+# on bc29f3c (and PROVED there with the review's proofs, docs/reviews/2026-12-18-fable-soundness-2.md), and is
+# refused now; and one planted beside each, of the same class. (what, classes, case, READ_ONLY, exit, expected)
+FABLE2_READS = [
+    ("2 (laws-7): a member of a class template specialized for one instance after it, in its file", "kept_of", "laws-7", "1", 2,
+     "a specialization of `kept_of`, a template of the set or of the prover's own (its member `least`)"),
+    ("2, planted: a member specialized in a header the class's file includes", "kept_of", "p98", "1", 2,
+     "a specialization of `kept_of`, a template of the set or of the prover's own (its member `number`)"),
+    ("3 (cxx-1): a class of model/ whose field's type is chosen by #ifdef __clang__", "Wide", "cxx-1", "1", 2,
+     "__clang__, a macro the compiler defines"),
+    ("3 (cxx-2): the same class read where it stands, its `needs` name chosen by #ifdef __clang__", "Wide", "cxx-2", "1", 2,
+     "__clang__, a macro the compiler defines"),
+    ("3 (cxx-4): a constant of a class of model/ that is __GNUC__", "Gate", "cxx-4", "1", 2, "__GNUC__, a macro the compiler defines"),
+    ("3, planted: a `needs` name chosen by a flag (#ifdef SMALL_WORDS) in a header the class's file includes", "Wide", "p99", "1", 2,
+     "#ifdef tests SMALL_WORDS, which no file of the program read here defines"),
+    ("note (fc-noexc): a noexcept method that says pre, which failed the comparison's compile", "Desk", "fc-noexc", "1", 2,
+     "'receive' says noexcept and pre( ... )"),
+    ("note, planted: a noexcept constructor that says pre", "kept_of", "p102b", "1", 2, "'kept_of' says noexcept and pre( ... )"),
+    ("5 (laws-4): `==` of two T in a claim of every instance, false at a floating T's NaN", "kept_of", "laws-4", "claims", 1,
+     "in a claim of every instance, `==`"),
+    ("5, planted: `!=` of two T in a claim of every instance", "kept_of", "p101", "claims", 1, "in a claim of every instance, `!=`"),
+    # The fresh review of QUEUE 97 to 102 (2026-12-18): each PROVED on the fixes before it, false as g++ builds it.
+    ("review F3 (r-f3): an #include whose name is made of __GNUC__", "Ring", "r-f3", "1", 2, "__GNUC__, a macro the compiler defines"),
+    ("review F4 (r-f4): `#ifndef W / #define W 1`, then #if W, which -DW=0 overrides", "Shelf2", "r-f4", "1", 2,
+     "#ifndef tests RING_WIDE, which a file #defines only where it is not yet defined"),
+    ("review F4, planted: the same default written `#if !defined( W )`", "Tally", "p-f4", "1", 2,
+     "#if tests TALLY_WIDE, which a file #defines only where it is not yet defined"),
+    ("review F6 (r-f6): a method declared `(pre)`, erased where called by the prover's -Dpre(x)=", "Odd", "r-f6", "1", 2,
+     "a declaration named pre"),
+    ("review F6, planted: a field named post", "Posted", "p-f6", "1", 2, "a declaration named post"),
+    ("review F7 (r-f7): `uses Pct`, whose from/ file says `class Safe`", "Pct Meter2", "r-f7", "1", 1,
+     "it uses Pct, whose from/ file names the class Safe"),
+    ("review F8 (r-f8): `>=` of two T in a claim of every instance, a T's own and not `<=` turned round", "bounded_of", "r-f8",
+     "claims", 1, "in a claim of every instance, `>=`"),
+]
+
+
+def fable2_reads():
+    """QUEUE items 98, 99, 101 and 102 (FABLE2_READS): each refused now, before Lean."""
+    for what, klass, case, ro, code, expect in FABLE2_READS:
+        got, out = prove(with_env(fable(case), READ_ONLY=ro), klass)
+        check("fable2 %s: refused" % what, got == code and expect in out, "(exit %d) %s" % (got, out.strip()[-300:]))
+    # Finding 7: the widths read are Clang's target's; a CXX for another target (c++ -m32: a long of 4 bytes) is refused.
+    with tempfile.TemporaryDirectory() as d:
+        cxx = os.path.join(d, "cxx-m32")
+        open(cxx, "w").write('#!/bin/sh\nexec c++ -m32 "$@"\n')
+        os.chmod(cxx, 0o755)
+        got, out = prove(with_env(lambda work: None, READ_ONLY="1", CXX=cxx), "Gauge")
+        check("fable2 7: a CXX of another target (c++ -m32): refused", got == 1 and "differ on the target" in out
+              and "__SIZEOF_LONG__" in out, "(exit %d) %s" % (got, out.strip()[-300:]))
+
+
+def stale_used():
+    """The Fable review of 2c30391, finding 4 (QUEUE item 100): a class it uses changed after both were
+    proved, then the user named alone, or every class named with the user first, with PROOF_CACHE=off.
+    Each was PROVED on bc29f3c, on the used class's old model (r1: Dial and Percent, the sample's; UBSan:
+    an index 945 of an array of 101) or old laws (planted, p100: Box and Cap, Cap seen through its laws);
+    each is refused now, before Lean. Needs Lean (each pair is proved first, in order)."""
+    for what, names, rel, old, new in (
+            ("r1, its model", ["Percent", "Dial"], "sample/stats/dial.h", "value( raw % 101 ) {}",
+             "value( raw % 101 + ( 1 / ( ( raw ^ 123456789 ) | 1 ) ) * 900 ) {}"),
+            ("planted (p100), its laws", ["Cap", "Box"], "sample/fable/p100/cap.h", "    if ( n > top ) {",
+             "    if ( n == 1000000 ) {\n      return n;\n    }\n    if ( n > top ) {")):
+        with tempfile.TemporaryDirectory() as d:
+            work = os.path.join(d, "w")
+            shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("build", "gen", "__pycache__"))
+            fable("p100")(work)
+            env = dict(os.environ, LEAN=LEAN, PYTHON=sys.executable, SUBJECT=os.path.join(work, "sample"), PROOF_CACHE="off")
+
+            def run(*klasses):
+                r = subprocess.run(["sh", os.path.join(work, "prove.sh")] + list(klasses), capture_output=True, text=True, env=env)
+                return r.returncode, r.stdout + r.stderr
+            got, out = run(*names)
+            check("fable2 4 (%s): both proved, in order" % what, got == 0, out.strip()[-300:])
+            replace(rel, old, new)(work)
+            user, used = names[1], names[0]
+            for order in ([user], [user, used]):
+                got, out = run(*order)
+                check("fable2 4 (%s): %s changed, %s named: refused" % (what, used, " ".join(order)),
+                      got == 1 and "FAIL: %s: it uses %s, which is not proved yet in this run" % (user, used) in out,
+                      "(exit %d) %s" % (got, out.strip()[-300:]))
 
 
 def fable_reads():
@@ -4158,6 +4264,11 @@ elif os.environ.get("ONLY") == "fable":     # (while working: QUEUE items 89 to 
     CASES.append(fable_reads)
     CASES.append(allowlist_cases)
     RED = [c for c in RED if c[0].startswith(("fable", "review"))]
+elif os.environ.get("ONLY") == "fable2":     # (while working: QUEUE items 97 to 102's cases alone; ONLY_LEAN=no: those with none)
+    CASES.append(fable2_reads)
+    if os.environ.get("ONLY_LEAN") != "no":
+        CASES.append(stale_used)
+    RED = [c for c in RED if c[0].startswith("fable2") and os.environ.get("ONLY_LEAN") != "no"]
 elif os.environ.get("ONLY") == "ingress":     # (while working: the ingress rule's cases alone)
     CASES.append(ingress_cases)
     RED = []
@@ -4188,6 +4299,7 @@ elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every c
     CASES.append(claims_window_cases)
     CASES.append(reader_no_drop_cases)
     CASES.append(fable_reads)
+    CASES.append(fable2_reads)
     CASES.append(mutations_found)
     CASES.append(looping_asks)
     CASES.append(window_asks)
@@ -4223,6 +4335,7 @@ else:
     CASES.append(claims_window_cases)
     CASES.append(reader_no_drop_cases)
     CASES.append(fable_reads)
+    CASES.append(fable2_reads)
     CASES.append(mutations_found)
     CASES.append(name_hunt)
     CASES.append(code_hunt)
@@ -4234,4 +4347,5 @@ else:
     CASES.append(domain_cases)
     CASES.append(contract_cache_cases)
     CASES.append(replay_key_cases)
+    CASES.append(stale_used)
 sys.exit(run_cases([(f.__name__, f) for f in CASES] + red_cases()))

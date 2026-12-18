@@ -153,3 +153,190 @@ def directive_marks(tokens):
         first, line = t.location.line != line, t.extent.end.line
         if first and t.spelling in ("#", "%:"):
             yield i, t
+
+
+CONDITIONALS = ("if", "ifdef", "ifndef", "elif", "elifdef", "elifndef")
+CONTRACTS = "__cpp_contracts"       # whether C++26's pre is the language's: it chooses only the shim
+
+
+def _items(tu, f):
+    """The file `f` as Clang lexes it: each directive, [its word, the identifiers on its lines, its line],
+    and each line of code, ["", the identifiers on it, its line], in order (comments left out)."""
+    data = open(f, "rb").read()
+    lines = data.split(b"\n")
+    toks = [t for t in tu.get_tokens(extent=tu.get_extent(f, (0, len(data)))) if t.kind != ci.TokenKind.COMMENT]
+    starts = {i for i, _ in directive_marks(toks)}
+    out, i = [], 0
+    while i < len(toks):
+        t = toks[i]
+        if i in starts:
+            end = t.location.line
+            while end <= len(lines) and lines[end - 1].rstrip().endswith(b"\\"):
+                end += 1        # (a directive continued on the next line)
+            j = i + 1
+            while j < len(toks) and toks[j].location.line <= end and j not in starts:
+                j += 1
+            words = [x.spelling for x in toks[i + 1:j]]
+            out.append([words[0] if words else "", words[1:], t.location.line])
+        else:
+            j = i
+            while j < len(toks) and toks[j].location.line == t.location.line and j not in starts:
+                j += 1
+            out.append(["", [x.spelling for x in toks[i:j]], t.location.line])
+        i = j
+    return out
+
+
+def compiler_chosen(tu, files, allowed=()):
+    """Refused: in `files` (paths of the program's files the text is read from), what the compiler decides
+    rather than the text. The prover reads the program as Clang preprocesses it, with no build's flags,
+    and another compiler builds it (prove.sh's CXX, the adopter's build): where the text depends on which
+    compiler, its version, its target or its flags, what is proved is of one program and what runs is
+    another (the Fable review of 2c30391, finding 3: `#ifdef __clang__` around a typedef, `K = __GNUC__`).
+    So, in those files:
+    - no name of a macro the compiler defines itself (Clang's: its definition is in no file; the list is
+      Clang's own, not written here), anywhere;
+    - a conditional (`#if`, `#ifdef`, `#elif`, ...) tests only names some one of the files #defines, or
+      `allowed` (the macros the prover gives on the command line, pre and post, which every reading gives alike),
+      and #defines outside a conditional on that name: `#ifndef X / #define X 1 / #endif` is a default a
+      build's -DX=0 overrides (the fresh review of QUEUE 97 to 102, F4), but for the file's include guard
+      (its first directive `#ifndef X`, its second `#define X`, its last the `#endif` of the first);
+    - an #include's operand names no macro the compiler defines (`#include NAME( __GNUC__ )`: F3);
+    - but for the contracts' shim: a conditional on __cpp_contracts, each of whose groups #defines or
+      #undefs only pre, post, or a name with no body that nothing but such a group and its #undef names
+      (STRONG_PRE_IS_NOTHING): pre( ... ) and post( ... ) are read by their words either way."""
+    files = [os.path.realpath(f) for f in dict.fromkeys(files)]
+    builtin = set()
+    for m in tu.cursor.get_children():
+        if m.kind == ci.CursorKind.MACRO_DEFINITION and m.location.file is None:
+            builtin.add(m.spelling)
+    builtin -= set(allowed) | {CONTRACTS}
+    items = {f: _items(tu, f) for f in files}
+
+    def tested(words):
+        return [w for w in words if re.match(r"[A-Za-z_]\w*$", w) and w != "defined"]
+
+    def groups(keys):
+        """Each item of each file, with whether it is in a group a conditional on one of `keys` chooses: one
+        that tests it, and every later group of the same #if (an #elif or #else after it)."""
+        for f in files:
+            shim = []
+            for it in items[f]:
+                word = it[0]
+                if word in ("if", "ifdef", "ifndef"):
+                    shim.append(bool(keys & set(tested(it[1]))))
+                    yield f, it, any(shim[:-1])
+                    continue
+                if word in ("elif", "elifdef", "elifndef") and shim and keys & set(tested(it[1])):
+                    shim[-1] = True
+                if word == "endif" and shim:
+                    shim.pop()
+                    yield f, it, any(shim)
+                    continue
+                yield f, it, any(shim)
+    def defaulted():
+        """The names some file #defines only inside a conditional that tests the same name, not its guard."""
+        out, kept = set(), set()
+        for f in files:
+            its = [it for it in items[f] if it[0]]
+            guard = None
+            if len(its) >= 3 and its[0][0] == "ifndef" and len(its[0][1]) == 1 and its[1][0] == "define" \
+                    and its[1][1] == its[0][1] and its[-1][0] == "endif":
+                depth = 0
+                for n, it in enumerate(its):
+                    depth += it[0] in ("if", "ifdef", "ifndef")
+                    depth -= it[0] == "endif"
+                    if depth == 0:
+                        break
+                guard = its[0][1][0] if n == len(its) - 1 else None
+            stack = []
+            for n, it in enumerate(its):
+                if it[0] in ("if", "ifdef", "ifndef"):
+                    stack.append(set() if (n == 0 and guard) else set(tested(it[1])))
+                elif it[0] in ("elif", "elifdef", "elifndef") and stack:
+                    stack[-1] |= set(tested(it[1]))
+                elif it[0] == "endif" and stack:
+                    stack.pop()
+                elif it[0] == "define" and it[1]:
+                    (out if any(it[1][0] in t for t in stack) else kept).add(it[1][0])
+        return out - kept
+    plain, flags = set(allowed), set()
+    for f, (word, words, line), inside in groups({CONTRACTS}):
+        if word == "define" and words:
+            (flags if inside and words[0] not in ("pre", "post") else plain).add(words[0])
+    flags -= plain
+    dflt = defaulted() - set(allowed)
+    plain -= dflt
+    for f, (word, words, line), inside in groups({CONTRACTS} | flags):
+        at = "%s:%d" % (os.path.basename(f), line)
+        if word in ("", "define", "undef") or word not in CONDITIONALS:
+            for w in (words if word in ("", "include", "include_next") else words[1:] if word == "define" else []):
+                if w in builtin:
+                    raise Unsupported("%s: %s, a macro the compiler defines: its value is the compiler's (which one, its "
+                                      "version, its target, its flags), and the prover reads with Clang's while another "
+                                      "compiler may build the program" % (at, w))
+                if w in flags:
+                    raise Unsupported("%s: %s, which is #defined only under __cpp_contracts: what the compiler chooses" % (at, w))
+        if inside and not (word in ("else", "endif", "undef") or word in CONDITIONALS
+                           or (word == "define" and words and (words[0] in ("pre", "post") or words[0] in flags)
+                               and (len(words) == 1 or (words[1] == "(" and words[-1] == ")" and ")" not in words[:-1])))):
+            raise Unsupported("%s: in a conditional on __cpp_contracts, what is not a #define of pre, post or a flag with no "
+                              "body: what the compiler chooses there is more than the contracts' shim" % at)
+        if word in CONDITIONALS:
+            for w in tested(words):
+                if w in builtin:
+                    raise Unsupported("%s: #%s tests %s, a macro the compiler defines: the compiler chooses what is read" % (at, word, w))
+                if w in dflt:
+                    raise Unsupported("%s: #%s tests %s, which a file #defines only where it is not yet defined: a "
+                                      "default, which a build's -D%s overrides" % (at, word, w, w))
+                if w not in plain and w != CONTRACTS and w not in flags:
+                    raise Unsupported("%s: #%s tests %s, which no file of the program read here defines: the compiler, a "
+                                      "flag or a header not read decides it, and what is read here may not be what is "
+                                      "compiled" % (at, word, w))
+
+    no_declared(tu, files, allowed)
+
+
+def no_declared(tu, files, names):
+    """Refused: a declaration in `files` whose name is one of `names`, the macros the prover gives on the
+    command line (`-Dpre(x)=`): the prover reads every `pre( x )` as nothing, and a build without that flag
+    calls what is declared (`void (pre)( uint32_t v )`, the fresh review of QUEUE 97 to 102, F6)."""
+    def walk(c):
+        for d in c.get_children():
+            f = d.location.file
+            if f is None or os.path.realpath(f.name) not in files:
+                continue
+            if d.kind.is_declaration() and d.spelling in names:
+                raise Unsupported("%s:%d: a declaration named %s, which the prover reads as its own macro (it erases "
+                                  "`%s( ... )`) and a build calls" % (os.path.basename(f.name), d.location.line, d.spelling, d.spelling))
+            walk(d)
+    walk(tu.cursor)
+
+TARGET = re.compile(r"__(SIZEOF_\w+|CHAR_BIT|BYTE_ORDER|CHAR_UNSIGNED)__$")
+
+
+def target_differs(cxx):
+    """Where the compiler `cxx` (prove.sh's CXX) and the Clang the prover reads with differ on the target:
+    the size of each type both name (__SIZEOF_LONG__, __SIZEOF_SIZE_T__, ...), the bits of a char, whether
+    a char is unsigned, the byte order. The model's widths are Clang's (`unsigned long` and `size_t` as
+    its target has them): a list of each difference, empty where none (the Fable review of 2c30391,
+    finding 7). What it does not cover: a build for another target than CXX's (prover/README.md)."""
+    said = subprocess.run([cxx, "-dM", "-E", "-x", "c++", "-std=c++17", os.devnull], capture_output=True, text=True, check=True).stdout
+    theirs = {m.group(1): m.group(2).strip() for m in re.finditer(r"^#define (\S+) ?(.*)$", said, re.M) if TARGET.match(m.group(1))}
+    configure_libclang()
+    tu = ci.Index.create().parse("prooc_target.cpp", args=["-x", "c++", "-std=c++17"] + builtin_args(),
+                                 unsaved_files=[("prooc_target.cpp", "")], options=0x201)
+    ours = {m.spelling: " ".join(t.spelling for t in list(m.get_tokens())[1:]) for m in tu.cursor.get_children()
+            if m.kind == ci.CursorKind.MACRO_DEFINITION and m.location.file is None and TARGET.match(m.spelling)}
+    return ["%s: %s %s, Clang %s" % (n, cxx, theirs.get(n, "(none)"), ours.get(n, "(none)")) for n in sorted(set(theirs) | set(ours))
+            if (n in theirs and n in ours and theirs[n] != ours[n]) or (n == "__CHAR_UNSIGNED__" and (n in theirs) != (n in ours))]
+
+
+if __name__ == "__main__":     # python clang_edge.py --target CXX: prove.sh, once a run
+    import sys
+    if sys.argv[1:2] != ["--target"] or len(sys.argv) != 3:
+        sys.exit("usage: python clang_edge.py --target CXX")
+    differs = target_differs(sys.argv[2])
+    for d in differs:
+        print("prover: the target: %s" % d, file=sys.stderr)
+    sys.exit(1 if differs else 0)

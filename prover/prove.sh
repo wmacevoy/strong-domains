@@ -26,6 +26,10 @@ LIB=ProocCore,Prooc,Network,NetworkFacts,Frames,Cxx
 replay() { "$PYTHON" "$home/replay.py" "$@" 2>>build/replay.log; }
 cached() { [ "${PROOF_CACHE:-on}" != off ] && [ -n "$2" ] && [ -f "build/$1" ] && [ "$(cat "build/$1")" = "$2" ]; }
 mkdir -p build gen
+# What is read is Clang's reading, and what is compared and run small is $CXX's: the two agree on the
+# target's widths (a long, a size_t, a pointer, a char's sign), or nothing is proved (the Fable review of
+# 2c30391, finding 7). A build for another target than $CXX's is the adopter's to keep (README, What is trusted).
+"$PYTHON" -W ignore "$home/clang_edge.py" --target "$CXX" || { echo "FAIL: $CXX and the Clang the prover reads with differ on the target (above)"; exit 1; }
 export LEAN_PATH=build
 if [ -z "$READ_ONLY" ]; then
     cp "$home/ProocCore.lean" "$home/Prooc.lean" "$home/Network.lean" "$home/NetworkFacts.lean" "$home/Frames.lean" "$home/Cxx.lean" "$home/Audit.lean" build/      # lean reads only what is under the directory it runs in
@@ -219,8 +223,14 @@ for c in "$@"; do
         source="$SUBJECT/$rel"
         uses=""                             # further lines, "uses U": a class its methods take as a parameter, or it has as a part
         for u in $(sed -n 's/^uses //p' "from/$c"); do
-            [ -n "$READ_ONLY" ] || [ -f "build/${u}Proof.olean" ] || { echo "FAIL: $c: it uses $u, which is not proved yet: name $u before it"; exit 1; }
+            # U proved in this run, before C, as an exchange's ends are: its model, laws and keys are then of
+            # U's text today. A build/UProof.olean of an earlier run may be of a text since changed (the Fable
+            # review of 2c30391, finding 4: C was PROVED on U's stale model, with the cache off as well).
+            [ -n "$READ_ONLY" ] || case " $before " in *" $u:"*) ;; *) echo "FAIL: $c: it uses $u, which is not proved yet in this run: name $u before it"; exit 1 ;; esac
             read -r urel ukind ucname < "from/$u"
+            # U the domain is the class named U: one that says `class NAME` is read by its spelling U where C stands,
+            # not as NAME, whose model it was proved of (the fresh review of QUEUE 97 to 102, F7)
+            [ "$ukind" != class ] || [ "${ucname:-$u}" = "$u" ] || { echo "FAIL: $c: it uses $u, whose from/ file names the class $ucname: a class used is named by its own name"; exit 1; }
             uses="$uses --uses $SUBJECT/$urel:$u"
             [ "$ukind" != function ] || uses="$uses --uses-option $u:function:${ucname:-$u}"     # a function of the set it calls
             # and what it is read with, as its own from/ file says: its `only`, and where its methods are defined
@@ -453,7 +463,7 @@ for c in "$@"; do
             sha256sum "claims/$c.claims.cpp" "gen/${c}ClaimsOwed.lean" "proofs/${c}ClaimsProof.lean"; (cd "$home" && sha256sum claims.py claims_reader.py model/forall.h)
             cat "build/${c}Claims.audit"
         } >> "build/$c.bundle"
-        echo "PROVED $c, as claims/$c.claims.cpp says it: $(grep -c -E '(HOLDS|PROVE)\(' "claims/$c.claims.cpp") HOLDS in $(grep -c -E '^(CLAIM|PROOF)\(' "claims/$c.claims.cpp") claims, every round of every loop"
+        echo "PROVED $c, as claims/$c.claims.cpp says it: $(grep -c -E '(HOLDS|PROVE)\(' "claims/$c.claims.cpp") HOLDS in $(grep -c -E '^(CLAIM|CLAIM_OF_EVERY|PROOF)\(' "claims/$c.claims.cpp") claims, every round of every loop"
     fi
     if [ -n "$laws" ]; then
         if [ -z "$lean_hit" ]; then

@@ -34,7 +34,7 @@ from cxxtypes import ABI_V4, OPTIONS, READ
 import reader
 import stage
 import treefile
-from subject import PRE_FLAGS, file_scope, named_as, spaces_of, subject_text, with_pre
+from subject import PRE_FLAGS, compiler_free, file_scope, named_as, no_specialization_of, spaces_of, subject_text, with_pre
 
 
 def main():
@@ -156,6 +156,8 @@ def main():
             for d in fatal:
                 print("prooc: %s" % d, file=sys.stderr)
             return 1
+        if not wanted:      # (a class read where it stands is held to it where subject_text parses its file; its macros recorded, 0x200)
+            compiler_free(index.parse(here, args=flags + PRE_FLAGS, unsaved_files=[(here, text)], options=0x201))
         for inc in tu.get_includes():     # (and of each file of the program's it includes: what it says is read too)
             f = os.path.realpath(inc.include.name)
             if not any(f.startswith(r + os.sep) for r in system_roots()) and trigraph_at(open(f, "rb").read()) is not None:
@@ -164,6 +166,8 @@ def main():
         classes = file_scope(tu.cursor, here, "function" if args.function else bool(args.klass))
         if not classes:
             raise Unsupported("%s: no class at file scope" % path)
+        for c in classes:
+            no_specialization_of(tu, c)
         if wanted:          # the classes it uses stand before it in the text: they are read as parameters' types
             classes = [c for c in classes if named_as(spaces_of(c), c.spelling, wanted)]
         else:               # a closed set's classes are read where a class holds a value of it, not alone

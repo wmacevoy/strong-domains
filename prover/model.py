@@ -644,7 +644,7 @@ def pre_def(k, name, bound, conds, of, tested=False):
     model is `none` where it is not so: so a caller that is proved safe has kept it. Or, of a way
     in for code that is not proved, what it tests: the process ends where it is not so. (Each
     condition is pure: the reader refused one that could fail to have a value.)"""
-    names = " ".join(re.findall(r"\((\w+) :", bound))
+    names = " ".join(re.findall(r"\((«?\w+»?) :", bound))     # (a name Lean keeps for itself, `from`, is written «from»)
     return ["/-- WHAT IS TESTED, when the program runs, at the head of %s: the process ends, saying who called, if it is not so. -/" % of.replace("`pre(...)`", "`STRONG_CHECK`") if tested else
             "/-- WHAT IS EXPECTED OF THE CALLER of %s. Not checked when the program runs: owed by whoever calls. -/" % of,
             "def %s_pre%s : Prop := %s" % (name, bound, " ∧ ".join(t for t, _ in conds)), "",

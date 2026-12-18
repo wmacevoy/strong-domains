@@ -14,7 +14,9 @@
 > includes may change what a name in a body means (binding equality, which would close it, needs the
 > file's compile flags in `from/`: the owner's call); a local of a used class declared in a loop; and
 > this batch's last fixes (no preprocessor line in carried text; `needs`, outside and closed-set text
-> checked) have not been reviewed again. This notice comes down when those are closed and reviewed. See
+> checked) have not been reviewed again; and what the program around a class may still do unread
+(an end's other methods, a specialization in a header not read, `-DNDEBUG`: QUEUE item 103, since
+2026-12-18). This notice comes down when those are closed and reviewed. See
 > `prover/FINDINGS.md`.
 
 # prover — a spike: C++ is the source, and the product is a proof
@@ -251,6 +253,25 @@ Chosen on purpose (SE1/U4), and all of it outside the proof:
   do to a term keeps every merge of users' values (`Network.Sound`, `Ops.sound`), so none tells one
   user's value from another, nor whether two are equal: only a `pub` may be a nonce, and only the key or
   a `pub` a key (`Ops.sealable`; of anything else `seal` gives `pub 0` and `opens` false).
+- **What is read is what is compiled, for one target.** The prover reads the program as Clang
+  (libclang) preprocesses it, with none of a build's flags, and `$CXX` compiles what is compared and
+  run small. So text whose meaning the compiler chooses is refused (since 2026-12-18, the Fable review
+  of 2c30391, finding 3; `clang_edge.compiler_chosen`): in the class's file and every file of the
+  program's it includes, a macro the compiler defines itself (`__GNUC__`, `__clang__`, ...: the list
+  is Clang's own), named anywhere, and a conditional (`#if`, `#ifdef`, ...) that tests a name no file
+  read defines (the compiler's, a `-D` flag's, or one a header not read would give), but for the
+  contracts' shim (`#ifndef __cpp_contracts`, defining only `pre`, `post` and flags with no body), or a
+name a file defines only as a default (`#ifndef W / #define W 1`, which `-DW=0` overrides; an include
+guard aside); an `#include` whose name is made of the compiler's macro; and a declaration named `pre` or
+`post`, which the prover's `-Dpre(x)=` erases where it is called (the fresh review of QUEUE 97 to 102,
+F3, F4, F6). And
+  `prove.sh` refuses a `$CXX` whose target differs from Clang's in a type's size, a char's bits or
+  sign, or the byte order (finding 7). **Trusted:** that the build that ships is for `$CXX`'s target;
+that it does not define `NDEBUG` where a class asserts (`assert` is read as ending the process, and
+`<assert.h>`'s `#ifdef NDEBUG` is a system header's: F5; QUEUE item 103);
+  and that a header the prover does not find (a claims file's stub is empty, `prove.sh`) gives
+  nothing that changes the class: no specialization of its member (one seen is refused), no macro (a
+  conditional on one is refused, as no file read defines it), nothing else (finding 8).
 - **Lean runs a proof file's commands while it checks it.** `prove.sh` finds a proof file that
   writes over what it is checked against, and no more than that: a proof from a stranger is checked
   in a sandbox.
@@ -313,7 +334,10 @@ caller, or may throw, owed at the call as at a method's. `Measure::greater`, the
 text it calls is written with.
 
 **What a method expects of its caller is said by a type.** A parameter may be a value of another
-class read here (`from/C` has a further line, `uses U`). What is owed of the method is then owed
+class read here (`from/C` has a further line, `uses U`), proved in the same run before it
+(`prove.sh U C`; since 2026-12-18, a `build/UProof.olean` of an earlier run is not enough: U's text
+may have changed since, the Fable review of 2c30391, finding 4), and whose `from/U` names U itself, not
+`class NAME` (C++ binds the spelling U where C stands: F7 of the fresh review of QUEUE 97 to 102). What is owed of the method is then owed
 only for values that satisfy `U`'s invariant, which `U`'s own proof shows of every value its
 constructor and methods can make. A constructor may take arguments: it is owed to establish the
 invariant whatever they are. So nothing is checked when the value is used, and nothing is trusted
@@ -751,6 +775,15 @@ holds of an unsigned or a signed integer, a `double` and a `float` alike. `bound
 whose constructor expects that of its caller. The model is compared with the C++ at four types
 (`uint64_t`, `int64_t`, `double`, `float`), a value crossing as its bits, so that the infinities and
 what is not a number are tried. A `static_assert` in a class is the compiler's, and is passed over.
+A specialization of the template, or of one of its members for one instance (`template <> bool
+C<uint32_t, 0, 100>::least() const ...`), wherever the class's file or a claims file can see it, is
+refused: C++ runs it for that instance, and the proof is of the template's text (since 2026-12-18, the
+Fable review of 2c30391, finding 2). **Trusted:** that no file the prover does not read declares one
+before an instance is used (a header the program includes before the user's: the fresh review of QUEUE
+97 to 102, F2; QUEUE item 103). In a claim of every instance two T compare by `<=` alone, so
+`<`, `>`, `>=`, `==` and `!=` of two T are refused: Lean's `=` is not C++'s `==` at a floating T's NaN (finding 5),
+nor `≥` a T's own `>=` (F8). **Trusted:** that a T's copy and `<=` run no code that throws or ends
+(a T whose copy throws makes the constructor throw: F8's note): of the integer and floating types, so.
 
 A class may take and make a value of such a template at an unsigned type and whole-number bounds
 (`sample/strong/tank.h`): it is given the template's invariant at those bounds, and owes the
@@ -1017,7 +1050,16 @@ on, the rule's refusals).
 **What is claimed of an exchange** (since 2026-12-12, `claims/Sender_Receiver.claims.cpp`;
 REQ8/PRO-1 to REQ8/PRO-3). Two classes proved earlier in the run, each with a constructor of no
 arguments and `Strong::Term receive( const Strong::Term& )` (or `receive( uint64_t from, const Strong::Term& )`, below) and `act( const Strong::Term& )`, are the
-two ends of an exchange (`exchange.py` writes them as `Network.End`s, `gen/A_BExchange.lean`). What
+two ends of an exchange (`exchange.py` writes them as `Network.End`s, `gen/A_BExchange.lean`).
+Neither end's `receive` or `act` (nor, in the forms below, `take`, `send`, `receive_gives`,
+`act_gives`, nor a codec's `load` or `number`) may say `pre( ... )`: their callers are the network and
+the end's user, who keep no precondition, and the model of a broken `pre` is a step not taken, which
+the C++ takes (since 2026-12-18, the Fable review of 2c30391, finding 1: a sender whose `act` said
+`pre( count < 255 )` was PROVED to seal no nonce twice, and sealed nonce 0 again at the 257th).
+**Trusted, of the plain and wire forms:** that the end's user calls nothing of it but those methods and
+its const ones, and does not copy an end into a second sender: a public `rewind()` setting the count
+back, or a copy, seals one nonce twice, though what is claimed is PROVED (the fresh review of QUEUE 97
+to 102, F1). Over `Strong::Frames` the lint holds that (FRAMED_ENDS); of the others, QUEUE item 103. What
 is claimed of every run the network can make of them is written as a test, `claims/A_B.claims.cpp`,
 in the words of `model/runs.h`:
 

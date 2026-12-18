@@ -81,8 +81,15 @@ def plain(k):
 
 def one_call(k, name):
     """k's method `name`, if its model is one call of it: no fuel, no world, no throw, not ending, not
-    calling itself; else None."""
+    calling itself; else None. One that says pre( ... ) is refused: its model is `none` where the pre is
+    broken, which Network.Reach reads as a step not taken, while its callers here are the network and
+    the end's user, which hand it anything and are proved of nothing, and the C++ runs the step (the
+    Fable review of 2c30391, finding 1). So is a codec's load or number (any head the network sends)."""
     for m in k.methods:
+        if m.name == name and m.pre:
+            sys.exit("exchange: refused: %s's %s says pre( ... ): its callers in an exchange are the network and the "
+                     "end's user, who keep no precondition; a step that breaks it would be left out of the runs, "
+                     "and the C++ takes it" % (k.name, name))
         if m.name == name and plain(k) and not (m.fuel or m.world or m.throws or m.ends or m.rec):
             return m
     return None

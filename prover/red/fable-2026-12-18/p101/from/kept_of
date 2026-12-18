@@ -1,0 +1,2 @@
+fable/p101/kept.h
+compared no at a floating T the comparison prints NaNs of other bits than Lean does (a false alarm)
