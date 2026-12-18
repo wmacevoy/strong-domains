@@ -200,6 +200,6 @@ to fail, and the map says what is and is not shown.
 
 ## Where things are
 
-- **Working set:** `docs/` — `REQUIREMENTS_v13` (v1 to v12 kept; v13's words are the agent's, from the owner's answers of 2026-12-16, for him to accept or correct), `DESIGN_v1`, `QUEUE`, `FINDINGS`
+- **Working set:** `docs/` — `REQUIREMENTS_v14` (v1 to v13 kept; v13 accepted 2026-12-18; v14's words are the agent's, from the three parts the owner accepted on 2026-12-18, for them to accept or correct), `DESIGN_v1`, `QUEUE`, `FINDINGS`
 - **How to develop this way:** `docs/STRONG_DOMAINS.md` — the shape, and 41 guidelines (a draft).
 - **Agents:** read `AGENTS.md` (a copy of the guide's, v1.8, unedited) and this file before acting.
