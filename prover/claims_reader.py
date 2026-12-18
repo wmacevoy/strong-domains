@@ -26,7 +26,7 @@ import re
 import clang.cindex as ci
 from clang.cindex import CursorKind as K, TypeKind as TK
 
-from clang_edge import declared_at, directive_marks, in_system, operator_of, trigraph_at
+from clang_edge import NO_ASSERT, declared_at, directive_marks, in_system, operator_of, trigraph_at
 from cxxtypes import Int
 from cxx import walk
 from cxx import (Bin, Cmp, Conv, Lit, LNot, Logic, Name,
@@ -416,6 +416,8 @@ def grammar(tu, source, files):
         if not mine(c):
             continue
         if c.kind == K.MACRO_INSTANTIATION:
+            if c.spelling == "assert":
+                no(c.location.line, NO_ASSERT)
             d = c.referenced
             f = d.location.file if d is not None else None
             if f is None or not (in_system(d.location) or own_header(f.name)):

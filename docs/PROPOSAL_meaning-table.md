@@ -222,7 +222,7 @@ only, outside prove.sh (`sh spike-tree/red.sh`, 18 ways wrong).
 | C11 | `break` | 1805 | `return .done` | - | **none** (only `sample/bottle/bottle.h`, not proved) | none |
 | C12 | `continue` | 1807 | the step read again, `.next` | - | **none** | none |
 | C13 | `throw E( literals )` | 1810 | `.thrown`, the state as it is (m:565-567) | what is thrown is not read; its constructor commits no memory error | Ration, Mark, Pile | none |
-| C14 | `assert( c )` | 1578 | `if ¬c then .ended` | `NDEBUG` is not defined (refused where it is) | Latch, Seats | none |
+| C14 | `assert( c )` (refused since 2026-12-18, QUEUE 103; the row's ended branch is `if c then abort()`'s, C15) | 1578 | `if ¬c then .ended` | `NDEBUG` is not defined (refused where it is) | none since QUEUE 103 (Latch, Seats until then) | none |
 | C15 | `exit`, `_exit`, `_Exit`, `abort()` | 1580 | `.ended` | nothing of the program runs after it | Fuse (`exit` only) | none |
 | C16 | `fprintf( stderr, literals )` just before an end | 1571 | passed over | it reads nothing of the program's | Fuse | none |
 | C17 | a method of the class called as a statement | 1702 | `me := (C.m me ...).1` (m:504) | - | Shelf | none |

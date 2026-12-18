@@ -106,17 +106,17 @@
      "parens": 0,
      "stmts": [
       {
-       "~": "End",
+       "~": "Ite",
        "place": "Latch.subject.hpp:37:5",
        "parens": 0,
        "c": {
         "~": "Cmp",
-        "place": "Latch.subject.hpp:37:5",
+        "place": "Latch.subject.hpp:37:10",
         "parens": 0,
-        "op": "<",
+        "op": ">=",
         "a": {
          "~": "Conv",
-         "place": "Latch.subject.hpp:37:5",
+         "place": "Latch.subject.hpp:37:10",
          "parens": 0,
          "src": {
           "~": "Int",
@@ -132,7 +132,7 @@
          },
          "e": {
           "~": "Name",
-          "place": "Latch.subject.hpp:37:5",
+          "place": "Latch.subject.hpp:37:10",
           "parens": 0,
           "x": "at",
           "what": "param",
@@ -143,7 +143,7 @@
         },
         "b": {
          "~": "Lit",
-         "place": "Latch.subject.hpp:37:5",
+         "place": "Latch.subject.hpp:37:16",
          "parens": 0,
          "value": 16,
          "width": 32,
@@ -157,20 +157,34 @@
         },
         "signed": false
        },
-       "how": "assert"
+       "then": {
+        "~": "Block",
+        "place": "Latch.subject.hpp:37:21",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "End",
+          "place": "Latch.subject.hpp:38:7",
+          "parens": 0,
+          "c": null,
+          "how": "abort"
+         }
+        ]
+       },
+       "other": null
       },
       {
        "~": "Set",
-       "place": "Latch.subject.hpp:38:5",
+       "place": "Latch.subject.hpp:40:5",
        "parens": 0,
        "target": {
         "~": "Elem",
-        "place": "Latch.subject.hpp:38:5",
+        "place": "Latch.subject.hpp:40:5",
         "parens": 0,
         "field": "seen",
         "index": {
          "~": "Conv",
-         "place": "Latch.subject.hpp:38:10",
+         "place": "Latch.subject.hpp:40:10",
          "parens": 0,
          "src": {
           "~": "Int",
@@ -186,7 +200,7 @@
          },
          "e": {
           "~": "Name",
-          "place": "Latch.subject.hpp:38:10",
+          "place": "Latch.subject.hpp:40:10",
           "parens": 0,
           "x": "at",
           "what": "param",
@@ -208,7 +222,7 @@
        },
        "value": {
         "~": "Lit",
-        "place": "Latch.subject.hpp:38:16",
+        "place": "Latch.subject.hpp:40:16",
         "parens": 0,
         "value": 1,
         "width": 8,
@@ -223,12 +237,12 @@
       },
       {
        "~": "Step",
-       "place": "Latch.subject.hpp:39:5",
+       "place": "Latch.subject.hpp:41:5",
        "parens": 0,
        "op": "++",
        "target": {
         "~": "Name",
-        "place": "Latch.subject.hpp:39:5",
+        "place": "Latch.subject.hpp:41:5",
         "parens": 0,
         "x": "count",
         "what": "field",
@@ -248,13 +262,18 @@
     "ends": true,
     "words": [
      "{",
-     "assert",
+     "if",
      "(",
      "at",
-     "<",
+     ">=",
      "16",
      ")",
+     "{",
+     "abort",
+     "(",
+     ")",
      ";",
+     "}",
      "seen",
      "[",
      "at",
@@ -289,8 +308,8 @@
     "const": false,
     "public": true,
     "result": null,
-    "place": "Latch.subject.hpp:43:8",
-    "decl": "gen/Latch.subject.hpp:3018",
+    "place": "Latch.subject.hpp:45:8",
+    "decl": "gen/Latch.subject.hpp:3038",
     "params": [
      {
       "~": "tuple",
@@ -316,12 +335,12 @@
     "borrowed": [],
     "body": {
      "~": "Block",
-     "place": "Latch.subject.hpp:44:3",
+     "place": "Latch.subject.hpp:46:3",
      "parens": 0,
      "stmts": [
       {
        "~": "Decl",
-       "place": "Latch.subject.hpp:45:14",
+       "place": "Latch.subject.hpp:47:14",
        "parens": 0,
        "x": "i",
        "type": {
@@ -332,12 +351,12 @@
        },
        "value": {
         "~": "Div",
-        "place": "Latch.subject.hpp:45:18",
+        "place": "Latch.subject.hpp:47:18",
         "parens": 0,
         "op": "%",
         "a": {
          "~": "Conv",
-         "place": "Latch.subject.hpp:45:18",
+         "place": "Latch.subject.hpp:47:18",
          "parens": 0,
          "src": {
           "~": "Int",
@@ -353,18 +372,18 @@
          },
          "e": {
           "~": "Name",
-          "place": "Latch.subject.hpp:45:18",
+          "place": "Latch.subject.hpp:47:18",
           "parens": 0,
           "x": "at",
           "what": "param",
-          "decl": "gen/Latch.subject.hpp:3033"
+          "decl": "gen/Latch.subject.hpp:3053"
          },
          "cast": false,
          "same": true
         },
         "b": {
          "~": "Lit",
-         "place": "Latch.subject.hpp:45:23",
+         "place": "Latch.subject.hpp:47:23",
          "parens": 0,
          "value": 16,
          "width": 32,
@@ -384,23 +403,23 @@
         "items": [
          [
           "x",
-          "gen/Latch.subject.hpp:3064"
+          "gen/Latch.subject.hpp:3084"
          ]
         ]
        }
       },
       {
-       "~": "End",
-       "place": "Latch.subject.hpp:46:5",
+       "~": "Ite",
+       "place": "Latch.subject.hpp:48:5",
        "parens": 0,
        "c": {
         "~": "Cmp",
-        "place": "Latch.subject.hpp:46:5",
+        "place": "Latch.subject.hpp:48:10",
         "parens": 0,
-        "op": "<",
+        "op": ">=",
         "a": {
          "~": "Conv",
-         "place": "Latch.subject.hpp:46:5",
+         "place": "Latch.subject.hpp:48:10",
          "parens": 0,
          "src": {
           "~": "Int",
@@ -416,18 +435,18 @@
          },
          "e": {
           "~": "Name",
-          "place": "Latch.subject.hpp:46:5",
+          "place": "Latch.subject.hpp:48:10",
           "parens": 0,
           "x": "i",
           "what": "local",
-          "decl": "gen/Latch.subject.hpp:3064"
+          "decl": "gen/Latch.subject.hpp:3084"
          },
          "cast": false,
          "same": true
         },
         "b": {
          "~": "Lit",
-         "place": "Latch.subject.hpp:46:5",
+         "place": "Latch.subject.hpp:48:15",
          "parens": 0,
          "value": 16,
          "width": 32,
@@ -441,20 +460,34 @@
         },
         "signed": false
        },
-       "how": "assert"
+       "then": {
+        "~": "Block",
+        "place": "Latch.subject.hpp:48:20",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "End",
+          "place": "Latch.subject.hpp:49:7",
+          "parens": 0,
+          "c": null,
+          "how": "abort"
+         }
+        ]
+       },
+       "other": null
       },
       {
        "~": "Set",
-       "place": "Latch.subject.hpp:47:5",
+       "place": "Latch.subject.hpp:51:5",
        "parens": 0,
        "target": {
         "~": "Elem",
-        "place": "Latch.subject.hpp:47:5",
+        "place": "Latch.subject.hpp:51:5",
         "parens": 0,
         "field": "seen",
         "index": {
          "~": "Conv",
-         "place": "Latch.subject.hpp:47:10",
+         "place": "Latch.subject.hpp:51:10",
          "parens": 0,
          "src": {
           "~": "Int",
@@ -470,11 +503,11 @@
          },
          "e": {
           "~": "Name",
-          "place": "Latch.subject.hpp:47:10",
+          "place": "Latch.subject.hpp:51:10",
           "parens": 0,
           "x": "i",
           "what": "local",
-          "decl": "gen/Latch.subject.hpp:3064"
+          "decl": "gen/Latch.subject.hpp:3084"
          },
          "cast": false,
          "same": true
@@ -492,7 +525,7 @@
        },
        "value": {
         "~": "Lit",
-        "place": "Latch.subject.hpp:47:15",
+        "place": "Latch.subject.hpp:51:15",
         "parens": 0,
         "value": 1,
         "width": 8,
@@ -507,12 +540,12 @@
       },
       {
        "~": "Step",
-       "place": "Latch.subject.hpp:48:5",
+       "place": "Latch.subject.hpp:52:5",
        "parens": 0,
        "op": "++",
        "target": {
         "~": "Name",
-        "place": "Latch.subject.hpp:48:5",
+        "place": "Latch.subject.hpp:52:5",
         "parens": 0,
         "x": "count",
         "what": "field",
@@ -539,13 +572,18 @@
      "%",
      "16",
      ";",
-     "assert",
+     "if",
      "(",
      "i",
-     "<",
+     ">=",
      "16",
      ")",
+     "{",
+     "abort",
+     "(",
+     ")",
      ";",
+     "}",
      "seen",
      "[",
      "i",
@@ -568,7 +606,7 @@
      "items": [
       [
        "at",
-       "gen/Latch.subject.hpp:3033"
+       "gen/Latch.subject.hpp:3053"
       ]
      ]
     }
@@ -585,8 +623,8 @@
      "signed": false,
      "is_bool": true
     },
-    "place": "Latch.subject.hpp:51:8",
-    "decl": "gen/Latch.subject.hpp:3141",
+    "place": "Latch.subject.hpp:55:8",
+    "decl": "gen/Latch.subject.hpp:3181",
     "params": [
      {
       "~": "tuple",
@@ -612,30 +650,30 @@
     "borrowed": [],
     "body": {
      "~": "Block",
-     "place": "Latch.subject.hpp:51:42",
+     "place": "Latch.subject.hpp:55:42",
      "parens": 0,
      "stmts": [
       {
        "~": "Ret",
-       "place": "Latch.subject.hpp:51:44",
+       "place": "Latch.subject.hpp:55:44",
        "parens": 0,
        "value": {
         "~": "Value",
-        "place": "Latch.subject.hpp:51:51",
+        "place": "Latch.subject.hpp:55:51",
         "parens": 0,
         "c": {
          "~": "Logic",
-         "place": "Latch.subject.hpp:51:51",
+         "place": "Latch.subject.hpp:55:51",
          "parens": 0,
          "op": "&&",
          "a": {
           "~": "Cmp",
-          "place": "Latch.subject.hpp:51:51",
+          "place": "Latch.subject.hpp:55:51",
           "parens": 0,
           "op": "<",
           "a": {
            "~": "Conv",
-           "place": "Latch.subject.hpp:51:51",
+           "place": "Latch.subject.hpp:55:51",
            "parens": 0,
            "src": {
             "~": "Int",
@@ -651,18 +689,18 @@
            },
            "e": {
             "~": "Name",
-            "place": "Latch.subject.hpp:51:51",
+            "place": "Latch.subject.hpp:55:51",
             "parens": 0,
             "x": "at",
             "what": "param",
-            "decl": "gen/Latch.subject.hpp:3155"
+            "decl": "gen/Latch.subject.hpp:3195"
            },
            "cast": false,
            "same": true
           },
           "b": {
            "~": "Lit",
-           "place": "Latch.subject.hpp:51:56",
+           "place": "Latch.subject.hpp:55:56",
            "parens": 0,
            "value": 16,
            "width": 32,
@@ -678,12 +716,12 @@
          },
          "b": {
           "~": "Cmp",
-          "place": "Latch.subject.hpp:51:62",
+          "place": "Latch.subject.hpp:55:62",
           "parens": 0,
           "op": "==",
           "a": {
            "~": "Conv",
-           "place": "Latch.subject.hpp:51:62",
+           "place": "Latch.subject.hpp:55:62",
            "parens": 0,
            "src": {
             "~": "Int",
@@ -699,7 +737,7 @@
            },
            "e": {
             "~": "Conv",
-            "place": "Latch.subject.hpp:51:62",
+            "place": "Latch.subject.hpp:55:62",
             "parens": 0,
             "src": {
              "~": "Int",
@@ -715,12 +753,12 @@
             },
             "e": {
              "~": "Elem",
-             "place": "Latch.subject.hpp:51:62",
+             "place": "Latch.subject.hpp:55:62",
              "parens": 0,
              "field": "seen",
              "index": {
               "~": "Conv",
-              "place": "Latch.subject.hpp:51:67",
+              "place": "Latch.subject.hpp:55:67",
               "parens": 0,
               "src": {
                "~": "Int",
@@ -736,11 +774,11 @@
               },
               "e": {
                "~": "Name",
-               "place": "Latch.subject.hpp:51:67",
+               "place": "Latch.subject.hpp:55:67",
                "parens": 0,
                "x": "at",
                "what": "param",
-               "decl": "gen/Latch.subject.hpp:3155"
+               "decl": "gen/Latch.subject.hpp:3195"
               },
               "cast": false,
               "same": true
@@ -764,7 +802,7 @@
           },
           "b": {
            "~": "Lit",
-           "place": "Latch.subject.hpp:51:74",
+           "place": "Latch.subject.hpp:55:74",
            "parens": 0,
            "value": 1,
            "width": 32,
@@ -812,7 +850,7 @@
      "items": [
       [
        "at",
-       "gen/Latch.subject.hpp:3155"
+       "gen/Latch.subject.hpp:3195"
       ]
      ]
     }
@@ -953,7 +991,7 @@
   },
   "seen_by_laws": [],
   "laws_self": false,
-  "said": "Latch, lines 11 to 37 of latch.h",
+  "said": "Latch, lines 13 to 43 of latch.h",
   "header": "Latch.subject.hpp"
  }
 }

@@ -20,7 +20,7 @@ import sys
 
 import cxx
 import clang_edge
-from clang_edge import declared_at, Unsupported, in_system, operator_of
+from clang_edge import NO_ASSERT, declared_at, Unsupported, in_system, operator_of
 from claims_reader import bare as bare_type, judged, key as cursor_key, only_child, step, widening
 from cxxtypes import ABI_V4, OPTIONS, OWN, READ, USED, BytesT, CipherT, ClassT, ClosedT, GenT, Int, TermT, TextT
 from cxx import (Byte, Call, Getter, Cmp, Compl, Conv, Count, Div, Elem, Lit, LNot, Logic, Name, NonZero,
@@ -1948,13 +1948,6 @@ class BodyReader:
                     self.filled.add(filled_next(s, inner[i + 1]))
                 stmts.append(self.stmt(s))
             return Block(stmts, place=at)
-        if self.m is not None and not self.in_ctor and assert_of(c) is not None:
-            test = assert_of(c)
-            written = list(next(x for x in c.walk_preorder() if x.kind == CK.CONDITIONAL_OPERATOR).get_children())[0]
-            inside = {cursor_key(x) for x in written.walk_preorder()}     # (what assert_of steps to the test: the steps')
-            # (the library's expansion around the test, `test ? (void) 0 : __assert_fail( ... )`: what an
-            # assert means, the process ended where the test fails; the test itself is read by cond)
-            return consumes(End(self.cond(test), "assert", place=at), *[x for x in c.walk_preorder() if cursor_key(x) not in inside])
         if self.m is not None and not self.in_ctor and is_end(c):
             if not plain_arguments(unparen(c)):
                 refuse(c, "an end of the process given more than literals")
@@ -2992,38 +2985,19 @@ def is_end(c):
     return system_call(c, ENDS) is not None
 
 
-def assert_of(c):
-    """The condition of `assert( condition )`, as the library expands it: `condition ? (void)0 :
-    __assert_fail( ... )` (or the like); None if this statement is no assert. Refused if it is an
-    assert compiled away (NDEBUG): what follows would rest on a test that is not made."""
-    if not READ["text"][c.extent.start.offset:].startswith(b"assert"):
-        return None
-    # the statement is `assert( ... )` and nothing more (the review of item 71: `asserted = ...`, and
-    # `assert( ... ), count = 1000;`, were each taken for an assert, and the rest consumed unread)
-    # (by its text: libclang gives a macro's expansion no tokens)
-    w = READ["text"][c.extent.start.offset:c.extent.end.offset].decode("utf-8", "replace").rstrip().rstrip(";").rstrip()
-    depth, closes = 0, None
-    for i, x in enumerate(w):
-        depth += {"(": 1, ")": -1}.get(x, 0)
-        if depth == 0 and x == ")":
-            closes = i
-            break
-    if not re.match(r"assert\s*\(", w) or closes != len(w) - 1:
-        return None
-    tests = [x for x in c.walk_preorder() if x.kind == CK.CONDITIONAL_OPERATOR]
-    if not tests:
-        refuse(c, "an assert compiled away (NDEBUG): what follows may not rest on it, since it is not tested")
-    test = list(tests[0].get_children())[0]
-    # through the macro's own cast to bool, and parentheses: a step from a bool to a bool alone, which
-    # changes no value; a cast the assert's text writes of a number is left for cond, which reads it or
-    # refuses it (docs/QUEUE.md item 69: every cast was stepped through, to whatever was under it)
-    while test.kind in (CK.CXX_STATIC_CAST_EXPR, CK.UNEXPOSED_EXPR, CK.PAREN_EXPR, CK.CSTYLE_CAST_EXPR) and len(
-            [x for x in test.get_children() if x.kind != CK.TYPE_REF]) == 1:
-        inner = [x for x in test.get_children() if x.kind != CK.TYPE_REF][0]
-        if test.kind != CK.PAREN_EXPR and not (test.type.get_canonical().kind == TK.BOOL and inner.type.get_canonical().kind == TK.BOOL):
-            break
-        test = inner
-    return test
+# What <cassert>'s assert calls where its test fails, by the C libraries' names: a body that names one
+# is an assert, however it is spelled (the macro, a macro of the program's around it, a paste).
+ASSERT_FAILS = ("__assert_fail", "__assert_rtn", "_assert", "__assert", "__assert2", "__assert_perror_fail", "_wassert")
+
+
+def no_assert(cursor):
+    """Refused: an assert anywhere in what is read of the class (its methods, constructors and
+    invariant): its call of the library's failure (ASSERT_FAILS), as the prover reads it, with NDEBUG
+    not defined. The word `assert` itself, which a build with NDEBUG makes nothing, is refused where
+    the files are read (clang_edge.compiler_chosen); this is the expansion, whatever spells it."""
+    for v in cursor.walk_preorder():
+        if v.kind in (CK.CALL_EXPR, CK.DECL_REF_EXPR) and v.spelling in ASSERT_FAILS:
+            refuse(v, NO_ASSERT)
 
 
 def step_of(c):
@@ -3712,7 +3686,8 @@ def read_method(cursor, klass):
     m.words = words(body)
     m.throws = any(v.kind == CK.CXX_THROW_EXPR for v in body.walk_preorder())
     throws_held(cursor, m, body)
-    m.ends = any(system_call(v, ENDS + ("__assert_fail", "__assert_rtn", "_assert")) is not None for v in body.walk_preorder())
+    no_assert(body)
+    m.ends = any(system_call(v, ENDS) is not None for v in body.walk_preorder())
     if m.post and (m.throws or m.ends):
         refuse(cursor, "a post on a method that may throw or end the process (not yet: what it gives back is then an Outcome)")
     lent_decls = {p for p in cursor.get_children() if p.kind == CK.PARM_DECL and p.spelling in m.lent}
@@ -3945,6 +3920,7 @@ def read(cursor):
     del ABI_FOUND[:]
     CLOSED.clear()
     no_volatile(cursor)
+    no_assert(cursor)
     if cursor.kind == CK.FUNCTION_DECL:
         k = read_function(cursor)
     else:

@@ -12,6 +12,31 @@ from cxx import (Byte, Call, Getter, Cmp, Compl, Conv, Count, Div, Elem, Lit, LN
 from cxxtypes import CipherT, ClassT, ClosedT, GenT, TermT, TextT, binders, convert, dom_op, lean_name, part_states, result_type, seen_by_laws, laws_var
 
 
+def changed_in(nodes):
+    """What statements assign: (whether the object, the names of locals and parameters). Whether the object is
+    changed is what the model writes `me := ...` by: exchange.py holds an end's other methods to it (QUEUE 103)."""
+    me, names = False, set()
+    for top in nodes:
+        if top is None:
+            continue
+        for x in walk(top):
+            if isinstance(x, LocalDo):
+                names.add(x.x)
+            elif isinstance(x, (WinSet, WinPut, WinSwap)):
+                names.add(x.view)
+            elif isinstance(x, (Set, Compound, Step)):
+                if isinstance(x.target, Name) and x.target.what != "field":
+                    names.add(x.target.x)
+                else:
+                    me = True
+            if isinstance(x, Call):     # what it is lent for writing is written back (own_call: each a name, or a sub())
+                names.update(a.view if isinstance(a, Sub) else a.x for (n, _), a in zip(x.method.params, x.args) if n in x.method.lent)
+            if isinstance(x, (Memset, Memcpy, Fill, FieldDo, TextPush, TextClear, TextFrom)) or (isinstance(x, Call) and not x.method.const) or \
+                    (isinstance(x, OutCall) and x.contract["writes"]):
+                me = True
+    return me, names
+
+
 class Writer:
     """A method's statements, the constructor's, or the invariant, as Lean text: the lines of a
     `do` block in Option."""
@@ -240,27 +265,7 @@ class Writer:
         return "return .ret (me, %s)" % value if self.loops else "return (me, %s)" % value
 
     def changed_in(self, nodes):
-        """What statements assign: (whether the object, the names of locals and parameters)."""
-        me, names = False, set()
-        for top in nodes:
-            if top is None:
-                continue
-            for x in walk(top):
-                if isinstance(x, LocalDo):
-                    names.add(x.x)
-                elif isinstance(x, (WinSet, WinPut, WinSwap)):
-                    names.add(x.view)
-                elif isinstance(x, (Set, Compound, Step)):
-                    if isinstance(x.target, Name) and x.target.what != "field":
-                        names.add(x.target.x)
-                    else:
-                        me = True
-                if isinstance(x, Call):     # what it is lent for writing is written back (own_call: each a name, or a sub())
-                    names.update(a.view if isinstance(a, Sub) else a.x for (n, _), a in zip(x.method.params, x.args) if n in x.method.lent)
-                if isinstance(x, (Memset, Memcpy, Fill, FieldDo, TextPush, TextClear, TextFrom)) or (isinstance(x, Call) and not x.method.const) or \
-                        (isinstance(x, OutCall) and x.contract["writes"]):
-                    me = True
-        return me, names
+        return changed_in(nodes)
 
     def outlined(self, b):
         """Whether a branch becomes a function of its own: more than one statement, and no way out

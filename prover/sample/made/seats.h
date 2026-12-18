@@ -1,13 +1,13 @@
 /*
   prover sample: a class whose invariant counts, by the standard library's std::count. A seat is
   taken once; `taken` is how many are, and the invariant says so, of the 16; and none is taken at
-  or past `used`, one past the highest taken. So `taken <= used`, which `full`'s assert rests on:
-  it is owed never to end the process, and is proved not to, from the counts. A count is had, in
+  or past `used`, one past the highest taken. So `taken <= used`, which `full`'s test rests on:
+  its abort is owed never to be reached, and is proved not to be, from the counts. A count is had, in
   the invariant, only where the range is within the array: `used <= 16 &&` before it says so.
 */
 #include <algorithm>
-#include <cassert>
 #include <cstdint>
+#include <cstdlib>
 #include <cstring>
 
 class Seats
@@ -36,7 +36,9 @@ public:
   /* Whether every seat is taken. */
   bool full() const noexcept
   {
-    assert( taken <= used );
+    if ( taken > used ) {
+      abort();
+    }
     return taken == 16;
   }
 

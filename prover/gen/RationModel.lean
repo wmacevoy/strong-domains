@@ -36,7 +36,7 @@ def take (me : Ration) (n : BitVec 32) : Option (Ration × Prooc.Outcome (BitVec
     return (me, .thrown)
   me := { me with stock := (me.stock - n) }
   me := { me with taken := (me.taken + n) }
-  if ¬ ((me.stock + me.taken) = 100#32) then
+  if ((me.stock + me.taken) ≠ 100#32) then
     return (me, .ended)
   return (me, (.gave me.stock))
 

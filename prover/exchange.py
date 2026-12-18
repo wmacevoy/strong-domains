@@ -59,6 +59,7 @@ import sys
 from cxxtypes import BytesT, CipherT, Int, TermT
 import treefile
 from cxx import OutCall, Sub, TermOp
+from model import changed_in
 
 
 def tree(gen, cls):
@@ -163,6 +164,27 @@ def keeps_secrets(k):
         sys.exit("exchange: refused: %s calls secret or secret_number%s (a codec's alone: an end "
                  "that did could send a secret's number, which the network model does not follow)"
                  % (k.name, "" if m == k.name else ", in its part " + m))
+
+
+# An end's steps, by its form: what the network's runs are made of (Network.End, Network.Wire, Network.Frames).
+STEPS = ("receive", "act")
+WIRE_STEPS = STEPS + ("take", "send")
+FRAMED_STEPS = STEPS + ("receive_gives", "act_gives")
+
+
+def others_keep(k, steps):
+    """Refuse an end with a public method that is not const and not one of its steps, and that changes the
+    end (model.changed_in: what the model writes `me := ...` by). What is claimed of an exchange is of runs
+    of its steps alone; its user may call anything public, and a method that changes the end between steps
+    makes a state no run has: a public `rewind()` setting the count back sealed one nonce twice, PROVED
+    (the fresh review of QUEUE 97 to 102, F1; QUEUE 103). Held of every claim, not only the nonce's: such a
+    method may leave the end as it was (`write_head`, writing only the window it is lent), or not be."""
+    for m in k.methods:
+        if m.public and not m.const and m.name not in steps and changed_in([m.body])[0]:
+            sys.exit("exchange: refused: %s's %s, public and not const, changes the end, and is not one of its steps (%s): "
+                     "what is claimed is of runs of its steps alone, and its user may call it between them (a "
+                     "`rewind()` seals one nonce twice); make it leave the end as it was, or not public"
+                     % (k.name, m.name, ", ".join(steps)))
 
 
 def end(k):
@@ -292,6 +314,8 @@ def main():
     keeps_secrets(kb)
     if frames and c is not None:
         sys.exit("exchange: refused: an end over Strong::Frames and a codec: the wrapper writes the head")
+    for k in (ka, kb):
+        others_keep(k, FRAMED_STEPS if frames else WIRE_STEPS if c is not None else STEPS)
     wires = ""
     if c is not None:
         n = take_width(ka)

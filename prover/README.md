@@ -15,8 +15,11 @@
 > file's compile flags in `from/`: the owner's call); a local of a used class declared in a loop; and
 > this batch's last fixes (no preprocessor line in carried text; `needs`, outside and closed-set text
 > checked) have not been reviewed again; and what the program around a class may still do unread
-(an end's other methods, a specialization in a header not read, `-DNDEBUG`: QUEUE item 103, since
-2026-12-18). This notice comes down when those are closed and reviewed. See
+(QUEUE item 103, the owner's call of 2026-12-18): an `assert` is refused; an exchange end's public
+methods beyond its steps must leave it as it was, and a copy of an end is refused by the lint
+(`EXCHANGE_ENDS`); a specialization of a domain's template from outside it is unsafe, and an
+antagonistic build is assumed away (What is trusted): reviewed once before its merge, not since.
+This notice comes down when those are closed and reviewed. See
 > `prover/FINDINGS.md`.
 
 # prover — a spike: C++ is the source, and the product is a proof
@@ -267,11 +270,21 @@ guard aside); an `#include` whose name is made of the compiler's macro; and a de
 F3, F4, F6). And
   `prove.sh` refuses a `$CXX` whose target differs from Clang's in a type's size, a char's bits or
   sign, or the byte order (finding 7). **Trusted:** that the build that ships is for `$CXX`'s target;
-that it does not define `NDEBUG` where a class asserts (`assert` is read as ending the process, and
-`<assert.h>`'s `#ifdef NDEBUG` is a system header's: F5; QUEUE item 103);
   and that a header the prover does not find (a claims file's stub is empty, `prove.sh`) gives
-  nothing that changes the class: no specialization of its member (one seen is refused), no macro (a
-  conditional on one is refused, as no file read defines it), nothing else (finding 8).
+  nothing that changes the class: no macro (a conditional on one is refused, as no file read defines
+  it), nothing else (finding 8). **The build is not antagonistic** (the owner, 2026-12-18; QUEUE item
+  103): it compiles the files as they were read, and no definition, header, include path or flag
+  changes what the text read means (redefining `int32_t`, a `-D` of a name the text tests); an
+  antagonistic build can always make a proved class unsafe (docs/STRONG_DOMAINS.md, "Unsafe"). The
+  checks above stay: they catch a build that differs by accident. **Unsafe, not trusted:** a
+  specialization of a domain's template, or of a member of one, written outside it, which injects
+  code into the domain (the fresh review of QUEUE 97 to 102, F2): one the class's file or a claims
+  file sees is refused (QUEUE 98), one in a header neither includes is not seen, and a program that
+  has one has no claim of that domain. **Refused, no longer trusted:** `assert`, in a proved class and
+  in its claims, by its word wherever a file read writes it (in code, a `#define`, a conditional) and
+  by the library's call of its failure (`__assert_fail` and the like) wherever a body reaches one:
+  a build with `NDEBUG` compiles it away, and what followed rested on it (F5; a class says what it
+  needs with `pre` or `THROWS`).
 - **Lean runs a proof file's commands while it checks it.** `prove.sh` finds a proof file that
   writes over what it is checked against, and no more than that: a proof from a stranger is checked
   in a sandbox.
@@ -375,15 +388,15 @@ error, and the invariant kept (C++'s basic guarantee, proved). What is thrown is
 alone and is not read, so it says nothing of the state; that its constructor commits no memory error
 is trusted. The comparison catches what the C++ throws and sets it beside the model's.
 
-**An end of the process** (since 2026-11-27): `assert( condition )` where it is not so (in a class read
-where it stands, from its file's own `#include <cassert>`, whose standard headers are carried before
-it: `sample/made/latch.h`, since 2026-11-28), and `exit( n )`,
-`_exit`, `_Exit` and `abort()`, anywhere in a method's body. Its model gives back that the process
+**An end of the process** (since 2026-11-27): `exit( n )`,
+`_exit`, `_Exit` and `abort()`, anywhere in a method's body (in a class read where it stands, from
+its file's own `#include <cstdlib>`, whose standard headers are carried before it:
+`sample/made/latch.h`). `assert` was read so until 2026-12-18 and is refused since (QUEUE 103: a
+build with `NDEBUG` compiles it away). Its model gives back that the process
 ended, and nothing is owed of the state it leaves, since nothing of the program runs after it; what
 follows it may rest on it. Just before an end, a call of the system's whose
 arguments are literals (`fprintf( stderr, "..." );`) is passed over: it says why, and reads nothing
-of the program's. An assert compiled away (`NDEBUG`) is refused: what follows would rest on a test
-not made. The comparison stops where the C++ ends, and both say so (`model/Fuse.hpp`). **Not yet:**
+of the program's. The comparison stops where the C++ ends, and both say so (`model/Fuse.hpp`). **Not yet:**
 an end in a constructor, a throw or an end in a class template, a call of a method that may end
 the process, and `try`.
 
@@ -410,9 +423,9 @@ for one of `model/`), one line each, `ends NAME: why`, of a method or a construc
 what is owed: `new`, `new_s`, ...); the why is required: a declaration is a decision, and says what
 it is for. A `throws` line there is refused (under `STRONG_ABI=v4`, which reads a program written by
 v4's rule, it is read as before). What can end or throw and is not declared is owed never to: `NAME_never_ends`,
-`NAME_never_throws`. So an `assert` that is not declared is no longer a test run when the program
+`NAME_never_throws`. So an `abort()` that is not declared is no longer a test run when the program
 runs but a statement proved of every call (`sample/made/latch.h`: `see`'s is declared, `mark`'s is
-proved). A declaration of a name the class does not have, or of a method that cannot do what it
+proved; each was an `assert` until QUEUE 103). A declaration of a name the class does not have, or of a method that cannot do what it
 says, is refused, so a declaration never says what is not so.
 
 **A constructor that tests and throws** (since 2026-11-27, `sample/made/mark.h`). Besides assigning
@@ -647,7 +660,7 @@ or unsigned; VALUE a literal the element's type holds, or of that type. It is `P
 `counted_set_in`, `counted_set_out`, ...) are in `Prooc.lean`. In the invariant, a comparison that
 counts, reached through `&&` and `||` alone, is written as a number, with the range's condition
 beside it, which says the same there and is easier to prove (`sample/made/seats.h`: the
-invariant counts the seats taken, and `full`'s assert is proved never to fail from it). Refused:
+invariant counts the seats taken, and `full`'s abort is proved never reached from it). Refused:
 in a constructor, across two arrays, and a range whose end is negative or signed.
 
 **A collection kept in order** (since 2026-12-02, on main 2026-12-07; `sample/made/line.h`). An
@@ -1056,10 +1069,21 @@ Neither end's `receive` or `act` (nor, in the forms below, `take`, `send`, `rece
 the end's user, who keep no precondition, and the model of a broken `pre` is a step not taken, which
 the C++ takes (since 2026-12-18, the Fable review of 2c30391, finding 1: a sender whose `act` said
 `pre( count < 255 )` was PROVED to seal no nonce twice, and sealed nonce 0 again at the 257th).
-**Trusted, of the plain and wire forms:** that the end's user calls nothing of it but those methods and
-its const ones, and does not copy an end into a second sender: a public `rewind()` setting the count
-back, or a copy, seals one nonce twice, though what is claimed is PROVED (the fresh review of QUEUE 97
-to 102, F1). Over `Strong::Frames` the lint holds that (FRAMED_ENDS); of the others, QUEUE item 103. What
+**What is claimed is of runs of the steps alone**, and the end's user may call anything public, or copy
+the end: a public `rewind()` setting the count back, or a copy, sealed one nonce twice though what is
+claimed was PROVED (the fresh review of QUEUE 97 to 102, F1). Since QUEUE 103 (2026-12-18) each is
+refused, in two places. **The class rule (`exchange.py`, every form):** a public method that is not
+const and not one of the end's steps (`receive` and `act`; a wire end's `take` and `send`; an end over
+`Strong::Frames`'s `receive_gives` and `act_gives`) must leave the end as it was: its tree changes no
+field and calls no method that is not const (`model.changed_in`, what the model writes `me := ...`
+by). So `write_head`, writing only the window it is lent, passes, and `rewind()` is refused. Held of
+every claim, not only the nonce's (a receiver's `forget()` taking a term again is refused alike).
+**The program lint (`lint.py`, `EXCHANGE_ENDS=A:B`, the ends' classes):** nothing copies or moves an
+end (a constructor of it handed one, `operator=` of it), but in a claims file (`*.claims.cpp`), whose
+copies say what a run holds; unset, it checks nothing. Over `Strong::Frames`, `FRAMED_ENDS` holds
+that and more. A copy is refused by the lint and not by the class, as the claims and their run small
+copy ends; a class rule (`= delete`) would need a claims language that never copies, which was not
+taken (FINDINGS). What
 is claimed of every run the network can make of them is written as a test, `claims/A_B.claims.cpp`,
 in the words of `model/runs.h`:
 

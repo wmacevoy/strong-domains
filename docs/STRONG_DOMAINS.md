@@ -416,6 +416,29 @@ proof." *(owner, 2026-11-21)*
   proved), `claims.py`'s reading of a claims file (run at small bounds, not proved), the hand-read
   primitives (`subarray.h`, `fixed`, `caller.h`, the byte view), Lean's kernel and three axioms.
 
+**Unsafe: what the program around a domain may not do** *(owner, 2026-12-18; QUEUE 103)*. Each of
+these makes a proved domain unsafe, whatever its proof says; a program that does one has no claim of
+that domain:
+
+- **Code injected into a domain.** A specialization of a domain's template, or of a member of one,
+  written outside the domain (`template <> bool kept_of<uint32_t, 0, 100>::least() ...` in another
+  header): C++ runs it in place of the text that was proved. "this is injecting code into the domain
+  --- that must be unsafe and should be listed as so" *(owner, 2026-12-18)*. The prover refuses one
+  it sees (where the domain's file or a claims file sees it, QUEUE 98); one in a header the domain's
+  file does not include is not seen, and is unsafe, not trusted.
+- **An antagonistic build.** The build is assumed not antagonistic: it compiles the files as they
+  were read, and no definition, header, include path or flag changes what the text read means
+  (redefining `int32_t`, a `-D` of a name the text tests). "The compiling also must be constrained:
+  redefining what int32_t means has the same effect. security model is assuming there is no
+  antagonistic build; it can always be made unsafe." *(owner, 2026-12-18)*. This is a line of the
+  environment above (the tools that built it, and who may change the program before it runs). The
+  prover's checks of the compiler's macros and the target's widths stay: they catch a build that
+  differs by accident, not one that differs on purpose.
+- **An assert in a domain.** `assert` is not a check a domain may rest on: a build with `NDEBUG`
+  compiles it away, and what followed it rested on a test no longer made. A domain says what it
+  needs with `pre( ... )`, or tests it and throws (`THROWS`); the prover refuses `assert` in a
+  proved class and in its claims, however it is spelled.
+
 Input is not on the list. Bytes that come in through the program's interfaces are what the proofs
 are about: every input, from anyone. What is assumed is that nothing reaches the state *around*
 those interfaces.
@@ -641,7 +664,8 @@ does not hold, say so.
     the type's `checked`, once. Every crossing is listed.
 12. What may throw says `THROWS( E )`, and everything else `noexcept`. An exception allocates
     nothing. Weak code catches what it can be given; proved code is proved never to throw what it
-    does not declare.
+    does not declare. Never `assert` in a domain: a build with `NDEBUG`
+    compiles it away (refused since 2026-12-18).
 
 **Proving**
 

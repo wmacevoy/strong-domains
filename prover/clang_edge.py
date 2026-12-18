@@ -187,6 +187,10 @@ def _items(tu, f):
     return out
 
 
+NO_ASSERT = ("an assert (<cassert>'s macro): a build with NDEBUG compiles it away, and what follows would rest on a "
+             "test not made; a proved class says what it needs with pre( ... ) or THROWS( ... ) (QUEUE 103, the owner, 2026-12-18)")
+
+
 def compiler_chosen(tu, files, allowed=()):
     """Refused: in `files` (paths of the program's files the text is read from), what the compiler decides
     rather than the text. The prover reads the program as Clang preprocesses it, with no build's flags,
@@ -202,6 +206,7 @@ def compiler_chosen(tu, files, allowed=()):
       build's -DX=0 overrides (the fresh review of QUEUE 97 to 102, F4), but for the file's include guard
       (its first directive `#ifndef X`, its second `#define X`, its last the `#endif` of the first);
     - an #include's operand names no macro the compiler defines (`#include NAME( __GNUC__ )`: F3);
+    - no `assert`, in code, a #define or a conditional: a build with NDEBUG makes it nothing (QUEUE 103);
     - but for the contracts' shim: a conditional on __cpp_contracts, each of whose groups #defines or
       #undefs only pre, post, or a name with no body that nothing but such a group and its #undef names
       (STRONG_PRE_IS_NOTHING): pre( ... ) and post( ... ) are read by their words either way."""
@@ -260,6 +265,10 @@ def compiler_chosen(tu, files, allowed=()):
                 elif it[0] == "define" and it[1]:
                     (out if any(it[1][0] in t for t in stack) else kept).add(it[1][0])
         return out - kept
+    for f in files:     # (QUEUE 103, F5: the word, which a build's -DNDEBUG makes nothing, wherever it is written)
+        for word, words, line in items[f]:
+            if "assert" in words:
+                raise Unsupported("%s:%d: %s" % (os.path.basename(f), line, NO_ASSERT))
     plain, flags = set(allowed), set()
     for f, (word, words, line), inside in groups({CONTRACTS}):
         if word == "define" and words:

@@ -120,7 +120,8 @@ REFUSED = [
     ("a thrown value made of the state: what is thrown is not read", "#pragma once\n#include <cstdint>\n#include <stdexcept>\n#include <string>\nclass A { public: A() { n = 0; }\n  void f() { if ( n > 0 ) throw std::length_error( std::to_string( n ) ); }\n  bool invariant() const { return true; }\nprivate: uint32_t n; };\n", "a thrown value made of more than literals"),
     ("a throw of a number", "#pragma once\n#include <cstdint>\nclass A { public: A() { n = 0; }\n  void f() { if ( n > 0 ) throw 1; }\n  bool invariant() const { return true; }\nprivate: uint32_t n; };\n", "not of a value of a class"),
     ("a call of a method that may end the process (a call of one that may throw is read since 2026-12-04: sample/thrown)", "#pragma once\n#include <cstdint>\n#include <cstdlib>\nclass A { public: A() { n = 0; }\n  void f() { if ( n > 0 ) abort(); }\n  void g() { f(); }\n  bool invariant() const { return true; }\nprivate: uint32_t n; };\n", "which may end the process"),
-    ("an assert compiled away (NDEBUG): what follows may not rest on it", "#pragma once\n#define NDEBUG\n#include <cassert>\n#include <cstdint>\nclass A { public: A() { n = 0; }\n  uint32_t f() { assert( n == 0 ); return n; }\n  bool invariant() const { return true; }\nprivate: uint32_t n; };\n", "an assert compiled away"),
+    ("an assert, here compiled away (NDEBUG): refused as every assert is (QUEUE 103)", "#pragma once\n#define NDEBUG\n#include <cassert>\n#include <cstdint>\nclass A { public: A() { n = 0; }\n  uint32_t f() { assert( n == 0 ); return n; }\n  bool invariant() const { return true; }\nprivate: uint32_t n; };\n", "an assert (<cassert>'s macro)"),
+    ("an assert by another name: a macro of the file's around it (QUEUE 103)", "#pragma once\n#include <cassert>\n#include <cstdint>\n#define CHECK( c ) assert( c )\nclass A { public: A() { n = 0; }\n  uint32_t f() { CHECK( n == 0 ); return n; }\n  bool invariant() const { return true; }\nprivate: uint32_t n; };\n", "an assert (<cassert>'s macro)"),
     ("an end of the process given the state", "#pragma once\n#include <cstdint>\n#include <cstdlib>\nclass A { public: A() { n = 0; }\n  void f() { if ( n > 0 ) exit( n ); }\n  bool invariant() const { return true; }\nprivate: uint32_t n; };\n", "given more than literals"),
     ("a call of the system's that is not just before an end", "#pragma once\n#include <cstdint>\n#include <cstdio>\nclass A { public: A() { n = 0; }\n  void f() { fprintf( stderr, \"no\\n\" ); n = 1; }\n  bool invariant() const { return true; }\nprivate: uint32_t n; };\n", "not in the spike's subset"),
     ("a product of two signed numbers (not yet: only + and - are read)", "#pragma once\n#include <cstdint>\nclass A { public: A() { n = 0; }\n  uint32_t f( uint32_t m ) { int x = m; int y = x * 2; n = (uint32_t)y; return n; }\n  bool invariant() const { return true; }\nprivate: uint32_t n; };\n", "can overflow"),
@@ -821,11 +822,11 @@ RED = [
     ("as it is: proved, a view whose length is a bounded number", "bounded_of Inbox", lambda work: None, 0, "PROVED Inbox"),
     ("the length's bound is 65, past the 64 places: the copy may pass the array's end, and the safety proof fails", "bounded_of Inbox",
      replace("sample/made/inbox.h", "typedef bounded<0, 64, uint64_t> Length;", "typedef bounded<0, 65, uint64_t> Length;"), 1, "InboxProof.lean"),
-    ("as it is: proved, an assert of the standard library's, from the class's own file's <cassert>", "Latch", lambda work: None, 0, "PROVED Latch"),
-    ("the assert lets in a 17th slot of the 16: the write after it, resting on it, may pass the array's end, and the safety proof fails", "Latch",
-     replace("sample/made/latch.h", "assert( at < 16 );", "assert( at < 17 );"), 1, "LatchProof.lean"),
-    ("an assert stronger than what follows from the method, where nothing declares that it may end: mark_never_ends is not proved", "Latch",
-     replace("sample/made/latch.h", "    assert( i < 16 );", "    assert( i < 15 );"), 1, "LatchProof.lean"),
+    ("as it is: proved, an abort of the standard library's, from the class's own file's <cstdlib>", "Latch", lambda work: None, 0, "PROVED Latch"),
+    ("the test lets in a 17th slot of the 16: the write after it, resting on it, may pass the array's end, and the safety proof fails", "Latch",
+     replace("sample/made/latch.h", "if ( at >= 16 ) {", "if ( at >= 17 ) {"), 1, "LatchProof.lean"),
+    ("a test stronger than what follows from the method, where nothing declares that it may end: mark_never_ends is not proved", "Latch",
+     replace("sample/made/latch.h", "    if ( i >= 16 ) {", "    if ( i >= 15 ) {"), 1, "LatchProof.lean"),
     ("the fourth blow ends the process, and its declaration is taken away: blow is owed never to end, which the proof does not prove", "Fuse",
      lambda work: os.remove(os.path.join(work, "declares", "Fuse")), 1, "FuseProof.lean"),
     ("a declaration that says no why: refused before anything is read", "Latch",
@@ -1608,15 +1609,16 @@ def lock_elsewhere(work):
 
 def two_at_one_place(work):
     needs_other(work)
-    replace("sample/nb/part.h", "{ return n / K; }", "{ assert( n / K > ::K ); return n; }")(work)
-    replace("sample/nb/part.h", "#include <cstdint>\n", "#include <cstdint>\n#include <cassert>\n")(work)
+    # (a system macro's expansion: MIN, as assert was until QUEUE 103 refused every assert)
+    replace("sample/nb/part.h", "{ return n / K; }", "{ return MIN( n / K, ::K ); }")(work)
+    replace("sample/nb/part.h", "#include <cstdint>\n", "#include <cstdint>\n#include <sys/param.h>\n")(work)
 
 
 RED += [("names: a closed set read from a copy of its file, the class's own set changed: was read as the copy; now refused", "Tags",
          with_env(closed_copy, READ_ONLY="1"), 2, "that is not the one"),
         ("names: a `needs` class from a file the class does not include: was read; now refused", "Courier",
          with_env(lock_elsewhere, READ_ONLY="1"), 2, "brings a Lock that is not the one the class reads where it stands"),
-        ("names: two uses at one place of assert's expansion, K bound to ns::K where it stands and ::K where read: was read; "
+        ("names: two uses at one place of a system macro's expansion, K bound to ns::K where it stands and ::K where read: was read; "
          "now refused", "Part", with_env(two_at_one_place, READ_ONLY="1"), 2, "brings a K that is not the one the class reads where it stands")]
 
 RED += [("names: an overload of Strong::wipe in the program's own file: was read as the wipe; now refused", "Key",
@@ -2028,7 +2030,12 @@ RED += [("fable2 1 (x3): an end's receive says pre( addr < 100 ): was PROVED, th
         # (finding 1's note, QUEUE 102: a pre of a parameter Lean writes «from» made a model Lean refused)
         ("fable2 note (fc-from): a pre of a parameter named from: was refused by Lean (the model's Decidable); now PROVED",
          "Desk", fable("fc-from"), 0, "PROVED Desk"),
-        ("fable2 note, planted: a pre of a parameter named given: now PROVED", "Desk", fable("p102a"), 0, "PROVED Desk")]
+        ("fable2 note, planted: a pre of a parameter named given: now PROVED", "Desk", fable("p102a"), 0, "PROVED Desk"),
+        # QUEUE 103, F1 (a): an end's public method beyond its steps that changes it; each PROVED on 1969225, false as g++ builds it
+        ("review F1 (r-f1): a sender's public rewind(): was PROVED, act, rewind, act seals nonce 0 twice; now refused",
+         "Head Sender Receiver Sender_Receiver", fable("r-f1"), 1, "Sender's rewind, public and not const, changes the end"),
+        ("review F1, planted (p103-f1): a receiver's public forget(): was PROVED, a term handed again moves where it replies; now refused",
+         "Head Sender Receiver Sender_Receiver", fable("p103-f1"), 1, "Receiver's forget, public and not const, changes the end")]
 RED += meaning_reds() + [
     # D16: a part's invariant cannot be broken from the whole (its state is private, changed by its own
     # proved methods alone), so no class reaches the case; the pin is the other way: with the parts'
@@ -3310,6 +3317,55 @@ def frames_cases():
             check("frames: lint: " + name, r.returncode == code and expect in r.stdout + r.stderr, "(exit %d) %s" % (r.returncode, (r.stdout + r.stderr)[-400:]))
 
 
+ONE_END_USE = """#include <cstdint>
+#include "../strong/sender.h"
+Strong::Term by_value( Sender s ) noexcept { return s.act( Strong::pub( 1 ) ); }
+Strong::Term step( Sender& s ) noexcept
+{
+  BYPASS
+  return s.act( Strong::pub( 1 ) );
+}
+"""
+
+
+def one_end_cases():
+    """QUEUE 103, F1 (b): lint.py (EXCHANGE_ENDS) refuses a copy or a move of an end of an exchange of any
+    form, outside the claims; the sample's sender used in place is accepted. (Seen red, 2026-12-18: with
+    rules/one_end.py's refusals taken out, each linted ok.)"""
+    with tempfile.TemporaryDirectory() as d:
+        p = os.path.join(d, "p")
+        os.makedirs(os.path.join(p, "strong"))
+        os.makedirs(os.path.join(p, "weak"))
+        os.makedirs(os.path.join(d, "inc"))
+        for f in ("term.h", "subarray.h"):     # (the trusted files, as the system's: INCLUDE)
+            shutil.copy(os.path.join(HERE, "trusted", f), os.path.join(d, "inc", f))
+        open(os.path.join(p, "strong", "sender.h"), "w").write(open(os.path.join(HERE, "sample", "exchange", "sender.h")).read()
+                                                               .replace('#include "../strong/', '#include "'))
+        for name, bypass, claims, code, expect in (
+                ("used in place: accepted", "", False, 0, "lint: ok"),
+                ("copied, and the copy driven: refused", "Sender c = s; (void)c.act( Strong::pub( 2 ) );", False, 1,
+                 "Sender, an end of an exchange, copied or moved"),
+                ("moved: refused", "Sender m = static_cast<Sender&&>( s ); (void)m.act( Strong::pub( 2 ) );", False, 1,
+                 "Sender, an end of an exchange, copied or moved"),
+                ("handed by value: refused", "(void)by_value( s );", False, 1, "Sender, an end of an exchange, copied or moved"),
+                ("assigned a fresh one: refused", "s = Sender();", False, 1, "Sender::operator=, an end of an exchange assigned"),
+                ("copied in a claims file: accepted", "Sender c = s; (void)c.act( Strong::pub( 2 ) );", True, 0, "lint: ok")):
+            for f in os.listdir(os.path.join(p, "weak")):
+                os.remove(os.path.join(p, "weak", f))
+            text = ONE_END_USE.replace("BYPASS", bypass)
+            if claims:      # (the copy in the claims; the use itself in place)
+                open(os.path.join(p, "weak", "x.claims.cpp"), "w").write(text.replace("by_value", "unused").replace("step(", "seen("))
+                text = ONE_END_USE.replace("BYPASS", "")
+            text = text if "by_value( s )" in bypass or claims else text.replace(
+                "Strong::Term by_value( Sender s ) noexcept { return s.act( Strong::pub( 1 ) ); }\n", "")
+            open(os.path.join(p, "weak", "use.cc"), "w").write(text)
+            r = subprocess.run([sys.executable, os.path.join(HERE, "lint.py")], capture_output=True, text=True,
+                               env=dict(os.environ, SUBJECT=p, STRONG="strong", INCLUDE=os.path.join(d, "inc"), LINT_CACHE="off",
+                                        EXCHANGE_ENDS="Sender"))
+            check("one end: lint: " + name, r.returncode == code and expect in r.stdout + r.stderr,
+                  "(exit %d) %s" % (r.returncode, (r.stdout + r.stderr)[-400:]))
+
+
 SCOPE_CLAIMS = ("CLAIM( shadowed )\n{\n  for ( uint64_t a : all<uint64_t>( 0, 0 ) ) {\n    Key k( a, 0 );\n    uint64_t x = k.mix( 0 );\n"
                 "    HOLDS( x == 1 );\n  }\n  for ( uint64_t x : all<uint64_t>() ) {\n    for ( uint64_t x3 : all<uint64_t>( 0, 0 ) ) {\n"
                 "      HOLDS( x3 == 0 );\n      HOLDS( x < 1000 || x > 18446744073709550000ull );\n    }\n  }\n}\n\n"
@@ -3703,11 +3759,6 @@ READER_DROPS = [
        "                    len([y for y in inner.get_children() if y.kind != CK.TYPE_REF]) == 1:\n"
        "                inner = [y for y in inner.get_children() if y.kind != CK.TYPE_REF][0]\n")],
      DROPPED, "read"),
-    ("an assert's test: a cast the assert's text writes", "Latch",
-     ("sample/made/latch.h", "    assert( at < 16 );", "    assert( static_cast<bool>( static_cast<uint8_t>( at < 16 ) ) );"),
-     [("reader.py", "        if test.kind != CK.PAREN_EXPR and not (test.type.get_canonical().kind == TK.BOOL and inner.type.get_canonical().kind == TK.BOOL):\n"
-                    "            break\n", "")],
-     DROPPED, "read"),
     ("a method that gives a field's bytes: a pointer cast to another pointee", "Mark",
      ("sample/made/mark.h", "{ return bytes; }", "{ return reinterpret_cast<const unsigned char*>( reinterpret_cast<const char*>( bytes ) ); }"),
      [("reader.py", "    f = value[0] if len(value) == 1 else None\n", "    f = unparen(value[0]) if len(value) == 1 else None\n"),
@@ -3724,7 +3775,7 @@ READER_DROPS = [
        "            if k == CK.CXX_STATIC_CAST_EXPR:\n                return self.expr(unparen(inner[0]))\n            e = self.expr(inner[0])\n            return Conv(")],
      DROPPED, "read"),
     ("a condition: the right side of && left out", "Latch",
-     ("sample/made/latch.h", "    assert( at < 16 );", "    assert( at < 16 && at != 3 );"),
+     ("sample/made/latch.h", "    if ( at >= 16 ) {", "    if ( at >= 16 || at == 3 ) {"),
      [("reader.py", "                x = self.cond(a)\n                return Logic(op, x, self.cond(b), place=at)",
        "                x = self.cond(a)\n                return x")],
      DROPPED, "read"),
@@ -3734,13 +3785,13 @@ READER_DROPS = [
 # The fresh review of item 71 (Opus, 2026-12-18): each read on 8f4639c, the C++ other than the model
 # (g++: the process goes on, count 1001, a segfault, a read past a string, count 0 after 16), refused now.
 REVIEWED_71 = [
-    ("1: a statement that begins `assert` and is more: what follows the assert", "Latch",
-     ("sample/made/latch.h", "    assert( at < 16 );", "    assert( at < 16 ), count = 1000;"), "not an assignment"),
+    ("1: a statement that begins `assert` and is more: what follows the assert (refused as every assert is since QUEUE 103)", "Latch",
+     ("sample/made/latch.h", "    if ( at >= 16 ) {\n      abort();\n    }", "    assert( at < 16 ), count = 1000;"), "an assert (<cassert>'s macro)"),
     ("1: a statement that begins with the letters `assert`: a name", "Latch",
      ("sample/made/latch.h", "    uint32_t i = at % 16;", "    uint32_t asserted = 0;\n    asserted = at < 16 ? 5u : 7u;\n"
                                                          "    count = count + asserted;\n    uint32_t i = at % 16;"), "conditional operator"),
     ("2: a system call before an end, its argument a cast of a literal", "Latch",
-     ("sample/made/latch.h", "    assert( at < 16 );", "    if ( at >= 16 ) { fputs( (const char*) 16, stderr ); exit( 1 ); }"), "call expr"),
+     ("sample/made/latch.h", "    if ( at >= 16 ) {\n      abort();\n    }", "    if ( at >= 16 ) { fputs( (const char*) 16, stderr ); exit( 1 ); }"), "call expr"),
     ("2: a thrown value made of a subscript of a literal", "Mark",
      ("sample/made/mark.h", 'throw std::length_error( "a mark is made of 8 bytes" );',
       'throw std::length_error( &"a mark is made of 8 bytes"[ 4000 ] );'), "a thrown value made of more than literals"),
@@ -3813,6 +3864,9 @@ FABLE2_READS = [
      "it uses Pct, whose from/ file names the class Safe"),
     ("review F8 (r-f8): `>=` of two T in a claim of every instance, a T's own and not `<=` turned round", "bounded_of", "r-f8",
      "claims", 1, "in a claim of every instance, `>=`"),
+    # QUEUE 103, F5 (the owner, 2026-12-18: "5. ok."): each PROVED on 1969225, and -DNDEBUG compiles its assert away.
+    ("review F5 (r-f5): Latch's assert, a class read where it stands", "Latch", "r-f5", "1", 2, "an assert (<cassert>'s macro)"),
+    ("review F5, planted (p103-f5): an assert in a class of model/", "Slots", "p103-f5", "1", 2, "an assert (<cassert>'s macro)"),
 ]
 
 
@@ -4278,6 +4332,11 @@ elif sys.argv[1:2] == ["--trees"]:      # (while working: the trees' names, and 
     CASES.append(stages_alone)
     CASES.append(refused_as_written)
     RED = []
+elif os.environ.get("ONLY") == "q103":     # (while working: QUEUE 103's cases alone; ONLY_LEAN=no: those with none)
+    CASES.append(one_end_cases)
+    CASES.append(fable2_reads)
+    CASES.append(reader_no_drop_cases)
+    RED = [c for c in RED if ("F1" in c[0] or "Latch" in c[1]) and os.environ.get("ONLY_LEAN") != "no"]
 elif sys.argv[1:2] == ["--frames"]:     # frames/check.sh: the rule's cases alone
     CASES.append(frames_cases)
     RED = []
@@ -4293,6 +4352,7 @@ elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every c
     CASES.append(terms)
     CASES.append(ciphers)
     CASES.append(frames_cases)
+    CASES.append(one_end_cases)
     CASES.append(exchange_claims_cases)
     CASES.append(claims_scope_cases)
     CASES.append(claims_conversion_cases)
@@ -4328,6 +4388,7 @@ else:
     CASES.append(terms)
     CASES.append(ciphers)
     CASES.append(frames_cases)
+    CASES.append(one_end_cases)
     CASES.append(exchange_claims_cases)
     CASES.append(claims_scope_cases)
     CASES.append(claims_conversion_cases)
