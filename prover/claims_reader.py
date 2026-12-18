@@ -26,7 +26,8 @@ import re
 import clang.cindex as ci
 from clang.cindex import CursorKind as K, TypeKind as TK
 
-from clang_edge import ASSERT_FAILS, NO_ASSERT, declared_at, directive_marks, in_system, operator_of, trigraph_at
+import accepted
+from clang_edge import ASSERT_FAILS, NO_ASSERT, Unsupported, declared_at, directive_marks, in_system, operator_of
 from cxxtypes import Int
 from cxx import walk
 from cxx import (Bin, Cmp, Conv, Lit, LNot, Logic, Name,
@@ -276,17 +277,49 @@ def judged(c, up, used):
     return step(c, up)
 
 
-def no_drop(body, used, where):
-    """Refused: a cursor under `body` that is not in `used` (consumed) and is not a step (above); and any
-    attribute, written as `__attribute__`, `[[ ]]`, `alignas` or `__declspec`, which libclang shows as a
-    cursor only for some (the fresh review: `cleanup( free )` before a name was taken as its type).
-    `where`: the claim's name, for the message."""
+# What may stand, unread, under what a reader has read (a body, a claim, an invariant, ...): one list for
+# both readers (this file's no_drop and reader.no_drop), each with why it changes nothing read. Every
+# other cursor is consumed by a node of the tree read, or refused; and no attribute stands there at all
+# (attribute_at). `python claims_reader.py --no-drop-table` prints it as prover/README.md shows it.
+NO_DROP = {
+    "consumed": ("both", "a node of the tree read was made of it"),
+    "part of a type": ("both", "it stands in a type as written: a reference to a type, a template or a namespace; in a "
+                               "declaration, before the declared name; a template's arguments (in_type); never an attribute"),
+    "same type": ("both", "a conversion, cast or parenthesis whose type is its one child's, a reference's aside"),
+    "same pointee": ("both", "C++'s own conversion of a pointer to a pointer to the same type, `const` aside"),
+    "same bits": ("both", "a conversion between unsigned numbers (or bools) of one size, not of a number into a bool"),
+    "widened to compare": ("both", "a widening of a number that is not negative, under a comparison, through steps alone"),
+    "callee": ("the class reader", "the method or function a consumed call names, and C++'s pointer to it: the call's node says which"),
+    "this of a member": ("the class reader", "`this`, under a consumed member it reaches: the member's node says this object's"),
+}
+
+
+def attribute_at(body):
+    """The first token of an attribute in `body` (`[[ ]]` or `alignas`), or None: libclang shows a cursor
+    for only some (the fresh review: `cleanup( free )` before a name was taken as its type), so the
+    readers refuse each by its text. A compiler's own spelling (`__attribute__`, `__declspec`) is refused
+    with every compiler's word, in every file read (accepted.KEYWORDS)."""
     toks = list(body.get_tokens())
     for i, t in enumerate(toks):
-        if t.spelling in ("__attribute__", "alignas", "_Alignas", "__declspec") or \
-                (t.spelling == "[" and i + 1 < len(toks) and toks[i + 1].spelling == "["):
-            raise Refused("%s:%d: in CLAIM( %s ), an attribute (`%s`): a claim's C++ is read as written, and an "
-                          "attribute is not read" % (os.path.basename(t.location.file.name), t.location.line, where, t.spelling))
+        if t.spelling == "alignas" or (t.spelling == "[" and i + 1 < len(toks) and toks[i + 1].spelling == "["):
+            return t
+    return None
+
+
+def no_drop_table():
+    out = ["| May stand unread (no_drop) | In | Why it changes nothing read |", "| --- | --- | --- |"]
+    out += ["| %s | %s | %s |" % (k, who, why) for k, (who, why) in NO_DROP.items()]
+    return "\n".join(out) + "\n"
+
+
+def no_drop(body, used, where):
+    """Refused: a cursor under `body` that is not in `used` (consumed) and is not a step (above), nor
+    otherwise on NO_DROP for this reader; and any attribute (attribute_at). `where`: the claim's name,
+    for the message."""
+    t = attribute_at(body)
+    if t is not None:
+        raise Refused("%s:%d: in CLAIM( %s ), an attribute (`%s`): a claim's C++ is read as written, and an "
+                      "attribute is not read" % (os.path.basename(t.location.file.name), t.location.line, where, t.spelling))
 
     def check(c, up):
         why = judged(c, up, used)
@@ -375,10 +408,10 @@ def grammar(tu, source, files):
         #include "F"         F the file a domain of the set was read from (`files`), or a header of the
                              prover's own, known by its bytes (model/forall.h, model/runs.h, trusted/*.h)
         CLAIM( name ) { ... } and CLAIM_OF_EVERY( name, ( params ), ( at ) ) { ... }, forall.h's (or PROOF)
-    Anything else is refused without being named: any other preprocessor line (`#define`, `#if`, ...)
-    or `_Pragma`; any declaration at file scope (a namespace, a using-declaration, a class, a function
+    Anything else is refused without being named: any other preprocessor line (`#define`, `#if`, ...),
+    and whatever the lists of accepted.py do not hold (`_Pragma`, a trigraph); any declaration at file scope (a namespace, a using-declaration, a class, a function
     not made by CLAIM, a specialization, a member of a class defined out of line, ...); and, anywhere in
-    the file, a macro expanded but a system header's or the prover's own, so that the text a person
+    the file, a macro expanded but the prover's own or a system header's of accepted.SYSTEM_MACROS, so that the text a person
     audits is the text read. Inside a claim, what is read is read() and refuses what it does not know.
     `tu` must be parsed with the detailed preprocessing record (claims.py, exchange_claims.py)."""
     here = os.path.realpath(source)
@@ -391,26 +424,17 @@ def grammar(tu, source, files):
         raise Refused("%s:%d: %s: a claims file holds only #include <H> of a system header, #include \"F\" of a "
                       "file of the set or of the prover's own, and CLAIM or CLAIM_OF_EVERY" % (os.path.basename(here), line, why))
 
-    # Every line the preprocessor reads as a directive (a # or %: with nothing but comments before it on
-    # its line, by Clang's own lexing: so not in a comment or a string; clang_edge.directive_marks) is
-    # an #include, of <...> or "...".
-    if trigraph_at(open(source, "rb").read()) is not None:
-        no(trigraph_at(open(source, "rb").read()), "a trigraph (`??` and one of =/'()!<>-), which a compiler run with -trigraphs reads as another character")
+    # Its bytes, directives and tokens, by the lists (accepted.py): every directive an #include, of
+    # <...> or "...", written whole on its line; no trigraph, no `_Pragma`, no compiler's own word.
+    try:
+        accepted.claims_file(tu, source)
+    except Unsupported as e:
+        raise Refused(str(e))
     size = os.path.getsize(source)
     toks = list(tu.get_tokens(extent=tu.get_extent(source, (0, size))))
     angled = {}
-    for t in toks:
-        if t.spelling == "_Pragma":
-            no(t.location.line, "`_Pragma`")
     for i, t in directive_marks(toks):
-        line = t.location.line
-        nxt = toks[i + 1] if i + 1 < len(toks) and toks[i + 1].location.line == line else None
-        if nxt is None or nxt.spelling != "include":
-            no(line, "a `#%s` line" % (nxt.spelling if nxt is not None else ""))
-        what = toks[i + 2] if i + 2 < len(toks) and toks[i + 2].location.line == line else None
-        if what is None or not (what.spelling == "<" or what.spelling.startswith('"')):
-            no(line, "an #include of other than <H> or \"F\"")
-        angled[line] = what.spelling == "<"
+        angled[t.location.line] = toks[i + 2].spelling == "<"
     claims = {}         # where each CLAIM begins, the one place a function may be declared at file scope: its name
     for c in tu.cursor.get_children():
         if not mine(c):
@@ -420,8 +444,8 @@ def grammar(tu, source, files):
                 no(c.location.line, NO_ASSERT)
             d = c.referenced
             f = d.location.file if d is not None else None
-            if f is None or not (in_system(d.location) or own_header(f.name)):
-                no(c.location.line, "the macro %s, not a system header's or the prover's own" % c.spelling)
+            if f is None or not ((in_system(d.location) and c.spelling in accepted.SYSTEM_MACROS) or own_header(f.name)):
+                no(c.location.line, "the macro %s, not one of the system's listed (accepted.SYSTEM_MACROS) nor the prover's own" % c.spelling)
             if c.spelling in CLAIMS and trusted(f.name, "forall.h"):
                 claims[c.extent.start.offset] = claim_name(c, no)
         elif c.kind == K.INCLUSION_DIRECTIVE:
@@ -1171,3 +1195,10 @@ class ProofReader:
         proof = self.made(Proof(self.fn.spelling[len("claim_"):], stmts, dict(self.instances), self.generic), body[0])
         no_drop(body[0], {key(c) for n in walk(proof) for c in self.at.get(id(n), (None, []))[1]}, proof.name)
         return proof
+
+
+if __name__ == "__main__":     # python claims_reader.py --no-drop-table: NO_DROP, as prover/README.md shows it
+    import sys
+    if sys.argv[1:] != ["--no-drop-table"]:
+        sys.exit("usage: python claims_reader.py --no-drop-table")
+    sys.stdout.write(no_drop_table())

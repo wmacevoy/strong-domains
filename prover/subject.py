@@ -8,7 +8,8 @@ import re
 import clang.cindex as ci
 from clang.cindex import CursorKind as CK
 
-from clang_edge import Unsupported, compiler_chosen, directive_marks, in_system, system_roots, trigraph_at
+import accepted
+from clang_edge import Unsupported, compiler_chosen, directive_marks, in_system, system_roots
 import claims_reader
 from cxxtypes import OPTIONS
 from reader import named_as, named_in, outer_constant, refuse, spaces_of
@@ -494,11 +495,15 @@ def subject_text(index, path, name, std, builtin, function=False, uses=(), needs
 
 def compiler_free(tu):
     """The file a TU was parsed from (whatever it is) and every file of the program's it includes (not a
-    system header, not the prover's own), held to clang_edge.compiler_chosen: no text that the compiler, its flags or a
+    system header, not the prover's own), each held whole to the lists of accepted.py (its bytes,
+    directives and tokens), then to clang_edge.compiler_chosen: no text that the compiler, its flags or a
     header not read chooses (the Fable review of 2c30391, finding 3)."""
     files = [os.path.realpath(i.include.name) for i in tu.get_includes()]
-    compiler_chosen(tu, [os.path.realpath(tu.spelling)] + [f for f in dict.fromkeys(files) if not claims_reader.trusted(f)
-                                                            and not any(f.startswith(r + os.sep) for r in system_roots())], COMMAND_LINE)
+    files = [os.path.realpath(tu.spelling)] + [f for f in dict.fromkeys(files) if not claims_reader.trusted(f)
+                                               and not any(f.startswith(r + os.sep) for r in system_roots())]
+    for f in files:
+        accepted.program_file(tu, f)
+    compiler_chosen(tu, files, COMMAND_LINE)
 
 
 def no_specialization_of(tu, c):
@@ -551,8 +556,9 @@ def standard_headers(path):
 
 
 def no_program_macros(tu, here, extents, prelude=0):
-    """Refused: a macro of the program's own (not the compiler's, a system header's or the prover's) used
-    in the text read, within `extents` of the file `here`. That text is carried as it is written, not as
+    """Refused: a macro used in the text read, within `extents` of the file `here`, but the prover's own and
+    a system header's of accepted.SYSTEM_MACROS: a macro of the program's own, the compiler's, or another
+    of the system's (`assert`, which a build with NDEBUG makes nothing). That text is carried as it is written, not as
     the preprocessor makes it, and the macro's definition is not carried: a `#define most 0xFFFFFFFFu`
     beside it would mean one thing to the compiler and another to the reader (fresh review, 2026-12-16)."""
     for m in tu.cursor.get_children():
@@ -564,8 +570,8 @@ def no_program_macros(tu, here, extents, prelude=0):
         f = d.location.file if d is not None else None
         if f is None and m.spelling in COMMAND_LINE:
             continue        # (the prover's own, on its command line: PRE_FLAGS)
-        if f is not None and (in_system(d.location) or claims_reader.trusted(f.name)):
-            continue
+        if f is not None and ((in_system(d.location) and m.spelling in accepted.SYSTEM_MACROS) or claims_reader.trusted(f.name)):
+            continue        # (a constant of the system's, listed; or the prover's own)
         if f is not None and os.path.abspath(f.name) == here and d.location.line <= prelude:
             continue        # (PRELUDE's, written before the text in the same file)
         toks = [t.spelling for t in d.get_tokens()] if d is not None else []
@@ -573,7 +579,8 @@ def no_program_macros(tu, here, extents, prelude=0):
             continue        # (the contracts' shim before C++26, `#define pre( c )` of nothing: read as the prover reads pre and post)
         raise Unsupported("%s:%d: the macro %s, %s, in the text read: it is read as written, and its definition is not "
                           "carried (not yet)" % (os.path.basename(here), m.location.line, m.spelling,
-                                                 "the program's own (%s:%d)" % (os.path.basename(f.name), d.location.line) if f is not None
+                                                 "a system header's not listed (accepted.SYSTEM_MACROS)" if f is not None and in_system(d.location)
+                                                 else "the program's own (%s:%d)" % (os.path.basename(f.name), d.location.line) if f is not None
                                                  else "the compiler's, whose value depends on where it stands, or given on the command line"))
 
 
@@ -611,9 +618,6 @@ def defined_text(index, path, name, std, builtin, only=False, usr=None, bodies=N
     compiler_free(tu)
     here = os.path.abspath(path)
     data = open(path, "rb").read()
-    if trigraph_at(data) is not None:
-        raise Unsupported("%s:%d: a trigraph (`??` and one of =/'()!<>-): a compiler run with -trigraphs reads it as "
-                          "another character, and the text then says what is not read here" % (path, trigraph_at(data)))
     out = ["/* defined in %s: */" % os.path.basename(path)]
     # what a name means there: the file's using-directives at file scope (`using namespace Crypto::Imp;`)
     for c in tu.cursor.get_children():

@@ -4014,6 +4014,90 @@ def stale_used():
                       "(exit %d) %s" % (got, out.strip()[-300:]))
 
 
+# What a file read may be written with (accepted.py; prover/README.md): each form not on a list refused,
+# in a file of the program read where it stands (Dial's, sample/stats/dial.h), in one the prover reads as
+# its own model (model/Gauge.hpp), and in a claims file (claims/Gauge.claims.cpp); before any of it, each
+# a form a review found or the list's own planted case. (klass, file, old, new, what the refusal says)
+DIAL = ("Dial", "sample/stats/dial.h", "#include <cstdint>\n")
+GAUGE = ("Gauge", "model/Gauge.hpp", "#include <cstdint>\n")
+GAUGE_CLAIMS = ("Gauge", "claims/Gauge.claims.cpp", "#include <cstdint>\n")
+ACCEPTED_REFUSED = [
+    ("#if", DIAL, "#if 1\n#endif\n", "`#if`: a directive not on the list"),
+    ("#elif after #ifdef", DIAL, "#ifdef X\n#elif 1\n#endif\n", "`#elif`: a directive not on the list"),
+    ("#line", DIAL, "#line 7 \"x.h\"\n", "`#line`: a directive not on the list"),
+    ("a line marker that makes the file a system header", DIAL, "# 1 \"x.h\" 3\n", "`#1`: a directive not on the list"),
+    ("#pragma pack", GAUGE, "#pragma pack(1)\n", "`#pragma` not in its listed form"),
+    ("#pragma push_macro", DIAL, "#pragma push_macro(\"X\")\n", "`#pragma` not in its listed form"),
+    ("#include_next", DIAL, "#include_next <cstdint>\n", "`#include_next`: a directive not on the list"),
+    ("#include by a macro", DIAL, "#define H <cstdint>\n#include H\n", "`#include` not in its listed form"),
+    ("#error", DIAL, "#error no\n", "`#error`: a directive not on the list"),
+    ("the null directive", DIAL, "#\n", "`#`: a directive not on the list"),
+    ("a directive by `%:`", DIAL, "%:include <cstdint>\n", "a directive by `%:`"),
+    ("a directive after a comment on its line (the Fable review, 3)", DIAL, "/* c */ #ifdef X\n#endif\n", "`#ifdef` not in its listed form"),
+    ("a carriage return", DIAL, "\r\n", "the control character"),
+    ("a form feed", GAUGE, "\f\n", "the control character"),
+    ("a bidi override in a comment (Trojan Source)", DIAL, "/* \u202e x */\n", "reorders or hides text"),
+    ("a character beyond ASCII outside a comment", DIAL, "static const char e[] = \"\u00e9\";\n", "beyond ASCII outside a comment"),
+    ("a line spliced in a // comment", DIAL, "// a \\\nstatic const int k = 1;\n", "in a `//` comment"),
+    ("a line spliced in code", DIAL, "static const int \\\nk = 1;\n", "outside a #define"),
+    ("a comment's end made by a splice", DIAL, "/* a *\\\n/ static const int k = 1; */\n", "makes `*/`"),
+    ("a digraph", DIAL, "static const int k<:1:> = <%1%>;\n", "a punctuation not on the list"),
+    ("an alternative spelling, `and`", DIAL, "static const bool k = true and false;\n", "a keyword not on the list"),
+    ("asm", GAUGE, "static inline void f() { asm(\"\"); }\n", "`asm`, a keyword not on the list"),
+    ("__attribute__", DIAL, "static int k __attribute__((unused)) = 1;\n", "`__attribute__`"),
+    ("_Pragma", DIAL, "_Pragma(\"once\")\n", "`_Pragma`"),
+    ("a compiler's builtin, __builtin_expect", DIAL, "static const long k = __builtin_expect(1, 1);\n", "`__builtin_expect`"),
+    ("a compiler's macro, __GNUC__ (the Fable review of 2c30391, 3)", DIAL, "static const int k = __GNUC__;\n", "`__GNUC__`"),
+    ("a name GNU mode defines, `linux`", DIAL, "static const int linux = 1;\n", "`linux`"),
+    ("a later keyword, `requires`", DIAL, "static const int requires = 1;\n", "`requires`"),
+    ("an identifier beyond ASCII, by a universal character name", DIAL, "static const int \\u00e9 = 1;\n", "an identifier of other than ASCII"),
+    ("a raw string", DIAL, "static const char* r = R\"(x)\";\n", "a literal not in a listed form"),
+    ("a u8 string", DIAL, "static const char* r = u8\"x\";\n", "a literal not in a listed form"),
+    ("a digit separator", DIAL, "static const int k = 1'000;\n", "a literal not in a listed form"),
+    ("an octal number", DIAL, "static const int k = 010;\n", "a literal not in a listed form"),
+    ("a suffix of the program's own", DIAL, "constexpr unsigned long long operator\"\" _k(unsigned long long x) { return 7; }\nstatic const unsigned long long k = 1_000;\n",
+     "a literal not in a listed form"),
+    ("a multi-character character", DIAL, "static const int k = 'ab';\n", "a literal not in a listed form"),
+    ("a hex escape", DIAL, "static const char k = '\\x41';\n", "a literal not in a listed form"),
+    ("in a claims file, #define", GAUGE_CLAIMS, "#define X 1\n", "`#define`: a directive not on the list"),
+    ("in a claims file, a digraph", GAUGE_CLAIMS, "%:include <cstdint>\n", "a directive by `%:`"),
+    ("in a claims file, a bidi override", GAUGE_CLAIMS, "// \u2066 x\n", "reorders or hides text"),
+    ("in a claims file, _Pragma", GAUGE_CLAIMS, "_Pragma(\"once\")\n", "`_Pragma`")]
+ACCEPTED_READ = [
+    ("a character beyond ASCII in a comment", DIAL, "/* \u00e9 \u2014 */\n"),
+    ("a splice in a /* */ comment", DIAL, "/* a \\\n b */\n"),
+    ("a #define continued", DIAL, "#define SUM(a, b) \\\n  ((a) + (b))\n#undef SUM\n"),
+    ("#ifdef and #else on a name a file defines, with a trailing comment", DIAL, "#define Y 1\n#ifdef Y // y\n#else\n#endif /* y */\n"),
+    ("literals of every listed form", DIAL, "static const unsigned long long k[] = { 0, 7u, 0x1FULL, 10LL, 3lu };\n"
+     "static const char c[] = { 'a', '\\0', '\\n' };\nstatic const char* t = \"a\\tb\\\"\";\nstatic const double h = 0.5;\n")]
+
+
+def accepted_cases():
+    """What a file read may be written with (accepted.py): ACCEPTED_REFUSED each refused, read only, no
+    Lean; ACCEPTED_READ each read as before; and the README's table as the lists are."""
+    readme = open(os.path.join(HERE, "README.md"), encoding="utf-8").read()
+    table = subprocess.run([sys.executable, os.path.join(HERE, "accepted.py"), "--table"], capture_output=True, text=True).stdout
+    check("accepted: prover/README.md shows the lists as accepted.py holds them (accepted.py --table)", table and table in readme,
+          "README.md, *What a file read may be written with*: paste `python prover/accepted.py --table`")
+    nodrop = subprocess.run([sys.executable, os.path.join(HERE, "claims_reader.py"), "--no-drop-table"], capture_output=True, text=True).stdout
+    check("no drop: prover/README.md shows what a reader may leave unread as claims_reader.NO_DROP holds it", nodrop and nodrop in readme,
+          "README.md, *What a file read may be written with*: paste `python prover/claims_reader.py --no-drop-table`")
+    # every reason a reader gives for a cursor it leaves unread is one of NO_DROP's (step, judged, reader.no_drop)
+    import claims_reader
+    src = open(os.path.join(HERE, "claims_reader.py")).read()
+    body = src[src.index("def step(c, up):"):src.index("def no_drop(body, used, where):")]
+    rsrc = open(os.path.join(HERE, "reader.py")).read()
+    rbody = rsrc[rsrc.index("def no_drop(body, tree, what, also=()):"):rsrc.index("def named_in(c, only):")]
+    said = set(re.findall(r'return "([a-z ]+)"', body)) | set(re.findall(r'why = "([a-z ]+)"', rbody))
+    check("no drop: every reason the readers give is on NO_DROP (%d)" % len(said), said and said <= set(claims_reader.NO_DROP),
+          ", ".join(sorted(said - set(claims_reader.NO_DROP))))
+    for what, (klass, rel, at), text, expect in ACCEPTED_REFUSED:
+        got, out = prove(with_env(replace(rel, at, at + text), READ_ONLY="claims" if rel.startswith("claims/") else "1"), klass)
+        check("accepted: %s: refused" % what, got != 0 and expect in out, "(exit %d) %s" % (got, out.strip()[-300:]))
+    for what, (klass, rel, at), text in ACCEPTED_READ:
+        got, out = prove(with_env(replace(rel, at, at + text), READ_ONLY="1"), klass)
+        check("accepted: %s: read" % what, got == 0, "(exit %d) %s" % (got, out.strip()[-300:]))
+
 def fable_reads():
     """QUEUE items 91, 93 and 95 (FABLE_READS): each read on 35ce532 (and so PROVED where the review
     proved it), refused now, before Lean. Read only, no Lean."""
@@ -4422,6 +4506,9 @@ elif os.environ.get("ONLY") == "fable2":     # (while working: QUEUE items 97 to
     if os.environ.get("ONLY_LEAN") != "no":
         CASES.append(stale_used)
     RED = [c for c in RED if c[0].startswith("fable2") and os.environ.get("ONLY_LEAN") != "no"]
+elif os.environ.get("ONLY") == "accepted":     # (while working: what a file read may be written with, alone)
+    CASES.append(accepted_cases)
+    RED = []
 elif os.environ.get("ONLY") == "ingress":     # (while working: the ingress rule's cases alone)
     CASES.append(ingress_cases)
     RED = []
@@ -4464,6 +4551,7 @@ elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every c
     CASES.append(reader_no_drop_cases)
     CASES.append(fable_reads)
     CASES.append(fable2_reads)
+    CASES.append(accepted_cases)
     CASES.append(mutations_found)
     CASES.append(looping_asks)
     CASES.append(window_asks)
@@ -4502,6 +4590,7 @@ else:
     CASES.append(reader_no_drop_cases)
     CASES.append(fable_reads)
     CASES.append(fable2_reads)
+    CASES.append(accepted_cases)
     CASES.append(mutations_found)
     CASES.append(name_hunt)
     CASES.append(code_hunt)

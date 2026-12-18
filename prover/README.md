@@ -293,6 +293,64 @@ What an auditor of the meaning trusts once witnesses are written in C++ (the Lea
 audit, the verdict-comparing tool, the C++ compiler and run, each witness's expected verdict, and the
 list of what is unwitnessed) is in `docs/PROPOSAL_tree-shake.md`, "The trust layer".
 
+## What a file read may be written with
+
+(Since 2026-12-18; the owner: "an un-reviewable parser because it was not tested in small parts" is the
+failure to avoid.) Each layer of what the prover reads refuses by default: what it accepts is a list,
+and these are the lists, each printed from the code that holds it (a test holds the two the same).
+Until 2026-12-18 each layer refused what a review had shown (a trigraph, a compiler's macro, a directive
+after a comment, `assert`, `%:`), and the next review found the next form.
+
+**Its text, below the syntax** (`accepted.py`; `python prover/accepted.py --table`). Every file of the
+program read (the file a class or function is read from where it stands, a model of `model/`, and
+every file of the program's either includes: not a system header, not a header of the prover's own,
+known by its bytes) is held to it whole, and every claims file, which may hold `#include` alone of the
+directives. What each accepted directive and macro then means is checked where it is read: the names a
+conditional tests (`clang_edge.compiler_chosen`: a name some file read defines, not as a default, or
+the contracts' shim), the macros the text read uses (`subject.no_program_macros`: the prover's own,
+and the system's below), what a claims file includes and declares (`claims_reader.grammar`). The lists
+are made from every file it reads of its samples and of its consumers at their pins (2026-12-18): what none
+of them writes is refused.
+
+| Of a file read | Accepted |
+| --- | --- |
+| bytes | UTF-8; a line ends with a newline alone; no control character but the tab; no trigraph; a character beyond ASCII only in a comment, and none of U+200B, U+200C, U+200D, U+200E, U+200F, U+2028, U+2029, U+202A, U+202B, U+202C, U+202D, U+202E, U+2060, U+2061, U+2062, U+2063, U+2064, U+2066, U+2067, U+2068, U+2069, U+FEFF |
+| a line spliced to the next (`\` at its end) | on a `#define`'s lines; in a `/* */` comment where it makes no `*/` |
+| `#include` | a header by its name as written, `<H>` or `"F"` (no macro for it); read too, or refused, where it is the program's; in a claims file, a system header, a file of the set, or a header of the prover's own |
+| `#pragma` | `#pragma once` alone: an include guard (not in a claims file) |
+| `#define` | a macro of the program's: its uses in the text read refused but for the contracts' shim (subject.no_program_macros); a name tested by a conditional (clang_edge.compiler_chosen) (not in a claims file) |
+| `#undef` | a macro of the program's ended (not in a claims file) |
+| `#ifdef` | a conditional on one name, which a file read defines (clang_edge.compiler_chosen) (not in a claims file) |
+| `#ifndef` | the same, or an include guard (not in a claims file) |
+| `#else` | a conditional's other group (not in a claims file) |
+| `#endif` | a conditional's end (not in a claims file) |
+| any other directive, or `%:` for `#` | refused |
+| punctuation | `!` `!=` `%` `%=` `&` `&&` `&=` `(` `)` `*` `*=` `+` `++` `+=` `,` `-` `--` `-=` `->` `.` `...` `/` `/=` `:` `::` `;` `<` `<<` `<<=` `<=` `=` `==` `>` `>=` `>>` `>>=` `?` `[` `]` `^` `^=` `{` `|` `|=` `||` `}` `~`; `#` and `##` only on a directive's lines |
+| keywords | `alignas` `alignof` `auto` `bool` `break` `case` `catch` `char` `char16_t` `char32_t` `class` `const` `const_cast` `constexpr` `continue` `decltype` `default` `delete` `do` `double` `dynamic_cast` `else` `enum` `explicit` `extern` `false` `float` `for` `friend` `goto` `if` `inline` `int` `long` `mutable` `namespace` `new` `noexcept` `nullptr` `operator` `private` `protected` `public` `reinterpret_cast` `return` `short` `signed` `sizeof` `static` `static_assert` `static_cast` `struct` `switch` `template` `this` `thread_local` `throw` `true` `try` `typedef` `typeid` `typename` `union` `unsigned` `using` `virtual` `void` `volatile` `wchar_t` `while` |
+| identifiers | ASCII letters, digits and `_`; none with `__` in it or `_` and a capital first but `__VA_ARGS__` (a #define's own arguments), `__cpp_contracts` (the contracts' shim's one test (clang_edge.compiler_chosen)); not `char8_t`, `co_await`, `co_return`, `co_yield`, `concept`, `consteval`, `constinit`, `linux`, `requires`, `unix` |
+| literals | an integer; a decimal fraction; a character; a string | (forms in `accepted.LITERALS`)
+| a system header's macro, in the text read or a claim | `CHAR_BIT` `INT16_MAX` `INT16_MIN` `INT32_MAX` `INT32_MIN` `INT64_MAX` `INT64_MIN` `INT8_MAX` `INT8_MIN` `INT_MAX` `INT_MIN` `PTRDIFF_MAX` `PTRDIFF_MIN` `SIZE_MAX` `UINT16_MAX` `UINT32_MAX` `UINT64_MAX` `UINT8_MAX` `UINT_MAX` `be16toh` `be32toh` `be64toh` `htobe16` `htobe32` `htobe64` `htole16` `htole32` `htole64` `le16toh` `le32toh` `le64toh` |
+
+**What a reader may leave unread** (`claims_reader.NO_DROP`; `python prover/claims_reader.py
+--no-drop-table`). Once a body, a claim, a constructor's initializer, the invariant, a `pre( ... )`, a
+`checked`'s tests or a byte getter is read, every cursor Clang parsed under it is consumed by a node of
+the tree read (each node records the cursors it was made of), or is one of these, or the reading is
+refused (`no_drop`, in each reader; QUEUE 70, 71). No attribute stands there (`[[ ]]`, `alignas`:
+`claims_reader.attribute_at`, both readers), since libclang shows a cursor for only some. The class
+reader's two of its own are for what its nodes say without a cursor of their own: which function a
+call calls, and the object a member is of.
+
+| May stand unread (no_drop) | In | Why it changes nothing read |
+| --- | --- | --- |
+| consumed | both | a node of the tree read was made of it |
+| part of a type | both | it stands in a type as written: a reference to a type, a template or a namespace; in a declaration, before the declared name; a template's arguments (in_type); never an attribute |
+| same type | both | a conversion, cast or parenthesis whose type is its one child's, a reference's aside |
+| same pointee | both | C++'s own conversion of a pointer to a pointer to the same type, `const` aside |
+| same bits | both | a conversion between unsigned numbers (or bools) of one size, not of a number into a bool |
+| widened to compare | both | a widening of a number that is not negative, under a comparison, through steps alone |
+| callee | the class reader | the method or function a consumed call names, and C++'s pointer to it: the call's node says which |
+| this of a member | the class reader | `this`, under a consumed member it reaches: the member's node says this object's |
+
 ## The subset
 
 Unsigned integers of 8 to 64 bits and `bool`, arrays of them with a fixed size, `static const`

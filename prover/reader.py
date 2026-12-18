@@ -21,7 +21,7 @@ import sys
 import cxx
 import clang_edge
 from clang_edge import ASSERT_FAILS, NO_ASSERT, declared_at, Unsupported, in_system, operator_of
-from claims_reader import bare as bare_type, judged, key as cursor_key, only_child, step, widening
+from claims_reader import attribute_at, bare as bare_type, judged, key as cursor_key, only_child, step, widening
 from cxxtypes import ABI_V4, OPTIONS, OWN, READ, USED, BytesT, CipherT, ClassT, ClosedT, GenT, Int, TermT, TextT
 from cxx import (Byte, Call, Getter, Cmp, Compl, Conv, Count, Div, Elem, Lit, LNot, Logic, Name, NonZero,
                  OtherCall, Made, FieldDo, LocalDo, Paren, Bin, SignedBin, Shift, Size, TermOp, Truth, Value,
@@ -179,7 +179,8 @@ def copies(start, end):
 
 def no_drop(body, tree, what, also=()):
     """Refused: a cursor under `body` (a cursor read into `tree`) that no node of the tree consumes, nor
-    is one of `also`, and that is not a step of claims_reader's list. `what`: what was read, for the message."""
+    is one of `also`, and that is not on claims_reader.NO_DROP for this reader; and any attribute
+    (claims_reader.attribute_at). `what`: what was read, for the message."""
     used = {cursor_key(c) for c in also}
     for n in nodes_in(tree):
         if isinstance(n.place, Place):
@@ -187,10 +188,14 @@ def no_drop(body, tree, what, also=()):
         for c, whole in MADE_OF.get(id(n), (None, []))[1]:
             used.update(cursor_key(x) for x in c.walk_preorder()) if whole else used.add(cursor_key(c))
 
+    t = attribute_at(body)
+    if t is not None:
+        refuse(body, "in %s, an attribute (`%s`): what is read is read as written, and an attribute is not read" % (what, t.spelling))
+
     def check(c, up):
         why = judged(c, up, used)
         if why is None and c.kind == CK.CXX_THIS_EXPR and up and up[-1][1] == "consumed" and up[-1][0].kind == CK.MEMBER_REF_EXPR:
-            why = "consumed"        # `this` a member is reached through: the member's node says this object's
+            why = "this of a member"        # `this` a member is reached through: the member's node says this object's
         if why is None and callee(c, up):
             why = "callee"          # the method or function a call names: the call's node says which (what it is called on is read apart)
         if why is None:
