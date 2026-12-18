@@ -58,7 +58,7 @@ import sys
 
 from cxxtypes import BytesT, CipherT, Int, TermT
 import treefile
-from cxx import OutCall, Sub, TermOp
+from cxx import Call, Name, OtherCall, OutCall, Sub, TermOp, Virtual, walk
 from model import changed_in
 
 
@@ -190,6 +190,22 @@ def others_keep(k, steps):
             if m.name not in keep and not changed_in([m.body], keep)[0]:
                 keep.add(m.name)
                 grew = True
+    # One that calls a step hands it only what the end's user could: its parameters, literals, and what steps
+    # gave back. The model has every order and count of the steps, `act` of any input and `receive` of any
+    # term the network knows (Network.Reach), but not `receive` of one made of the end's own fields (the
+    # principal's review of 6dcde06, rv103-take): none read, and no method called but those kept.
+    for m in k.methods:
+        if m.name in steps or m.name not in keep or not any(isinstance(x, Call) for x in walk(m.body)):
+            continue
+        for x in walk(m.body):
+            reads = isinstance(x, Name) and x.what == "field" or getattr(x, "field", None) or \
+                isinstance(x, (OtherCall, Virtual)) and getattr(x, "obj", None) is not None and \
+                getattr(x.obj, "what", None) == "field" or isinstance(x, Call) and x.method.name not in keep
+            if reads:
+                sys.exit("exchange: refused: %s's %s calls a step (%s) and reads the end's own fields, or calls a "
+                         "method that may: a run hands a step what the network knows and what the user gives, not "
+                         "what is made of the end; hand the steps only parameters, literals and what steps give back"
+                         % (k.name, m.name, ", ".join(steps)))
     for m in k.methods:     # (protected too: a class derived from the end calls it, the fresh review of QUEUE 103, A)
         if (m.public or m.protected) and not m.const and m.name not in keep:
             sys.exit("exchange: refused: %s's %s, %s and not const, changes the end, and is not one of its steps (%s): "

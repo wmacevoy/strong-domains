@@ -3321,7 +3321,9 @@ def others_keep_cases():
     """QUEUE 103, F1 (a), read alone (no Lean): the ends read (READ_ONLY=1), then exchange.py, of each case laid
     over the copy: an end's public or protected method that is not a step and changes it, or a constructor that
     takes something, refused; the sample's ends accepted (write_head leaves the end as it was). Each case was
-    PROVED (r-f1, p103-f1, rv103-a) or read and accepted (rv103-ctor) before."""
+    PROVED (r-f1, p103-f1, rv103-a) or read and accepted (rv103-ctor, rv103-take) before. A method that changes
+    the end only by calling its steps is accepted when it hands them only what its user could (rv103-act2), and
+    refused when it hands one something made of the end's fields (rv103-take)."""
     for what, case, expect in (
             ("the sample: accepted", None, "exchange: wrote"),
             ("review F1 (r-f1): a public rewind(): refused", "r-f1", "Sender's rewind, public and not const, changes the end"),
@@ -3329,7 +3331,11 @@ def others_keep_cases():
             ("review of 103, A (rv103-a): a protected rewind(), called by a derived class: refused", "rv103-a",
              "Sender's rewind, protected and not const, changes the end"),
             ("review of 103 (rv103-ctor): a receiver made by a constructor that takes something: refused", "rv103-ctor",
-             "Receiver has a constructor that takes something")):
+             "Receiver has a constructor that takes something"),
+            ("review of 6dcde06 (rv103-take), plain form: a take handing receive a term made of a field: refused", "rv103-take",
+             "Receiver's take calls a step"),
+            ("review of 6dcde06 (rv103-act2), plain form: a send calling act twice with what it was given: accepted", "rv103-act2",
+             "exchange: wrote")):
         with tempfile.TemporaryDirectory() as d:
             work = os.path.join(d, "w")
             shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("build", "gen", "__pycache__"))
@@ -3340,9 +3346,12 @@ def others_keep_cases():
             if r.returncode != 0:
                 check("others keep: %s: the ends read" % what, False, (r.stdout + r.stderr)[-300:])
                 continue
-            r = subprocess.run([sys.executable, os.path.join(work, "exchange.py"), "Sender", "Receiver", "--codec", "Head", "-o",
+            # (the plain form, where take and send are not steps, for the cases of 6dcde06: in the wire form they are
+            # steps, modelled whole, and a field read there is in the model)
+            codec = [] if "plain form" in what else ["--codec", "Head"]
+            r = subprocess.run([sys.executable, os.path.join(work, "exchange.py"), "Sender", "Receiver"] + codec + ["-o",
                                 os.path.join(work, "gen")], capture_output=True, text=True)
-            check("others keep: " + what, (r.returncode == 0) == (case is None) and expect in r.stdout + r.stderr,
+            check("others keep: " + what, (r.returncode == 0) == (expect == "exchange: wrote") and expect in r.stdout + r.stderr,
                   "(exit %d) %s" % (r.returncode, (r.stdout + r.stderr)[-300:]))
 
 
@@ -4389,6 +4398,9 @@ elif sys.argv[1:2] == ["--trees"]:      # (while working: the trees' names, and 
     CASES.append(tree_names)
     CASES.append(stages_alone)
     CASES.append(refused_as_written)
+    RED = []
+elif os.environ.get("ONLY") == "keep":     # (while working: others_keep's cases alone)
+    CASES.append(others_keep_cases)
     RED = []
 elif os.environ.get("ONLY") == "q103":     # (while working: QUEUE 103's cases alone; ONLY_LEAN=no: those with none)
     CASES.append(one_end_cases)
