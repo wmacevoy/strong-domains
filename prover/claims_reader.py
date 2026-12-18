@@ -312,25 +312,47 @@ def no_drop_table():
     return "\n".join(out) + "\n"
 
 
-def no_drop(body, used, where):
-    """Refused: a cursor under `body` that is not in `used` (consumed) and is not a step (above), nor
-    otherwise on NO_DROP for this reader; and any attribute (attribute_at). `where`: the claim's name,
-    for the message."""
+# Every reader of C++ (the class reader, reader.py; this file's claims reader; an exchange's claims reader,
+# exchange_claims.py) reads a body or a declaration through `held`, and through it alone: what NO_DROP and
+# the storage classes ask is then asked of every route in (the Fable review of 2cf947c, findings 1 and 2:
+# the exchange's claims reader had neither). test_prooc.py's `one_walk` holds it: every cursor any reader
+# looks into, under a body, lies under a body `held` walked.
+WALKED = []         # (test_prooc.py's one_walk: each body `held` was given, as (file, start, end) offsets)
+
+
+def held(body, used, where, into, refuse, more=None):
+    """Refused, by `refuse( cursor, why )`: under `body`, a cursor that is not in `used` (consumed) nor on
+    NO_DROP for this reader (`more( c, up )`, the class reader's own steps, or None); any attribute
+    (attribute_at); and any declaration that is static, extern or thread_local (made once, not each time
+    the body runs, and kept outside it). `where`: what was read, for the message ("CLAIM( x )", "the body
+    of m"); `into`: what it is read into ("owed", "in the model")."""
+    WALKED.append((os.path.realpath(body.extent.start.file.name) if body.extent.start.file else "",
+                   body.extent.start.offset, body.extent.end.offset))
     t = attribute_at(body)
     if t is not None:
-        raise Refused("%s:%d: in CLAIM( %s ), an attribute (`%s`): a claim's C++ is read as written, and an "
-                      "attribute is not read" % (os.path.basename(t.location.file.name), t.location.line, where, t.spelling))
+        refuse(body, "in %s, an attribute (`%s`): what is read is read as written, and an attribute is not read" % (where, t.spelling))
 
     def check(c, up):
+        if c.kind == K.VAR_DECL and (c.storage_class in (ci.StorageClass.STATIC, ci.StorageClass.EXTERN)
+                                     or c.tls_kind != ci.TLSKind.NONE):
+            refuse(c, "in %s, a static, extern or thread_local declaration: it is made once, not each time what "
+                      "is read runs, and kept outside it" % where)
         why = judged(c, up, used)
+        if why is None and more is not None:
+            why = more(c, up)
         if why is None:
             text = " ".join(t.spelling for t in c.get_tokens()) or "(no text: made by C++ unasked)"
-            refuse(c, "in CLAIM( %s ), `%s` is parsed but read into nothing owed (%s, of type `%s`): every part of "
-                      "a claim is read, or is a step that changes no value (docs/QUEUE.md item 70)"
-                      % (where, text, c.kind.name, c.type.spelling))
+            refuse(c, "in %s, `%s` is parsed but read into nothing %s (%s, of type `%s`): every part of what is "
+                      "read is read, or is a step that changes no value (docs/QUEUE.md items 70, 71)"
+                      % (where, text, into, c.kind.name, c.type.spelling))
         for x in c.get_children():
             check(x, up + [(c, why)])
     check(body, [])
+
+
+def no_drop(body, used, where):
+    """A claim's body, through `held`: `where` the claim's name."""
+    held(body, used, "CLAIM( %s )" % where, "owed", refuse)
 
 
 def int_type(t, c):
