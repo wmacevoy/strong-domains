@@ -534,7 +534,8 @@ def hold(index, path, args):
     `args`: the flags of the unit it was met in, so that it finds its includes as there."""
     if os.path.realpath(path) in HELD:
         return
-    compiler_free(index.parse(path, args=args, options=0x201))     # (keep going past errors; and macros)
+    include = ([("-I" + os.environ["SUBJECT"])] if os.environ.get("SUBJECT") else []) + TRUSTED_LAST     # (as subject_text finds a file's includes)
+    compiler_free(index.parse(path, args=list(args) + include, options=0x201))     # (keep going past errors; and macros)
 
 
 def parse(index, path, args, unsaved_files=None, options=0):
