@@ -6,7 +6,7 @@ else; so that a check whose key is as when it last passed here is not made again
     replay.py lean --home H --lib M,... [--own M=FILE ...] [--program] ROOT...
         the key of the kernel's verdict (and the audit's, and leanchecker's) on the modules ROOT...:
         Lean's version, the audit's rules (H/Audit.lean), the allow-list (H/allowlist.py,
-        H/Commands.lean), and the text of every Lean file the roots
+        H/Parse.lean), and the text of every Lean file the roots
         import, followed to the end, each found from its `import` lines, never listed by hand. A
         module is the prover's library (one of --lib: H/M.lean), the check's own (--own), Lean's own
         (Init, Std, Lean, Lake: its version), or one another check made (gen/M.lean or proofs/M.lean,
@@ -146,9 +146,9 @@ class Lean:
         h = hashlib.sha256()
         h.update(subprocess.run([lean, "--version"], capture_output=True, check=True).stdout)
         h.update(b"== the audit's rules\n" + read(os.path.join(self.home, "Audit.lean")))
-        # what a proof file may say (QUEUE item 78), and the words Lean begins a command at, by this
+        # what a proof file may say (QUEUE items 78 and 81), and the program that parses it for the list, by this
         # Lean (in the key above) and the library (the closure below holds what the proofs import of it)
-        h.update(b"== the allow-list\n" + read(os.path.join(self.home, "allowlist.py")) + read(os.path.join(self.home, "Commands.lean")))
+        h.update(b"== the allow-list\n" + read(os.path.join(self.home, "allowlist.py")) + read(os.path.join(self.home, "Parse.lean")))
         for n, (path, text, external) in sorted(self.closure(roots).items()):
             if not (program and n in roots) and OUTSIDE.search(text):
                 raise NoKey("%s: it may read what is outside its text and imports at elaboration (%s)" % (path, OUTSIDE.search(text).group(0).decode()))

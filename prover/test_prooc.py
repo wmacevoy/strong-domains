@@ -9,6 +9,7 @@ The generator's own suite: each case is a way a class could be wrong, and the to
 Usage: LEAN=/path/to/lean python3 prover/test_prooc.py     (seen red 2026-11-18; about 3 minutes)
 Its cases run at once, as many at a time as the machine has cores (run_cases; TEST_JOBS=1: one at a time).
 """
+import hashlib
 import json
 import os
 import re
@@ -2759,83 +2760,110 @@ def lean_words():
         check("seal, bare, names no definition, and it is listed", r.returncode != 0 and "seal" in LEAN_WORDS, r.stdout[-200:])
 
 
-def allowlist_cases():
-    """What a proof file may say (allowlist.py; docs/QUEUE.md item 78): each refused form refused, with
-    its own reason, before Lean runs; each way a refused word might hide from the reading (a string, a
-    «» name, a comment, a number before it) refused or read; what the proofs say allowed. Its words
-    are those Lean (Commands.lean) says begin a command, Init's alone (the library adds none)."""
+def parse_program():
+    """Parse.lean as prove.sh compiles it, and the directory of the library it imports: prove.sh's cache
+    entry (PROVER_CACHE), made by a run of prove.sh on no class where it is not made yet."""
     with tempfile.TemporaryDirectory() as d:
-        words = os.path.join(d, "commands")
-        with open(words, "w") as out:
-            r = subprocess.run([LEAN, "--run", os.path.join(HERE, "Commands.lean")], stdout=out, stderr=subprocess.PIPE, text=True)
-        check("allow-list: Lean says the words that begin a command (%d)" % len(open(words).read().split()),
-              r.returncode == 0 and "#eval" in open(words).read().split(), r.stderr[-200:])
+        r = subprocess.run(["sh", os.path.join(HERE, "prove.sh")], capture_output=True, text=True, env=dict(os.environ, DOMAIN=d))
+    texts = b"".join(open(os.path.join(HERE, f), "rb").read() for f in
+                     ("ProocCore.lean", "Prooc.lean", "Network.lean", "NetworkFacts.lean", "Frames.lean", "Cxx.lean", "Audit.lean", "Parse.lean"))
+    key = hashlib.sha256(texts + subprocess.run([LEAN, "--version"], capture_output=True, check=True).stdout).hexdigest()[:16]
+    cache = os.path.join(os.environ["PROVER_CACHE"], key)
+    if not os.access(os.path.join(cache, "parse"), os.X_OK):
+        raise SystemExit("test_prooc: prove.sh made no parse program in %s: %s" % (cache, (r.stdout + r.stderr)[-300:]))
+    return os.path.join(cache, "parse"), cache
+
+
+def allowlist_cases():
+    """What a proof file may say (allowlist.py; docs/QUEUE.md items 78 and 81): each refused form refused,
+    by Lean's own parser and the lists, before Lean elaborates it; each way a refused command might hide
+    (a string, a «» name, a comment, a number before it, Lean's recovery after an error) read as Lean
+    reads it; what the proofs say allowed; and the lists as prover/README.md shows them."""
+    program, lib = parse_program()
+    env = dict(os.environ, LEAN_PATH=lib, PATH=os.path.dirname(os.path.abspath(LEAN)) + os.pathsep + os.environ.get("PATH", ""))
+    readme = open(os.path.join(HERE, "README.md"), encoding="utf-8").read()
+    table = subprocess.run([sys.executable, os.path.join(HERE, "allowlist.py"), "--table"], capture_output=True, text=True).stdout
+    check("allow-list: prover/README.md shows the lists as allowlist.py holds them (allowlist.py --table)", table and table in readme,
+          "README.md, *What a proof file may say*: paste `python prover/allowlist.py --table`")
+    with tempfile.TemporaryDirectory() as d:
         os.makedirs(os.path.join(d, "gen"))
         open(os.path.join(d, "gen", "GaugeOwed.lean"), "w").write("")
 
         def said(text, *flags):
             open(os.path.join(d, "P.lean"), "w").write(text)
-            r = subprocess.run([sys.executable, os.path.join(HERE, "allowlist.py"), "--commands", words] + list(flags) + ["P.lean"],
-                               capture_output=True, text=True, cwd=d)
+            r = subprocess.run([sys.executable, os.path.join(HERE, "allowlist.py"), "--parse", program] + list(flags) + ["P.lean"],
+                               capture_output=True, text=True, cwd=d, env=env)
             return r.returncode, r.stdout + r.stderr
 
         head = "import GaugeOwed\nnamespace Gauge\n"
         tail = "theorem t : True := trivial\nend Gauge\n"
         for name, text, why in [
-            ("a new syntax", "syntax \"go\" : tactic\n", "`syntax`"),
-            ("a macro that writes a stamp", "macro \"stamp\" : command => `(#eval (IO.FS.writeFile \"build/Gauge.lean.key\" \"\" : IO Unit))\nstamp\n", "`macro`"),
-            ("macro_rules", "macro_rules | `(tactic| trivial) => `(tactic| rfl)\n", "`macro_rules`"),
-            ("an elaborator", "elab \"go\" : term => return default\n", "`elab`"),
-            ("elab_rules", "elab_rules : tactic | `(tactic| trivial) => pure ()\n", "`elab_rules`"),
-            ("run_cmd", "run_cmd pure ()\n", "`run_cmd`"),
-            ("#eval", "#eval 1\n", "`#eval`"),
-            ("another # command, #print", "#print axioms t\n", "`#print`"),
-            ("initialize", "initialize pure ()\n", "`initialize`"),
-            ("a meta definition", "meta def m : Nat := 1\n", "`meta`"),
-            ("an unsafe definition", "unsafe def u : Nat := 1\n", "`unsafe`"),
-            ("a partial definition", "partial def p (n : Nat) : Nat := p n\n", "`partial`"),
+            ("a new syntax", "syntax \"go\" : tactic\n", "`Lean.Parser.Command.syntax`: a command"),
+            ("a macro that writes a stamp", "macro \"stamp\" : command => `(#eval (IO.FS.writeFile \"build/Gauge.lean.key\" \"\" : IO Unit))\nstamp\n", "`Lean.Parser.Command.macro`: a command"),
+            ("macro_rules", "macro_rules | `(tactic| trivial) => `(tactic| rfl)\n", "`Lean.Parser.Command.macro_rules`: a command"),
+            ("an elaborator", "elab \"go\" : term => return default\n", "`Lean.Parser.Command.elab`: a command"),
+            ("elab_rules", "elab_rules : tactic | `(tactic| trivial) => pure ()\n", "`Lean.Parser.Command.elab_rules`: a command"),
+            ("run_cmd", "run_cmd pure ()\n", "`Lean.runCmd`: a command"),
+            ("#eval", "#eval 1\n", "`Lean.Parser.Command.eval`: a command"),
+            ("another # command, #print", "#print axioms t\n", "`Lean.Parser.Command.printAxioms`: a command"),
+            ("initialize", "initialize pure ()\n", "`Lean.Parser.Command.initialize`: a command"),
+            ("a meta definition", "meta def m : Nat := 1\n", "`Lean.Parser.Command.meta`: syntax"),
+            ("an unsafe definition", "unsafe def u : Nat := 1\n", "`Lean.Parser.Command.unsafe`: syntax"),
+            ("a partial definition", "partial def p (n : Nat) : Nat := p n\n", "`Lean.Parser.Command.partial`: syntax"),
             ("an attribute not listed, of a definition", "@[implemented_by t] def f : Nat := 1\n", "an attribute not on the list"),
-            ("an attribute not listed, by the command", "attribute [instance] t\n", "an attribute not on the list"),
+            ("an attribute not listed, by the command", "attribute [instance] t\n", "`Lean.Parser.Attr.instance`: syntax"),
             ("a set_option not listed", "set_option debug.skipKernelTC true in\n", "a set_option not on the list"),
-            ("an instance, not listed", "instance : Inhabited Nat := ⟨0⟩\n", "`instance`"),
-            ("unsafe as a term", "def f : Nat := unsafe (unsafeCast 0)\n", "`unsafe`"),
-            ("run_tac, a program run as a tactic", "theorem r : True := by run_tac pure ()\n", "`run_tac`"),
-            ("by_elab, a program run as a term", "def b : Nat := by_elab return default\n", "`by_elab`"),
-            ("include_str, a file read", "def i := include_str x\n", "`include_str`"),
-            ("idbg, a socket opened", "def g : Nat := idbg 1; 2\n", "`idbg`"),
-            # ways a refused word might hide from the reading
-            ("#eval after a string with a comment's mark in it", "def s := \"--\" #eval 1\n", "a string literal"),
-            ("#eval after a «» name with a comment's mark in it", "def «s--» := 1 #eval 1\n", "a name in «»"),
-            ("#eval between characters that would open a «» name", "def c := '«' #eval 1\ndef e := '»'\n", "a name in «»"),
-            ("#eval after a nested comment closes", "/- /- -/ -/ #eval 1\n", "`#eval`"),
-            ("initialize after a number, `0xfinitialize`", "def n := 0xfinitialize pure ()\n", "`initialize`"),
-            ("macro after a dot of its own, `..macro`", "def n := x..macro\n", "`macro`"),
-            # (the fresh review of QUEUE 78, 2026-12-17: each read as a name's tail, each a command to Lean)
-            ("macro_rules right after a «» name, `«a»macro_rules`", "def b := «a»macro_rules | `(tactic| rfl) => `(tactic| rfl)\n", "`macro_rules`"),
-            ("macro_rules after a number's dot, `1.macro_rules`", "def b := 1.macro_rules | `(tactic| rfl) => `(tactic| rfl)\n", "`macro_rules`"),
-            ("macro_rules after a dot after a parenthesis, `(x).macro_rules`", "def b := (x).macro_rules\n", "`macro_rules`"),
+            ("an instance, not listed", "instance : Inhabited Nat := ⟨0⟩\n", "`Lean.Parser.Command.instance`: syntax"),
+            ("unsafe as a term", "def f : Nat := unsafe (unsafeCast 0)\n", "`Lean.Parser.Term.unsafe`: syntax"),
+            ("run_tac, a program run as a tactic", "theorem r : True := by run_tac pure ()\n", "`Lean.Parser.Tactic.runTac`: syntax"),
+            ("by_elab, a program run as a term", "def b : Nat := by_elab return default\n", "`Lean.byElab`: syntax"),
+            ("include_str, a file read", "def i := include_str x\n", "`Lean.includeStr`: syntax"),
+            ("idbg, a socket opened", "def g : Nat := idbg 1; 2\n", "`Lean.Parser.Term.idbg`: syntax"),
+            # ways a refused command might hide from a reading of the text: Lean's parser reads it as Lean does
+            ("#eval after a string with a comment's mark in it", "def s := \"--\" #eval 1\n", "`Lean.Parser.Command.eval`: a command"),
+            ("#eval after a «» name with a comment's mark in it", "def «s--» := 1 #eval 1\n", "`Lean.Parser.Command.eval`: a command"),
+            ("#eval between characters that would open a «» name", "def c := '«' #eval 1\ndef e := '»'\n", "`Lean.Parser.Command.eval`: a command"),
+            ("#eval after a nested comment closes", "/- /- -/ -/ #eval 1\n", "`Lean.Parser.Command.eval`: a command"),
+            ("initialize after a number, `0xfinitialize`", "def n := 0xfinitialize pure ()\n", "`Lean.Parser.Command.initialize`: a command"),
+            ("macro after a dot of its own, `..macro`", "def n := x..macro\n", "Lean's parser does not read it as Lean would"),
+            # (the fresh review of QUEUE 78, 2026-12-17: each a command to Lean, where the text's model read a name's tail)
+            ("macro_rules right after a «» name, `«a»macro_rules`", "def b := «a»macro_rules | `(tactic| rfl) => `(tactic| rfl)\n", "`Lean.Parser.Command.macro_rules`: a command"),
+            ("macro_rules after a number's dot, `1.macro_rules`, where Lean resumes after the error",
+             "def b := 1.macro_rules | `(tactic| rfl) => `(tactic| rfl)\n", "`Lean.Parser.Command.macro_rules`: a command"),
             # (the Fable review of 2026-12-18, 6; QUEUE item 94: each passed the list on 35ce532, and Lean ran
             # its #eval: a comment's mark right after a token that takes its first character)
             ("#eval after `<--` on one line (the review's gate-2)",
              "def sneak : Id Int := do let x <-- (0 : Int); pure x #eval (IO.println \"!!! HIDDEN CODE RAN, PROOF STILL PROVED !!!\")\n",
-             "`--` right after `<`"),
+             "`Lean.Parser.Command.eval`: a command"),
             ("#eval after `<--`, with no string (the review's gate-scratch/g.lean, its string taken out)",
-             "def z : Id Nat := do let x <-- pure 0; pure x #eval (40 + 2 : Nat)\n", "`--` right after `<`"),
-            ("planted: #eval after `//-`, a block comment's mark to the list, `//` and `-` to Lean",
-             "def w : Nat := 7 //- 0 #eval (40 + 2 : Nat) -- -/\n", "`/-` right after `/`"),
+             "def z : Id Nat := do let x <-- pure 0; pure x #eval (40 + 2 : Nat)\n", "`Lean.Parser.Command.eval`: a command"),
+            ("planted: #eval after `//-`, a block comment's mark to a reading of the text, `//` and `-` to Lean",
+             "def w : Nat := 7 //- 0 #eval (40 + 2 : Nat) -- -/\n", "`Lean.Parser.Command.eval`: a command"),
             ("planted: #eval after `\\/-`, Or's token and `-` to Lean",
-             "def v (a b : Prop) : Prop := a \\/- b #eval (50 + 5 : Nat) -- -/\n", "`/-` right after `\\`"),
+             "def v (a b : Prop) : Prop := a \\/- b #eval (50 + 5 : Nat) -- -/\n", "`Lean.Parser.Command.eval`: a command"),
             # (the fresh review of QUEUE items 89 to 95, 2026-12-18, construct 5: no refused word, and Lean ran
             # its IO: a world made by `sorry`, then run by `native_decide`, before the audit saw either)
             ("a world made by sorry, run by native_decide (the fresh review's c5-allow)",
              "theorem same : Unit = IO.RealWorld := sorry\ndef world : Void IO.RealWorld := Void.mk (cast same ())\n"
              "def ran : Bool := match (IO.println \"4242\" : IO Unit) world with | EST.Out.ok _ _ => true | EST.Out.error _ _ => true\n"
-             "theorem done : ran = true := by native_decide\n", "`sorry`"),
+             "theorem done : ran = true := by native_decide\n", "`Lean.Parser.Term.sorry`: syntax"),
+            ("the same, its native_decide", "theorem done : True := by native_decide\n", "`Lean.Parser.Tactic.nativeDecide`: syntax"),
             ("planted: compiled code trusted by name, `Lean.ofReduceBool`",
-             "def ran : Bool := true\ntheorem done : ran = true := Lean.ofReduceBool ran true rfl\n", "`ofReduceBool`"),
-            ("planted: `admit`", "theorem a : 1 = 2 := by admit\n", "`admit`")]:
-            code, out = said(head + text + tail, "--any-import")
-            check("allow-list: %s: refused before Lean runs" % name, code == 1 and why in out, out[-300:])
+             "def ran : Bool := true\ntheorem done : ran = true := Lean.ofReduceBool ran true rfl\n", "`Lean.ofReduceBool`: a name"),
+            ("planted: `admit`", "theorem a : 1 = 2 := by admit\n", "`Lean.Parser.Tactic.tacticAdmit`: syntax"),
+            # (QUEUE item 81: what a list of the text's words let pass, refused because it is not on the list)
+            ("planted: decide run as compiled code, `decide +native`", "theorem n : True := by decide +native\n", "`Lean.Parser.Tactic.posConfigItem`: syntax"),
+            ("planted: the same by its configuration, `(config := { native := true })`",
+             "theorem n : True := by decide (config := { native := true })\n", "a tactic's configuration not on the list"),
+            ("planted: a string literal", "def s := \"a\"\n", "`str`: syntax"),
+            ("planted: a private theorem", "private theorem p : True := trivial\n", "`Lean.Parser.Command.private`: syntax"),
+            ("planted: an example", "example : True := trivial\n", "`Lean.Parser.Command.example`: syntax"),
+            ("planted: open, hiding", "open Nat hiding add\n", "`Lean.Parser.Command.openHiding`: syntax"),
+            ("planted: a scoped notation", "scoped notation \"zero\" => (0 : Nat)\n", "`Lean.Parser.Command.notation`: a command"),
+            ("planted: #exit, where Lean stops", "#exit\n", "`Lean.Parser.Command.exit`: a command"),
+            ("planted: a header with `prelude`", "", "`prelude`: a header")]:
+            code, out = said(("prelude\n" if "prelude" in name else head) + text + tail, "--any-import")
+            check("allow-list: %s: refused before Lean elaborates it" % name, code == 1 and why in out, out[-300:])
         code, out = said("import Lean\n" + tail)
         check("allow-list: an import of Lean's own: refused", code == 1 and "import Lean: not the prover's library" in out, out[-300:])
         for name, text in [
@@ -2843,15 +2871,18 @@ def allowlist_cases():
             ("comments after a space, a line's end and a comment's end", "def k := 1 -- macro\n/- a -/-- syntax\n/- b -//- elab -/\n"),
             ("a word of Lean's escaped, and a name's part (`«seal»`, `Ops.seal`, `x.seal`)", "def «seal» := 1\ndef y := Network.Ops.seal\ndef z := x.seal\n"),
             ("names that hold a word (`is_macro`, `α_elab`, `syntax'`)", "def is_macro := 1\ndef α_elab := 1\ndef syntax' := 1\n"),
+            # (refused by the list of the text's words, QUEUE 78's review; to Lean's parser a projection, no command)
+            ("a word after a dot after a parenthesis, `(x).macro_rules`: a projection", "def b := (x).macro_rules\n"),
+            ("a comment's mark right after a name, `x--c`: a comment to Lean", "def k := 1 --c\ndef j := k--c\n"),
             ("the listed attributes and options", "@[simp, reducible] def f := 1\nattribute [-simp] f\nset_option maxHeartbeats 400000 in\nset_option linter.unusedVariables false\n"),
-            ("variable, include, open ... in, section", "section\nvariable {T : Type} [h : Inhabited T]\ninclude h\nopen Nat in\ntheorem u : True := trivial\nend\n")]:
+            ("variable, include, open ... in, section", "section\nvariable {T : Type} [h : Inhabited T]\ninclude h\nopen Nat in\ntheorem u : True := trivial\nend\n"),
+            ("a configuration listed", "theorem c : True := by simp (config := { contextual := true })\n")]:
             code, out = said(head + text + tail)
             check("allow-list: %s: allowed" % name, code == 0, out[-300:])
         proofs = [os.path.join("proofs", p) for p in sorted(os.listdir(os.path.join(HERE, "proofs"))) if p.endswith(".lean")]
-        r = subprocess.run([sys.executable, os.path.join(HERE, "allowlist.py"), "--commands", words] + proofs,
-                           capture_output=True, text=True, cwd=HERE)
+        r = subprocess.run([sys.executable, os.path.join(HERE, "allowlist.py"), "--parse", program] + proofs,
+                           capture_output=True, text=True, cwd=HERE, env=env)
         check("allow-list: every proof of the prover's own (%d) says only what it allows" % len(proofs), r.returncode == 0, r.stdout[-300:])
-
 
 TERMS = """#pragma once
 #include <cstdint>
@@ -4314,7 +4345,7 @@ def capped_lean():
     # (QUEUE 78) and prove.sh runs every Lean after the library's, the audit and leanchecker only sealed
     text = open(os.path.join(HERE, "prove.sh")).read().split("\n")
     open_ = ["prove.sh:%d" % i for i, l in enumerate(text, 1) if not l.lstrip().startswith("#")
-             and re.search(r'capped "\$(LEAN|audit|bin/leanchecker)"', l) and "ProocCore.olean" not in l and "Commands.lean" not in l]
+             and re.search(r'capped "\$(LEAN|audit|bin/leanchecker)"', l) and "ProocCore.olean" not in l and "Parse.lean" not in l]
     check("sealed: prove.sh runs every Lean on what a proof is or may be imported by, the audit and leanchecker, sealed (%d places)"
           % sum(1 for l in text if re.search(r'^\s*(sealed_lean|sealed) |; do sealed_lean ', l)), not open_, ", ".join(open_[:5]))
     if os.environ.get("LEAN_CAP") == "none":

@@ -52,7 +52,7 @@ LEAN=/path/to/lean pixi run python prover/test_prooc.py                # 49 refu
 | `gen/COwed.lean` | generated: **what is owed**, one statement, `C.Owed`. It imports the model and nothing written by hand |
 | `proofs/CProof.lean` | by hand (or an agent): the proof, ending in `C.Proof.owed`, a proof of `C.Owed`. Trusted for nothing |
 | `Audit.lean` | written by hand, once: what is asked of a compiled proof file before it counts |
-| `allowlist.py`, `Commands.lean` | what a proof file may say, read before Lean runs on it; and the words at which this Lean begins a command, from Lean itself (*What a proof file may say*) |
+| `allowlist.py`, `Parse.lean` | what a proof file may say, held to lists before Lean elaborates it; and the file as Lean's own parser reads it (*What a proof file may say*) |
 | `gen/CDiff.lean`, `gen/C_diff.cpp`, `gen/C.script` | generated: the model and the C++ run on the same seeded calls |
 | `scripts/C.py` | by hand, if the seeded calls would not reach far: more calls for the comparison |
 | `build/C.bundle` | the product: hashes of the texts, Lean's version, what the audit found, and the axioms the proof rests on |
@@ -465,7 +465,7 @@ what it builds, and a check whose key is as when it last passed here is not made
 
 - `build/C.lean.key`, **the kernel's verdict** (and the audit's, and leanchecker's) on all of C's
   Lean: Lean's version, the audit's rules (`Audit.lean`), what a proof file may say
-  (`allowlist.py`, `Commands.lean`), and the text of every Lean file that C's
+  (`allowlist.py`, `Parse.lean`), and the text of every Lean file that C's
   modules import, followed to the end: its generated Lean (`gen/`), its proofs (`proofs/`), the
   prover's library (`ProocCore`, `Prooc`, `Network`, `NetworkFacts`, `Frames`, `Cxx`), and the
   Lean of the classes it uses. Said `KERNEL C: ... not checked again`.
@@ -521,57 +521,71 @@ what it checks. So the file is held, before Lean runs on it, to a list of what i
 (`allowlist.py`, at each of `prove.sh`'s three compiles of a proof), and Lean runs on it with
 nowhere to write but its own output:
 
-- **The list.** A header of `import`s, each of the prover's library or of a module another check
-  made (`gen/M.lean` or `proofs/M.lean`): never Lean's own (`import Lean` would bring Lean's
-  elaborators in reach of the proof's code). Then commands that begin `theorem`, `def`, `abbrev`,
-  `open`, `namespace`, `section`, `end`, `variable`, `include` (with `variable`), `seal` and `unseal`
-  (which make a definition irreducible or not and run nothing: a term's constructor is often named
-  `seal`, and Lean, resuming after a parse error, reads a word after a lone `.` as a command), `set_option` of
-  `maxHeartbeats`, `maxRecDepth`, `linter.unusedSimpArgs` and `linter.unusedVariables`, and the
-  attributes `simp`, `reducible` and `irreducible` (`@[...]`, `attribute [...]`); and comments.
-  Every other word at which Lean begins a command is refused, wherever it stands: Lean may begin a
-  command at any word, not only at a line's start. Those words are Lean's own: `Commands.lean` asks
-  this Lean for the first tokens of its `command` parsers (137 in Lean 4.36.0, the library adds
-  none), made once with the audit, so a command a later Lean adds is refused until listed. Among them:
-  `syntax`, `macro`, `macro_rules`, `notation`, `elab`, `elab_rules`, `run_cmd`, `run_elab`,
-  `run_meta`, `initialize`, every `#` command, `instance`, `axiom`, and the modifiers `meta`,
-  `unsafe`, `partial`, `private`, `local`, `scoped`. A string literal is refused, and so a macro's
-  name. Refused too, wherever they stand, the four terms and tactics of Lean's whose builtin
-  elaborators run a term of the file as a program or reach the world (found in Lean 4.36.0's source,
-  each that calls `evalTerm` or `evalConst` on what it is given or opens a file or a socket):
-  `run_tac`, `by_elab`, `include_str`, `idbg`. Refused as well, wherever they stand, what lets a
-  proof assume or hand to compiled code what the kernel has not checked: `sorry`, `admit`,
-  `sorryAx`, `native_decide`, `native`, `ofReduceBool`, `ofReduceNat`. The audit refuses each after
-  Lean, but Lean runs first, and these two together are a program: a `sorry` of
-  `Unit = IO.RealWorld` makes the world no code that is not `unsafe` could, and `native_decide` runs
-  IO with it while Lean checks the file (the fresh review of QUEUE items 89 to 95, 2026-12-18; the
-  seal still kept it from writing). So no syntax, macro, elaborator, attribute or initializer of the
-  proof's own is ever made, and nothing it says is run as a program but by Lean's standard tactics,
-  which are trusted as part of Lean. What they run of the proof's own definitions (a tactic's
-  `(config := ...)`, evaluated as data) is code that is not `unsafe` and has no unchecked
-  assumption, and so cannot reach the file system: `IO.RealWorld` has no value it could make
+- **The list, by Lean's own parser** (since 2026-12-18, QUEUE 81). `Parse.lean`, compiled with the
+  audit, parses the file with Lean's own parser in the token table of Init and the prover's library,
+  elaborating nothing but the scopes (`open`, `namespace`, `section`, `end`, which change what Lean
+  parses next), and prints each command's syntax tree; `allowlist.py` holds every piece of it to the
+  lists below. What is not on them is refused, wherever it stands: a parse error (after one Lean
+  resumes at the next token, and may read a command there: `1.macro_rules`); a command, or a syntax
+  kind anywhere, not listed (a quotation, `#eval` and every `#` command, `syntax`, `macro`,
+  `macro_rules`, `notation`, `elab`, `run_cmd`, `initialize`, `instance`, `axiom`, `example`, the
+  modifiers `meta`, `unsafe`, `partial`, `private`, `noncomputable`, `scoped`; the terms and tactics
+  `run_tac`, `by_elab`, `include_str`, `idbg`, `sorry`, `admit`, `native_decide`; a string); an
+  attribute, a `set_option` or a tactic's configuration not listed (`decide +native`); an import
+  that is neither the prover's library nor a module another check made (`gen/M.lean`, `proofs/M.lean`:
+  never Lean's own, which would bring Lean's elaborators in reach of the proof's code); and a name
+  that hands the kernel's check to compiled code or assumes it (`Lean.ofReduceBool`: the kernel runs
+  the compiled program as it checks). The kinds listed are Lean's own syntax for proofs, made from every
+  proof of the prover's own and of its consumers at their pins: each is elaborated by Lean's builtin
+  elaborators, none of which runs a program of the proof's own or reads the world, and so no syntax,
+  macro, elaborator, attribute or initializer of the proof's own is ever made, and nothing it says
+  is run as a program but by Lean's standard tactics, trusted as part of Lean. A `sorry` of
+  `Unit = IO.RealWorld` and a `native_decide` together are a program that runs IO while Lean checks
+  the file (the fresh review of QUEUE items 89 to 95, 2026-12-18): both refused, before the audit
+  would refuse them. What a tactic runs of the proof's own definitions is code that is not `unsafe`
+  and assumes nothing, and so cannot reach the file system: `IO.RealWorld` has no value it could make
   (Lean's design: not shown here). A draft's `sorry`, marked LEFT, is told as LEFT before the list
-  reads the file.
-- **How it is read, without Lean.** Comments are found as Lean's whitespace and comment-body
-  functions find them (nested `/- -/`, doc comments `/--` and `/-!`, whose body begins after their
-  third character, `--` to the line's end) and blanked. Lean looks for a comment only between
-  tokens, and a token before may take a comment's first character: `x <-- y` is `<-` and `- y`,
-  `a //- b` is `//` and `- b`, code that runs (QUEUE 94: a `#eval` after `<--` ran past the list). So
-  a `--` or `/-` that does not stand after a space, a line's end, the file's start or a comment's end
-  is refused: every comment taken here is one to Lean. Everything else is code, and a refused word
-  in code is refused unless Lean would read it as part of a name: after a run of name characters
-  that begins with a letter or `_`, or after a `.` inside a dotted name whose every part is such a
-  run or a `«»` name (`Network.Ops.seal`, `«w».seal`), and before a name character. Not after `»`
-  (`«a»macro_rules`: Lean ends the name there), a number's `.` (`1.macro_rules`), `)` or `..`: the
-  fresh review of this change (2026-12-17) showed each of those running a `macro_rules` past the
-  first reading. That over-refuses (a word after `α` is refused), never under:
-  after a number (`0xfinitialize`) or a character Lean begins a new token, and the reading refuses
-  there. Only a form Lean reads as other than code could hide a word: a string literal is refused
-  (with it `s!"..."`, `r"..."`); a name in `«»` must be letters, digits, spaces, `_` and `·`, and is
-  then a name, no word of it a keyword, so `'«'`, a character that would seem to open one, is
-  refused; a character literal holds one character between its quotes, so no comment's mark and no
-  word is made of it. Unicode: no keyword has a character that is not ASCII, and a name character
-  that is not ASCII ends the run before a word, so the word is refused.
+  reads the file. The environment it is parsed in is Init's and the library's (whose one syntax is
+  Cxx.lean's `cxx_agree`): a K4, that a proof's other imports declare no syntax, which holds since they
+  are generated, or proofs held to this list. Until 2026-12-18 the list was a model of Lean's lexer
+  over the text (QUEUE 78, 94), which over-refused (`x--c`, `(x).macro_rules`, both read by Lean as
+  a comment and a projection) and held a word of every command Lean has; it is gone.
+
+| Command (its syntax kind) | Accepted as |
+| --- | --- |
+| `Lean.Parser.Module.header` | the imports (below), and nothing else: no `prelude`, no `module` |
+| `Lean.Parser.Command.moduleDoc` | a comment, `/-! ... -/` |
+| `Lean.Parser.Command.namespace` | a scope |
+| `Lean.Parser.Command.section` | a scope |
+| `Lean.Parser.Command.end` | a scope's end |
+| `Lean.Parser.Command.open` | names of a namespace, unqualified (`open N` alone: no `hiding`, `renaming`, `scoped`) |
+| `Lean.Parser.Command.variable` | binders the declarations that follow may take |
+| `Lean.Parser.Command.include` | a variable every theorem that follows takes |
+| `Lean.Parser.Command.set_option` | an option of OPTIONS |
+| `Lean.Parser.Command.attribute` | an attribute of ATTRIBUTES given or taken away |
+| `Lean.Parser.Command.in` | a command of these under `set_option ... in` or `open ... in` |
+| `Lean.Parser.Command.declaration` | a `theorem`, `def` or `abbrev` (by KINDS: no other declaration, and no modifier but a doc comment and attributes) |
+| `Lean.Parser.commandSeal__` | `seal`: a definition made irreducible; runs nothing |
+| `Lean.Parser.commandUnseal__` | `unseal`: a definition made reducible again; runs nothing |
+| `Lean.Parser.Command.eoi` | the file's end |
+
+| Syntax kinds, anywhere in the file | |
+| --- | --- |
+| commands and their parts | `Lean.Parser.Module.header`, `Lean.Parser.Module.import`, `Lean.Parser.Command.moduleDoc`, `Lean.Parser.Command.docComment`, `Lean.Parser.Command.commentBody`, `Lean.Parser.Command.namespace`, `Lean.Parser.Command.section`, `Lean.Parser.Command.sectionHeader`, `Lean.Parser.Command.end`, `Lean.Parser.Command.open`, `Lean.Parser.Command.openSimple`, `Lean.Parser.Command.variable`, `Lean.Parser.Command.include`, `Lean.Parser.Command.set_option`, `Lean.Parser.Command.attribute`, `Lean.Parser.Command.eraseAttr`, `Lean.Parser.Command.in`, `Lean.Parser.commandSeal__`, `Lean.Parser.commandUnseal__`, `Lean.Parser.Command.eoi`, `Lean.Parser.Command.declaration`, `Lean.Parser.Command.declModifiers`, `Lean.Parser.Command.theorem`, `Lean.Parser.Command.definition`, `Lean.Parser.Command.abbrev`, `Lean.Parser.Command.declId`, `Lean.Parser.Command.declSig`, `Lean.Parser.Command.optDeclSig`, `Lean.Parser.Command.declValSimple`, `Lean.Parser.Command.declValEqns`, `Lean.Parser.Command.whereStructInst`, `Lean.Parser.Termination.suffix` |
+| attributes (each name held to ATTRIBUTES) | `Lean.Parser.Term.attributes`, `Lean.Parser.Term.attrInstance`, `Lean.Parser.Term.attrKind`, `Lean.Parser.Attr.simple`, `Lean.Parser.Attr.simp` |
+| terms | `Lean.Parser.Term.app`, `Lean.Parser.Term.paren`, `Lean.Parser.Term.hygienicLParen`, `Lean.Parser.Term.tuple`, `Lean.Parser.Term.typeAscription`, `Lean.Parser.Term.anonymousCtor`, `Lean.Parser.Term.proj`, `Lean.Parser.Term.dotIdent`, `Lean.Parser.Term.explicit`, `Lean.Parser.Term.namedArgument`, `Lean.Parser.Term.hole`, `Lean.Parser.Term.syntheticHole`, `Lean.Parser.Term.cdot`, `Lean.cdot`, `Lean.cdotTk`, `Lean.Parser.Term.type`, `Lean.Parser.Term.prop`, `Lean.Parser.Term.arrow`, `Lean.Parser.Term.forall`, `Lean.Parser.Term.fun`, `Lean.Parser.Term.basicFun`, `Lean.Parser.Term.typeSpec`, `Lean.Parser.Term.explicitBinder`, `Lean.Parser.Term.implicitBinder`, `Lean.Parser.Term.instBinder`, `Lean.binderIdent`, `Lean.explicitBinders`, `Lean.bracketedExplicitBinders`, `Lean.unbracketedExplicitBinders`, `Lean.Parser.Term.let`, `Lean.Parser.Term.letConfig`, `Lean.Parser.Term.letDecl`, `Lean.Parser.Term.letId`, `Lean.Parser.Term.letIdDecl`, `Lean.Parser.Term.show`, `Lean.Parser.Term.fromTerm`, `Lean.Parser.Term.byTactic`, `Lean.Parser.Term.byTactic'`, `Lean.Parser.Term.subst`, `Lean.Parser.Term.match`, `Lean.Parser.Term.matchAlt`, `Lean.Parser.Term.matchAlts`, `Lean.Parser.Term.matchAltsWhereDecls`, `Lean.Parser.Term.matchDiscr`, `termIfThenElse`, `Lean.Parser.Term.structInst`, `Lean.Parser.Term.structInstField`, `Lean.Parser.Term.structInstFieldDef`, `Lean.Parser.Term.structInstFields`, `Lean.Parser.Term.structInstLVal`, `Lean.Parser.Term.optEllipsis`, `Lean.Parser.Term.do`, `Lean.Parser.Term.doSeqIndent`, `Lean.Parser.Term.doSeqItem`, `Lean.Parser.Term.doExpr`, `Lean.Parser.Term.doIdDecl`, `Lean.Parser.Term.doLetArrow` |
+| notations of Init's (operators, brackets, quantifiers) | `«term_=_»`, `«term_≠_»`, `«term_<_»`, `«term_>_»`, `«term_≤_»`, `«term_≥_»`, `«term_∧_»`, `«term_∨_»`, `«term¬_»`, `«term_↔_»`, `«term_∈_»`, `«term_+_»`, `«term_-_»`, `«term-_»`, `«term_*_»`, `«term_/_»`, `«term_%_»`, `«term_^_»`, `«term_&&&_»`, `«term_|||_»`, `«term_^^^_»`, `«term~~~_»`, `«term_<<<_»`, `«term_>>>_»`, `«term_++_»`, `«term_::_»`, `«term_×_»`, `«term_||_»`, `«term_>>=_»`, `term!_`, `«term[_]»`, `«term{_}»`, `«term‹_›»`, `«term__[_]»`, `«term__[_]'_»`, `«term__[_]_?»`, `BitVec.«term__#__»`, `Lean.«term∀__,_»`, `«term∃_,_»`, `Lean.«binderPred∈_»` |
+| tactics | `Lean.Parser.Tactic.tacticSeq`, `Lean.Parser.Tactic.tacticSeq1Indented`, `Lean.Parser.Tactic.paren`, `Lean.Parser.Tactic.«tactic_<;>_»`, `Lean.Parser.Tactic.«tacticNext_=>_»`, `Lean.Parser.Tactic.allGoals`, `Lean.Parser.Tactic.first`, `Lean.Parser.Tactic.tacticTry_`, `Lean.Parser.Tactic.tacticRepeat_`, `Lean.Parser.Tactic.repeat'`, `Lean.Parser.Tactic.tacticIterate____`, `Lean.Parser.Tactic.skip`, `Lean.Parser.Tactic.done`, `Lean.Parser.Tactic.traceState`, `Lean.Parser.Tactic.intro`, `Lean.Parser.Tactic.intros`, `Lean.Parser.Tactic.rintro`, `Lean.Parser.Tactic.rintroPat.one`, `Lean.Parser.Tactic.renameI`, `Lean.Parser.Tactic.revert`, `Lean.Parser.Tactic.clear`, `Lean.Parser.Tactic.generalize`, `Lean.Parser.Tactic.generalizeArg`, `Lean.Parser.Tactic.exact`, `Lean.Parser.Tactic.apply`, `Lean.Parser.Tactic.refine`, `Lean.Parser.Tactic.assumption`, `Lean.Parser.Tactic.tacticRfl`, `Lean.Parser.Tactic.tacticTrivial`, `Lean.Parser.Tactic.constructor`, `Lean.Parser.Tactic.left`, `Lean.Parser.Tactic.right`, `Lean.Parser.Tactic.tacticExfalso`, `Lean.Parser.Tactic.congr`, `Lean.Elab.Tactic.Ext.ext`, `Lean.Parser.Tactic.change`, `Lean.Parser.Tactic.show`, `Lean.Parser.Tactic.tacticHave__`, `Lean.Parser.Tactic.tacticLet__`, `Lean.Parser.Tactic.replace`, `Lean.Parser.Tactic.cases`, `Lean.Parser.Tactic.induction`, `Lean.Parser.Tactic.elimTarget`, `Lean.Parser.Tactic.inductionAlt`, `Lean.Parser.Tactic.inductionAltLHS`, `Lean.Parser.Tactic.inductionAlts`, `Lean.Parser.Tactic.match`, `Lean.Parser.Tactic.injection`, `«tacticBy_cases_:_»`, `Lean.Parser.Tactic.split`, `Lean.Parser.Tactic.obtain`, `Lean.Parser.Tactic.rcases`, `Lean.Parser.Tactic.rcasesPat.clear`, `Lean.Parser.Tactic.rcasesPat.ignore`, `Lean.Parser.Tactic.rcasesPat.one`, `Lean.Parser.Tactic.rcasesPat.tuple`, `Lean.Parser.Tactic.rcasesPatLo`, `Lean.Parser.Tactic.rcasesPatMed`, `Lean.Parser.Tactic.subst`, `Lean.Parser.Tactic.substVars`, `Lean.Parser.Tactic.unfold`, `Lean.Parser.Tactic.rwSeq`, `Lean.Parser.Tactic.rwRule`, `Lean.Parser.Tactic.rwRuleSeq`, `Lean.Parser.Tactic.rwaAt`, `Lean.Parser.Tactic.simp`, `Lean.Parser.Tactic.simpAll`, `Lean.Parser.Tactic.dsimp`, `Lean.Parser.Tactic.simpa`, `Lean.Parser.Tactic.simpaArgsRest`, `Lean.Parser.Tactic.simpArgs`, `Lean.Parser.Tactic.simpLemma`, `Lean.Parser.Tactic.simpPre`, `Lean.Parser.Tactic.discharger`, `token.disch`, `Lean.Parser.Tactic.location`, `Lean.Parser.Tactic.locationHyp`, `Lean.Parser.Tactic.locationType`, `Lean.Parser.Tactic.locationWildcard`, `token.«⊢»`, `token.«→»`, `Lean.Parser.Tactic.omega`, `Lean.Parser.Tactic.tacticBv_omega`, `Lean.Parser.Tactic.decide`, `Lean.Parser.Tactic.grind`, `Lean.Parser.Tactic.grindParam`, `Lean.Parser.Tactic.grindLemma`, `Lean.Parser.Attr.grindFwd`, `Lean.Parser.Attr.grindMod`, `Lean.Parser.Tactic.optConfig`, `Lean.Parser.Tactic.configItem`, `Lean.Parser.Tactic.valConfigItem` |
+| what the parser makes of any of these (lists, groups, numbers, a name's part, an ambiguity elaboration settles) | `null`, `group`, `choice`, `num`, `fieldIdx`, `hygieneInfo`, `patternIgnore` |
+
+| Of a piece | Only |
+| --- | --- |
+| an attribute's name | `irreducible`, `reducible`, `simp` |
+| a `set_option`'s name (its value a number, `true` or `false`) | `linter.unusedSimpArgs`, `linter.unusedVariables`, `maxHeartbeats`, `maxRecDepth` |
+| the names in a tactic's configuration | `config`, `contextual`, `false`, `true` |
+| an import | the prover's library (ProocCore, Prooc, Network, NetworkFacts, Frames, Cxx), or a module another check made (gen/M.lean, proofs/M.lean) |
+| a name: any, but none whose last part is one of these | `ofReduceBool`, `ofReduceNat`, `reduceBool`, `reduceNat`, `sorryAx`, `trustCompiler` |
+
 - **Nowhere to write, no one to ask.** Every Lean run `prove.sh` makes after the library's (on a
   proof, or on a file that may import one, where a macro a compiled proof held would act), the
   audit, leanchecker, a `Diff` program, `judge.sh`'s interpreted audit and `draft.py`'s tries run

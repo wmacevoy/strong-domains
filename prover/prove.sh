@@ -39,13 +39,13 @@ if [ -z "$READ_ONLY" ]; then
     # Prooc compiled, and the audit compiled to a program by the same Lean (`lean -c`, `leanc`), not
     # elaborated again and interpreted at each proof. What the audit asks is its text, as before;
     # judge.sh holds the program to the interpreted audit on every class it proves.
-    cache=${PROVER_CACHE:-$home/build/cache}/$( (cat "$home/ProocCore.lean" "$home/Prooc.lean" "$home/Network.lean" "$home/NetworkFacts.lean" "$home/Frames.lean" "$home/Cxx.lean" "$home/Audit.lean" "$home/Commands.lean"; "$LEAN" --version) | sha256sum | cut -c1-16)
-    if [ ! -x "$cache/audit" ] || [ ! -s "$cache/commands" ]; then
+    cache=${PROVER_CACHE:-$home/build/cache}/$( (cat "$home/ProocCore.lean" "$home/Prooc.lean" "$home/Network.lean" "$home/NetworkFacts.lean" "$home/Frames.lean" "$home/Cxx.lean" "$home/Audit.lean" "$home/Parse.lean"; "$LEAN" --version) | sha256sum | cut -c1-16)
+    if [ ! -x "$cache/audit" ] || [ ! -x "$cache/parse" ]; then
         mkdir -p "$(dirname "$cache")"
         made=$(mktemp -d "$cache.part.XXXXXX")
-        cp "$home/ProocCore.lean" "$home/Prooc.lean" "$home/Network.lean" "$home/NetworkFacts.lean" "$home/Frames.lean" "$home/Cxx.lean" "$home/Audit.lean" "$home/Commands.lean" "$made/"
+        cp "$home/ProocCore.lean" "$home/Prooc.lean" "$home/Network.lean" "$home/NetworkFacts.lean" "$home/Frames.lean" "$home/Cxx.lean" "$home/Audit.lean" "$home/Parse.lean" "$made/"
         (cd "$made" && export LEAN_PATH=. && capped "$LEAN" -o ProocCore.olean ProocCore.lean && capped "$LEAN" -o Prooc.olean Prooc.lean && capped "$LEAN" -o Network.olean Network.lean && capped "$LEAN" -o NetworkFacts.olean NetworkFacts.lean && capped "$LEAN" -o Frames.olean Frames.lean && capped "$LEAN" -o Cxx.olean Cxx.lean && capped "$LEAN" -c Audit.c Audit.lean && "$bin/leanc" Audit.c -o audit \
-            && capped "$LEAN" --run Commands.lean ProocCore Prooc Network NetworkFacts Frames Cxx > commands) \
+            && capped "$LEAN" -c Parse.c Parse.lean && "$bin/leanc" Parse.c -o parse -rdynamic) \
             || { rm -rf "$made"; echo "FAIL: the prelude, the network or the audit does not compile"; exit 1; }
         mv -T "$made" "$cache" 2>/dev/null || rm -rf "$made"      # another run made it first: the same
     fi
@@ -62,7 +62,7 @@ fi
 # runs; and every Lean run here after the library's (on a proof, or on what may import one: a macro a
 # compiled proof held would act there), the audit and leanchecker run sealed (capped.sh --writes):
 # every file read-only but a directory of their own, from which the .olean alone is moved to build/.
-allowed() { "$PYTHON" "$home/allowlist.py" --commands "$cache/commands" "$1" || { echo "FAIL: $2: the proof says what a proof may not ($1; prover/README.md, What a proof file may say)"; exit 1; }; }
+allowed() { "$PYTHON" "$home/allowlist.py" --parse "$cache/parse" "$1" || { echo "FAIL: $2: the proof says what a proof may not ($1; prover/README.md, What a proof file may say)"; exit 1; }; }
 sealed_lean() {     # sealed_lean OUT.olean FILE.lean
     own_dir=$(mktemp -d "$PWD/build/.writes.XXXXXX")
     r=0; capped --writes "$own_dir" "$LEAN" -o "$own_dir/out.olean" "$2" && mv "$own_dir/out.olean" "$1" || r=1
