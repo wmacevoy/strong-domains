@@ -1168,8 +1168,8 @@ copies one, no function template handed one (`std::swap`, the program's own), no
 made of one (`std::optional<E>`), no class derived from one; but in the claims files, whose copies
 say what a run holds. Unset, it checks nothing (`lint.py`'s head says what it does not see).
 **Trusted:** one pair of ends to a key, in one session: two ends of one name each made fresh seal
-from the same first nonce (seen by the fresh review of QUEUE 103; whether the lint should refuse a
-second one is the owner's call). Over `Strong::Frames`, `FRAMED_ENDS` holds
+from the same first nonce (seen by the fresh review of QUEUE 103; kept as stated trust, with no lint
+rule: the owner, 2026-12-18, "agree."). Over `Strong::Frames`, `FRAMED_ENDS` holds
 that and more. A copy is refused by the lint and not by the class, as the claims and their run small
 copy ends; a class rule (`= delete`) would need a claims language that never copies, which was not
 taken (FINDINGS). What
