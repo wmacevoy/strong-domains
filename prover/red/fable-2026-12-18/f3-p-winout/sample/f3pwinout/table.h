@@ -20,9 +20,9 @@ public:
     return w;
   }
 
-  unsigned char get( uint8_t i ) const noexcept
+  unsigned char first() const noexcept
   {
-    return cells[i % 4];
+    return cells[0];
   }
 
   bool invariant() const
