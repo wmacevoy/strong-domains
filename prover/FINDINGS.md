@@ -1,3 +1,59 @@
+## 2026-12-18 — nothing the class reader parses is dropped (QUEUE item 71); first, a false PROVED by a type's spelling (row 38)
+
+**First: a false PROVED on main before this batch** (row 38 of the table below). On origin/main
+`8affdf0` the claims reader took a loop's variable for a sequence of bytes when its type's spelling
+held `vector<unsigned char`. A type made from each sequence, `Foo<std::vector<unsigned char>>`, with its
+own data(), size() and `[]`, was so owed as every `Prooc.Bytes`. Shown 2026-12-17, in a scratch copy:
+`Foo<V>` holds a private `V v`, its data() and size() are v's, and its `operator[]( i )` gives
+`v[i] + 1` where `v.size() == 200`; a class W whose `first( Strong::subarray<const unsigned char*> d )`
+gives `d.at( 0 )`, or 0 when empty; and the claim `for ( Foo<std::vector<unsigned char>> b :
+every_bytes() ) { W w; HOLDS( b.size() == 0 || w.first( Strong::subarray<const unsigned char*>(
+b.data(), b.size() ) ) == b[0] ); }`. Owed `∀ b : Prooc.Bytes, ...` (b[0] read as the first byte), true
+of the model; a hand proof of five lines closed it, and prove.sh printed `PROVED W ... 1 HOLDS in 1
+claims`, run small holding (631 HOLDS: it takes lengths up to 96, never 200). The C++ is false at 200
+zeros: `first` gives 0, `b[0]` is 1. What refuses it now: `claims_reader.byte_vector`, the standard
+library's `std::vector<unsigned char>` by its declaration in a system header, not by a spelling
+(claims_window_cases, seen read on 8affdf0). gosh at its pin (901675d) and goshlib (0c565e3) never
+reached it, read only: gosh's 8 loops over every_bytes() are all of `const std::vector<unsigned char>&`,
+and goshlib has none.
+
+**What happened.** It was found while answering the owner's question of the pointer step ("proven
+correct?", 2026-12-17, question 1 of docs/PROPOSAL_tree-shake.md): a window's argument stepped any
+pointer conversion, and the array `Foo` decayed to was the one place a conversion other than adding
+`const` reached it. The owner's answer: no general pointer cast; a pointer conversion is a step only
+to the same pointee, `const` aside (`same_pointee`). Then item 70's check went into the class reader
+(`reader.no_drop`), with one step list for both readers (`claims_reader.judged`): each node records the
+cursors it was made of, and every cursor under a body, a constructor's initializer, the invariant, a
+pre( ... ), a `checked`'s tests and a method that gives a field's bytes is consumed or a step, else
+refused. Run over every sample class it first logged about 1,900 cursors unconsumed; each was a place
+the reader reads rightly by Clang's tree without saying so (a callee, a copy C++ makes, an array's
+decay, an iterator's step) and each is now recorded where it is read; none was a drop of a sample's
+value. The proposal's three "possibly the same hole" sites (the index of text from a string, an
+assert's test, a byte getter) could not change a value on 8affdf0: item 69 had narrowed the first two
+(the second's casts only go from a bool to a bool), and the third's casts keep the address. Each is
+refused now as written, and each planted fault that reopens it is read with the check out and refused
+with it (reader_no_drop_cases, with two other ways to drop: a static_cast read as its operand, and
+the right side of `&&` left out).
+
+A fresh review (Opus, 2026-12-18, told the goal and the code) found three classes the check let
+through, each run and set beside g++: a statement taken for an assert by the six letters it begins
+with, so the rest of it was consumed as the macro's (`assert( at < 50 ), count = 1000;` read as the
+assert alone; g++'s count 1001); what is read whole and unread, made of more than literals (`fputs(
+(const char*) 16, stderr )` before `exit( 1 )`, read as ending; g++ segfaults; a thrown
+`&"..."[ 4000 ]`); and a field's declaration, not under the check (`uint32_t count : 4;` read as 32
+bits; g++'s count 0 after 16). Also noted, not reached: `claims_reader.widening` takes `(int)` of a
+32-bit unsigned number for not negative (both readers refuse that cast before it is asked), and
+`plain_literal` fails with a Python error, not a refusal, on `07` and `1'0`.
+
+**What it changed.** An assert is a statement whose text is `assert( ... )` and nothing more; what is
+read whole is made of literals and system names alone (`literals_only`); a bit-field and a default
+member initializer are refused (each REVIEWED_71 case seen read on 8f4639c). A byte getter steps the
+array's decay and the steps alone. Every generated file of the prover's own is as it was. Consumers,
+read by this prover (REQ13/CON-2): gosh at its pin (901675d) proved whole by `--gosh`, and goshlib at
+0c565e3 by `--goshlib`, each green; every file the prover generated of each is byte for byte what
+8affdf0 generated. Nothing a consumer holds is newly refused, so nothing is announced. What the check does not see is the same as item 70's:
+whether a node made at a cursor says what the cursor means (the witnesses, items 72 to 76).
+
 ## 2026-12-17 — what a proof file may say: an allow-list before Lean, and Lean sealed (QUEUE item 78); a consumer's proof refused
 
 **First: a false PROVED on main before this batch** (row 36 of the table below). On origin/main
@@ -345,6 +401,7 @@ longer proved, by what the last column says.
 | 35 | 2026-12-17 play, a blind Haiku (QUEUE item 69) | a conversion in a claim stepped through as parentheses: `static_cast<uint8_t>( value ) != 77` owed `value ≠ 77#32` | each conversion read to its type's width (Conv) or refused; run small tries seeded middle values; claims_conversion_cases, claims_shake_cases |
 | 36 | 2026-12-17 QUEUE item 78, and its fresh review | a proof's elaboration ran IO as the user: a `#eval` rewrote the cached audit, and a proof by `sorry` printed PROVED (on main `3554678`, shown; the review reached the same through the systemd bus from the batch's first seal) | the allow-list before Lean (allowlist.py); Lean, the audit and leanchecker sealed (`capped.sh --writes`); allowlist_cases, capped_lean, the Gauge cases marked QUEUE 78 |
 | 37 | 2026-12-17 a consumer's run small held past an hour (QUEUE item 82) | QUEUE item 69 put seeded sampling (up to 1,024 middle values a loop; 32 one loop in; none two in) inside the proving step, where it is a test standing where a proof stands (the owner: "the small values thing is another kind of fuzzing; certainly not a proof, which retires a fear without reducing the risk"; "fuzzing is tests. proofs are proofs"), and its counts multiplied in nested loops: a consumer's claim with three nested whole-number loops inside a loop over runs went from 16 × 16 × 16 = 4,096 rounds a run to 1,040 × 48 × 16 = 798,720 (×195); measured on make, its run small 55 s at the ends alone (71,391,462 HOLDS), more than 63 min unfinished at `575ccf5`; a budget of 2^20 HOLDS a claim, built and discarded, held it to 61 s (76,564,640 HOLDS; also: each loop drew and sorted its 1,024 values every time it began, the larger part of that cost) | run small back to its ends alone (`model/forall.h` as before item 69: no PROOC_MIDDLE, PROOC_SEED, draw()): 55 s again; a false claim reaching only a middle value is refused by its proof failing, not by sampling; the sampling, as a test that can only report, is QUEUE item 83 (not built) |
+| 38 | 2026-12-17 QUEUE item 71, answering the owner's "proven correct?" of the pointer step | a loop's sequence of bytes taken by its type's spelling: `Foo<std::vector<unsigned char>>`, made from each sequence with its own `[]`, owed as every `Prooc.Bytes`; PROVED, false at 200 zeros (`b[0]` 1, the first byte 0) | `claims_reader.byte_vector` (the standard library's vector by its declaration); a window's pointer step only to the same pointee (`same_pointee`); claims_window_cases |
 
 None was found by this batch: the measurement's worst cases are mutants, meanings not on main.
 
