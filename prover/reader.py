@@ -2203,10 +2203,9 @@ class BodyReader:
             thrown = list(c.get_children())
             if len(thrown) != 1 or thrown[0].type.get_canonical().kind != TK.RECORD:
                 refuse(c, "a throw that is not of a value of a class (a rethrow, or of a number)")
-            for x in thrown[0].walk_preorder():
-                if x.kind == CK.CXX_THIS_EXPR or (x.referenced is not None and x.referenced.kind in (CK.PARM_DECL, CK.VAR_DECL, CK.FIELD_DECL)):
-                    refuse(x, "a thrown value made of more than literals: what it says is not read, so it "
-                              "may not depend on the state")
+            if not literals_only(thrown[0], made=True):
+                refuse(c, "a thrown value made of more than literals, by its constructor: what it says is not read, "
+                          "so it may not depend on the state, nor read outside memory")
             return consumes(Throw(place=at), c, whole=True)     # (what is thrown is not read: so all of it)
         if k == CK.BINARY_OPERATOR:
             lhs, rhs = list(c.get_children())
@@ -2939,16 +2938,32 @@ def system_call(c, names=None):
     return ref.spelling if names is None or ref.spelling in names else None
 
 
-def plain_arguments(c):
-    """Whether every argument of a call is a literal, or a name the system declares (`stderr`): so
-    the call reads nothing of the program's."""
-    for a in list(c.get_children())[1:]:
-        for x in a.walk_preorder():
-            r = x.referenced if x.kind == CK.DECL_REF_EXPR else None
-            if x.kind in (CK.MEMBER_REF_EXPR, CK.CXX_THIS_EXPR) or (r is not None and r.kind in (CK.PARM_DECL, CK.FIELD_DECL)) \
-                    or (r is not None and r.kind == CK.VAR_DECL and not in_system(r.location)):
-                return False
+LITERALS = (CK.INTEGER_LITERAL, CK.STRING_LITERAL, CK.CHARACTER_LITERAL, CK.CXX_BOOL_LITERAL_EXPR)
+
+
+def literals_only(c, made=False):
+    """Whether c is made of literals and names the system declares (`stderr`) alone, through what C++
+    makes unasked (UNEXPOSED_EXPR), parentheses and the types written; with `made`, a value of a class
+    made by its constructor of these too (what is thrown). No operator, cast, subscript or call: what is
+    read whole, unread (a system call before the end, End's arguments, a throw), can then commit no memory
+    error (docs/QUEUE.md item 71's review: `fputs( (const char*) 16, stderr )` before exit, and
+    `&"..."[ 4000 ]` thrown, were read; the C++ reads outside memory)."""
+    for x in c.walk_preorder():
+        if x.kind in LITERALS + (CK.UNEXPOSED_EXPR, CK.PAREN_EXPR, CK.TYPE_REF, CK.NAMESPACE_REF, CK.TEMPLATE_REF):
+            continue
+        if x.kind == CK.DECL_REF_EXPR and x.referenced is not None and x.referenced.kind == CK.VAR_DECL and in_system(x.referenced.location):
+            continue
+        if made and x.kind in (CK.CALL_EXPR, CK.CXX_FUNCTIONAL_CAST_EXPR) and x.type.get_canonical().kind == TK.RECORD \
+                and (x.kind == CK.CXX_FUNCTIONAL_CAST_EXPR or (x.referenced is not None and x.referenced.kind == CK.CONSTRUCTOR)):
+            continue
+        return False
     return True
+
+
+def plain_arguments(c):
+    """Whether every argument of a call is made of literals and names the system declares alone
+    (literals_only): so the call reads nothing of the program's, and no memory outside."""
+    return all(literals_only(a) for a in list(c.get_children())[1:])
 
 
 def signed_as_written(c):
@@ -2975,6 +2990,18 @@ def assert_of(c):
     __assert_fail( ... )` (or the like); None if this statement is no assert. Refused if it is an
     assert compiled away (NDEBUG): what follows would rest on a test that is not made."""
     if not READ["text"][c.extent.start.offset:].startswith(b"assert"):
+        return None
+    # the statement is `assert( ... )` and nothing more (the review of item 71: `asserted = ...`, and
+    # `assert( ... ), count = 1000;`, were each taken for an assert, and the rest consumed unread)
+    # (by its text: libclang gives a macro's expansion no tokens)
+    w = READ["text"][c.extent.start.offset:c.extent.end.offset].decode("utf-8", "replace").rstrip().rstrip(";").rstrip()
+    depth, closes = 0, None
+    for i, x in enumerate(w):
+        depth += {"(": 1, ")": -1}.get(x, 0)
+        if depth == 0 and x == ")":
+            closes = i
+            break
+    if not re.match(r"assert\s*\(", w) or closes != len(w) - 1:
         return None
     tests = [x for x in c.walk_preorder() if x.kind == CK.CONDITIONAL_OPERATOR]
     if not tests:
@@ -3277,6 +3304,15 @@ def length_of(init):
 
 
 def read_field(cursor, klass):
+    # (what a field's declaration says past its type and name is not read: refused, docs/QUEUE.md item 71's
+    # review: `uint32_t count : 4;` was read as 32 bits; a default initializer runs before the constructor's
+    # body, and what it reads is read nowhere)
+    if cursor.is_bitfield():
+        refuse(cursor, "a bit-field: its width is not read (a field is of its type's own width)")
+    after = [t.spelling for t in cursor.get_tokens()]
+    after = after[after.index(cursor.spelling) + 1:] if cursor.spelling in after else []
+    if "=" in after or "{" in after:
+        refuse(cursor, "a field with a default initializer: it is not read (the constructor gives each field its first value)")
     t = cursor.type.get_canonical()
     if t.kind == TK.RECORD and buffer_of(t):
         # Bytes the class owns, of a number its constructor gives: read as an array of that many,

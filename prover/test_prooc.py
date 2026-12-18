@@ -3560,8 +3560,30 @@ READER_DROPS = [
 ]
 
 
+# The fresh review of item 71 (Opus, 2026-12-18): each read on 8f4639c, the C++ other than the model
+# (g++: the process goes on, count 1001, a segfault, a read past a string, count 0 after 16), refused now.
+REVIEWED_71 = [
+    ("1: a statement that begins `assert` and is more: what follows the assert", "Latch",
+     ("sample/made/latch.h", "    assert( at < 16 );", "    assert( at < 16 ), count = 1000;"), "not an assignment"),
+    ("1: a statement that begins with the letters `assert`: a name", "Latch",
+     ("sample/made/latch.h", "    uint32_t i = at % 16;", "    uint32_t asserted = 0;\n    asserted = at < 16 ? 5u : 7u;\n"
+                                                         "    count = count + asserted;\n    uint32_t i = at % 16;"), "conditional operator"),
+    ("2: a system call before an end, its argument a cast of a literal", "Latch",
+     ("sample/made/latch.h", "    assert( at < 16 );", "    if ( at >= 16 ) { fputs( (const char*) 16, stderr ); exit( 1 ); }"), "call expr"),
+    ("2: a thrown value made of a subscript of a literal", "Mark",
+     ("sample/made/mark.h", 'throw std::length_error( "a mark is made of 8 bytes" );',
+      'throw std::length_error( &"a mark is made of 8 bytes"[ 4000 ] );'), "a thrown value made of more than literals"),
+    ("3: a bit-field", "Latch", ("sample/made/latch.h", "  uint32_t count;", "  uint32_t count : 4;"), "a bit-field"),
+    ("3: a field's default initializer", "Latch", ("sample/made/latch.h", "  uint32_t count;", "  uint32_t count = 1;"),
+     "a field with a default initializer"),
+]
+
+
 def reader_no_drop_cases():
-    """docs/QUEUE.md item 71 (READER_DROPS, above). Read only, no Lean."""
+    """docs/QUEUE.md item 71 (READER_DROPS, REVIEWED_71, above). Read only, no Lean."""
+    for what, klass, sample, expect in REVIEWED_71:
+        rc, out = prove(with_env(replace(*sample), READ_ONLY="1"), klass)
+        check("reader: no drop: the review, %s: refused" % what, rc != 0 and expect in out, "(exit %d) %s" % (rc, out.strip()[-300:]))
     for what, klass, sample, faults, expect, now in READER_DROPS:
         edit = replace(*sample)
         planted = [replace(*f) for f in faults]
