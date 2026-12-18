@@ -169,7 +169,7 @@ REFUSED += [
     ("a window lent for writing, put into itself", lender("  void w( Strong::subarray<unsigned char*> to ) noexcept { if ( to.size() > 2 ) to.put( 1, to.sub( 0, 1 ) ); }"),
      "a window put into itself"),
     ("a window lent for writing, given back", lender("  Strong::subarray<unsigned char*> k( Strong::subarray<unsigned char*> to ) noexcept { return to; }"),
-     "a return, of a value that is not read"),
+     "a method that gives back a window that may be written"),     # (earlier since 2026-12-18: the Fable review of 2cf947c, finding 8)
     ("a method lent a number for writing, called inside an expression (not yet: a call of one of the class's own, as "
      "a statement of its own, is written back since 2026-12-13)",
      lender("  bool inc( uint32_t& x ) noexcept { x = x + 1; return true; }\n  void two() noexcept { uint32_t y = 0; bool b = inc( y ); level = y; }"),
