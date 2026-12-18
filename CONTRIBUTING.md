@@ -35,8 +35,13 @@ change that makes a line here untrue updates it in the same change.
 
 ## Check it
 
-- **While working:** `tools/check.sh --lite`: the prover's own tests alone (900 s, 1.1 GB peak,
-  measured 2026-12-13).
+- **While working:** `tools/check.sh --lite`: the prover's own tests alone. Their cases run at once,
+  as many at a time as the machine has cores (`TEST_JOBS=1`: one at a time; QUEUE item 80). Measured
+  2026-12-18, on a cpx51 (16 cores), each alone on the server: before, at `56e7963`, 6,004 s (the
+  judge 869 s, `test_prooc.py` 4,957 s one case at a time); after, 1,460 s (the judge 863 s,
+  `test_prooc.py` 415 s, 372 cases 16 at a time), 5.7 GB peak used. On make (2 cores), `test_prooc.py`
+  6,222 s one at a time (at `8affdf0`), 5,210 s two at a time. What is left is one at a time: the
+  judge (`prover/judge.sh`) and, in the tests, `hunt_code.py` (413 s, the longest case).
 - **What a merge is held to:** `tools/check.sh --narrow NAME...`, NAME each sample, class or lesson
   the change touched: every class of the prover's own read again with no Lean and gen/ as committed
   (so a change to the reader, lint or model is seen on every sample), the suite's cases with no
@@ -66,7 +71,7 @@ change that makes a line here untrue updates it in the same change.
   then `GOSHLIB=$HOME/projects/goshlib-copy tools/check.sh --goshlib`, as `--gosh` takes `GOSH=`.
   When goshlib moves its prover pin to a commit whose proofs pass, `tools/goshlib.commit` may move
   to that goshlib commit (rule *Pins both ways*, below).
-- **When gosh moves its prover pin:** the full check: `tools/check.sh --lite` (979 s, 660 MB) and
+- **When gosh moves its prover pin:** the full check: `tools/check.sh --lite` (above) and
   `tools/check.sh --gosh-lint` (gosh read and linted by this prover, nothing proved: 210 s cold,
   710 MB), or gosh's own proofs by it, in gosh's own check.
 - **The full check:** `tools/check.sh`: the prover's own tests, then gosh's proofs by this prover

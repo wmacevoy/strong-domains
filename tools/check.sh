@@ -28,7 +28,7 @@
 # (the owner, 2026-12-13: "yes, narrow check per merge, full at pin moves"; superseded for merges that
 # change prover/ by REQ13/CON-2, the owner, 2026-12-16; until 2026-12-13 --lite and --gosh-lint). The full check (--lite, which runs the judge, and --gosh-lint, or gosh's own proofs)
 # runs when gosh moves its prover pin. Why: 160 lands on main since 2026-11-18, about 5 a day since 12-01; the checks before a merge are recorded catching 3 things (627616c, 8f48cff, 9d6463d), each cheap to patch after; main reaches nothing until gosh moves its pin.
-# Measured 2026-12-13: --narrow 80 s with no NAME, 162 s with quick, 270 MB; --lite 979 s, 660 MB;
+# Measured 2026-12-13: --narrow 80 s with no NAME, 162 s with quick, 270 MB; --lite: CONTRIBUTING.md, Check it;
 # --gosh-lint 210 s cold, 710 MB.
 #
 # On the burst server (a bigger machine by the hour; `burst run --isolated`), the heavy runs go from
