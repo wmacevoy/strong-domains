@@ -27,7 +27,9 @@ two-contributors proposal" (`docs/PROPOSAL_two-contributors.md`, *Decided*). Unt
   the prover's shape; the owner holds it (*Fundamental shape*).
 
 MISSION-1, SHAPE-1 to SHAPE-5 and every other requirement keep their words. Drafted by the agent
-from the owner's answers; the words are the agent's, for the client to accept or correct.
+from the owner's answers; **accepted by the client, 2026-12-18: "accept v13."**, asked whether he
+accepts v13's words as they stand, including CON-3's extension to every later consumer's principal.
+An acceptance, not a new version: no requirement's words change.
 
 **v12 (2026-12-14)** DOM-4 says how a part is seen. The owner, 2026-12-14, answering DOM-4: "a
 domain should only expose the abi to it's container, even if it's contents are another domain. i
@@ -397,8 +399,8 @@ boundaries are tested and fuzzed, and none is proved.
   and goshlib's are in the check (`--gosh`; `--goshlib` since 2026-12-17, QUEUE row 65).
 - **CON-3** *(since v13)* lwext4's principal files queue items here (`docs/QUEUE.md`) and holds no
   part of the prover's shape; the owner holds it (*Fundamental shape*), and a third principal holds
-  any only if the owner says so. *(inferred)* The same holds for the principal of any consumer that
-  pins after lwext4. Why: one person holds the shape and says no (SE1/D9); two principals pulling on
+  any only if the owner says so. The same holds for the principal of any consumer that
+  pins after lwext4 *(until 2026-12-18, (inferred); accepted with v13: "accept v13.")*. Why: one person holds the shape and says no (SE1/D9); two principals pulling on
   the prover meet in its queue and findings. Seen from outside: every change to `prover/` traces to a
   queue item, and no document gives a consumer's principal a say in the prover's shape.
 
