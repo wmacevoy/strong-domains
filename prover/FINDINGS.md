@@ -51,7 +51,15 @@ member initializer are refused (each REVIEWED_71 case seen read on 8f4639c). A b
 array's decay and the steps alone. Every generated file of the prover's own is as it was. Consumers,
 read by this prover (REQ13/CON-2): gosh at its pin (901675d) proved whole by `--gosh`, and goshlib at
 0c565e3 by `--goshlib`, each green; every file the prover generated of each is byte for byte what
-8affdf0 generated. Nothing a consumer holds is newly refused, so nothing is announced. What the check does not see is the same as item 70's:
+8affdf0 generated. Nothing a consumer holds is newly refused, so nothing is announced. The gate's `--lite` on 6057192 failed at the meaning table's mutations (measure/mutate.py): eight rows' text
+in reader.py (A6, A12, A14, A29, A30, A33, C28, D13) had become `consumes( ... )` and was found 0 times.
+No red passed for the wrong reason: apply() refuses a text not found (SystemExit), and only 14 rows have a
+meaning red, A12 the first of them in the run, so A6, A29, A30, A33, C28 and D13 were never applied by the
+suite (only measure/run_row.sh applies them) and A14 came after. But that refusal ended the whole run at
+A12's red, its 27 cases left unrun with only the last line of the log to say so. Now: the eight rows
+written again to the text; `mutations_found` checks every row's text in the narrow check and the whole,
+no Lean (seen red on 6057192, 11 edits); and a mutation not found fails its case, not the run (`red`).
+What the check does not see is the same as item 70's:
 whether a node made at a cursor says what the cursor means (the witnesses, items 72 to 76).
 
 ## 2026-12-17 — what a proof file may say: an allow-list before Lean, and Lean sealed (QUEUE item 78); a consumer's proof refused

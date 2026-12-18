@@ -1660,6 +1660,27 @@ def mutant(row):
     return edit
 
 
+def mutations_found(root=HERE):
+    """Every row's mutation in measure/mutate.py finds its text in the prover as apply requires (no
+    Lean). A row whose text moved was found only when its meaning red ran, and its SystemExit ended
+    the whole red run (QUEUE item 71: eight rows, at A12's red; the rows with no red, never). Seen red
+    on 6057192 (11 edits of 8 rows)."""
+    sys.path.insert(0, os.path.join(root, "measure"))
+    try:
+        import mutate
+        bad = []
+        for row, (_, edits) in mutate.M.items():
+            for e in edits:
+                n = open(os.path.join(root, e[0])).read().count(e[1])
+                count = e[3] if len(e) > 3 else None
+                if n == 0 or (count is None and n != 1) or (count is not None and n < count):
+                    bad.append("%s (%d in %s)" % (row, n, e[0]))
+    finally:
+        sys.path.pop(0)
+        sys.modules.pop("mutate", None)
+    check("every meaning row's mutation finds its text in the prover (%d rows)" % len(mutate.M), not bad, "; ".join(bad))
+
+
 def meaning(head, body, includes="#include <cstdint>\n"):
     return "#pragma once\n%s\n%s\n" % (includes, body) if head is None else \
         "#pragma once\n%s\nclass %s\n{\n%s\n};\n" % (includes, head, body)
@@ -1969,7 +1990,10 @@ RED += meaning_reds() + [
 
 def red():
     for name, klass, edit, code, expect in RED:
-        got, out = prove(edit, klass)
+        try:
+            got, out = prove(edit, klass)
+        except SystemExit as e:     # (a mutation whose text is not found: this case fails, not the run; QUEUE item 71)
+            got, out = -1, str(e)
         if code is None:
             print("%-78s (exit %d: %s)" % ("noted: " + name[:70], got, out.strip().splitlines()[-1][:60] if out.strip() else ""))
             continue
@@ -3999,6 +4023,7 @@ elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every c
     claims_no_drop_cases()
     claims_window_cases()
     reader_no_drop_cases()
+    mutations_found()
     looping_asks()
     window_asks()
     allowlist_cases()
@@ -4032,6 +4057,7 @@ else:
     claims_no_drop_cases()
     claims_window_cases()
     reader_no_drop_cases()
+    mutations_found()
     name_hunt()
     code_hunt()
     looping_asks()
