@@ -56,6 +56,13 @@ change that makes a line here untrue updates it in the same change.
   `volatile` passed gosh's lane and would have broken goshlib, which had no lane.
   Review, then fixes, then one gate: start the gate only when the review has returned and its fixes
   are in (the principal, 2026-12-18: row 71's gate ran `--lite` five times, about 8 h of server, for one real find).
+  The gate's first step, before the long lanes, runs every red case, fail-fast: `ONLY=red`, then each
+  red group the change reaches (`ONLY=accepted`, `allowlist`, `fable`, `fable2`, `nodrop`, `q103`, ...)
+  in `prover/test_prooc.py`. Then a case refused earlier, or a list too tight, costs minutes rather than
+  a 40-minute rerun. Update an earlier-failing red case's expected text and go on.
+  A change made after the review that loosens a rule (accepts more) needs two things in the merge's
+  report: a one-sentence argument that it is sound, and a red case beside it. A change that tightens a
+  rule needs neither. (Both rules: the principal, 2026-12-18, after QUEUE 103's restarts.)
 - **goshlib's lane:** `tools/check.sh --goshlib` runs goshlib's own `tools/proofs.sh` (every part
   it proves, and its red cases) in a copy of goshlib at `tools/goshlib.commit`
   (`build/goshlib-at-COMMIT`), with this prover put where that script looks for its pinned one, so

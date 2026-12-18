@@ -4547,6 +4547,8 @@ elif os.environ.get("ONLY") == "fable2":     # (while working: QUEUE items 97 to
     if os.environ.get("ONLY_LEAN") != "no":
         CASES.append(stale_used)
     RED = [c for c in RED if c[0].startswith("fable2") and os.environ.get("ONLY_LEAN") != "no"]
+elif os.environ.get("ONLY") == "red":     # (a gate's first step: every red case of RED alone, fail-fast; CONTRIBUTING.md)
+    pass
 elif os.environ.get("ONLY") == "accepted":     # (while working: what a file read may be written with, alone)
     CASES.append(accepted_cases)
     RED = []
