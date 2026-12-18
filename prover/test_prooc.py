@@ -145,7 +145,8 @@ def lender(extra, fields="private:\n  uint32_t level;"):
 
 REFUSED += [
     ("a lent reference kept in a field", lender("  void keep( uint32_t& x ) noexcept { x = 0; }",
-                                                "private:\n  uint32_t level;\n  uint32_t& kept = level;"), "nothing keeps or gives back a reference"),
+                                                "private:\n  uint32_t level;\n  uint32_t& kept = level;"),
+     "a field with a default initializer"),     # (earlier since item 71's review: the field's `= level` refused first)
     ("a lent reference given back", lender("  uint32_t& back( uint32_t& x ) noexcept { return x; }"), "nothing keeps or gives back a reference"),
     ("a lent reference named again by a local reference", lender("  void again( uint32_t& x ) noexcept { uint32_t& y = x; y = 1; }"),
      "nothing keeps or gives back a reference"),
