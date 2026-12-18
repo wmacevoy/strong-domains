@@ -1356,10 +1356,10 @@ RED += [("names: a claims file's specialization of the set's class template: was
         ("names: a claims file's specialization of leaves_nothing: was PROVED as forall.h's; now refused", "Key",
          with_env(replace("claims/Key.claims.cpp", '#include "forall.h"\n',
                           '#include "forall.h"\n#ifndef PROOC_RUN\ntemplate <> bool leaves_nothing<Key>( const Key& ) { return false; }\n#endif\n'),
-                  READ_ONLY="claims"), 1, "a `#ifndef` line"),
+                  READ_ONLY="claims"), 1, "`#ifndef`: a directive not on the list"),     # (earlier since 2026-12-18: accepted.py)
         ("names: a claims file's specialization of all<uint32_t>: was PROVED over forall.h's bounds; now refused", "bounded_of",
          with_env(replace("claims/bounded_of.claims.cpp", '#include "forall.h"\n', '#include "forall.h"\n#ifndef PROOC_RUN\n' + SPEC_ALL + "#endif\n"),
-                  READ_ONLY="claims"), 1, "a `#ifndef` line")]
+                  READ_ONLY="claims"), 1, "`#ifndef`: a directive not on the list")]
 
 def twin(work):
     """Round three (2026-12-16): a claims file defining a constructor of the set out of line, its
@@ -1402,7 +1402,7 @@ def shadow_header(work):
 
 
 RED += [("claims grammar: a #define that makes every HOLDS hold, the text audited unchanged: was read; now refused", "fits",
-         fits_with("#define HOLDS( ... ) HOLDS( n <= n )\n"), 1, "a `#define` line"),
+         fits_with("#define HOLDS( ... ) HOLDS( n <= n )\n"), 1, "`#define`: a directive not on the list"),     # (earlier since 2026-12-18: accepted.py)
         ("claims grammar: a _Pragma at file scope: was read; now refused", "fits",
          fits_with('_Pragma( "GCC diagnostic push" )\n'), 1, "`_Pragma`"),
         ("claims grammar: an #include <H> that is the program's file, not a system header: was read; now refused", "fits",
@@ -1437,17 +1437,17 @@ def step_after_class(work):
 # system's (PROVED, round 3's `#define most`); a CLAIM( ... ) argument declaring a function beside the claim.
 RED += [("names: __LINE__ in a `defined` file's body, valued where the text is carried: was PROVED (most 40, C++ 6); now refused", "Meter",
          with_env(replace("sample/split/meter.cc", "most( 1000 )", "most( ( __LINE__ ) )"), READ_ONLY="1"), 2,
-         "the macro __LINE__, the compiler's"),
+         "`__LINE__`, a name reserved"),     # (earlier since 2026-12-18: accepted.py, here and in the next three)
         ("names: __LINE__ in the class's own text, valued where the text is carried: was PROVED; now refused", "Meter",
          with_env(both(replace("sample/split/meter.h", "return reading <= most; }", "return reading <= most && most <= ( __LINE__ ); }"), replace("sample/split/meter.cc", "most( 1000 )", "most( 30 )")),
-                  READ_ONLY="1"), 2, "the macro __LINE__, the compiler's"),
+                  READ_ONLY="1"), 2, "`__LINE__`, a name reserved"),
         ("names: a `defined` file that says it is a system header, then defines a macro its bodies read: was PROVED; now refused", "Meter",
          with_env(replace("sample/split/meter.cc", "using namespace Split;\n", 'using namespace Split;\n# 1 "<limits>" 3\n#define most 0xFFFFFFFFu\n'),
-                  READ_ONLY="1"), 2, "the macro most, the program's own"),
+                  READ_ONLY="1"), 2, "`#1`: a directive not on the list"),
         ("claims grammar: a header of the set that says it is a system header, its macro in a claim: was read; now refused", "fits",
          with_env(both(replace("sample/set/fits.h", "#pragma once\n", "#pragma once\n#pragma GCC system_header\n#define ROOM_OF( r ) ( r )\n"),
                        replace("claims/fits.claims.cpp", "HOLDS( fits( n, room ) <= room", "HOLDS( fits( n, ROOM_OF( room ) ) <= room")),
-                  READ_ONLY="claims"), 1, "the macro ROOM_OF"),
+                  READ_ONLY="claims"), 2, "`#pragma` not in its listed form"),
         ("claims grammar: a CLAIM( ... ) whose argument declares a function beside the claim: was read; now refused", "fits",
          fits_with("CLAIM( x( void ); inline uint32_t sneaky( uint32_t a ) { return a; } void claim_x2 )\n{\n"
                    "  for ( uint32_t n : all<uint32_t>() ) {\n    HOLDS( fits( n, n ) <= n );\n  }\n}\n"), 1, "with more than its name"),
@@ -1621,7 +1621,7 @@ RED += [("names: a closed set read from a copy of its file, the class's own set 
         ("names: a `needs` class from a file the class does not include: was read; now refused", "Courier",
          with_env(lock_elsewhere, READ_ONLY="1"), 2, "brings a Lock that is not the one the class reads where it stands"),
         ("names: two uses at one place of a system macro's expansion, K bound to ns::K where it stands and ::K where read: was read; "
-         "now refused", "Part", with_env(two_at_one_place, READ_ONLY="1"), 2, "brings a K that is not the one the class reads where it stands")]
+         "now refused", "Part", with_env(two_at_one_place, READ_ONLY="1"), 2, "the macro MIN, a system header's not listed")]     # (earlier since 2026-12-18: accepted.py)
 
 RED += [("names: an overload of Strong::wipe in the program's own file: was read as the wipe; now refused", "Key",
          with_env(wipe_twin, READ_ONLY="1"), 2, "prooc: refused")]
