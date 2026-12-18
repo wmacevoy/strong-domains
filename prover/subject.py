@@ -8,7 +8,7 @@ import re
 import clang.cindex as ci
 from clang.cindex import CursorKind as CK
 
-from clang_edge import Unsupported, directive_marks, in_system
+from clang_edge import Unsupported, directive_marks, in_system, trigraph_at
 import claims_reader
 from cxxtypes import OPTIONS
 from reader import named_as, named_in, outer_constant, refuse, spaces_of
@@ -586,6 +586,9 @@ def defined_text(index, path, name, std, builtin, only=False, usr=None, bodies=N
     tu = index.parse(path, args=["-x", "c++", "-std=" + std] + builtin + include + PRE_FLAGS, options=0x201)
     here = os.path.abspath(path)
     data = open(path, "rb").read()
+    if trigraph_at(data) is not None:
+        raise Unsupported("%s:%d: a trigraph (`??` and one of =/'()!<>-): a compiler run with -trigraphs reads it as "
+                          "another character, and the text then says what is not read here" % (path, trigraph_at(data)))
     out = ["/* defined in %s: */" % os.path.basename(path)]
     # what a name means there: the file's using-directives at file scope (`using namespace Crypto::Imp;`)
     for c in tu.cursor.get_children():

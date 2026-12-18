@@ -497,16 +497,18 @@ RED = [
      replace("model/Tally.hpp", "byte & 3", "byte & 7"), 1, "TallyProof.lean"),
     ("the C++ drops a bounds test: the safety proof fails", "Tally",
      replace("model/Tally.hpp", "if (kind >= 4) return 0;", ""), 1, "TallyProof.lean"),
-    ("a proof replaced by sorry: found", "Gauge",
-     replace("proofs/GaugeProof.lean", "  intro me value _; simp [Gauge.set]; split <;> simp", "  sorry"), 1, "the audit refused"),
+    ("a proof replaced by sorry: the list refuses it before Lean runs", "Gauge",
+     replace("proofs/GaugeProof.lean", "  intro me value _; simp [Gauge.set]; split <;> simp", "  sorry"), 1, "the proof says what a proof may not"),
+    ("a proof replaced by sorry: the audit refuses (the allow-list, which refuses `sorry` first, made to allow it)", "Gauge",
+     no_allowlist(replace("proofs/GaugeProof.lean", "  intro me value _; simp [Gauge.set]; split <;> simp", "  sorry")), 1, "the audit refused"),
     ("a claim removed: the proof of what is owed does not compile", "Gauge",
      replace("proofs/GaugeProof.lean", "theorem getLimit_safe", "theorem getLimit_safe_renamed"), 1, "a proof does not hold"),
     ("a claim proved of something weaker: the proof of what is owed does not compile", "Gauge",
      replace("proofs/GaugeProof.lean", "theorem set_safe : ∀ (me : Gauge) (value : BitVec 32), Inv me → (Gauge.set me value).isSome := by\n  intro me value _; simp [Gauge.set]; split <;> simp", "theorem set_safe : ∀ (me : Gauge), Inv me → (Gauge.set me 0#32).isSome := by\n  intro me _; simp [Gauge.set]"), 1, "a proof does not hold"),
     ("the proof takes what is owed as an axiom of their own: the audit refuses (the allow-list, which refuses `axiom` first, made to allow it)", "Gauge",
      no_allowlist(replace("proofs/GaugeProof.lean", OWED, "axiom cheat : Gauge.Owed\ntheorem owed : Gauge.Owed := cheat\n")), 1, "it rests on [Gauge.Proof.cheat]"),
-    ("the proof proves a statement by compiled code, which it could have swapped: the audit refuses", "Gauge",
-     replace("proofs/GaugeProof.lean", "theorem new_safe : Gauge.new.isSome := by\n  simp [Gauge.new]", "theorem new_safe : Gauge.new.isSome := by\n  native_decide"), 1, "the audit refused"),
+    ("the proof proves a statement by compiled code, which it could have swapped: the audit refuses (the allow-list, which refuses `native_decide` first, made to allow it)", "Gauge",
+     no_allowlist(replace("proofs/GaugeProof.lean", "theorem new_safe : Gauge.new.isSome := by\n  simp [Gauge.new]", "theorem new_safe : Gauge.new.isSome := by\n  native_decide")), 1, "the audit refused"),
     ("the proof's `owed` is a proof of something else: the audit refuses", "Gauge",
      replace("proofs/GaugeProof.lean", OWED, "theorem owed : True := trivial\n"), 1, "is not a proof of `Gauge.Owed`"),
     ("the proof has no `owed`: the audit refuses", "Gauge",
@@ -2009,7 +2011,12 @@ RED += [("fable 1 (t3): a zeroed byte ticked in a loop is never 20: was PROVED, 
         ("fable 2 (t6): !( i == 100 && b[i] != b[i] ): was PROVED, reads outside at 100; now not proved",
          "zero", fable("t6"), 1, NOT_PROVED % "zero"),
         ("fable 2, planted: !( i != 1000 || b[i] != b[i] ) || i != 1000: was PROVED, reads outside at 1000; now not proved",
-         "quick", fable("p90"), 1, NOT_PROVED % "quick")]
+         "quick", fable("p90"), 1, NOT_PROVED % "quick"),
+        # (the fresh review of QUEUE items 89 to 95, 2026-12-18, construct 1: each PROVED on 95a4d44)
+        ("review 1 (c1-allof): a cleared byte stepped by 3 for each x of 0..42 under each lamp is not 2 after: was PROVED, false; now not proved",
+         "Lamp clear step3", fable("c1"), 1, NOT_PROVED % "step3"),
+        ("review 1, planted: a cleared byte stepped by 3 under each of five values is 0 after: was PROVED, false (15); now not proved",
+         "Five clear step3", fable("p1"), 1, NOT_PROVED % "step3")]
 RED += meaning_reds() + [
     # D16: a part's invariant cannot be broken from the whole (its state is private, changed by its own
     # proved methods alone), so no class reaches the case; the pin is the other way: with the parts'
@@ -2798,7 +2805,16 @@ def allowlist_cases():
             ("planted: #eval after `//-`, a block comment's mark to the list, `//` and `-` to Lean",
              "def w : Nat := 7 //- 0 #eval (40 + 2 : Nat) -- -/\n", "`/-` right after `/`"),
             ("planted: #eval after `\\/-`, Or's token and `-` to Lean",
-             "def v (a b : Prop) : Prop := a \\/- b #eval (50 + 5 : Nat) -- -/\n", "`/-` right after `\\`")]:
+             "def v (a b : Prop) : Prop := a \\/- b #eval (50 + 5 : Nat) -- -/\n", "`/-` right after `\\`"),
+            # (the fresh review of QUEUE items 89 to 95, 2026-12-18, construct 5: no refused word, and Lean ran
+            # its IO: a world made by `sorry`, then run by `native_decide`, before the audit saw either)
+            ("a world made by sorry, run by native_decide (the fresh review's c5-allow)",
+             "theorem same : Unit = IO.RealWorld := sorry\ndef world : Void IO.RealWorld := Void.mk (cast same ())\n"
+             "def ran : Bool := match (IO.println \"4242\" : IO Unit) world with | EST.Out.ok _ _ => true | EST.Out.error _ _ => true\n"
+             "theorem done : ran = true := by native_decide\n", "`sorry`"),
+            ("planted: compiled code trusted by name, `Lean.ofReduceBool`",
+             "def ran : Bool := true\ntheorem done : ran = true := Lean.ofReduceBool ran true rfl\n", "`ofReduceBool`"),
+            ("planted: `admit`", "theorem a : 1 = 2 := by admit\n", "`admit`")]:
             code, out = said(head + text + tail, "--any-import")
             check("allow-list: %s: refused before Lean runs" % name, code == 1 and why in out, out[-300:])
         code, out = said("import Lean\n" + tail)
@@ -3725,6 +3741,17 @@ FABLE_READS = [
      "a throw of `std::runtime_error`, which is not what THROWS( std::logic_error ) lists"),
     ("7, planted: a call of a method that throws runtime_error, under THROWS( std::logic_error )", "N3", "p95", "1", 2,
      "a call of 'check', which may throw `std::runtime_error`"),
+    # (the fresh review of QUEUE items 89 to 95, 2026-12-18: constructs 3 and 6, each read on 95a4d44)
+    ("review 3 (c3-trigraph): a trigraph in a class's comment, `??/` and `??=define`", "Gate", "c3", "1", 2, "a trigraph"),
+    ("review 3, planted: a trigraph ending a line comment in a claims file", "Box", "p3", "claims", 1, "a trigraph"),
+    ("review 6 (c6-throws): THROWS in a comment before the THROWS", "N4", "c6", "1", 2,
+     "a throw of `std::runtime_error`, which is not what THROWS( std::logic_error ) lists"),
+    ("review 6, planted: THROWS in a line comment before the THROWS", "N6", "p6", "1", 2,
+     "a throw of `std::runtime_error`, which is not what THROWS( std::logic_error ) lists"),
+    ("review 6 (c6-alias): THROWS( Err ), Err a member alias of runtime_error, ::Err thrown", "N5", "c6a", "1", 2,
+     "`Err` is not found as one class defined in the text read"),
+    ("review 6, planted: THROWS( Fault ), Fault a member typedef, ::Fault thrown", "N7", "p6a", "1", 2,
+     "`Fault` is not found as one class defined in the text read"),
 ]
 
 
@@ -4130,7 +4157,7 @@ elif os.environ.get("ONLY") == "nodrop":     # (while working: docs/QUEUE.md ite
 elif os.environ.get("ONLY") == "fable":     # (while working: QUEUE items 89 to 95's cases alone)
     CASES.append(fable_reads)
     CASES.append(allowlist_cases)
-    RED = [c for c in RED if c[0].startswith("fable")]
+    RED = [c for c in RED if c[0].startswith(("fable", "review"))]
 elif os.environ.get("ONLY") == "ingress":     # (while working: the ingress rule's cases alone)
     CASES.append(ingress_cases)
     RED = []

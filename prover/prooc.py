@@ -29,7 +29,7 @@ import sys
 
 import clang.cindex as ci
 
-from clang_edge import READ_AS, configure_libclang, probe, Unsupported   # noqa: E402
+from clang_edge import READ_AS, configure_libclang, probe, system_roots, trigraph_at, Unsupported   # noqa: E402
 from cxxtypes import ABI_V4, OPTIONS, READ
 import reader
 import stage
@@ -138,6 +138,10 @@ def main():
             name = said = os.path.basename(path)
             here = os.path.abspath(path)
             text = open(path, encoding="utf-8").read()
+        tri = trigraph_at(open(path, "rb").read())
+        if tri is not None:
+            raise Unsupported("%s:%d: a trigraph (`??` and one of =/'()!<>-): a compiler run with -trigraphs reads "
+                              "it as another character, and the text then says what is not read here" % (path, tri))
         read = with_pre(index, here, text, flags)
         header = name
         if read is not None:        # what is read, where a method says pre(...): beside the text itself
@@ -152,6 +156,11 @@ def main():
             for d in fatal:
                 print("prooc: %s" % d, file=sys.stderr)
             return 1
+        for inc in tu.get_includes():     # (and of each file of the program's it includes: what it says is read too)
+            f = os.path.realpath(inc.include.name)
+            if not any(f.startswith(r + os.sep) for r in system_roots()) and trigraph_at(open(f, "rb").read()) is not None:
+                raise Unsupported("%s:%d: a trigraph (`??` and one of =/'()!<>-): a compiler run with -trigraphs reads "
+                                  "it as another character, and the text then says what is not read here" % (f, trigraph_at(open(f, "rb").read())))
         classes = file_scope(tu.cursor, here, "function" if args.function else bool(args.klass))
         if not classes:
             raise Unsupported("%s: no class at file scope" % path)

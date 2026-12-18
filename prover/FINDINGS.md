@@ -43,13 +43,48 @@ laid over a copy of the prover: `fable_reads`, `allowlist_cases`, and the `fable
   the commands are Lean's own, nothing is over-refused, and no form this model does not know (a token
   a later Lean adds) is left to a model at all. (Tried, and not a way in: `2e--5 #eval …`, where Lean
   errs at the number and ran nothing after it.)
-- *Item 95, `THROWS` not held to what is thrown.* Each name `THROWS( E, ... )` lists is looked up as
-  C++ looks it up there, among the classes defined in the text read; each `throw` in the body, in a
+- *Item 95, `THROWS` not held to what is thrown.* Each name `THROWS( E, ... )` lists must be the name
+  of one class defined in the text read and of no other type there (see the fresh review, below); each `throw` in the body, in a
   `checked`'s tests, and each type a method or function of the set it calls may throw, must be a
   class listed or derived from one (`reader.throws_held`, `throws_called`). The review's `reader-10`
   (`N2`) is refused; planted: `N3`, whose `set` says `THROWS( std::logic_error )` and calls a private
   check that throws `std::runtime_error`: read on main, refused now. Not held: a function outside the
   program that may throw (its contract says `throws` and no type).
+
+**A fresh review of these fixes** (an Opus agent given the code and the goal alone, "can this prover
+print PROVED when a C++ claim is false, for the constructs these rows touch", and asked for
+demonstrations; 2026-12-18, on `95a4d44`). It found four more ways, each demonstrated, and none in
+the reading under `!` (item 90) or of bool arrays (item 93). Each was fixed as a class too, its
+demonstration a red case beside one planted of the same class, each seen PROVED or read (or, for the
+list, Lean's IO run) on `95a4d44` and refused or not proved after:
+
+- *A loop over every value of a class (`all<D>()`, `AllOf`) lending a sequence.* Item 89's rule was
+  in the loop over numbers only; a law's body is a loop too. Now a sequence its body lends for
+  writing is, in its body and after it, any sequence of its size (`claims.py`, `AllOf`, `lent`).
+  Review: `c1` (a byte stepped under each lamp, after an inner loop). Planted: `p1`, no inner loop,
+  a class of five values made of two numbers, which run small is over no value: "0 after", PROVED on
+  `95a4d44`, false (15).
+- *A trigraph.* Clang reads C++20, which has none; a compiler run with `-trigraphs` or `-std=c++14`
+  reads `??/` as a backslash (a comment ended a line early) and `??=` as `#` (a directive the text
+  read here does not have). A trigraph anywhere in a file of the program's that is read (the class's
+  file, each it includes, a `defined` file) or in a claims file is refused (`clang_edge.trigraph_at`).
+  Review: `c3`, a `#define` hidden that way, PROVED under the review's `-trigraphs` harness. Planted:
+  `p3`, `??/` ending a line comment in a claims file, which hides the next HOLDS from such a compiler.
+- *`sorry` and `native_decide` before the audit.* The audit refuses both, but after Lean has run the
+  file, and together they are a program: `sorry` of `Unit = IO.RealWorld` makes a world, and
+  `native_decide` runs IO with it while Lean checks (the review saw it print; the seal kept it from
+  writing). The list now refuses `sorry`, `admit`, `sorryAx`, `native_decide`, `native`,
+  `ofReduceBool`, `ofReduceNat` wherever they stand (`allowlist.UNCHECKED`); a draft's `sorry` is
+  told as LEFT first (`prove.sh`). Planted: `Lean.ofReduceBool` by name, and `admit`. No proof of
+  the prover's own, gosh's (`901675d`) or goshlib's (`0c565e3`) says any of them.
+- *`THROWS` read from a comment, or naming an alias.* The names were found by a regular expression
+  over the text, comments too: `/* was THROWS( std::runtime_error ) */ THROWS( std::logic_error )`
+  was read as the first. Now from the code's tokens, and THROWS said twice is refused
+  (`reader.throws_said`). Planted: the same in a `//` comment on the line before. And a name was looked
+  up among classes alone, so a member `using Err = std::runtime_error` was passed over for a `::Err`
+  carried beside it (`needs`): what C++ calls `Err` there and what was held differed. Now the name
+  must be of one class in the text read and of no other type (`reader.throws_held`). Review: `c6a`;
+  planted: `p6a`, a member `typedef`.
 
 Not done here: item 92 (row 42, `outside … gives` at or above 2^63), in the trusted part, the owner's
 call.

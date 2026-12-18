@@ -47,6 +47,11 @@ NOT_COMMANDS = {"$", "?"}
 # open a file or a socket): `run_tac`, `by_elab` (whose program, typed by a `TacticM` the file could
 # declare, is handed Lean's own state), `include_str`, `idbg`. Refused wherever they stand.
 TERMS = {"run_tac", "by_elab", "include_str", "idbg"}
+# What lets a proof assume, or hand to compiled code, what the kernel has not checked: refused wherever it
+# stands, a dotted name's last part too (`Lean.ofReduceBool`). The audit refuses each after Lean, but Lean
+# runs before it: a `sorry` of `Unit = IO.RealWorld` makes a world, and `native_decide` then runs IO of
+# the proof's own while Lean checks the file (the fresh review of QUEUE items 89 to 95, 2026-12-18).
+UNCHECKED = {"sorry", "admit", "sorryAx", "native_decide", "native", "ofReduceBool", "ofReduceNat"}
 ATTRIBUTES = {"simp", "reducible", "irreducible"}
 OPTIONS = {"maxHeartbeats", "maxRecDepth", "linter.unusedSimpArgs", "linter.unusedVariables"}
 IDENT_REST = re.compile(r"[A-Za-z0-9_'!?]")
@@ -177,6 +182,9 @@ def check(path, text, commands, any_import, exists):
     for word in sorted(TERMS):
         for p in at(code, word):
             found.append((line(p), "`%s`: Lean runs a term of the proof's own as a program there, or reads the world" % word))
+    for word in sorted(UNCHECKED):
+        for m in re.finditer(r"(?<![A-Za-z0-9_'!?])%s(?![A-Za-z0-9_'!?])" % re.escape(word), code):
+            found.append((line(m.start()), "`%s`: what the kernel has not checked, which Lean may run as a program before the audit" % word))
     for word in ("prelude", "module"):
         for p in at(code, word):
             found.append((line(p), "`%s`: a header a proof may not have" % word))

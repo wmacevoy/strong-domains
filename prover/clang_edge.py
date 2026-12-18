@@ -2,6 +2,7 @@
 The edge to Clang's library: finding it, the compiler's own include directory, and the few questions asked of a cursor that the Python binding does not answer. Nothing else in the prover sets Clang up.
 """
 
+import re
 import ctypes
 import os
 import subprocess
@@ -123,6 +124,20 @@ def in_system(location):
         return False
     path = os.path.realpath(f.name)
     return any(path.startswith(r + os.sep) for r in system_roots())
+
+
+TRIGRAPH = re.compile(rb"\?\?[=/'()!<>-]")
+
+
+def trigraph_at(data):
+    """The line of the first trigraph (`??=`, `??/`, ...) in `data`, the bytes of a file of the program's, or
+    None. Clang reads them as written (C++17 has none), but a compiler run with -trigraphs or -std=c++14
+    reads `??/` as a backslash and `??=` as `#`: a comment ended a line early, a directive that the text
+    read here does not have (the fresh review of QUEUE items 89 to 95, 2026-12-18). So the program's
+    text means one thing under every compiler only without them: refused anywhere, a comment's or a
+    string's too (`"?\?="` says the same where it must)."""
+    m = TRIGRAPH.search(data)
+    return data.count(b"\n", 0, m.start()) + 1 if m else None
 
 
 def directive_marks(tokens):

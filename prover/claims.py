@@ -287,11 +287,29 @@ class Owed:
                 self.kept = before_kept
             return self.asked(gets, "(∃ %s%s %s, %s %s%s%s = some (%s, %s) ∧ %s)" % (fuel, g, r, self.oop(s.obj, s.klass, s.method), some, state[s.obj], args, g, self.gave(s.klass, s.method, r), rest_text))
         if isinstance(s, AllOf):
-            # every value of a domain its invariant keeps: one statement, a law of that domain
+            # every value of a domain its invariant keeps: one statement, a law of that domain. It is a
+            # loop too: a sequence its body lends for writing is, in its body and after it, any sequence
+            # of the size it had (as in a loop over numbers, below; the fresh review of QUEUE items 89
+            # to 95, 2026-12-18: after it, a byte was owed as written before it)
             self.of[s.x] = s.klass
             g = self.fresh(lean(s.x))
-            said = self.chain(s.body, {s.x: g}, binders, lambda st: "True")
-            return "((∀ (%s : %s), %s %s → %s) ∧ %s)" % (g, self.otype(s.x, s.klass), self.oop(s.x, s.klass, "Inv"), g, said, self.chain(rest, state, binders, end))
+            seqs, seq_binders, seq_sizes = self.any_seqs(self.lent(s))
+            before, self.now = self.now, dict(self.now, **seqs)
+            try:
+                said = self.chain(s.body, {s.x: g}, binders, lambda st: "True")
+            finally:
+                self.now = before
+            law = "(∀ (%s : %s)%s, %s %s → %s%s)" % (g, self.otype(s.x, s.klass), "".join(" (%s : %s)" % b for b in seq_binders),
+                                                      self.oop(s.x, s.klass, "Inv"), g, "".join(h + " → " for h in seq_sizes), said)
+            if not seqs:
+                return "(%s ∧ %s)" % (law, self.chain(rest, state, binders, end))
+            seqs, seq_binders, seq_sizes = self.any_seqs(self.lent(s))
+            self.now = dict(before, **seqs)
+            try:
+                return "(%s ∧ (∀ %s, %s%s))" % (law, " ".join("(%s : %s)" % b for b in seq_binders), "".join(h + " → " for h in seq_sizes),
+                                                self.chain(rest, state, binders, end))
+            finally:
+                self.now = before
         # a loop: AllValues or AllBytes
         seq = isinstance(s, AllBytes)
         x = lean(s.x)
@@ -311,14 +329,17 @@ class Owed:
         # window cannot change a vector's size), as an object is any state its invariant keeps; never
         # what it was before the loop (the Fable review of 2026-12-18, 1: a byte ticked in a loop was
         # owed as ticked once, in every round).
-        made_in = {n.x for b in s.body for n in walk(b) if isinstance(n, AllBytes)}
-        lent = list(dict.fromkeys(y for b in s.body for n in walk(b) if isinstance(n, CallDo) for y in n.written
-                                  if y not in made_in and y != s.x))
         outer, self.around = self.around, within
         try:
-            return self.loop(s, rest, state, binders, end, inner, keep, within, name, outer, lent)
+            return self.loop(s, rest, state, binders, end, inner, keep, within, name, outer, self.lent(s))
         finally:
             self.around = outer
+
+    def lent(self, s):
+        """The sequences made before the loop `s` that a call in its body (at any depth) is lent for writing."""
+        made_in = {n.x for b in s.body for n in walk(b) if isinstance(n, AllBytes)}
+        return list(dict.fromkeys(y for b in s.body for n in walk(b) if isinstance(n, CallDo) for y in n.written
+                                  if y not in made_in and y != s.x))
 
     def after(self, rest, state, binders, end, outer):
         """What follows a loop, said as of the loops around it alone: what this loop says of its own

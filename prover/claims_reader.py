@@ -26,7 +26,7 @@ import re
 import clang.cindex as ci
 from clang.cindex import CursorKind as K, TypeKind as TK
 
-from clang_edge import declared_at, directive_marks, in_system, operator_of
+from clang_edge import declared_at, directive_marks, in_system, operator_of, trigraph_at
 from cxxtypes import Int
 from cxx import walk
 from cxx import (Bin, Cmp, Conv, Lit, LNot, Logic, Name,
@@ -394,6 +394,8 @@ def grammar(tu, source, files):
     # Every line the preprocessor reads as a directive (a # or %: with nothing but comments before it on
     # its line, by Clang's own lexing: so not in a comment or a string; clang_edge.directive_marks) is
     # an #include, of <...> or "...".
+    if trigraph_at(open(source, "rb").read()) is not None:
+        no(trigraph_at(open(source, "rb").read()), "a trigraph (`??` and one of =/'()!<>-), which a compiler run with -trigraphs reads as another character")
     size = os.path.getsize(source)
     toks = list(tu.get_tokens(extent=tu.get_extent(source, (0, size))))
     angled = {}

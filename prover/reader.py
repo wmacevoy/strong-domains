@@ -3168,20 +3168,34 @@ def used_class(cursor, t):
     return ClassT(k, at, t.spelling if at else None)
 
 
-THROWS_SAID = re.compile(r"\bTHROWS\s*\(([^()]*)\)")
-
-
 def throws_said(cursor):
     """What a method, constructor or function says it may throw, by `THROWS( E, ... )` between its
     parameters and its body (REQUIREMENTS_v5): the names it lists, or None. The library this reads
-    C++ with sees `noexcept( ... )` there, and not what it names, so the text read is read, as for
-    `pre`."""
+    C++ with sees `noexcept( ... )` there, and not what it names, so its tokens are read, as for
+    `pre`: the code's, never a comment's or a string's (the fresh review of QUEUE items 89 to 95,
+    2026-12-18: a THROWS in a comment before the real one was read for it). Said twice is refused."""
     if cursor.extent.start.file is None:
         return None
-    head = READ["text"][cursor.extent.start.offset:cursor.extent.end.offset]
-    cut = min([i for i in (head.find(b"{"), head.find(b";")) if i >= 0] or [len(head)])
-    m = THROWS_SAID.search(head[:cut].decode("utf-8", "replace"))
-    return [n.strip() for n in m.group(1).split(",") if n.strip()] if m else None
+    toks = [x for x in cursor.get_tokens() if x.kind != ci.TokenKind.COMMENT]
+    said = []
+    for i, x in enumerate(toks):
+        if x.kind == ci.TokenKind.PUNCTUATION and x.spelling in ("{", ";"):
+            break
+        if x.kind == ci.TokenKind.IDENTIFIER and x.spelling == "THROWS" and i + 1 < len(toks) and toks[i + 1].spelling == "(":
+            names, part, depth = [], "", 0
+            for y in toks[i + 2:]:
+                if y.spelling == ")" and depth == 0:
+                    break
+                depth += {"(": 1, ")": -1}.get(y.spelling, 0)
+                if y.spelling == "," and depth == 0:
+                    names.append(part)
+                    part = ""
+                else:
+                    part += y.spelling
+            said.append([n for n in names + [part] if n])
+    if len(said) > 1:
+        refuse(cursor, "THROWS said %d times: say it once" % len(said))
+    return said[0] if said else None
 
 
 def qualified(decl):
@@ -3205,13 +3219,15 @@ def derived(decl):
     return out
 
 
+TYPE_NAMES = (CK.CLASS_DECL, CK.STRUCT_DECL, CK.UNION_DECL, CK.ENUM_DECL, CK.CLASS_TEMPLATE, CK.TYPEDEF_DECL,
+              CK.TYPE_ALIAS_DECL, CK.TYPE_ALIAS_TEMPLATE_DECL, CK.TEMPLATE_TYPE_PARAMETER, CK.NAMESPACE_ALIAS)
 THROWS_TYPES = {}       # of each method read (by id; the method kept, so that no other takes its id): throws_held's types
 
 
 def throws_held(cursor, m, body):
     """REQ1/SHAPE-1 (the Fable review of 2026-12-18, 7): what THROWS( E, ... ) lists is what may be thrown.
-    Each name is looked up as C++ looks up a name written there, from the scope of the declaration
-    outwards, among the classes defined in the text read; each `throw` in the body must be of a class
+    Each name must be the name of one class defined in the text read, and of no other type there, so
+    that C++'s lookup of it, from any scope, finds that class; each `throw` in the body must be of a class
     that is one of those or derives from one. Kept in THROWS_TYPES (not in the tree): the classes
     listed, by qualified name, and so of a method that says none, those its own throws are of: what its callers are then
     held to (throws_called). A function outside the program that may throw says no type (its contract
@@ -3226,24 +3242,24 @@ def throws_held(cursor, m, body):
     if not hasattr(tu, "classes_by_name"):
         tu.classes_by_name = {qualified(c): c for c in tu.cursor.walk_preorder()
                               if c.kind in (CK.CLASS_DECL, CK.STRUCT_DECL) and c.is_definition()}
+        tu.types_by_spelling = {}
+        for c in tu.cursor.walk_preorder():
+            if c.kind in TYPE_NAMES and (c.is_definition() or c.kind not in (CK.CLASS_DECL, CK.STRUCT_DECL, CK.UNION_DECL, CK.ENUM_DECL, CK.CLASS_TEMPLATE)):
+                tu.types_by_spelling.setdefault(c.spelling, set()).add((c.kind in (CK.CLASS_DECL, CK.STRUCT_DECL), qualified(c)))
     classes = tu.classes_by_name
-    scopes, p = [], cursor.semantic_parent
-    while p is not None and p.kind != CK.TRANSLATION_UNIT:
-        scopes.append(qualified(p))
-        p = p.semantic_parent
     listed = set()
     for n in m.throws_said:
-        n = re.sub(r"\s+", "", n)
-        within = [""] if n.startswith("::") else scopes + [""]
         n = n.lstrip(":")
-        found = None
-        for s in within:        # (innermost first: the first scope that has it is the one C++ finds)
-            if (s + "::" + n if s else n) in classes:
-                found = s + "::" + n if s else n
-                break
-        if found is None:
-            refuse(cursor, "THROWS( %s ): `%s` is not found as a class defined in the text read" % (", ".join(m.throws_said), n))
-        listed.add(found)
+        # One class of that name in the text read, and no other type of it (an alias, a typedef, a
+        # template's parameter): then wherever C++ looks it up, from whatever scope, through whatever
+        # `using`, it finds that class or nothing (the fresh review, 2026-12-18: a member `using Err =
+        # std::runtime_error` was what C++ found, and ::Err what this found).
+        these = tu.types_by_spelling.get(n.split("::")[-1], set())
+        found = [q for is_class, q in these if is_class and (q == n or q.endswith("::" + n)) and q in classes]
+        if len(these) != 1 or len(found) != 1:
+            refuse(cursor, "THROWS( %s ): `%s` is not found as one class defined in the text read, and its name as no other type's"
+                   % (", ".join(m.throws_said), n))
+        listed.add(found[0])
     for x, d in zip(thrown, own):
         if not derived(d) & listed:
             refuse(x, "a throw of `%s`, which is not what THROWS( %s ) lists, nor derived from it" % (qualified(d), ", ".join(m.throws_said)))

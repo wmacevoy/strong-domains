@@ -6,7 +6,10 @@
 > a `defined` file is read as it stands, a body bound to what that file declares refused; and every text
 > carried into the text read is refused if it holds a program's macro, a compiler's macro such as
 > `__LINE__`, or a preprocessor line (found as the preprocessor finds one, a `#` or `%:` with nothing but
-> comments before it on its line: until 2026-12-18, QUEUE 91, one after a comment passed). Each was found by a fresh review (six rounds) and seen read or
+> comments before it on its line: until 2026-12-18, QUEUE 91, one after a comment passed), or a trigraph
+> anywhere in a file of the program's that is read, or in a claims file (`??=` and the rest: a compiler run with
+> -trigraphs reads `??/` as a backslash and `??=` as `#`, and so a comment or a directive the text read here does
+> not have; since 2026-12-18, the fresh review of QUEUE 89 to 95). Each was found by a fresh review (six rounds) and seen read or
 > PROVED before. **Still open:** a `defined` file's own `#include`s are not carried, so a header only it
 > includes may change what a name in a body means (binding equality, which would close it, needs the
 > file's compile flags in `from/`: the owner's call); a local of a used class declared in a loop; and
@@ -372,9 +375,10 @@ inside an expression, a loop, or a branch of more than one statement. It may be 
 **What may end the process or throw is declared** (since 2026-11-28; the owner: "declare all
 throws/exits (uncatchable throw)"). What may throw says so in its declaration, where `noexcept`
 would stand: `THROWS( E, ... )` (`trusted/throws.h`; REQUIREMENTS_v5, since 2026-12-04), read from
-the text as `pre` is. What it lists is what may be thrown (since 2026-12-18, QUEUE 95): each name is
-looked up as C++ looks it up there, from the declaration's scope outwards, among the classes defined in
-the text read, and each `throw` in the body, and each type a method or function of the set it calls may
+its tokens as `pre` is (code only: a THROWS in a comment or a string is not it, and THROWS said twice
+is refused). What it lists is what may be thrown (since 2026-12-18, QUEUE 95): each name must be the
+name of one class defined in the text read and of no other type there (no alias, typedef or
+template parameter of that name), so that C++, looking it up from any scope, finds that class; and each `throw` in the body, and each type a method or function of the set it calls may
 throw (its own list, or of one that lists none, its own throws), must be a class listed or derived
 from one. A function outside the program that may throw says no type (its contract says `throws`
 alone), and is not held. What may end the process is declared in a class's `from/C` (or `declares/C`,
@@ -498,12 +502,19 @@ nowhere to write but its own output:
   name. Refused too, wherever they stand, the four terms and tactics of Lean's whose builtin
   elaborators run a term of the file as a program or reach the world (found in Lean 4.36.0's source,
   each that calls `evalTerm` or `evalConst` on what it is given or opens a file or a socket):
-  `run_tac`, `by_elab`, `include_str`, `idbg`. So no syntax, macro, elaborator, attribute or
-  initializer of the proof's own is ever made, and nothing it says is run as a program but by Lean's
-  standard tactics, which are trusted as part of Lean. What they run of the proof's own definitions
-  (a tactic's `(config := ...)`, evaluated as data; `native_decide`, which the audit refuses after) is
-  code that is not `unsafe`, and so cannot reach the file system: `IO.RealWorld` has no value it
-  could make (Lean's design: not shown here).
+  `run_tac`, `by_elab`, `include_str`, `idbg`. Refused as well, wherever they stand, what lets a
+  proof assume or hand to compiled code what the kernel has not checked: `sorry`, `admit`,
+  `sorryAx`, `native_decide`, `native`, `ofReduceBool`, `ofReduceNat`. The audit refuses each after
+  Lean, but Lean runs first, and these two together are a program: a `sorry` of
+  `Unit = IO.RealWorld` makes the world no code that is not `unsafe` could, and `native_decide` runs
+  IO with it while Lean checks the file (the fresh review of QUEUE items 89 to 95, 2026-12-18; the
+  seal still kept it from writing). So no syntax, macro, elaborator, attribute or initializer of the
+  proof's own is ever made, and nothing it says is run as a program but by Lean's standard tactics,
+  which are trusted as part of Lean. What they run of the proof's own definitions (a tactic's
+  `(config := ...)`, evaluated as data) is code that is not `unsafe` and has no unchecked
+  assumption, and so cannot reach the file system: `IO.RealWorld` has no value it could make
+  (Lean's design: not shown here). A draft's `sorry`, marked LEFT, is told as LEFT before the list
+  reads the file.
 - **How it is read, without Lean.** Comments are found as Lean's whitespace and comment-body
   functions find them (nested `/- -/`, doc comments `/--` and `/-!`, whose body begins after their
   third character, `--` to the line's end) and blanked. Lean looks for a comment only between
@@ -1230,7 +1241,9 @@ it (the call's result is said beside the loop's bounds). A sequence a call in a 
 (at any depth) is, at each round and after the loop, any sequence of the size it had before the loop
 (a window cannot change a vector's size), of which, where an object is made, what the loop's last
 HOLDS carry holds, as an object is any state its invariant keeps: never what it was before the loop
-(until 2026-12-18, QUEUE 89, a byte ticked in a loop was owed as ticked once, in every round). `b[ i ]`
+(until 2026-12-18, QUEUE 89, a byte ticked in a loop was owed as ticked once, in every round). So too
+in a loop over every value of a class, `for ( D d : all<D>() )`, in its body and after it (until the
+fresh review of QUEUE 89, 2026-12-18: after it, a byte was owed as it was before it). `b[ i ]`
 reads a byte of it, owed in it where the C++ reads it: the side of an `&&` or `||` that may go unread
 owes its reads there alone, so `!( i < j && j < b.size() ) || b[i] <= b[j]` says "in order" over every
 two places, of every sequence. Not under `!`, nor in `?:`'s condition: there "read there alone" (`∃ v,
