@@ -1,3 +1,56 @@
+## 2026-12-18 — an independent review of the prover at 0b18006: five false PROVEDs (rows 39 to 43), and a command past the allow-list
+
+**What happened.** An independent review (Claude Fable, 2026-12-18; `docs/reviews/2026-12-18-fable-soundness.md`,
+verbatim, with a second agent's verdict on each finding) ran the prover on small subjects of its own
+and set g++ beside each. The second agent ran every reproduction again from a clean worktree at
+main's head (`56e7963`, which changes only `docs/` since `0b18006`), with `PROOF_CACHE=off` and the
+seal on, and each witness under g++ 14 with `-fsanitize=address,undefined`. Five ways print PROVED
+of what g++ shows false or unsafe (rows 39 to 43 of the table below), each seen both ways:
+
+- *Row 39, the claims reader (`claims.py`, `chain`'s CallDo and `self.now`).* A call lending a
+  sequence for writing inside an inner loop is owed, in every round, of the sequence as it was before
+  the loop, and after the loop the sequence is read as before it: a byte zeroed, then ticked in a loop
+  over every `uint32_t`, is owed "never 20" of one tick from 0 (`b'1` in every round), and "not 255"
+  after the loop of 0. PROVED both; g++: 20 at the 20th round, 255 after the loop.
+- *Row 40, the claims reader (`claims.py` `cond`).* What the side of `&&`/`||` that may go unread
+  reads is owed inside that side as `∃ v, read … = some v ∧ …`; under `!` a read that fails, or a call
+  that throws, makes the HOLDS true. PROVED `!( i == 100 && b[i] != b[i] )` over every sequence (ASan
+  at -O0: heap-buffer-overflow at a 3-byte sequence), and `!( p.zero() != 0 || p.pick( x ) != x )`
+  where pick throws at 123456 (g++: terminate, exit 134).
+- *Row 41, the class reader and the claims reader (`subject.no_directives`, the claims grammar).* A
+  preprocessor line after a comment on its line (`/* c */ #if …`) is not seen as one: each check takes
+  the `#` first on its line among Clang's tokens, and a comment is a token. With a system header's
+  macro that differs between the compilers (glibc's `__glibc_clang_prereq( 3, 0 )`), Clang reads one
+  text and g++ compiles another: in a class (the model of `set` is `v := x`; g++'s `set( 123456 )`
+  leaves 0) and in a claims file (owed `r = x`; g++ compiles `… && x != 123456`). The same way lets
+  any directive into carried text, which rows 29 to 31 refused.
+- *Row 42, the trusted part (`Prooc.lean` `Prooc.pick`, `model.py`).* `outside NAME gives LO HI`
+  takes the world's answer through `w.toInt`, a signed 64-bit number, so no world gives an answer in
+  [2^63, 2^64) and nothing is owed of one. PROVED `Slot` (no invariant), whose `pick` indexes an
+  8-byte array by the answer's top 4 bits; ASan, with an `ask` that keeps its contract and gives
+  2^64 - 1: stack-buffer-overflow.
+- *Row 43, the class reader and the model.* `memset` of a `bool` array with the byte 2 is modelled
+  as bytes (`Vector.replicate 4 2#8`) and `on[0] == true` as a comparison of bytes; in C++ loading 2
+  as a bool is undefined (UBSan: "load of value 2, which is not a valid value for type 'bool'"; g++
+  -O0 gives `first()` 2, -O2 gives 0). PROVED the class and the claim `first() <= 1` (its claims proof
+  by hand). The README's "every way the subset makes one gives one of the two" is not so.
+
+Also confirmed, no false PROVED: `<--` in a proof file hides the rest of its line from `allowlist.py`
+(it takes `--` for a comment wherever it stands), and Lean runs a `#eval` there; prove.sh printed the
+hidden line, then PROVED. Under the seal the command writes only its own directory, and no false
+PROVED was built by it; the gate was not attacked further (the reviewer was stopped by a safety
+classifier after reading `Audit.lean`). Under `LEAN_CAP=none`, which CI sets (QUEUE item 87), the
+list holds alone. And `THROWS( std::logic_error )` on a body throwing `std::runtime_error` is read
+and PROVED without refusal (no statement made false: what is thrown is not read). Not reproduced as
+a false PROVED: a bool literal by a system macro is refused only by a `StopIteration`.
+
+**What it changed.** Nothing in the prover yet: each is a ready, unbuilt row of `docs/QUEUE.md`
+(items 89 to 95, and two notes added to item 88), each done when its red case is seen refused. Row
+42's fix is in the trusted part and is the owner's call. Until they are built, a PROVED whose claims
+lend a sequence for writing inside an inner loop, put under `!` an `&&`/`||` whose unread side reads
+bytes or calls what may throw, or whose text has a comment before a `#`, an `outside` bound at or
+above 2^63, or a `memset` of a bool array, says less than it seems.
+
 ## 2026-12-18 — nothing the class reader parses is dropped (QUEUE item 71); first, a false PROVED by a type's spelling (row 38)
 
 **First: a false PROVED on main before this batch** (row 38 of the table below). On origin/main
@@ -410,6 +463,11 @@ longer proved, by what the last column says.
 | 36 | 2026-12-17 QUEUE item 78, and its fresh review | a proof's elaboration ran IO as the user: a `#eval` rewrote the cached audit, and a proof by `sorry` printed PROVED (on main `3554678`, shown; the review reached the same through the systemd bus from the batch's first seal) | the allow-list before Lean (allowlist.py); Lean, the audit and leanchecker sealed (`capped.sh --writes`); allowlist_cases, capped_lean, the Gauge cases marked QUEUE 78 |
 | 37 | 2026-12-17 a consumer's run small held past an hour (QUEUE item 82) | QUEUE item 69 put seeded sampling (up to 1,024 middle values a loop; 32 one loop in; none two in) inside the proving step, where it is a test standing where a proof stands (the owner: "the small values thing is another kind of fuzzing; certainly not a proof, which retires a fear without reducing the risk"; "fuzzing is tests. proofs are proofs"), and its counts multiplied in nested loops: a consumer's claim with three nested whole-number loops inside a loop over runs went from 16 × 16 × 16 = 4,096 rounds a run to 1,040 × 48 × 16 = 798,720 (×195); measured on make, its run small 55 s at the ends alone (71,391,462 HOLDS), more than 63 min unfinished at `575ccf5`; a budget of 2^20 HOLDS a claim, built and discarded, held it to 61 s (76,564,640 HOLDS; also: each loop drew and sorted its 1,024 values every time it began, the larger part of that cost) | run small back to its ends alone (`model/forall.h` as before item 69: no PROOC_MIDDLE, PROOC_SEED, draw()): 55 s again; a false claim reaching only a middle value is refused by its proof failing, not by sampling; the sampling, as a test that can only report, is QUEUE item 83 (not built) |
 | 38 | 2026-12-17 QUEUE item 71, answering the owner's "proven correct?" of the pointer step | a loop's sequence of bytes taken by its type's spelling: `Foo<std::vector<unsigned char>>`, made from each sequence with its own `[]`, owed as every `Prooc.Bytes`; PROVED, false at 200 zeros (`b[0]` 1, the first byte 0) | `claims_reader.byte_vector` (the standard library's vector by its declaration); a window's pointer step only to the same pointee (`same_pointee`); claims_window_cases |
+| 39 | 2026-12-18 Fable review of 0b18006, 1 | a sequence a call writes inside an inner loop owed, each round and after the loop, as it was before the loop (`claims.py` `chain`, `self.now`): "a zeroed byte ticked is never 20" | not yet: QUEUE item 89 |
+| 40 | 2026-12-18 Fable review, 2 | a read that may fail, or a call that may throw, on the unread side of `&&`/`\|\|` owed as `∃ v, … ∧ …`, true under `!` (`claims.py` `cond`): `!( i == 100 && b[i] != b[i] )` over every sequence | not yet: QUEUE item 90 |
+| 41 | 2026-12-18 Fable review, 3 | a preprocessor line after a comment on its line not seen (`subject.no_directives`, the claims grammar: `#` first among Clang's tokens), so Clang reads one branch of `__glibc_clang_prereq` and g++ compiles the other, in a class and in a claims file | not yet: QUEUE item 91 |
+| 42 | 2026-12-18 Fable review, 4 | `outside … gives` gives no answer in [2^63, 2^64): `Prooc.pick` takes it by `toInt` (the trusted part; `model.py`), so an 8-byte array indexed by the answer's top bits proved safe | not yet: QUEUE item 92, the owner's call |
+| 43 | 2026-12-18 Fable review, 5 | `memset` of a `bool` array with 2 modelled as the byte 2 (the class reader and the model), where C++ is undefined: `first() <= 1` proved, g++ -O0 gives 2 | not yet: QUEUE item 93 |
 
 None was found by this batch: the measurement's worst cases are mutants, meanings not on main.
 
