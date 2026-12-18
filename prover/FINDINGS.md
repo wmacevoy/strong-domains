@@ -89,6 +89,8 @@ list, Lean's IO run) on `95a4d44` and refused or not proved after:
 Not done here: item 92 (row 42, `outside … gives` at or above 2^63), in the trusted part, the owner's
 call.
 
+**Gate** (2026-12-18, on a cpx51 from burst-lite's snapshot, the branch at 72b2ee7): `./se --doctor`, `--narrow` (809 s), `--lite` (32 min), `--gosh` (gosh at 901675d, 39 min), `--goshlib` (goshlib at 0c565e3, 675 s), each PASS: no proof of gosh's or goshlib's newly refused.
+
 **What it changed.** The rules above, each a refusal or a model a red case holds to; the README where
 each construct is described; rows 39, 40, 41 and 43 of the table below say where each was fixed.
 
