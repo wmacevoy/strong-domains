@@ -31,10 +31,10 @@ mut("A3", "`true` and `false` as a value swapped (1#8 for false)",
 mut("A5", "a signed number widened by zero-extension (setWidth), not sign extension",
     ("cxxtypes.py", "if dst.width > src.width and src.signed:", "if False and dst.width > src.width and src.signed:"))
 mut("A6", "a literal under a conversion saturated to the type, not wrapped",
-    ("reader.py", "return Lit(lit % (1 << dst.width), dst.width, written=first_token(inner[0])",
-     "return Lit(max(0, min(lit, (1 << dst.width) - 1)), dst.width, written=first_token(inner[0])"),
-    ("reader.py", "return Lit(lit % (1 << dst.width), dst.width, place=at)",
-     "return Lit(max(0, min(lit, (1 << dst.width) - 1)), dst.width, place=at)"))
+    ("reader.py", "consumes(Lit(lit % (1 << dst.width), dst.width, written=first_token(inner[0])",
+     "consumes(Lit(max(0, min(lit, (1 << dst.width) - 1)), dst.width, written=first_token(inner[0])"),
+    ("reader.py", "consumes(Lit(lit % (1 << dst.width), dst.width, place=at)",
+     "consumes(Lit(max(0, min(lit, (1 << dst.width) - 1)), dst.width, place=at)"))
 mut("A7", "a number converted to bool by keeping its low byte, not by `!= 0`",
     ("cxxtypes.py", 'return "(if %s = 0#%d then 0#8 else 1#8)" % (text, src.width)',
      'return "((%s).setWidth 8)" % text'))
@@ -54,15 +54,15 @@ _PAST_LIT = ('return "(← Prooc.Bytes.read %s %d)" % (lean_name(e.view), e.lit)
 _MARK = '(lambda b: (setattr(b, "past", True), b)[1])(%s)'
 mut("A12", "`p[i]` of a view: the bound off by one (index == size reads 0, not `none`)",
     ("model.py",) + _PAST, ("model.py",) + _PAST_LIT,
-    ("reader.py", "return Byte(named(view), None, lit, place=at)", "return " + _MARK % "Byte(named(view), None, lit, place=at)"),
-    ("reader.py", "return Byte(view, self.expr(index), None, place=at)", "return " + _MARK % "Byte(view, self.expr(index), None, place=at)"))
+    ("reader.py", "consumes(Byte(named(view), None, lit, place=at)", "consumes(" + _MARK % "Byte(named(view), None, lit, place=at)"),
+    ("reader.py", "consumes(Byte(view, self.expr(index), None, place=at)", "consumes(" + _MARK % "Byte(view, self.expr(index), None, place=at)"))
 mut("A13", "`a[i]` of an array of the class: the bound off by one (index == N reads 0, not `none`)",
     ("model.py", 'return "(← Prooc.get me.%s %s)" % (lean_name(e.field), self.index(e))',
      'return "(← (fun (v : Vector (%s) %d) (i : Nat) => if i ≤ %d then some (v.toArray.getD i 0) else none) me.%s %s)" % (self.k.field[e.field].type.lean(), self.k.field[e.field].count, self.k.field[e.field].count, lean_name(e.field), self.index(e))'))
 mut("A14", "`at( i )` of a Bytes: the bound off by one (index == size reads 0, not `none`)",
     ("model.py",) + _PAST, ("model.py",) + _PAST_LIT,
-    ("reader.py", "                return Byte(name, None, lit, place=at)", "                return " + _MARK % "Byte(name, None, lit, place=at)"),
-    ("reader.py", "return Byte(name, self.expr(parts[1]), None, place=at)", "return " + _MARK % "Byte(name, self.expr(parts[1]), None, place=at)"))
+    ("reader.py", "consumes(Byte(name, None, lit, place=at)", "consumes(" + _MARK % "Byte(name, None, lit, place=at)"),
+    ("reader.py", "consumes(Byte(name, self.expr(parts[1]), None, place=at)", "consumes(" + _MARK % "Byte(name, self.expr(parts[1]), None, place=at)"))
 mut("A15", "`|` and `^` swapped in the operator table",
     ("model.py", '{"&": "&&&", "|": "|||", "^": "^^^"}', '{"&": "&&&", "|": "^^^", "^": "|||"}'))
 mut("A16", "unsigned `+ - *` saturate (clamped to the type), not wrap",
@@ -104,9 +104,9 @@ mut("A27", "a condition as a value: 1 and 0 swapped",
 mut("A28", "the bytes not swapped (`htobe64` as the number itself)",
     ("model.py", 'return "(Prooc.bswap %s)" % self.expr(e.e)', 'return "(%s)" % self.expr(e.e)'))
 mut("A29", "`htole64` and the like swap the bytes (as `htobe64`)",
-    ("reader.py", "return e if swap in KEEPS else Bswap(t.width, e, place=at)", "return Bswap(t.width, e, place=at)"))
+    ("reader.py", "return consumes(e, c) if swap in KEEPS else Bswap(t.width, e, place=at)", "return Bswap(t.width, e, place=at)"))
 mut("A30", "a buffer's `LEN()` one more than its count",
-    ("reader.py", "return Lit(f.count, int_of(c.type, c).width, place=at)", "return Lit(f.count + 1, int_of(c.type, c).width, place=at)"))
+    ("reader.py", "consumes(Lit(f.count, int_of(c.type, c).width, place=at)", "consumes(Lit(f.count + 1, int_of(c.type, c).width, place=at)"))
 mut("A31", "`std::count`'s end read inclusive (one more element)",
     ("model.py", 'return "(← Prooc.count me.%s %s %s %s)" % (lean_name(e.field), self.nat(e.lo), self.nat(e.hi), self.expr(e.value))',
      'return "(← Prooc.count me.%s %s (%s + 1) %s)" % (lean_name(e.field), self.nat(e.lo), self.nat(e.hi), self.expr(e.value))'))
@@ -114,8 +114,8 @@ mut("A32", "`<=` of a template's T as `<`",
     ("model.py", 'return self.leaf("(%s %s %s)" % (x, {"<": "<", "<=": "≤", ">": ">", ">=": "≥"}[c.op], y))',
      'return self.leaf("(%s %s %s)" % (x, {"<": "<", "<=": "<" if getattr(self.k, "generic", None) else "≤", ">": ">", ">=": "≥"}[c.op], y))'))
 mut("A33", "a bounded length's `number()` one less than the view's size",
-    ("reader.py", "return Size(named(self.m.lengths[self.param_of(obj[0])]), place=where(c))",
-     "return Bin('-', Size(named(self.m.lengths[self.param_of(obj[0])]), place=where(c)), Lit(1, 64), place=where(c))"))
+    ("reader.py", "consumes(Size(named(self.m.lengths[self.param_of(obj[0])]), place=where(c))",
+     "consumes(Bin('-', Size(named(self.m.lengths[self.param_of(obj[0])]), place=where(c)), Lit(1, 64), place=where(c))"))
 
 # ---- B. calls
 mut("B1", "a call of a method of the class: its arguments in reverse order",
@@ -219,7 +219,7 @@ mut("C27", "a written window's `set`: the bound off by one (a write at its size 
     ("model.py", 'out.append("%s%s := (← Prooc.Bytes.write %s (%s).toNat %s)"\n                       % (pad, lean_name(s.view), lean_name(s.view), self.expr(s.index), self.expr(s.value)))',
      'out.append("%s%s := (← (if (%s).toNat = %s.bytes.size then some %s else Prooc.Bytes.write %s (%s).toNat %s))"\n                       % (pad, lean_name(s.view), self.expr(s.index), lean_name(s.view), lean_name(s.view), lean_name(s.view), self.expr(s.index), self.expr(s.value)))'))
 mut("C28", "`Strong::wipe( F )` dropped (as a compiler may drop a dead store)",
-    ("reader.py", "return Memset(named(f.name), 0, place=where(c))", "return Skip(place=where(c))"),
+    ("reader.py", "consumes(Memset(named(f.name), 0, place=where(c)), target)", "consumes(Skip(place=where(c)), target)"),
     ("reader.py", "return Set(self.assign(target), Lit(0, f.type.width, place=where(c)), place=where(c))", "return Skip(place=where(c))"))
 mut("C29", "a function outside as a statement: what it writes is not written",
     ("model.py", '                out.append("%sme := { me with %s := Prooc.scribble me.%s (%s).toNat (%s).toNat %s }"\n                           % (pad, lean_name(field), lean_name(field), off, self.term(call, count, p), world))',
@@ -250,7 +250,7 @@ mut("D8", "`pre( c )` not tested in the model (a call outside it runs on)",
     ("model.py", '        if m.pre:\n            L.append("  let _ ← (if %s.%s%s me%s then some () else none)"',
      '        if False:\n            L.append("  let _ ← (if %s.%s%s me%s then some () else none)"'))
 mut("D13", "a destructor of wipes: the wipes dropped (as C28, in the destructor alone)",
-    ("reader.py", "return Memset(named(f.name), 0, place=where(c))", "return Skip(place=where(c)) if self.m is not None and getattr(self.m, 'dtor', False) else Memset(named(f.name), 0, place=where(c))"))
+    ("reader.py", "consumes(Memset(named(f.name), 0, place=where(c)), target)", "consumes(Skip(place=where(c)) if self.m is not None and getattr(self.m, 'dtor', False) else Memset(named(f.name), 0, place=where(c)), target)"))
 mut("D16", "the invariant of a class with parts: the parts' own invariants left out",
     ("model.py", 'inv = " ∧ ".join([f.type.inv("me." + lean_name(f.name)) for f in parts] + ["(%s)" % inv])',
      'inv = " ∧ ".join(["(%s)" % inv])'))
