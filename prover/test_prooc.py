@@ -1982,6 +1982,34 @@ def meaning_reds():
     return out
 
 
+# The Fable review of 2026-12-18 (docs/reviews/2026-12-18-fable-soundness.md; QUEUE items 89 to 95): each
+# review case, and one planted beside it of the same class, as files under red/fable-2026-12-18/CASE laid
+# over the copy (sample/fable/CASE/, from/, claims/, proofs/). Each was PROVED, or read, on 35ce532; the
+# ones read alone (no Lean) in fable_reads, the claims' here.
+FABLE = os.path.join(HERE, "red", "fable-2026-12-18")
+
+
+def fable(case):
+    def edit(work):
+        shutil.copytree(os.path.join(FABLE, case), work, dirs_exist_ok=True)
+    return edit
+
+
+# QUEUE items 89 and 90: each claim false in C++ (g++: a value, or a read outside the bytes, or a
+# throw, at a round run small does not reach), and its proof, which checked on 35ce532, fails now.
+NOT_PROVED = "a HOLDS of claims/%s.claims.cpp is not proved"
+RED += [("fable 1 (t3): a zeroed byte ticked in a loop is never 20: was PROVED, false at x = 19; now not proved",
+         "zero tick", fable("t3"), 1, NOT_PROVED % "tick"),
+        ("fable 1 (t4): a zeroed byte ticked for every number is not 255 after: was PROVED, false; now not proved",
+         "zero tick", fable("t4"), 1, NOT_PROVED % "tick"),
+        ("fable 1, planted: a cleared byte stepped by 3 beside a lamp (objects made) is never 2: was PROVED, false at x = 85; now not proved",
+         "Lamp clear step3", fable("p89"), 1, NOT_PROVED % "step3"),
+        ("fable 2 (t5): !( a || a throwing pick ): was PROVED, throws at 123456; now not proved",
+         "Picky", fable("t5"), 1, NOT_PROVED % "Picky"),
+        ("fable 2 (t6): !( i == 100 && b[i] != b[i] ): was PROVED, reads outside at 100; now not proved",
+         "zero", fable("t6"), 1, NOT_PROVED % "zero"),
+        ("fable 2, planted: !( i != 1000 || b[i] != b[i] ) || i != 1000: was PROVED, reads outside at 1000; now not proved",
+         "quick", fable("p90"), 1, NOT_PROVED % "quick")]
 RED += meaning_reds() + [
     # D16: a part's invariant cannot be broken from the whole (its state is private, changed by its own
     # proved methods alone), so no class reaches the case; the pin is the other way: with the parts'
@@ -2759,13 +2787,25 @@ def allowlist_cases():
             # (the fresh review of QUEUE 78, 2026-12-17: each read as a name's tail, each a command to Lean)
             ("macro_rules right after a «» name, `«a»macro_rules`", "def b := «a»macro_rules | `(tactic| rfl) => `(tactic| rfl)\n", "`macro_rules`"),
             ("macro_rules after a number's dot, `1.macro_rules`", "def b := 1.macro_rules | `(tactic| rfl) => `(tactic| rfl)\n", "`macro_rules`"),
-            ("macro_rules after a dot after a parenthesis, `(x).macro_rules`", "def b := (x).macro_rules\n", "`macro_rules`")]:
+            ("macro_rules after a dot after a parenthesis, `(x).macro_rules`", "def b := (x).macro_rules\n", "`macro_rules`"),
+            # (the Fable review of 2026-12-18, 6; QUEUE item 94: each passed the list on 35ce532, and Lean ran
+            # its #eval: a comment's mark right after a token that takes its first character)
+            ("#eval after `<--` on one line (the review's gate-2)",
+             "def sneak : Id Int := do let x <-- (0 : Int); pure x #eval (IO.println \"!!! HIDDEN CODE RAN, PROOF STILL PROVED !!!\")\n",
+             "`--` right after `<`"),
+            ("#eval after `<--`, with no string (the review's gate-scratch/g.lean, its string taken out)",
+             "def z : Id Nat := do let x <-- pure 0; pure x #eval (40 + 2 : Nat)\n", "`--` right after `<`"),
+            ("planted: #eval after `//-`, a block comment's mark to the list, `//` and `-` to Lean",
+             "def w : Nat := 7 //- 0 #eval (40 + 2 : Nat) -- -/\n", "`/-` right after `/`"),
+            ("planted: #eval after `\\/-`, Or's token and `-` to Lean",
+             "def v (a b : Prop) : Prop := a \\/- b #eval (50 + 5 : Nat) -- -/\n", "`/-` right after `\\`")]:
             code, out = said(head + text + tail, "--any-import")
             check("allow-list: %s: refused before Lean runs" % name, code == 1 and why in out, out[-300:])
         code, out = said("import Lean\n" + tail)
         check("allow-list: an import of Lean's own: refused", code == 1 and "import Lean: not the prover's library" in out, out[-300:])
         for name, text in [
             ("a refused word in a comment, nested", "/- /- #eval 1 -/ macro -/\n-- syntax\n/-- elab -/\n"),
+            ("comments after a space, a line's end and a comment's end", "def k := 1 -- macro\n/- a -/-- syntax\n/- b -//- elab -/\n"),
             ("a word of Lean's escaped, and a name's part (`«seal»`, `Ops.seal`, `x.seal`)", "def «seal» := 1\ndef y := Network.Ops.seal\ndef z := x.seal\n"),
             ("names that hold a word (`is_macro`, `α_elab`, `syntax'`)", "def is_macro := 1\ndef α_elab := 1\ndef syntax' := 1\n"),
             ("the listed attributes and options", "@[simp, reducible] def f := 1\nattribute [-simp] f\nset_option maxHeartbeats 400000 in\nset_option linter.unusedVariables false\n"),
@@ -3673,6 +3713,29 @@ REVIEWED_71 = [
 ]
 
 
+# The Fable review of 2026-12-18: the cases read alone (no Lean), FABLE above.
+FABLE_READS = [
+    ("3 (t8): a #if after a comment on its line, in a claims file", "Box", "t8", "claims", 1, "a `#if` line"),
+    ("3 (t9): a #if after a comment on its line, in the class", "Box", "t9", "1", 2, "a preprocessor line in the text read"),
+    ("3, planted: a %:ifdef (the digraph) after a comment on its line, in the class", "Gate", "p91", "1", 2,
+     "a preprocessor line in the text read"),
+    ("5 (reader-7): a memset of a bool array with 2", "Flags", "reader-7", "1", 2, "a memset of an array of bool with the byte 2"),
+    ("5, planted: a memset of part of a bool array with 7", "Bits", "p93", "1", 2, "the bytes of an array of bool"),
+    ("7 (reader-10): a throw of runtime_error under THROWS( std::logic_error )", "N2", "reader-10", "1", 2,
+     "a throw of `std::runtime_error`, which is not what THROWS( std::logic_error ) lists"),
+    ("7, planted: a call of a method that throws runtime_error, under THROWS( std::logic_error )", "N3", "p95", "1", 2,
+     "a call of 'check', which may throw `std::runtime_error`"),
+]
+
+
+def fable_reads():
+    """QUEUE items 91, 93 and 95 (FABLE_READS): each read on 35ce532 (and so PROVED where the review
+    proved it), refused now, before Lean. Read only, no Lean."""
+    for what, klass, case, ro, code, expect in FABLE_READS:
+        got, out = prove(with_env(fable(case), READ_ONLY=ro), klass)
+        check("fable %s: refused" % what, got == code and expect in out, "(exit %d) %s" % (got, out.strip()[-300:]))
+
+
 def reader_no_drop_cases():
     """docs/QUEUE.md item 71 (READER_DROPS, REVIEWED_71, above). Read only, no Lean."""
     for what, klass, sample, expect in REVIEWED_71:
@@ -4064,6 +4127,10 @@ elif os.environ.get("ONLY") == "nodrop":     # (while working: docs/QUEUE.md ite
     CASES.append(claims_window_cases)
     CASES.append(reader_no_drop_cases)
     RED = []
+elif os.environ.get("ONLY") == "fable":     # (while working: QUEUE items 89 to 95's cases alone)
+    CASES.append(fable_reads)
+    CASES.append(allowlist_cases)
+    RED = [c for c in RED if c[0].startswith("fable")]
 elif os.environ.get("ONLY") == "ingress":     # (while working: the ingress rule's cases alone)
     CASES.append(ingress_cases)
     RED = []
@@ -4093,6 +4160,7 @@ elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every c
     CASES.append(claims_no_drop_cases)
     CASES.append(claims_window_cases)
     CASES.append(reader_no_drop_cases)
+    CASES.append(fable_reads)
     CASES.append(mutations_found)
     CASES.append(looping_asks)
     CASES.append(window_asks)
@@ -4127,6 +4195,7 @@ else:
     CASES.append(claims_no_drop_cases)
     CASES.append(claims_window_cases)
     CASES.append(reader_no_drop_cases)
+    CASES.append(fable_reads)
     CASES.append(mutations_found)
     CASES.append(name_hunt)
     CASES.append(code_hunt)

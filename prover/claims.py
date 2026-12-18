@@ -168,7 +168,7 @@ class Owed:
             gets.append((fuel.split() + [r], "%s %s%s%s = some (%s, %s)" % (op(e.fn, "call"), fuel, op(e.fn, "raw"), args, op(e.fn, "raw"), self.gave(e.fn, "call", r))))
             return r
         assert isinstance(e, Choose), e
-        return "(if %s then %s else %s)" % (self.cond(e.c, state, gets), self.number(e.a, state, gets), self.number(e.b, state, gets))
+        return "(if %s then %s else %s)" % (self.cond(e.c, state, gets, False), self.number(e.a, state, gets), self.number(e.b, state, gets))
 
     def seq(self, x):
         """A loop's sequence, by its name in Lean: after a call lent it for writing, what that gave back."""
@@ -190,20 +190,26 @@ class Owed:
         return "(∃ %s, %s ∧ %s)" % (" ".join(n for names, _ in gets for n in names), " ∧ ".join(g for _, g in gets), text)
 
     # conditions ---------------------------------------------------------------------------------
-    def cond(self, e, state, gets):
-        if isinstance(e, Logic) and any(isinstance(x, SeqByte) or e.op == "||" and isinstance(x, Ask) and x.method in self.thrown.get(x.klass, ())
-                                        for x in walk(e.b)):
+    def cond(self, e, state, gets, guard=True):
+        """A condition. `guard`: whether the side of `&&`/`||` that C++ may leave unread may owe what it
+        reads there alone. Under `!`, and in `?:`'s condition, it may not (the Fable review of
+        2026-12-18, 2): `∃ v, read … = some v ∧ …` is false where the read fails, so true under `!`,
+        and either way under `?:`. There what it reads is owed with the rest, wherever it stands, as
+        though C++ read it always: more is owed than C++ reads, never less (write `!a || !b` for
+        `!( a && b )` to keep the guard)."""
+        if guard and isinstance(e, Logic) and any(isinstance(x, SeqByte) or e.op == "||" and isinstance(x, Ask) and x.method in self.thrown.get(x.klass, ())
+                                                  for x in walk(e.b)):
             # the right side is read only where the left does not decide (C++): what it reads, owed there alone
             inner = []
             right = self.asked(inner, self.cond(e.b, state, inner))
             return "(%s %s %s)" % (self.cond(e.a, state, gets), "∧" if e.op == "&&" else "∨", right)
         if isinstance(e, Logic):
-            return "(%s %s %s)" % (self.cond(e.a, state, gets), "∧" if e.op == "&&" else "∨", self.cond(e.b, state, gets))
+            return "(%s %s %s)" % (self.cond(e.a, state, gets, guard), "∧" if e.op == "&&" else "∨", self.cond(e.b, state, gets, guard))
         if isinstance(e, Cmp):
             sign = {"<=": "≤", ">=": "≥", "==": "=", "!=": "≠"}.get(e.op, e.op)
             return "(%s %s %s)" % (self.number(e.a, state, gets), sign, self.number(e.b, state, gets))
         if isinstance(e, LNot):
-            return "(¬ %s)" % self.cond(e.c, state, gets)
+            return "(¬ %s)" % self.cond(e.c, state, gets, False)
         if isinstance(e, LeavesNothing):
             # what the destructor leaves of it is what it leaves of every value the invariant keeps
             o = self.fresh("other")
@@ -300,9 +306,17 @@ class Owed:
         keep = s.carried
         # a round of this loop is a round of every loop around it: what they say of their variables holds in it
         within = self.around + within
+        # Each sequence made before the loop that a call in its body (at any depth) is lent for writing:
+        # at each round, and after the loop, it is any sequence of the size it had before the loop (a
+        # window cannot change a vector's size), as an object is any state its invariant keeps; never
+        # what it was before the loop (the Fable review of 2026-12-18, 1: a byte ticked in a loop was
+        # owed as ticked once, in every round).
+        made_in = {n.x for b in s.body for n in walk(b) if isinstance(n, AllBytes)}
+        lent = list(dict.fromkeys(y for b in s.body for n in walk(b) if isinstance(n, CallDo) for y in n.written
+                                  if y not in made_in and y != s.x))
         outer, self.around = self.around, within
         try:
-            return self.loop(s, rest, state, binders, end, inner, keep, within, name, outer)
+            return self.loop(s, rest, state, binders, end, inner, keep, within, name, outer, lent)
         finally:
             self.around = outer
 
@@ -315,30 +329,61 @@ class Owed:
         finally:
             self.around = inside
 
-    def loop(self, s, rest, state, binders, end, inner, keep, within, name, outer):
+    def any_seqs(self, lent):
+        """Of each sequence `lent` names, a fresh name, its binder, and that it has the size it has now:
+        what a round (or what follows the loop) knows of it."""
+        names = {y: self.fresh(lean(y)) for y in lent}
+        return (names, [(g, "Prooc.Bytes") for g in names.values()],
+                ["Prooc.Bytes.size %s = Prooc.Bytes.size %s" % (g, self.seq(y)) for y, g in names.items()])
+
+    def loop(self, s, rest, state, binders, end, inner, keep, within, name, outer, lent):
+        seqs, seq_binders, seq_sizes = self.any_seqs(lent)
+        before = self.now
         if not state:
-            said = self.chain(s.body, None, inner, lambda st: "True")
+            self.now = dict(before, **seqs)
+            try:
+                said = self.chain(s.body, None, inner, lambda st: "True")
+            finally:
+                self.now = before
             self.owed.append((name, "the loop over `%s` at line %d: in every round" % (s.x, s.line),
-                              "∀ %s, %s%s" % (" ".join("(%s : %s)" % b for b in inner), "".join(h + " → " for h in within), said)))
-            return self.after(rest, None, binders, end, outer)
+                              "∀ %s, %s%s" % (" ".join("(%s : %s)" % b for b in inner + seq_binders), "".join(h + " → " for h in within + seq_sizes), said)))
+            if not lent:
+                return self.after(rest, None, binders, end, outer)
+            seqs, seq_binders, seq_sizes = self.any_seqs(lent)
+            self.now = dict(before, **seqs)
+            try:
+                return "(∀ %s, %s%s)" % (" ".join("(%s : %s)" % b for b in seq_binders), "".join(h + " → " for h in seq_sizes),
+                                         self.after(rest, None, binders, end, outer))
+            finally:
+                self.now = before
         # each object made before the loop is, at a round, any of which its invariant holds
         at = {o: self.fresh(lean(o)) for o in state}
         def again(st):
             return "(%s)" % " ∧ ".join(self.invs(st) + [self.holds(c, st) for c in keep])
-        given = self.invs(at) + [self.holds(c, at) for c in keep] + within
-        said = self.chain(s.body, at, inner, again)
+        self.now = dict(before, **seqs)
+        try:
+            given = self.invs(at) + [self.holds(c, at) for c in keep] + within + seq_sizes
+            said = self.chain(s.body, at, inner, again)
+        finally:
+            self.now = before
         self.owed.append((name, "the loop over `%s` at line %d: from any state the rounds before could leave, in every round, and it leaves such a state"
                           % (s.x, s.line),
-                          "∀ %s %s, %s%s" % (" ".join("(%s : %s)" % b for b in inner), self.binders(at), "".join(h + " → " for h in given), said)))
+                          "∀ %s %s, %s%s" % (" ".join("(%s : %s)" % b for b in inner + seq_binders), self.binders(at), "".join(h + " → " for h in given), said)))
         after = {o: self.fresh(lean(o)) for o in state}
-        if len(after) == 1:
+        seqs, seq_binders, seq_sizes = self.any_seqs(lent)
+        entry = again(state)
+        if len(after) == 1 and not lent:
             (o, g), = after.items()
             every = "∀ %s : %s, " % (g, self.otype(o, self.of[o]))
         else:
-            every = "∀ %s, " % self.binders(after)
-        return "(%s ∧ (%s%s%s))" % (again(state), every,
-                                  "".join(h + " → " for h in self.invs(after) + [self.holds(c, after) for c in keep]),
-                                  self.after(rest, after, binders, end, outer))
+            every = "∀ %s, " % " ".join([self.binders(after)] + ["(%s : %s)" % b for b in seq_binders])
+        self.now = dict(before, **seqs)
+        try:
+            return "(%s ∧ (%s%s%s))" % (entry, every,
+                                      "".join(h + " → " for h in seq_sizes + self.invs(after) + [self.holds(c, after) for c in keep]),
+                                      self.after(rest, after, binders, end, outer))
+        finally:
+            self.now = before
 
     def write(self):
         whole = self.chain(self.proof.body, None, [], lambda st: "True")

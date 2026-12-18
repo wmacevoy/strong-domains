@@ -26,7 +26,7 @@ import re
 import clang.cindex as ci
 from clang.cindex import CursorKind as K, TypeKind as TK
 
-from clang_edge import declared_at, in_system, operator_of
+from clang_edge import declared_at, directive_marks, in_system, operator_of
 from cxxtypes import Int
 from cxx import walk
 from cxx import (Bin, Cmp, Conv, Lit, LNot, Logic, Name,
@@ -391,23 +391,24 @@ def grammar(tu, source, files):
         raise Refused("%s:%d: %s: a claims file holds only #include <H> of a system header, #include \"F\" of a "
                       "file of the set or of the prover's own, and CLAIM or CLAIM_OF_EVERY" % (os.path.basename(here), line, why))
 
-    # Every line the preprocessor reads as a directive (a # or %: first on its line, by Clang's own
-    # lexing: so not in a comment or a string) is an #include, of <...> or "...".
+    # Every line the preprocessor reads as a directive (a # or %: with nothing but comments before it on
+    # its line, by Clang's own lexing: so not in a comment or a string; clang_edge.directive_marks) is
+    # an #include, of <...> or "...".
     size = os.path.getsize(source)
     toks = list(tu.get_tokens(extent=tu.get_extent(source, (0, size))))
-    angled, line = {}, None
-    for i, t in enumerate(toks):
-        first, line = t.location.line != line, t.location.line
+    angled = {}
+    for t in toks:
         if t.spelling == "_Pragma":
-            no(line, "`_Pragma`")
-        if first and t.spelling in ("#", "%:"):
-            nxt = toks[i + 1] if i + 1 < len(toks) and toks[i + 1].location.line == line else None
-            if nxt is None or nxt.spelling != "include":
-                no(line, "a `#%s` line" % (nxt.spelling if nxt is not None else ""))
-            what = toks[i + 2] if i + 2 < len(toks) and toks[i + 2].location.line == line else None
-            if what is None or not (what.spelling == "<" or what.spelling.startswith('"')):
-                no(line, "an #include of other than <H> or \"F\"")
-            angled[line] = what.spelling == "<"
+            no(t.location.line, "`_Pragma`")
+    for i, t in directive_marks(toks):
+        line = t.location.line
+        nxt = toks[i + 1] if i + 1 < len(toks) and toks[i + 1].location.line == line else None
+        if nxt is None or nxt.spelling != "include":
+            no(line, "a `#%s` line" % (nxt.spelling if nxt is not None else ""))
+        what = toks[i + 2] if i + 2 < len(toks) and toks[i + 2].location.line == line else None
+        if what is None or not (what.spelling == "<" or what.spelling.startswith('"')):
+            no(line, "an #include of other than <H> or \"F\"")
+        angled[line] = what.spelling == "<"
     claims = {}         # where each CLAIM begins, the one place a function may be declared at file scope: its name
     for c in tu.cursor.get_children():
         if not mine(c):

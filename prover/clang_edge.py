@@ -123,3 +123,18 @@ def in_system(location):
         return False
     path = os.path.realpath(f.name)
     return any(path.startswith(r + os.sep) for r in system_roots())
+
+
+def directive_marks(tokens):
+    """Of `tokens` (libclang's, as written), each `#` or `%:` (its digraph) that the preprocessor may take
+    for a directive's: no token but a comment before it on its line. A comment is a token to libclang and
+    whitespace to the preprocessor, so `/* c */ #if` is a directive (the Fable review of 2026-12-18, 3:
+    a `#` after a comment was not seen as first). This takes more than the preprocessor does (a `#`
+    after a comment that began on a line before, behind other tokens, is not a directive), never less."""
+    line = None
+    for i, t in enumerate(tokens):
+        if t.kind == ci.TokenKind.COMMENT:
+            continue
+        first, line = t.location.line != line, t.extent.end.line
+        if first and t.spelling in ("#", "%:"):
+            yield i, t

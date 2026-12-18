@@ -15,7 +15,10 @@ Prints each refusal, `FILE:LINE: refused: why`; exit 1 if there is any, 0 if non
 
 How it reads the file without Lean's elaboration, or its parser: comments are found exactly as Lean's
 whitespace and comment-body functions find them (nested `/- -/`, doc comments `/--` and `/-!`, `--` to
-the line's end) and blanked; and everything else is read as code, so a refused word in it is refused
+the line's end) and blanked. Lean looks for one only between tokens, where a token before may have
+taken its first character (`<--` is `<-` and `-`, `//-` is `//` and `-`): so a `--` or `/-` that
+does not stand after a space, a line's end, the file's start or a comment's end is refused, and every
+one taken for a comment here is one to Lean too. Everything else is read as code, so a refused word in it is refused
 even where Lean would not see it (inside a name, say). Only what Lean reads as other than code could
 hide a word from that, so each such form is refused or made code: a string literal (`"`: refused, with
 it `s!"..."` and `r"..."`); a name in «» (a name, so no word in it is a keyword, and it ends at its
@@ -57,12 +60,21 @@ def blank(text):
     out = list(text)
     refused = []
     i, n = 0, len(text)
+    ended = 0           # where the last comment ended
 
     def line(at):
         return text.count("\n", 0, at) + 1
 
     while i < n:
         c = text[i]
+        if (text.startswith("--", i) or text.startswith("/-", i)) and not (i == 0 or i == ended or text[i - 1] in " \n\r"):
+            # Lean looks for a comment only between tokens, and a token before may take its first
+            # character: `x <-- y` is `<-` and `- y` to Lean, code (the Fable review of 2026-12-18, 6). So
+            # a comment here begins only after Lean's whitespace (a space, a line's end), the file's
+            # start or another comment's end, where no token can reach into it.
+            refused.append((line(i), "`%s` right after `%s`: Lean may read its first character as part of the token before "
+                                     "it (`<--` is `<-` and `-`), and then what follows as code; begin a comment after a space"
+                            % (text[i:i + 2], text[i - 1])))
         if text.startswith("--", i):
             j = text.find("\n", i)
             j = n if j < 0 else j
@@ -103,6 +115,8 @@ def blank(text):
         for k in range(i, j):
             if out[k] != "\n":
                 out[k] = " "
+        if text.startswith("--", i) or text.startswith("/-", i):
+            ended = j
         i = j
     return "".join(out), refused
 

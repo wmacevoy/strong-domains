@@ -1,3 +1,62 @@
+## 2026-12-18 — the Fable review's findings fixed by class: QUEUE items 89, 90, 91, 93, 94, 95 (rows 39, 40, 41, 43)
+
+**What happened.** Each finding of the review (the entry below) is fixed as a class, by the simplest
+rule that refuses, or models rightly, every input of its shape, said where the code does it and in the
+README where the construct is described. Each review case was run on main (`35ce532`) and gave what
+the review saw (PROVED, or read, or the hidden `#eval` run past the list); after, each is refused or
+not proved. Beside each, one case of the same class that is not the review's was planted, seen PROVED
+or read on main, and refused after. All are red cases of the suite (`prover/red/fable-2026-12-18/`,
+laid over a copy of the prover: `fable_reads`, `allowlist_cases`, and the `fable` rows of RED).
+
+- *Item 89 (row 39), a sequence lent for writing in a loop.* A sequence that a call anywhere in a
+  loop's body may write is, at each round and after the loop, any sequence of the size it had before
+  the loop (a window cannot change a vector's size), of which what the loop's last HOLDS carry holds
+  where an object is made: as an object is any state its invariant keeps (`claims.py`, `loop`,
+  `any_seqs`). The review's `t3` and `t4` (a zeroed byte ticked) are not proved; planted: a cleared
+  byte stepped by 3 in a loop beside a lamp (an object made, so the other branch of `loop`, and a
+  carried HOLDS), "never 2": PROVED on main, false at the 86th step (255 + 3 is 2), not proved now.
+- *Item 90 (row 40), a read "there alone" under `!`.* Under `!`, and in `?:`'s condition, the side of
+  `&&`/`||` that may go unread no longer owes its reads, and the calls that may throw, there alone: they
+  are owed with the rest, as though C++ made them always (`claims.py`, `cond`'s `guard`). More is owed
+  than C++ reads, never less; `!a || !b` keeps the guard. The review's `t5` and `t6` are not proved;
+  planted: `!( i != 1000 || b[i] != b[i] ) || i != 1000` over every sequence (`||` and a byte, inside
+  an outer `||`): PROVED on main, not proved now.
+- *Item 91 (row 41), a directive after a comment.* A `#` or `%:` with nothing but comments before it on
+  its line is taken for a directive (`clang_edge.directive_marks`), in carried text and in a claims
+  file: more than the preprocessor takes (a `#` after a comment that began on a line before, behind
+  other tokens), never less. The review's `t8` and `t9` are refused; planted: `/* c */ %:ifdef
+  PROOC_RUN` (the digraph) in a class's method: read on main, refused now.
+- *Item 93 (row 43), a bool array given a byte that is no bool.* A whole `memset` of an array of bool
+  is refused unless its byte is 0 or 1, and an array of bool is no place of bytes at all (`memcpy`, a
+  part `memset`, a window, a function outside: `reader.byte_place`). The review's `reader-7` is
+  refused; planted: `memset( on + 1, 7, 2 )` of `bool on[4]`: read on main, refused now.
+- *Item 94, `<--` past the allow-list.* Lean looks for a comment only between tokens, and a token before
+  may take a comment's first character. Lean 4.36.0's tokens that hold `-` or `/` (asked of Lean,
+  with `import Lean`): `->`, `/-!`, `/--`, `//`, `/\`, `<-`, `<->`, `=/=`, `\/`. So a `--` or `/-` that
+  does not stand after a space, a line's end, the file's start or a comment's end is refused
+  (`allowlist.blank`): every comment the list takes is one to Lean too. The review's `gate-2` and
+  `g.lean` are refused; planted: `7 //- 0 #eval (40 + 2 : Nat) -- -/` and `a \/- b #eval …`, whose
+  `#eval` Lean was seen to run (it printed 42 and 55) and which passed the list on main: refused now.
+  What QUEUE item 81 (the list read by Lean's own parser) would still add: the list's reading of
+  Lean's tokens is a second model of Lean's lexer, and this rule over-refuses to stay on the safe side
+  of it (`x--c`, a comment after a `)`, is refused though Lean reads a comment). With Lean's parser
+  the commands are Lean's own, nothing is over-refused, and no form this model does not know (a token
+  a later Lean adds) is left to a model at all. (Tried, and not a way in: `2e--5 #eval …`, where Lean
+  errs at the number and ran nothing after it.)
+- *Item 95, `THROWS` not held to what is thrown.* Each name `THROWS( E, ... )` lists is looked up as
+  C++ looks it up there, among the classes defined in the text read; each `throw` in the body, in a
+  `checked`'s tests, and each type a method or function of the set it calls may throw, must be a
+  class listed or derived from one (`reader.throws_held`, `throws_called`). The review's `reader-10`
+  (`N2`) is refused; planted: `N3`, whose `set` says `THROWS( std::logic_error )` and calls a private
+  check that throws `std::runtime_error`: read on main, refused now. Not held: a function outside the
+  program that may throw (its contract says `throws` and no type).
+
+Not done here: item 92 (row 42, `outside … gives` at or above 2^63), in the trusted part, the owner's
+call.
+
+**What it changed.** The rules above, each a refusal or a model a red case holds to; the README where
+each construct is described; rows 39, 40, 41 and 43 of the table below say where each was fixed.
+
 ## 2026-12-18 — an independent review of the prover at 0b18006: five false PROVEDs (rows 39 to 43), and a command past the allow-list
 
 **What happened.** An independent review (Claude Fable, 2026-12-18; `docs/reviews/2026-12-18-fable-soundness.md`,
@@ -463,11 +522,11 @@ longer proved, by what the last column says.
 | 36 | 2026-12-17 QUEUE item 78, and its fresh review | a proof's elaboration ran IO as the user: a `#eval` rewrote the cached audit, and a proof by `sorry` printed PROVED (on main `3554678`, shown; the review reached the same through the systemd bus from the batch's first seal) | the allow-list before Lean (allowlist.py); Lean, the audit and leanchecker sealed (`capped.sh --writes`); allowlist_cases, capped_lean, the Gauge cases marked QUEUE 78 |
 | 37 | 2026-12-17 a consumer's run small held past an hour (QUEUE item 82) | QUEUE item 69 put seeded sampling (up to 1,024 middle values a loop; 32 one loop in; none two in) inside the proving step, where it is a test standing where a proof stands (the owner: "the small values thing is another kind of fuzzing; certainly not a proof, which retires a fear without reducing the risk"; "fuzzing is tests. proofs are proofs"), and its counts multiplied in nested loops: a consumer's claim with three nested whole-number loops inside a loop over runs went from 16 × 16 × 16 = 4,096 rounds a run to 1,040 × 48 × 16 = 798,720 (×195); measured on make, its run small 55 s at the ends alone (71,391,462 HOLDS), more than 63 min unfinished at `575ccf5`; a budget of 2^20 HOLDS a claim, built and discarded, held it to 61 s (76,564,640 HOLDS; also: each loop drew and sorted its 1,024 values every time it began, the larger part of that cost) | run small back to its ends alone (`model/forall.h` as before item 69: no PROOC_MIDDLE, PROOC_SEED, draw()): 55 s again; a false claim reaching only a middle value is refused by its proof failing, not by sampling; the sampling, as a test that can only report, is QUEUE item 83 (not built) |
 | 38 | 2026-12-17 QUEUE item 71, answering the owner's "proven correct?" of the pointer step | a loop's sequence of bytes taken by its type's spelling: `Foo<std::vector<unsigned char>>`, made from each sequence with its own `[]`, owed as every `Prooc.Bytes`; PROVED, false at 200 zeros (`b[0]` 1, the first byte 0) | `claims_reader.byte_vector` (the standard library's vector by its declaration); a window's pointer step only to the same pointee (`same_pointee`); claims_window_cases |
-| 39 | 2026-12-18 Fable review of 0b18006, 1 | a sequence a call writes inside an inner loop owed, each round and after the loop, as it was before the loop (`claims.py` `chain`, `self.now`): "a zeroed byte ticked is never 20" | not yet: QUEUE item 89 |
-| 40 | 2026-12-18 Fable review, 2 | a read that may fail, or a call that may throw, on the unread side of `&&`/`\|\|` owed as `∃ v, … ∧ …`, true under `!` (`claims.py` `cond`): `!( i == 100 && b[i] != b[i] )` over every sequence | not yet: QUEUE item 90 |
-| 41 | 2026-12-18 Fable review, 3 | a preprocessor line after a comment on its line not seen (`subject.no_directives`, the claims grammar: `#` first among Clang's tokens), so Clang reads one branch of `__glibc_clang_prereq` and g++ compiles the other, in a class and in a claims file | not yet: QUEUE item 91 |
+| 39 | 2026-12-18 Fable review of 0b18006, 1 | a sequence a call writes inside an inner loop owed, each round and after the loop, as it was before the loop (`claims.py` `chain`, `self.now`): "a zeroed byte ticked is never 20" | QUEUE item 89, 2026-12-18: any sequence of its size at each round and after the loop (`claims.py` `any_seqs`); red cases `fable 1` |
+| 40 | 2026-12-18 Fable review, 2 | a read that may fail, or a call that may throw, on the unread side of `&&`/`\|\|` owed as `∃ v, … ∧ …`, true under `!` (`claims.py` `cond`): `!( i == 100 && b[i] != b[i] )` over every sequence | QUEUE item 90, 2026-12-18: under `!` and in `?:`'s condition every read and throwing call owed with the rest (`claims.py` `cond`'s `guard`); red cases `fable 2` |
+| 41 | 2026-12-18 Fable review, 3 | a preprocessor line after a comment on its line not seen (`subject.no_directives`, the claims grammar: `#` first among Clang's tokens), so Clang reads one branch of `__glibc_clang_prereq` and g++ compiles the other, in a class and in a claims file | QUEUE item 91, 2026-12-18: a `#` with nothing but comments before it on its line is a directive (`clang_edge.directive_marks`); `fable_reads` |
 | 42 | 2026-12-18 Fable review, 4 | `outside … gives` gives no answer in [2^63, 2^64): `Prooc.pick` takes it by `toInt` (the trusted part; `model.py`), so an 8-byte array indexed by the answer's top bits proved safe | not yet: QUEUE item 92, the owner's call |
-| 43 | 2026-12-18 Fable review, 5 | `memset` of a `bool` array with 2 modelled as the byte 2 (the class reader and the model), where C++ is undefined: `first() <= 1` proved, g++ -O0 gives 2 | not yet: QUEUE item 93 |
+| 43 | 2026-12-18 Fable review, 5 | `memset` of a `bool` array with 2 modelled as the byte 2 (the class reader and the model), where C++ is undefined: `first() <= 1` proved, g++ -O0 gives 2 | QUEUE item 93, 2026-12-18: a bool array's memset only of 0 or 1, and no place of bytes (`reader.byte_place`); `fable_reads` |
 
 None was found by this batch: the measurement's worst cases are mutants, meanings not on main.
 

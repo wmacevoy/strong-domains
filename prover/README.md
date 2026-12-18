@@ -5,7 +5,8 @@
 > a system header, of a file of the set or of the prover's own headers, and CLAIM (`docs/PROPOSAL_allow-list.md`);
 > a `defined` file is read as it stands, a body bound to what that file declares refused; and every text
 > carried into the text read is refused if it holds a program's macro, a compiler's macro such as
-> `__LINE__`, or a preprocessor line. Each was found by a fresh review (six rounds) and seen read or
+> `__LINE__`, or a preprocessor line (found as the preprocessor finds one, a `#` or `%:` with nothing but
+> comments before it on its line: until 2026-12-18, QUEUE 91, one after a comment passed). Each was found by a fresh review (six rounds) and seen read or
 > PROVED before. **Still open:** a `defined` file's own `#include`s are not carried, so a header only it
 > includes may change what a name in a body means (binding equality, which would close it, needs the
 > file's compile flags in `from/`: the owner's call); a local of a used class declared in a loop; and
@@ -371,7 +372,12 @@ inside an expression, a loop, or a branch of more than one statement. It may be 
 **What may end the process or throw is declared** (since 2026-11-28; the owner: "declare all
 throws/exits (uncatchable throw)"). What may throw says so in its declaration, where `noexcept`
 would stand: `THROWS( E, ... )` (`trusted/throws.h`; REQUIREMENTS_v5, since 2026-12-04), read from
-the text as `pre` is. What may end the process is declared in a class's `from/C` (or `declares/C`,
+the text as `pre` is. What it lists is what may be thrown (since 2026-12-18, QUEUE 95): each name is
+looked up as C++ looks it up there, from the declaration's scope outwards, among the classes defined in
+the text read, and each `throw` in the body, and each type a method or function of the set it calls may
+throw (its own list, or of one that lists none, its own throws), must be a class listed or derived
+from one. A function outside the program that may throw says no type (its contract says `throws`
+alone), and is not held. What may end the process is declared in a class's `from/C` (or `declares/C`,
 for one of `model/`), one line each, `ends NAME: why`, of a method or a constructor (by its name in
 what is owed: `new`, `new_s`, ...); the why is required: a declaration is a decision, and says what
 it is for. A `throws` line there is refused (under `STRONG_ABI=v4`, which reads a program written by
@@ -500,7 +506,11 @@ nowhere to write but its own output:
   could make (Lean's design: not shown here).
 - **How it is read, without Lean.** Comments are found as Lean's whitespace and comment-body
   functions find them (nested `/- -/`, doc comments `/--` and `/-!`, whose body begins after their
-  third character, `--` to the line's end) and blanked; everything else is code, and a refused word
+  third character, `--` to the line's end) and blanked. Lean looks for a comment only between
+  tokens, and a token before may take a comment's first character: `x <-- y` is `<-` and `- y`,
+  `a //- b` is `//` and `- b`, code that runs (QUEUE 94: a `#eval` after `<--` ran past the list). So
+  a `--` or `/-` that does not stand after a space, a line's end, the file's start or a comment's end
+  is refused: every comment taken here is one to Lean. Everything else is code, and a refused word
   in code is refused unless Lean would read it as part of a name: after a run of name characters
   that begins with a letter or `_`, or after a `.` inside a dotted name whose every part is such a
   run or a `«»` name (`Network.Ops.seal`, `«w».seal`), and before a name character. Not after `»`
@@ -690,7 +700,11 @@ they overflow, and so owed never to: their model is `none` there, as a read outs
 (`model/Frame.hpp`). **Not yet:** a signed field, parameter or result; `*`, `/` and shifts of
 signed numbers; signed types other than `int`.
 
-**`bool`** is a byte that is 0 or 1. Every way the subset makes one gives one of the two.
+**`bool`** is a byte that is 0 or 1. Every way the subset makes one gives one of the two: a
+`memset` of an array of bool is refused unless its byte is 0 or 1, and an array of bool is no place of
+bytes (no `memcpy`, part `memset`, window or function outside writes, or reads, its bytes), since a
+byte loaded as a bool that is neither is undefined in C++ (until 2026-12-18, QUEUE 93, `memset( on, 2,
+sizeof( on ) )` was read as four bytes of 2).
 
 **A branch of more than one statement** becomes a function of its own. This is not for the reader's
 sake: Lean could not simplify a parser's round as one function (it ran out of time), and could, in
@@ -1212,11 +1226,19 @@ part 2). A loop that gives its sequence by value, `for ( std::vector<unsigned ch
 owns those bytes, and may lend them for writing to a void function of the set called as a statement:
 `quick( Strong::subarray<unsigned char*>( b.data(), b.size() ), 0, b.size() );`. The call owes that it
 ends with no memory error; after it, `b` is what the call gave back, and a loop inside the rest knows
-it (the call's result is said beside the loop's bounds). `b[ i ]` reads a byte of it, owed in it where
-the C++ reads it: the side of an `&&` or `||` that may go unread owes its reads there alone, so
-`!( i < j && j < b.size() ) || b[i] <= b[j]` says "in order" over every two places, of every
-sequence: what each call of quick keeps outside its side is the borrow's (it is lent that side alone),
-and of its side, its post. Refused, saying
+it (the call's result is said beside the loop's bounds). A sequence a call in a loop's body may write
+(at any depth) is, at each round and after the loop, any sequence of the size it had before the loop
+(a window cannot change a vector's size), of which, where an object is made, what the loop's last
+HOLDS carry holds, as an object is any state its invariant keeps: never what it was before the loop
+(until 2026-12-18, QUEUE 89, a byte ticked in a loop was owed as ticked once, in every round). `b[ i ]`
+reads a byte of it, owed in it where the C++ reads it: the side of an `&&` or `||` that may go unread
+owes its reads there alone, so `!( i < j && j < b.size() ) || b[i] <= b[j]` says "in order" over every
+two places, of every sequence. Not under `!`, nor in `?:`'s condition: there "read there alone" (`∃ v,
+read … = some v ∧ …`) is false where the read fails, and so true under the `!` (QUEUE 90: a read
+outside the bytes, and a call that throws, made a HOLDS true); so there every read, and every call
+that may throw, is owed with the rest, as though C++ made it always. More is owed than C++ reads,
+never less: write `!a || !b` for `!( a && b )` to keep the guard. Of quick's claim: what each call
+of quick keeps outside its side is the borrow's (it is lent that side alone), and of its side, its post. Refused, saying
 why: a sequence lent twice to one call, a window lent for writing to a method or in a condition, and
 a function so called that gives something or is lent a number for writing (not yet).
 

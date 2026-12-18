@@ -2413,6 +2413,10 @@ class BodyReader:
             f = self.own_field(c)
             if f.count is None or f.type.width != 8:
                 refuse(c, "a memcpy of a field that is not an array of bytes")
+            if f.type.is_bool:
+                # (the Fable review of 2026-12-18, 5) a byte written into a bool that is not 0 or 1 is no
+                # bool, and loading it is undefined: a bool array is no place of bytes, read or written
+                refuse(c, "the bytes of an array of bool, as a place of bytes: a byte written there that is not 0 or 1 is no bool")
             return (f.name, None, k)
         view = self.view_of(c)
         if view is None and self.decl_of(c) in self.raw:
@@ -2731,6 +2735,9 @@ class BodyReader:
         f = self.own_field(target)
         if f.count is None:
             refuse(c, "a memset of something that is not an array of this class")
+        if f.type.is_bool and byte not in (0, 1):
+            # (the Fable review of 2026-12-18, 5) every byte of it would be no bool, and loading one is undefined
+            refuse(c, "a memset of an array of bool with the byte %d: a byte that is not 0 or 1 is no bool" % byte)
         self.assigned.update((f.name, i) for i in range(f.count))
         node = consumes(Memset(named(f.name), byte, place=where(c)), *address_steps(parts[1]), target,
                         *chain(parts[2], unparen(parts[2])), unparen(parts[2]), *chain(parts[3], size))
@@ -3177,6 +3184,85 @@ def throws_said(cursor):
     return [n.strip() for n in m.group(1).split(",") if n.strip()] if m else None
 
 
+def qualified(decl):
+    """A class's or namespace's name with every scope it is in, `std::logic_error`: an inline namespace
+    left out, as C++ finds a name through it."""
+    parts, p = [], decl
+    while p is not None and p.kind != CK.TRANSLATION_UNIT:
+        if not (p.kind == CK.NAMESPACE and next(iter(p.get_tokens()), None) is not None and next(iter(p.get_tokens())).spelling == "inline"):
+            parts.append(p.spelling)
+        p = p.semantic_parent
+    return "::".join(reversed(parts))
+
+
+def derived(decl):
+    """The qualified names of a class and of every class it derives from."""
+    decl = decl.get_definition() or decl
+    out = {qualified(decl)}
+    for b in decl.get_children():
+        if b.kind == CK.CXX_BASE_SPECIFIER:
+            out |= derived(b.type.get_canonical().get_declaration())
+    return out
+
+
+THROWS_TYPES = {}       # of each method read (by id; the method kept, so that no other takes its id): throws_held's types
+
+
+def throws_held(cursor, m, body):
+    """REQ1/SHAPE-1 (the Fable review of 2026-12-18, 7): what THROWS( E, ... ) lists is what may be thrown.
+    Each name is looked up as C++ looks up a name written there, from the scope of the declaration
+    outwards, among the classes defined in the text read; each `throw` in the body must be of a class
+    that is one of those or derives from one. Kept in THROWS_TYPES (not in the tree): the classes
+    listed, by qualified name, and so of a method that says none, those its own throws are of: what its callers are then
+    held to (throws_called). A function outside the program that may throw says no type (its contract
+    says `throws` alone), and is not held."""
+    thrown = [x for x in (body.walk_preorder() if body is not None else []) if x.kind == CK.CXX_THROW_EXPR]
+    own = [list(x.get_children())[0].type.get_canonical().get_declaration() for x in thrown if len(list(x.get_children())) == 1]
+    THROWS_TYPES[id(m)] = (m, None)
+    if m.throws_said is None:
+        THROWS_TYPES[id(m)] = (m, {qualified(d) for d in own} if own else None)
+        return
+    tu = cursor.translation_unit
+    if not hasattr(tu, "classes_by_name"):
+        tu.classes_by_name = {qualified(c): c for c in tu.cursor.walk_preorder()
+                              if c.kind in (CK.CLASS_DECL, CK.STRUCT_DECL) and c.is_definition()}
+    classes = tu.classes_by_name
+    scopes, p = [], cursor.semantic_parent
+    while p is not None and p.kind != CK.TRANSLATION_UNIT:
+        scopes.append(qualified(p))
+        p = p.semantic_parent
+    listed = set()
+    for n in m.throws_said:
+        n = re.sub(r"\s+", "", n)
+        within = [""] if n.startswith("::") else scopes + [""]
+        n = n.lstrip(":")
+        found = None
+        for s in within:        # (innermost first: the first scope that has it is the one C++ finds)
+            if (s + "::" + n if s else n) in classes:
+                found = s + "::" + n if s else n
+                break
+        if found is None:
+            refuse(cursor, "THROWS( %s ): `%s` is not found as a class defined in the text read" % (", ".join(m.throws_said), n))
+        listed.add(found)
+    for x, d in zip(thrown, own):
+        if not derived(d) & listed:
+            refuse(x, "a throw of `%s`, which is not what THROWS( %s ) lists, nor derived from it" % (qualified(d), ", ".join(m.throws_said)))
+    THROWS_TYPES[id(m)] = (m, listed)
+
+
+def throws_called(cursor, m, called):
+    """What a method called may throw (its types in THROWS_TYPES), held to this one's THROWS, as its own throws
+    are (throws_held): each must be one listed or derived from one."""
+    mine, theirs = THROWS_TYPES.get(id(m), (m, None))[1], THROWS_TYPES.get(id(called), (called, None))[1]
+    if m.throws_said is None or theirs is None:
+        return
+    for t in sorted(theirs):
+        d = cursor.translation_unit.classes_by_name.get(t)
+        if d is None or not derived(d) & mine:
+            refuse(cursor, "a call of '%s', which may throw `%s`: not what THROWS( %s ) lists, nor derived from it"
+                   % (called.name, t, ", ".join(m.throws_said)))
+
+
 def abi_entry(cursor):
     """A public method, constructor or function that says no `pre` is the ABI: code that is not
     proved may call it (REQUIREMENTS_v5 SHAPE-4). So its declaration says what it throws, `noexcept`
@@ -3603,6 +3689,7 @@ def read_method(cursor, klass):
             refuse(cursor, "post( permutation( %s ) ) said twice" % w)
     m.words = words(body)
     m.throws = any(v.kind == CK.CXX_THROW_EXPR for v in body.walk_preorder())
+    throws_held(cursor, m, body)
     m.ends = any(system_call(v, ENDS + ("__assert_fail", "__assert_rtn", "_assert")) is not None for v in body.walk_preorder())
     if m.post and (m.throws or m.ends):
         refuse(cursor, "a post on a method that may throw or end the process (not yet: what it gives back is then an Outcome)")
@@ -3622,6 +3709,7 @@ def read_method(cursor, klass):
                 made = [x for x in v.get_children() if x.kind not in (CK.TYPE_REF, CK.TEMPLATE_REF, CK.NAMESPACE_REF)]
                 if len(made) == 1 and chosen(u, unparen(made[0]), v).throws:
                     m.throws = True     # what its constructor throws, the method throws: it is not caught (no try is read)
+                    throws_called(v, m, chosen(u, unparen(made[0]), v))
     for v in body.walk_preorder():        # a call of a method that may throw: what it throws, this throws (no try is read)
         ref = v.referenced if v.kind == CK.CALL_EXPR else None
         if ref is not None and ref.kind == CK.CXX_METHOD:
@@ -3643,9 +3731,11 @@ def read_method(cursor, klass):
                 called = method_of(of.methods, ref) if of is not None else None
             if called is not None and called.throws:
                 m.throws = True
+                throws_called(v, m, called)
         elif ref is not None and ref.kind == CK.FUNCTION_DECL and used_function(ref) is not None:
             if used_function(ref).methods[0].throws:
                 m.throws = True     # what a function of the set throws, this throws
+                throws_called(v, m, used_function(ref).methods[0])
     if (m.throws or m.ends) and klass.generic:
         refuse(cursor, "a throw, or an end of the process, in a class template")
     if m.lent and (m.throws or m.ends):
@@ -4039,6 +4129,7 @@ def read_whole(cursor, closed=None):
             if not pre and c.access_specifier == ci.AccessSpecifier.PUBLIC:
                 abi_entry(d)
             m.throws_said = throws_said(d)
+            throws_held(d, m, d)
             k.ctors.append(m)
             ctors.append((d, pre))
             ctor = ctor or d
@@ -4194,6 +4285,7 @@ def read_factory(c, k, kc):
         if x.kind != CK.IF_STMT or len(parts) != 2 or not any(v.kind == CK.CXX_THROW_EXPR for v in parts[1].walk_preorder()):
             refuse(x, "in a `checked`, what is not a test `if ( condition ) { throw E(); }`")
     m.throws = bool(stmts[:-1])
+    throws_held(c, m, body[0])
     return m, (c, stmts[:-1])
 
 

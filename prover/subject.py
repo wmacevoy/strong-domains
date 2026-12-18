@@ -8,7 +8,7 @@ import re
 import clang.cindex as ci
 from clang.cindex import CursorKind as CK
 
-from clang_edge import Unsupported, in_system
+from clang_edge import Unsupported, directive_marks, in_system
 import claims_reader
 from cxxtypes import OPTIONS
 from reader import named_as, named_in, outer_constant, refuse, spaces_of
@@ -562,17 +562,15 @@ def carried(tu, here, extents, prelude=0):
 
 
 def no_directives(tu, here, extents):
-    """Refused: a preprocessor line (a # or %: first on its line, by Clang's lexing) within `extents` of
+    """Refused: a preprocessor line (a # or %: with nothing but comments before it on its line,
+    clang_edge.directive_marks) within `extents` of
     the file `here`, the text carried: it is preprocessed again where the text is read, beside what
     stands before it there (PRELUDE's macros, another directory), and may choose otherwise than where
     the program compiles it (fresh review, 2026-12-16: `#ifdef PROOC_INSIDE` in a body)."""
     for e in extents:
-        line = None
-        for t in tu.get_tokens(extent=tu.get_extent(here, (e.start.offset, e.end.offset))):
-            first, line = t.location.line != line, t.location.line
-            if first and t.spelling in ("#", "%:"):
-                raise Unsupported("%s:%d: a preprocessor line in the text read: it is preprocessed again where the text is "
-                                  "read, where it may choose otherwise" % (os.path.basename(here), t.location.line))
+        for _, t in directive_marks(list(tu.get_tokens(extent=tu.get_extent(here, (e.start.offset, e.end.offset))))):
+            raise Unsupported("%s:%d: a preprocessor line in the text read: it is preprocessed again where the text is "
+                              "read, where it may choose otherwise" % (os.path.basename(here), t.location.line))
 
 
 def defined_text(index, path, name, std, builtin, only=False, usr=None, bodies=None):
