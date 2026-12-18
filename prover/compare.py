@@ -246,8 +246,10 @@ def outside_stand_ins(k):
             L.append("  for (int64_t i = 0; i < (int64_t)(%s); i++) %s[i] = (unsigned char)prooc_seeded(prooc_at + 1 + i);" % (count, at))
         if rt != "void":
             if o["gives"]:
-                L += ["  int64_t v = (int64_t)prooc_seeded(prooc_at);",
-                      "  if (!((int64_t)(%s) <= v && v <= (int64_t)(%s))) v = (int64_t)(%s);" % (o["gives"][0], o["gives"][1], o["gives"][0]),
+                # (the world's word read as the answer's type reads it, signed or not: Prooc.pick; QUEUE item 92)
+                L += ["  uint64_t w = prooc_seeded(prooc_at);",
+                      "  __int128 v = ((%s)(-1) < (%s)0) ? (__int128)(int64_t)w : (__int128)w;" % (rt, rt),
+                      "  if (!((__int128)(%s) <= v && v <= (__int128)(%s))) v = (__int128)(%s);" % (o["gives"][0], o["gives"][1], o["gives"][0]),
                       "  return (%s)v;" % rt]
             else:
                 L.append("  return (%s)prooc_seeded(prooc_at);" % rt)

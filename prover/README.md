@@ -263,7 +263,11 @@ Chosen on purpose (SE1/U4), and all of it outside the proof:
   program's it includes, a macro the compiler defines itself (`__GNUC__`, `__clang__`, ...: the list
   is Clang's own), named anywhere, and a conditional (`#if`, `#ifdef`, ...) that tests a name no file
   read defines (the compiler's, a `-D` flag's, or one a header not read would give), but for the
-  contracts' shim (`#ifndef __cpp_contracts`, defining only `pre`, `post` and flags with no body), or a
+  contracts' shim (`#ifndef __cpp_contracts`, defining only `pre`, `post` and flags with no body), or that
+tests `pre`, `post` or `prooc_pre` (the prover's own `-D` names, which every reading defines and a build
+with no flag does not) other than as `#ifndef pre` / `#define pre( condition )` / `#endif` (since
+2026-12-18, the Fable review of 2cf947c, finding 11: `#ifdef pre` chose a safe class for the prover and an
+unsafe one for g++), or a
 name a file defines only as a default (`#ifndef W / #define W 1`, which `-DW=0` overrides; an include
 guard aside); an `#include` whose name is made of the compiler's macro; and a declaration named `pre` or
 `post`, which the prover's `-Dpre(x)=` erases where it is called (the fresh review of QUEUE 97 to 102,
@@ -305,7 +309,16 @@ after a comment, `assert`, `%:`), and the next review found the next form.
 program read (the file a class or function is read from where it stands, a model of `model/`, and
 every file of the program's either includes: not a system header, not a header of the prover's own,
 known by its bytes) is held to it whole, and every claims file, which may hold `#include` alone of the
-directives. What each accepted directive and macro then means is checked where it is read: the names a
+directives. **One way in** (since 2026-12-18, the Fable review of 2cf947c, findings 12 and 13: a header
+`includes FILE` names was held to this list but not to `compiler_chosen`, and read after the prover's
+prelude, whose `PROOC_INSIDE` it could test; the file of `outside NAME file FILE` was held to neither):
+every translation unit a reader makes is made by `subject.parse`, and every file of the program's in it
+is held by `subject.hold`, parsed as it stands by its own path with nothing before it, to these lists
+and `compiler_chosen` together, whatever route reached it (the class's file, `uses`, `needs`, `outside`,
+`includes`, `closed`, `defined`, `buffer`, a model of `model/`, a file a claims file includes).
+`test_prooc.py`'s `held_parses` fails on any Clang parse under `prover/` outside it but those it names
+with why (the lint, which reads the program around; `reading.py` and `cxxtree.py`, which read the text
+`prooc.py` held, after it; Clang's probes). What each accepted directive and macro then means is checked where it is read: the names a
 conditional tests (`clang_edge.compiler_chosen`: a name some file read defines, not as a default, or
 the contracts' shim), the macros the text read uses (`subject.no_program_macros`: the prover's own,
 and the system's below), what a claims file includes and declares (`claims_reader.grammar`). The lists
@@ -591,8 +604,12 @@ nowhere to write but its own output:
   modifiers `meta`, `unsafe`, `partial`, `private`, `noncomputable`, `scoped`; the terms and tactics
   `run_tac`, `by_elab`, `include_str`, `idbg`, `sorry`, `admit`, `native_decide`; a string); an
   attribute, a `set_option` or a tactic's configuration not listed (`decide +native`); an import
-  that is neither the prover's library nor a module another check made (`gen/M.lean`, `proofs/M.lean`:
-  never Lean's own, which would bring Lean's elaborators in reach of the proof's code); and a name
+  that is neither the prover's library nor a module of the class itself or of a class proved before it
+  in the same run of `prove.sh` (`gen/M.lean`, `proofs/M.lean`, M one of what `prove.sh` makes of such a
+  class, `allowlist.py --of`; since 2026-12-18, the Fable review of 2cf947c, finding 5: a proof imported
+  `HelperProof`, whose olean an earlier run had made of another text of the class it proved a lemma of,
+  and so PROVED a class false of its C++; never Lean's own, which would bring Lean's elaborators in reach
+  of the proof's code); and a name
   that hands the kernel's check to compiled code or assumes it (`Lean.ofReduceBool`: the kernel runs
   the compiled program as it checks). The kinds listed are Lean's own syntax for proofs, made from every
   proof of the prover's own and of its consumers at their pins: each is elaborated by Lean's builtin
@@ -642,13 +659,17 @@ nowhere to write but its own output:
 | an attribute's name | `irreducible`, `reducible`, `simp` |
 | a `set_option`'s name (its value a number, `true` or `false`) | `linter.unusedSimpArgs`, `linter.unusedVariables`, `maxHeartbeats`, `maxRecDepth` |
 | a tactic's configuration | `(config := { contextual := true })`, or `false` |
-| an import | the prover's library (ProocCore, Prooc, Network, NetworkFacts, Frames, Cxx), or a module another check made (gen/M.lean, proofs/M.lean) |
+| an import | the prover's library (ProocCore, Prooc, Network, NetworkFacts, Frames, Cxx), or a module another check made (gen/M.lean, proofs/M.lean); under `--of` (prove.sh), one of the classes named alone: the class and those proved before it in the run |
 | a name: any, but none whose last part is one of these | `ofReduceBool`, `ofReduceNat`, `reduceBool`, `reduceNat`, `sorryAx`, `trustCompiler` |
 
 - **Nowhere to write, no one to ask.** Every Lean run `prove.sh` makes after the library's (on a
   proof, or on a file that may import one, where a macro a compiled proof held would act), the
-  audit, leanchecker, a `Diff` program, `judge.sh`'s interpreted audit and `draft.py`'s tries run
-  sealed (`capped.sh --writes`, inside the run's 2 GB scope): namespaces of its own with no network
+  audit, leanchecker, a `Diff` program, `judge.sh`'s interpreted audit, `draft.py`'s tries and the
+  `check.sh` it writes for an agent run sealed (`capped.sh --writes`, inside the run's 2 GB scope;
+  every run of Lean on a file through one script, `lean.sh`, which first holds each file that is not
+  the prover's own or under `gen/` to this list: since 2026-12-18, the Fable review of 2cf947c,
+  finding 14, `check.sh` ran Lean on an agent's file unsealed and unlisted; `held_parses` holds every
+  caller to it): namespaces of its own with no network
   and no other process to see or trace; `/run`, `/tmp`, `/var/tmp` and `/dev/shm`, where other
   programs' sockets are, empty (the review reached the user's systemd through its bus and had it
   write outside, 2026-12-17), but for the run's own directories; every file system read-only
@@ -787,7 +808,11 @@ locals. **Not yet:** a number's bytes copied in a loop or in a branch the model 
 **A function outside the program, called by its contract** (since 2026-11-27). `from/C` names it
 and says what it may do: `outside NAME file FILE` (where it is declared), `outside NAME reads|writes
 PARAM COUNT` (how many bytes of a pointer argument it reads or writes: a literal, a parameter, or
-PARAM-LIT), and `outside NAME gives LO HI`. It is not read. A pointer handed to it is one of the
+PARAM-LIT), and `outside NAME gives LO HI` (every value from LO to HI that the answer's type holds:
+the world's word read as that type reads it, signed or unsigned, `Prooc.pick`; until 2026-12-18 it was
+read signed, so no world gave an unsigned answer at or above 2^63, the Fable review of 2026-12-18,
+finding 4, QUEUE item 92). It is not read. Its file, where it is declared, is held as every file of the
+program read is (*What a file read may be written with*). A pointer handed to it is one of the
 class's arrays of bytes or a view, or null if its contract says nothing of it; the call's model is
 `none` where what it is handed does not keep the contract, and what it writes and gives back is a
 world's, which the method's model is handed (`world`): so what is owed is owed for every answer

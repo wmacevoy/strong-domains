@@ -56,19 +56,29 @@ if [ -z "$READ_ONLY" ]; then
     cp "$cache/Frames.olean" build/Frames.olean                 # (the bytes around a cipher: an exchange over Strong::Frames imports it)
     cp "$cache/Cxx.olean" build/Cxx.olean                       # (what the C++ means: a class's reading is checked against it, queue item 63)
     audit=$cache/audit
+    PROVER_PARSE=$cache/parse; export PROVER_PARSE      # (lean.sh holds each file it is given to the allow-list by it)
 fi
 # A proof file is trusted for nothing, and Lean runs what it says as it checks it (QUEUE item 78;
 # README, *What a proof file may say*). So it may say only what allowlist.py allows, read before Lean
 # runs; and every Lean run here after the library's (on a proof, or on what may import one: a macro a
 # compiled proof held would act there), the audit and leanchecker run sealed (capped.sh --writes):
 # every file read-only but a directory of their own, from which the .olean alone is moved to build/.
-allowed() { LEAN_SYSROOT=$(cd "$(dirname "$(command -v "$LEAN")")/.." && pwd -P) "$PYTHON" "$home/allowlist.py" --parse "$cache/parse" "$1" || { echo "FAIL: $2: the proof says what a proof may not ($1; prover/README.md, What a proof file may say)"; exit 1; }; }
+# allowed FILE C [NAME...]: its imports only the library's, or modules of C, of NAME... and of the domains
+# proved before it in this run (the Fable review of 2cf947c, finding 5: a proof imported a module whose
+# olean an earlier run had made of another text; allowlist.py --of)
+allowed() { f=$1; who=$2; shift 2; ofs="$who$(for n in "$@" $before; do printf ',%s' "${n%%:*}"; done)"
+    LEAN_SYSROOT=$(cd "$(dirname "$(command -v "$LEAN")")/.." && pwd -P) "$PYTHON" "$home/allowlist.py" --parse "$cache/parse" --of "$ofs" "$f" || { set -- "$f" "$who"; echo "FAIL: $2: the proof says what a proof may not ($1; prover/README.md, What a proof file may say)"; exit 1; }; }
 sealed_lean() {     # sealed_lean OUT.olean FILE.lean
     own_dir=$(mktemp -d "$PWD/build/.writes.XXXXXX")
-    r=0; capped --writes "$own_dir" "$LEAN" -o "$own_dir/out.olean" "$2" && mv "$own_dir/out.olean" "$1" || r=1
+    r=0; sh "$home/lean.sh" "$own_dir" "$LEAN" -o "$own_dir/out.olean" "$2" && mv "$own_dir/out.olean" "$1" || r=1
     rm -rf "$own_dir"; return $r
 }
-sealed() {          # sealed PROGRAM ARGS...: the audit, leanchecker or a Diff program, which write nothing
+sealed_run() {      # sealed_run FILE.lean: a Diff program, run by Lean (lean.sh), which writes nothing
+    own_dir=$(mktemp -d "$PWD/build/.writes.XXXXXX")
+    r=0; sh "$home/lean.sh" "$own_dir" "$LEAN" --run "$@" || r=$?
+    rm -rf "$own_dir"; return $r
+}
+sealed() {          # sealed PROGRAM ARGS...: the audit or leanchecker, which write nothing
     own_dir=$(mktemp -d "$PWD/build/.writes.XXXXXX")
     r=0; capped --writes "$own_dir" "$@" || r=$?
     rm -rf "$own_dir"; return $r
@@ -152,7 +162,7 @@ prove_exchange() {
     fixed=$(sha256sum build/ProocCore.olean build/Prooc.olean build/Network.olean build/NetworkFacts.olean "build/${ea}Model.olean" "build/${eb}Model.olean" $codecolean "build/${x}Exchange.olean" "build/${x}ClaimsOwed.olean")
     left=$(grep -c -- '-- LEFT: the automatic proof' "proofs/${x}ClaimsProof.lean" || true)
     [ "$left" = 0 ] || { echo "FAIL: $x: $left statements LEFT by draft.py in proofs/${x}ClaimsProof.lean: prove them there"; exit 1; }
-    allowed "proofs/${x}ClaimsProof.lean" "$x"
+    allowed "proofs/${x}ClaimsProof.lean" "$x" "$ea" "$eb" $codec
     sealed_lean "build/${x}ClaimsProof.olean" "proofs/${x}ClaimsProof.lean" || { echo "FAIL: $x: a HOLDS of claims/$x.claims.cpp is not proved (proofs/${x}ClaimsProof.lean)"; exit 1; }
     [ "$fixed" = "$(sha256sum build/ProocCore.olean build/Prooc.olean build/Network.olean build/NetworkFacts.olean "build/${ea}Model.olean" "build/${eb}Model.olean" $codecolean "build/${x}Exchange.olean" "build/${x}ClaimsOwed.olean")" ] || { echo "FAIL: $x: the proof changed what it is checked against"; exit 1; }
     sealed "$audit" "${x}Claims" > "build/${x}Claims.audit" || { cat "build/${x}Claims.audit"; echo "FAIL: $x: the audit refused the proof (proofs/${x}ClaimsProof.lean)"; exit 1; }
@@ -383,7 +393,7 @@ for c in "$@"; do
     if [ -z "$uncompared" ] && [ -n "$compare_hit" ]; then
         echo "COMPARED $c: as when it was last compared here, the Lean it runs and the C++ it compiles the same (build/$c.compare.key)"
     elif [ -z "$uncompared" ]; then
-    sealed "$LEAN" --run "gen/${c}Diff.lean" < "build/$c.script" > "build/$c.model.out"
+    sealed_run "gen/${c}Diff.lean" < "build/$c.script" > "build/$c.model.out"
     # Under the sanitizers (UBSan, ASan), as the claims are run small: where the model says `none` (a
     # signed overflow, a shift too wide, a read past an array) the C++ is undefined, and is seen so
     # here, stopping with the sanitizer's report, rather than printing whatever it happened to do.

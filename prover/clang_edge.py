@@ -203,9 +203,9 @@ def compiler_chosen(tu, files, allowed=()):
     So, in those files:
     - no name of a macro the compiler defines itself (Clang's: its definition is in no file; the list is
       Clang's own, not written here), anywhere;
-    - a conditional (`#if`, `#ifdef`, `#elif`, ...) tests only names some one of the files #defines, or
-      `allowed` (the macros the prover gives on the command line, pre and post, which every reading gives alike),
-      and #defines outside a conditional on that name: `#ifndef X / #define X 1 / #endif` is a default a
+    - a conditional (`#if`, `#ifdef`, `#elif`, ...) tests only names some one of the files #defines, and
+      #defines outside a conditional on that name; `allowed` (the macros the prover gives on the command
+      line, pre and post) only in the shim `#ifndef pre` / `#define pre( condition )` / `#endif`: `#ifndef X / #define X 1 / #endif` is a default a
       build's -DX=0 overrides (the fresh review of QUEUE 97 to 102, F4), but for the file's include guard
       (its first directive `#ifndef X`, its second `#define X`, its last the `#endif` of the first);
     - an #include's operand names no macro the compiler defines (`#include NAME( __GNUC__ )`: F3);
@@ -272,7 +272,21 @@ def compiler_chosen(tu, files, allowed=()):
         for word, words, line in items[f]:
             if "assert" in words or "assert_perror" in words:
                 raise Unsupported("%s:%d: %s" % (os.path.basename(f), line, NO_ASSERT))
-    plain, flags = set(allowed), set()
+    # A conditional on a name the prover gives on the command line (pre, post, prooc_pre: every reading
+    # defines them, a build with no flag does not) only as the shim that makes the name nothing where it
+    # is not yet a macro, `#ifndef pre` / `#define pre( condition )` / `#endif` and nothing else: then the
+    # text after is the same either way. Any other (`#ifdef pre` choosing one class or another) is what a
+    # build's flags choose (the Fable review of 2cf947c, finding 11). Until 2026-12-18 such a name could be
+    # tested like a name a file defines.
+    shims = set()
+    for f in files:
+        its = [it for it in items[f] if it[0]]
+        for n in range(len(its) - 2):
+            (w0, a0, l0), (w1, a1, _), (w2, _, _) = its[n], its[n + 1], its[n + 2]
+            if w0 == "ifndef" and len(a0) == 1 and a0[0] in allowed and w1 == "define" and a1[:2] == [a0[0], "("] \
+                    and a1[-1] == ")" and len(a1) in (3, 4) and w2 == "endif":
+                shims.add((f, l0))
+    plain, flags = set(), set()
     for f, (word, words, line), inside in groups({CONTRACTS}):
         if word == "define" and words:
             (flags if inside and words[0] not in ("pre", "post") else plain).add(words[0])
@@ -296,6 +310,12 @@ def compiler_chosen(tu, files, allowed=()):
                               "body: what the compiler chooses there is more than the contracts' shim" % at)
         if word in CONDITIONALS:
             for w in tested(words):
+                if w in allowed:
+                    if (f, line) in shims:
+                        continue
+                    raise Unsupported("%s: #%s tests %s, a name the prover defines on its command line and a build with no "
+                                      "flag does not: only `#ifndef %s` / `#define %s( condition )` / `#endif` is read, the "
+                                      "same text either way" % (at, word, w, w, w))
                 if w in builtin:
                     raise Unsupported("%s: #%s tests %s, a macro the compiler defines: the compiler chooses what is read" % (at, word, w))
                 if w in dflt:

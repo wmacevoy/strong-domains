@@ -305,9 +305,13 @@ theorem copyOwn_isSome (v : Vector (BitVec 8) m) (s : Vector (BitVec 8) p) (h1 :
 
 
 /-- What the function gives back: a value the world chooses, within what its contract says (lo to
-hi); `world` ranges over everything, so every such value is reached. -/
-def pick (width : Nat) (lo hi : Int) (w : BitVec 64) : BitVec width :=
-  BitVec.ofInt width (if lo ≤ w.toInt ∧ w.toInt ≤ hi then w.toInt else lo)
+hi); `world` ranges over everything, so every such value is reached: the world's word read as the
+answer's type reads it, signed (`toInt`, -2^63 to 2^63 - 1) or unsigned (`toNat`, 0 to 2^64 - 1).
+Until 2026-12-18 it was read signed whatever the type, so no world gave an unsigned answer at or above
+2^63 (the Fable review of 2026-12-18, finding 4; docs/QUEUE.md item 92, the owner: "approve."). -/
+def pick (width : Nat) (signed : Bool) (lo hi : Int) (w : BitVec 64) : BitVec width :=
+  let v : Int := if signed then w.toInt else (w.toNat : Int)
+  BitVec.ofInt width (if lo ≤ v ∧ v ≤ hi then v else lo)
 
 /-- The bytes it writes, at k, n of them: what the world says (its words 1, 2, ...). -/
 def scribble (v : Vector (BitVec 8) m) (k n : Nat) (world : Nat → BitVec 64) : Vector (BitVec 8) m :=

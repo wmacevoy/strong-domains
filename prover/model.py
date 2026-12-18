@@ -407,7 +407,8 @@ class Writer:
             if call.result is None:
                 answer = "()"
             elif contract["gives"]:
-                answer = "(Prooc.pick %d %s %s (%s 0))" % (width, self.term(call, contract["gives"][0]), self.term(call, contract["gives"][1]), world)
+                answer = "(Prooc.pick %d %s %s %s (%s 0))" % (width, "true" if signed else "false", self.term(call, contract["gives"][0]),
+                                                                self.term(call, contract["gives"][1]), world)
             else:
                 answer = "((%s 0).setWidth %d)" % (world, width)
             out.append("%slet «'outside» ← Prooc.outside (%s) %s" % (pad, " ∧ ".join("(%s)" % x for x in ok) or "True", answer))

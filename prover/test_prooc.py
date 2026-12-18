@@ -2038,6 +2038,28 @@ RED += [("fable2 1 (x3): an end's receive says pre( addr < 100 ): was PROVED, th
          "Head Sender Receiver Sender_Receiver", fable("r-f1"), 1, "Sender's rewind, public and not const, changes the end"),
         ("review F1, planted (p103-f1): a receiver's public forget(): was PROVED, a term handed again moves where it replies; now refused",
          "Head Sender Receiver Sender_Receiver", fable("p103-f1"), 1, "Receiver's forget, public and not const, changes the end")]
+# The Fable review of 2cf947c (round 3, docs/reviews/2026-12-18-fable-soundness-3.md; QUEUE items 105 to 113)
+# and QUEUE item 92: each review case, and one planted beside it of the same class, PROVED on 2cf947c and
+# refused (or not proved) now. This block: the files read, the Lean run, and item 92.
+RED += [("fable3 q92 (reader-5): ask gives 0 to most, uint64_t, its top 4 bits index 8 bytes: was PROVED (no world gave 2^63 or more); now not proved",
+         "Slot", fable("q92"), 1, "FAIL: Slot: a proof does not hold"),
+        ("fable3 q92, planted: fetch gives 1 to most, its top 3 bits index 4 bytes: was PROVED; now not proved",
+         "Bin", fable("p92"), 1, "FAIL: Bin: a proof does not hold"),
+        # finding 11 (QUEUE 112): `#ifdef pre` chose the class read; a build with no flag compiles the other
+        ("fable3 11 (ifdef-pre): #ifdef pre around a safe class, #else an unsafe one: was PROVED (g++ with no flag: a write past 4 cells); now refused",
+         "Slot", fable("f3-ifdef-pre"), 2, "#ifdef tests pre, a name the prover defines on its command line"),
+        ("fable3 11, planted: #ifndef prooc_pre, the unsafe class first: was READ; now refused",
+         "Slot", with_env(fable("p3-ifdef-pre"), READ_ONLY="1"), 2, "#ifndef tests prooc_pre, a name the prover defines on its command line"),
+        # finding 12: a header `includes` names, read after the prover's prelude, testing its PROOC_INSIDE
+        ("fable3 12 (includes-prelude): an includes header's #ifdef PROOC_INSIDE: was PROVED (g++: a write past 256 cells); now refused",
+         "Box", fable("f3-includes"), 2, "cfg.h:4: #ifdef tests PROOC_INSIDE, which no file of the program read here defines"),
+        ("fable3 12, planted: an includes header's #ifdef NDEBUG: was READ; now refused",
+         "Box", with_env(fable("p3-includes"), READ_ONLY="1"), 2, "cfg.h:4: #ifdef tests NDEBUG, which no file of the program read here defines"),
+        # finding 13: the file of `outside NAME file FILE`, held to no list
+        ("fable3 13 (outside-file): #ifdef __clang__ in the outside file: was PROVED (g++: a write of 288 into 32); now refused",
+         "Gather", fable("f3-outside"), 2, "`__clang__`, a name reserved to the compiler"),
+        ("fable3 13, planted: #if in the outside file: was READ; now refused",
+         "Gather", with_env(fable("p3-outside"), READ_ONLY="1"), 2, "`#if`: a directive not on the list")]
 RED += meaning_reds() + [
     # D16: a part's invariant cannot be broken from the whole (its state is private, changed by its own
     # proved methods alone), so no class reaches the case; the pin is the other way: with the parts'
@@ -4027,6 +4049,122 @@ def stale_used():
                       "(exit %d) %s" % (got, out.strip()[-300:]))
 
 
+
+# The one way a file is read, and the one way Lean runs (the Fable review of 2cf947c: 8 of its 13 findings
+# were a list or rule applied in too few places). Every Clang translation unit a part of the prover makes
+# is made by subject.parse, which holds every file of the program's in it (subject.hold: accepted.py's
+# lists and compiler_chosen); every run of Lean on a file goes through lean.sh, which holds the file to the
+# allow-list and runs Lean sealed. Each part that does otherwise is named here with why it may.
+PARSE_ELSEWHERE = {
+    "subject.py": "hold and parse themselves",
+    "clang_edge.py": "its probes: an empty text of its own, to ask Clang its macros and its target",
+    "lint.py": "the program around the classes, held by the lint's rules, not read into anything proved",
+    "reading.py": "the text prooc.py read and held, in the same run of prove.sh, after it (trusted: imports none of the reader)",
+    "cxxtree.py": "the same text, as reading.py",
+    "spike-tree/tree.py": "the spike of 2026-11-18, not run by prove.sh",
+    "sample/stats/tools/abi_lint.py": "a sample program's own tool, not the prover's",
+}
+CLANG_READS = re.compile(r"\.parse\(|TranslationUnit\.from_source|TranslationUnit\.from_ast_file|\bindex\.read\(")
+
+
+def held_parses():
+    """Every Clang parse under prover/ is subject.parse (or subject.hold), but where PARSE_ELSEWHERE says
+    why not; and every run of Lean on a file, in prove.sh, draft.py and judge.sh, is lean.sh's, but the
+    prelude's compile of the prover's own Lean (LEAN_OWN: prove.sh's cache). A new route to a file, or to Lean, fails here
+    until it goes through them or is named with its reason."""
+    for root, dirs, files in os.walk(HERE):
+        dirs[:] = [x for x in dirs if x not in ("build", "gen", "__pycache__", "red")]
+        for f in files:
+            if not f.endswith(".py") or f == "test_prooc.py":
+                continue
+            rel = os.path.relpath(os.path.join(root, f), HERE)
+            for n, line in enumerate(open(os.path.join(root, f), encoding="utf-8"), 1):
+                code = line.split("#")[0]
+                if CLANG_READS.search(code) and "subject.parse(" not in code and "ap.parse_args" not in code \
+                        and not (rel == "subject.py" and ("compiler_free(index.parse(" in code or "tu = index.parse(path, args=args, unsaved_files" in code)):
+                    check("held_parses: %s:%d parses with Clang outside subject.parse" % (rel, n), rel in PARSE_ELSEWHERE and rel != "subject.py",
+                          line.strip()[:120])
+    check("held_parses: every reason names a file there", all(os.path.exists(os.path.join(HERE, f)) for f in PARSE_ELSEWHERE))
+    # Lean: no file of these runs "$LEAN" (or lean) on a file but through lean.sh; LEAN_OWN the prelude's lines
+    for f in ("prove.sh", "judge.sh", "draft.py", "replay.py"):
+        for n, line in enumerate(open(os.path.join(HERE, f), encoding="utf-8"), 1):
+            code = line.split("#")[0] if f.endswith(".sh") else line
+            runs = (re.search(r'(capped\.sh|\bcapped\b|CAPPED|\bsealed\b)', code) and re.search(r'LEAN"|\{lean\}|, lean,', code)) \
+                or re.search(r'"\$LEAN" +(-o|-c|--run|[^-\s])', code)
+            own = "-o ProocCore.olean ProocCore.lean" in code or "-c Parse.c Parse.lean" in code      # (LEAN_OWN: the prelude's compile, of the prover's own files copied)
+            if runs and "lean.sh" not in code and not own:
+                check("held_parses: %s:%d runs Lean on a file outside lean.sh" % (f, n), False, line.strip()[:120])
+
+
+def fable3_check_sh():
+    """The Fable review of 2cf947c, finding 14 (QUEUE item 113, plausible, not run by the review): the
+    check.sh draft.py writes for an agent ran Lean unsealed and not held to the allow-list, in the domain's
+    build/. Here a proof an agent might write there, with a `#eval` that writes a file into build/, is
+    checked by that check.sh: on 2cf947c the file is written; now it is refused before Lean runs, and
+    nothing is written. Planted beside it: the same by `initialize`. Needs Lean (Gauge is proved first,
+    for build/ and the parser)."""
+    import glob
+    with tempfile.TemporaryDirectory() as d:
+        work = os.path.join(d, "w")
+        shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("build", "gen", "__pycache__"))
+        env = dict(os.environ, LEAN=LEAN, PYTHON=sys.executable, SUBJECT=os.path.join(work, "sample"))
+        r = subprocess.run(["sh", os.path.join(work, "prove.sh"), "Gauge"], capture_output=True, text=True, env=env, cwd=work)
+        check("fable3 14: Gauge proved first", r.returncode == 0, (r.stdout + r.stderr)[-300:])
+        cache = os.environ.get("PROVER_CACHE", os.path.join(work, "build", "cache"))
+        parse = (glob.glob(os.path.join(cache, "*", "parse")) or [""])[0]
+        sys.path.insert(0, work)
+        import importlib
+        draft = importlib.import_module("draft")
+        for what, cmd in (("the review's, #eval", '#eval IO.FS.writeFile "%s" "ran"'),
+                          ("planted, initialize", 'initialize IO.FS.writeFile "%s" "ran"')):
+            stamp = os.path.join(work, "build", "stamp")
+            left = os.path.join(work, "build", "left", "Gauge", "new_safe")
+            os.makedirs(left, exist_ok=True)
+            open(os.path.join(left, "GaugeProof.lean"), "w").write(open(os.path.join(work, "proofs", "GaugeProof.lean")).read() + "\n" + cmd % stamp + "\n")
+            keys = dict(name="new_safe", klass="Gauge", build=os.path.join(work, "build"), lean=LEAN,
+                        capped=os.path.join(work, "capped.sh"), leansh=os.path.join(work, "lean.sh"), parse=parse, python=sys.executable)
+            open(os.path.join(left, "check.sh"), "w").write(draft.CHECK.format(**keys))
+            subprocess.run(["sh", os.path.join(left, "check.sh")], capture_output=True, text=True, env=env, cwd=work)
+            said = open(os.path.join(left, ".check.out")).read() if os.path.exists(os.path.join(left, ".check.out")) else ""
+            check("fable3 14 (%s): draft's check.sh on a proof that writes into build/: refused, nothing written" % what,
+                  not os.path.exists(stamp) and "says what a proof may not" in said, said[-300:])
+            if os.path.exists(stamp):
+                os.remove(stamp)
+
+def fable3_stale():
+    """The Fable review of 2cf947c, finding 5 (QUEUE item 108): Slot v1 and Helper proved, Helper's proof
+    keeping a lemma of Slot's model; then Slot's C++ changed (v2 lets one more index through) and its
+    proof made `Helper.Proof.slot_move_inv`, importing HelperProof. Each with PROOF_CACHE=off, `Slot`
+    alone and `Helper Slot` were PROVED on 2cf947c (on build/ oleans an earlier run made of v1; UBSan: an
+    index 1592726068 of 4 bytes); each is refused now, before Lean, as `Slot Helper` is. Planted beside it:
+    Helper's proof imports SlotOwed in place of SlotModel. Needs Lean (v1 is proved first)."""
+    R = os.path.join(FABLE, "f3-stale")
+    for what, helper in (("the review's B/stale", "HelperProof.lean"), ("planted, by SlotOwed", "HelperProof.owed.lean")):
+        with tempfile.TemporaryDirectory() as d:
+            work = os.path.join(d, "w")
+            shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("build", "gen", "__pycache__"))
+            env = dict(os.environ, LEAN=LEAN, PYTHON=sys.executable, SUBJECT=os.path.join(work, "sample"), PROOF_CACHE="off")
+
+            def put(src, dst):
+                shutil.copy(os.path.join(R, src), os.path.join(work, dst))
+
+            def run(*klasses):
+                r = subprocess.run(["sh", os.path.join(work, "prove.sh")] + list(klasses), capture_output=True, text=True, env=env)
+                return r.returncode, r.stdout + r.stderr
+            put("model/Helper.hpp", "model/Helper.hpp")
+            put("v1/Slot.hpp", "model/Slot.hpp")
+            put("keep/SlotProof.v1.lean", "proofs/SlotProof.lean")
+            put("keep/" + helper, "proofs/HelperProof.lean")
+            got, out = run("Slot", "Helper")
+            check("fable3 5 (%s): v1, Slot then Helper: both proved" % what, got == 0, out.strip()[-300:])
+            put("v2/Slot.hpp", "model/Slot.hpp")
+            put("keep/SlotProof.v2.lean", "proofs/SlotProof.lean")
+            for order, who in ((["Slot"], "Slot"), (["Helper", "Slot"], "Helper"), (["Slot", "Helper"], "Slot")):
+                got, out = run(*order)
+                check("fable3 5 (%s): v2, %s: refused, an import of a class not proved before it in this run" % (what, " ".join(order)),
+                      got == 1 and "FAIL: %s: the proof says what a proof may not" % who in out and "PROVED Slot" not in out,
+                      "(exit %d) %s" % (got, out.strip()[-300:]))
+
 # What a file read may be written with (accepted.py; prover/README.md): each form not on a list refused,
 # in a file of the program read where it stands (Dial's, sample/stats/dial.h), in one the prover reads as
 # its own model (model/Gauge.hpp), and in a claims file (claims/Gauge.claims.cpp); before any of it, each
@@ -4547,6 +4685,12 @@ elif os.environ.get("ONLY") == "fable2":     # (while working: QUEUE items 97 to
     if os.environ.get("ONLY_LEAN") != "no":
         CASES.append(stale_used)
     RED = [c for c in RED if c[0].startswith("fable2") and os.environ.get("ONLY_LEAN") != "no"]
+elif os.environ.get("ONLY") == "fable3":     # (QUEUE items 105 to 113 and 92, the Fable review of 2cf947c: their cases alone; ONLY_LEAN=no: those with none)
+    CASES.append(held_parses)
+    if os.environ.get("ONLY_LEAN") != "no":
+        CASES.append(fable3_stale)
+        CASES.append(fable3_check_sh)
+    RED = [c for c in RED if c[0].startswith("fable3") and os.environ.get("ONLY_LEAN") != "no"]
 elif os.environ.get("ONLY") == "red":     # (a gate's first step: every red case of RED alone, fail-fast; CONTRIBUTING.md)
     pass
 elif os.environ.get("ONLY") == "accepted":     # (while working: what a file read may be written with, alone)
@@ -4646,4 +4790,6 @@ else:
     CASES.append(contract_cache_cases)
     CASES.append(replay_key_cases)
     CASES.append(stale_used)
+    CASES.append(fable3_stale)
+    CASES.append(fable3_check_sh)
 sys.exit(run_cases([(f.__name__, f) for f in CASES] + red_cases()))
