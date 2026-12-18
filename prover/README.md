@@ -349,8 +349,14 @@ of them writes is refused.
 --no-drop-table`). Once a body, a claim, a constructor's initializer, the invariant, a `pre( ... )`, a
 `checked`'s tests or a byte getter is read, every cursor Clang parsed under it is consumed by a node of
 the tree read (each node records the cursors it was made of), or is one of these, or the reading is
-refused (`no_drop`, in each reader; QUEUE 70, 71). No attribute stands there (`[[ ]]`, `alignas`:
-`claims_reader.attribute_at`, both readers), since libclang shows a cursor for only some. The class
+refused. Each reader (the class reader, the claims reader, an exchange's claims reader) reads a body
+through one walk, `claims_reader.held`, and no other (QUEUE 70, 71; the exchange's claims reader had
+none until 2026-12-18, the Fable review of 2cf947c, findings 1 and 2); `test_prooc.py`'s `one_walk`
+holds it, by the readers' words and by watching each run on the samples. The walk refuses, besides,
+any declaration under the body that is `static`, `extern` or `thread_local` (made once, not each
+time what is read runs). No attribute stands there (`[[ ]]`, `alignas`: `claims_reader.attribute_at`),
+since libclang shows a cursor for only some. An exchange's claims refuse a reference besides (`Receiver&
+q = r;` was read as a copy). The class
 reader's two of its own are for what its nodes say without a cursor of their own: which function a
 call calls, and the object a member is of.
 
@@ -466,9 +472,12 @@ its file's own `#include <cstdlib>`, whose standard headers are carried before i
 `sample/made/latch.h`). `assert` was read so until 2026-12-18 and is refused since (QUEUE 103: a
 build with `NDEBUG` compiles it away). Its model gives back that the process
 ended, and nothing is owed of the state it leaves, since nothing of the program runs after it; what
-follows it may rest on it. Just before an end, a call of the system's whose
-arguments are literals (`fprintf( stderr, "..." );`) is passed over: it says why, and reads nothing
-of the program's. The comparison stops where the C++ ends, and both say so (`model/Fuse.hpp`). **Not yet:**
+follows it may rest on it. Just before an end, a call of the system's that writes one string literal
+whole to `stderr` or `stdout` (`fputs( "...", stderr )`, `fprintf( stderr, "..." )` with no `%` in
+the literal, `puts`, `printf`: `reader.SAID`) is passed over: it says why, reads nothing of the
+program's, and reads the literal to its end alone. Any other call there is read, and so refused
+(until 2026-12-18 any call of literals passed, and `fwrite( "x", 1, 4000, stderr )` read 4000 bytes
+of 2: the Fable review of 2cf947c, finding 9). The comparison stops where the C++ ends, and both say so (`model/Fuse.hpp`). **Not yet:**
 an end in a constructor, a throw or an end in a class template, a call of a method that may end
 the process, and `try`.
 
@@ -515,8 +524,10 @@ constructor threw.
 **Several constructors** (since 2026-11-27): each is read, and owed as the one is; each is named in
 the model by what it takes, `new_` and its parameters' names (`Mark.new_s`, `Mark.new_b`), and one
 that takes nothing is `new`. Where a value of the class is made, the constructor called is the one
-C++ calls, as Clang resolves it. A copy or move constructor that is `= delete` or `= default` is
-C++'s own and passed over; one written out is refused. **Not yet:** several constructors in a class
+C++ calls, as Clang resolves it. A copy or move constructor that is `= delete` or `= default`, as
+Clang says of the declaration, is C++'s own and passed over; one written out is refused (until
+2026-12-18 one with `default` or `delete` among any of its tokens passed, a body's `switch` with a
+`default:` among them: the Fable review of 2cf947c, finding 10). **Not yet:** several constructors in a class
 template, or in a class with a buffer.
 
 **Part of a view handed on, and another value's bytes** (since 2026-11-27, `sample/made/keeper.h`).

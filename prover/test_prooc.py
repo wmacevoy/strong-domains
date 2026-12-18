@@ -2060,6 +2060,57 @@ RED += [("fable3 q92 (reader-5): ask gives 0 to most, uint64_t, its top 4 bits i
          "Gather", fable("f3-outside"), 2, "`__clang__`, a name reserved to the compiler"),
         ("fable3 13, planted: #if in the outside file: was READ; now refused",
          "Gather", with_env(fable("p3-outside"), READ_ONLY="1"), 2, "`#if`: a directive not on the list")]
+# The Fable review of 2cf947c (round 3; docs/reviews/2026-12-18-fable-soundness-3.md; QUEUE items 105, 110
+# and 111): the walk. Each review case was PROVED on 2cf947c (its proofs the review's, read: draft tactics
+# and the sample's own), and is refused now; each planted one beside it was read or PROVED there.
+RED += [("fable3 1 (C/alias): a reference to an end in an exchange's claim, read as a copy: was PROVED, false at from = 1000; now refused",
+         "Head Sender Receiver Sender_Receiver", fable("f3-alias"), 1, "a reference (`Receiver &`)"),
+        ("fable3 2 (C/static): a static end in an exchange's claim, read as made each round: was PROVED, false at the 21st; now refused",
+         "Head Sender Receiver Sender_Receiver", fable("f3-static"), 1, "a static, extern or thread_local declaration"),
+        ("fable3 9 (C/trip): fwrite( \"x\", 1, 4000, stderr ) before an end, of literals alone: was PROVED, reads 4000 bytes of 2; now refused",
+         "Trip", fable("f3-trip"), 2, "call expr"),
+        ("fable3 9, planted (f3-p110): write( 2, \"the end\\n\", 4000 ) before an end: was read; now refused",
+         "Trip", with_env(fable("f3-p110"), READ_ONLY="1"), 2, "call expr"),
+        ("fable3 10 (A/copy-ctor): a copy constructor written out, a `default:` in its body: was PROVED, a copy at 1037; now refused",
+         "Percent Dial", fable("f3-copy-ctor"), 2, "a copy or move constructor written out"),
+        ("fable3 10, planted (f3-p111): a move constructor written out, a `default:` in its body: was read; now refused",
+         "Percent", with_env(fable("f3-p111"), READ_ONLY="1"), 2, "a copy or move constructor written out")]
+
+
+def fable3_walk_reads():
+    """QUEUE 105's variants (the Fable review of 2cf947c, findings 1 and 2): each a claim added to the
+    sample exchange's claims file, read by exchange_claims.py alone (no Lean). Each was read on 2cf947c;
+    each is refused now. The storage classes are refused by the walk alone (claims_reader.held), the
+    references by the exchange's reader."""
+    real = open(os.path.join(HERE, "claims", "Sender_Receiver.claims.cpp")).read()
+    for name, claim, expect in [
+            ("a const reference to an end (read as the old end)",
+             "Receiver r;\n  const Receiver& q = r;\n  const Strong::Term m = Strong::pub( 1 );\n  r.receive( 1000, m );\n  HOLDS( q.replies_to() == 0 );",
+             "a reference (`const Receiver &`)"),
+            ("a reference to an end made outside the loop, changed in it (passed the rule for loops)",
+             "Sender s;\n  for ( uint64_t i : all<uint64_t>() ) {\n    Sender& z = s;\n    const Strong::Term m = z.act( Strong::pub( i ) );\n    HOLDS( Strong::number( Strong::first( m ) ) != 20 );\n  }",
+             "a reference (`Sender &`)"),
+            ("a thread_local end (made once)",
+             "for ( uint64_t i : all<uint64_t>() ) {\n    thread_local Sender s;\n    const Strong::Term m = s.act( Strong::pub( i ) );\n    HOLDS( Strong::number( Strong::first( m ) ) != 20 );\n  }",
+             "a static, extern or thread_local declaration"),
+            ("a static term (made once, read as made each round)",
+             "for ( uint64_t i : all<uint64_t>() ) {\n    Sender s;\n    static const Strong::Term m = s.act( Strong::pub( i ) );\n    HOLDS( Strong::number( Strong::first( m ) ) == 0 );\n  }",
+             "a static, extern or thread_local declaration"),
+]:
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "Sender_Receiver.claims.cpp")
+            open(path, "w").write(real + "\nCLAIM( fable3_variant )\n{\n  %s\n}\n" % claim)
+            for m in ("Sender.tree", "Receiver.tree"):
+                shutil.copy(os.path.join(HERE, "gen", m), d)
+            r = subprocess.run([sys.executable, os.path.join(HERE, "exchange_claims.py"), path, "--ends", "Sender", "Receiver", *ENDS_FILES,
+                                "-I" + os.path.join(HERE, "model"), "-I" + os.path.join(HERE, "sample"), "-o", d],
+                               capture_output=True, text=True)
+            check("fable3 walk: refused: " + name,
+                  r.returncode != 0 and "REFUSED" in r.stderr and expect in r.stderr
+                  and not os.path.exists(os.path.join(d, "Sender_ReceiverClaimsOwed.lean")),
+                  "(exit %d) %s" % (r.returncode, r.stderr.strip()[-200:]))
+
+
 RED += meaning_reds() + [
     # D16: a part's invariant cannot be broken from the whole (its state is private, changed by its own
     # proved methods alone), so no class reaches the case; the pin is the other way: with the parts'
@@ -4285,6 +4336,115 @@ def fable_reads():
         check("fable %s: refused" % what, got == code and expect in out, "(exit %d) %s" % (got, out.strip()[-300:]))
 
 
+# One walk (the Fable review of 2cf947c, findings 1 and 2: an exchange's claims reader applied neither
+# NO_DROP nor the storage-class check): every reader of C++ reads a body through claims_reader.held. Held
+# two ways. By its words: no reader defines a walk of its own (a `def no_drop` or `def held` outside
+# claims_reader.py, or a `def check(c, up)` beside one), and each reader calls held. By running: each
+# reader is run on the samples with clang's Cursor.get_children watched (a sitecustomize put on
+# PYTHONPATH for the run alone), and within the span of a class or claims file a reader walks, every
+# statement or expression it looks into lies under a body held was given, or is a block whose every
+# statement does: a reader that read a body some other way would look into it outside held.
+WALK_HOOK = """import atexit, json, os, sys
+import clang.cindex as ci
+_seen = {}
+_orig = ci.Cursor.get_children
+def _span(c):
+    f = c.extent.start.file
+    return (os.path.realpath(f.name), c.extent.start.offset, c.extent.end.offset) if f is not None else None
+def get_children(self):
+    try:
+        if self.kind.is_expression() or self.kind.is_statement():
+            at = _span(self)
+            if at is not None:
+                _seen[at] = (self.kind.name, [_span(x)[1:] for x in _orig(self) if _span(x)] if self.kind == ci.CursorKind.COMPOUND_STMT else None)
+    except Exception:
+        pass
+    return _orig(self)
+ci.Cursor.get_children = get_children
+def _dump():
+    cr = sys.modules.get("claims_reader")
+    with open(os.path.join(os.environ["WALK_LOG"], "%d.json" % os.getpid()), "w") as out:
+        json.dump({"argv": sys.argv, "read": [list(k) + list(v) for k, v in _seen.items()],
+                   "walked": list(getattr(cr, "WALKED", [])) if cr else []}, out)
+atexit.register(_dump)
+"""
+
+
+def walk_outside(log):
+    """Of the runs logged in `log`, each statement or expression looked into inside a block (a body) that
+    is not under one of held's bodies, within the span a reader walked in that file: [(program, file,
+    offset, kind, text)]. (A declaration's value read outside any body, a constant or an array's length,
+    is read as one literal, reader.plain_literal, and is not a body.)"""
+    out = []
+    for p in sorted(os.listdir(log)):
+        d = json.load(open(os.path.join(log, p)))
+        walked = d["walked"]
+        span = {}
+        for f, a, b in walked:
+            lo, hi = span.get(f, (a, b))
+            span[f] = (min(lo, a), max(hi, b))
+        read = {(f, a, b): (k, ch) for f, a, b, k, ch in d["read"]}
+
+        def under(f, a, b):
+            if any(f == x and wa <= a and b <= wb for x, wa, wb in walked):
+                return True
+            k, ch = read.get((f, a, b), (None, None))
+            return k == "COMPOUND_STMT" and ch is not None and all(under(f, ca, cb) for ca, cb in ch)
+        blocks = [(f, a, b) for (f, a, b), (k, _) in read.items() if k == "COMPOUND_STMT"]
+        for (f, a, b), (k, _) in read.items():
+            if f in span and span[f][0] <= a and b <= span[f][1] and not under(f, a, b) \
+                    and any(f == x and xa <= a and b <= xb for x, xa, xb in blocks):
+                text = open(f, encoding="utf-8", errors="replace").read()[a:b] if os.path.exists(f) else ""
+                out.append((os.path.basename(d["argv"][0]), os.path.basename(f), a, k, text[:60]))
+    return out
+
+
+def one_walk():
+    """Every reader reads C++ through claims_reader.held (above): by the readers' words, and by running them."""
+    for name in ("reader.py", "claims_reader.py", "exchange_claims.py", "claims.py", "subject.py", "prooc.py", "laws.py"):
+        text = open(os.path.join(HERE, name)).read()
+        own = [w for w in ("def no_drop(", "def held(", "def check(c, up)") if w in text]
+        check("one walk: %s defines no walk of its own" % name,
+              name == "claims_reader.py" and own == ["def no_drop(", "def held(", "def check(c, up)"] or (name != "claims_reader.py" and not own)
+              or (name == "reader.py" and own == ["def no_drop("]), own)
+    for name in ("reader.py", "claims_reader.py", "exchange_claims.py"):
+        check("one walk: %s reads through held" % name, "held(" in open(os.path.join(HERE, name)).read())
+    with tempfile.TemporaryDirectory() as d:
+        work, hook, log = os.path.join(d, "w"), os.path.join(d, "hook"), os.path.join(d, "log")
+        shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("build", "gen", "__pycache__"))
+        os.makedirs(hook)
+        os.makedirs(log)
+        open(os.path.join(hook, "sitecustomize.py"), "w").write(WALK_HOOK)
+        env = dict(os.environ, PYTHON=sys.executable, SUBJECT=os.path.join(work, "sample"), READ_ONLY="claims",
+                   WALK_LOG=log, PYTHONPATH=hook)
+        # (a class of model/, from/ with laws, a template, a function, a buffer, ends of an exchange, a used class)
+        classes = "Gauge Percent Dial Score bounded_of Tank fits Holder Head Sender Receiver Mark Keeper".split()
+        r = subprocess.run(["sh", os.path.join(work, "prove.sh")] + classes, capture_output=True, text=True, env=env, cwd=work)
+        check("one walk: the classes read, watched", r.returncode == 0, (r.stdout + r.stderr)[-300:])
+        for x, ea, eb, more in (("Sender_Receiver", "Sender", "Receiver", ["--codec", "Head"]),
+                                ("FramedSender_FramedReceiver", "FramedSender", "FramedReceiver", ["--frames"])):
+            g = os.path.join(d, "g" + x)
+            os.makedirs(g)
+            for e in (ea, eb):
+                shutil.copy(os.path.join(HERE, "gen", e + ".tree"), g)
+            src = {"Sender": "exchange/sender.h", "Receiver": "exchange/receiver.h",
+                   "FramedSender": "frames/sender.h", "FramedReceiver": "frames/receiver.h"}
+            r = subprocess.run([sys.executable, os.path.join(work, "exchange_claims.py"), os.path.join(work, "claims", x + ".claims.cpp"),
+                                "--ends", ea, eb, *more, "--file", "%s=%s" % (ea, os.path.join(work, "sample", src[ea])),
+                                "--file", "%s=%s" % (eb, os.path.join(work, "sample", src[eb])),
+                                "-I" + os.path.join(work, "model"), "-I" + os.path.join(work, "sample"), "-o", g],
+                               capture_output=True, text=True, env=env)
+            check("one walk: %s's claims read, watched" % x, r.returncode == 0, r.stderr[-300:])
+        runs = [json.load(open(os.path.join(log, p)))["argv"][0] for p in os.listdir(log)]
+        check("one walk: each reader was watched holding what it read",
+              all(any(os.path.basename(a) == n for a in runs) for n in ("prooc.py", "claims.py", "exchange_claims.py"))
+              and all(json.load(open(os.path.join(log, p)))["walked"] for p in os.listdir(log)
+                      if os.path.basename(json.load(open(os.path.join(log, p)))["argv"][0]) in ("prooc.py", "claims.py", "exchange_claims.py")),
+              sorted(set(os.path.basename(a) for a in runs)))
+        outside = walk_outside(log)
+        check("one walk: nothing a reader read lies outside a body held walked", not outside, "%d, the first: %r" % (len(outside), outside[:8]))
+
+
 def reader_no_drop_cases():
     """docs/QUEUE.md item 71 (READER_DROPS, REVIEWED_71, above). Read only, no Lean."""
     for what, klass, sample, expect in REVIEWED_71:
@@ -4675,7 +4835,13 @@ elif os.environ.get("ONLY") == "nodrop":     # (while working: docs/QUEUE.md ite
     CASES.append(claims_no_drop_cases)
     CASES.append(claims_window_cases)
     CASES.append(reader_no_drop_cases)
+    CASES.append(one_walk)
+    CASES.append(fable3_walk_reads)
     RED = []
+elif os.environ.get("ONLY") == "walk":     # (while working: the one walk, QUEUE 105, 110, 111; ONLY_LEAN=no: those with none)
+    CASES.append(one_walk)
+    CASES.append(fable3_walk_reads)
+    RED = [c for c in RED if c[0].startswith("fable3") and os.environ.get("ONLY_LEAN") != "no"]
 elif os.environ.get("ONLY") == "fable":     # (while working: QUEUE items 89 to 95's cases alone)
     CASES.append(fable_reads)
     CASES.append(allowlist_cases)
@@ -4687,6 +4853,8 @@ elif os.environ.get("ONLY") == "fable2":     # (while working: QUEUE items 97 to
     RED = [c for c in RED if c[0].startswith("fable2") and os.environ.get("ONLY_LEAN") != "no"]
 elif os.environ.get("ONLY") == "fable3":     # (QUEUE items 105 to 113 and 92, the Fable review of 2cf947c: their cases alone; ONLY_LEAN=no: those with none)
     CASES.append(held_parses)
+    CASES.append(one_walk)
+    CASES.append(fable3_walk_reads)
     if os.environ.get("ONLY_LEAN") != "no":
         CASES.append(fable3_stale)
         CASES.append(fable3_check_sh)
@@ -4736,6 +4904,9 @@ elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every c
     CASES.append(claims_no_drop_cases)
     CASES.append(claims_window_cases)
     CASES.append(reader_no_drop_cases)
+    CASES.append(one_walk)
+    CASES.append(fable3_walk_reads)
+    CASES.append(held_parses)
     CASES.append(fable_reads)
     CASES.append(fable2_reads)
     CASES.append(accepted_cases)
@@ -4775,6 +4946,9 @@ else:
     CASES.append(claims_no_drop_cases)
     CASES.append(claims_window_cases)
     CASES.append(reader_no_drop_cases)
+    CASES.append(one_walk)
+    CASES.append(fable3_walk_reads)
+    CASES.append(held_parses)
     CASES.append(fable_reads)
     CASES.append(fable2_reads)
     CASES.append(accepted_cases)

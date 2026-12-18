@@ -1,0 +1,3 @@
+stats/dial.h
+laws
+compared no its copy constructor is its own, and the comparison's program assigns one (-Werror=deprecated-copy)
