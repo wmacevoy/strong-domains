@@ -299,7 +299,7 @@ def attribute_at(body):
     for only some (the fresh review: `cleanup( free )` before a name was taken as its type), so the
     readers refuse each by its text. A compiler's own spelling (`__attribute__`, `__declspec`) is refused
     with every compiler's word, in every file read (accepted.KEYWORDS)."""
-    toks = list(body.get_tokens())
+    toks = [t for t in body.get_tokens() if t.kind != ci.TokenKind.COMMENT]     # (`[ /* */ [` is `[[`: the review of QUEUE 104, 2)
     for i, t in enumerate(toks):
         if t.spelling == "alignas" or (t.spelling == "[" and i + 1 < len(toks) and toks[i + 1].spelling == "["):
             return t
@@ -366,6 +366,13 @@ HOME = os.path.dirname(os.path.abspath(__file__))
 _TRUSTED = {}
 
 
+# The prover's own files a program may include, by directory: only these. Any other file under model/ or
+# trusted/ is a file of the program's (a class of model/ is), held to every list: a file there is always
+# equal to itself (the review of QUEUE 104, 4: model/Sneak.hpp, included, chose by `#ifdef __clang__`).
+TRUSTED_FILES = {"model": ("forall.h", "runs.h", "Bytes.hpp"),     # (Bytes.hpp: the byte view, by hand; it tests PROOC_CHECKED)
+                 "trusted": ("bounded.h", "caller.h", "frames.h", "subarray.h", "term.h", "throws.h", "wipe.h")}
+
+
 def trusted(path, name=None):
     """Whether a file is one of the prover's own a claim is read against (model/forall.h, model/runs.h,
     trusted/term.h, ...), named `name` if given: by its bytes, as an adopter keeps exact copies, never by
@@ -375,8 +382,8 @@ def trusted(path, name=None):
         return False
     if path not in _TRUSTED:
         data = open(path, "rb").read()
-        _TRUSTED[path] = any(os.path.exists(os.path.join(HOME, d, base)) and open(os.path.join(HOME, d, base), "rb").read() == data
-                             for d in ("model", "trusted"))
+        _TRUSTED[path] = any(base in names and open(os.path.join(HOME, d, base), "rb").read() == data
+                             for d, names in TRUSTED_FILES.items())
     return _TRUSTED[path]
 
 

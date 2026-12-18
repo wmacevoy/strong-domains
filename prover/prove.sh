@@ -62,7 +62,7 @@ fi
 # runs; and every Lean run here after the library's (on a proof, or on what may import one: a macro a
 # compiled proof held would act there), the audit and leanchecker run sealed (capped.sh --writes):
 # every file read-only but a directory of their own, from which the .olean alone is moved to build/.
-allowed() { "$PYTHON" "$home/allowlist.py" --parse "$cache/parse" "$1" || { echo "FAIL: $2: the proof says what a proof may not ($1; prover/README.md, What a proof file may say)"; exit 1; }; }
+allowed() { LEAN_SYSROOT=$("$LEAN" --print-prefix) "$PYTHON" "$home/allowlist.py" --parse "$cache/parse" "$1" || { echo "FAIL: $2: the proof says what a proof may not ($1; prover/README.md, What a proof file may say)"; exit 1; }; }
 sealed_lean() {     # sealed_lean OUT.olean FILE.lean
     own_dir=$(mktemp -d "$PWD/build/.writes.XXXXXX")
     r=0; capped --writes "$own_dir" "$LEAN" -o "$own_dir/out.olean" "$2" && mv "$own_dir/out.olean" "$1" || r=1

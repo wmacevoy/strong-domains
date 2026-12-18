@@ -314,22 +314,23 @@ of them writes is refused.
 
 | Of a file read | Accepted |
 | --- | --- |
-| bytes | UTF-8; a line ends with a newline alone; no control character but the tab; no trigraph; a character beyond ASCII only in a comment, and none of U+200B, U+200C, U+200D, U+200E, U+200F, U+2028, U+2029, U+202A, U+202B, U+202C, U+202D, U+202E, U+2060, U+2061, U+2062, U+2063, U+2064, U+2066, U+2067, U+2068, U+2069, U+FEFF |
-| a line spliced to the next (`\` at its end) | on a `#define`'s lines; in a `/* */` comment where it makes no `*/` |
+| bytes | UTF-8; a line ends with a newline alone; no control character but the tab; no trigraph; a character beyond ASCII only in a comment, and none of U+00AD, U+034F, U+180E, U+200B, U+200C, U+200D, U+200E, U+200F, U+2028, U+2029, U+202A, U+202B, U+202C, U+202D, U+202E, U+2060, U+2061, U+2062, U+2063, U+2064, U+2066, U+2067, U+2068, U+2069, U+FEFF, nor of U+FE00 to U+FE0F, U+E0000 to U+E007F, U+E0100 to U+E01EF |
+| a line spliced to the next (`\` at its end, spaces after it or not) | on a `#define`'s lines; in a `/* */` comment where it makes no `*/` |
 | `#include` | a header by its name as written, `<H>` or `"F"` (no macro for it); read too, or refused, where it is the program's; in a claims file, a system header, a file of the set, or a header of the prover's own |
 | `#pragma` | `#pragma once` alone: an include guard (not in a claims file) |
-| `#define` | a macro of the program's: its uses in the text read refused but for the contracts' shim (subject.no_program_macros); a name tested by a conditional (clang_edge.compiler_chosen) (not in a claims file) |
+| `#define` | a macro of the program's, its body held to these lists, with no `#` or `##` in it (what it makes is then only tokens a list has held); where a class is read where it stands, its uses in the text read refused but for the contracts' shim (subject.no_program_macros); a name tested by a conditional (clang_edge.compiler_chosen) (not in a claims file) |
 | `#undef` | a macro of the program's ended (not in a claims file) |
 | `#ifdef` | a conditional on one name, which a file read defines (clang_edge.compiler_chosen) (not in a claims file) |
 | `#ifndef` | the same, or an include guard (not in a claims file) |
 | `#else` | a conditional's other group (not in a claims file) |
 | `#endif` | a conditional's end (not in a claims file) |
 | any other directive, or `%:` for `#` | refused |
-| punctuation | `!` `!=` `%` `%=` `&` `&&` `&=` `(` `)` `*` `*=` `+` `++` `+=` `,` `-` `--` `-=` `->` `.` `...` `/` `/=` `:` `::` `;` `<` `<<` `<<=` `<=` `=` `==` `>` `>=` `>>` `>>=` `?` `[` `]` `^` `^=` `{` `|` `|=` `||` `}` `~`; `#` and `##` only on a directive's lines |
+| punctuation | `!` `!=` `%` `%=` `&` `&&` `&=` `(` `)` `*` `*=` `+` `++` `+=` `,` `-` `--` `-=` `->` `.` `...` `/` `/=` `:` `::` `;` `<` `<<` `<<=` `<=` `=` `==` `>` `>=` `>>` `>>=` `?` `[` `]` `^` `^=` `{` `|` `|=` `||` `}` `~`; `#` only as a directive's mark (no `#` or `##` in a `#define`) |
 | keywords | `alignas` `alignof` `auto` `bool` `break` `case` `catch` `char` `char16_t` `char32_t` `class` `const` `const_cast` `constexpr` `continue` `decltype` `default` `delete` `do` `double` `dynamic_cast` `else` `enum` `explicit` `extern` `false` `float` `for` `friend` `goto` `if` `inline` `int` `long` `mutable` `namespace` `new` `noexcept` `nullptr` `operator` `private` `protected` `public` `reinterpret_cast` `return` `short` `signed` `sizeof` `static` `static_assert` `static_cast` `struct` `switch` `template` `this` `thread_local` `throw` `true` `try` `typedef` `typeid` `typename` `union` `unsigned` `using` `virtual` `void` `volatile` `wchar_t` `while` |
-| identifiers | ASCII letters, digits and `_`; none with `__` in it or `_` and a capital first but `__VA_ARGS__` (a #define's own arguments), `__cpp_contracts` (the contracts' shim's one test (clang_edge.compiler_chosen)); not `char8_t`, `co_await`, `co_return`, `co_yield`, `concept`, `consteval`, `constinit`, `linux`, `requires`, `unix` |
+| identifiers | ASCII letters, digits and `_`; none with `__` in it or `_` and a capital first but `__VA_ARGS__` (a #define's own arguments), `__cpp_contracts` (the contracts' shim's one test (clang_edge.compiler_chosen)); not `char8_t`, `co_await`, `co_return`, `co_yield`, `concept`, `consteval`, `constinit`, `contract_assert`, `import`, `linux`, `module`, `requires`, `unix` |
+| attributes | `[[maybe_unused]]`, and `alignas( N )` with N a number written; no other |
 | literals | an integer; a decimal fraction; a character; a string | (forms in `accepted.LITERALS`)
-| a system header's macro, in the text read or a claim | `CHAR_BIT` `INT16_MAX` `INT16_MIN` `INT32_MAX` `INT32_MIN` `INT64_MAX` `INT64_MIN` `INT8_MAX` `INT8_MIN` `INT_MAX` `INT_MIN` `PTRDIFF_MAX` `PTRDIFF_MIN` `SIZE_MAX` `UINT16_MAX` `UINT32_MAX` `UINT64_MAX` `UINT8_MAX` `UINT_MAX` `be16toh` `be32toh` `be64toh` `htobe16` `htobe32` `htobe64` `htole16` `htole32` `htole64` `le16toh` `le32toh` `le64toh` |
+| a system header's macro, in a file read | `CHAR_BIT` `INT16_MAX` `INT16_MIN` `INT32_MAX` `INT32_MIN` `INT64_MAX` `INT64_MIN` `INT8_MAX` `INT8_MIN` `INT_MAX` `INT_MIN` `PTRDIFF_MAX` `PTRDIFF_MIN` `SIZE_MAX` `UINT16_MAX` `UINT32_MAX` `UINT64_MAX` `UINT8_MAX` `UINT_MAX` `be16toh` `be32toh` `be64toh` `htobe16` `htobe32` `htobe64` `htole16` `htole32` `htole64` `le16toh` `le32toh` `le64toh` `stderr` `stdout` |
 
 **What a reader may leave unread** (`claims_reader.NO_DROP`; `python prover/claims_reader.py
 --no-drop-table`). Once a body, a claim, a constructor's initializer, the invariant, a `pre( ... )`, a
@@ -640,7 +641,7 @@ nowhere to write but its own output:
 | --- | --- |
 | an attribute's name | `irreducible`, `reducible`, `simp` |
 | a `set_option`'s name (its value a number, `true` or `false`) | `linter.unusedSimpArgs`, `linter.unusedVariables`, `maxHeartbeats`, `maxRecDepth` |
-| the names in a tactic's configuration | `config`, `contextual`, `false`, `true` |
+| a tactic's configuration | `(config := { contextual := true })`, or `false` |
 | an import | the prover's library (ProocCore, Prooc, Network, NetworkFacts, Frames, Cxx), or a module another check made (gen/M.lean, proofs/M.lean) |
 | a name: any, but none whose last part is one of these | `ofReduceBool`, `ofReduceNat`, `reduceBool`, `reduceNat`, `sorryAx`, `trustCompiler` |
 
@@ -665,8 +666,11 @@ Red cases (`test_prooc.py`, `allowlist_cases`, `capped_lean` and the Gauge cases
 each refused form refused before Lean runs (a syntax, a macro that writes a stamp, `macro_rules`, an
 elaborator, `elab_rules`, `run_cmd`, `#eval`, `#print`, `initialize`, `meta`, `unsafe` and
 `partial` definitions, an attribute and a `set_option` not listed, an instance, `unsafe` as a term,
-`run_tac`, `by_elab`, `include_str`, `idbg`, `import Lean`), each
-way a word might hide from the reading, and the prover's own proofs allowed; a proof that writes a
+`run_tac`, `by_elab`, `include_str`, `idbg`, `import Lean`; since 2026-12-18, by Lean's own parser,
+also `decide +native`, a config `native`, a `private` theorem, `example`, `open ... hiding`, scoped
+notation, `#exit`, a `prelude` header), each way a word might hide from the reading (`<--`, `«a»`,
+`//-`; to Lean's parser none is a way), and the prover's own proofs allowed, `(x).macro_rules` and
+`x--c` among them; a proof that writes a
 stamp into `build/` by a macro of its own refused, and with the list made to allow it, its write
 failing; the seal writing its own directory and no other, and refusing to mount again.
 

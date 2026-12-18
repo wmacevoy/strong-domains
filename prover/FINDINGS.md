@@ -1,3 +1,48 @@
+## 2026-12-18 — every layer refuses by default: the lists a reviewer reads whole (QUEUE item 104)
+
+**What happened.** Three independent reviews on 2026-12-18 each found false PROVEDs, most of them a
+form a reader had not thought of: a trigraph, a compiler's macro, a directive after a comment, `%:`,
+`assert`, `<--` in a proof file. Each fix added one refusal, and the next review found the next form.
+So each layer now accepts a list and refuses the rest, and each list is printed in prover/README.md
+from the code that holds it, with a test that the two are the same:
+
+- *The text of every C++ file read* (`accepted.py`): its bytes, directives, punctuation, keywords,
+  identifiers, literals, and the system's macros the text may use. It applies in every file of the
+  program read and every claims file. The lists were made from every file the samples and the
+  consumers at their pins have the prover read. What none of them writes is refused: `#if`, `#elif`,
+  `#line`, digraphs, alternative tokens, raw and prefixed strings, octal numbers, digit separators,
+  user suffixes, hex escapes, a carriage return, any reserved name but `__VA_ARGS__` and
+  `__cpp_contracts`, `linux` and `unix`, and a later standard's keyword. Folded into it: the
+  trigraph checks of four files, the claims grammar's directive and `_Pragma` checks, and the
+  compiler's words among a claim's attributes. Kept: `clang_edge.compiler_chosen`'s refusal of
+  Clang's own predefined names, which comes from Clang rather than from a list written here.
+- *A proof file* (`allowlist.py`, `Parse.lean`; item 81): read by Lean's own parser, with every
+  command and syntax kind held to a list. The text model of Lean's lexer is gone, and with it the
+  over-refusals `(x).macro_rules` and `x--c`.
+- *What a reader may leave unread* (`claims_reader.NO_DROP`): one table for both readers, the class
+  reader's two of its own (`callee`, `this of a member`) named in it. An attribute is now refused by
+  both readers: the class reader did not refuse one by its text. A test checks that every reason the
+  readers give is on the table.
+
+Two needs the narrow check found while the lists were made: an include path written from `..`
+(model/Ration.hpp) and <endian.h>'s byte orders (`htobe64` and the like, which the reader reads as
+swaps). Both are listed.
+
+**A fresh review of the lists** (Claude Opus, 2026-12-18; `docs/reviews/2026-12-18-refuse-by-default.md`)
+found four false PROVEDs on the branch, each shown with g++. An attribute on a declaration
+(`[[gnu::const]]`) was not refused. A comment between `[` and `[` hid one. `##` pasted `__GNUC__`
+together where no list saw it. Any file under the prover's `model/` counted as the prover's own. It also
+found four lists read wrongly: a tactic's configuration by a def's name, an import shadowing Lean's own,
+a splice with spaces after its `\`, and `"\012"`. Each is fixed, with its case red, before the gate.
+The lesson: a list is only as whole as the places it is applied. Two of the four were places (a
+declaration, a directory), not forms.
+
+**What it changed.** The three lists and their tables (README, *What a file read may be written with*
+and the allow-list's section). The prover's own files are now named in `claims_reader.TRUSTED_FILES`.
+`accepted_cases` covers each form refused, and the review's cases. Eleven red cases from earlier reviews
+are now refused earlier, by a list (each noted at its case). gosh's lint and goshlib's claims, read at
+their pins, are unchanged (2026-12-18, local).
+
 ## 2026-12-18 — an independent review of the prover at 2c30391 (round 2): five false PROVEDs (rows 44 to 48)
 
 **What happened.** A second independent review (Claude Fable, 2026-12-18;

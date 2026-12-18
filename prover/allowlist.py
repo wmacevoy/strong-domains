@@ -10,8 +10,8 @@ parser, in the token table of Init and the prover's library, and prints each com
 elaborates nothing but the scopes (`open`, `namespace`, `section`, `end`), which change how what follows
 is parsed. Here every piece of that tree is held to the lists below, and anything not on them is
 refused: a parse error; a command whose kind is not in COMMANDS; a node, anywhere, whose kind is not in
-KINDS; an attribute not in ATTRIBUTES; a `set_option` not in OPTIONS; a tactic's configuration naming
-other than CONFIG; a name whose last part is in NAMES; an import that is not the prover's library nor a
+KINDS; an attribute not in ATTRIBUTES; a `set_option` not in OPTIONS; a tactic's configuration
+not in CONFIG_SHAPE; a name whose last part is in NAMES; an import that is not the prover's library nor a
 module another check made (its text gen/M.lean or proofs/M.lean here; with --any-import, not looked
 for: a consumer's files read where its gen/ is not). No text of the file is read here but through Lean's
 parser, so no comment, string or name can hide a command from it.
@@ -130,7 +130,18 @@ ATTRIBUTES = {"simp", "reducible", "irreducible"}
 OPTIONS = {"maxHeartbeats", "maxRecDepth", "linter.unusedSimpArgs", "linter.unusedVariables"}
 # What a tactic's configuration may name (`simp (config := { contextual := true })`): `decide +native`
 # and `(config := { native := true })` hand the kernel's check to compiled code.
-CONFIG = {"config", "contextual", "true", "false"}
+# A tactic's configuration: `(config := { contextual := true })` (or `false`) written out, a field on
+# the list given a literal, and nothing else (`+contextual`'s kind is not in KINDS). Not a name for the whole
+# configuration (`(config := c)`, a def of the proof's own that may say `native := true`), nor `{ c with ... }`.
+CONFIG = {"contextual"}
+CONFIG_VALUES = {"true", "false"}
+# (config := { F := V }) as Lean's parser prints it, F and V aside: kind and text, piece by piece
+CONFIG_SHAPE = [("atom", "("), ("ident", "config"), ("atom", ":="), ("node", "Lean.Parser.Term.structInst"), ("atom", "{"),
+                ("node", "null"), ("node", "Lean.Parser.Term.structInstFields"), ("node", "null"),
+                ("node", "Lean.Parser.Term.structInstField"), ("node", "Lean.Parser.Term.structInstLVal"), ("ident", "F"),
+                ("node", "null"), ("node", "null"), ("node", "null"), ("node", "null"),
+                ("node", "Lean.Parser.Term.structInstFieldDef"), ("atom", ":="), ("node", "null"), ("ident", "V"),
+                ("node", "Lean.Parser.Term.optEllipsis"), ("node", "null"), ("node", "null"), ("atom", "}"), ("atom", ")")]
 # Names that hand the kernel's check to compiled code, or assume what is not proved: refused as the last
 # part of any name. The audit refuses each after Lean, but Lean runs before it: `Lean.ofReduceBool` has
 # the kernel run a compiled program as it checks (the fresh review of QUEUE items 89 to 95, 2026-12-18).
@@ -179,8 +190,13 @@ def check(pieces, any_import, exists):
             value = [p for p in inside if p[0] != "ident" and p[2] != "set_option"]
             if len(names) != 1 or names[0] not in OPTIONS or not all(p[2] in ("null", "num", "true", "false") or p[2].isdigit() for p in value):
                 found.append((line, "a set_option not on the list (%s): %s" % (", ".join(sorted(OPTIONS)), " ".join(p[2] for p in inside))))
-        elif text in ("Lean.Parser.Tactic.configItem", "Lean.Parser.Tactic.valConfigItem") and set(names) - CONFIG:
-            found.append((line, "a tactic's configuration not on the list (%s): %s" % (", ".join(sorted(CONFIG)), " ".join(sorted(set(names) - CONFIG)))))
+        elif text == "Lean.Parser.Tactic.valConfigItem":
+            shape = [(p[0], p[2]) for p in inside]
+            fv = [p[2] for p in inside if p[0] == "ident"][1:]
+            if len(fv) != 2 or fv[0] not in CONFIG or fv[1] not in CONFIG_VALUES or \
+                    [(k, "F" if (k, t) == ("ident", fv[0]) else "V" if (k, t) == ("ident", fv[1]) else t) for k, t in shape] != CONFIG_SHAPE:
+                found.append((line, "a tactic's configuration not in its listed form, (config := { %s := true or false }): %s"
+                              % (" or ".join(sorted(CONFIG)), " ".join(p[2] for p in inside))))
         elif text == "Lean.Parser.Module.header":
             for p in inside:
                 if p[0] == "atom" and p[2] != "import":
@@ -199,7 +215,7 @@ def table():
     out += ["", "| Of a piece | Only |", "| --- | --- |",
             "| an attribute's name | %s |" % ", ".join("`%s`" % a for a in sorted(ATTRIBUTES)),
             "| a `set_option`'s name (its value a number, `true` or `false`) | %s |" % ", ".join("`%s`" % a for a in sorted(OPTIONS)),
-            "| the names in a tactic's configuration | %s |" % ", ".join("`%s`" % a for a in sorted(CONFIG)),
+            "| a tactic's configuration | %s |" % ", ".join("`(config := { %s := true })`, or `false`" % a for a in sorted(CONFIG)),
             "| an import | the prover's library (%s), or a module another check made (gen/M.lean, proofs/M.lean) |" % ", ".join(LIBRARY),
             "| a name: any, but none whose last part is one of these | %s |" % ", ".join("`%s`" % a for a in sorted(NAMES))]
     return "\n".join(out) + "\n"
@@ -224,7 +240,18 @@ def main(argv):
         print("allowlist: cannot start: give --parse PROGRAM (Parse.lean compiled) and the proof files", file=sys.stderr)
         return 2
 
+    # Lean's own modules (Init, Lean, Std, Lake, ...): a file of proofs/ or gen/ named as one is not what Lean
+    # imports by the name (the review of QUEUE 104, 6: an empty proofs/Lean.lean let `import Lean` pass)
+    # (LEAN_SYSROOT: Lean's own directory, `lean --print-prefix`, as prove.sh gives it; without it, no import
+    # but the library's is accepted)
+    sysroot = os.environ.get("LEAN_SYSROOT")
+    leans = os.path.join(sysroot, "lib", "lean") if sysroot else None
+
     def exists(m):
+        root = m.split(".")[0]
+        if leans is None or not os.path.isdir(leans) or os.path.exists(os.path.join(leans, root + ".olean")) \
+                or os.path.isdir(os.path.join(leans, root)):
+            return False
         rel = m.replace(".", "/") + ".lean"
         return os.path.isfile(os.path.join("gen", rel)) or os.path.isfile(os.path.join("proofs", rel))
 

@@ -14,19 +14,26 @@ that builds it, and to a person who reviews it, only in the forms listed here; a
 review found (trigraphs, a compiler's macros, a directive after a comment) left the next form unread.
 """
 
+import os
 import re
 import sys
 
 import clang.cindex as ci
 
-from clang_edge import Unsupported, directive_marks, trigraph_at
+from clang_edge import NO_ASSERT, Unsupported, directive_marks, in_system, trigraph_at
 
 # -- bytes --------------------------------------------------------------------------------------------
 # UTF-8; a line ends with a newline alone; no control character but the tab; no trigraph (`??=`: a
 # compiler run with -trigraphs reads another character); a character beyond ASCII only in a comment,
 # and none of the characters that reorder or hide text as an editor shows it (FORMATTING).
 FORMATTING = {0x200B, 0x200C, 0x200D, 0x200E, 0x200F, 0x2028, 0x2029, 0x202A, 0x202B, 0x202C, 0x202D, 0x202E,
-              0x2060, 0x2061, 0x2062, 0x2063, 0x2064, 0x2066, 0x2067, 0x2068, 0x2069, 0xFEFF}
+              0x2060, 0x2061, 0x2062, 0x2063, 0x2064, 0x2066, 0x2067, 0x2068, 0x2069, 0xFEFF, 0x00AD, 0x034F, 0x180E}
+# and these ranges, whole: variation selectors, and the tag characters (the review of QUEUE 104, 11)
+FORMATTING_RANGES = [(0xFE00, 0xFE0F), (0xE0000, 0xE007F), (0xE0100, 0xE01EF)]
+
+
+def hidden(c):
+    return c in FORMATTING or any(a <= c <= b for a, b in FORMATTING_RANGES)
 
 # -- preprocessor lines -------------------------------------------------------------------------------
 # A line is a directive where its first token, comments aside, is `#` (clang_edge.directive_marks). Each
@@ -42,8 +49,10 @@ DIRECTIVES = {
                 "the program's; in a claims file, a system header, a file of the set, or a header of the prover's own"),
     "pragma": (r"#[ \t]*pragma[ \t]+once" + END, "`#pragma once` alone: an include guard"),
     "define": (r"#[ \t]*define[ \t]+%s(?:\([ \t]*(?:%s(?:[ \t]*,[ \t]*%s)*(?:[ \t]*,[ \t]*\.\.\.)?|\.\.\.)?[ \t]*\))?(?:[ \t].*)?$" % (NAME, NAME, NAME),
-               "a macro of the program's: its uses in the text read refused but for the contracts' shim "
-               "(subject.no_program_macros); a name tested by a conditional (clang_edge.compiler_chosen)"),
+               "a macro of the program's, its body held to these lists, with no `#` or `##` in it (what it makes "
+               "is then only tokens a list has held); where a class is read where it stands, its uses in the text "
+               "read refused but for the contracts' shim (subject.no_program_macros); a name tested by a "
+               "conditional (clang_edge.compiler_chosen)"),
     "undef": (r"#[ \t]*undef[ \t]+%s" % NAME + END, "a macro of the program's ended"),
     "ifdef": (r"#[ \t]*ifdef[ \t]+%s" % NAME + END, "a conditional on one name, which a file read defines (clang_edge.compiler_chosen)"),
     "ifndef": (r"#[ \t]*ifndef[ \t]+%s" % NAME + END, "the same, or an include guard"),
@@ -59,7 +68,15 @@ CLAIMS_DIRECTIVES = ("include",)       # (claims_reader.grammar: of what)
 PUNCTUATION = {"{", "}", "[", "]", "(", ")", ";", ":", "::", "...", "?", ".", "->", "~", "!", "+", "-", "*", "/",
                "%", "^", "&", "|", "=", "+=", "-=", "*=", "/=", "%=", "^=", "&=", "|=", "==", "!=", "<", ">", "<=",
                ">=", "&&", "||", "<<", ">>", "<<=", ">>=", "++", "--", ","}
-DIRECTIVE_PUNCTUATION = {"#", "##"}    # (only on a directive's lines: its mark, and a #define's # and ##)
+# `#` only as a directive's mark: no `#` (a string made of an argument) or `##` (a name pasted together,
+# which no list of this file sees: `__` `GNUC` `__` made `__GNUC__`, the review of QUEUE 104, 3) in a #define
+DIRECTIVE_PUNCTUATION = {"#"}
+# An attribute: `[[maybe_unused]]` alone (on a parameter: a warning not given, nothing compiled otherwise),
+# and `alignas( N )`, N a number written (an array's alignment, which a window `aligned<N>` needs; the
+# standard's, which every compiler lays out alike). Any other (`[[gnu::const]]`, which GCC acts on and the
+# reading does not; `alignas( T )`) is refused, with comments between its brackets or not (the review of
+# QUEUE 104, 1 and 2).
+ATTRIBUTES = {"maybe_unused"}
 # C++17's keywords, but `asm`, `register`, `export` and the alternative spellings (`and`, `not`, ...): no
 # compiler's own (`__attribute__`, `__asm__`, `__builtin_*`, `_Pragma`, `__restrict`, `__declspec`, ...).
 KEYWORDS = {"alignas", "alignof", "auto", "bool", "break", "case", "catch", "char", "char16_t", "char32_t", "class",
@@ -76,7 +93,7 @@ IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*$")
 RESERVED_ACCEPTED = {"__VA_ARGS__": "a #define's own arguments",
                      "__cpp_contracts": "the contracts' shim's one test (clang_edge.compiler_chosen)"}
 IDENTIFIERS_REFUSED = {"char8_t", "concept", "consteval", "constinit", "co_await", "co_return", "co_yield", "requires",
-                       "linux", "unix"}
+                       "import", "module", "contract_assert", "linux", "unix"}
 # A literal: a number in decimal or hex, its suffix `u`, `l`, `ll` (either case, in either order); a decimal
 # fraction; a character or a string of printable ASCII, with only the escapes \n \t \0 \\ \' \" (a
 # character may be wide, `L'x'`). No octal, binary, digit separator, exponent, suffix of the program's own,
@@ -85,7 +102,7 @@ LITERALS = [
     (re.compile(r"(?:0|[1-9][0-9]*|0[xX][0-9a-fA-F]+)(?:[uU](?:ll|LL|[lL])?|(?:ll|LL|[lL])[uU]?)?$"), "an integer"),
     (re.compile(r"[0-9]+\.[0-9]+$"), "a decimal fraction"),
     (re.compile(r"L?'(?:[ -&(-\[\]-~]|\\[nt0\\'\"])'$"), "a character"),
-    (re.compile(r"\"(?:[ !#-\[\]-~]|\\[nt0\\'\"])*\"$"), "a string"),
+    (re.compile(r"\"(?:[ !#-\[\]-~]|\\[nt\\'\"]|\\0(?![0-7]))*\"$"), "a string"),       # (`\012` is one character, octal)
 ]
 
 # -- macros, in the text read ------------------------------------------------------------------------
@@ -98,7 +115,8 @@ SYSTEM_MACROS = {"INT8_MAX", "INT8_MIN", "INT16_MAX", "INT16_MIN", "INT32_MAX", 
                  "UINT8_MAX", "UINT16_MAX", "UINT32_MAX", "UINT64_MAX", "SIZE_MAX", "PTRDIFF_MAX", "PTRDIFF_MIN",
                  "INT_MAX", "INT_MIN", "UINT_MAX", "CHAR_BIT",
                  "htobe16", "htobe32", "htobe64", "be16toh", "be32toh", "be64toh",
-                 "htole16", "htole32", "htole64", "le16toh", "le32toh", "le64toh"}
+                 "htole16", "htole32", "htole64", "le16toh", "le32toh", "le64toh",
+                 "stdout", "stderr"}     # (<cstdio>'s streams, which glibc #defines as themselves: written to before an end)
 
 
 def refuse(path, line, why):
@@ -121,7 +139,7 @@ def no_bytes(path, data, comments):
         line = data.count(b"\n", 0, m.start()) + 1
         if not any(a <= m.start() and m.end() <= b for a, b in comments):
             refuse(path, line, "a character beyond ASCII outside a comment")
-        if any(ord(ch) in FORMATTING for ch in m.group(0).decode("utf-8")):
+        if any(hidden(ord(ch)) for ch in m.group(0).decode("utf-8")):
             refuse(path, line, "a character that reorders or hides text as an editor shows it (U+202E and its kind)")
     return text
 
@@ -146,6 +164,7 @@ def check(tu, path, words):
     no_bytes(path, data, comments)
     lines = data.split(b"\n")
     on_directive, defines = set(), set()
+    marks = {t.extent.start.offset for _, t in directive_marks(toks)}
     for first, last, word, mark in directive_lines(data, toks):
         if mark != "#":
             refuse(path, first, "a directive by `%s`, the digraph of `#`" % mark)
@@ -159,7 +178,7 @@ def check(tu, path, words):
         on_directive.update(range(first, last + 1))
         if word == "define":
             defines.update(range(first, last + 1))
-    for m in re.finditer(rb"\\\n", data):
+    for m in re.finditer(rb"\\[ \t]*\n", data):     # (`\` and spaces at a line's end splices it too)
         line = data.count(b"\n", 0, m.start()) + 1
         block = next(((a, b) for a, b in comments if a <= m.start() < b), None)
         if block is not None and data[block[0]:block[0] + 2] == b"/*":
@@ -174,7 +193,7 @@ def check(tu, path, words):
         if k == ci.TokenKind.COMMENT:
             continue
         if k == ci.TokenKind.PUNCTUATION:
-            if s not in PUNCTUATION and not (s in DIRECTIVE_PUNCTUATION and line in on_directive):
+            if s not in PUNCTUATION and not (s in DIRECTIVE_PUNCTUATION and t.extent.start.offset in marks):
                 refuse(path, line, "`%s`, a punctuation not on the list (no digraph, no `<=>`, `.*`, `->*`; `#` and `##` only "
                        "on a directive's lines)" % s)
         elif k == ci.TokenKind.KEYWORD:
@@ -192,6 +211,24 @@ def check(tu, path, words):
                 refuse(path, line, "`%s`, a literal not in a listed form (%s)" % (s[:40], "; ".join(w for _, w in LITERALS)))
         else:
             refuse(path, line, "`%s`, a token of no kind listed" % s)
+    code = [t for t in toks if t.kind != ci.TokenKind.COMMENT]
+    for i, t in enumerate(code):
+        if t.spelling == "[" and i + 1 < len(code) and code[i + 1].spelling == "[":
+            if [x.spelling for x in code[i + 2:i + 5]] not in [[a, "]", "]"] for a in ATTRIBUTES]:
+                refuse(path, t.location.line, "an attribute not on the list (%s): what the compiler does with it, the reading "
+                       "does not" % ", ".join("[[%s]]" % a for a in sorted(ATTRIBUTES)))
+        if t.spelling == "alignas" and not (len(code) > i + 3 and code[i + 1].spelling == "(" and code[i + 3].spelling == ")"
+                                            and re.match(r"[1-9][0-9]*$", code[i + 2].spelling)):
+            refuse(path, t.location.line, "`alignas` not in its listed form, `alignas( N )` with N a number written")
+    # a macro of a system header used here: only SYSTEM_MACROS (where `tu` keeps its macros: each is parsed so
+    # that holds this file, as well as where the class is read, subject.compiler_free and claims.py)
+    for c in tu.cursor.get_children():
+        if c.kind == ci.CursorKind.MACRO_INSTANTIATION and c.location.file is not None \
+                and os.path.realpath(c.location.file.name) == os.path.realpath(path):
+            d = c.referenced
+            if d is not None and d.location.file is not None and in_system(d.location) and c.spelling not in SYSTEM_MACROS:
+                refuse(path, c.location.line, NO_ASSERT if c.spelling in ("assert", "assert_perror") else
+                       "the macro %s, a system header's not listed (SYSTEM_MACROS)" % c.spelling)
 
 
 def program_file(tu, path):
@@ -208,17 +245,19 @@ def table():
     """The lists, as prover/README.md shows them."""
     out = ["| Of a file read | Accepted |", "| --- | --- |",
            "| bytes | UTF-8; a line ends with a newline alone; no control character but the tab; no trigraph; a "
-           "character beyond ASCII only in a comment, and none of U+%s |" % ", U+".join("%04X" % c for c in sorted(FORMATTING)),
-           "| a line spliced to the next (`\\` at its end) | on a `#define`'s lines; in a `/* */` comment where it makes no `*/` |"]
+           "character beyond ASCII only in a comment, and none of U+%s, nor of U+%s |" % (", U+".join("%04X" % c for c in sorted(FORMATTING)),
+           ", U+".join("%04X to U+%04X" % r for r in FORMATTING_RANGES)),
+           "| a line spliced to the next (`\\` at its end, spaces after it or not) | on a `#define`'s lines; in a `/* */` comment where it makes no `*/` |"]
     for w, (_, what) in DIRECTIVES.items():
         out.append("| `#%s` | %s%s |" % (w, what, "" if w in CLAIMS_DIRECTIVES else " (not in a claims file)"))
     out += ["| any other directive, or `%:` for `#` | refused |",
-            "| punctuation | %s; `#` and `##` only on a directive's lines |" % " ".join("`%s`" % p for p in sorted(PUNCTUATION)),
+            "| punctuation | %s; `#` only as a directive's mark (no `#` or `##` in a `#define`) |" % " ".join("`%s`" % p for p in sorted(PUNCTUATION)),
             "| keywords | %s |" % " ".join("`%s`" % k for k in sorted(KEYWORDS)),
             "| identifiers | ASCII letters, digits and `_`; none with `__` in it or `_` and a capital first but %s; not %s |"
             % (", ".join("`%s` (%s)" % kv for kv in RESERVED_ACCEPTED.items()), ", ".join("`%s`" % i for i in sorted(IDENTIFIERS_REFUSED))),
+            "| attributes | %s, and `alignas( N )` with N a number written; no other |" % ", ".join("`[[%s]]`" % a for a in sorted(ATTRIBUTES)),
             "| literals | %s |" % "; ".join(w for _, w in LITERALS) + " (forms in `accepted.LITERALS`)",
-            "| a system header's macro, in the text read or a claim | %s |" % " ".join("`%s`" % m for m in sorted(SYSTEM_MACROS))]
+            "| a system header's macro, in a file read | %s |" % " ".join("`%s`" % m for m in sorted(SYSTEM_MACROS))]
     return "\n".join(out) + "\n"
 
 

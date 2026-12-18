@@ -117,7 +117,8 @@ REFUSED = [
     ("a class template of two types", "#pragma once\ntemplate <typename T, typename U> class G { public: G( T n ) : v( n ) {}\n  bool invariant() const { return true; }\nprivate: T v; };\n", "not of one type and values of that type"),
     ("v4: a proved method that is not a way in calls a _checked one", gauge(extra="  void set_checked( uint32_t n ) { if ( n <= limit ) { level = n; } }\n  void fill() { set_checked( limit ); }"), "which is not a `_checked` way in"),
     ("v4: a proved method that is not a way in takes a _checked value", "#pragma once\n#include <cstdint>\nclass N_checked { public: N_checked( uint32_t n ) : v( n ) {}\n  uint32_t number() const { return v; }\n  bool invariant() const { return true; }\nprivate: uint32_t v; };\nclass A { public: A() : v( 0 ) {}\n  void set( N_checked n ) { v = n.number(); }\n  bool invariant() const { return true; }\nprivate: uint32_t v; };\n", "which is not a `_checked` way in"),
-    ("STRONG_CHECK (REQUIREMENTS_v5 has none)", gauge(extra="  void set_checked( uint32_t n ) { STRONG_CHECK( n <= limit, 0 ); level = n; }").replace("#pragma once\n", "#pragma once\n#define STRONG_CHECK( c, f ) __builtin_assume( c )\n", 1), "REQUIREMENTS_v5 has none"),
+    ("STRONG_CHECK (REQUIREMENTS_v5 has none)", gauge(extra="  void set_checked( uint32_t n ) { STRONG_CHECK( n <= limit, 0 ); level = n; }").replace("#pragma once\n", "#pragma once\n#define STRONG_CHECK( c, f ) __builtin_assume( c )\n", 1), "`__builtin_assume`, a name reserved"),
+    # (since 2026-12-18 refused earlier, by the identifier's list: accepted.py)
     ("a thrown value made of the state: what is thrown is not read", "#pragma once\n#include <cstdint>\n#include <stdexcept>\n#include <string>\nclass A { public: A() { n = 0; }\n  void f() { if ( n > 0 ) throw std::length_error( std::to_string( n ) ); }\n  bool invariant() const { return true; }\nprivate: uint32_t n; };\n", "a thrown value made of more than literals"),
     ("a throw of a number", "#pragma once\n#include <cstdint>\nclass A { public: A() { n = 0; }\n  void f() { if ( n > 0 ) throw 1; }\n  bool invariant() const { return true; }\nprivate: uint32_t n; };\n", "not of a value of a class"),
     ("a call of a method that may end the process (a call of one that may throw is read since 2026-12-04: sample/thrown)", "#pragma once\n#include <cstdint>\n#include <cstdlib>\nclass A { public: A() { n = 0; }\n  void f() { if ( n > 0 ) abort(); }\n  void g() { f(); }\n  bool invariant() const { return true; }\nprivate: uint32_t n; };\n", "which may end the process"),
@@ -2780,7 +2781,8 @@ def allowlist_cases():
     (a string, a «» name, a comment, a number before it, Lean's recovery after an error) read as Lean
     reads it; what the proofs say allowed; and the lists as prover/README.md shows them."""
     program, lib = parse_program()
-    env = dict(os.environ, LEAN_PATH=lib, PATH=os.path.dirname(os.path.abspath(LEAN)) + os.pathsep + os.environ.get("PATH", ""))
+    env = dict(os.environ, LEAN_PATH=lib, PATH=os.path.dirname(os.path.abspath(LEAN)) + os.pathsep + os.environ.get("PATH", ""),
+               LEAN_SYSROOT=subprocess.run([LEAN, "--print-prefix"], capture_output=True, text=True).stdout.strip())
     readme = open(os.path.join(HERE, "README.md"), encoding="utf-8").read()
     table = subprocess.run([sys.executable, os.path.join(HERE, "allowlist.py"), "--table"], capture_output=True, text=True).stdout
     check("allow-list: prover/README.md shows the lists as allowlist.py holds them (allowlist.py --table)", table and table in readme,
@@ -2854,18 +2856,28 @@ def allowlist_cases():
             # (QUEUE item 81: what a list of the text's words let pass, refused because it is not on the list)
             ("planted: decide run as compiled code, `decide +native`", "theorem n : True := by decide +native\n", "`Lean.Parser.Tactic.posConfigItem`: syntax"),
             ("planted: the same by its configuration, `(config := { native := true })`",
-             "theorem n : True := by decide (config := { native := true })\n", "a tactic's configuration not on the list"),
+             "theorem n : True := by decide (config := { native := true })\n", "a tactic's configuration not in its listed form"),
             ("planted: a string literal", "def s := \"a\"\n", "`str`: syntax"),
             ("planted: a private theorem", "private theorem p : True := trivial\n", "`Lean.Parser.Command.private`: syntax"),
             ("planted: an example", "example : True := trivial\n", "`Lean.Parser.Command.example`: syntax"),
             ("planted: open, hiding", "open Nat hiding add\n", "`Lean.Parser.Command.openHiding`: syntax"),
             ("planted: a scoped notation", "scoped notation \"zero\" => (0 : Nat)\n", "`Lean.Parser.Command.notation`: a command"),
             ("planted: #exit, where Lean stops", "#exit\n", "`Lean.Parser.Command.exit`: a command"),
-            ("planted: a header with `prelude`", "", "`prelude`: a header")]:
+            ("planted: a header with `prelude`", "", "`prelude`: a header"),
+            # (the review of QUEUE 104, 5: a listed name for the whole configuration, a def that may say native := true)
+            ("a configuration by a def's name, `(config := contextual)` (the review of QUEUE 104, 5)",
+             "def contextual : Lean.Parser.Tactic.DecideConfig := { native := true }\ntheorem t : 10 < 20 := by decide (config := contextual)\n",
+             "a tactic's configuration not in its listed form"),
+            ("planted: the same, as `{ contextual with contextual := true }`",
+             "theorem t : 10 < 20 := by decide (config := { contextual with contextual := true })\n", "a tactic's configuration not in its listed form")]:
             code, out = said(("prelude\n" if "prelude" in name else head) + text + tail, "--any-import")
             check("allow-list: %s: refused before Lean elaborates it" % name, code == 1 and why in out, out[-300:])
         code, out = said("import Lean\n" + tail)
         check("allow-list: an import of Lean's own: refused", code == 1 and "import Lean: not the prover's library" in out, out[-300:])
+        os.makedirs(os.path.join(d, "proofs"))
+        open(os.path.join(d, "proofs", "Lean.lean"), "w").write("")       # (the review of QUEUE 104, 6)
+        code, out = said("import Lean\n" + tail)
+        check("allow-list: an import of Lean's own, with a proofs/Lean.lean beside it: refused", code == 1 and "import Lean: not the prover's library" in out, out[-300:])
         for name, text in [
             ("a refused word in a comment, nested", "/- /- #eval 1 -/ macro -/\n-- syntax\n/-- elab -/\n"),
             ("comments after a space, a line's end and a comment's end", "def k := 1 -- macro\n/- a -/-- syntax\n/- b -//- elab -/\n"),
@@ -3710,7 +3722,7 @@ NO_DROP = [
     # and an attribute before a declared name, which is not its type (`cleanup` runs a call at the scope's end)
     ("an attribute before an object's name (the review, 2)", None,
      "Mark", "CLAIM( dropped )\n{\n  for ( uint32_t b : all<uint32_t>( 0, 9 ) ) {\n    __attribute__(( cleanup( free ) )) Mark m( b );\n    HOLDS( m.at( 11 ) == b );\n  }\n}\n",
-     "an attribute"),
+     "`__attribute__`, a keyword not on the list"),        # (since 2026-12-18 refused earlier: accepted.KEYWORDS)
     ("an attribute before a loop's variable (the review, 2)", None,
      "Mark", "CLAIM( dropped )\n{\n  for ( [[gnu::cleanup( free )]] uint32_t b : all<uint32_t>( 0, 9 ) ) {\n    Mark m( b );\n    HOLDS( m.at( 11 ) == b );\n  }\n}\n",
      "an attribute")]
@@ -3901,13 +3913,14 @@ REVIEWED_71 = [
 
 # The Fable review of 2026-12-18: the cases read alone (no Lean), FABLE above.
 FABLE_READS = [
-    ("3 (t8): a #if after a comment on its line, in a claims file", "Box", "t8", "claims", 1, "a `#if` line"),
+    ("3 (t8): a #if after a comment on its line, in a claims file", "Box", "t8", "claims", 1, "`#if`: a directive not on the list"),
+    # (since 2026-12-18 each of the next ones refused earlier, by the lists of accepted.py)
     # (since QUEUE 99, refused earlier, by the conditional's name no file defines: compiler_chosen finds the
     # directive by the same directive_marks, so the line after a comment is still seen)
     ("3 (t9): a #if after a comment on its line, in the class", "Box", "t9", "1", 2,
-     "box.h:11: #if tests __glibc_clang_prereq, which no file of the program read here defines"),
+     "box.h:11: `#if`: a directive not on the list"),
     ("3, planted: a %:ifdef (the digraph) after a comment on its line, in the class", "Gate", "p91", "1", 2,
-     "gate.h:14: #ifdef tests PROOC_RUN, which no file of the program read here defines"),
+     "gate.h:14: a directive by `%:`"),
     ("5 (reader-7): a memset of a bool array with 2", "Flags", "reader-7", "1", 2, "a memset of an array of bool with the byte 2"),
     ("5, planted: a memset of part of a bool array with 7", "Bits", "p93", "1", 2, "the bytes of an array of bool"),
     ("7 (reader-10): a throw of runtime_error under THROWS( std::logic_error )", "N2", "reader-10", "1", 2,
@@ -3937,10 +3950,10 @@ FABLE2_READS = [
     ("2, planted: a member specialized in a header the class's file includes", "kept_of", "p98", "1", 2,
      "a specialization of `kept_of`, a template of the set or of the prover's own (its member `number`)"),
     ("3 (cxx-1): a class of model/ whose field's type is chosen by #ifdef __clang__", "Wide", "cxx-1", "1", 2,
-     "__clang__, a macro the compiler defines"),
+     "`__clang__`, a name reserved"),     # (since 2026-12-18 refused earlier, here and below: accepted.py)
     ("3 (cxx-2): the same class read where it stands, its `needs` name chosen by #ifdef __clang__", "Wide", "cxx-2", "1", 2,
-     "__clang__, a macro the compiler defines"),
-    ("3 (cxx-4): a constant of a class of model/ that is __GNUC__", "Gate", "cxx-4", "1", 2, "__GNUC__, a macro the compiler defines"),
+     "`__clang__`, a name reserved"),
+    ("3 (cxx-4): a constant of a class of model/ that is __GNUC__", "Gate", "cxx-4", "1", 2, "`__GNUC__`, a name reserved"),
     ("3, planted: a `needs` name chosen by a flag (#ifdef SMALL_WORDS) in a header the class's file includes", "Wide", "p99", "1", 2,
      "#ifdef tests SMALL_WORDS, which no file of the program read here defines"),
     ("note (fc-noexc): a noexcept method that says pre, which failed the comparison's compile", "Desk", "fc-noexc", "1", 2,
@@ -3950,11 +3963,11 @@ FABLE2_READS = [
      "in a claim of every instance, `==`"),
     ("5, planted: `!=` of two T in a claim of every instance", "kept_of", "p101", "claims", 1, "in a claim of every instance, `!=`"),
     # The fresh review of QUEUE 97 to 102 (2026-12-18): each PROVED on the fixes before it, false as g++ builds it.
-    ("review F3 (r-f3): an #include whose name is made of __GNUC__", "Ring", "r-f3", "1", 2, "__GNUC__, a macro the compiler defines"),
+    ("review F3 (r-f3): an #include whose name is made of __GNUC__", "Ring", "r-f3", "1", 2, "`#include` not in its listed form"),
     ("review F4 (r-f4): `#ifndef W / #define W 1`, then #if W, which -DW=0 overrides", "Shelf2", "r-f4", "1", 2,
-     "#ifndef tests RING_WIDE, which a file #defines only where it is not yet defined"),
+     "shelf2.h:7: `#if`: a directive not on the list"),
     ("review F4, planted: the same default written `#if !defined( W )`", "Tally", "p-f4", "1", 2,
-     "#if tests TALLY_WIDE, which a file #defines only where it is not yet defined"),
+     "tally.h:5: `#if`: a directive not on the list"),
     ("review F6 (r-f6): a method declared `(pre)`, erased where called by the prover's -Dpre(x)=", "Odd", "r-f6", "1", 2,
      "a declaration named pre"),
     ("review F6, planted: a field named post", "Posted", "p-f6", "1", 2, "a declaration named post"),
@@ -4062,7 +4075,23 @@ ACCEPTED_REFUSED = [
     ("in a claims file, #define", GAUGE_CLAIMS, "#define X 1\n", "`#define`: a directive not on the list"),
     ("in a claims file, a digraph", GAUGE_CLAIMS, "%:include <cstdint>\n", "a directive by `%:`"),
     ("in a claims file, a bidi override", GAUGE_CLAIMS, "// \u2066 x\n", "reorders or hides text"),
-    ("in a claims file, _Pragma", GAUGE_CLAIMS, "_Pragma(\"once\")\n", "`_Pragma`")]
+    ("in a claims file, _Pragma", GAUGE_CLAIMS, "_Pragma(\"once\")\n", "`_Pragma`"),
+    # the review of QUEUE 104 (2026-12-18): each PROVED on its branch before these, and false as g++ built it
+    ("an attribute on a method, [[gnu::const]] (the review of QUEUE 104, 1)", DIAL,
+     "struct K { [[gnu::const, gnu::noinline]] unsigned f() const noexcept { return 1; } };\n", "an attribute not on the list"),
+    ("an attribute with a comment between its brackets (the review of QUEUE 104, 2)", DIAL,
+     "inline void f( unsigned n ) noexcept { [ /* a note */ [gnu::assume( n < 4u )]]; }\n", "an attribute not on the list"),
+    ("a name pasted by ## (the review of QUEUE 104, 3)", GAUGE, "#define GAUGE_GLUE( a, b ) a##b\n", "`##`, a punctuation not on the list"),
+    ("planted: a string made by # in a #define", DIAL, "#define STR( a ) #a\n", "`#`, a punctuation not on the list"),
+    ("planted: alignas of a type", DIAL, "struct K { alignas( long double ) unsigned char b[16]; };\n", "`alignas` not in its listed form"),
+    ("planted: [[noreturn]]", DIAL, "[[noreturn]] void stop() noexcept;\n", "an attribute not on the list"),
+    ("a system header's macro not listed, in a class of model/", GAUGE, "static const unsigned long long K = UINTPTR_MAX;\n",
+     "the macro UINTPTR_MAX, a system header's not listed"),
+    ("a splice with spaces after its `\\`, in a // comment (the review of QUEUE 104, 7)", DIAL, "// a \\  \nstatic const int k = 1;\n",
+     "in a `//` comment"),
+    ("an octal escape after \\0 in a string (the review of QUEUE 104, 8)", DIAL, "static const char* s = \"\\012\";\n",
+     "a literal not in a listed form"),
+    ("planted: `module`, a later standard's word", DIAL, "static const int module = 1;\n", "`module`, a name reserved")]
 ACCEPTED_READ = [
     ("a character beyond ASCII in a comment", DIAL, "/* \u00e9 \u2014 */\n"),
     ("a splice in a /* */ comment", DIAL, "/* a \\\n b */\n"),
@@ -4094,6 +4123,18 @@ def accepted_cases():
     for what, (klass, rel, at), text, expect in ACCEPTED_REFUSED:
         got, out = prove(with_env(replace(rel, at, at + text), READ_ONLY="claims" if rel.startswith("claims/") else "1"), klass)
         check("accepted: %s: refused" % what, got != 0 and expect in out, "(exit %d) %s" % (got, out.strip()[-300:]))
+    # a file of model/ the class includes is the program's, held to every list: not the prover's own because it
+    # is where the prover's own are (the review of QUEUE 104, 4)
+    def sneak(work):
+        open(os.path.join(work, "model", "Sneak.hpp"), "w").write("#pragma once\n#ifdef __clang__\n#define SPAN 0u\n#else\n#define SPAN 3u\n#endif\n")
+        replace("model/Gauge.hpp", "#include <cstdint>\n", "#include <cstdint>\n#include \"Sneak.hpp\"\n")(work)
+    got, out = prove(with_env(sneak, READ_ONLY="1"), "Gauge")
+    check("accepted: a file of model/ not the prover's own, included, held to the lists (the review of QUEUE 104, 4): refused",
+          got != 0 and "Sneak.hpp:2: `__clang__`, a name reserved" in out, "(exit %d) %s" % (got, out.strip()[-300:]))
+    import claims_reader
+    have = {d: sorted(f for f in os.listdir(os.path.join(HERE, d)) if f.endswith(".h") or f == "Bytes.hpp") for d in claims_reader.TRUSTED_FILES}
+    check("accepted: claims_reader.TRUSTED_FILES names each .h of model/ and trusted/, and model/Bytes.hpp, and no other", have ==
+          {d: sorted(n) for d, n in claims_reader.TRUSTED_FILES.items()}, str(have))
     for what, (klass, rel, at), text in ACCEPTED_READ:
         got, out = prove(with_env(replace(rel, at, at + text), READ_ONLY="1"), klass)
         check("accepted: %s: read" % what, got == 0, "(exit %d) %s" % (got, out.strip()[-300:]))

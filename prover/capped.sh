@@ -39,8 +39,11 @@ if [ -n "$writes" ]; then
     unshare --user --map-current-user --mount --net --pid --fork --mount-proc true 2> /dev/null \
         || { echo "capped: cannot start: no user namespace to keep $1 from writing outside $writes (set LEAN_CAP=none to run it uncapped and unsealed)" >&2; exit 2; }
     prog=$(command -v "$1") || { echo "capped: cannot start: no program $1" >&2; exit 2; }
+    dir=$(cd "$(dirname "$prog")" && pwd -P); shift
+    # (the program by the directory kept, its links resolved: reached through a link under /tmp or /var/tmp,
+    # which the seal empties, it is not found there: seen 2026-12-18)
     set -- unshare --user --map-current-user --keep-caps --mount --net --pid --fork --mount-proc sh -c "$SEAL" \
-        "$(cd "$writes" && pwd -P)" "$(pwd -P)" "$(cd "$(dirname "$prog")" && pwd -P)" "$@"
+        "$(cd "$writes" && pwd -P)" "$(pwd -P)" "$dir" "$dir/$(basename "$prog")" "$@"
 fi
 # systemd-run missing gives the same refusal: else the shell's own "not found", exit 127, says less.
 { [ -S "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/bus" ] && command -v systemd-run > /dev/null; } \
