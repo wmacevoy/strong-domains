@@ -183,7 +183,11 @@ def main():
                 written += stage.written(k, s, args.steps)
     os.makedirs(args.out, exist_ok=True)       # everything is read before anything is written
     for name, text in written:
-        open(os.path.join(args.out, name), "w").write(text)
+        # by a rename: the claims of a class proved beside this one, in a run of its own, read this tree
+        # (prove_many.py), and see it whole, before or after
+        path = os.path.join(args.out, name)
+        open(path + ".part.%d" % os.getpid(), "w").write(text)
+        os.replace(path + ".part.%d" % os.getpid(), path)
         print("prooc: %s/%s" % (args.out, name))
     return 0
 

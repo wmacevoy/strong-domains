@@ -32,7 +32,11 @@ mkdir -p build gen
 "$PYTHON" -W ignore "$home/clang_edge.py" --target "$CXX" || { echo "FAIL: $CXX and the Clang the prover reads with differ on the target (above)"; exit 1; }
 export LEAN_PATH=build
 if [ -z "$READ_ONLY" ]; then
-    cp "$home/ProocCore.lean" "$home/Prooc.lean" "$home/Network.lean" "$home/NetworkFacts.lean" "$home/Frames.lean" "$home/Cxx.lean" "$home/Audit.lean" build/      # lean reads only what is under the directory it runs in
+    # (each put in place by a rename, and only where it differs: runs of this script side by side, as
+    # judge.sh makes them, share build/, and a file rewritten in place under a Lean that has it open is
+    # a file that Lean reads half of)
+    put() { cmp -s "$1" "$2" || { cp "$1" "$2.part.$$" && mv -f "$2.part.$$" "$2"; }; }
+    for f in ProocCore Prooc Network NetworkFacts Frames Cxx Audit; do put "$home/$f.lean" "build/$f.lean"; done      # lean reads only what is under the directory it runs in
     # The prelude (ProocCore, the neutral core, and Prooc, C++'s primitives over it), the network (Network: a model with a Strong::Term imports it), Cxx (the C++'s meaning) and the audit
     # are made once for each text of them and each Lean, and kept
     # (PROVER_CACHE; the prover's own build/cache if not set), so that a run starts with them made:
@@ -49,12 +53,12 @@ if [ -z "$READ_ONLY" ]; then
             || { rm -rf "$made"; echo "FAIL: the prelude, the network or the audit does not compile"; exit 1; }
         mv -T "$made" "$cache" 2>/dev/null || rm -rf "$made"      # another run made it first: the same
     fi
-    cp "$cache/ProocCore.olean" build/ProocCore.olean
-    cp "$cache/Prooc.olean" build/Prooc.olean
-    cp "$cache/Network.olean" build/Network.olean
-    cp "$cache/NetworkFacts.olean" build/NetworkFacts.olean     # (proved, not trusted: what a proof of an exchange may use)
-    cp "$cache/Frames.olean" build/Frames.olean                 # (the bytes around a cipher: an exchange over Strong::Frames imports it)
-    cp "$cache/Cxx.olean" build/Cxx.olean                       # (what the C++ means: a class's reading is checked against it, queue item 63)
+    put "$cache/ProocCore.olean" build/ProocCore.olean
+    put "$cache/Prooc.olean" build/Prooc.olean
+    put "$cache/Network.olean" build/Network.olean
+    put "$cache/NetworkFacts.olean" build/NetworkFacts.olean     # (proved, not trusted: what a proof of an exchange may use)
+    put "$cache/Frames.olean" build/Frames.olean                 # (the bytes around a cipher: an exchange over Strong::Frames imports it)
+    put "$cache/Cxx.olean" build/Cxx.olean                       # (what the C++ means: a class's reading is checked against it, queue item 63)
     audit=$cache/audit
     PROVER_PARSE=$cache/parse; export PROVER_PARSE      # (lean.sh holds each file it is given to the allow-list by it)
 fi
@@ -180,6 +184,23 @@ prove_exchange() {
 }
 files=""       # --file NAME=FILE of each domain read so far in this run (claims.py)
 before=""      # each domain proved so far in this run, NAME:CXXNAME:KIND: a proof file of a later one may use it
+# PROVE_AFTER="A B ...": the classes proved before these in this run, in that order, by other runs of this
+# script (judge.sh's, side by side): their entries in files and before, as the loop below makes them,
+# and nothing else of them is read or made here. The caller answers for each having been proved in
+# this run before a class that uses it starts (prove_many.py waits for it).
+for c in $PROVE_AFTER; do
+    if [ -f "claims/$c.claims.cpp" ] && { [ ! -f "from/$c" ] || grep -q '^codec \|^frames$' "from/$c"; } && [ ! -f "model/$c.hpp" ]; then continue; fi
+    kind=""; cname=""
+    if [ -f "from/$c" ]; then
+        read -r rel kind cname < "from/$c"
+        [ "$kind" = class ] || { [ "$kind" = function ] && [ -n "$cname" ]; } || cname="$c"
+        source="$SUBJECT/$rel"
+    else
+        source="model/$c.hpp"
+    fi
+    files="$files --file $c=$source"
+    before="$before $c:${cname:-$c}:${kind:-class}"
+done
 # The flags a class's claims are compiled and read with (both where they are proved and in the read
 # step of the narrow check), stubbing as empty each file its header includes that is not there.
 claims_flags() {
