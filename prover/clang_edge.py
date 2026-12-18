@@ -187,6 +187,9 @@ def _items(tu, f):
     return out
 
 
+# What <cassert>'s assert calls where its test fails, by the C libraries' names: code that names one is
+# an assert, however it is spelled (the macro, assert_perror, a macro of the program's around it, a paste).
+ASSERT_FAILS = ("__assert_fail", "__assert_rtn", "_assert", "__assert", "__assert2", "__assert_perror_fail", "_wassert")
 NO_ASSERT = ("an assert (<cassert>'s macro): a build with NDEBUG compiles it away, and what follows would rest on a "
              "test not made; a proved class says what it needs with pre( ... ) or THROWS( ... ) (QUEUE 103, the owner, 2026-12-18)")
 
@@ -267,7 +270,7 @@ def compiler_chosen(tu, files, allowed=()):
         return out - kept
     for f in files:     # (QUEUE 103, F5: the word, which a build's -DNDEBUG makes nothing, wherever it is written)
         for word, words, line in items[f]:
-            if "assert" in words:
+            if "assert" in words or "assert_perror" in words:
                 raise Unsupported("%s:%d: %s" % (os.path.basename(f), line, NO_ASSERT))
     plain, flags = set(allowed), set()
     for f, (word, words, line), inside in groups({CONTRACTS}):

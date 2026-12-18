@@ -20,7 +20,7 @@ import sys
 
 import cxx
 import clang_edge
-from clang_edge import NO_ASSERT, declared_at, Unsupported, in_system, operator_of
+from clang_edge import ASSERT_FAILS, NO_ASSERT, declared_at, Unsupported, in_system, operator_of
 from claims_reader import bare as bare_type, judged, key as cursor_key, only_child, step, widening
 from cxxtypes import ABI_V4, OPTIONS, OWN, READ, USED, BytesT, CipherT, ClassT, ClosedT, GenT, Int, TermT, TextT
 from cxx import (Byte, Call, Getter, Cmp, Compl, Conv, Count, Div, Elem, Lit, LNot, Logic, Name, NonZero,
@@ -2985,9 +2985,6 @@ def is_end(c):
     return system_call(c, ENDS) is not None
 
 
-# What <cassert>'s assert calls where its test fails, by the C libraries' names: a body that names one
-# is an assert, however it is spelled (the macro, a macro of the program's around it, a paste).
-ASSERT_FAILS = ("__assert_fail", "__assert_rtn", "_assert", "__assert", "__assert2", "__assert_perror_fail", "_wassert")
 
 
 def no_assert(cursor):
@@ -3655,6 +3652,8 @@ def read_method(cursor, klass):
     m = cxx.Method(cursor.spelling, cursor.is_const_method(), cursor.access_specifier == ci.AccessSpecifier.PUBLIC,
                    None if rt.get_canonical().kind == TK.VOID or unread else term or typ(klass, rt, cursor), place=where(cursor))
     m.decl = declared_at(cursor)
+    if cursor.access_specifier == ci.AccessSpecifier.PROTECTED:
+        m.protected = True
     if unread:
         m.unread = plain_type(rt)
     read_params(cursor, klass, m)

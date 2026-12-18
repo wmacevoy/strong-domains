@@ -173,18 +173,25 @@ FRAMED_STEPS = STEPS + ("receive_gives", "act_gives")
 
 
 def others_keep(k, steps):
-    """Refuse an end with a public method that is not const and not one of its steps, and that changes the
+    """Refuse an end with a public (or protected) method that is not const and not one of its steps, and that changes the
     end (model.changed_in: what the model writes `me := ...` by). What is claimed of an exchange is of runs
     of its steps alone; its user may call anything public, and a method that changes the end between steps
     makes a state no run has: a public `rewind()` setting the count back sealed one nonce twice, PROVED
     (the fresh review of QUEUE 97 to 102, F1; QUEUE 103). Held of every claim, not only the nonce's: such a
-    method may leave the end as it was (`write_head`, writing only the window it is lent), or not be."""
-    for m in k.methods:
-        if m.public and not m.const and m.name not in steps and changed_in([m.body])[0]:
-            sys.exit("exchange: refused: %s's %s, public and not const, changes the end, and is not one of its steps (%s): "
+    method may leave the end as it was (`write_head`, writing only the window it is lent), or not be. And
+    an end with a constructor that takes something: what it makes is no run's start."""
+    for m in k.methods:     # (protected too: a class derived from the end calls it, the fresh review of QUEUE 103, A)
+        if (m.public or m.protected) and not m.const and m.name not in steps and changed_in([m.body])[0]:
+            sys.exit("exchange: refused: %s's %s, %s and not const, changes the end, and is not one of its steps (%s): "
                      "what is claimed is of runs of its steps alone, and its user may call it between them (a "
-                     "`rewind()` seals one nonce twice); make it leave the end as it was, or not public"
-                     % (k.name, m.name, ", ".join(steps)))
+                     "`rewind()` seals one nonce twice); make it leave the end as it was, or private"
+                     % (k.name, m.name, "public" if m.public else "protected", ", ".join(steps)))
+    # A run starts from the end as its constructor of no arguments makes it (`start`): one made by another
+    # is in a state no run has (the fresh review of QUEUE 103: a receiver made keeping pub( 99 )).
+    for c in k.ctors:
+        if c.params:
+            sys.exit("exchange: refused: %s has a constructor that takes something: a run starts from the end as its "
+                     "constructor of no arguments makes it, and one made otherwise is in a state no run has" % k.name)
 
 
 def end(k):
@@ -314,8 +321,6 @@ def main():
     keeps_secrets(kb)
     if frames and c is not None:
         sys.exit("exchange: refused: an end over Strong::Frames and a codec: the wrapper writes the head")
-    for k in (ka, kb):
-        others_keep(k, FRAMED_STEPS if frames else WIRE_STEPS if c is not None else STEPS)
     wires = ""
     if c is not None:
         n = take_width(ka)
@@ -340,6 +345,8 @@ end %(a)s_%(b)s
        "imp": "" if c is None else "import %sModel\n" % c,
        "wiredoc": "" if c is None else (" As wire ends, each its `take` and `send`: what one sends\n"
                                         "is the head its method writes into the window it is lent, beside the body it gives back.")}
+    for k in (ka, kb):      # (after each end is read as its form: a refusal of the form says more, and first)
+        others_keep(k, FRAMED_STEPS if frames else WIRE_STEPS if c is not None else STEPS)
     out = os.path.join(gen, "%s_%sExchange.lean" % (a, b))
     with open(out, "w", encoding="utf-8") as f:
         f.write(text)

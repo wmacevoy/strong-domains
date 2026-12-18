@@ -622,6 +622,8 @@ class Method:
     method that has (so its model is given a number of rounds). `words`: its body's, as the
     compiler's tokenizer gives them (spike-tree/tree.py checks its tree against them)."""
 
+    protected = False   # set (and so in its tree) only where so: a class derived from it reaches it (exchange.py, QUEUE 103)
+
     def __init__(self, name, const, public, result, place=""):
         self.name, self.const, self.public, self.result, self.place = name, const, public, result, place
         self.decl = ""              # its declaration (clang_edge.declared_at), set by the reader

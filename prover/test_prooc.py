@@ -3317,9 +3317,42 @@ def frames_cases():
             check("frames: lint: " + name, r.returncode == code and expect in r.stdout + r.stderr, "(exit %d) %s" % (r.returncode, (r.stdout + r.stderr)[-400:]))
 
 
+def others_keep_cases():
+    """QUEUE 103, F1 (a), read alone (no Lean): the ends read (READ_ONLY=1), then exchange.py, of each case laid
+    over the copy: an end's public or protected method that is not a step and changes it, or a constructor that
+    takes something, refused; the sample's ends accepted (write_head leaves the end as it was). Each case was
+    PROVED (r-f1, p103-f1, rv103-a) or read and accepted (rv103-ctor) before."""
+    for what, case, expect in (
+            ("the sample: accepted", None, "exchange: wrote"),
+            ("review F1 (r-f1): a public rewind(): refused", "r-f1", "Sender's rewind, public and not const, changes the end"),
+            ("review F1, planted (p103-f1): a public forget(): refused", "p103-f1", "Receiver's forget, public and not const, changes the end"),
+            ("review of 103, A (rv103-a): a protected rewind(), called by a derived class: refused", "rv103-a",
+             "Sender's rewind, protected and not const, changes the end"),
+            ("review of 103 (rv103-ctor): a receiver made by a constructor that takes something: refused", "rv103-ctor",
+             "Receiver has a constructor that takes something")):
+        with tempfile.TemporaryDirectory() as d:
+            work = os.path.join(d, "w")
+            shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("build", "gen", "__pycache__"))
+            if case:
+                fable(case)(work)
+            env = dict(os.environ, LEAN=LEAN, PYTHON=sys.executable, SUBJECT=os.path.join(work, "sample"), READ_ONLY="1")
+            r = subprocess.run(["sh", os.path.join(work, "prove.sh"), "Head", "Sender", "Receiver"], capture_output=True, text=True, env=env)
+            if r.returncode != 0:
+                check("others keep: %s: the ends read" % what, False, (r.stdout + r.stderr)[-300:])
+                continue
+            r = subprocess.run([sys.executable, os.path.join(work, "exchange.py"), "Sender", "Receiver", "--codec", "Head", "-o",
+                                os.path.join(work, "gen")], capture_output=True, text=True)
+            check("others keep: " + what, (r.returncode == 0) == (case is None) and expect in r.stdout + r.stderr,
+                  "(exit %d) %s" % (r.returncode, (r.stdout + r.stderr)[-300:]))
+
+
 ONE_END_USE = """#include <cstdint>
+#include <optional>
+#include <utility>
 #include "../strong/sender.h"
-Strong::Term by_value( Sender s ) noexcept { return s.act( Strong::pub( 1 ) ); }
+struct Box { Sender s; };
+struct Two { Sender s[1]; };
+DECLS
 Strong::Term step( Sender& s ) noexcept
 {
   BYPASS
@@ -3330,38 +3363,63 @@ Strong::Term step( Sender& s ) noexcept
 
 def one_end_cases():
     """QUEUE 103, F1 (b): lint.py (EXCHANGE_ENDS) refuses a copy or a move of an end of an exchange of any
-    form, outside the claims; the sample's sender used in place is accepted. (Seen red, 2026-12-18: with
-    rules/one_end.py's refusals taken out, each linted ok.)"""
+    form, or of what holds one, outside the claims files (CLAIMS); the sample's sender used in place is
+    accepted. The review's cases (the fresh review of QUEUE 103, construct 3) among them, each linted ok
+    and shown sealing nonce 0 twice under g++ before. (Seen red, 2026-12-18: with rules/one_end.py's
+    refusals taken out, each linted ok.)"""
+    copied = "which holds an end of an exchange, copied or moved"
     with tempfile.TemporaryDirectory() as d:
         p = os.path.join(d, "p")
-        os.makedirs(os.path.join(p, "strong"))
-        os.makedirs(os.path.join(p, "weak"))
+        for sub in ("strong", "weak", "claims"):
+            os.makedirs(os.path.join(p, sub))
         os.makedirs(os.path.join(d, "inc"))
         for f in ("term.h", "subarray.h"):     # (the trusted files, as the system's: INCLUDE)
             shutil.copy(os.path.join(HERE, "trusted", f), os.path.join(d, "inc", f))
         open(os.path.join(p, "strong", "sender.h"), "w").write(open(os.path.join(HERE, "sample", "exchange", "sender.h")).read()
                                                                .replace('#include "../strong/', '#include "'))
-        for name, bypass, claims, code, expect in (
-                ("used in place: accepted", "", False, 0, "lint: ok"),
-                ("copied, and the copy driven: refused", "Sender c = s; (void)c.act( Strong::pub( 2 ) );", False, 1,
-                 "Sender, an end of an exchange, copied or moved"),
-                ("moved: refused", "Sender m = static_cast<Sender&&>( s ); (void)m.act( Strong::pub( 2 ) );", False, 1,
-                 "Sender, an end of an exchange, copied or moved"),
-                ("handed by value: refused", "(void)by_value( s );", False, 1, "Sender, an end of an exchange, copied or moved"),
-                ("assigned a fresh one: refused", "s = Sender();", False, 1, "Sender::operator=, an end of an exchange assigned"),
-                ("copied in a claims file: accepted", "Sender c = s; (void)c.act( Strong::pub( 2 ) );", True, 0, "lint: ok")):
-            for f in os.listdir(os.path.join(p, "weak")):
-                os.remove(os.path.join(p, "weak", f))
-            text = ONE_END_USE.replace("BYPASS", bypass)
-            if claims:      # (the copy in the claims; the use itself in place)
-                open(os.path.join(p, "weak", "x.claims.cpp"), "w").write(text.replace("by_value", "unused").replace("step(", "seen("))
-                text = ONE_END_USE.replace("BYPASS", "")
-            text = text if "by_value( s )" in bypass or claims else text.replace(
-                "Strong::Term by_value( Sender s ) noexcept { return s.act( Strong::pub( 1 ) ); }\n", "")
-            open(os.path.join(p, "weak", "use.cc"), "w").write(text)
+        copy = "Sender c = s; (void)c.act( Strong::pub( 2 ) );"
+        for name, decls, bypass, where, code, expect in (
+                ("used in place: accepted", "", "", "", 0, "lint: ok"),
+                ("copied, and the copy driven: refused", "", copy, "", 1, "Sender, " + copied),
+                ("moved: refused", "", "Sender m = static_cast<Sender&&>( s ); (void)m.act( Strong::pub( 2 ) );", "", 1, copied),
+                ("handed by value: refused", "Strong::Term by_value( Sender e ) noexcept { return e.act( Strong::pub( 1 ) ); }",
+                 "(void)by_value( s );", "", 1, copied),
+                ("assigned a fresh one: refused", "", "s = Sender();", "", 1, "Sender::operator=, which holds an end"),
+                # (the fresh review of QUEUE 103, construct 3: each linted ok on 524314d)
+                ("review 1: copied into an aggregate, `Box b{ s }`: refused", "", "Box b{ s }; (void)b.s.act( Strong::pub( 2 ) );", "", 1,
+                 "copied into a braced list"),
+                ("review 2: a class holding an end copied: refused", "", "Box b{}; Box c = b; (void)c.s.act( Strong::pub( 2 ) );", "", 1,
+                 "Box, " + copied),
+                ("review 2: an array of one end, in a class, copied: refused", "", "Two t{}; Two u = t; (void)u.s[0].act( Strong::pub( 2 ) );",
+                 "", 1, "Two, " + copied),
+                ("review 2: a structured binding of a class holding an end: refused", "", "Box b{}; auto [e] = b; (void)e.act( Strong::pub( 2 ) );",
+                 "", 1, "holds an end of an exchange"),
+                ("review 2: a class holding an end assigned a fresh one: refused", "", "Box b{}; b = Box();", "", 1,
+                 "Box::operator=, which holds an end"),
+                ("review 3: a class derived from an end: refused", "struct D : Sender {};", "", "", 1, "a class derived from what holds an end"),
+                ("review 4: a lambda capturing the end by value: refused", "",
+                 "auto f = [s]() mutable { return s.act( Strong::pub( 2 ) ); }; (void)f();", "", 1, "a lambda that captures `s`"),
+                ("review 4, planted: a lambda capturing by `=`: refused", "",
+                 "auto f = [=]() mutable { return s.act( Strong::pub( 2 ) ); }; (void)f();", "", 1, "a lambda that captures `s`"),
+                ("review 5: a function template of the program's handed the end: refused",
+                 "template <typename T> T dup( const T& x ) { return x; }", "Sender c = dup( s ); (void)c.act( Strong::pub( 2 ) );", "", 1,
+                 "dup, a function template, handed what holds an end"),
+                ("review 6: a program file named *.claims.cpp, not under CLAIMS: refused", "", copy, "weak/x.claims.cpp", 1, "Sender, " + copied),
+                ("review 7: std::swap of two ends: refused", "", "Sender t; std::swap( s, t );", "", 1, "swap, a function template, handed"),
+                ("review 7: std::optional of an end: refused", "", "std::optional<Sender> o; o.emplace(); o.emplace();", "", 1,
+                 "of a system header's template holding an end"),
+                ("copied in a claims file under CLAIMS: accepted", "", copy, "claims/x.claims.cpp", 0, "lint: ok")):
+            for sub in ("weak", "claims"):
+                for f in os.listdir(os.path.join(p, sub)):
+                    os.remove(os.path.join(p, sub, f))
+            text = ONE_END_USE.replace("DECLS", decls)
+            if where:       # (the copy there; the use itself in place)
+                open(os.path.join(p, where), "w").write(text.replace("BYPASS", bypass).replace("step(", "seen("))
+                bypass = ""
+            open(os.path.join(p, "weak", "use.cc"), "w").write(text.replace("BYPASS", bypass))
             r = subprocess.run([sys.executable, os.path.join(HERE, "lint.py")], capture_output=True, text=True,
                                env=dict(os.environ, SUBJECT=p, STRONG="strong", INCLUDE=os.path.join(d, "inc"), LINT_CACHE="off",
-                                        EXCHANGE_ENDS="Sender"))
+                                        EXCHANGE_ENDS="Sender", CLAIMS="claims"))
             check("one end: lint: " + name, r.returncode == code and expect in r.stdout + r.stderr,
                   "(exit %d) %s" % (r.returncode, (r.stdout + r.stderr)[-400:]))
 
@@ -4334,6 +4392,7 @@ elif sys.argv[1:2] == ["--trees"]:      # (while working: the trees' names, and 
     RED = []
 elif os.environ.get("ONLY") == "q103":     # (while working: QUEUE 103's cases alone; ONLY_LEAN=no: those with none)
     CASES.append(one_end_cases)
+    CASES.append(others_keep_cases)
     CASES.append(fable2_reads)
     CASES.append(reader_no_drop_cases)
     RED = [c for c in RED if ("F1" in c[0] or "Latch" in c[1]) and os.environ.get("ONLY_LEAN") != "no"]
@@ -4353,6 +4412,7 @@ elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every c
     CASES.append(ciphers)
     CASES.append(frames_cases)
     CASES.append(one_end_cases)
+    CASES.append(others_keep_cases)
     CASES.append(exchange_claims_cases)
     CASES.append(claims_scope_cases)
     CASES.append(claims_conversion_cases)
@@ -4389,6 +4449,7 @@ else:
     CASES.append(ciphers)
     CASES.append(frames_cases)
     CASES.append(one_end_cases)
+    CASES.append(others_keep_cases)
     CASES.append(exchange_claims_cases)
     CASES.append(claims_scope_cases)
     CASES.append(claims_conversion_cases)

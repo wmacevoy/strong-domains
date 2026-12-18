@@ -1072,15 +1072,23 @@ the C++ takes (since 2026-12-18, the Fable review of 2c30391, finding 1: a sende
 **What is claimed is of runs of the steps alone**, and the end's user may call anything public, or copy
 the end: a public `rewind()` setting the count back, or a copy, sealed one nonce twice though what is
 claimed was PROVED (the fresh review of QUEUE 97 to 102, F1). Since QUEUE 103 (2026-12-18) each is
-refused, in two places. **The class rule (`exchange.py`, every form):** a public method that is not
-const and not one of the end's steps (`receive` and `act`; a wire end's `take` and `send`; an end over
+refused, in two places. **The class rule (`exchange.py`, every form):** a public or protected method
+(a class derived from the end calls a protected one) that is not const and not one of the end's steps (`receive` and `act`; a wire end's `take` and `send`; an end over
 `Strong::Frames`'s `receive_gives` and `act_gives`) must leave the end as it was: its tree changes no
 field and calls no method that is not const (`model.changed_in`, what the model writes `me := ...`
 by). So `write_head`, writing only the window it is lent, passes, and `rewind()` is refused. Held of
-every claim, not only the nonce's (a receiver's `forget()` taking a term again is refused alike).
-**The program lint (`lint.py`, `EXCHANGE_ENDS=A:B`, the ends' classes):** nothing copies or moves an
-end (a constructor of it handed one, `operator=` of it), but in a claims file (`*.claims.cpp`), whose
-copies say what a run holds; unset, it checks nothing. Over `Strong::Frames`, `FRAMED_ENDS` holds
+every claim, not only the nonce's (a receiver's `forget()` taking a term again is refused alike). And
+an end has no constructor that takes something: a run starts from the end as its constructor of no
+arguments makes it. **The program lint (`lint.py`, `EXCHANGE_ENDS=A:B`, the ends' classes; `CLAIMS`,
+the directories of the claims files):** nothing copies or moves an end, nor what holds one (a class
+with an end as a field, an element or a base): no constructor of it handed one, no `operator=`, no
+variable or braced list made from one that is there already, no structured binding or lambda that
+copies one, no function template handed one (`std::swap`, the program's own), no system template
+made of one (`std::optional<E>`), no class derived from one; but in the claims files, whose copies
+say what a run holds. Unset, it checks nothing (`lint.py`'s head says what it does not see).
+**Trusted:** one pair of ends to a key, in one session: two ends of one name each made fresh seal
+from the same first nonce (seen by the fresh review of QUEUE 103; whether the lint should refuse a
+second one is the owner's call). Over `Strong::Frames`, `FRAMED_ENDS` holds
 that and more. A copy is refused by the lint and not by the class, as the claims and their run small
 copy ends; a class rule (`= delete`) would need a claims language that never copies, which was not
 taken (FINDINGS). What

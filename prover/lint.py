@@ -55,9 +55,10 @@ INCLUDE where else its `#include`s are found.
              no unresolved `receive` or `act` in a template, and the wrapper drives no other end:
              an end's bytes only through Strong::Frames (rules/through_frames.py).
   one end    An end of an exchange of any form (EXCHANGE_ENDS, its classes by ':') is one state
-  one state  from its constructor on: nothing copies or moves one, outside the claims
-             (`*.claims.cpp`) (rules/one_end.py). The class rule beside it, exchange.py's: an
-             end's public methods that are not its steps leave it as it was.
+  one state  from its constructor on: nothing copies or moves one, nor what holds one, outside
+             the claims files under CLAIMS (rules/one_end.py says each way refused, and what it
+             does not see). The class rule beside it, exchange.py's: an end's public and
+             protected methods that are not its steps leave it as it was.
   nothing    No method gives back a pointer or a reference to its own object's state, or a view
   leaves     or an iterator into it: what a class keeps is reached through its methods, while
              they run, and not after. Refused of a class under STRONG; said, each one, of any
@@ -333,7 +334,7 @@ def main():
     def under(word):        # a word for Clang, or a path, as it is wherever the root is
         return word.replace(root + os.sep, "<root>/").replace(root, "<root>")
     fixed.update(repr(([under(w) for w in flags], under(program.subject), program.strong_name, only, ci.conf.get_filename(),
-                       os.environ.get("WINDOW_POINTERS", ""), os.environ.get("ALIGNED_MAKERS", ""), os.environ.get("FRAMED_ENDS", ""), os.environ.get("EXCHANGE_ENDS", ""))).encode())
+                       os.environ.get("WINDOW_POINTERS", ""), os.environ.get("ALIGNED_MAKERS", ""), os.environ.get("FRAMED_ENDS", ""), os.environ.get("EXCHANGE_ENDS", ""), os.environ.get("CLAIMS", ""))).encode())
     if a_domain is not None:
         fixed.update(open(os.path.join(program.subject, os.environ["DOMAINS"]), "rb").read())
     cache = Cache(os.environ.get("LINT_CACHE") or os.path.join(here, "build", "lint"), fixed.hexdigest(), program.subject, root)

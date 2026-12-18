@@ -26,7 +26,7 @@ import re
 import clang.cindex as ci
 from clang.cindex import CursorKind as K, TypeKind as TK
 
-from clang_edge import NO_ASSERT, declared_at, directive_marks, in_system, operator_of, trigraph_at
+from clang_edge import ASSERT_FAILS, NO_ASSERT, declared_at, directive_marks, in_system, operator_of, trigraph_at
 from cxxtypes import Int
 from cxx import walk
 from cxx import (Bin, Cmp, Conv, Lit, LNot, Logic, Name,
@@ -416,7 +416,7 @@ def grammar(tu, source, files):
         if not mine(c):
             continue
         if c.kind == K.MACRO_INSTANTIATION:
-            if c.spelling == "assert":
+            if c.spelling in ("assert", "assert_perror"):
                 no(c.location.line, NO_ASSERT)
             d = c.referenced
             f = d.location.file if d is not None else None
@@ -440,6 +440,9 @@ def grammar(tu, source, files):
         if not (c.kind in (K.FUNCTION_DECL, K.FUNCTION_TEMPLATE) and at in claims and c.spelling == "claim_" + str(claims[at])):
             no(c.location.line, "%s `%s` at file scope" % (c.kind.name.lower().replace("_", " "), c.spelling))
         claims[at] = None       # (one function of each CLAIM)
+        for v in c.walk_preorder():     # (an assert by any spelling: the library's failure call, QUEUE 103)
+            if v.kind in (K.CALL_EXPR, K.DECL_REF_EXPR) and v.spelling in ASSERT_FAILS:
+                no(v.location.line, NO_ASSERT)
 
 
 def claim_name(m, no):
