@@ -1074,9 +1074,10 @@ the end: a public `rewind()` setting the count back, or a copy, sealed one nonce
 claimed was PROVED (the fresh review of QUEUE 97 to 102, F1). Since QUEUE 103 (2026-12-18) each is
 refused, in two places. **The class rule (`exchange.py`, every form):** a public or protected method
 (a class derived from the end calls a protected one) that is not const and not one of the end's steps (`receive` and `act`; a wire end's `take` and `send`; an end over
-`Strong::Frames`'s `receive_gives` and `act_gives`) must leave the end as it was: its tree changes no
-field and calls no method that is not const (`model.changed_in`, what the model writes `me := ...`
-by). So `write_head`, writing only the window it is lent, passes, and `rewind()` is refused. Held of
+`Strong::Frames`'s `receive_gives` and `act_gives`) must leave the end as it was, but by calling its steps: its tree changes no field and calls no
+method that is not const but a step or such a method (`model.changed_in`, what the model writes
+`me := ...` by; a plain end's `take`, which calls `receive` and `write_head`, passes: its user may
+call the step itself). So `write_head`, writing only the window it is lent, passes, and `rewind()` is refused. Held of
 every claim, not only the nonce's (a receiver's `forget()` taking a term again is refused alike). And
 an end has no constructor that takes something: a run starts from the end as its constructor of no
 arguments makes it. **The program lint (`lint.py`, `EXCHANGE_ENDS=A:B`, the ends' classes; `CLAIMS`,

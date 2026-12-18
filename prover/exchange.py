@@ -178,10 +178,20 @@ def others_keep(k, steps):
     of its steps alone; its user may call anything public, and a method that changes the end between steps
     makes a state no run has: a public `rewind()` setting the count back sealed one nonce twice, PROVED
     (the fresh review of QUEUE 97 to 102, F1; QUEUE 103). Held of every claim, not only the nonce's: such a
-    method may leave the end as it was (`write_head`, writing only the window it is lent), or not be. And
+    method may leave the end as it was (`write_head`, writing only the window it is lent), or change it only by
+    calling its steps (a plain end's `take`, which calls `receive`: its user may call the step itself). And
     an end with a constructor that takes something: what it makes is no run's start."""
+    # The methods that leave the end as it was but by calling its steps: found as a least fixed point, each
+    # method's calls of those already found not counted (`write_head`, called by `take`, is one).
+    keep, grew = set(steps), True
+    while grew:
+        grew = False
+        for m in k.methods:
+            if m.name not in keep and not changed_in([m.body], keep)[0]:
+                keep.add(m.name)
+                grew = True
     for m in k.methods:     # (protected too: a class derived from the end calls it, the fresh review of QUEUE 103, A)
-        if (m.public or m.protected) and not m.const and m.name not in steps and changed_in([m.body])[0]:
+        if (m.public or m.protected) and not m.const and m.name not in keep:
             sys.exit("exchange: refused: %s's %s, %s and not const, changes the end, and is not one of its steps (%s): "
                      "what is claimed is of runs of its steps alone, and its user may call it between them (a "
                      "`rewind()` seals one nonce twice); make it leave the end as it was, or private"

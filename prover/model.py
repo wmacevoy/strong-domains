@@ -12,9 +12,10 @@ from cxx import (Byte, Call, Getter, Cmp, Compl, Conv, Count, Div, Elem, Lit, LN
 from cxxtypes import CipherT, ClassT, ClosedT, GenT, TermT, TextT, binders, convert, dom_op, lean_name, part_states, result_type, seen_by_laws, laws_var
 
 
-def changed_in(nodes):
+def changed_in(nodes, but=()):
     """What statements assign: (whether the object, the names of locals and parameters). Whether the object is
-    changed is what the model writes `me := ...` by: exchange.py holds an end's other methods to it (QUEUE 103)."""
+    changed is what the model writes `me := ...` by: exchange.py holds an end's other methods to it (QUEUE 103),
+    a call of one of the methods named in `but` (an end's steps) not counted as a change."""
     me, names = False, set()
     for top in nodes:
         if top is None:
@@ -31,7 +32,8 @@ def changed_in(nodes):
                     me = True
             if isinstance(x, Call):     # what it is lent for writing is written back (own_call: each a name, or a sub())
                 names.update(a.view if isinstance(a, Sub) else a.x for (n, _), a in zip(x.method.params, x.args) if n in x.method.lent)
-            if isinstance(x, (Memset, Memcpy, Fill, FieldDo, TextPush, TextClear, TextFrom)) or (isinstance(x, Call) and not x.method.const) or \
+            if isinstance(x, (Memset, Memcpy, Fill, FieldDo, TextPush, TextClear, TextFrom)) or \
+                    (isinstance(x, Call) and not x.method.const and x.method.name not in but) or \
                     (isinstance(x, OutCall) and x.contract["writes"]):
                 me = True
     return me, names
