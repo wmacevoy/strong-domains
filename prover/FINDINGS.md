@@ -1,3 +1,55 @@
+## 2026-12-18 — an independent review of the prover at 2c30391 (round 2): five false PROVEDs (rows 44 to 48)
+
+**What happened.** A second independent review (Claude Fable, 2026-12-18;
+`docs/reviews/2026-12-18-fable-soundness-2.md`, verbatim, with a second agent's verdict on each
+finding) ran the prover on small subjects of its own and set g++ beside each; the proof gate was not
+probed. The second agent ran every reproduction again from a clean worktree at `2c30391` (main's
+head), with `PROOF_CACHE=off` and the seal on, each witness under g++ 14 with
+`-fsanitize=address,undefined`. Five ways print PROVED of what g++ shows false or unsafe (rows 44 to
+48 of the table below), each seen both ways:
+
+- *Row 44, the exchange (`exchange.py` `one_call`, `Network.lean`'s reading of `none`).* An end whose
+  `receive` or `act` says `pre( ... )` is modelled `none` where the `pre` is broken, and `Network.Reach`
+  reads `none` as a step that does not happen; but the caller of an end is the network or the end's
+  user, which no proof covers, and the C++ compiles the `pre` as nothing. A sealer with a one-byte
+  count and `pre( count < 255 )`: `PROVED Sealer_Sink ... in every run the network can make`; g++, its
+  user acting 257 times: a nonce sealed twice, the key and every value known. A desk with
+  `pre( addr < 100 )` on `receive`: PROVED "the address noted is below 100"; the network hands 666.
+  `ingress.py` refuses such a program, but `prove.sh` does not run it.
+- *Row 45, the claims reader (`claims_reader.no_specializations`).* A member of a class template
+  explicitly specialized for one instance (`template <> inline bool kept_of<uint32_t, 0, 100>::least()`,
+  after the class, in its file) is not refused: the specialized cursor's template is the member, not
+  the set's template, and the call is read as the template's. PROVED "only 0 is the least"; g++: 57 is.
+- *Row 46, what is read against what is compiled (`reader.py`, `subject.py`, `reading.py` against
+  `prove.sh`'s `$CXX`).* libclang preprocesses with its own predefined macros and no build flags; the
+  program is compiled by g++. `#ifdef __clang__` choosing a typedef outside the class, or
+  `static const uint32_t K = __GNUC__;` in a class of `model/`, is PROVED (once with `reading checked`)
+  of Clang's text; g++ runs the other.
+- *Row 47, `prove.sh`'s `uses` loop (and `replay.py`'s key of a used class by its generated Lean).* A
+  class that uses U asks only that `build/UProof.olean` exists; U's model and laws in `gen/` and
+  `build/` are of the last run that named U. Changed after it was proved, and not named before its
+  user in this run (alone, or every class named in the wrong order), U is used stale: Dial PROVED on
+  Percent's old model, `Dial::mark` indexing 945 of 101 (UBSan); Box PROVED on Cap's old model and on
+  its old laws, `b.get() = 1000000` where the claim says at most 100. Cache off, the same.
+- *Row 48, the claims reader (`ProofReader.cond`, generic branch).* In a `CLAIM_OF_EVERY`, `==` of two
+  values of T is written as Lean's `=`; at a floating T, `k.number() == k.number()` is false at NaN.
+  PROVED of every instance; g++ at `kept_of<double, 0.0, 1.0>`: FALSE.
+
+Also confirmed, failing closed: a `pre` on a method with a parameter named `from` (or `given`) makes a
+model Lean refuses (`model.py` `pre_def` finds parameters by `(\w+) :`, missing `«from»`), and a
+`noexcept` method with a `pre` fails the comparison's compile (`-Werror=terminate` at `prooc_pre`).
+Plausible, not run: a wire end's `take`/`send` modelled only at a window of zeros (finding 6); widths
+from Clang's host target (7); a header not found read as empty (8); 7 and 8 are of row 46's class.
+The consumers pinned in `tools/` were read for each pattern at their pins: none is used, and each
+proves a used class before its user in one run.
+
+**What it changed.** Nothing in the prover yet: each is a ready, unbuilt row of `docs/QUEUE.md`
+(items 97 to 101; 102 for the two fail-closed defects), each done when its review case is seen
+refused. Until they are built, a PROVED of an exchange whose end says `pre`, of a class template with
+a member specialized in its file, of text that differs by compiler macro, of a class proved without
+its used classes named before it in the same run, or of a `CLAIM_OF_EVERY` comparing T by `==`,
+says less than it seems.
+
 ## 2026-12-18 — the Fable review's findings fixed by class: QUEUE items 89, 90, 91, 93, 94, 95 (rows 39, 40, 41, 43)
 
 **What happened.** Each finding of the review (the entry below) is fixed as a class, by the simplest
@@ -564,6 +616,11 @@ longer proved, by what the last column says.
 | 41 | 2026-12-18 Fable review, 3 | a preprocessor line after a comment on its line not seen (`subject.no_directives`, the claims grammar: `#` first among Clang's tokens), so Clang reads one branch of `__glibc_clang_prereq` and g++ compiles the other, in a class and in a claims file | QUEUE item 91, 2026-12-18: a `#` with nothing but comments before it on its line is a directive (`clang_edge.directive_marks`); `fable_reads` |
 | 42 | 2026-12-18 Fable review, 4 | `outside … gives` gives no answer in [2^63, 2^64): `Prooc.pick` takes it by `toInt` (the trusted part; `model.py`), so an 8-byte array indexed by the answer's top bits proved safe | not yet: QUEUE item 92, the owner's call |
 | 43 | 2026-12-18 Fable review, 5 | `memset` of a `bool` array with 2 modelled as the byte 2 (the class reader and the model), where C++ is undefined: `first() <= 1` proved, g++ -O0 gives 2 | QUEUE item 93, 2026-12-18: a bool array's memset only of 0 or 1, and no place of bytes (`reader.byte_place`); `fable_reads` |
+| 44 | 2026-12-18 Fable review of 2c30391, 1 | an exchange end's `receive`/`act` with `pre( ... )`: the model is `none` where it is broken and `Network.Reach` drops that step, though the network and the end's user are callers no proof covers (`exchange.py` `one_call`; `Network.lean`): a sealer's count coming round, "no nonce twice" proved | not yet: QUEUE item 97 |
+| 45 | 2026-12-18 Fable review of 2c30391, 2 | a member of a class template explicitly specialized for one instance, in its file, read as the template's (`claims_reader.no_specializations` tests the member's template, which is the member) | not yet: QUEUE item 98 |
+| 46 | 2026-12-18 Fable review of 2c30391, 3 | the class read as libclang preprocesses it (its own macros, no build flags), compiled by g++: `#ifdef __clang__` around a typedef, `__GNUC__` as a constant, proved of Clang's text (`reader.py`, `subject.py`, `reading.py` against `prove.sh`'s `$CXX`) | not yet: QUEUE item 99 |
+| 47 | 2026-12-18 Fable review of 2c30391, 4 | a used class's stale model or laws: `prove.sh`'s `uses` asks only that `build/UProof.olean` exists, so U changed and not named before its user in the run is used as last proved, cache on or off (`prove.sh`; `replay.py` keys U by its generated Lean) | not yet: QUEUE item 100 |
+| 48 | 2026-12-18 Fable review of 2c30391, 5 | in a `CLAIM_OF_EVERY`, `==` of two T read as Lean's `=`, false of a floating T at NaN (`claims_reader.py` `ProofReader.cond`, generic branch) | not yet: QUEUE item 101 |
 
 None was found by this batch: the measurement's worst cases are mutants, meanings not on main.
 
