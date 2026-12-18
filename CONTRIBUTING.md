@@ -78,6 +78,15 @@ change that makes a line here untrue updates it in the same change.
   then `GOSHLIB=$HOME/projects/goshlib-copy tools/check.sh --goshlib`, as `--gosh` takes `GOSH=`.
   When goshlib moves its prover pin to a commit whose proofs pass, `tools/goshlib.commit` may move
   to that goshlib commit (rule *Pins both ways*, below).
+- **The prover against g++:** `tools/check.sh --difftest` (QUEUE item 115) makes small classes and
+  claims at random from seeds (`DIFFTEST_SEEDS`, default `0:64`), proves each with `prove.sh` and
+  `draft.py` as they stand, and where one is PROVED builds it with g++ under the sanitizers and runs
+  it on edge inputs: a PROVED seen false fails the lane, its case minimized in
+  `build/difftest/findings/SEED/`. A test lane, never part of the prove step (the owner, 2026-12-17:
+  "fuzzing is tests. proofs are proofs."). Not in `--lite` or the whole check: a case takes about a
+  minute of one core, so run it on burst, many seed ranges at once (`burst run --isolated --mem 2G`,
+  `DIFFTEST_SEEDS=A:B TEST_JOBS=1`). What it finds, and how much of a planted bug it finds, is in
+  `docs/MEASURE_difftest.md`. Run it after a change to how the prover reads or models C++.
 - **When gosh moves its prover pin:** the full check: `tools/check.sh --lite` (above) and
   `tools/check.sh --gosh-lint` (gosh read and linted by this prover, nothing proved: 210 s cold,
   710 MB), or gosh's own proofs by it, in gosh's own check.

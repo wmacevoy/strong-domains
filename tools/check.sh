@@ -16,6 +16,11 @@
 #     tools/check.sh --gosh      gosh's proofs by this prover alone: with --lite, the whole check in two
 #                                runs, for a machine that cannot hold both lanes at once (2026-12-13: the
 #                                whole check was killed at a 4 GB cap with the two lanes side by side)
+#     tools/check.sh --difftest  the prover against g++ (prover/difftest.py): small classes and claims
+#                                made at random from seeds (DIFFTEST_SEEDS, default 0:64), each proved; a
+#                                PROVED is built by g++ under the sanitizers and run, and one seen false
+#                                fails the lane. A test, never part of the prove step (QUEUE item 115); not
+#                                in --lite or the whole check, for its time (CONTRIBUTING.md, Check it)
 #     tools/check.sh --goshlib   goshlib's proofs by this prover: its tools/proofs.sh, at the commit
 #                                tools/goshlib.commit names, in a copy of its own, with this prover in
 #                                place of the one goshlib pins. goshlib is private: the checkout at
@@ -55,8 +60,9 @@ for a in "$@"; do
         --gosh) MODE=gosh ;;
         --gosh-lint) MODE=gosh-lint ;;
         --goshlib) MODE=goshlib ;;
+        --difftest) MODE=difftest ;;
         --narrow) MODE=narrow ;;
-        -*) echo "check: cannot start: $a is not --narrow, --lite, --gosh, --gosh-lint or --goshlib"; exit 2 ;;
+        -*) echo "check: cannot start: $a is not --narrow, --lite, --gosh, --gosh-lint, --goshlib or --difftest"; exit 2 ;;
         *) [ "$MODE" = narrow ] || { echo "check: cannot start: $a: a name is given only after --narrow"; exit 2; }
            NAMES="$NAMES $a" ;;
     esac
@@ -207,6 +213,12 @@ if [ "$MODE" = narrow ]; then
         fi
     done
     echo "check: PASS (narrow, $(( $(date +%s) - start )) s; NOT run: the judge's proofs, the red cases of other names, gosh's lint and proofs: the full check, when gosh moves its prover pin)"
+    exit 0
+fi
+if [ "$MODE" = difftest ]; then
+    start=$(date +%s)
+    "$PYTHON" prover/difftest.py --seeds "${DIFFTEST_SEEDS:-0:64}" || { echo "check: FAIL: a PROVED seen false by g++ (prover/difftest.py; the cases in build/difftest/findings/)"; exit 1; }
+    echo "check: PASS (difftest, seeds ${DIFFTEST_SEEDS:-0:64}, $(( $(date +%s) - start )) s: no PROVED seen false; a test, it shows only the values it ran)"
     exit 0
 fi
 if [ "$MODE" = lite ]; then
