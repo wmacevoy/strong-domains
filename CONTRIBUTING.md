@@ -49,6 +49,8 @@ change that makes a line here untrue updates it in the same change.
   `tools/goshlib.commit`, next line); lwext4's lane when it lands (`docs/QUEUE.md`).
   Why: gosh's lane was red from `566e504` until `5c3ac32` and no one saw, and a refusal of
   `volatile` passed gosh's lane and would have broken goshlib, which had no lane.
+  Review, then fixes, then one gate: start the gate only when the review has returned and its fixes
+  are in (the principal, 2026-12-18: row 71's gate ran `--lite` five times, about 8 h of server, for one real find).
 - **goshlib's lane:** `tools/check.sh --goshlib` runs goshlib's own `tools/proofs.sh` (every part
   it proves, and its red cases) in a copy of goshlib at `tools/goshlib.commit`
   (`build/goshlib-at-COMMIT`), with this prover put where that script looks for its pinned one, so

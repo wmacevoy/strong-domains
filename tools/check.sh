@@ -84,7 +84,7 @@ prover_lane() {
     mkdir -p build
     sh tools/consumer-names.sh || { echo "check: FAIL: a consumer named in the prover (tools/consumer-names.sh)"; exit 1; }
     PATH="$(dirname "$LEAN"):$PATH" sh prover/judge.sh || { echo "check: FAIL: the judge (prover/judge.sh)"; exit 1; }
-    PATH="$(dirname "$LEAN"):$PATH" "$PYTHON" prover/test_prooc.py > build/prover-tests.log 2>&1 || { tail -n 20 build/prover-tests.log; echo "check: FAIL: the prover's own tests (log: build/prover-tests.log)"; exit 1; }
+    PATH="$(dirname "$LEAN"):$PATH" "$PYTHON" prover/test_prooc.py > build/prover-tests.log 2>&1 || { grep FAIL build/prover-tests.log | tail -n 20; echo "check: FAIL: the prover's own tests (log: build/prover-tests.log)"; exit 1; }
     echo "prover: its own tests pass ($(grep -c . build/prover-tests.log) lines: build/prover-tests.log)"
     LEAN=$LEAN sh prover/network-spike/check.sh || { echo "check: FAIL: the network spike (prover/network-spike)"; exit 1; }
     LEAN=$LEAN PYTHON=$PYTHON sh prover/exchange/check.sh || { echo "check: FAIL: the exchange (prover/exchange)"; exit 1; }

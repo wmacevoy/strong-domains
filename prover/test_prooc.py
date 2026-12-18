@@ -7,6 +7,7 @@ The generator's own suite: each case is a way a class could be wrong, and the to
              made to cheat, as a proof file nobody trusts might: prove.sh fails, at the step named
 
 Usage: LEAN=/path/to/lean python3 prover/test_prooc.py     (seen red 2026-11-18; about 3 minutes)
+Its cases run at once, as many at a time as the machine has cores (run_cases; TEST_JOBS=1: one at a time).
 """
 import json
 import os
@@ -15,6 +16,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
+import traceback
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -1988,17 +1991,83 @@ RED += meaning_reds() + [
 ]
 
 
-def red():
-    for name, klass, edit, code, expect in RED:
-        try:
-            got, out = prove(edit, klass)
-        except SystemExit as e:     # (a mutation whose text is not found: this case fails, not the run; QUEUE item 71)
-            got, out = -1, str(e)
-        if code is None:
-            print("%-78s (exit %d: %s)" % ("noted: " + name[:70], got, out.strip().splitlines()[-1][:60] if out.strip() else ""))
-            continue
-        check("%s: %s" % (klass, name), got == code and expect in out, "(exit %d) %s" % (got, out.strip()[-300:]))
+def red_case(name, klass, edit, code, expect):
+    try:
+        got, out = prove(edit, klass)
+    except SystemExit as e:     # (a mutation whose text is not found: this case fails, not the run; QUEUE item 71)
+        got, out = -1, str(e)
+    if code is None:
+        print("%-78s (exit %d: %s)" % ("noted: " + name[:70], got, out.strip().splitlines()[-1][:60] if out.strip() else ""))
+        return
+    check("%s: %s" % (klass, name), got == code and expect in out, "(exit %d) %s" % (got, out.strip()[-300:]))
 
+
+def red_cases():
+    """Each red case of RED as a case of its own, (name, function), for run_cases."""
+    return [("%s: %s" % (c[1], c[0]), lambda c=c: red_case(*c)) for c in RED]
+
+
+def one_case(case):
+    """A case, in the process run_cases forked for it alone, with everything it and what it starts
+    write caught in a file: [its output, its failures, its seconds]. A case that raises fails, by name."""
+    name, f = case
+    start = time.monotonic()
+    with tempfile.TemporaryFile("w+") as out:
+        os.dup2(out.fileno(), 1)
+        os.dup2(out.fileno(), 2)
+        sys.stdout = sys.stderr = open(1, "w", closefd=False)
+        del failures[:]
+        try:
+            f()
+        except (Exception, SystemExit):
+            traceback.print_exc()
+            failures.append(name + ": raised")
+        sys.stdout.flush()
+        out.seek(0)
+        return [out.read(), list(failures), time.monotonic() - start]
+
+
+def run_cases(cases):
+    """Every case at once, as many at a time as the machine has cores (QUEUE item 80; TEST_JOBS=N to
+    say otherwise, 1 for one at a time), each in a process forked for it alone: its globals are a
+    copy, so a case that sets one, or changes directory, changes nothing of another's. Each case is
+    local besides (its own copy of this directory, or a temporary directory of its own: SE1/T5); what
+    the cases share they only read, but for PROVER_CACHE, which prove.sh fills by a rename, the same
+    entry whichever case makes it first. Each case's output is printed whole when it ends, then a line
+    a case in the order given, so a failure is read under its name. The exit code: 1 if any failed."""
+    jobs = int(os.environ.get("TEST_JOBS", "0")) or os.cpu_count()
+    results, running, waiting = {}, {}, list(range(len(cases)))
+    sys.stdout.flush()
+    with tempfile.TemporaryDirectory() as d:
+        while waiting or running:
+            while waiting and len(running) < jobs:
+                i = waiting.pop(0)
+                path = os.path.join(d, "%d.json" % i)
+                pid = os.fork()
+                if pid == 0:
+                    try:
+                        with open(path, "w") as said:
+                            json.dump(one_case(cases[i]), said)
+                    finally:
+                        os._exit(0)
+                running[pid] = (i, path)
+            pid, status = os.wait()
+            i, path = running.pop(pid)
+            try:
+                results[i] = json.load(open(path))
+            except (OSError, ValueError):      # (killed, or ended before it said: no file, or part of one)
+                results[i] = ["%s: its process ended, wait status %d, before it said how the case went\n" % (cases[i][0], status),
+                              [cases[i][0] + ": its process ended"], 0.0]
+            sys.stdout.write(results[i][0])
+            sys.stdout.flush()
+    print("\n%d cases, %d at a time:" % (len(cases), jobs))
+    failed = []
+    for i, (name, _) in enumerate(cases):
+        out, fails, seconds = results[i]
+        failed += fails
+        print("%-4s %7.1f s  %s" % ("FAIL" if fails else "ok", seconds, name[:100]))
+    print("FAIL: %d" % len(failed) if failed else "PASS")
+    return 1 if failed else 0
 
 V5_WEAK = """/* code that is not proved, written by REQUIREMENTS_v5's rule: it calls the ABI by its names */
 #include "local/bounds.h"
@@ -3973,101 +4042,100 @@ def code_hunt():
           r.returncode == 0, (r.stdout + r.stderr)[-600:])
 
 
+CASES = []
 if os.environ.get("ONLY") == "scope":
-    claims_scope_cases()
+    CASES.append(claims_scope_cases)
     RED = []
 elif os.environ.get("ONLY") == "allowlist":      # (while working: the allow-list's cases alone)
-    allowlist_cases()
-    capped_lean()
+    CASES.append(allowlist_cases)
+    CASES.append(capped_lean)
     RED = [c for c in RED if "QUEUE 78" in c[0]]
 elif os.environ.get("ONLY") == "replay":      # (while working: the replay's cases alone)
-    replay_key_cases()
+    CASES.append(replay_key_cases)
     RED = []
 elif os.environ.get("ONLY") == "conversions":     # (while working: docs/QUEUE.md item 69's cases alone)
-    claims_conversion_cases()
-    claims_shake_cases()
-    claims_no_drop_cases()
-    exchange_claims_cases()
+    CASES.append(claims_conversion_cases)
+    CASES.append(claims_shake_cases)
+    CASES.append(claims_no_drop_cases)
+    CASES.append(exchange_claims_cases)
     RED = []
 elif os.environ.get("ONLY") == "nodrop":     # (while working: docs/QUEUE.md items 70 and 71's cases alone)
-    claims_no_drop_cases()
-    claims_window_cases()
-    reader_no_drop_cases()
+    CASES.append(claims_no_drop_cases)
+    CASES.append(claims_window_cases)
+    CASES.append(reader_no_drop_cases)
     RED = []
 elif os.environ.get("ONLY") == "ingress":     # (while working: the ingress rule's cases alone)
-    ingress_cases()
+    CASES.append(ingress_cases)
     RED = []
 elif sys.argv[1:2] == ["--trees"]:      # (while working: the trees' names, and each stage alone from them)
-    tree_names()
-    stages_alone()
-    refused_as_written()
+    CASES.append(tree_names)
+    CASES.append(stages_alone)
+    CASES.append(refused_as_written)
     RED = []
 elif sys.argv[1:2] == ["--frames"]:     # frames/check.sh: the rule's cases alone
-    frames_cases()
+    CASES.append(frames_cases)
     RED = []
 elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every case that needs no Lean, and the red cases of NAME...
     names = set(sys.argv[2:])
-    tree_names()
-    stages_alone()
-    refused_as_written()
-    binding_guard()
-    laws_from_source()
-    refusals()
-    fixed_windows()
-    terms()
-    ciphers()
-    frames_cases()
-    exchange_claims_cases()
-    claims_scope_cases()
-    claims_conversion_cases()
-    claims_no_drop_cases()
-    claims_window_cases()
-    reader_no_drop_cases()
-    mutations_found()
-    looping_asks()
-    window_asks()
-    allowlist_cases()
+    CASES.append(tree_names)
+    CASES.append(stages_alone)
+    CASES.append(refused_as_written)
+    CASES.append(binding_guard)
+    CASES.append(laws_from_source)
+    CASES.append(refusals)
+    CASES.append(fixed_windows)
+    CASES.append(terms)
+    CASES.append(ciphers)
+    CASES.append(frames_cases)
+    CASES.append(exchange_claims_cases)
+    CASES.append(claims_scope_cases)
+    CASES.append(claims_conversion_cases)
+    CASES.append(claims_no_drop_cases)
+    CASES.append(claims_window_cases)
+    CASES.append(reader_no_drop_cases)
+    CASES.append(mutations_found)
+    CASES.append(looping_asks)
+    CASES.append(window_asks)
+    CASES.append(allowlist_cases)
     if os.environ.get("NARROW_INGRESS"):    # (97 s: only when ingress.py or a sample changed)
-        ingress_cases()
-    lint_cases()
-    lint_cache_cases()
-    domain_cases()
+        CASES.append(ingress_cases)
+    CASES.append(lint_cases)
+    CASES.append(lint_cache_cases)
+    CASES.append(domain_cases)
     RED = [c for c in RED if names & set(c[1].split())]
 elif len(sys.argv) > 1:      # only the red cases whose names have one of these words
     RED = [c for c in RED if any(w in c[0] for w in sys.argv[1:])]
 else:
-    tree_names()
-    stages_alone()
-    refused_as_written()
-    binding_guard()
-    laws_from_source()
-    capped_lean()
-    allowlist_cases()
-    reading_reds()
-    refusals()
-    lean_words()
-    fixed_windows()
-    terms()
-    ciphers()
-    frames_cases()
-    exchange_claims_cases()
-    claims_scope_cases()
-    claims_conversion_cases()
-    claims_shake_cases()
-    claims_no_drop_cases()
-    claims_window_cases()
-    reader_no_drop_cases()
-    mutations_found()
-    name_hunt()
-    code_hunt()
-    looping_asks()
-    window_asks()
-    ingress_cases()
-    lint_cases()
-    lint_cache_cases()
-    domain_cases()
-    contract_cache_cases()
-    replay_key_cases()
-red()
-print("FAIL: %d" % len(failures) if failures else "PASS")
-sys.exit(1 if failures else 0)
+    CASES.append(tree_names)
+    CASES.append(stages_alone)
+    CASES.append(refused_as_written)
+    CASES.append(binding_guard)
+    CASES.append(laws_from_source)
+    CASES.append(capped_lean)
+    CASES.append(allowlist_cases)
+    CASES.append(reading_reds)
+    CASES.append(refusals)
+    CASES.append(lean_words)
+    CASES.append(fixed_windows)
+    CASES.append(terms)
+    CASES.append(ciphers)
+    CASES.append(frames_cases)
+    CASES.append(exchange_claims_cases)
+    CASES.append(claims_scope_cases)
+    CASES.append(claims_conversion_cases)
+    CASES.append(claims_shake_cases)
+    CASES.append(claims_no_drop_cases)
+    CASES.append(claims_window_cases)
+    CASES.append(reader_no_drop_cases)
+    CASES.append(mutations_found)
+    CASES.append(name_hunt)
+    CASES.append(code_hunt)
+    CASES.append(looping_asks)
+    CASES.append(window_asks)
+    CASES.append(ingress_cases)
+    CASES.append(lint_cases)
+    CASES.append(lint_cache_cases)
+    CASES.append(domain_cases)
+    CASES.append(contract_cache_cases)
+    CASES.append(replay_key_cases)
+sys.exit(run_cases([(f.__name__, f) for f in CASES] + red_cases()))
