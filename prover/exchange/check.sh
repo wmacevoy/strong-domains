@@ -27,8 +27,7 @@ sed 's|#include "exchange/receiver.h"|#include "exchange/red/forgetting.h"|; s/\
 sed 's|#include "exchange/receiver.h"|#include "exchange/red/deaf.h"|; s/\bReceiver\b/Deaf/g' claims/Sender_Receiver.claims.cpp > "$D/claims/Sender_Deaf.claims.cpp"
 sed 's|#include "exchange/receiver.h"|#include "exchange/red/roaming.h"|; s/\bReceiver\b/Roaming/g' claims/Sender_Receiver.claims.cpp > "$D/claims/Sender_Roaming.claims.cpp"
 sed 's|#include "exchange/receiver.h"|#include "exchange/red/noting.h"|; s/\bReceiver\b/Noting/g' claims/Sender_Receiver.claims.cpp > "$D/claims/Sender_Noting.claims.cpp"
-sed 's|#include "exchange/sender.h"|#include "exchange/red/nonced.h"|; s/\bSender\b/Nonced/g' claims/Sender_Receiver.claims.cpp > "$D/claims/Nonced_Receiver.claims.cpp"
-for p in "Forgetful Receiver" "Sender Forgetting" "Sender Deaf" "Sender Roaming" "Sender Noting" "Nonced Receiver"; do
+for p in "Forgetful Receiver" "Sender Forgetting" "Sender Deaf" "Sender Roaming" "Sender Noting"; do
     set -- $p; x="$1_$2"
     "$PYTHON" exchange.py "$1" "$2" -o "$D" > /dev/null || { echo "exchange: FAIL: $1 and $2 are not ends"; exit 1; }
     "$PYTHON" exchange_claims.py "$D/claims/$x.claims.cpp" --ends "$1" "$2" $files -Imodel -Isample -o "$D" > /dev/null \
@@ -38,9 +37,11 @@ for p in "Forgetful Receiver" "Sender Forgetting" "Sender Deaf" "Sender Roaming"
     grep -q "false when run" "$D/$x.ran" || { cat "$D/$x.ran"; echo "exchange: FAIL: the claims, of $x, run small, end other than by a false HOLDS"; exit 1; }
 done
 # A sender that seals with what its user gave as the nonce (red/nonced.h): before round 7 the secrecy
-# claim failed, as the network reads a seal's nonce (Network.Knows.nonce); since (only a pub a nonce,
-# Network.Ops.sealable) its seal is pub( 0 ): the secret is kept, and a claim it sends nothing fails.
-! grep -q 'HOLDS( !w.knows( t ) )' "$D/Nonced_Receiver.ran" || { cat "$D/Nonced_Receiver.ran"; echo "exchange: FAIL: the claims, of Nonced_Receiver, run small, fail at the secret kept: a user's value sealed as a nonce"; exit 1; }
+# claim failed, as the network reads a seal's nonce (Network.Knows.nonce); from round 7 (only a pub a
+# nonce, Network.Ops.sealable) its seal was pub( 0 ); since 2026-12-18 (the Fable review of 2cf947c,
+# finding 4) it is not an end: its act uses what its user hands it other than to carry it.
+if "$PYTHON" exchange.py Nonced Receiver -o "$D" > "$D/nonced.out" 2>&1; then echo "exchange: FAIL: Nonced, sealing with its user's value as the nonce, read as an end"; exit 1; fi
+grep -q "seals with (as key or nonce) what its user hands it" "$D/nonced.out" || { cat "$D/nonced.out"; echo "exchange: FAIL: Nonced refused, but not for its nonce"; exit 1; }
 # An end changed only by what it sent itself, beside a peer that takes nothing (red/echoing.h): no end
 # accepts what the other sent (Attacks.lean, echoing_deaf_accepts_nothing).
 "$PYTHON" exchange.py Echoing Deaf -o "$D" > /dev/null || { echo "exchange: FAIL: Echoing and Deaf are not ends"; exit 1; }
@@ -64,9 +65,9 @@ sed 's|#include "exchange/receiver.h"|#include "exchange/red/credulous.h"|; s/\b
     || { echo "exchange: FAIL: the claims, of Sender_Credulous, are not read"; exit 1; }
 cp ProocCore.lean Prooc.lean Network.lean exchange/Attacks.lean exchange/Axioms.lean "$D/"
 cd "$D"
-for m in ProocCore Prooc Network SenderModel ReceiverModel ForgetfulModel ForgettingModel DeafModel MisreadModel MiswriteModel CredulousModel RoamingModel NotingModel NoncedModel EchoingModel HeadModel \
-         Forgetful_ReceiverExchange Sender_ForgettingExchange Sender_DeafExchange Sender_CredulousExchange Sender_MisreadExchange Miswrite_ReceiverExchange Sender_RoamingExchange Sender_NotingExchange Nonced_ReceiverExchange Echoing_DeafExchange \
-         Forgetful_ReceiverClaimsOwed Sender_ForgettingClaimsOwed Sender_DeafClaimsOwed Sender_CredulousClaimsOwed Sender_MisreadClaimsOwed Miswrite_ReceiverClaimsOwed Sender_RoamingClaimsOwed Sender_NotingClaimsOwed Nonced_ReceiverClaimsOwed Attacks; do
+for m in ProocCore Prooc Network SenderModel ReceiverModel ForgetfulModel ForgettingModel DeafModel MisreadModel MiswriteModel CredulousModel RoamingModel NotingModel EchoingModel HeadModel \
+         Forgetful_ReceiverExchange Sender_ForgettingExchange Sender_DeafExchange Sender_CredulousExchange Sender_MisreadExchange Miswrite_ReceiverExchange Sender_RoamingExchange Sender_NotingExchange Echoing_DeafExchange \
+         Forgetful_ReceiverClaimsOwed Sender_ForgettingClaimsOwed Sender_DeafClaimsOwed Sender_CredulousClaimsOwed Sender_MisreadClaimsOwed Miswrite_ReceiverClaimsOwed Sender_RoamingClaimsOwed Sender_NotingClaimsOwed Attacks; do
     LEAN_PATH=. sh "$here/../capped.sh" "$LEAN" -o "$m.olean" "$m.lean" > "$m.out" 2>&1 || { cat "$m.out"; echo "exchange: FAIL: $m.lean"; exit 1; }
     ! grep -q "sorry" "$m.out" || { cat "$m.out"; echo "exchange: FAIL: $m.lean is not whole"; exit 1; }
 done
@@ -75,4 +76,4 @@ LEAN_PATH=. sh "$here/../capped.sh" "$LEAN" Axioms.lean > axioms.out 2>&1 || { c
 if sed 's/.*axioms: \[\(.*\)\]/\1/' axioms.out | tr ', ' '\n\n' | grep -v '^$' | grep -v -x 'propext\|Quot.sound\|Classical.choice'; then
     echo "exchange: FAIL: a theorem rests on an axiom not Lean's own"; exit 1
 fi
-echo "exchange: the sample's claims, of each of six faulty ends (a receiver that moves where it replies on a term sent again, one changed by it in a field no method shows, and a sender whose nonce is a secret, among them): false run small, and proved false (the last: its seal proved pub 0, as only a pub may be a nonce); of an end changed only by what it sent itself, beside a deaf one: no accepting proved; of a receiver that keeps what its cipher did not open, of a receiver that misreads a datagram's head, and of a sender that miswrites one: proved false (Lean's axioms only)"
+echo "exchange: the sample's claims, of each of five faulty ends (a receiver that moves where it replies on a term sent again, one changed by it in a field no method shows, among them): false run small, and proved false; a sender whose nonce is its user's value, refused as an end; of an end changed only by what it sent itself, beside a deaf one: no accepting proved; of a receiver that keeps what its cipher did not open, of a receiver that misreads a datagram's head, and of a sender that miswrites one: proved false (Lean's axioms only)"

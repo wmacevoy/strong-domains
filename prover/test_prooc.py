@@ -2038,6 +2038,23 @@ RED += [("fable2 1 (x3): an end's receive says pre( addr < 100 ): was PROVED, th
          "Head Sender Receiver Sender_Receiver", fable("r-f1"), 1, "Sender's rewind, public and not const, changes the end"),
         ("review F1, planted (p103-f1): a receiver's public forget(): was PROVED, a term handed again moves where it replies; now refused",
          "Head Sender Receiver Sender_Receiver", fable("p103-f1"), 1, "Receiver's forget, public and not const, changes the end")]
+# The Fable review of 2cf947c (round 3; docs/reviews/2026-12-18-fable-soundness-3.md; QUEUE items 106, 107, 109): the
+# ends, and a window given back. Each review case was PROVED on 2cf947c (its proofs the review's), and false as g++ built
+# it (a nonce sealed twice; a byte the invariant keeps below 4 written 200); refused now. The planted ones beside them
+# are read alone, in others_keep_cases and below (READ_ONLY).
+EXCHANGE = "Head Sender Receiver Sender_Receiver"
+RED += [("fable3 3 (D/only): an end read under `only`, its rewind() unread: was PROVED, act, rewind, act seals nonce 0 twice; now refused",
+         EXCHANGE, fable("f3-only"), 1, "Sender is read under `only`"),
+        ("fable3 7 (D/oracle): an end's const stamp( n, t ) sealing with its cipher: was PROVED, nonce 0 sealed twice; now refused",
+         EXCHANGE, fable("f3-oracle"), 1, "Sender's stamp, public and not one of its steps"),
+        ("fable3 4 (D/atom): an end's act branching on is_pub( given ): was PROVED, a public term sealed under nonce 0 twice; now refused",
+         EXCHANGE, fable("f3-atom"), 1, "Sender's act asks is_pub of what its user hands it"),
+        ("fable3 8 (D/winout): a method giving back a window that may be written of the class's own byte: was PROVED, "
+         "the byte written 200, read past four; now refused", "Slot", fable("f3-winout"), 2, "a method that gives back a window that may be written"),
+        ("fable3 8 (D/window): an end's raw() giving back a written window of its own bytes: was read; now refused",
+         "Head Sender", with_env(fable("f3-window"), READ_ONLY="1"), 2, "a method that gives back a window that may be written"),
+        ("fable3 8, planted: a table's row() giving back a written window of its four cells: was read; now refused",
+         "Table", with_env(fable("f3-p-winout"), READ_ONLY="1"), 2, "a method that gives back a window that may be written")]
 RED += meaning_reds() + [
     # D16: a part's invariant cannot be broken from the whole (its state is private, changed by its own
     # proved methods alone), so no class reaches the case; the pin is the other way: with the parts'
@@ -3378,7 +3395,18 @@ def others_keep_cases():
             ("review of 6dcde06 (rv103-take), plain form: a take handing receive a term made of a field: refused", "rv103-take",
              "Receiver's take calls a step"),
             ("review of 6dcde06 (rv103-act2), plain form: a send calling act twice with what it was given: accepted", "rv103-act2",
-             "exchange: wrote")):
+             "exchange: wrote"),
+            # (the Fable review of 2cf947c, round 3: each accepted on 2cf947c; the review's PROVED, in RED)
+            ("fable3 3 (f3-only): an end read under `only`: refused", "f3-only", "Sender is read under `only`"),
+            ("fable3 3, planted (f3-p-only): a receiver read under `only`, its forget() unread: refused", "f3-p-only",
+             "Receiver is read under `only`"),
+            ("fable3 7 (f3-oracle): a const stamp sealing with the end's cipher: refused", "f3-oracle",
+             "Sender's stamp, public and not one of its steps"),
+            ("fable3 7, planted (f3-p-oracle): a const stamp sealing by a private method: refused", "f3-p-oracle",
+             "Sender's stamp, public and not one of its steps"),
+            ("fable3 4 (f3-atom): act branching on is_pub( given ): refused", "f3-atom", "Sender's act asks is_pub of what its user hands it"),
+            ("fable3 4, planted (f3-p-atom): a wire end's send branching on is_pair( given ): refused", "f3-p-atom",
+             "Sender's send asks is_pair of what its user hands it")):
         with tempfile.TemporaryDirectory() as d:
             work = os.path.join(d, "w")
             shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("build", "gen", "__pycache__"))
@@ -3460,6 +3488,29 @@ def one_end_cases():
                 ("review 7: std::swap of two ends: refused", "", "Sender t; std::swap( s, t );", "", 1, "swap, a function template, handed"),
                 ("review 7: std::optional of an end: refused", "", "std::optional<Sender> o; o.emplace(); o.emplace();", "", 1,
                  "of a system header's template holding an end"),
+                # (the Fable review of 2cf947c, finding 6, D/base: each linted ok on 2cf947c, and sealed nonce 0 twice under g++)
+                ("fable3 6 (D/base): a lambda's init capture `[c = s]`: refused", "",
+                 "auto f = [c = s]( const Strong::Term& t ) mutable { return c.act( t ); }; (void)f( Strong::pub( 2 ) );", "", 1,
+                 "a lambda whose init capture `c = s` copies `s`"),
+                ("fable3 6, planted: an init capture of a move, `[c = std::move( s )]`: refused", "",
+                 "auto f = [c = std::move( s )]() mutable { return c.act( Strong::pub( 2 ) ); }; (void)f();", "", 1,
+                 "a lambda whose init capture `c = std :: move ( s )` copies `s`"),
+                ("fable3 6 (D/base): the program's own class template holding an end, `Box<Sender> b = a`: refused",
+                 "template <class T> struct Held { T v; };", "Held<Sender> a; Held<Sender> b = a; (void)b.v.act( Strong::pub( 2 ) );", "", 1,
+                 "Held, " + copied),
+                ("fable3 6, planted (D/lint1 c20): the program's own class template holding an end, assigned: refused",
+                 "template <class T> struct Held { T v; };", "Held<Sender> a; Held<Sender> b; b = a;", "", 1,
+                 "Held::operator=, which holds an end"),
+                ("fable3 6 (D/base): a member of a class template handed the end, `Cloner<Sender>::clone( s )`: refused",
+                 "template <class T> struct Cloner { static T clone( const T& x ) { T y = x; return y; } };",
+                 "Sender c = Cloner<Sender>::clone( s ); (void)c.act( Strong::pub( 2 ) );", "", 1,
+                 "clone, a member of a class template, handed"),
+                ("fable3 6, planted (D/lint1 c04): a method of a class template's instance handed the end: refused",
+                 "template <class T> struct Cloner { T again( const T& x ) { return x; } };",
+                 "Cloner<Sender> k; Sender c = k.again( s ); (void)c.act( Strong::pub( 2 ) );", "", 1,
+                 "again, a member of a class template, handed"),
+                ("fable3 6: a lambda's init capture of a fresh end, `[c = Sender()]`: accepted", "",
+                 "auto f = [c = Sender()]() mutable { return c.act( Strong::pub( 2 ) ); }; (void)f();", "", 0, "lint: ok"),
                 ("copied in a claims file under CLAIMS: accepted", "", copy, "claims/x.claims.cpp", 0, "lint: ok")):
             for sub in ("weak", "claims"):
                 for f in os.listdir(os.path.join(p, sub)):

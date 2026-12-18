@@ -10,10 +10,12 @@ one end    An end of an exchange of any form (EXCHANGE_ENDS: the names of its cl
            one; `operator=` of what holds an end; a variable that holds an end (not a reference)
            made from other than a fresh value, and an element of a braced list so made; a
            structured binding that copies what holds an end; a lambda that captures by value what
-           holds an end; what holds an end handed to a function template (`std::swap`, the program's
-           own: what it copies is in a body no call names); a variable or a field of a system
-           header's class template made of what holds an end (`std::optional<E>`, `std::vector<E>`);
-           and a class derived from what holds an end. Not seen here: a copy made in a template of a
+           holds an end, or whose init capture is made of one (`[c = s]`); what holds an end handed
+           to a function template or a member of a class template's instance (`std::swap`, the
+           program's own `Cloner<E>::clone`: what it copies is in a body no call names); a variable
+           or a field of a system header's class template made of what holds an end
+           (`std::optional<E>`, `std::vector<E>`); an instance of the program's own class template
+           made of what holds an end is one that holds it (`Box<E> b = a`); and a class derived from what holds an end. Not seen here: a copy made in a template of a
            system header's reached otherwise, bytes copied over an end (`own bytes` refuses the
            ways it reads), two ends of one name each made fresh (one session, one pair of ends: a
            K4, stated), and a program linted without EXCHANGE_ENDS.
@@ -54,12 +56,25 @@ class OneEnd:
         if t.kind.name != "RECORD":
             return False
         d = t.get_declaration()
-        key = d.get_usr() or d.spelling
+        key = (d.get_usr() or d.spelling) + "|" + t.spelling
         if key not in self.held:
             self.held[key] = False      # (a class within itself: not by this path)
+            # A class template's instance made of what holds an end holds one, whatever its fields show: the
+            # declaration libclang gives for an implicit instance has no children (the Fable review of 2cf947c,
+            # finding 6: `Box<Sender> b = a` passed as holding nothing)
             self.held[key] = d.spelling in self.ends or any(
-                x.kind.name in ("FIELD_DECL", "CXX_BASE_SPECIFIER") and self.holds(x.type) for x in d.get_children())
+                x.kind.name in ("FIELD_DECL", "CXX_BASE_SPECIFIER") and self.holds(x.type) for x in d.get_children()) \
+                or any(self.holds(t.get_template_argument_type(i)) for i in range(max(t.get_num_template_arguments(), 0)))
         return self.held[key]
+
+    def of_template(self, r):
+        """Whether r, a function or method, is a template's or a member of a class template's instance: its body
+        is a template's, which no call names (`Cloner<Sender>::clone`, the Fable review of 2cf947c, finding 6)."""
+        if r.get_num_template_arguments() > 0:
+            return True
+        p = r.semantic_parent
+        return p is not None and p.kind.name in ("CLASS_DECL", "STRUCT_DECL", "CLASS_TEMPLATE") \
+            and p.type.get_canonical().get_num_template_arguments() > 0
 
     def held_by_system(self, t):
         """Whether t is (an array of) a system header's class template made of what holds an end (`std::optional<E>`,
@@ -122,9 +137,10 @@ class OneEnd:
         elif K == "LAMBDA_EXPR":
             self.lambda_copies(c)
         elif K == "CALL_EXPR" and r is not None and r.kind.name in ("FUNCTION_DECL", "CXX_METHOD") \
-                and r.get_num_template_arguments() > 0 and any(self.holds(a.type) for a in c.get_arguments()):
-            self.refuse(c, "%s, a function template, handed what holds an end of an exchange (what it does with it is in "
-                           "a body no call names: `std::swap`, `dup( s )`)" % r.spelling)
+                and self.of_template(r) and any(self.holds(a.type) for a in c.get_arguments()):
+            self.refuse(c, "%s, %s, handed what holds an end of an exchange (what it does with it is in "
+                           "a body no call names: `std::swap`, `dup( s )`)"
+                        % (r.spelling, "a function template" if r.get_num_template_arguments() > 0 else "a member of a class template"))
         elif K == "CXX_BASE_SPECIFIER" and self.holds(c.type):
             self.refuse(c, "a class derived from what holds an end of an exchange (it reaches what is protected, and "
                            "copies the end with itself)")
@@ -157,7 +173,18 @@ class OneEnd:
                     self.refuse(c, "a lambda that captures *this, which holds an end of an exchange, by value")
                 continue
             if len(it) > 1:
-                continue        # (an init capture, `c = s`: a variable, held to the rule for variables)
+                # An init capture, `c = s`: libclang shows no variable for it, so no rule for variables sees it (the
+                # Fable review of 2cf947c, finding 6); refused where what it is made of names what holds an end
+                # declared outside the lambda (`[c = Sender()]`, a fresh one, names none)
+                names = set(it[2:]) if len(it) > 2 and it[1] == "=" else set(it[1:])
+                for x in c.walk_preorder():
+                    d = x.referenced if x.kind.name in ("DECL_REF_EXPR", "VARIABLE_REF", "MEMBER_REF_EXPR") else None
+                    if d is not None and d.spelling in names and d.kind.name in ("VAR_DECL", "PARM_DECL", "FIELD_DECL") \
+                            and self.holds(d.type) and not start <= d.extent.start.offset < stop and it[0] != "&":
+                        self.refuse(c, "a lambda whose init capture `%s` copies `%s`, which holds an end of an exchange"
+                                    % (" ".join(it), d.spelling))
+                        return
+                continue
             for x in c.walk_preorder():
                 d = x.referenced if x.kind.name in ("DECL_REF_EXPR", "VARIABLE_REF") else None
                 if d is None or d.kind.name not in ("VAR_DECL", "PARM_DECL") or not self.holds(d.type) \
