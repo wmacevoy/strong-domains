@@ -183,12 +183,15 @@ if [ "$MODE" = narrow ]; then
     start=$(date +%s)
     mkdir -p build
     sh tools/consumer-names.sh || { echo "check: FAIL: a consumer named in the prover (tools/consumer-names.sh)"; exit 1; }
-    classes=$(sed -n 's/^sh prove.sh \(.*\) >>\{0,1\} build\/judge.log.*/\1/p' prover/judge.sh | tr '\n' ' ')
+    # (the list the judge proves, judge.sh's CLASSES. An empty list is a failure, not a step passed: from
+    # f339cb8 to 766e212 the line this was read from was gone, and "every class read" was said of none: QUEUE 138)
+    classes=$(sed -n 's/^CLASSES="\(.*\)"$/\1/p' prover/judge.sh)
+    [ -n "$classes" ] || { echo "check: FAIL: no class to read: prover/judge.sh has no line CLASSES=\"...\" (the narrow check reads the classes the judge proves)"; exit 1; }
     (cd prover && READ_ONLY=claims SUBJECT=$PWD/sample sh prove.sh $classes) > build/narrow-read.log 2>&1 \
         || { tail -n 5 build/narrow-read.log; echo "check: FAIL: a class of the prover's own is no longer read as it was (log: build/narrow-read.log)"; exit 1; }
     changed=$(git status --porcelain -- prover/gen)
     [ -z "$changed" ] || { echo "$changed" | head -n 10; echo "check: FAIL: what is generated differs from what is committed (git diff -- prover/gen)"; exit 1; }
-    echo "narrow: every class of the prover's own read, and gen/ as committed ($(( $(date +%s) - start )) s)"
+    echo "narrow: every class of the prover's own read ($(echo $classes | wc -w) names of judge.sh's CLASSES), and gen/ as committed ($(( $(date +%s) - start )) s)"
     # (and when a sample changes: its files are what the ingress cases walk; two cases went red on main
     # unseen, 97294e3 and cce9152, each adding a sample)
     git diff --quiet origin/main -- prover/ingress.py prover/sample 2>/dev/null || NARROW_INGRESS=1
