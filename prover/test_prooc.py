@@ -723,7 +723,10 @@ RED = [
      replace("sample/made/key.h", "    Strong::wipe( hi );\n", "    hi = 0;\n"), 2,
      "a destructor that does other than wipe the class's fields by Strong::wipe"),
     ("the destructor wiping by memset, which a compiler may drop: refused", "Key",
-     replace("sample/made/key.h", "  ~Key() { wipe(); }", "  ~Key() { memset( tag, 0, sizeof( tag ) ); }"), 2,
+     # (with <cstring>: key.h has none, and a memset with no declaration where the class stands is refused earlier
+     # since 2026-12-19, the file paired though it does not compile there: QUEUE 128)
+     lambda work: (replace("sample/made/key.h", "#include <cstdint>\n", "#include <cstdint>\n#include <cstring>\n")(work),
+                   replace("sample/made/key.h", "  ~Key() { wipe(); }", "  ~Key() { memset( tag, 0, sizeof( tag ) ); }")(work)), 2,
      "a destructor that does other than wipe the class's fields by Strong::wipe"),
     ("a claim that a class whose destructor does nothing leaves nothing: refused", "Key",
      # (its proof drafted again: what was owed of the destructor is no longer)
@@ -2138,7 +2141,9 @@ RED += [("fable3 r1 (undef under __cpp_contracts): a name #defined, #undef'd whe
          "Wide", with_env(fable("p3r-undef"), READ_ONLY="1"), 2, "#undef WIDE_WORD"),
         # (loosened after the gate's narrow run, the accepted case "a #define continued": an #undef of a name no
         # conditional tests is read, since Clang and g++ meet it at one place of one text; under __cpp_contracts,
-        # where they need not, an #undef only of pre, post or a flag, as this planted case holds)
+        # where they need not, an #undef only of pre, post or a flag, as this planted case holds. Tightened
+        # 2026-12-19: that sentence is true only of a name the program's own files #define; an #undef of a system
+        # header's name changes what the name means with no conditional near it, and is refused: fable4 2)
         ("fable3 r1, planted: #undef of a name no conditional tests, under __cpp_contracts: was read; now refused",
          "Wide", with_env(fable("p3r-undef2"), READ_ONLY="1"), 2, "in a conditional on __cpp_contracts"),
         ("fable3 r2 (defined after its test): #ifdef NARROW_WORD before its #define: was PROVED (g++ -DNARROW_WORD: cut to "
@@ -2146,6 +2151,141 @@ RED += [("fable3 r1 (undef under __cpp_contracts): a name #defined, #undef'd whe
          "#undef NARROW_WORD"),
         ("fable3 r2, planted: #ifndef NARROW_WORD before its #define: was read; now refused",
          "Wide", with_env(fable("p3r-late"), READ_ONLY="1"), 2, "which this file does not #define, outside a conditional, before the test")]
+# The Fable review of ba540b1 (round 4, docs/reviews/2026-12-19-soundness-4.md; QUEUE items 120, 121 and 125 to
+# 128): each review case, and one planted beside it, as files under red/fable-2026-12-19/CASE laid over the copy.
+# Each review case was PROVED on 59f2a2b (its proofs the review's), and false as g++ built it; refused now. The
+# planted ones are read alone (FABLE4_READS, no Lean).
+FABLE4 = os.path.join(HERE, "red", "fable-2026-12-19")
+
+
+def fable4(case):
+    def edit(work):
+        shutil.copytree(os.path.join(FABLE4, case), work, dirs_exist_ok=True)
+    return edit
+
+
+RED += [("fable4 9 (if-init): `if ( past( i ); keyed( key ) )` read as if ( past ) keyed else then: was PROVED (g++: a write at "
+         "600 of 4); now refused", "Slot", fable4("r4-if-init"), 2, "are `if ( # ; # ) #`, not `if ( #condition ) #then ;?`"),
+        ("fable4 7 (for-init): an exchange's claim, a range-for's init-statement (a receive) read by nothing: was PROVED, "
+         "false at from = 1000; now refused", "Head Sender Receiver Sender_Receiver", fable4("r4-for-init"), 1,
+         "are `for ( r . receive ( 1000 , m ) ; # # ) #`, not `for ( #variable #range ) #body ;?`"),
+        # findings 2 and 10 (QUEUE 120, 128): the text read against the text where it stands
+        ("fable4 2 (undef): #undef UINT8_MAX, then the program's own constant of that name, read as <cstdint>'s 255: was PROVED "
+         "(g++: a write at 600 of 256); now refused", "Cap", fable4("r4-undef"), 2,
+         "#undef UINT8_MAX, a name no file of the program read here #defines"),
+        ("fable4 2 (macro): the program's own constant UINT8_MAX in a file that does not include <cstdint>, read as its macro: "
+         "was PROVED (g++: a write at 600 of 256); now refused", "Cap", fable4("r4-macro"), 2,
+         "the macro UINT8_MAX is expanded in the text read (a system header's, behind the prover's own headers) and not where it stands"),
+        ("fable4 3 (view): a view of the object's own a handed to a method that writes a and reads the view: was PROVED "
+         "(g++: an index of 200 into 4); now refused", "T", fable4("r4-view"), 2,
+         "a view of this object's own `a` handed to 'pick', which names `a` itself"),
+        ("fable4 3 (overlap): a view of the object's own a handed to a method that memcpys it into a: was PROVED (ASan: "
+         "memcpy-param-overlap); now refused", "T", fable4("r4-overlap"), 2,
+         "a view of this object's own `a` handed to 'take', which names `a` itself"),
+        # plausible 6: the byte view by its declaration, not its spelling
+        ("fable4 plausible 6 (bytes): a class of the program's own named Bytes, its at() reading 4096 past: was PROVED, read as "
+         "the prover's view; now read as the class it is, and refused", "Peek", fable4("r4-bytes"), 2,
+         "the type 'const unsigned char *' is not one the model knows exactly"),
+        # finding 8 (QUEUE 126): an object made in a claim is owed to be given
+        ("fable4 8 (ctor-throws): a constructor that throws at 1000, made in a claim of every number: was PROVED (the model's "
+         "`some .thrown` taken for an object made); now not proved", "Lot", fable4("r4-ctor-throws"), 1, NOT_PROVED % "Lot"),
+        ("fable4 8, planted: a constructor that throws at 70000: was PROVED; now not proved", "Lot", fable4("p4-ctor-throws"), 1, NOT_PROVED % "Lot"),
+        ("fable4 10 (uncompiled): a file Clang rejects and g++ accepts, its namespace's own uint8_t of 32 bits read as <cstdint>'s: "
+         "was PROVED, unpaired (g++: a write at 600 of 256); now refused", "Cap", fable4("r4-uncompiled"), 2,
+         "the text read brings a uint8_t that is not the one the class reads where it stands")]
+# (what, classes, case, READ_ONLY, exit, expected)
+FABLE4_READS = [
+    ("2, planted: the program's own constant SIZE_MAX, read as <cstdint>'s macro", "Cap", "p4-macro", "1", 2,
+     "the macro SIZE_MAX is expanded in the text read (a system header's, behind the prover's own headers) and not where it stands"),
+    ("3, planted: the write of the array in a method the callee calls", "T", "p4-view", "1", 2,
+     "a view of this object's own `a` handed to 'pick', which names `a` itself (in 'mark', which it calls)"),
+    ("plausible 6, planted: a class named Bytes of model/bytes.h, beside a model class", "Peek", "p4-bytes", "1", 2,
+     "the type 'const unsigned char *' is not one the model knows exactly"),
+    ("3, guard: a view of the object's own a handed to a method that never names a: read", "T", "p4-view-apart", "1", 0, "READ T"),
+    ("10, planted: a file whose first include is of nothing, its namespace's own uint16_t of 64 bits", "Cap", "p4-uncompiled", "1", 2,
+     "the text read brings a uint16_t that is not the one the class reads where it stands"),
+    ("9, planted: `if ( uint32_t k = key; past( i ) )`, the init a declaration", "Slot", "p4-if-init", "1", 2,
+     "are `if ( # # ) #`, not `if ( #condition ) #then ;?`"),
+    ("7, planted (plausible 4): a class's claim, a range-for's init-statement (a setLimit)", "Gauge", "p4-for-init", "claims", 1,
+     "are `for ( gauge . setLimit ( 1000 ) ; # # ) #`, not `for ( #variable #range ) #body ;?`"),
+]
+
+
+def fable4_reads():
+    """QUEUE items 120, 121 and 125 to 128 (FABLE4_READS): each refused now, before Lean."""
+    for what, klass, case, ro, code, expect in FABLE4_READS:
+        got, out = prove(with_env(fable4(case), READ_ONLY=ro), klass)
+        check("fable4 %s: refused" % what, got == code and expect in out, "(exit %d) %s" % (got, out.strip()[-300:]))
+    # plausible 2: a text field assigned a range of itself (read on 59f2a2b as the text from its second element on)
+    got, out = prove(with_env(replace("sample/closed/tags.h", "last.assign( tag.begin() + 1, tag.end() );",
+                                      "tag.assign( tag.begin() + 1, tag.end() );"), READ_ONLY="1"), "Tags")
+    # plausible 12: a path with a quotation mark, as a Lean string of gen/Reading/COwed.lean (was written as it is)
+    import reading
+    check("fable4 plausible 12: a path with a quotation mark or a backslash is one Lean string",
+          reading.lean_list(['@/a/q"x/c\\d.h:54', "n"]) == '["@/a/q\\"x/c\\\\d.h:54", "n"]', reading.lean_list(['@/a/q"x/c\\d.h:54', "n"]))
+    check("fable4 plausible 2, planted: text assigned from a range of itself: refused", got == 2 and "text assigned from itself" in out,
+          "(exit %d) %s" % (got, out.strip()[-300:]))
+
+
+# A statement's parts (statement.py; QUEUE 125 and 127): each statement, alone in a function's body, and its
+# parts by name as the source's text; or the words of its refusal. (the statement, its kind, its parts or why not)
+STATEMENTS = [
+    ("if ( s.f( k ) ) k = 1; else k = 2;", "IF_STMT", {"condition": "s.f( k )", "then": "k = 1", "else": "k = 2"}),
+    ("if ( s.f( k ) ) { k = 1; }", "IF_STMT", {"condition": "s.f( k )", "then": "{ k = 1; }"}),
+    ("if ( s.f( k ); s.g( k ) ) { k = 1; }", "IF_STMT", "are `if ( # ; # ) #`"),       # (three children, as an if with an else)
+    ("if ( int q = 1; s.g( q ) ) { k = 1; }", "IF_STMT", "are `if ( # # ) #`"),
+    ("if ( s.f( k ); s.g( k ) ) { k = 1; } else { k = 2; }", "IF_STMT", "are `if ( # ; # ) # else #`"),
+    ("if ( int q = k ) { k = q; }", "IF_STMT", "a part with no words of its own"),
+    ("if constexpr ( sizeof( int ) == 4 ) { k = 1; }", "IF_STMT", "are `if constexpr ( # ) #`"),
+    ("while ( k < 3 ) k++;", "WHILE_STMT", {"condition": "k < 3", "body": "k++"}),
+    ("while ( int q = k ) { k = q - 1; }", "WHILE_STMT", "a part with no words of its own"),
+    ("for ( uint32_t n : all() ) { k += n; }", "CXX_FOR_RANGE_STMT", {"variable": "uint32_t n :", "range": "all()", "body": "{ k += n; }"}),
+    ("for ( s.f( 1 ); uint32_t n : all() ) { k += n; }", "CXX_FOR_RANGE_STMT", "are `for ( s . f ( 1 ) ; # # ) #`"),     # (the init has no cursor)
+    ("for ( int i = 0, j = 1; i < k; i++ ) k--;", "FOR_STMT", {"init": "int i = 0, j = 1;", "condition": "i < k", "step": "i++", "body": "k--"}),
+    ("for ( k = 0; k < 3; k++ ) { }", "FOR_STMT", {"init": "k = 0", "condition": "k < 3", "step": "k++", "body": "{ }"}),
+    ("for ( ; k < 3; ) k++;", "FOR_STMT", {"init": None, "condition": "k < 3", "step": None, "body": "k++"}),
+    ("for ( k = 0; ; k++ ) break;", "FOR_STMT", {"init": "k = 0", "condition": None, "step": "k++", "body": "break"}),
+    ("for ( ; ; k++ ) break;", "FOR_STMT", {"init": None, "condition": None, "step": "k++", "body": "break"}),
+    ("for ( ; k++; ) break;", "FOR_STMT", {"init": None, "condition": "k++", "step": None, "body": "break"}),
+    ("for ( int q = k; int r = q; q-- ) k = r;", "FOR_STMT", "a part with no words of its own"),
+    ("uint32_t a = 1, b = 2;", "DECL_STMT", {"declarations": ["uint32_t a = 1", "b = 2"]}),
+    ("uint32_t a = 1, *b = &a;", "DECL_STMT", "are `# , * # ;`"),
+    ("{ k = 1; ; s.f( k ); }", "COMPOUND_STMT", {"statements": ["k = 1", ";", "s.f( k )"]}),
+    ("return;", "RETURN_STMT", {}),
+    ("switch ( s.f( k ); k ) { default: break; }", "SWITCH_STMT", "a kind with no shape listed (SWITCH_STMT)"),
+    ("do { k++; } while ( k < 9 );", "DO_STMT", "a kind with no shape listed (DO_STMT)"),
+    ("try { k++; } catch ( ... ) { }", "CXX_TRY_STMT", "a kind with no shape listed (CXX_TRY_STMT)"),
+]
+
+
+def statement_cases():
+    """statement.py in small parts (STATEMENTS), and the README's table as its lists are. No Lean."""
+    import clang.cindex as ci
+    import clang_edge
+    import statement
+    readme = open(os.path.join(HERE, "README.md"), encoding="utf-8").read()
+    table = subprocess.run([sys.executable, os.path.join(HERE, "statement.py"), "--table"], capture_output=True, text=True).stdout
+    check("statement: prover/README.md shows the shapes as statement.py holds them (statement.py --table)", table and table in readme,
+          "README.md, *What a file read may be written with*: paste `python prover/statement.py --table`")
+    clang_edge.configure_libclang()
+    head = ("#include <cstdint>\nstruct S { bool f( int ); bool g( int ); };\nstruct V { const uint32_t* begin() const; "
+            "const uint32_t* end() const; };\nV all();\nvoid h( S& s, int k )\n{\n")
+    for text, kind, want in STATEMENTS:
+        src = head + text + "\n}\n"
+        tu = ci.Index.create().parse("statement_case.cpp", args=["-std=c++20"] + clang_edge.builtin_args(), unsaved_files=[("statement_case.cpp", src)])
+        fn = [c for c in tu.cursor.get_children() if c.spelling == "h"][0]
+        c = next((x for x in fn.walk_preorder() if x.kind.name == kind and x.extent.start.offset >= len(head)), None)
+
+        def said(x):
+            return None if x is None else [said(y) for y in x] if isinstance(x, list) else src[x.extent.start.offset:x.extent.end.offset]
+        try:
+            got = {n: said(x) for n, x in statement.parts(c).items()} if c is not None else "(not parsed as %s)" % kind
+        except statement.Unread as e:
+            got = str(e)
+        check("statement: `%s`: %s" % (text, "its parts by name" if isinstance(want, dict) else "refused"),
+              got == want if isinstance(want, dict) else isinstance(got, str) and want in got, repr(got)[:300])
+
+
 RED += meaning_reds() + [
     # D16: a part's invariant cannot be broken from the whole (its state is private, changed by its own
     # proved methods alone), so no class reaches the case; the pin is the other way: with the parts'
@@ -4087,7 +4227,7 @@ REVIEWED_71 = [
      ("sample/made/latch.h", "    uint32_t i = at % 16;", "    uint32_t asserted = 0;\n    asserted = at < 16 ? 5u : 7u;\n"
                                                          "    count = count + asserted;\n    uint32_t i = at % 16;"), "conditional operator"),
     ("2: a system call before an end, its argument a cast of a literal", "Latch",
-     ("sample/made/latch.h", "    if ( at >= 16 ) {\n      abort();\n    }", "    if ( at >= 16 ) { fputs( (const char*) 16, stderr ); exit( 1 ); }"), "call expr"),
+     ("sample/made/latch.h", "    if ( at >= 16 ) {\n      abort();\n    }", "    if ( at >= 16 ) { getenv( (const char*) 16 ); exit( 1 ); }"), "call expr"),     # (of latch.h's own <cstdlib>: until 2026-12-19 fputs and stderr, which latch.h does not compile with where it stands, now paired: QUEUE 128)
     ("2: a thrown value made of a subscript of a literal", "Mark",
      ("sample/made/mark.h", 'throw std::length_error( "a mark is made of 8 bytes" );',
       'throw std::length_error( &"a mark is made of 8 bytes"[ 4000 ] );'), "a thrown value made of more than literals"),
@@ -4429,6 +4569,95 @@ def fable3_stale():
                       got == 1 and "FAIL: %s: the proof says what a proof may not" % who in out and "PROVED Slot" not in out,
                       "(exit %d) %s" % (got, out.strip()[-300:]))
 
+def cache_mistakes():
+    """The Fable review of ba540b1, findings 11 and 12 (QUEUE items 129 and 130), each a cache mistake by
+    the owner's rule (2026-12-19: "a cache hit is proved already"): repaired in the key and in what build/
+    keeps, never by counting a hit for less. Needs Lean (each v1 is proved first).
+    11: f3-stale's Slot and Helper, the cache on. Slot v1 and Helper proved; then Slot's C++ changed (v2)
+    and its proof made Helper's lemma. `Helper Slot` was PROVED on ba540b1 (UBSan: an index 1592726068 of
+    4 bytes): Helper by a hit, its key taken of gen/SlotModel.lean as the run before left it. Now Helper
+    has no key until Slot is made in this run, and is refused as with the cache off. Planted: `Helper`
+    alone. And a hit still stands: nothing changed, `Slot Helper` again, each as when last proved, and
+    build/ keeps no module of Slot's that this run did not make or key.
+    12: Slot v2's proof imports SlotClaimsProof, Slot's own, which prove.sh makes after it: build/ held
+    v1's, with the lemma. PROVED on ba540b1 with the cache off; now build/ keeps no compiled module of a
+    class that is made again, and Lean finds none.
+    Planted (the review's plausible 11, run to a witness on fce47cf: Box PROVED, its invariant false in
+    g++ after put( 1000000 )): Cap's claims file removed and Cap changed, Cap's ClaimsProof of the run
+    before left in build/ and imported by the proof of Box, which uses Cap."""
+    red = os.path.join(HERE, "red")
+    stale, own, left = "fable-2026-12-18/f3-stale/", "fable-2026-12-19/r4-own/", "fable-2026-12-19/r4-left/"
+
+    def world(d):
+        work = os.path.join(d, "w")
+        shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("build", "gen", "__pycache__"))
+
+        def run(cache, *klasses):
+            env = dict(os.environ, LEAN=LEAN, PYTHON=sys.executable, SUBJECT=os.path.join(work, "sample"), PROOF_CACHE=cache)
+            r = subprocess.run(["sh", os.path.join(work, "prove.sh")] + list(klasses), capture_output=True, text=True, env=env)
+            return r.returncode, r.stdout + r.stderr
+
+        def put(src, dst):
+            shutil.copy(os.path.join(red, src), os.path.join(work, dst))
+        return work, run, put
+
+    for what, order in (("the review's D-01, Helper Slot", ["Helper", "Slot"]), ("planted, Helper alone", ["Helper"])):
+        with tempfile.TemporaryDirectory() as d:
+            work, run, put = world(d)
+            put(stale + "model/Helper.hpp", "model/Helper.hpp")
+            put(stale + "v1/Slot.hpp", "model/Slot.hpp")
+            put(stale + "keep/SlotProof.v1.lean", "proofs/SlotProof.lean")
+            put(stale + "keep/HelperProof.lean", "proofs/HelperProof.lean")
+            got, out = run("on", "Slot", "Helper")
+            check("review4 11 (%s): v1, Slot then Helper: both proved" % what, got == 0, out.strip()[-300:])
+            if order == ["Helper"]:
+                # (a module of Slot's that no run here made: as a build/ of an earlier prover might hold)
+                shutil.copy(os.path.join(work, "build", "SlotProof.olean"), os.path.join(work, "build", "SlotLawsProof.olean"))
+                got, out = run("on", "Slot", "Helper")
+                check("review4 11: nothing changed, Slot then Helper again: each a hit, as when last proved",
+                      got == 0 and all(("PROVED %s: as when it was last proved here" % c) in out for c in ("Slot", "Helper")),
+                      "(exit %d) %s" % (got, out.strip()[-300:]))
+                check("review4 11: a hit: build/ keeps no module of Slot's that its key does not hold",
+                      not os.path.exists(os.path.join(work, "build", "SlotLawsProof.olean")))
+            put(stale + "v2/Slot.hpp", "model/Slot.hpp")
+            put(stale + "keep/SlotProof.v2.lean", "proofs/SlotProof.lean")
+            got, out = run("on", *order)
+            check("review4 11 (%s): v2, the cache on: Helper is no hit, and is refused as with the cache off" % what,
+                  got == 1 and "FAIL: Helper: the proof says what a proof may not" in out and "PROVED" not in out,
+                  "(exit %d) %s" % (got, out.strip()[-300:]))
+    with tempfile.TemporaryDirectory() as d:
+        work, run, put = world(d)
+        put(stale + "v1/Slot.hpp", "model/Slot.hpp")
+        put(stale + "keep/SlotProof.v1.lean", "proofs/SlotProof.lean")
+        put(own + "claims/Slot.claims.cpp", "claims/Slot.claims.cpp")
+        put(own + "keep/SlotClaimsProof.v1.lean", "proofs/SlotClaimsProof.lean")
+        got, out = run("off", "Slot")
+        check("review4 12 (the review's D-02): v1, Slot and its claims: proved", got == 0, out.strip()[-300:])
+        put(stale + "v2/Slot.hpp", "model/Slot.hpp")
+        put(own + "keep/SlotProof.v2.lean", "proofs/SlotProof.lean")
+        put(own + "keep/SlotClaimsProof.v2.lean", "proofs/SlotClaimsProof.lean")
+        got, out = run("off", "Slot")
+        check("review4 12 (the review's D-02): v2, Slot's proof imports its own ClaimsProof, made after it: build/ keeps none, not proved",
+              got == 1 and "FAIL: Slot: a proof does not hold (proofs/SlotProof.lean)" in out and "SlotClaimsProof" in out and "PROVED" not in out,
+              "(exit %d) %s" % (got, out.strip()[-300:]))
+    with tempfile.TemporaryDirectory() as d:
+        work, run, put = world(d)
+        fable("p100")(work)
+        put(left + "from/Cap", "from/Cap")       # (Cap with no laws: Box sees its model)
+        put(left + "keep/BoxProof.v1.lean", "proofs/BoxProof.lean")
+        os.remove(os.path.join(work, "claims", "Box.claims.cpp"))
+        os.remove(os.path.join(work, "proofs", "BoxClaimsProof.lean"))
+        got, out = run("off", "Cap", "Box")
+        check("review4 plausible 11, planted: v1, Cap with its claims, then Box: proved", got == 0, out.strip()[-300:])
+        replace("sample/fable/p100/cap.h", "    if ( n > top ) {", "    if ( n == 1000000 ) {\n      return n;\n    }\n    if ( n > top ) {")(work)
+        os.remove(os.path.join(work, "claims", "Cap.claims.cpp"))
+        put(left + "keep/BoxProof.v2.lean", "proofs/BoxProof.lean")
+        got, out = run("off", "Cap", "Box")
+        check("review4 plausible 11, planted: v2, Cap's claims removed, Box's proof imports the CapClaimsProof left in build/: build/ keeps none, not proved",
+              got == 1 and "FAIL: Box: a proof does not hold (proofs/BoxProof.lean)" in out and "CapClaimsProof" in out and "PROVED Box" not in out,
+              "(exit %d) %s" % (got, out.strip()[-300:]))
+
+
 # What a file read may be written with (accepted.py; prover/README.md): each form not on a list refused,
 # in a file of the program read where it stands (Dial's, sample/stats/dial.h), in one the prover reads as
 # its own model (model/Gauge.hpp), and in a claims file (claims/Gauge.claims.cpp); before any of it, each
@@ -4448,6 +4677,8 @@ ACCEPTED_REFUSED = [
     ("#error", DIAL, "#error no\n", "`#error`: a directive not on the list"),
     ("the null directive", DIAL, "#\n", "`#`: a directive not on the list"),
     ("a directive by `%:`", DIAL, "%:include <cstdint>\n", "a directive by `%:`"),
+    ("#undef of a system header's name (the Fable review of ba540b1, 2, planted)", DIAL, "#undef SIZE_MAX\n",
+     "#undef SIZE_MAX, a name no file of the program read here #defines"),
     ("a directive after a comment on its line (the Fable review, 3)", DIAL, "/* c */ #ifdef X\n#endif\n", "`#ifdef` not in its listed form"),
     ("a carriage return", DIAL, "\r\n", "the control character"),
     ("a form feed", GAUGE, "\f\n", "the control character"),
@@ -5048,6 +5279,7 @@ elif os.environ.get("ONLY") == "allowlist":      # (while working: the allow-lis
     RED = [c for c in RED if "QUEUE 78" in c[0]]
 elif os.environ.get("ONLY") == "replay":      # (while working: the replay's cases alone)
     CASES.append(replay_key_cases)
+    CASES.append(cache_mistakes)
     RED = []
 elif os.environ.get("ONLY") == "conversions":     # (while working: docs/QUEUE.md item 69's cases alone)
     CASES.append(claims_conversion_cases)
@@ -5083,6 +5315,10 @@ elif os.environ.get("ONLY") == "fable3":     # (QUEUE items 105 to 113 and 92, t
         CASES.append(fable3_stale)
         CASES.append(fable3_check_sh)
     RED = [c for c in RED if c[0].startswith("fable3") and os.environ.get("ONLY_LEAN") != "no"]
+elif os.environ.get("ONLY") == "fable4":     # (QUEUE items 120, 121 and 125 to 128, the Fable review of ba540b1: their cases alone; ONLY_LEAN=no: those with none)
+    CASES.append(statement_cases)
+    CASES.append(fable4_reads)
+    RED = [c for c in RED if c[0].startswith("fable4") and os.environ.get("ONLY_LEAN") != "no"]
 elif os.environ.get("ONLY") == "red":     # (a gate's first step: every red case of RED alone, fail-fast; CONTRIBUTING.md)
     pass
 elif os.environ.get("ONLY") == "accepted":     # (while working: what a file read may be written with, alone)
@@ -5137,6 +5373,8 @@ elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every c
     CASES.append(held_parses)
     CASES.append(fable_reads)
     CASES.append(fable2_reads)
+    CASES.append(fable4_reads)
+    CASES.append(statement_cases)
     CASES.append(accepted_cases)
     CASES.append(mutations_found)
     CASES.append(looping_asks)
@@ -5181,6 +5419,8 @@ else:
     CASES.append(held_parses)
     CASES.append(fable_reads)
     CASES.append(fable2_reads)
+    CASES.append(fable4_reads)
+    CASES.append(statement_cases)
     CASES.append(accepted_cases)
     CASES.append(mutations_found)
     CASES.append(name_hunt)
@@ -5195,6 +5435,7 @@ else:
     CASES.append(replay_key_cases)
     CASES.append(stale_used)
     CASES.append(fable3_stale)
+    CASES.append(cache_mistakes)
     CASES.append(fable3_check_sh)
     CASES.append(keyed_reads)
     CASES.append(judge_order)

@@ -73,6 +73,7 @@ prover ... it will get too big to reason about too"). One boundary matters more 
 | `owed.py` | the tree, as what must be proved | no | no |
 | `compare.py` | the tree, as the two programs and the script that compare model and C++ | no | no |
 | `stage.py` | each stage after the reader (model, owed, laws, compare), run alone from a saved `gen/C.tree`: what `prooc.py` writes of it, by the same functions; and `stage.py facts`, what `prove.sh` reports of a class (the statements owed, whether it says an invariant), from the tree | no | no |
+| `statement.py` | a statement's parts by name, from its own tokens: the shapes a statement read may have | yes | says what is of no shape; the readers refuse |
 | `subject.py` | a class where it stands in another program: its text, and `pre(...)` at the head of the body | yes | yes |
 | `claims_reader.py`, `claims.py` | a claims file read into the tree; and what is owed of it | the reader | the reader |
 | `hunt_names.py` | claims made at random (seeded) to confuse the translation of names and loops, each false at a value run small does not take: each refused, or what it owes shown false by Lean (part of `test_prooc.py`'s full run) | yes | no |
@@ -374,6 +375,30 @@ call calls, and the object a member is of.
 | callee | the class reader | the method or function a consumed call names, and C++'s pointer to it: the call's node says which |
 | this of a member | the class reader | `this`, under a consumed member it reaches: the member's node says this object's |
 
+**A statement's parts, by its own words** (`statement.py`; `python prover/statement.py --table`; since
+2026-12-19, the Fable review of ba540b1, findings 7 and 9, QUEUE 125 and 127). libclang gives a statement's
+parts as a list of children with no names: `if ( init; c ) a` has three, as `if ( c ) a else b` has, and was
+read as it; the init-statement of a range-for has no cursor, and was read by nothing. So no reader takes a
+statement's children by their place. The statement's tokens that lie in no child's extent are its own words,
+and they must be the words of one of its kind's shapes below, each child where the shape has a part: the
+reader then has the parts by name (`statement.parts`). Refused: a word no shape has (a part with no cursor,
+or an init-statement), a child with no word of its own (a condition's variable: C++ makes its test unasked),
+a kind not listed (`switch`, `do`, `try`, `goto`, a label). Every reader asks before it reads an `if` or
+a loop, and the one walk (`claims_reader.held`) asks it of every statement under every body read, whoever
+read it. An expression's parts are not held this way: each reader's own rules read them, and the walk above
+refuses what is left unread. `test_prooc.py`'s `statement_cases` holds each shape and refusal alone.
+
+| Statement | Its shapes: its own words, and its parts by name |
+| --- | --- |
+| BREAK_STMT | `break ;?` |
+| COMPOUND_STMT | { #statement ;? ... } |
+| CONTINUE_STMT | `continue ;?` |
+| CXX_FOR_RANGE_STMT | `for ( #variable #range ) #body ;?`; `for ( #variable : #range ) #body ;?` |
+| DECL_STMT | #declaration , #declaration ... ;? |
+| FOR_STMT | for ( #init ; #condition ; #step ) #body ;?  (#init a declaration holds its own `;`; a part left out is None) |
+| IF_STMT | `if ( #condition ) #then ;?`; `if ( #condition ) #then ;? else #else ;?` |
+| RETURN_STMT | `return ;?`; `return #value ;?` |
+| WHILE_STMT | `while ( #condition ) #body ;?` |
 ## The subset
 
 Unsigned integers of 8 to 64 bits and `bool`, arrays of them with a fixed size, `static const`
@@ -542,6 +567,16 @@ of its class's arrays of bytes, gives where they begin (`data()`): it is owed no
 reads and writes nothing, and a `memcpy` from it (`memcpy( kept, head.data(), 12 )`) reads that
 array of that value, owed within it as a copy from the class's own array is.
 
+**A view of the object's own bytes, handed to its own method** (`pick( a, 4 )`, `take( a + from, 3 )`,
+`a` a field) is a copy of those bytes made at the call in the model (`Prooc.Bytes.ofArray`), and the
+array itself, live, in C++. So it is refused where the method called, or any function it calls whose
+text is read, names that array (`reader.view_apart`, by Clang's binding of each member named there;
+since 2026-12-19, the Fable review of ba540b1, finding 3: a callee that wrote `a[0]` and then read the
+view read 200 where the model read 1, and one that copied the view into `a` overlapped). A method that
+never names the array cannot tell the copy from the array. Not modelled live: that would make every
+view of a field a place the callee's writes reach, a change of the model's `Bytes`, where the refusal
+is one rule at the one call.
+
 **A class proved once is not proved again** (since 2026-11-29: "development that checks n domains
 for the n+1 domain is O(n^2) and it shows"), and since 2026-12-17 each check of it is keyed by what
 decides its verdict and nothing else ("if an old proof works, then it does work"). Each time, a
@@ -576,9 +611,20 @@ function of the module's text, the environment its imports make, and Lean itself
 text of every file in the import closure, so the environment is made from text the key holds,
 provided each imported `.olean` was made from that text. That is held two ways: what C compiles
 itself is compiled again whenever the key misses; what another check made (a used class's model,
-an exchange's ends) is used under the key only if `build/M.olean.src`, written by that check when it
+an exchange's ends) is used under the key only if it is a module of a class proved before this one
+in this run (`replay.py --made`: as a proof's imports are held, *What a proof file may say*), and
+`build/M.olean.src`, written by that check when it
 passed (and removed when it starts again), names the hash of the text closure M has now; else there
-is no key, and the check is made as ever (and makes no key, and no stamp, after). The imports are
+is no key, and the check is made as ever (and makes no key, and no stamp, after).
+A class not yet made in this run has in `gen/` the text an earlier run left: a key of that text
+stood for a check that is refused when made (the Fable review of ba540b1, finding 11; until
+2026-12-19). And `build/` keeps of a class's own compiled modules only what its key holds
+(`prove.sh`, `forget`): a class made again has each removed first, so its proof imports none of
+its own that `prove.sh` makes after it (its `ClaimsProof` of the run before: the same review,
+finding 12); on a hit, one its key does not hold (its claims file or `laws` line since removed) is
+removed, so no later proof imports it. A hit is proved already (the owner, 2026-12-19): a cache
+mistake is repaired here, in the key or in what `build/` keeps, and a hit is never counted for
+less. Red cases: `test_prooc.py`, `cache_mistakes`. The imports are
 found from each file's header by `replay.py`, never listed by hand, and a header it does not
 understand makes no key; `replay_key_cases` holds its reading to Lean's own (`lean --deps`) on
 every Lean file it proves. The audit and leanchecker read the same compiled modules, and the audit
@@ -1392,7 +1438,8 @@ alone: its methods are proved where the class that holds it is. A character is a
 point (read as a signed 32-bit number, as it is here), a parameter or a subclass's field. Text is a
 `std::vector` of numbers or a `std::wstring`, a field, a `List` in the model: read by `size()` and
 `f[i]` (`none` past its end), changed by `push_back`, `clear()`, `= g` (whole) and
-`f.assign( g.begin() + i, g.end() )` (`Prooc.dropFrom`, `none` past its end). The invariant must
+`f.assign( g.begin() + i, g.end() )` (`Prooc.dropFrom`, `none` past its end; `g` another field than `f`:
+a range of the text assigned to is undefined in C++, refused since 2026-12-19). The invariant must
 say a constant bounds each (`f.size() <= N`), or the class is refused, "text with no bound"; it may
 say something of every element, `for ( uint64_t i = 0; i < f.size(); i++ ) if ( !( ... f[i] ... ) )
 return false;`, which is `f.all` in the model. The from/ line `closed FILE BASE` names a set the class
@@ -1552,7 +1599,13 @@ SUBJECT=prover/sample ./prover/prove.sh Histogram
 It finds `class Histogram` in that file, and takes its text, not one character changed, with
 `<cstdint>` and `<cstring>` before it and its namespaces around it (`gen/Histogram.subject.hpp`).
 The file need not compile alone, and what else is in it is not read. The class's text must compile
-alone, with no error. Everything owed is derived from that text, the comparison runs that text, and
+alone, with no error. What the text read carries of the program is paired with the same text where it
+stands (`subject.bound_as_it_stands`): each use binds to the same declaration in both, and each macro
+expanded in one is expanded in the other, a system header's of the same words (since 2026-12-19, the Fable
+review of ba540b1: a name that was `<cstdint>`'s macro behind the prover's headers and the program's own
+constant where the class stood was in neither check, finding 2; and a file that did not compile where it
+stood was not paired at all, finding 10: it is now, each use that binds there; one that binds to nothing there, as what rests on a header not found does, is
+not seen, as before). Everything owed is derived from that text, the comparison runs that text, and
 the bundle names the file, its hash and the commit it was read at.
 
 Such a class may say no invariant (`--invariant-may-be-absent`): it cannot be changed from here.

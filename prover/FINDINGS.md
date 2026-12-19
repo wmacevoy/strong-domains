@@ -1,3 +1,87 @@
+## 2026-12-19 — round 4, the faults in reading the class's and the claims' own text (QUEUE items 120, 121, 125 to 128): on branch `round4-reader`, not gated, not merged
+
+**What happened.** Six of the round-4 review's findings (rows 75, 76, 80 to 83) are of one family: the
+reader took a text's parts, names or bytes by where they sat or how they were spelled. Each review case
+was run again on `59f2a2b` and seen PROVED (cases 02, its variant, 03, 03/overlap, 07, 08, 09, 10), then
+fixed at the root of its kind, by *Refuse by default*:
+
+- *A statement's parts, by its own words* (rows 80, 82; QUEUE 125, 127; 90c4b72). `statement.py` reads
+  each statement's own tokens beside its children (`if ( # ) #`, `for ( # : # ) #`, ...) and names the
+  parts; a statement whose own words are not a shape listed is refused (`if ( init; cond )`, a
+  range-for's init-statement, a condition that declares, `if constexpr`). Every reader asks it for a
+  part by name, never by position, and the one walk (`claims_reader.held`) holds every statement of
+  every body read to it. A part with no cursor shows as a word no shape has.
+- *The text read against the text where it stands* (rows 75, 83; QUEUE 120, 128; 4523d87).
+  `subject.bound_as_it_stands` pairs macros as it pairs uses (a system header's: the same name and the
+  same words, in both), and pairs a file that does not compile where it stands (each use that binds
+  there). `clang_edge.compiler_chosen` refuses an `#undef` of a name no file of the program
+  `#define`s: round 3's sentence for accepting `#undef` ("no conditional tests it") was false of a
+  system header's macro.
+- *A view of the object's own bytes* (row 76; QUEUE 121; 4523d87). Refused where the method handed it,
+  or what that calls, names the array (`reader.view_apart`): the smaller sound change, where a live
+  view would change the model's `Bytes`.
+- *An object made in a claim* (row 81; QUEUE 126; 4523d87) is owed `some (.gave x)` of a constructor
+  that may throw.
+
+Of the review's "plausible, not shown": 2 (a text assigned a range of itself) was READ on `59f2a2b`
+(planted in `sample/closed/tags.h`) and is refused; 3 and 4 (other parts with no cursor; a class's
+claim's range-for init) are `statement.py`'s; 6 (a class named `Bytes`) was PROVED on `59f2a2b`
+(the review's B-05) and the byte view is now known by its declaration in `model/Bytes.hpp`, by its
+bytes, in both readers; 12 (a path in a Lean string) was reproduced (a directory named `q"x`:
+`"@/.../q"x/model/consts.h:54"` in `gen/Reading/CntOwed.lean`) and is escaped. 1 (`memcpy` of no
+bytes from a null pointer) reproduces on the prover's own `sample/made/inbox.h`, PROVED in
+`judge.sh`: `keep( nullptr, Length( 0 ) )` under g++ 14.2 `-fsanitize=undefined` says "null pointer
+passed as argument 2, which is declared to never be null". It is the open K4 of the entry of
+2026-12-16 below, still not in the meaning table: left for the owner (name it, or have the model say
+`none` at 0 bytes from a view, which refuses Inbox as written). 8 (`pane.pick( pane.later(), key )`)
+is a caller's rule, not run. 7 is a declared K4.
+
+**Refused now, that was read** (REQ13/CON-2; the gate's consumer lanes have not judged these: not run
+here). A statement whose own words are not in `statement.py --table`; an `#undef` of a name no file of
+the program `#define`s; a name that is a system header's macro in the text read and not where the
+class stands (or the reverse, or of other words); in a file that does not compile where it stands, a
+use that binds there to another declaration than in the text read; a view of a field handed to a
+method of the class's own that names the field; `f.assign( f.begin() + i, f.end() )` of `f` itself; a
+class named `Bytes` that is not `model/Bytes.hpp`'s read as the class it is. And a claim that makes
+an object by a constructor that may throw now owes that it was given: a proof of it written against
+`some x` no longer holds.
+
+**What it changed.** Rows 75, 76 and 80 to 83 are held on `round4-reader` (90c4b72, 4523d87), each by
+its review case as a red case (`red/fable-2026-12-19/r4-*`, `test_prooc.py`'s `fable4`) with a planted
+one of its kind beside it (`p4-*`); `ONLY=fable4`. One red case's text changed (no drop, the
+review, 2: `getenv` for `fputs( ..., stderr )`, which `latch.h` has no `<cstdio>` for where it stands).
+Left open and said: `statement.py` names a statement's parts, not an expression's (a call's
+arguments, a conditional operator's three are still by position); a file that does not compile where
+it stands has uses the pairing cannot see (what rests on the header not found), under the K4 that
+such a header gives nothing that changes the class; rows 74, 77 to 79 and 84 to 88 are not this
+branch's.
+
+## 2026-12-19 — the cache's two mistakes repaired in the key and in what `build/` keeps (rows 84, 85, and 89; QUEUE items 129, 130)
+
+**What happened.** Round 4's findings 11 and 12 (rows 84, 85) are of a `build/` that persists between
+runs. The owner's rule the same day: "a cache hit is proved already. a release CI that discovers any
+cache mistake is a stop and repair before any other (not cache failure) error." So neither is repaired
+by counting a hit for less than a proof; each is a mistake in what the hit rested on. Both were seen
+PROVED again on main (`59f2a2b`) before any change, and as red cases on `fce47cf`. Run on the way: the
+review's plausible 11 (a module of a class's left in `build/`) to a witness, row 89, with a
+`ClaimsProof`; its `Laws` form through a later class is refused by the audit.
+
+- *Row 84, the key.* A hit's key was taken over the `gen/` text of a class not yet made in this run,
+  which is an earlier run's. Now a module another class made is under a key only if that class was
+  proved before this one in this run (`replay.py --made`), which is what a proof's imports are held to
+  when the check is made (`allowlist.py --of`): so the hit's verdict is the made check's.
+- *Rows 85 and 89, what `build/` keeps.* A class's proof could import a compiled module of its own
+  that `prove.sh` makes later, or no longer makes. Now a class made again has every compiled module of
+  its own removed first, and on a hit each one its key does not hold (`prove.sh`, `forget`).
+
+**What it changed.** `replay.py` (`--made`, required), `prove.sh` (`proved_before`, `forget`), the
+red case `cache_mistakes` (five checks seen failing before the fix), `prover/README.md` (*Why a verdict
+cannot depend on what is outside its key*). Both tighten: fewer keys, fewer files importable; nothing is
+accepted that was refused. Not repaired here: nothing yet sets a release's uncached verdicts beside the
+cache's (QUEUE item 136, the rule's second sentence), and two classes whose names collide in a module's
+name (`X` with claims and `XClaims`: QUEUE item 77) are told apart by neither rule. On branch
+`cache-mistakes`, not merged: the owner approves round 4's fixes.
+
 ## 2026-12-19 — an independent review of the prover at ba540b1 (round 4): fifteen findings shown (rows 74 to 88)
 
 **What happened.** A fourth independent review (Claude Fable 5.2, 2026-12-19;
@@ -818,20 +902,21 @@ longer proved, by what the last column says.
 | 72 | 2026-12-18 Fable review of 2cf947c, 12 | a header named by `includes FILE` held to `accepted.program_file` only, not `compiler_chosen` (`prooc.py`, the loop over `tu.get_includes()`), and read after the prover's prelude: `#ifdef PROOC_INSIDE` choosing `place_t`, Box PROVED, ASan a stack-buffer-overflow in `Box::put` | held since 1906701: QUEUE item 112, its review case refused (`fable3`) |
 | 73 | 2026-12-18 Fable review of 2cf947c, 13 | the file of `outside NAME file FILE` held to no list (`subject.needed_text` carries the declaration's text): `#ifdef __clang__` choosing the count's type of `take_in`, Gather PROVED (the count read as 8 bits, 32), ASan a WRITE of 288 into 32 bytes | held since 1906701: QUEUE item 112, its review case refused (`fable3`) |
 | 74 | 2026-12-19 Fable review of ba540b1, 1 | under `only`, a `buffer`'s length read from the last constructor defined (`reader.py`, `ctor = c.get_definition()`), and the more-than-one-constructor refusal looking at `k.ctors`, empty under `only`: Holder with a 4-byte and a 64-byte constructor PROVED (`only hold`), ASan a heap-buffer-overflow WRITE of 10 into 4 bytes | open: QUEUE item 119 |
-| 75 | 2026-12-19 Fable review of ba540b1, 2 | a name that is a system macro in the text read (the prelude's `<cstdint>`) and the program's own constant where the class stands: `subject.no_program_macros` looks at macro uses where it stands, `bound_as_it_stands` pairs the references of the text read, and a macro's literal is no reference; with `#undef UINT8_MAX` (accepted: no conditional tests it) or with no system header in the file; Cap PROVED (`i <= 255` read, `i <= 1000` built), UBSan index 600 out of bounds of 256 | open: QUEUE item 120 |
-| 76 | 2026-12-19 Fable review of ba540b1, 3 | an array field handed to an own method as a view is a copy in the model (`Prooc.Bytes.ofArray`; `reader.py` `sub_view`, `own_call`) and the live field in C++: the callee writes the field and reads through the view (T PROVED, UBSan index 200 out of bounds of 4), or `memcpy`s the view into the field (ASan memcpy-param-overlap) | open: QUEUE item 121 |
+| 75 | 2026-12-19 Fable review of ba540b1, 2 | a name that is a system macro in the text read (the prelude's `<cstdint>`) and the program's own constant where the class stands: `subject.no_program_macros` looks at macro uses where it stands, `bound_as_it_stands` pairs the references of the text read, and a macro's literal is no reference; with `#undef UINT8_MAX` (accepted: no conditional tests it) or with no system header in the file; Cap PROVED (`i <= 255` read, `i <= 1000` built), UBSan index 600 out of bounds of 256 | held on branch `round4-reader` since 4523d87 (not gated, not merged): QUEUE item 120, its review cases 02 and 02-variant refused (`fable4`) |
+| 76 | 2026-12-19 Fable review of ba540b1, 3 | an array field handed to an own method as a view is a copy in the model (`Prooc.Bytes.ofArray`; `reader.py` `sub_view`, `own_call`) and the live field in C++: the callee writes the field and reads through the view (T PROVED, UBSan index 200 out of bounds of 4), or `memcpy`s the view into the field (ASan memcpy-param-overlap) | held on branch `round4-reader` since 4523d87 (not gated, not merged): QUEUE item 121, its review cases 03 and 03/overlap refused (`fable4`) |
 | 77 | 2026-12-19 Fable review of ba540b1, 4 | under `only`, a `closed` field is a variant of its set in the model, never null, though the constructor that would establish it is not read: Reader (`only take`) PROVED from any state, its constructor leaving the `shared_ptr` empty, UBSan a member access within a null pointer and ASan's SEGV | open: QUEUE item 122 |
 | 78 | 2026-12-19 Fable review of ba540b1, 5 | C++'s own move constructor of a class with a `closed` field (a `std::shared_ptr`), neither written nor deleted, leaves the object moved from with a null pointer, a state no constructor or method of the model makes; `lint.py` says ok of the use after the move: Reader PROVED (6 statements, invariant), UBSan a member access within a null pointer | open: QUEUE item 123 |
 | 79 | 2026-12-19 Fable review of ba540b1, 6 | a protected method is read as a private one, nothing owed of it (`owed.py` walks `k.public`), and a class is not asked to be `final`: a derived class calls `poke( 600, 1 )`, Slot PROVED, UBSan index 600 out of bounds of 4; `lint.py` says ok (row 57 held this for an exchange's ends only) | open: QUEUE item 124 |
-| 80 | 2026-12-19 Fable review of ba540b1, 7 | an exchange's claims: the init-statement of a C++20 range-for (`for ( r.receive( 1000, m ); uint64_t from : all<uint64_t>() )`) has no cursor in libclang, so no reader reads it and `claims_reader.held` never walks it: the claim PROVED of a receiver handed nothing, false at `from = 1000` under g++ (a class's claims are kept from it only by their compile's `-std=c++17 -Werror`) | open: QUEUE item 125 |
-| 81 | 2026-12-19 Fable review of ba540b1, 8 | an object made in a claim by a constructor that may throw is owed `C.new args = some x` without `gave` (`claims.py`, `Owed.chain`), true where the model says `.thrown`: Lot's claim PROVED of every round, and at `n = 1000` the claim's body ends by `std::length_error` before its HOLDS | open: QUEUE item 126 |
-| 82 | 2026-12-19 Fable review of ba540b1, 9 | `if ( init; cond ) then` (C++17) has three children in libclang, as `if ( cond ) then else` has, and `reader.py` (`BodyReader.stmt`, `IF_STMT`) reads them by position: `if ( past( i ); keyed( key ) ) { a[i] = 1; }` read as `if past(i) then keyed(key) else a[i] := 1`, Slot PROVED, UBSan index 600 out of bounds of 4 | open: QUEUE item 127 |
-| 83 | 2026-12-19 Fable review of ba540b1, 10 | a class whose file Clang rejects where it stands is read with no pairing at all (`subject.py`, `subject_text`; recorded as open, 2026-12-16, for a missing #include): with one line outside the class that is an error to Clang and a warning to g++ (a narrowing in braces), the namespace's own `typedef uint32_t uint8_t;` is not carried; Cap PROVED (`i` read as 8 bits, 32 built), UBSan index 600 out of bounds of 256 | open: QUEUE item 128 |
-| 84 | 2026-12-19 Fable review of ba540b1, 11 | a cache hit counts as proved earlier in the run (`prove.sh`, `cached`, `$before`) and skips `allowlist.py --of`, its key taken over another class's `gen/` text as the earlier run left it: Helper, first in the run, a hit; Slot's new proof imports the stale `HelperProof` olean, proved of the old Slot; Slot PROVED, UBSan index 1592726068 out of bounds of 4 (row 65's rule passed round by the cache) | open: QUEUE item 129 |
-| 85 | 2026-12-19 Fable review of ba540b1, 12 | a class's own proof may import the class's own later-built modules (`allowlist.py`, `MODULE_OF`: `CClaimsProof` and the rest), whose olean in `build/` is the earlier run's until the claims step makes it again: Slot's proof uses a lemma only the old `SlotClaimsProof` has, Slot PROVED with the cache off, UBSan index 1592726068 out of bounds of 4 | open: QUEUE item 130 |
+| 80 | 2026-12-19 Fable review of ba540b1, 7 | an exchange's claims: the init-statement of a C++20 range-for (`for ( r.receive( 1000, m ); uint64_t from : all<uint64_t>() )`) has no cursor in libclang, so no reader reads it and `claims_reader.held` never walks it: the claim PROVED of a receiver handed nothing, false at `from = 1000` under g++ (a class's claims are kept from it only by their compile's `-std=c++17 -Werror`) | held on branch `round4-reader` since 90c4b72 (not gated, not merged): QUEUE item 125, its review case 07 refused (`fable4`) |
+| 81 | 2026-12-19 Fable review of ba540b1, 8 | an object made in a claim by a constructor that may throw is owed `C.new args = some x` without `gave` (`claims.py`, `Owed.chain`), true where the model says `.thrown`: Lot's claim PROVED of every round, and at `n = 1000` the claim's body ends by `std::length_error` before its HOLDS | held on branch `round4-reader` since 4523d87 (not gated, not merged): QUEUE item 126, its review case 08 not proved (`fable4`) |
+| 82 | 2026-12-19 Fable review of ba540b1, 9 | `if ( init; cond ) then` (C++17) has three children in libclang, as `if ( cond ) then else` has, and `reader.py` (`BodyReader.stmt`, `IF_STMT`) reads them by position: `if ( past( i ); keyed( key ) ) { a[i] = 1; }` read as `if past(i) then keyed(key) else a[i] := 1`, Slot PROVED, UBSan index 600 out of bounds of 4 | held on branch `round4-reader` since 90c4b72 (not gated, not merged): QUEUE item 127, its review case 09 refused (`fable4`) |
+| 83 | 2026-12-19 Fable review of ba540b1, 10 | a class whose file Clang rejects where it stands is read with no pairing at all (`subject.py`, `subject_text`; recorded as open, 2026-12-16, for a missing #include): with one line outside the class that is an error to Clang and a warning to g++ (a narrowing in braces), the namespace's own `typedef uint32_t uint8_t;` is not carried; Cap PROVED (`i` read as 8 bits, 32 built), UBSan index 600 out of bounds of 256 | held on branch `round4-reader` since 4523d87 (not gated, not merged): QUEUE item 128, its review case 10 refused (`fable4`) |
+| 84 | 2026-12-19 Fable review of ba540b1, 11 | a cache hit counts as proved earlier in the run (`prove.sh`, `cached`, `$before`) and skips `allowlist.py --of`, its key taken over another class's `gen/` text as the earlier run left it: Helper, first in the run, a hit; Slot's new proof imports the stale `HelperProof` olean, proved of the old Slot; Slot PROVED, UBSan index 1592726068 out of bounds of 4 (row 65's rule passed round by the cache) | fixed on branch `cache-mistakes`, not merged (the owner approves): QUEUE item 129: no key over a module of a class not yet proved in this run (`replay.py --made`); its review case refused (`cache_mistakes`) |
+| 85 | 2026-12-19 Fable review of ba540b1, 12 | a class's own proof may import the class's own later-built modules (`allowlist.py`, `MODULE_OF`: `CClaimsProof` and the rest), whose olean in `build/` is the earlier run's until the claims step makes it again: Slot's proof uses a lemma only the old `SlotClaimsProof` has, Slot PROVED with the cache off, UBSan index 1592726068 out of bounds of 4 | fixed on branch `cache-mistakes`, not merged (the owner approves): QUEUE item 130: `build/` keeps no compiled module of a class made again (`prove.sh`, `forget`); its review case not proved (`cache_mistakes`) |
 | 86 | 2026-12-19 Fable review of ba540b1, 13 | a wire end's `send` is run in the model with one window, `blank`, exactly N zero bytes (`exchange.py`, `wire`), and takes any window in C++: `if ( out.size() != 8 ) { return given; }` is a branch no run has; the sample exchange so changed PROVED, `secrets_are_kept` among its claims, and g++ gives back the user's secret unsealed for a window of 16 | open: QUEUE item 131 |
 | 87 | 2026-12-19 Fable review of ba540b1, 14 | the model hands an end's `receive` only a term the network knows (`Network.lean`, `Reach.to_a`, `Reach.to_b`), and the C++ `receive` is public: a claim that what a Keeper last kept is known to the network PROVED, false under g++ once its user calls `receive( secret( 41 ) )` (row 64 was the `act` half; the README says it of the model, not among what is trusted) | open: QUEUE item 132 |
 | 88 | 2026-12-19 Fable review of ba540b1, 15 | the lint's `one end` (`rules/one_end.py`, `of_template`, `see`) does not see a copy of an end made in a constructor template, a member function template of a class that is no template, or an `operator()` template of the program's own: `lint: ok`, and under g++ each copy seals nonce 0 again, the proved `no_nonce_twice` false (a lint pass, not a PROVED line; row 66's family) | open: QUEUE item 133 |
+| 89 | 2026-12-19 the cache worker, the review's plausible 11 run to a witness (on `fce47cf`, the cache off) | a compiled module of a class's left in `build/` when the class no longer has it: Cap's claims file removed and Cap changed (`clip` lets 1000000 through), `build/CapClaimsProof.olean` of the run before still there; the proof of Box, which uses Cap, imports it (`allowlist.py --of` allows a module of a class proved before it) and takes its `never_over_100`: Box PROVED, the invariant among them, and under g++ `invariant()` is false after `put( 1000000 )`. The `Laws` variant through a later class is refused by the audit (a proof that imports both `CapLaws` and `CapModel`) | fixed on branch `cache-mistakes`, not merged (the owner approves): QUEUE item 130, the same rule (`forget`); planted red case (`cache_mistakes`) |
 
 None was found by this batch: the measurement's worst cases are mutants, meanings not on main.
 

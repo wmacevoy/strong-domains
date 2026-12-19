@@ -246,7 +246,9 @@ class Owed:
             g = self.fresh(lean(s.x))
             now = dict(state or {})
             now[s.x] = g
-            return self.asked(gets, "(∃ %s, %s%s = some %s ∧ %s)" % (g, self.oop(s.x, s.klass, s.ctor), args, g, self.chain(rest, now, binders, end)))
+            return self.asked(gets, "(∃ %s, %s%s = some %s ∧ %s)" % (g, self.oop(s.x, s.klass, s.ctor), args,
+                                                                      g if self.gave(s.klass, s.ctor, g) == g else "(%s)" % self.gave(s.klass, s.ctor, g),
+                                                                      self.chain(rest, now, binders, end)))
         if isinstance(s, Prove):
             return "(%s ∧ %s)" % (self.holds(s.c, state), self.chain(rest, state, binders, end))
         if isinstance(s, CallDo):
@@ -501,7 +503,8 @@ def main():
                 trees[name] = tree_of(name)
         for name, k in trees.items():
             fuelled[name] = [m.name for m in k.public if m.fuel]
-            thrown[name] = [m.name for m in k.public if m.throws or m.ends]
+            # (and a constructor that may throw: an object made is owed to be given, as a call's result is: QUEUE 126)
+            thrown[name] = [m.name for m in k.public if m.throws or m.ends] + [c.name for c in k.ctors if c.throws]
         claims_reader.grammar(tu, args.source, files.values())
         for name, cxx, kind in own:
             usr = the_one(tu, files, name, cxx, kind == "function")
