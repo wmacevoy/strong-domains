@@ -78,7 +78,7 @@ change that makes a line here untrue updates it in the same change.
   then `GOSHLIB=$HOME/projects/goshlib-copy tools/check.sh --goshlib`, as `--gosh` takes `GOSH=`.
   When goshlib moves its prover pin to a commit whose proofs pass, `tools/goshlib.commit` may move
   to that goshlib commit (rule *Pins both ways*, below).
-- **The prover against g++:** `tools/check.sh --difftest` (QUEUE item 115) makes small classes and
+- **The prover against g++:** `tools/check.sh --difftest` (QUEUE item 119) makes small classes and
   claims at random from seeds (`DIFFTEST_SEEDS`, default `0:64`), proves each with `prove.sh` and
   `draft.py` as they stand, and where one is PROVED builds it with g++ under the sanitizers and runs
   it on edge inputs: a PROVED seen false fails the lane, its case minimized in
