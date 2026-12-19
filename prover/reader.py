@@ -3712,8 +3712,19 @@ def is_copy(c):
     """Whether a call is of Strong::copy (trusted/copy.h; subject.PRELUDE): that very function, by Clang's
     name for it, as is_wipe's."""
     r = c.referenced
-    return c.kind == CK.CALL_EXPR and r is not None and r.kind == CK.FUNCTION_DECL and r.spelling == "copy" \
-        and r.semantic_parent is not None and r.semantic_parent.spelling == "Strong" and usr_of(r) == COPY_USR
+    if not (c.kind == CK.CALL_EXPR and r is not None and r.kind == CK.FUNCTION_DECL and r.spelling == "copy"
+            and r.semantic_parent is not None and r.semantic_parent.spelling == "Strong" and usr_of(r) == COPY_USR):
+        return False
+    # and the prover's own text of it: in the lines subject.subject_text wrote trusted/copy.h at, in the text
+    # read, or the file itself, by its bytes. A function of the program's own of that name and those
+    # parameters has Clang's same name, and is not it (it is no call the reader knows: refused).
+    d = r.get_definition()
+    loc, lines = (d.location if d is not None else None), OPTIONS.get("copy")
+    if loc is None or loc.file is None:
+        return False
+    if lines and loc.file.name == OPTIONS.get("term_file") and lines[0] <= loc.line <= lines[1]:
+        return True
+    return trusted_file(os.path.realpath(loc.file.name), "copy.h")
 
 
 def wipes_only(dtor, cursor):

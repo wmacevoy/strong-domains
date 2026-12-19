@@ -463,7 +463,9 @@ def subject_text(index, path, name, std, builtin, function=False, uses=(), needs
     if not alone and any(COPY_INCLUDE.search(open(f, encoding="utf-8", errors="replace").read()) for f in [path] + [u for u, _ in uses]):
         # Strong::copy (trusted/copy.h): the prover's own text of it, as of term.h, where the class's file or one of a
         # class it uses includes it. Not in PRELUDE: a class that does not copy by it is read as it was, to the byte.
-        out += open(COPY_H, encoding="utf-8").read().rstrip("\n").split("\n")
+        trusted = open(COPY_H, encoding="utf-8").read().rstrip("\n").split("\n")
+        OPTIONS["copy"] = (len(out) + 1, len(out) + len(trusted))      # its lines in the text read (reader.is_copy)
+        out += trusted
     own = next_at(out)      # (the prover's own text ends here: bound_as_it_stands)
     out += [] if alone else ['#include "%s"' % os.path.abspath(f) for f in OPTIONS.get("includes", [])]     # headers it is written with: compiled, not read
     brought = set()     # the names a class it uses brings (its own needs), each written once, with the first that needs it

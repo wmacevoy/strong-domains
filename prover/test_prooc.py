@@ -2254,6 +2254,17 @@ def copy_masked():
             else:
                 check("copy: Inbox as it is (Strong::copy), handed no bytes at a null pointer: clean under the sanitizer",
                       ran is not None and ran.returncode == 0 and out.strip() == "", out.strip()[-300:])
+    # a Strong::copy of the program's own, of the same name and parameters (Clang's same name for it), in a header
+    # `includes` names: not the prover's (READ on 0726696, this branch's first commit, as the trusted copy; now no call the reader knows)
+    def twin(work):
+        replace("sample/made/inbox.h", '#include "strong/copy.h"\n', '#include "twin.h"\n')(work)
+        open(os.path.join(work, "sample", "made", "twin.h"), "w").write(
+            "#pragma once\n#include <cstddef>\n#include <cstring>\nnamespace Strong { inline void copy( void* to, const void* from, "
+            "std::size_t n ) noexcept { std::memcpy( to, from, n + 1 ); } }\n")
+        open(os.path.join(work, "from", "Inbox"), "a").write("includes made/twin.h\n")
+    got, out = prove(with_env(twin, READ_ONLY="1"), "bounded_of Inbox")
+    check("copy: a Strong::copy of the program's own, that copies one byte more: not the prover's, refused", got == 2 and "call expr" in out,
+          "(exit %d) %s" % (got, out.strip()[-300:]))
     got, out = prove(with_env(replace("sample/made/inbox.h", "Strong::copy( held, p, n.number() );", "memcpy( held, p, 0 );"), READ_ONLY="1"), "bounded_of Inbox")
     check("copy: the library's memcpy of 0 bytes written out, from a view: refused", got == 2 and "a memcpy of a number of bytes that may be 0" in out,
           "(exit %d) %s" % (got, out.strip()[-300:]))
