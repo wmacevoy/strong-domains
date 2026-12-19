@@ -1,3 +1,35 @@
+## 2026-12-19 — an independent review of the prover at ba540b1 (round 4): fifteen findings shown (rows 74 to 88)
+
+**What happened.** A fourth independent review (Claude Fable 5.2, 2026-12-19;
+`docs/reviews/2026-12-19-soundness-4.md`) took the prover just after round 3 was fixed by choke point
+(1906701), ran it on small subjects of its own, and set g++ with the sanitizers beside each. Fourteen
+false PROVED lines and one `lint: ok` that a proved claim rests on were shown, each run by the reviewer
+(the forks' findings run again by it); nobody else has verified them yet. Round 3's choke points held
+where they were aimed: none of these is a statement dropped under a walk, a list passed round, or a
+Lean file past `lean.sh`. They are of other kinds:
+
+- *`only` reads less than "from any state" says (rows 74, 77):* a field the model gives a fixed shape (a
+  buffer of a length, a closed set never null) has it only if something read establishes it.
+- *The text read is not the text where it stands (rows 75, 83):* the pairing is by reference and from
+  the text read; a system macro there that is the program's own name where it stands is in neither
+  check, and a file Clang rejects is not paired at all. The `#undef` accepted at 1906701 is one route to
+  row 75, and not its root.
+- *C++ reaches the object by a way the model has no method for (rows 76, 78, 79):* a live view of its
+  own bytes, C++'s own move, a protected method.
+- *libclang's children by position, or a part with no cursor (rows 80, 82).*
+- *A `build/` that persists (rows 84, 85):* two ways round row 65's rule.
+- *The exchange's model narrower than the C++ end (rows 86, 87, and the lint's 88).*
+- Row 81 (a throwing constructor made in a claim) is low, and of none of these.
+
+**What it changed.** Nothing in the prover yet. Each finding is a ready, unbuilt row of `docs/QUEUE.md`
+(items 119 to 133), done when its review case is seen refused. Until they are built, some PROVEDs say
+less than they seem: of a class read under `only` with a `buffer` or `closed` field; of a class whose
+names the prelude's headers make macros, or whose file Clang does not compile; of a class that hands
+its own bytes to its own method, has a protected method, or holds a closed set and may be moved; of a
+body with `if ( init; cond )`; of an exchange's claims with a range-for's init-statement, a wire end
+that looks at its window, or an end whose user calls `receive`; and of any run on a `build/` an earlier
+run left, where a proof's text was written to import from it.
+
 ## 2026-12-19 — round 3 fixed by choke point: one way in for each kind of input (QUEUE items 105 to 113, and 92)
 
 **What happened.** Eight of the thirteen false PROVEDs of the round-3 review (rows 61 to 73) were a
@@ -785,6 +817,21 @@ longer proved, by what the last column says.
 | 71 | 2026-12-18 Fable review of 2cf947c, 11 | `#ifdef pre` accepted (`clang_edge.compiler_chosen` with `subject.COMMAND_LINE`: the names the prover itself defines by `-D` are allowed in a conditional), so every reading and the comparison take one branch and a build with no flag the other: Slot PROVED, ASan a stack-buffer-overflow in `Slot::put` | held since 1906701: QUEUE item 112, its review case refused (`fable3`) |
 | 72 | 2026-12-18 Fable review of 2cf947c, 12 | a header named by `includes FILE` held to `accepted.program_file` only, not `compiler_chosen` (`prooc.py`, the loop over `tu.get_includes()`), and read after the prover's prelude: `#ifdef PROOC_INSIDE` choosing `place_t`, Box PROVED, ASan a stack-buffer-overflow in `Box::put` | held since 1906701: QUEUE item 112, its review case refused (`fable3`) |
 | 73 | 2026-12-18 Fable review of 2cf947c, 13 | the file of `outside NAME file FILE` held to no list (`subject.needed_text` carries the declaration's text): `#ifdef __clang__` choosing the count's type of `take_in`, Gather PROVED (the count read as 8 bits, 32), ASan a WRITE of 288 into 32 bytes | held since 1906701: QUEUE item 112, its review case refused (`fable3`) |
+| 74 | 2026-12-19 Fable review of ba540b1, 1 | under `only`, a `buffer`'s length read from the last constructor defined (`reader.py`, `ctor = c.get_definition()`), and the more-than-one-constructor refusal looking at `k.ctors`, empty under `only`: Holder with a 4-byte and a 64-byte constructor PROVED (`only hold`), ASan a heap-buffer-overflow WRITE of 10 into 4 bytes | open: QUEUE item 119 |
+| 75 | 2026-12-19 Fable review of ba540b1, 2 | a name that is a system macro in the text read (the prelude's `<cstdint>`) and the program's own constant where the class stands: `subject.no_program_macros` looks at macro uses where it stands, `bound_as_it_stands` pairs the references of the text read, and a macro's literal is no reference; with `#undef UINT8_MAX` (accepted: no conditional tests it) or with no system header in the file; Cap PROVED (`i <= 255` read, `i <= 1000` built), UBSan index 600 out of bounds of 256 | open: QUEUE item 120 |
+| 76 | 2026-12-19 Fable review of ba540b1, 3 | an array field handed to an own method as a view is a copy in the model (`Prooc.Bytes.ofArray`; `reader.py` `sub_view`, `own_call`) and the live field in C++: the callee writes the field and reads through the view (T PROVED, UBSan index 200 out of bounds of 4), or `memcpy`s the view into the field (ASan memcpy-param-overlap) | open: QUEUE item 121 |
+| 77 | 2026-12-19 Fable review of ba540b1, 4 | under `only`, a `closed` field is a variant of its set in the model, never null, though the constructor that would establish it is not read: Reader (`only take`) PROVED from any state, its constructor leaving the `shared_ptr` empty, UBSan a member access within a null pointer and ASan's SEGV | open: QUEUE item 122 |
+| 78 | 2026-12-19 Fable review of ba540b1, 5 | C++'s own move constructor of a class with a `closed` field (a `std::shared_ptr`), neither written nor deleted, leaves the object moved from with a null pointer, a state no constructor or method of the model makes; `lint.py` says ok of the use after the move: Reader PROVED (6 statements, invariant), UBSan a member access within a null pointer | open: QUEUE item 123 |
+| 79 | 2026-12-19 Fable review of ba540b1, 6 | a protected method is read as a private one, nothing owed of it (`owed.py` walks `k.public`), and a class is not asked to be `final`: a derived class calls `poke( 600, 1 )`, Slot PROVED, UBSan index 600 out of bounds of 4; `lint.py` says ok (row 57 held this for an exchange's ends only) | open: QUEUE item 124 |
+| 80 | 2026-12-19 Fable review of ba540b1, 7 | an exchange's claims: the init-statement of a C++20 range-for (`for ( r.receive( 1000, m ); uint64_t from : all<uint64_t>() )`) has no cursor in libclang, so no reader reads it and `claims_reader.held` never walks it: the claim PROVED of a receiver handed nothing, false at `from = 1000` under g++ (a class's claims are kept from it only by their compile's `-std=c++17 -Werror`) | open: QUEUE item 125 |
+| 81 | 2026-12-19 Fable review of ba540b1, 8 | an object made in a claim by a constructor that may throw is owed `C.new args = some x` without `gave` (`claims.py`, `Owed.chain`), true where the model says `.thrown`: Lot's claim PROVED of every round, and at `n = 1000` the claim's body ends by `std::length_error` before its HOLDS | open: QUEUE item 126 |
+| 82 | 2026-12-19 Fable review of ba540b1, 9 | `if ( init; cond ) then` (C++17) has three children in libclang, as `if ( cond ) then else` has, and `reader.py` (`BodyReader.stmt`, `IF_STMT`) reads them by position: `if ( past( i ); keyed( key ) ) { a[i] = 1; }` read as `if past(i) then keyed(key) else a[i] := 1`, Slot PROVED, UBSan index 600 out of bounds of 4 | open: QUEUE item 127 |
+| 83 | 2026-12-19 Fable review of ba540b1, 10 | a class whose file Clang rejects where it stands is read with no pairing at all (`subject.py`, `subject_text`; recorded as open, 2026-12-16, for a missing #include): with one line outside the class that is an error to Clang and a warning to g++ (a narrowing in braces), the namespace's own `typedef uint32_t uint8_t;` is not carried; Cap PROVED (`i` read as 8 bits, 32 built), UBSan index 600 out of bounds of 256 | open: QUEUE item 128 |
+| 84 | 2026-12-19 Fable review of ba540b1, 11 | a cache hit counts as proved earlier in the run (`prove.sh`, `cached`, `$before`) and skips `allowlist.py --of`, its key taken over another class's `gen/` text as the earlier run left it: Helper, first in the run, a hit; Slot's new proof imports the stale `HelperProof` olean, proved of the old Slot; Slot PROVED, UBSan index 1592726068 out of bounds of 4 (row 65's rule passed round by the cache) | open: QUEUE item 129 |
+| 85 | 2026-12-19 Fable review of ba540b1, 12 | a class's own proof may import the class's own later-built modules (`allowlist.py`, `MODULE_OF`: `CClaimsProof` and the rest), whose olean in `build/` is the earlier run's until the claims step makes it again: Slot's proof uses a lemma only the old `SlotClaimsProof` has, Slot PROVED with the cache off, UBSan index 1592726068 out of bounds of 4 | open: QUEUE item 130 |
+| 86 | 2026-12-19 Fable review of ba540b1, 13 | a wire end's `send` is run in the model with one window, `blank`, exactly N zero bytes (`exchange.py`, `wire`), and takes any window in C++: `if ( out.size() != 8 ) { return given; }` is a branch no run has; the sample exchange so changed PROVED, `secrets_are_kept` among its claims, and g++ gives back the user's secret unsealed for a window of 16 | open: QUEUE item 131 |
+| 87 | 2026-12-19 Fable review of ba540b1, 14 | the model hands an end's `receive` only a term the network knows (`Network.lean`, `Reach.to_a`, `Reach.to_b`), and the C++ `receive` is public: a claim that what a Keeper last kept is known to the network PROVED, false under g++ once its user calls `receive( secret( 41 ) )` (row 64 was the `act` half; the README says it of the model, not among what is trusted) | open: QUEUE item 132 |
+| 88 | 2026-12-19 Fable review of ba540b1, 15 | the lint's `one end` (`rules/one_end.py`, `of_template`, `see`) does not see a copy of an end made in a constructor template, a member function template of a class that is no template, or an `operator()` template of the program's own: `lint: ok`, and under g++ each copy seals nonce 0 again, the proved `no_nonce_twice` false (a lint pass, not a PROVED line; row 66's family) | open: QUEUE item 133 |
 
 None was found by this batch: the measurement's worst cases are mutants, meanings not on main.
 
