@@ -25,6 +25,21 @@ capped() { sh "$home/capped.sh" "$@"; }  # each run of Lean, of leanchecker and 
 LIB=ProocCore,Prooc,Network,NetworkFacts,Frames,Cxx
 replay() { "$PYTHON" "$home/replay.py" "$@" 2>>build/replay.log; }
 cached() { [ "${PROOF_CACHE:-on}" != off ] && [ -n "$2" ] && [ -f "build/$1" ] && [ "$(cat "build/$1")" = "$2" ]; }
+# proved_before: the classes proved so far in this run, for a key (replay.py --made): a module another class made is
+# under a key only if that class was proved before this one in this run, as a proof's imports are held
+# (allowed, below). Else its text in gen/ is an earlier run's, and the hit would stand for a check that
+# is refused when made (the Fable review of ba540b1, finding 11).
+proved_before() { for n in $before; do printf '%s,' "${n%%:*}"; done; }
+# forget C [MODULE...]: build/ keeps no compiled module of C's, nor its stamp, but MODULE... (those a key
+# that hit holds). A class made again is made from nothing of its own that an earlier run left: its proof
+# imported its own ClaimsProof of the run before, which prove.sh makes after it (the same review, finding
+# 12); and a module it no longer has (its claims file or laws line gone) is not there for a later proof.
+forget() {
+    fc=$1; shift
+    for fm in "${fc}Model" "${fc}Owed" "${fc}Proof" "${fc}ClaimsOwed" "${fc}ClaimsProof" "${fc}Laws" "${fc}Instance" "${fc}LawsOwed" "${fc}LawsProof" "${fc}Exchange" "Reading/${fc}Owed" "Reading/${fc}Proof"; do
+        case " $(echo "$*" | tr . /) " in *" $fm "*) ;; *) rm -f "build/$fm.olean" "build/$fm.olean.src" ;; esac
+    done
+}
 mkdir -p build gen
 # What is read is Clang's reading, and what is compared and run small is $CXX's: the two agree on the
 # target's widths (a long, a size_t, a pointer, a char's sign), or nothing is proved (the Fable review of
@@ -139,17 +154,18 @@ prove_exchange() {
     # its proof, and all they import, the two ends' and the codec's models among them), and the run
     # small by the C++ it compiles. Each check whose key is as when it last passed is not made again.
     own="--own ${x}Exchange=gen/${x}Exchange.lean --own ${x}ClaimsOwed=gen/${x}ClaimsOwed.lean --own ${x}ClaimsProof=proofs/${x}ClaimsProof.lean"
-    lkey=$(replay lean --home "$home" --lib "$LIB" $own "${x}ClaimsProof") || lkey=""
+    lkey=$(replay lean --home "$home" --lib "$LIB" --made "$(proved_before)" $own "${x}ClaimsProof") || lkey=""
     runflags="-std=c++20 -O1 -g -DPROOC_RUN -DPROOC_CHECKED ${withcodec:+$( [ "$withcodec" != --frames ] || echo -DPROOC_FRAMED )} -fsanitize=address,undefined -fno-sanitize-recover=all $inc"
     rkey=$(replay cxx -- "$CXX" $runflags "claims/$x.claims.cpp") || rkey=""
     lean_hit=""; run_hit=""
     ! cached "$x.lean.key" "$lkey" || [ ! -f "build/${x}ClaimsProof.olean" ] || lean_hit=1
     ! cached "$x.run.key" "$rkey" || run_hit=1
+    [ -z "$lean_hit" ] || forget "$x" "${x}Exchange" "${x}ClaimsOwed" "${x}ClaimsProof"      # (as of a class, below)
     if [ -n "$lean_hit" ] && [ -n "$run_hit" ] && [ -f "build/${x}ClaimsProof.olean" ] && [ -f "build/$x.bundle" ]; then
         echo "PROVED $x: as when it was last proved here, every check's key the same (the cache: build/$x.lean.key, build/$x.run.key)"
         return 0
     fi
-    [ -n "$lean_hit" ] || rm -f "build/$x.lean.key" "build/${x}Exchange.olean.src" "build/${x}ClaimsOwed.olean.src" "build/${x}ClaimsProof.olean.src"
+    [ -n "$lean_hit" ] || { rm -f "build/$x.lean.key"; forget "$x"; }
     [ -n "$run_hit" ] || rm -f "build/$x.run.key"
     if [ -n "$run_hit" ]; then echo "RAN $x: as when it last ran here, the C++ it compiles the same (build/$x.run.key)"
     else
@@ -179,7 +195,7 @@ prove_exchange() {
         echo "the kernel, asked again (leanchecker): accepted"
     } > "build/$x.bundle"
     echo "PROVED $x, as claims/$x.claims.cpp says it: $(grep -c -E 'HOLDS\(' "claims/$x.claims.cpp") HOLDS in $(grep -c -E '^CLAIM\(' "claims/$x.claims.cpp") claims, in every run the network can make of $ea and $eb"
-    [ -n "$lean_hit" ] || [ -z "$lkey" ] || [ "$lkey" != "$(replay lean --home "$home" --lib "$LIB" $own "${x}ClaimsProof" || true)" ] || { echo "$lkey" > "build/$x.lean.key"; replay stamp --home "$home" --lib "$LIB" ${x}Exchange=gen/${x}Exchange.lean ${x}ClaimsOwed=gen/${x}ClaimsOwed.lean ${x}ClaimsProof=proofs/${x}ClaimsProof.lean || true; }
+    [ -n "$lean_hit" ] || [ -z "$lkey" ] || [ "$lkey" != "$(replay lean --home "$home" --lib "$LIB" --made "$(proved_before)" $own "${x}ClaimsProof" || true)" ] || { echo "$lkey" > "build/$x.lean.key"; replay stamp --home "$home" --lib "$LIB" ${x}Exchange=gen/${x}Exchange.lean ${x}ClaimsOwed=gen/${x}ClaimsOwed.lean ${x}ClaimsProof=proofs/${x}ClaimsProof.lean || true; }
     [ -z "$rkey" ] || echo "$rkey" > "build/$x.run.key"
 }
 files=""       # --file NAME=FILE of each domain read so far in this run (claims.py)
@@ -365,13 +381,13 @@ for c in "$@"; do
     if [ "$reading" = checked ]; then own="$own --own Reading.${c}Owed=gen/Reading/${c}Owed.lean --own Reading.${c}Proof=gen/Reading/${c}Proof.lean"; mods="$mods Reading.${c}Owed Reading.${c}Proof"; fi
     [ ! -f "claims/$c.claims.cpp" ] || { own="$own --own ${c}ClaimsOwed=gen/${c}ClaimsOwed.lean --own ${c}ClaimsProof=proofs/${c}ClaimsProof.lean"; mods="$mods ${c}ClaimsOwed ${c}ClaimsProof"; }
     [ -z "$laws" ] || for f in Laws Instance LawsOwed LawsProof; do own="$own --own ${c}$f=gen/${c}$f.lean"; mods="$mods ${c}$f"; done
-    lkey=$(replay lean --home "$home" --lib "$LIB" $own $mods) || lkey=""
+    lkey=$(replay lean --home "$home" --lib "$LIB" --made "$(proved_before)" $own $mods) || lkey=""
     lean_hit=""; ! cached "$c.lean.key" "$lkey" || [ ! -f "build/${c}Proof.olean" ] || lean_hit=1
     compare_hit=1; ckey=""
     if [ -z "$uncompared" ]; then
         compare_hit=""
         compareflags="-std=c++20 -O1 -g -Wall -Wextra -Werror -DPROOC_CHECKED -fsanitize=address,undefined -fno-sanitize-recover=all -Imodel -Igen -I$home/model"
-        dkey=$(replay lean --home "$home" --lib "$LIB" $own --own "${c}Diff=gen/${c}Diff.lean" --program "${c}Diff") \
+        dkey=$(replay lean --home "$home" --lib "$LIB" --made "$(proved_before)" $own --own "${c}Diff=gen/${c}Diff.lean" --program "${c}Diff") \
             && xkey=$(replay cxx --input "build/$c.script" -- "$CXX" $compareflags "gen/${c}_diff.cpp") && ckey="$dkey $xkey"
         ! cached "$c.compare.key" "$ckey" || [ ! -f "build/$c.cpp.out" ] || compare_hit=1
     fi
@@ -382,6 +398,7 @@ for c in "$@"; do
         rkey=$(replay cxx -- "$CXX" $runflags "claims/$c.claims.cpp") || rkey=""
         ! cached "$c.run.key" "$rkey" || run_hit=1
     fi
+    [ -z "$lean_hit" ] || forget "$c" $mods      # (what the key holds stays; a module of C's it does not hold goes)
     if [ -n "$lean_hit" ] && [ -n "$compare_hit" ] && [ -n "$run_hit" ] && [ -f "build/$c.bundle" ]; then
         echo "PROVED $c: as when it was last proved here, every check's key the same (the cache: build/$c.lean.key)"
         [ ! -f "build/$c.reading" ] || cat "build/$c.reading"
@@ -389,7 +406,7 @@ for c in "$@"; do
         continue
     fi
     # (until each is made again: a failure now leaves no key, and no stamp, that could match)
-    [ -n "$lean_hit" ] || { rm -f "build/$c.lean.key"; for m in $mods; do rm -f "build/$(echo "$m" | tr . /).olean.src"; done; }
+    [ -n "$lean_hit" ] || { rm -f "build/$c.lean.key"; forget "$c"; }
     [ -n "$compare_hit" ] || rm -f "build/$c.compare.key"
     [ -n "$run_hit" ] || rm -f "build/$c.run.key"
     if [ -n "$lean_hit" ]; then echo "KERNEL $c: its Lean as when the kernel last accepted it here (build/$c.lean.key): not checked again"
@@ -510,7 +527,7 @@ for c in "$@"; do
     # of a later check that imports any of it reads.
     # (No key, no stamps: what it imported was not shown to be made from the text it has now.)
     # (And only if the text is still what the key was taken of: a file edited while Lean ran makes none.)
-    [ -n "$lean_hit" ] || [ -z "$lkey" ] || [ "$lkey" != "$(replay lean --home "$home" --lib "$LIB" $own $mods || true)" ] || { echo "$lkey" > "build/$c.lean.key"; replay stamp --home "$home" --lib "$LIB" $(echo "$own" | sed 's/--own //g') || true; }
+    [ -n "$lean_hit" ] || [ -z "$lkey" ] || [ "$lkey" != "$(replay lean --home "$home" --lib "$LIB" --made "$(proved_before)" $own $mods || true)" ] || { echo "$lkey" > "build/$c.lean.key"; replay stamp --home "$home" --lib "$LIB" $(echo "$own" | sed 's/--own //g') || true; }
     [ -z "$ckey" ] || echo "$ckey" > "build/$c.compare.key"
     [ -z "$rkey" ] || echo "$rkey" > "build/$c.run.key"
     before="$before $c:${cname:-$c}:${kind:-class}"
