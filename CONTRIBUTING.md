@@ -51,7 +51,8 @@ change that makes a line here untrue updates it in the same change.
   frames and tutorial checks after them, one at a time, about 370 s), and after a change of one red
   case's expectation 1,505 s. After: the judge cold 163 s (its classes read side by side in 30 s,
   then proved), the same verdict. A case run under `strace` the first time is slower (hunt_code.py
-  600 s, from 413 s); `--lite` after, cold and after a one-file change, not yet measured on a cpx51.
+  600 s, from 413 s); `--lite` after, cold and uncached: 1,443 s with gosh's lane beside it (the gate at `fce47cf`, 2026-12-19);
+  with the cache on after a one-file change, not yet measured on a cpx51.
   `tools/check.sh` sets `TMPDIR` to `build/tmp` when the caller has not set one, and a keyed suite
   keeps each case's copy and trace under `TMPDIR` (else `/var/tmp`), removed once the case's key is
   written (the keys themselves: `prover/build/tests/`): on a /tmp that is memory, 16 cases at once
@@ -84,7 +85,8 @@ change that makes a line here untrue updates it in the same change.
   are in (the principal, 2026-12-18: row 71's gate ran `--lite` five times, about 8 h of server, for one real find).
   The gate's first step, before the long lanes, runs every red case, fail-fast: `ONLY=red`, then each
   red group the change reaches (`ONLY=accepted`, `allowlist`, `fable`, `fable2`, `nodrop`, `q103`, ...)
-  in `prover/test_prooc.py`. Then a case refused earlier, or a list too tight, costs minutes rather than
+  in `prover/test_prooc.py`, the groups at once, each in a clone of its own as the lanes are (QUEUE 135: twelve
+  groups, 1,153 s side by side on a cpx51, uncached; one after another they did not end in a server's 4 h). Then a case refused earlier, or a list too tight, costs minutes rather than
   a 40-minute rerun. Update an earlier-failing red case's expected text and go on.
   A change made after the review that loosens a rule (accepts more) needs two things in the merge's
   report: a one-sentence argument that it is sound, and a red case beside it. A change that tightens a
