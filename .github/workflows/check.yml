@@ -26,4 +26,4 @@ jobs:
       - run: tools/check.sh --narrow
         env:
           LEAN_CAP: none
-          PROOF_CACHE: "off"    # CI reuses no verdict, a test's or a proof's (CONTRIBUTING.md)
+          PROOF_CACHE: "off"    # a fresh runner has no cache to hit, and no case is traced for a key no one reuses (CONTRIBUTING.md)

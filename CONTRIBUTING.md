@@ -55,10 +55,19 @@ change that makes a line here untrue updates it in the same change.
   `tools/check.sh` sets `TMPDIR` to `build/tmp` when the caller has not set one, and a keyed suite
   keeps each case's copy and trace under `TMPDIR` (else `/var/tmp`), removed once the case's key is
   written (the keys themselves: `prover/build/tests/`): on a /tmp that is memory, 16 cases at once
-  filled make's (2026-12-19). Every gate (a merge's or a release's) and CI run with `PROOF_CACHE=off`:
-  every case run, no verdict reused, and no case traced (the principal, 2026-12-19). Tracing pays only
+  filled make's (2026-12-19). **A cache hit is proved already** (the owner,
+  2026-12-19: "a cache hit is proved already. a release CI that discovers any cache mistake is a stop
+  and repair before any other (not cache failure) error."): a merge's gate may use the cache, and a hit
+  there stands as PROVED (a test's as passed), the same as a run; a cache mistake is repaired in the key
+  or in what `build/` keeps, never by counting a hit for less. A release's gate and CI run with
+  `PROOF_CACHE=off` (every case run, no verdict reused, no case traced), and where a verdict of theirs
+  differs from the cache's for the same commit, that is reported first and repaired before any other
+  failure (as the principal reads the rule, 2026-12-19; no tool compares the two yet). Superseded the
+  same day: "every gate runs `PROOF_CACHE=off`" (the principal, in `102e83c`). The push CI
+  (`check.yml`) sets `PROOF_CACHE=off` too: a fresh runner has no cache to hit, and tracing pays only
   where a key will be reused: on a fresh clone it is cost alone (`one_walk` ran over 35 min under
-  `strace` at a gate on a cpx51).
+  `strace` at a gate on a cpx51). A merge that changes the cache itself (`replay.py`, `testkeys.py`,
+  what `prove.sh` keys or keeps) is gated uncached (the principal, 2026-12-19).
 - **What a merge is held to:** `tools/check.sh --narrow NAME...`, NAME each sample, class or lesson
   the change touched: every class of the prover's own read again with no Lean and gen/ as committed
   (so a change to the reader, lint or model is seen on every sample), the suite's cases with no
