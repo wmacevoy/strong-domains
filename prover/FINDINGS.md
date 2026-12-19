@@ -1,3 +1,50 @@
+## 2026-12-19 — round 3 fixed by choke point: one way in for each kind of input (QUEUE items 105 to 113, and 92)
+
+**What happened.** Eight of the thirteen false PROVEDs of the round-3 review (rows 61 to 73) were a
+list or rule that existed but was not called on some route. So the fix is one choke point per kind of
+input, each held by a test that fails on any route around it, not one more call per route:
+
+- *Every file the prover reads* goes through `subject.parse` / `subject.hold`: each file of the program
+  in any unit Clang parses is held, as it stands, to list 1 (`accepted.py`) and `compiler_chosen`
+  (rows 72, 73: an `includes` header and an `outside` file).
+- *Every C++ body any reader reads* goes through one walk, `claims_reader.held`: NO_DROP, no
+  attribute, no `static`/`extern`/`thread_local` (rows 61, 62: the exchange's claims reader, which
+  also refuses a reference local).
+- *Every Lean file Lean runs on* goes through `lean.sh`: the allow-list, then the seal (row 65's
+  finding 14: draft.py's `check.sh`). A proof's own imports are of its class and of those proved
+  before it in this run (`allowlist.py --of`; row 65).
+- The test: `held_parses` (no Clang parse outside `subject.parse` but where `PARSE_ELSEWHERE` says why;
+  no run of Lean outside `lean.sh` but where `LEAN_ELSEWHERE` says why, and the prelude's compile of
+  the prover's own files), and `one_walk` (by words, and by running every reader with Clang's
+  `get_children` watched: nothing read lies outside a body `held` walked). Each was seen red with a
+  planted bypass.
+
+The other five, each by its simplest sound rule: an end read under `only` is refused, and a public
+method not a step that reaches the cipher (rows 63, 67); `act` (and a wire end's `send`) may only carry
+what it is handed, never ask of it, open it, or key or nonce with it, so a C++ run is a model run with
+that term in place of the secret atom (row 64; chosen over modelling `act` of any term: smaller, and
+it says what the consumer's contract already says of the handle); the lint's `one end` sees an init
+capture and the program's own class templates (row 66); a method giving back a writable `subarray` is
+refused (row 68); a call before an end only of `reader.SAID` (row 69); a copy constructor passed only
+when Clang says `= default` or `= delete` (row 70); a conditional on `pre`, `post` or `prooc_pre` only
+as the shim (row 71). And QUEUE 92 (the owner: "approve."): `Prooc.pick` reads the world's word
+unsigned for an unsigned answer.
+
+A fresh independent review of the fixes (Opus, given the goal, the choke points and their tests, not
+the seal) found two more false PROVEDs past `compiler_chosen`, both run: an `#undef` under
+`__cpp_contracts` (a name defined for Clang and not for `g++ -fcontracts`), and a `#define` after its
+test (a default a build's `-D` overrides). Now a tested name is `#define`d in its own file, outside
+any conditional, before the test, and not `#undef`'d. It also found four holes in `held_parses`
+(a bound method, `getattr`, a space before the call, a Lean run outside the four files it read),
+each closed and seen red. One route it judged weak and did not run is left open: `lean.sh` holds no
+file under `gen/` to the allow-list, and `gen/` text carries paths (a `from/` path closing a Lean
+comment); it needs an adopter's own paths.
+
+**What it changed.** Rows 61 to 73 are held since 1906701 (merged 2026-12-19, gated at 8af4596), each by its review case seen PROVED
+on `2cf947c` and refused after, with one planted case of its class beside it (`test_prooc.py`, the
+RED cases named `fable3`; `ONLY=fable3`). The review's two (fable3 r1, r2) were PROVED on `8c864b4`.
+A route around a choke point now fails a test, not a review.
+
 ## 2026-12-18 — an independent review of the prover at 2cf947c (round 3): thirteen false PROVEDs (rows 61 to 73)
 
 **What happened.** A third independent review (Claude Fable, 2026-12-18;
@@ -34,7 +81,7 @@ One proves on a `build/` that persists, with proofs importing other classes' pro
 condition), but always proves every class in dependency order in one run, so no stale import is
 reached.
 
-**What it changed.** Nothing in the prover yet. Each class is a ready, unbuilt row of
+**What it changed.** (Since 2026-12-19: held, 1906701; the entry above.) Then: nothing in the prover yet. Each class is a ready, unbuilt row of
 `docs/QUEUE.md` (items 105 to 113), done when its review case is seen refused. Until they are built,
 some PROVEDs say less than they seem:
   - a PROVED of an exchange whose claims hold a reference or a `static` local;
@@ -725,19 +772,19 @@ longer proved, by what the last column says.
 | 58 | 2026-12-18 fresh review of QUEUE 103, a second constructor | a receiver made by `Receiver( at )` keeping `pub( 99 )`: read and accepted, a state no run starts from (PROVED not shown: its proof lacked the constructor) | QUEUE item 103: an end with a constructor that takes something refused (`exchange.py`), red/rv103-ctor. Two ends of one name each made fresh, sealing from one first nonce: stated as trusted (one pair of ends to a key, one session), the owner's call whether the lint should refuse it. The owner, 2026-12-18: "agree." to keeping it stated trust, with no lint rule |
 | 59 | 2026-12-18 fresh review of QUEUE 103, construct 3 | the lint's `one end` matched only the end's own constructor and `operator=`: an aggregate `Box b{ s }`, a class holding an end copied or assigned, a structured binding, a derived class, a lambda's capture by value, a function template of the program's, a program file named `*.claims.cpp`, `std::swap`, `std::optional<E>`: each linted ok, nonce 0 sealed twice under g++ | QUEUE item 103: `rules/one_end.py` holds what holds an end (a field, an element, a base) to each of those; claims exempt only under `CLAIMS`; each case in `test_prooc.py` (`one_end_cases`) |
 | 60 | 2026-12-18 the principal's review of 6dcde06 (after the fresh review) | the class rule, relaxed in 6dcde06 to let a method change the end by calling its steps (a plain end's `take`), accepted one handing `receive` a term made of the end's own field (`kept`): the model (`Network.Reach`) has `receive` only of a term the network knows, so such a run is no run it has (harm not shown in Lean) | QUEUE item 103: a method kept by calling steps reads no field and calls nothing but steps and kept methods (`exchange.py`, `others_keep`); red/rv103-take refused, rv103-act2 (act twice, harmless by `Reach.a_acts`) accepted |
-| 61 | 2026-12-18 Fable review of 2cf947c, 1 | an exchange's claims: `Receiver& q = r;` read as a copy (`exchange_claims.py`: `type_of` strips `&`, the DECL_STMT branch writes `let q := r`; the reader never calls `no_drop`), so `q.receive( 1000, m )` leaves `r` unchanged in the model: "a receiver never replies to 1000" PROVED, g++ 1000 | not yet: QUEUE item 105 |
-| 62 | 2026-12-18 Fable review of 2cf947c, 2 | an exchange's claims: `static Sender s;` in a loop read as a new sender each round (`exchange_claims.py`, DECL_STMT: no storage-class check, which the class-claims reader has): "a new sender never seals under nonce 20" PROVED, g++ the 21st round | not yet: QUEUE item 105 |
-| 63 | 2026-12-18 Fable review of 2cf947c, 3 | an end read under `only` (`from/Sender: only ... act receive take send write_head`): `reader.py` passes over a public method not named, so `exchange.py`'s `others_keep` never sees `rewind()`; no nonce twice PROVED, act, rewind, act seals nonce 0 twice | not yet: QUEUE item 106 |
-| 64 | 2026-12-18 Fable review of 2cf947c, 4 | the network's model hands an end's `act` only a secret atom (`Network.given`, `Network.lean:59`, `Reach.a_acts`/`b_acts`; `model/runs.h:281`), the C++ any term: an end that does not move its count for a public term, no nonce twice PROVED, its user's `act( pub( 7 ) )`, `act( pub( 8 ) )` sealed under nonce 0 both | not yet: QUEUE item 107 |
-| 65 | 2026-12-18 Fable review of 2cf947c, 5 | a proof's own `import` of another class's module accepted when its olean exists (`allowlist.py` `exists`; `prove.sh` holds only `uses` to this run), so a lemma kept in Helper's proof of Slot's old model proves Slot's new one: Slot PROVED with the cache off (also when both are named, Helper first), index 1592726068 of 4 under UBSan | not yet: QUEUE item 108 |
-| 66 | 2026-12-18 Fable review of 2cf947c, 6 | the lint's `one end` (`rules/one_end.py`) misses a lambda's init capture `[c = s]`, a copy of the program's own class template holding an end (`Box<Sender> b = a`: libclang's implicit instantiation has no children), and a member of a class template copying one (`Cloner<Sender>::clone`): lint ok, PROVED, nonce 0 sealed twice by each | not yet: QUEUE item 106 |
-| 67 | 2026-12-18 Fable review of 2cf947c, 7 | `others_keep` holds only methods that are not const: a public const `stamp( n, t )` sealing with the end's cipher under any nonce passes, and the model's runs are of the steps alone; no nonce twice and only what was given is kept PROVED, both false when the end's user calls `stamp` | not yet: QUEUE item 106 |
-| 68 | 2026-12-18 Fable review of 2cf947c, 8 | a method giving back a written window (`subarray<unsigned char*>`) of a field the invariant speaks of, modelled as leaving the object as it was; the lint's window rules know a window only as a `subarray.h` under STRONG, so the prover's `trusted/subarray.h` included from outside is held by neither: Slot PROVED, lint ok, index 200 of 4 under UBSan | not yet: QUEUE item 109 |
-| 69 | 2026-12-18 Fable review of 2cf947c, 9 | a call "of literals alone" before an end taken whole as committing no memory error (`reader.py` `BodyReader.stmt`, `literals_only`): `fwrite( "x", 1, 4000, stderr ); exit( 1 );`, Trip PROVED, ASan a global-buffer-overflow READ of 4000 | not yet: QUEUE item 110 |
-| 70 | 2026-12-18 Fable review of 2cf947c, 10 | a copy constructor written out passed over as `= default` when any of its tokens is `default` or `delete` (`reader.py`, the `ctor_copy` branch, about line 4109): a `switch` with `default:` in its body, the copy giving 1037; Percent PROVED (not compared, `compared no`), Dial indexes 1037 of 101 under UBSan | not yet: QUEUE item 111 |
-| 71 | 2026-12-18 Fable review of 2cf947c, 11 | `#ifdef pre` accepted (`clang_edge.compiler_chosen` with `subject.COMMAND_LINE`: the names the prover itself defines by `-D` are allowed in a conditional), so every reading and the comparison take one branch and a build with no flag the other: Slot PROVED, ASan a stack-buffer-overflow in `Slot::put` | not yet: QUEUE item 112 |
-| 72 | 2026-12-18 Fable review of 2cf947c, 12 | a header named by `includes FILE` held to `accepted.program_file` only, not `compiler_chosen` (`prooc.py`, the loop over `tu.get_includes()`), and read after the prover's prelude: `#ifdef PROOC_INSIDE` choosing `place_t`, Box PROVED, ASan a stack-buffer-overflow in `Box::put` | not yet: QUEUE item 112 |
-| 73 | 2026-12-18 Fable review of 2cf947c, 13 | the file of `outside NAME file FILE` held to no list (`subject.needed_text` carries the declaration's text): `#ifdef __clang__` choosing the count's type of `take_in`, Gather PROVED (the count read as 8 bits, 32), ASan a WRITE of 288 into 32 bytes | not yet: QUEUE item 112 |
+| 61 | 2026-12-18 Fable review of 2cf947c, 1 | an exchange's claims: `Receiver& q = r;` read as a copy (`exchange_claims.py`: `type_of` strips `&`, the DECL_STMT branch writes `let q := r`; the reader never calls `no_drop`), so `q.receive( 1000, m )` leaves `r` unchanged in the model: "a receiver never replies to 1000" PROVED, g++ 1000 | held since 1906701: QUEUE item 105, its review case refused (`fable3`) |
+| 62 | 2026-12-18 Fable review of 2cf947c, 2 | an exchange's claims: `static Sender s;` in a loop read as a new sender each round (`exchange_claims.py`, DECL_STMT: no storage-class check, which the class-claims reader has): "a new sender never seals under nonce 20" PROVED, g++ the 21st round | held since 1906701: QUEUE item 105, its review case refused (`fable3`) |
+| 63 | 2026-12-18 Fable review of 2cf947c, 3 | an end read under `only` (`from/Sender: only ... act receive take send write_head`): `reader.py` passes over a public method not named, so `exchange.py`'s `others_keep` never sees `rewind()`; no nonce twice PROVED, act, rewind, act seals nonce 0 twice | held since 1906701: QUEUE item 106, its review case refused (`fable3`) |
+| 64 | 2026-12-18 Fable review of 2cf947c, 4 | the network's model hands an end's `act` only a secret atom (`Network.given`, `Network.lean:59`, `Reach.a_acts`/`b_acts`; `model/runs.h:281`), the C++ any term: an end that does not move its count for a public term, no nonce twice PROVED, its user's `act( pub( 7 ) )`, `act( pub( 8 ) )` sealed under nonce 0 both | held since 1906701: QUEUE item 107, its review case refused (`fable3`) |
+| 65 | 2026-12-18 Fable review of 2cf947c, 5 | a proof's own `import` of another class's module accepted when its olean exists (`allowlist.py` `exists`; `prove.sh` holds only `uses` to this run), so a lemma kept in Helper's proof of Slot's old model proves Slot's new one: Slot PROVED with the cache off (also when both are named, Helper first), index 1592726068 of 4 under UBSan | held since 1906701: QUEUE item 108, its review case refused (`fable3`) |
+| 66 | 2026-12-18 Fable review of 2cf947c, 6 | the lint's `one end` (`rules/one_end.py`) misses a lambda's init capture `[c = s]`, a copy of the program's own class template holding an end (`Box<Sender> b = a`: libclang's implicit instantiation has no children), and a member of a class template copying one (`Cloner<Sender>::clone`): lint ok, PROVED, nonce 0 sealed twice by each | held since 1906701: QUEUE item 106, its review case refused (`fable3`) |
+| 67 | 2026-12-18 Fable review of 2cf947c, 7 | `others_keep` holds only methods that are not const: a public const `stamp( n, t )` sealing with the end's cipher under any nonce passes, and the model's runs are of the steps alone; no nonce twice and only what was given is kept PROVED, both false when the end's user calls `stamp` | held since 1906701: QUEUE item 106, its review case refused (`fable3`) |
+| 68 | 2026-12-18 Fable review of 2cf947c, 8 | a method giving back a written window (`subarray<unsigned char*>`) of a field the invariant speaks of, modelled as leaving the object as it was; the lint's window rules know a window only as a `subarray.h` under STRONG, so the prover's `trusted/subarray.h` included from outside is held by neither: Slot PROVED, lint ok, index 200 of 4 under UBSan | held since 1906701: QUEUE item 109, its review case refused (`fable3`) |
+| 69 | 2026-12-18 Fable review of 2cf947c, 9 | a call "of literals alone" before an end taken whole as committing no memory error (`reader.py` `BodyReader.stmt`, `literals_only`): `fwrite( "x", 1, 4000, stderr ); exit( 1 );`, Trip PROVED, ASan a global-buffer-overflow READ of 4000 | held since 1906701: QUEUE item 110, its review case refused (`fable3`) |
+| 70 | 2026-12-18 Fable review of 2cf947c, 10 | a copy constructor written out passed over as `= default` when any of its tokens is `default` or `delete` (`reader.py`, the `ctor_copy` branch, about line 4109): a `switch` with `default:` in its body, the copy giving 1037; Percent PROVED (not compared, `compared no`), Dial indexes 1037 of 101 under UBSan | held since 1906701: QUEUE item 111, its review case refused (`fable3`) |
+| 71 | 2026-12-18 Fable review of 2cf947c, 11 | `#ifdef pre` accepted (`clang_edge.compiler_chosen` with `subject.COMMAND_LINE`: the names the prover itself defines by `-D` are allowed in a conditional), so every reading and the comparison take one branch and a build with no flag the other: Slot PROVED, ASan a stack-buffer-overflow in `Slot::put` | held since 1906701: QUEUE item 112, its review case refused (`fable3`) |
+| 72 | 2026-12-18 Fable review of 2cf947c, 12 | a header named by `includes FILE` held to `accepted.program_file` only, not `compiler_chosen` (`prooc.py`, the loop over `tu.get_includes()`), and read after the prover's prelude: `#ifdef PROOC_INSIDE` choosing `place_t`, Box PROVED, ASan a stack-buffer-overflow in `Box::put` | held since 1906701: QUEUE item 112, its review case refused (`fable3`) |
+| 73 | 2026-12-18 Fable review of 2cf947c, 13 | the file of `outside NAME file FILE` held to no list (`subject.needed_text` carries the declaration's text): `#ifdef __clang__` choosing the count's type of `take_in`, Gather PROVED (the count read as 8 bits, 32), ASan a WRITE of 288 into 32 bytes | held since 1906701: QUEUE item 112, its review case refused (`fable3`) |
 
 None was found by this batch: the measurement's worst cases are mutants, meanings not on main.
 
