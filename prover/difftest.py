@@ -151,7 +151,7 @@ class Case:
             parts.append("x <= K")
         return " && ".join(parts) or "true"
 
-    def hpp(self, methods=None, keep_wrong=True):
+    def hpp(self, methods=None):
         ms = self.methods if methods is None else methods
         lines = ["/* difftest case %d (prover/difftest.py): made at random, not written. */" % self.seed,
                  "#pragma once", "#include <cstdint>", "", "class %s {" % self.name, "public:",
@@ -536,13 +536,26 @@ def make_claims(case, d, cxx):
         if i not in got:
             continue
         lo, hi = got[i]
-        # (never `>= 0` or `<= max`, which hold of anything, and the compiler warns of)
-        choice = "==" if lo == hi else ("<=" if lo == 0 else r.choice(["<=", ">="]))
+        # (never `>= 0` or `<= max`, which hold of anything, and the compiler warns of; nor a bool set
+        # against a number but by `==`, as the compiler warns of that too)
+        if dict((m.name, m.ret) for m in case.methods)[s.look[0]] == "bool" and lo != hi:
+            continue
+        top = 2 ** WIDTH.get(dict((m.name, m.ret) for m in case.methods)[s.look[0]], 1) - 1
+        if lo == hi:
+            choice = "=="
+        elif lo == 0 and hi == top:
+            continue
+        elif lo == 0 or hi == top:
+            choice = "<=" if lo == 0 else ">="
+        else:
+            choice = r.choice(["<=", ">="])
         true = r.random() < 0.6
         if choice == "<=":
             bound = hi if true or hi == 0 else hi - 1
         elif choice == ">=":
             bound = lo if true or lo == U64 else lo + 1
+        elif dict((m.name, m.ret) for m in case.methods)[s.look[0]] == "bool":
+            bound = lo if true else 1 - lo
         else:
             bound = lo if true else lo + 1
         true = true or (choice == "<=" and hi == 0) or (choice == ">=" and lo == U64)
