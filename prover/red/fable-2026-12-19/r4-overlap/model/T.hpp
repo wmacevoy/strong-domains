@@ -1,6 +1,7 @@
 #pragma once
 #include <cstdint>
 #include <cstring>
+#include "../trusted/copy.h"
 
 class T {
 private:
@@ -8,7 +9,7 @@ private:
   void take( const uint8_t* p, uint64_t n ) noexcept
   {
     if ( n <= 8 ) {
-      memcpy( a, p, n );
+      Strong::copy( a, p, n );
     }
   }
 

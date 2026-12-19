@@ -2188,6 +2188,7 @@ RED += [("fable4 9 (if-init): `if ( past( i ); keyed( key ) )` read as if ( past
         ("fable4 3 (view): a view of the object's own a handed to a method that writes a and reads the view: was PROVED "
          "(g++: an index of 200 into 4); now refused", "T", fable4("r4-view"), 2,
          "a view of this object's own `a` handed to 'pick', which names `a` itself"),
+        # (its copy by Strong::copy since 2026-12-19: the library's memcpy of n bytes from a view is refused earlier, QUEUE 141)
         ("fable4 3 (overlap): a view of the object's own a handed to a method that memcpys it into a: was PROVED (ASan: "
          "memcpy-param-overlap); now refused", "T", fable4("r4-overlap"), 2,
          "a view of this object's own `a` handed to 'take', which names `a` itself"),
