@@ -9,7 +9,7 @@ the prover as it stands; where it says PROVED, the class is built by g++ under t
 A test lane, never part of the prove step (the owner, 2026-12-17: "fuzzing is tests. proofs are
 proofs."): what it runs shows only the values it ran, and it proves nothing. It finds the cases where
 the prover's reading of the C++ and g++'s compiling of it disagree, which four reviews found by hand
-(docs/QUEUE.md item 119; FINDINGS rows 39 to 73).
+(docs/QUEUE.md item 134; FINDINGS rows 39 to 73).
 
 Each case is one class `D<seed>` (model/D<seed>.hpp) of fields, constants and methods drawn from the
 subset the prover accepts (docs/PROPOSAL_meaning-table.md's rows; the row each piece exercises is in

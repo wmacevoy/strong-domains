@@ -1,6 +1,6 @@
 # Measure: the differential tester (`prover/difftest.py`) on planted meaning bugs
 
-Written by Claude Opus 5.5 on 2026-12-19, for QUEUE item 119 (strong-domains issue #8, *Before the
+Written by Claude Opus 5.5 on 2026-12-19, for QUEUE item 134 (strong-domains issue #8, *Before the
 next big attempt*, item 2). Run, not read: every number below is the output of a run on a burst
 server (cpx31, 4 cores), of the branch `difftest` (the prover as on `origin/main` at `ee55bf4`).
 The planted bugs were made in scratch copies of `prover/` and are not committed.

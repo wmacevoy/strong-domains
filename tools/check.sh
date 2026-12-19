@@ -19,7 +19,7 @@
 #     tools/check.sh --difftest  the prover against g++ (prover/difftest.py): small classes and claims
 #                                made at random from seeds (DIFFTEST_SEEDS, default 0:64), each proved; a
 #                                PROVED is built by g++ under the sanitizers and run, and one seen false
-#                                fails the lane. A test, never part of the prove step (QUEUE item 119); not
+#                                fails the lane. A test, never part of the prove step (QUEUE item 134); not
 #                                in --lite or the whole check, for its time (CONTRIBUTING.md, Check it)
 #     tools/check.sh --goshlib   goshlib's proofs by this prover: its tools/proofs.sh, at the commit
 #                                tools/goshlib.commit names, in a copy of its own, with this prover in
