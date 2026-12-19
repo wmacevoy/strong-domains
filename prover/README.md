@@ -77,7 +77,7 @@ prover ... it will get too big to reason about too"). One boundary matters more 
 | `claims_reader.py`, `claims.py` | a claims file read into the tree; and what is owed of it | the reader | the reader |
 | `hunt_names.py` | claims made at random (seeded) to confuse the translation of names and loops, each false at a value run small does not take: each refused, or what it owes shown false by Lean (part of `test_prooc.py`'s full run) | yes | no |
 | `hunt_code.py` | C++ written at random (seeded) to confuse the reader's binding of names: a function or a method beside namespace objects, variables and constants, static members, using-declarations, a class of a used class's spelling, fields and nested scopes of the same spellings; each refused or read as C++ binds it, by what the generator knows each use names, and read the same when every declaration is renamed (part of `test_prooc.py`'s full run; no Lean) | yes | no |
-| `difftest.py` | the prover against g++ (a test lane, `tools/check.sh --difftest`; never the prove step): small classes and claims made at random (seeded) from the meaning table's rows, each a method safe or wrong at an edge, each claim's bound g++'s own or one off; each proved by `prove.sh` and `draft.py` as they stand, and where PROVED, built by g++ under the sanitizers and run on edge inputs: a PROVED seen false is a finding, minimized (docs/QUEUE.md item 134) | no (`prove.sh` does) | no |
+| `difftest.py` | the prover against g++ (a test lane, `tools/check.sh --difftest`; never the prove step): small classes and claims made at random (seeded) from the meaning table's rows, each a method safe or wrong at an edge, each claim's bound g++'s own or one off; each proved by `prove.sh` and `draft.py` as they stand, and where PROVED, built by g++ under the sanitizers and run on edge inputs: a PROVED seen false is a finding, minimized; with `--claims`, classes it proves and claims false only inside their ranges, out of run small's sight (docs/QUEUE.md item 134). `difftest/planted.py` holds meaning bugs to plant in a copy of prover/, and `difftest/measure.py` measures how many the lane finds | no (`prove.sh` does) | no |
 | `exchange.py`, `exchange_claims.py` | two classes as the ends of an exchange, from their trees; and a claims file of the exchange (`model/runs.h`) read into what is owed of every run | no; yes | yes |
 | `lint.py`, `rules/` | the command, and one file per rule, each with its own state | yes | the rules |
 | `ingress.py` | the rule between proved and unproved code, by words | no | yes |
@@ -376,6 +376,25 @@ call calls, and the object a member is of.
 | this of a member | the class reader | `this`, under a consumed member it reaches: the member's node says this object's |
 
 ## The subset
+
+**In short, for whoever writes classes to test it** (`difftest.py`, a hunt, an example). These are
+the refusals and limits met by writing such classes at ee55bf4 (2026-12-18). Each was seen in a
+run; the rest of this section has the whole of it:
+
+- **Arithmetic is on unsigned numbers of 32 or 64 bits.** On a `uint8_t` or `uint16_t`, C++ first
+  makes an `int`, which is signed, so `+` or `>>` of two of them is refused. Compute in
+  `uint32_t` and narrow with `static_cast`.
+- **`/` and `%` take two numbers of one type.** `x % 7` with `x` a `uint32_t` is refused, because
+  `7` is an `int`. Write `x % 7u`.
+- **An index is unsigned.** Turn a signed index into one with `static_cast<uint32_t>( t )` after
+  testing that `t >= 0`.
+- **A class has no `?:`.** Write an `if`. A claims file may use `?:`, as `claims.py` says.
+- **A constructor has no loop.** It gives each element of an array its value, one statement each.
+- **Statements with loops need a proof.** A class with a loop is never PROVED by `draft.py`'s
+  automatic proof alone, because it closes no loop's lemma: a person or an agent writes that proof.
+- **A claim false at an end of a loop is declined in a second.** Run small runs each loop's first
+  and last 8 values (`model/forall.h`, `PROOC_EDGE`). A claim false only inside its range reaches
+  the proof.
 
 Unsigned integers of 8 to 64 bits and `bool`, arrays of them with a fixed size, `static const`
 numbers, locals, `if`, `return`, assignment, `+ - * / % & | ^ ~`, shifts, `+= -= *= &= |= ^=`, `++`

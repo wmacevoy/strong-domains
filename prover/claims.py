@@ -51,6 +51,11 @@ parameters, in their order, and HOLDS of `<=`, `>=`, `==`, `!=`, `&&`, `||`, `!`
 the parameters and of what const methods that take nothing and give a T give. Of a T nothing is known
 but how two compare by `<=`, as in the template's own proof.
 
+Before any of this, prove.sh runs the file small (PROOC_RUN, model/forall.h): each loop over whole
+numbers at its first and last PROOC_EDGE (8) values, every loop within at those of its own. A claim
+false there is declined in a second, and never reaches what this writes. So what this owes is tested
+only by claims false inside their ranges: hunt_names.py's, and `difftest.py --claims`'s.
+
 claims_reader.py reads the file into a tree (cxx.py's last section), and alone refuses; this is the
 command, and writes what is owed from the tree.
 """

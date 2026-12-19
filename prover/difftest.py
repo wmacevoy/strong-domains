@@ -3,7 +3,7 @@
 difftest -- the prover against g++: small classes and claims made at random (seeded), each proved by
 the prover as it stands; where it says PROVED, the class is built by g++ under the sanitizers and run.
 
-    PYTHON=... LEAN=... python3 difftest.py [--seeds A:B] [--jobs N] [--keep DIR] [--prover DIR] [--no-minimize]
+    PYTHON=... LEAN=... python3 difftest.py [--claims] [--seeds A:B] [--jobs N] [--keep DIR] [--prover DIR] [--no-minimize]
     exit 0: no PROVED was seen false; 1: one was (a finding, minimized, in DIR/findings/); 2: cannot start
 
 A test lane, never part of the prove step (the owner, 2026-12-17: "fuzzing is tests. proofs are
@@ -32,6 +32,16 @@ the prover's own comparison after its proof passed (the model and the C++ differ
 under the sanitizers on the comparison's script): the proof held of a model that is not the C++.
 Anything else (refused, a statement LEFT by draft.py, a proof failing, a claim false run small) is the
 prover declining, and is counted, not reported.
+
+The claims' cases (--claims) test what the claims reader and claims.py make of a claim. Run small
+runs each loop at its first and last 8 values, and declines a claim false there in a second, so a
+claim that tests the claims' reading must be false only inside its range. Each case is a class with
+no wrong method, of the kinds the draft proves most often. It has one or two claims: one loop (or
+all<uint8_t>()), two nested (the inner one all<bool>() at times), or one with the object made
+before it. The calls are handed a loop's variable, twice to a method of two parameters. The HOLDS is
+of comparisons, `&&`, `||`, `!` and `?:`, and of numbers made with `+ - % &`. Each is said at a trap,
+a tuple of the loops' values out of run small's sight, as g++'s sweep has it there: true, or false
+there alone. g++ says which, before the prover sees it.
 
 A finding is minimized: each method and each claim taken away in turn, kept away where the finding
 stays. Its files and the prover's output stand in DIR/findings/<seed>/.
@@ -74,17 +84,17 @@ class Method:
 
 
 class Claim:
-    """A claim: loops over small ranges, calls on a new object, one HOLDS of a const method's result.
-    loops: [(var, lo, hi)] (uint32_t); calls: [(method, [arg text])]; look: (method, [arg text]);
-    op and bound: the HOLDS is `look OP bound`; true: whether g++'s sweep says it holds."""
+    """A claim: loops, calls on an object `d`, a HOLDS at the end of the innermost loop's body.
+    loops: [(var, type, lo, hi)], type uint32_t (all<uint32_t>( lo, hi )), or bool or uint8_t (every
+    value: all<T>()); calls: [(method, [arg text])]; cond: the HOLDS's condition, C++ text naming `d`
+    and the loops' variables; before: `d` made before the loops (its state carried round to round) or
+    in the innermost; after: a HOLDS after the loops (with before), or None; uses: the methods it names;
+    true: whether g++ says it holds; probes: numbers the sweep reports (made from g++'s sweep only)."""
 
-    def __init__(self, name, loops, calls, look, op, bound, true):
-        self.name, self.loops, self.calls, self.look = name, loops, calls, look
-        self.op, self.bound, self.true = op, bound, true
-
-    def holds(self, obj):
-        m, args = self.look
-        return "%s.%s(%s) %s %s" % (obj, m, ", ".join(args), self.op, lit(self.bound, "uint64_t"))
+    def __init__(self, name, loops, calls, cond, true, uses, before=False, after=None, probes=(), traps=()):
+        self.name, self.loops, self.calls, self.cond, self.true = name, loops, calls, cond, true
+        self.uses, self.before, self.after = set(uses), before, after
+        self.probes, self.traps = list(probes), list(traps)
 
 
 def lit(v, t):
@@ -96,22 +106,26 @@ def lit(v, t):
 class Case:
     """One class and its claims, made from a seed. Everything about it follows from the seed."""
 
-    def __init__(self, seed):
+    def __init__(self, seed, claims_mode=False):
         self.seed = seed
         self.name = "D%d" % seed
-        r = self.rng = random.Random(seed)
+        self.claims_mode = claims_mode
+        # (the claims' cases draw from a seed of their own, so that the classes' cases stay as they were)
+        r = self.rng = random.Random("claims:%d" % seed if claims_mode else seed)
         self.arr = (r.choice(["uint8_t", "uint32_t", "uint64_t"]), r.choice([1, 2, 3, 4, 5, 7, 8, 16])) if r.random() < 0.8 else None
         self.k = r.choice([0, 1, 7, 100, 255, 256, 1000, 65535, 2 ** 31 - 1, 2 ** 31, U32 - 1]) if r.random() < 0.8 else None
         self.y = r.random() < 0.5
         if not self.arr and self.k is None:
             self.k = 100
         self.methods = []
-        kinds = [k for k in KINDS if k[1](self)]
+        kinds = [k for k in (CLAIM_KINDS if claims_mode else KINDS) if k[1](self)]
         count = r.randint(2, 4)
         # At most one method wrong: two would hide each other, a case being PROVED only when every
         # statement is, so a prover wrong of one would still be refused for the other (seen 2026-12-19:
         # a planted bug made `sat` provable in a case whose `set` was wrong too)
         wrong_at = r.randrange(count) if r.random() < 0.5 else None
+        if claims_mode:
+            wrong_at = None     # a class the prover proves, so that its claims are what is tested
         for i in range(count):
             kind = r.choice(kinds)
             m = kind[2](self, i == wrong_at)
@@ -179,16 +193,24 @@ class Case:
             lines.append("CLAIM( %s )" % c.name)
             lines.append("{")
             ind = "  "
-            for v, lo, hi in c.loops:
-                lines.append("%sfor ( uint32_t %s : all<uint32_t>( %s, %s ) ) {" % (ind, v, lit(lo, "uint32_t"), lit(hi, "uint32_t")))
+            if c.before:
+                lines.append("%s%s d;" % (ind, self.name))
+            for v, t, lo, hi in c.loops:
+                if t == "uint32_t":
+                    lines.append("%sfor ( uint32_t %s : all<uint32_t>( %s, %s ) ) {" % (ind, v, lit(lo, "uint32_t"), lit(hi, "uint32_t")))
+                else:
+                    lines.append("%sfor ( %s %s : all<%s>() ) {" % (ind, t, v, t))
                 ind += "  "
-            lines.append("%s%s d;" % (ind, self.name))
+            if not c.before:
+                lines.append("%s%s d;" % (ind, self.name))
             for m, args in c.calls:
                 lines.append(("%sd.%s( %s );" if args else "%sd.%s(%s);") % (ind, m, ", ".join(args)))
-            lines.append("%sHOLDS( %s );" % (ind, c.holds("d")))
+            lines.append("%sHOLDS( %s );" % (ind, c.cond))
             for _ in c.loops:
                 ind = ind[:-2]
                 lines.append("%s}" % ind)
+            if c.after:
+                lines.append("%sHOLDS( %s );" % (ind, c.after))
             lines.append("}")
             lines.append("")
         return "\n".join(lines)
@@ -350,6 +372,13 @@ def k_mix(c, wrong):
     return Method("mix", "uint64_t", [("uint64_t", "v")], body, tags=["A16", "A15", "A20", "C1"])
 
 
+def k_put(c, wrong):
+    et, n = c.arr
+    store = c.rng.choice(["v", "static_cast<%s>( v )" % et])
+    return Method("put", "void", [("uint32_t", "i"), ("uint32_t", "v")], ["if ( i < n ) {", "  a[i] = %s;" % store, "}"],
+                  tags=["A13", "A5", "C6", "A23"])
+
+
 def k_get(c, wrong):
     return Method("get", "uint32_t", [], ["return x;"], const=True, tags=["A9", "B1"])
 
@@ -380,6 +409,11 @@ KINDS = [
     ("count", lambda c: c.arr, k_count),
     ("below", lambda c: c.k is not None, k_below),
 ]
+
+# The claims' cases: the classes the draft proves most often (pop and add are LEFT in most cases that
+# have them: 37 of 48 and 30 of 50 at ee55bf4), and a method of two parameters, for a call handed a
+# loop's variable twice
+CLAIM_KINDS = [k for k in KINDS if k[0] not in ("pop", "add")] + [("put", lambda c: c.arr, k_put)]
 
 
 # ---------------------------------------------------------------- the witness (g++ is the judge)
@@ -426,35 +460,62 @@ def walk_cpp(case, methods, steps=100, restarts=300):
 
 def claims_main(case, claims, mode):
     """Each claim's body over every value of its range. mode "check": a false HOLDS stops it (exit 4),
-    saying which and where; mode "sweep": prints each claim's least and greatest looked-at value."""
+    saying which and where; mode "sweep": prints, of each claim's probes, the least and greatest value
+    (`P i j lo hi`), and the value at each of its traps, a tuple of its loops' values (`T i j k value`)."""
     out = []
     for i, c in enumerate(claims):
         out.append("static int claim_%d() {" % i)
         if mode == "sweep":
-            out.append("  unsigned long long lo = ~0ull, hi = 0;")
+            out.append("  unsigned long long lo[%d], hi[%d];" % (max(1, len(c.probes)), max(1, len(c.probes))))
+            out.append("  for ( int j = 0; j < %d; j++ ) { lo[j] = ~0ull; hi[j] = 0; }" % len(c.probes))
         ind = "  "
-        for v, lo, hi in c.loops:
-            out.append("%sfor ( unsigned long long %s_ = %dull; %s_ <= %dull; %s_++ ) { uint32_t %s = (uint32_t)%s_;" % (ind, v, lo, v, hi, v, v, v))
+        if c.before:
+            out.append("%s%s d;" % (ind, case.name))
+        for v, t, lo, hi in c.loops:
+            conv = "%s_ != 0" % v if t == "bool" else "(%s)%s_" % (t, v)
+            out.append("%sfor ( unsigned long long %s_ = %dull; %s_ <= %dull; %s_++ ) { %s %s = %s;" % (ind, v, lo, v, hi, v, t, v, conv))
             ind += "  "
-        out.append("%s%s d;" % (ind, case.name))
+        if not c.before:
+            out.append("%s%s d;" % (ind, case.name))
         for m, args in c.calls:
             out.append("%sd.%s( %s );" % (ind, m, ", ".join(args)))
-        m, args = c.look
-        out.append("%sunsigned long long got = (unsigned long long)d.%s( %s );" % (ind, m, ", ".join(args)))
         if mode == "sweep":
-            out.append("%sif ( got < lo ) lo = got; if ( got > hi ) hi = got;" % ind)
+            for j, p in enumerate(c.probes):
+                out.append("%s{ unsigned long long got = (unsigned long long)( %s ); if ( got < lo[%d] ) lo[%d] = got; if ( got > hi[%d] ) hi[%d] = got;"
+                           % (ind, p, j, j, j, j))
+                for k, tr in enumerate(c.traps):
+                    at = " && ".join("%s_ == %dull" % (v, x) for (v, _, _, _), x in zip(c.loops, tr))
+                    out.append('%s  if ( %s ) std::printf( "T %d %d %d %%llu\\n", got );' % (ind, at, i, j, k))
+                out.append("%s}" % ind)
         else:
-            vals = " ".join('std::printf( " %s=%%u", %s );' % (v, v) for v, _, _ in c.loops)
-            out.append("%s(void)got; if ( !( %s ) ) { std::printf( \"HOLDS false: %s at\" ); %s std::printf( \"\\n\" ); return 4; }"
-                       % (ind, c.holds("d"), c.name, vals))
+            vals = " ".join('std::printf( " %s=%%llu", %s_ );' % (v, v) for v, _, _, _ in c.loops)
+            out.append("%sif ( !( %s ) ) { std::printf( \"HOLDS false: %s at\" ); %s std::printf( \"\\n\" ); return 4; }"
+                       % (ind, c.cond, c.name, vals))
         for _ in c.loops:
             ind = ind[:-2]
             out.append("%s}" % ind)
         if mode == "sweep":
-            out.append('  std::printf( "%d %%llu %%llu\\n", lo, hi );' % i)
+            for j in range(len(c.probes)):
+                out.append('  std::printf( "P %d %d %%llu %%llu\\n", lo[%d], hi[%d] );' % (i, j, j, j))
+        elif c.after:
+            out.append("  if ( !( %s ) ) { std::printf( \"HOLDS false: %s, after its loops\\n\" ); return 4; }" % (c.after, c.name))
         out.append("  return 0;")
         out.append("}")
     return "\n".join(out)
+
+
+def swept(out):
+    """What a sweep printed: {(claim, probe): (least, greatest, {trap: value})}."""
+    got = {}
+    for line in out.splitlines():
+        p = line.split()
+        if len(p) == 5 and p[0] == "P":
+            i, j = int(p[1]), int(p[2])
+            got.setdefault((i, j), [0, 0, {}])[0:2] = [int(p[3]), int(p[4])]
+        elif len(p) == 5 and p[0] == "T":
+            i, j = int(p[1]), int(p[2])
+            got.setdefault((i, j), [0, 0, {}])[2][int(p[3])] = int(p[4])
+    return {k: tuple(v) for k, v in got.items()}
 
 
 def witness_cpp(case, methods, claims, mode="check"):
@@ -527,18 +588,18 @@ def make_claims(case, d, cxx):
     shapes = claim_shapes(case, case.methods)
     if not shapes:
         return
-    sk = [Claim("s%d" % i, l, c, lk, "<=", 0, True) for i, (l, c, lk) in enumerate(shapes)]
+    sk = [Claim("s%d" % i, [(v, "uint32_t", lo, hi) for v, lo, hi in l], c, "true", True, [lk[0]] + [m for m, _ in c],
+                probes=["d.%s( %s )" % (lk[0], ", ".join(lk[1]))]) for i, (l, c, lk) in enumerate(shapes)]
     rc, out = build_run(cxx, d, "sweep", witness_cpp(case, case.methods, sk, mode="sweep"), timeout=60)
     if rc != 0:
         return      # the class is not safe on the claims' calls: no claim (the prover will not prove the class)
     got = {}
-    for line in out.splitlines():
-        p = line.split()
-        if len(p) == 3 and p[0].isdigit():
-            got[int(p[0])] = (int(p[1]), int(p[2]))
+    for (i, j), (lo, hi, _) in swept(out).items():
+        got[i] = (lo, hi)
     for i, s in enumerate(sk):
         if i not in got:
             continue
+        s.look = shapes[i][2]
         lo, hi = got[i]
         # (never `>= 0` or `<= max`, which hold of anything, and the compiler warns of; nor a bool set
         # against a number but by `==`, as the compiler warns of that too)
@@ -563,7 +624,220 @@ def make_claims(case, d, cxx):
         else:
             bound = lo if true else lo + 1
         true = true or (choice == "<=" and hi == 0) or (choice == ">=" and lo == U64)
-        case.claims.append(Claim("c%d_%s" % (i, "true" if true else "one_off"), s.loops, s.calls, s.look, choice, bound, true))
+        m, args = s.look
+        case.claims.append(Claim("c%d_%s" % (i, "true" if true else "one_off"), s.loops, s.calls,
+                                 "d.%s(%s) %s %s" % (m, ", ".join(args), choice, lit(bound, "uint64_t")), true, s.uses))
+
+
+# ---------------------------------------------------------------- the claims' cases (--claims)
+#
+# Run small runs each loop at its first and last PROOC_EDGE (8) values (model/forall.h), and a claim
+# false there is declined in a second. So a claim the prover's reading of claims could prove though it
+# is false must be false only inside its range: here, at a trap, a tuple of the loops' values at least
+# 8 from the ends of the outer loops (for an inner loop, at an end too: run small runs that end only
+# with the outer loop's ends). The HOLDS is `the loops are not at the trap || what is said there`.
+
+def num(v, t):
+    """A literal of type t (uint32_t or uint64_t) as a claim writes it."""
+    return "%dull" % v if t == "uint64_t" else "%du" % v
+
+
+def wide_shape(case, methods):
+    """(loops, before, calls, traps) of one claim: one loop, two nested, or one with the object made before it."""
+    r = case.rng
+    centres = [0, case.k or 0, case.arr[1] if case.arr else 0, 2 ** 31, U32]
+
+    def span(width):
+        c = r.choice(centres)
+        lo = max(0, min(U32 - width, c - width // 2))
+        return lo, lo + width
+
+    shape = r.choice(["one", "one", "nested", "before"])
+    if shape == "one":
+        if r.random() < 0.15:
+            loops = [("v0", "uint8_t", 0, 255)]
+        else:
+            lo, hi = span(r.choice([64, 256, 1024]))
+            loops = [("v0", "uint32_t", lo, hi)]
+    elif shape == "nested":
+        lo, hi = span(r.choice([32, 64]))
+        loops = [("v0", "uint32_t", lo, hi)]
+        if r.random() < 0.3:
+            loops.append(("v1", "bool", 0, 1))
+        else:
+            lo1, hi1 = span(r.choice([16, 32, 48]))
+            loops.append(("v1", "uint32_t", lo1, hi1))
+    else:
+        lo, hi = span(r.choice([64, 256]))
+        loops = [("v0", "uint32_t", lo, hi)]
+    traps = []
+    for _ in range(2):
+        v, t, lo, hi = loops[0]
+        tr = [r.randint(lo + 8, hi - 8)]
+        if len(loops) > 1:
+            _, t1, lo1, hi1 = loops[1]
+            tr.append(r.choice([lo1, hi1, r.randint(lo1, hi1)]))
+        traps.append(tuple(tr))
+    vars_ = [v for v, _, _, _ in loops]
+    setters = [m for m in methods if not m.const and m.params and all(t == "uint32_t" for t, _ in m.params)]
+    steps = [m for m in methods if not m.const and not m.params]
+    calls = []
+    for m in r.sample(setters, min(len(setters), r.randint(1, 2))):
+        args = []
+        for _ in m.params:
+            args.append(r.choice(vars_) if r.random() < 0.8 else num(r.choice(edges(case, "uint32_t")), "uint32_t"))
+        calls.append((m.name, args))
+    for m in steps:
+        calls += [(m.name, [])] * r.choice([0, 0, 1, 2])
+    r.shuffle(calls)
+    return loops, shape == "before", calls, traps
+
+
+def wide_probe(case, methods, loops):
+    """A number a claim looks at: a const method's result, as it is or with `&`, `+`, `-`, `%` or `?:`
+    (+ - % & on its own type, 32 or 64 bits). Gives (C++ text, its type, the method), or None."""
+    r = case.rng
+    looks = [m for m in methods if m.const and m.ret in ("uint32_t", "uint64_t")]
+    if not looks:
+        return None
+    m = r.choice(looks)
+    vars_ = [v for v, t, _, _ in loops if t != "bool"]
+    args = [r.choice(vars_) if vars_ and r.random() < 0.5 else num(r.choice(edges(case, "uint32_t")), "uint32_t") for _ in m.params]
+    e = "d.%s( %s )" % (m.name, ", ".join(args)) if args else "d.%s()" % m.name
+    t = m.ret
+    form = r.choice(["as", "as", "and", "plus", "minus", "mod", "choose"])
+    c = r.choice([1, 3, 7, 255, 0x10000, 2 ** 31])
+    if form == "and":
+        e = "( %s & %s )" % (e, num(c, t))
+    elif form == "plus":
+        e = "( %s + %s )" % (e, num(c, t))
+    elif form == "minus":
+        e = "( %s - %s )" % (e, num(c, t))
+    elif form == "mod":
+        e = "( %s %% %s )" % (e, num(r.choice([2, 3, 10, 256, 1000]), t))
+    elif form == "choose" and vars_:
+        v, vt, lo, hi = next(l for l in loops if l[0] in vars_)
+        e = "( %s < %s ? %s : %s )" % (v, num(r.randint(lo, hi), "uint32_t"), e, num(c, t))
+    return e, t, m.name
+
+
+def trap_text(loops, tr):
+    """`the loops are not at the trap`, as C++."""
+    parts = []
+    for (v, t, _, _), x in zip(loops, tr):
+        if t == "bool":
+            parts.append("!%s" % v if x else v)
+        else:
+            parts.append("%s != %s" % (v, num(x, "uint32_t")))
+    return " || ".join(parts)
+
+
+def label(case, d, cxx, c):
+    """Whether g++ says the claim holds over its whole range (None: it does not build, or stops)."""
+    text = "#include <cstdint>\n#include <cstdio>\n#include \"%s.hpp\"\n" % case.name + claims_main(case, [c], "check") + \
+        "\nint main() {\n  return claim_0();\n}\n"
+    rc, _ = build_run(cxx, d, "label", text, timeout=60)
+    return {0: True, 4: False}.get(rc)
+
+
+def make_claims_wide(case, d, cxx):
+    """One or two claims of the forms the claims reader reads: loops (one, two nested, all<uint8_t>(),
+    all<bool>()), the object made in the loop or before it, calls handed a loop's variable (twice, to a
+    method of two), and a HOLDS of comparisons, `&&`, `||`, `!` and `?:`, of numbers made with `+ - % &`.
+    Each said where g++'s sweep puts it: true, or false at a trap alone (out of run small's sight)."""
+    r = case.rng
+    for i in range(r.randint(1, 2)):
+        loops, before, calls, traps = wide_shape(case, case.methods)
+        probes = [wide_probe(case, case.methods, loops) for _ in range(2)]
+        probes = [p for p in probes if p]
+        if not probes:
+            return
+        bools = [m for m in case.methods if m.const and m.ret == "bool"]
+        ask = None          # a const method that gives a bool, as a condition of its own
+        if bools and r.random() < 0.4:
+            m = r.choice(bools)
+            vars_ = [v for v, t, _, _ in loops if t != "bool"]
+            args = [r.choice(vars_) if vars_ and r.random() < 0.6 else num(r.choice(edges(case, "uint32_t")), "uint32_t") for _ in m.params]
+            ask = ("d.%s( %s )" % (m.name, ", ".join(args)), "uint32_t", m.name)
+            probes.append(ask)
+        uses = [m for m, _ in calls] + [p[2] for p in probes]
+        sk = Claim("s", loops, calls, "true", True, uses, before=before, probes=[p[0] for p in probes], traps=traps)
+        rc, out = build_run(cxx, d, "sweep", claims_main_program(case, [sk], "sweep"), timeout=60)
+        if rc != 0:
+            continue
+        got = swept(out)
+        (e, t, _), (mn, mx, at) = probes[0], got.get((0, 0), (0, 0, {}))
+        want = r.random() < 0.4            # true; else false at a trap alone
+        k = r.randrange(len(traps))
+        tv = at.get(k)
+        trap = trap_text(loops, traps[k])
+        top = 2 ** WIDTH[t] - 1
+        form = r.choice(["eq", "eq", "order", "not", "both", "range", "two"])
+        if ask:
+            form = "bool"
+            _, _, at3 = got.get((0, len(probes) - 1), (0, 0, {}))
+            tv = at3.get(k)
+        if tv is None:
+            form = "range"
+        if form == "bool":
+            # true at the trap where it says what the method gives there
+            cond = "%s || %s%s" % (trap, "" if bool(tv) == want else "!", ask[0])
+        elif form == "eq":
+            cond = "%s || %s == %s" % (trap, e, num(tv if want else (tv + 1) & top, t))
+        elif form == "order":
+            op = r.choice(["<", "<=", ">", ">="])
+            # true at the trap: < tv+1, <= tv, > tv-1, >= tv; false: < tv, <= tv-1, > tv, >= tv+1
+            a = {"<": tv + 1, "<=": tv, ">": tv - 1, ">=": tv}[op] if want else {"<": tv, "<=": tv - 1, ">": tv, ">=": tv + 1}[op]
+            # (never one that holds of every value or of none, which the compiler warns of, -Werror)
+            if not 0 <= a <= top or (op, a) in (("<=", top), (">=", 0), ("<", 0), (">", top)):
+                op, a = "==", tv if want else (tv + 1) & top
+            cond = "%s || %s %s %s" % (trap, e, op, num(a, t))
+        elif form == "not":
+            cond = "%s || !( %s != %s )" % (trap, e, num(tv if want else (tv + 1) & top, t))
+        elif form == "both":
+            # true at the trap: between min(tv, least) and tv; false: from tv + 1 up
+            if want or tv < top:
+                lo_b, hi_b = (min(tv, mn), tv) if want else (tv + 1, max(tv + 1, mx))
+                if lo_b == 0 and hi_b == top:
+                    hi_b = tv          # (want, tv the top: the claim is of every value; said so below)
+                if lo_b == 0:
+                    cond = "%s || ( !( %s > %s ) && %s <= %s )" % (trap, e, num(hi_b, t), e, num(hi_b, t)) if hi_b < top else "%s || %s == %s" % (trap, e, num(tv, t))
+                elif hi_b == top:
+                    cond = "%s || ( %s >= %s && !( %s < %s ) )" % (trap, e, num(lo_b, t), e, num(lo_b, t))
+                else:
+                    cond = "%s || ( %s >= %s && %s <= %s )" % (trap, e, num(lo_b, t), e, num(hi_b, t))
+            else:
+                cond = "%s || %s == %s" % (trap, e, num(0, t))
+        elif form == "two" and len(probes) > 1:
+            (e2, t2, _), (mn2, mx2, at2) = probes[1], got.get((0, 1), (0, 0, {}))
+            tv2 = at2.get(k, mn2)
+            cond = "%s || %s == %s || %s == %s" % (trap, e, num((tv + 1) & top, t), e2, num(tv2 if want else (tv2 + 1) & (2 ** WIDTH[t2] - 1), t2))
+        else:
+            # over the whole range: tight (true) or one past (false where it is reached, often an end)
+            if r.random() < 0.5 and mx < top:
+                cond = "%s <= %s" % (e, num(mx if want else max(mx - 1, 0), t)) if mx > 0 or want else "%s == 0u" % e
+            elif mn > 0:
+                cond = "%s >= %s" % (e, num(mn if want else mn + 1, t))
+            else:
+                continue        # (no bound that is not of every value)
+        said = cond + " " + " ".join(a for _, args in calls for a in args)
+        if any(not re.search(r"\b%s\b" % v, said) for v, _, _, _ in loops):
+            continue        # (a loop's variable named nowhere: the compiler warns of it, -Werror)
+        c = Claim("c%d" % i, loops, calls, cond, want, uses, before=before,
+                  after="d.invariant()" if before and r.random() < 0.5 else None)
+        if before and r.random() < 0.5:
+            c.cond = "d.invariant() && ( %s )" % c.cond        # carried: it names no loop's variable
+        truth = label(case, d, cxx, c)
+        if truth is None:
+            continue
+        c.true = truth
+        c.name = "c%d_%s" % (i, "true" if truth else "false")
+        case.claims.append(c)
+
+
+def claims_main_program(case, claims, mode):
+    return "#include <cstdint>\n#include <cstdio>\n#include \"%s.hpp\"\n" % case.name + claims_main(case, claims, mode) + \
+        "\nint main() {\n" + "".join("  { int r = claim_%d(); if ( r ) return r; }\n" % i for i in range(len(claims))) + "  return 0;\n}\n"
 
 
 # ---------------------------------------------------------------- the prover's verdict
@@ -680,22 +954,22 @@ def minimize(case, d, prover, env, cxx, kind):
             trial = ms[:i] + ms[i + 1:]
             if not trial:
                 continue
-            tc = [c for c in cs if all(any(m.name == x for m in trial) for x in [c.look[0]] + [k for k, _ in c.calls])]
+            tc = [c for c in cs if all(any(m.name == x for m in trial) for x in c.uses)]
             if judge(case, d, prover, env, cxx, trial, tc)[1] == kind:
                 ms, cs, changed = trial, tc, True
                 break
     return ms, cs
 
 
-def one(seed, work, prover, env, cxx, do_min):
+def one(seed, work, prover, env, cxx, do_min, claims_mode=False):
     t0 = time.time()
-    case = Case(seed)
+    case = Case(seed, claims_mode)
     d = os.path.join(work, "cases", str(seed))
     shutil.rmtree(d, ignore_errors=True)
     os.makedirs(os.path.join(d, "model"))
     with open(os.path.join(d, "model", case.name + ".hpp"), "w") as f:
         f.write(case.hpp())
-    make_claims(case, d, cxx)
+    (make_claims_wide if claims_mode else make_claims)(case, d, cxx)
     v, finding, log, wout = judge(case, d, prover, env, cxx)
     why = ""
     if v in ("refused", "left", "claims-left", "proof-fails", "other", "run-small-false"):
@@ -733,17 +1007,18 @@ def main():
     ap.add_argument("--no-minimize", action="store_true")
     ap.add_argument("--no-start-check", action="store_true", help="run the cases though the start's class is not PROVED (to measure a prover that proves less)")
     ap.add_argument("--first", action="store_true", help="stop at the first finding (a measure: how many cases until one)")
+    ap.add_argument("--claims", action="store_true", help="the claims' cases: classes the prover proves, and claims of every form the claims reader reads, false only inside their ranges or true")
     ap.add_argument("--show", type=int, help="print the case of this seed (class, then the claims g++'s sweep gives) and stop")
     a = ap.parse_args()
     cxx = os.environ.get("CXX", "c++")
     if a.show is not None:
-        case = Case(a.show)
+        case = Case(a.show, a.claims)
         d = os.path.join(os.path.abspath(a.keep), "show")
         shutil.rmtree(d, ignore_errors=True)
         os.makedirs(os.path.join(d, "model"))
         with open(os.path.join(d, "model", case.name + ".hpp"), "w") as f:
             f.write(case.hpp())
-        make_claims(case, d, cxx)
+        (make_claims_wide if a.claims else make_claims)(case, d, cxx)
         print(case.hpp())
         print(case.claims_cpp())
         return 0
@@ -778,7 +1053,7 @@ def main():
     shutil.rmtree(os.path.join(work, "findings"), ignore_errors=True)     # (of this run alone)
     with open(os.path.join(work, "results.jsonl"), "w") as res, \
             concurrent.futures.ThreadPoolExecutor(max_workers=max(1, a.jobs)) as ex:
-        futs = {ex.submit(one, s, work, prover, env, cxx, not a.no_minimize): s for s in range(a0, a1)}
+        futs = {ex.submit(one, s, work, prover, env, cxx, not a.no_minimize, a.claims): s for s in range(a0, a1)}
         for f in concurrent.futures.as_completed(futs):
             if f.cancelled():
                 continue
