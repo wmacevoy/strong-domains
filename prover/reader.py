@@ -340,6 +340,17 @@ def is_cipher(t):
             and d.semantic_parent.kind == CK.NAMESPACE and d.semantic_parent.spelling == "Strong")
 
 
+def holds_cipher(t):
+    """Whether a value of this type holds a Strong::Cipher: it is one, or a field of its class is a value (or an
+    array of values) that holds one."""
+    t = t.get_canonical()
+    while t.kind in (TK.CONSTANTARRAY, TK.INCOMPLETEARRAY):
+        t = t.get_array_element_type().get_canonical()
+    if t.kind != TK.RECORD:
+        return False
+    return is_cipher(t) or any(holds_cipher(x.type) for x in t.get_declaration().get_children() if x.kind == CK.FIELD_DECL)
+
+
 def term_of(t, cursor):
     """TermT, for trusted/term.h's Strong::Term by value or by const reference; None for a type that
     is no Strong::Term. Refused: another's, or one that may be written through; a Strong::Cipher, a
@@ -395,10 +406,31 @@ def term_uses(body, kc):
             refuse(x, "`%s`, a Strong::Term's own: nothing is done to a term but by term.h's functions (%s)" % (ref.spelling, said))
         if ref.kind in (CK.CXX_METHOD, CK.CONSTRUCTOR) and kc is not None and ref.semantic_parent == kc:
             continue        # this class's own method, which takes a term as a parameter
+        if part_step(x, kc):
+            continue        # a part's method, which may be handed a term this method holds (BodyReader.part_term)
         head = next(iter(x.get_children()), None)
         handed = list(x.get_arguments()) + (list(head.get_children()) if head is not None and head.kind == CK.MEMBER_REF_EXPR else [])
         if any(is_term(a.type) for a in handed):
             refuse(x, "a Strong::Term handed to `%s`, which is not one of term.h's functions (%s)" % (ref.spelling, said))
+
+
+def part_step(call, kc):
+    """Whether a call is of a method of a part: a field of this class (kc) that is a value of a class
+    `uses` names, reached through this object. Such a call may be handed a Strong::Term (since
+    2026-12-19, sample/porter/): what it may be handed, and where what it gives back may stand, is
+    BodyReader.part_term's and part_gives's to say; every other call handed one is refused (term_uses)."""
+    ref = call.referenced
+    callee = next(iter(call.get_children()), None)
+    if ref is None or ref.kind != CK.CXX_METHOD or kc is None or callee is None or callee.kind != CK.MEMBER_REF_EXPR:
+        return False
+    base = [unparen(x) for x in callee.get_children()]
+    field = base[0].referenced if len(base) == 1 and base[0].kind == CK.MEMBER_REF_EXPR else None
+    if field is None or field.kind != CK.FIELD_DECL or field.semantic_parent is None \
+            or field.semantic_parent.canonical != kc.canonical or any(x.kind != CK.CXX_THIS_EXPR for x in base[0].get_children()):
+        return False
+    t = field.type.get_canonical()
+    decl = t.get_declaration() if t.kind == TK.RECORD else None
+    return decl is not None and OPTIONS.get("used_usr", {}).get(decl.spelling) == decl.get_usr()
 
 
 def is_caller(t):
@@ -1295,8 +1327,9 @@ class BodyReader:
         """The view a pointer's name stands for (a parameter, or a local made from one), or None."""
         return self.views.get(self.decl_of(c))
 
-    def other_call(self, c):
-        """OtherCall, for a call to a const method of a parameter that is another class; or None."""
+    def other_call(self, c, term=False):
+        """OtherCall, for a call to a const method of a parameter that is another class; or None.
+        `term`: the call stands where a part's method may be handed a term (part_gives)."""
         parts = list(c.get_children())
         if not parts or parts[0].kind != CK.MEMBER_REF_EXPR:
             return None
@@ -1327,6 +1360,9 @@ class BodyReader:
         given = []
         for a, (_, t) in zip(parts[1:], m.params):
             t = ct.of(t)
+            if part is not None and term and isinstance(t, TermT):
+                given.append(self.part_term(a))
+                continue
             if not isinstance(t, Int) or int_of(a.type, a).width != t.width:
                 refuse(a, "an argument that is not the parameter's own type")
             given.append(self.expr(a))
@@ -1336,6 +1372,29 @@ class BodyReader:
         if part is not None:
             return consumes(bound_to(OtherCall(named(part.name), ct, m, given, field=True, place=where(c)), {"obj": part.decl}), *receiver(parts[0]))
         return consumes(bound_to(OtherCall(named(self.name_of(base[0])), ct, m, given, place=where(c)), {"obj": declared_at(self.decl_of(base[0]))}), base[0])
+
+    def part_term(self, a):
+        """A Strong::Term handed to a part's method (since 2026-12-19, sample/porter/): the name of a
+        parameter or a local of this method, a term this method holds by value. The part's method is
+        handed its value, as a number's: in the model the part's state after, and what it gives back,
+        are of the part's state before and that value alone."""
+        at = self.term_at(a)
+        if at.kind != CK.DECL_REF_EXPR:
+            refuse(a, "a Strong::Term handed to a part's method that is not the name of a parameter or a local of "
+                      "this method (not yet: a term a part is handed is one this method was given, or one a "
+                      "part's method gave back, kept in a local)")
+        return self.texpr(a)
+
+    def part_gives(self, c):
+        """OtherCall, if a CALL_EXPR calls a const method of a part that gives a Strong::Term: read
+        only as a local's first value, `Strong::Term x = part.method( ... );` (since 2026-12-19). Else None."""
+        parts = list(c.get_children()) if c.kind == CK.CALL_EXPR else []
+        if not parts or parts[0].kind != CK.MEMBER_REF_EXPR or self.part_of(parts[0]) is None:
+            return None
+        call = self.other_call(c, term=True)
+        if not isinstance(call.method.result, TermT):
+            refuse(c, "a call on a part, as a term, of a method that gives none")
+        return call
 
     def part_of(self, callee):
         """The field a method is called on, if it is a part: a field of this class that is a value
@@ -1474,6 +1533,9 @@ class BodyReader:
         given = []
         for a, (_, t) in zip(parts[1:], m.params):
             t = part.type.of(t)
+            if isinstance(t, TermT):
+                given.append(self.part_term(a))
+                continue
             if not isinstance(t, Int) or int_of(a.type, a).width != t.width:
                 refuse(a, "an argument that is not the parameter's own type (a part's method is handed numbers)")
             given.append(self.expr(a))
@@ -1516,6 +1578,10 @@ class BodyReader:
             # promise holds of the C++ too (trusted/term.h, Strong::Cipher)
             refuse(c, "Strong::key() in a class that holds a Strong::Cipher: an end that holds a handle reaches the "
                       "key only through it, by sealing and opening")
+        if ref.spelling == "key" and self.kc is not None and holds_cipher(self.kc.type):
+            # (the same promise, of a handle a part holds: what has such an end reaches the key only through the end)
+            refuse(c, "Strong::key() in a class with a part that holds a Strong::Cipher: what has an end that holds a "
+                      "handle reaches the key only through that end's steps")
         takes, gives = TERM_OPS[ref.spelling]
         args = list(c.get_arguments())
         if len(args) != len(takes):
@@ -2133,7 +2199,8 @@ class BodyReader:
                         self.declare(v, v.spelling)
                         decls.append(bound_to(Decl(named(v.spelling), TermT(), call, word=next((w.spelling for w in v.get_tokens()), ""), place=where(v)), {"x": declared_at(v)}))
                         continue
-                    value = self.texpr(init[0])
+                    given_back = self.part_gives(self.term_at(init[0]))      # what a part's const method gave back (since 2026-12-19)
+                    value = consumes(given_back, *copies(init[0], self.term_at(init[0]))) if given_back is not None else self.texpr(init[0])
                     self.declare(v, v.spelling)
                     decls.append(bound_to(Decl(named(v.spelling), TermT(), value, word=next((w.spelling for w in v.get_tokens()), ""), place=where(v)), {"x": declared_at(v)}))
                     continue

@@ -760,6 +760,77 @@ RED = [
     ("a part left out of the constructor's list (C++ would make it anyway): refused, it is made where it is written", "Water Tray Station",
      replace("sample/has/station.h", "Station() noexcept : water(), tray(), shots( 0 ) {}", "Station() noexcept : water(), shots( 0 ) {}"),
      2, "the constructor does not assign tray"),
+    # An end as a part (REQ12/DOM-4; since 2026-12-19, sample/porter/): a class that has the two ends of an exchange as
+    # parts and takes their steps itself, handing a part's step a term it holds by value (a parameter, or
+    # what a part's const method gave back, kept in a local). Proved; its invariant broken, and each thing
+    # just outside what is read, seen to fail.
+    ("as it is, the porter: a class that has two ends as parts and hands their steps the terms it holds: proved", "FramedSender FramedReceiver Porter",
+     lambda work: None, 0, "PROVED Porter"),
+    ("the porter hands the receiver what was sent as from another address than HERE: its invariant is not kept: not proved", "FramedSender FramedReceiver Porter",
+     replace("sample/porter/porter.h", "    receiver.receive( HERE, sent );", "    receiver.receive( HERE + 1, sent );"),
+     1, "a proof does not hold (proofs/PorterProof.lean)"),
+    ("the porter gives its user the receiver's step, from any address: what was proved of the end where alone its step was taken is not proved", "FramedSender FramedReceiver Porter",
+     lambda work: (replace("sample/porter/porter.h", "  /* How many were carried",
+                           "  void take( uint64_t from, const Strong::Term& got ) noexcept { receiver.receive( from, got ); }\n\n  /* How many were carried")(work),
+                   os.remove(os.path.join(work, "proofs", "PorterProof.lean"))),      # (drafted again: all but the one statement)
+     1, "11 of 12 statements proved by the automatic proof; LEFT: take_inv"),
+    ("the porter hands a part's step a term made where it is handed: refused (not yet: the name of a parameter or a local)", "FramedSender FramedReceiver Porter",
+     with_env(replace("sample/porter/porter.h", "sender.act_gives( given )", "sender.act_gives( Strong::pub( 0 ) )"), READ_ONLY="1"),
+     2, "a Strong::Term handed to a part's method that is not the name of a parameter or a local of this method"),
+    ("the porter hands a term to the step of an end that is no part of it (a local): refused, as before", "FramedSender FramedReceiver Porter",
+     with_env(replace("sample/porter/porter.h", "    sender.act( given );", "    FramedSender other;\n    other.act( given );"), READ_ONLY="1"),
+     2, "a Strong::Term handed to `act`, which is not one of term.h's functions"),
+    ("the porter hands a term to the step of an end it is handed (a parameter): refused, as before", "FramedSender FramedReceiver Porter",
+     with_env(replace("sample/porter/porter.h", "  /* How many were carried",
+                      "  uint64_t ask( const FramedReceiver& other, const Strong::Term& got ) const noexcept { return Strong::number( other.receive_gives( 0, got ) ); }\n\n  /* How many were carried"),
+              READ_ONLY="1"),
+     2, "a Strong::Term handed to `receive_gives`, which is not one of term.h's functions"),
+    ("the porter gives back what a part's const method gave, not kept in a local first: refused (not yet)", "FramedSender FramedReceiver Porter",
+     with_env(replace("sample/porter/porter.h", "  /* How many were carried",
+                      "  Strong::Term latest() const noexcept { return receiver.last(); }\n\n  /* How many were carried"), READ_ONLY="1"),
+     2, "a Strong::Term that is not the name of one, nor made by term.h's functions"),
+    ("the porter takes, for the term it gives, a part's step that changes the part (the plain Sender's act): refused, a step that changes a part is a statement of its own", "Sender FramedSender FramedReceiver Porter",
+     with_env(lambda work: (replace("from/Porter", "uses FramedSender\n", "uses Sender\nuses FramedSender\n")(work),
+                            replace("sample/porter/porter.h", '#include "frames/sender.h"\n', '#include "frames/sender.h"\n#include "exchange/sender.h"\n')(work),
+                            replace("sample/porter/porter.h", "sender(), receiver(), carried( 0 )", "sender(), receiver(), carried( 0 ), plain()")(work),
+                            replace("sample/porter/porter.h", "  uint64_t carried;\n", "  uint64_t carried;\n  Sender plain;\n")(work),
+                            replace("sample/porter/porter.h", "    sender.act( given );", "    sender.act( given );\n    Strong::Term sealed = plain.act( given );")(work)),
+              READ_ONLY="1"),
+     2, "a call on a part that is not to a public const method of its class"),
+    ("the porter gives out a copy of an end it has: refused (a part is never copied)", "FramedSender FramedReceiver Porter",
+     with_env(replace("sample/porter/porter.h", "  /* How many were carried",
+                      "  FramedReceiver end() const noexcept { return receiver; }\n\n  /* How many were carried"), READ_ONLY="1"),
+     2, "a return, of a value that is not read, of other than a local made to be given back"),
+    ("the porter gives out a reference to an end it has: refused (nothing of a part goes out)", "FramedSender FramedReceiver Porter",
+     with_env(replace("sample/porter/porter.h", "  /* How many were carried",
+                      "  const FramedReceiver& end() const noexcept { return receiver; }\n\n  /* How many were carried"), READ_ONLY="1"),
+     2, "a reference that is not a parameter (a field, a local, or what is given back)"),
+    ("the porter hands an end it has on, to a method of its own: refused (a part is never handed on)", "FramedSender FramedReceiver Porter",
+     with_env(replace("sample/porter/porter.h", "  /* How many were carried",
+                      "  uint64_t next_of( const FramedReceiver& other ) const noexcept { return other.expects(); }\n\n"
+                      "  uint64_t asked() const noexcept { return next_of( receiver ); }\n\n  /* How many were carried"), READ_ONLY="1"),
+     2, "an argument of a class's type that is not the name of a value of that class"),
+    ("the porter has an end that holds a handle of the cipher, and calls Strong::key() itself: refused (it reaches the key only through that end's steps)", "Sender FramedSender FramedReceiver Porter",
+     with_env(lambda work: (replace("from/Porter", "uses FramedSender\n", "uses Sender\nuses FramedSender\n")(work),
+                            replace("sample/porter/porter.h", '#include "frames/sender.h"\n', '#include "frames/sender.h"\n#include "exchange/sender.h"\n')(work),
+                            replace("sample/porter/porter.h", "sender(), receiver(), carried( 0 )", "sender(), receiver(), carried( 0 ), plain()")(work),
+                            replace("sample/porter/porter.h", "  uint64_t carried;\n", "  uint64_t carried;\n  Sender plain;\n")(work),
+                            replace("sample/porter/porter.h", "  /* How many were carried",
+                                    "  Strong::Term mine() const noexcept { Strong::Term made = Strong::key(); return made; }\n\n  /* How many were carried")(work)),
+              READ_ONLY="1"),
+     2, "Strong::key() in a class with a part that holds a Strong::Cipher"),
+    ("the porter hands a term to a part's const method that gives a number: refused (a term is handed to a part's const method only where what it gives is a term, a local's first value)", "FramedSender FramedReceiver Porter",
+     with_env(lambda work: (replace("sample/frames/receiver.h", "  /* What it kept last",
+                                    "  uint64_t weigh( [[maybe_unused]] const Strong::Term& got ) const noexcept { return 0; }\n\n  /* What it kept last")(work),
+                            replace("sample/porter/porter.h", "  /* How many were carried",
+                                    "  uint64_t weighs( const Strong::Term& got ) const noexcept { return receiver.weigh( got ); }\n\n  /* How many were carried")(work)),
+              READ_ONLY="1"),
+     2, "an argument that is not the parameter's own type"),
+    # QUEUE 137, its first part: a class whose ABI takes a term may say laws (its law file imports the network's
+    # terms; before, "gen/FramedSenderLaws.lean does not compile"). Not yet: what such laws say of a term (a claim
+    # over every term), so the porter still sees its ends' models
+    ("an end whose ABI takes a term says laws: its law file names the network's term, and its model keeps them", "FramedSender",
+     lambda work: open(os.path.join(work, "from", "FramedSender"), "a").write("laws\n"), 0, "LAWS FramedSender: 18 laws and operations"),
     ("the C++ says a weaker invariant, level <= limit || true: still proved (the invariant is in the C++, for its reader)", "Gauge",
      replace("model/Gauge.hpp", "return level <= limit;", "return level <= limit || true;"), None, ""),
     ("the C++ says a stronger invariant than its methods keep: the invariant's proof fails", "Gauge",
@@ -3765,6 +3836,61 @@ def others_keep_cases():
                   "(exit %d) %s" % (r.returncode, (r.stdout + r.stderr)[-300:]))
 
 
+WRAP = """#pragma once
+#include <cstdint>
+#include "../strong/term.h"
+#include "frames/sender.h"
+
+class Wrap
+{
+public:
+  Wrap() noexcept : inner() {}
+
+  Strong::Term act( const Strong::Term& given ) noexcept
+  {
+ACT
+  }
+
+  Strong::Term receive( const Strong::Term& got ) noexcept
+  {
+    inner.receive( got );
+    return Strong::pair( Strong::pub( 0 ), Strong::pub( 0 ) );
+  }
+
+  bool invariant() const { return true; }
+
+private:
+  FramedSender inner;
+};
+"""
+
+
+def end_as_part_cases():
+    """An end of an exchange that has an end as a part (read alone, no Lean; the ends read, then exchange.py, as
+    others_keep_cases): its receive may hand a part's step what the network hands it; its act may not hand a part
+    what its user hands it (carries_only: what it would do with it is not read through the part)."""
+    for what, act, expect in (
+            ("an end's receive hands a part's step what the network hands it: accepted",
+             "    return Strong::pair( Strong::pub( 0 ), given );", "exchange: wrote"),
+            ("an end's act hands a part's steps what its user hands it: refused",
+             "    Strong::Term sent = inner.act_gives( given );\n    inner.act( given );\n    return sent;",
+             "Wrap's act hands on, or reads, what its user hands it (`given`)")):
+        with tempfile.TemporaryDirectory() as d:
+            work = os.path.join(d, "w")
+            shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("build", "gen", "__pycache__"))
+            open(os.path.join(work, "sample", "porter", "wrap.h"), "w").write(WRAP.replace("ACT", act))
+            open(os.path.join(work, "from", "Wrap"), "w").write("porter/wrap.h\nuses FramedSender\n")
+            env = dict(os.environ, LEAN=LEAN, PYTHON=sys.executable, SUBJECT=os.path.join(work, "sample"), READ_ONLY="1")
+            r = subprocess.run(["sh", os.path.join(work, "prove.sh"), "FramedSender", "Wrap", "Receiver"], capture_output=True, text=True, env=env)
+            if r.returncode != 0:
+                check("an end as a part: %s: the ends read" % what, False, (r.stdout + r.stderr)[-300:])
+                continue
+            r = subprocess.run([sys.executable, os.path.join(work, "exchange.py"), "Wrap", "Receiver", "-o", os.path.join(work, "gen")],
+                               capture_output=True, text=True)
+            check("an end as a part: " + what, (r.returncode == 0) == (expect == "exchange: wrote") and expect in r.stdout + r.stderr,
+                  "(exit %d) %s" % (r.returncode, (r.stdout + r.stderr)[-300:]))
+
+
 ONE_END_USE = """#include <cstdint>
 #include <optional>
 #include <utility>
@@ -5405,10 +5531,12 @@ elif sys.argv[1:2] == ["--trees"]:      # (while working: the trees' names, and 
     RED = []
 elif os.environ.get("ONLY") == "keep":     # (while working: others_keep's cases alone)
     CASES.append(others_keep_cases)
+    CASES.append(end_as_part_cases)
     RED = []
 elif os.environ.get("ONLY") == "q103":     # (while working: QUEUE 103's cases alone; ONLY_LEAN=no: those with none)
     CASES.append(one_end_cases)
     CASES.append(others_keep_cases)
+    CASES.append(end_as_part_cases)
     CASES.append(fable2_reads)
     CASES.append(reader_no_drop_cases)
     RED = [c for c in RED if ("F1" in c[0] or "Latch" in c[1]) and os.environ.get("ONLY_LEAN") != "no"]
@@ -5429,6 +5557,7 @@ elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every c
     CASES.append(frames_cases)
     CASES.append(one_end_cases)
     CASES.append(others_keep_cases)
+    CASES.append(end_as_part_cases)
     CASES.append(exchange_claims_cases)
     CASES.append(claims_scope_cases)
     CASES.append(claims_conversion_cases)
@@ -5475,6 +5604,7 @@ else:
     CASES.append(frames_cases)
     CASES.append(one_end_cases)
     CASES.append(others_keep_cases)
+    CASES.append(end_as_part_cases)
     CASES.append(exchange_claims_cases)
     CASES.append(claims_scope_cases)
     CASES.append(claims_conversion_cases)

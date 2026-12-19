@@ -282,6 +282,8 @@ def emit(k, owed_fields):
             "  Inv := %s.Inv%s" % (d, given_args(d)), "  decInv := fun _ => inferInstance"] + [
             "  %s := %s" % (lean_name(name), "fun me => me.%s" % lean_name(k.gives[name]) if name in k.gives
                             else "%s.%s%s" % (d, lean_name(name), given_args(d))) for name, _, _ in ops]
+    if any("Network." in line for line in part):      # (a term in its ABI: the law file names Network.Term, QUEUE 137)
+        part.insert(1, "import Network")
     return [(d + ".abi", "\n".join(abi) + "\n"), (d + "Instance.lean", "\n".join(inst) + "\n")], "\n".join(part) + "\n"
 
 

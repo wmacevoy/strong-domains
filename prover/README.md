@@ -474,7 +474,7 @@ limitations is not reasoning between several classes. this can be a single class
 relation to the classes in question" (the owner, 2026-11-24). A part is made by its constructor in
 the initializer list, `tray()` or `tray( arguments )`, and must be written there; its public const
 methods may be called in expressions and in the invariant, and its other public methods, handed
-numbers, as statements of their own. It is never copied, assigned or handed on, so it changes
+numbers (or a term: below), as statements of their own. It is never copied, assigned or handed on, so it changes
 by its own methods alone. The invariant is then each part's own and, after it, the class's
 condition; one that calls a part's method is that the condition has a value and it is true. So
 what is owed of the class is owed of every state whose parts keep their own invariants, and
@@ -485,6 +485,45 @@ alone: if a part says more than is so, the part is proved and the class that has
 shot only where the tank has the water and the tray the room, and the tray holds the drips of the
 shots since it was emptied). The comparison's C++ says only the class's own `invariant()`, since a
 part's fields are private: the parts' invariants are compared in their own runs.
+
+**A part's method handed a term: an end as a part** (since 2026-12-19, `sample/porter/`: a `Porter`
+has the two ends of `sample/frames/` as parts and takes their steps itself; the owner, 2026-12-19, of an
+end held where nothing outside reaches it: "domains restrict work to the the domain"). A part's public
+method may be handed a `Strong::Term` the method holds by value: the name of a parameter or of a local
+(`sender.act( given );`, `receiver.receive( HERE, sent );`); and what a part's const method gives
+back, if a term, is read as a local's first value and nowhere else
+(`Strong::Term sent = sender.act_gives( given );`). **Why this is sound in the model:** a term is a
+value (`Network.Term`), as a number is. The part's method is read from the part's own text as a
+function of the part's state and its arguments, and what is owed of it was proved of every term it
+could be handed, so nothing is owed at the call that a number's call does not owe; the C++ hands it a
+`const Strong::Term&` to a parameter or a local of the caller's, which the part cannot change (a term
+by a reference that is not const is refused where the part is read), cannot keep by reference (a
+reference kept is refused there too) and has no other way to reach, so the call is that function of
+that value. The class that has the part reads only the part's ABI (which methods, const or not, what
+each takes and gives), *A part is seen as a user sees it* (docs/STRONG_DOMAINS.md); the term adds
+nothing to what it sees. So what is true of an end only because of who takes its steps can be the
+invariant of the class that has it, proved of that class's own methods: the porter's is that its
+receiver replies to no one or to HERE, which the receiver alone cannot say and which no longer proves
+once the porter gives its user the receiver's step (`test_prooc.py`, "the porter"). **Still refused,
+just outside it,** each a red case there: a term handed to a part's method that is not a name (one
+made where it is handed, a field: not yet); a term handed to the method of a value that is no part (a
+local, a parameter: as before, "not one of term.h's functions"); what a part's const method gives
+back used other than as a local's first value (given back, handed on: not yet); a part's method
+that changes the part called for the term it gives (`Strong::Term t = sender.act( given );`, the
+plain `Sender`'s step: one that changes a part is a statement of its own, so an end whose step
+gives and changes at once is not yet taken as a part); a term handed to a part's const method that
+gives a number (not yet: none of the prover's own does); `Strong::key()` in a class with a part that
+holds a `Strong::Cipher` (*A handle of the cipher*, below); and, as of any part, the end copied out, given
+out by reference, or handed on. **Not yet, and said:** such an end is seen by the class that has it
+through its model, not its laws (docs/QUEUE.md item 137). A class whose ABI takes a term may say
+`laws` (its law file names `Network.Term`; a red case adds the line to `from/FramedSender`), but the
+laws it would need say something of every term (that a receiver handed anything replies where it did
+or to who handed it), and the claims language has no loop over every term. The class that has the ends
+is not an end of an exchange, and nothing claimed of an exchange is
+said of it (`exchange.py` reads two classes, as before). An end of an exchange may itself have an end
+as a part: its `receive` may hand the part's step what the network hands it, and its `act` handing
+the part what its user hands it is refused as any other use of that is (`test_prooc.py`,
+`end_as_part_cases`).
 
 **A call** to a method of the class is the model of that method. A private method is read and may
 be called, and nothing is owed of it alone: it is not on the boundary, and may be called where the
@@ -1159,7 +1198,7 @@ functions alone: `pub`, `key`, `pair`, `first`, `second`, `is_pub`, `number`, `s
 `opened` (a seal's nonce a `pub`, its key the key or a `pub`, else `seal` gives `pub( 0 )` and
 `opens` false: `Network.Ops.sealable`, since round 7), and (for a codec, which reads a user's value back from its bytes) `secret`
 (`secret( 0 )` is `pub( 0 )`, never the key), `is_pair`, `is_secret` and `secret_number`, each read as `Network.Ops`'s of the same name (all total: nothing is owed of a call); and
-it may be kept (`x = term;`, or `T x = term;`), handed to the class's own methods, and given back.
+it may be kept (`x = term;`, or `T x = term;`), handed to the class's own methods (and, by its name, to a part's: *A part's method handed a term*, above), and given back.
 Anything else done to a term is refused, saying so: a term compared (`==`), its own `kind()`, `n()`,
 `part()`, `make` or constructor, its address, and a function that is not term.h's handed one. A
 field that is a term is assigned by each constructor, as any field. The comparison hands a method a
@@ -1180,7 +1219,8 @@ opens and the term as it was when not; `bool ok = h.open( n, b );` also gives `o
 Anything else is refused, saying so: a handle other than a field of the class (a local, a
 parameter), one assigned other than by the constructor, any of its methods but `seal` and `open`,
 a term lent to it that is not a local or parameter of the method's own, and `Strong::key()` in a
-class that holds one (since 2026-12-15: C++ does not stop it, as `key()` is public for the claims;
+class that holds one, or that has a part that holds one (since 2026-12-15, and of a part since
+2026-12-19: C++ does not stop it, as `key()` is public for the claims;
 no claim rests on it, as the model reads `key()` as the key wherever it is called). Red case:
 `sample/exchange/red/credulous.h`, a receiver that keeps what it lent its handle whether or not it
 opened, proved false (`credulous_fails`). **Not yet:** the handle sealing or opening bytes in a lent
