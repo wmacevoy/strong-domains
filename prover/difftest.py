@@ -14,7 +14,7 @@ the prover's reading of the C++ and g++'s compiling of it disagree, which four r
 Each case is one class `D<seed>` (model/D<seed>.hpp) of fields, constants and methods drawn from the
 subset the prover accepts (docs/PROPOSAL_meaning-table.md's rows; the row each piece exercises is in
 its tag), and a claims file of HOLDS over ranges of a few thousand values. A method comes in a safe
-form or, about one time in three, a form that is wrong at an edge only: an index one past the end, a
+form or (in half the cases, one method of the case) a form that is wrong at an edge only: an index one past the end, a
 sum that wraps, a shift by the width, a division by zero, a negative index. A prover whose meaning is
 right refuses to prove the wrong form; a prover whose meaning is wrong there may prove it. A claim's
 bound is g++'s own answer, swept over the claim's whole range before the prover sees it (so g++ is
@@ -105,12 +105,16 @@ class Case:
         self.y = r.random() < 0.5
         if not self.arr and self.k is None:
             self.k = 100
-        self.p_wrong = 0.33
         self.methods = []
         kinds = [k for k in KINDS if k[1](self)]
-        for _ in range(r.randint(2, 4)):
+        count = r.randint(2, 4)
+        # At most one method wrong: two would hide each other, a case being PROVED only when every
+        # statement is, so a prover wrong of one would still be refused for the other (seen 2026-12-19:
+        # a planted bug made `sat` provable in a case whose `set` was wrong too)
+        wrong_at = r.randrange(count) if r.random() < 0.5 else None
+        for i in range(count):
             kind = r.choice(kinds)
-            m = kind[2](self, r.random() < self.p_wrong)
+            m = kind[2](self, i == wrong_at)
             if m is not None and all(m.name != o.name for o in self.methods):
                 self.methods.append(m)
         # what puts the state where an edge is: without a push the array stays empty, and without a set
