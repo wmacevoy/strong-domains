@@ -2138,7 +2138,9 @@ RED += [("fable3 r1 (undef under __cpp_contracts): a name #defined, #undef'd whe
          "Wide", with_env(fable("p3r-undef"), READ_ONLY="1"), 2, "#undef WIDE_WORD"),
         # (loosened after the gate's narrow run, the accepted case "a #define continued": an #undef of a name no
         # conditional tests is read, since Clang and g++ meet it at one place of one text; under __cpp_contracts,
-        # where they need not, an #undef only of pre, post or a flag, as this planted case holds)
+        # where they need not, an #undef only of pre, post or a flag, as this planted case holds. Tightened
+        # 2026-12-19: that sentence is true only of a name the program's own files #define; an #undef of a system
+        # header's name changes what the name means with no conditional near it, and is refused: fable4 2)
         ("fable3 r1, planted: #undef of a name no conditional tests, under __cpp_contracts: was read; now refused",
          "Wide", with_env(fable("p3r-undef2"), READ_ONLY="1"), 2, "in a conditional on __cpp_contracts"),
         ("fable3 r2 (defined after its test): #ifdef NARROW_WORD before its #define: was PROVED (g++ -DNARROW_WORD: cut to "
@@ -2163,9 +2165,42 @@ RED += [("fable4 9 (if-init): `if ( past( i ); keyed( key ) )` read as if ( past
          "600 of 4); now refused", "Slot", fable4("r4-if-init"), 2, "are `if ( # ; # ) #`, not `if ( #condition ) #then ;?`"),
         ("fable4 7 (for-init): an exchange's claim, a range-for's init-statement (a receive) read by nothing: was PROVED, "
          "false at from = 1000; now refused", "Head Sender Receiver Sender_Receiver", fable4("r4-for-init"), 1,
-         "are `for ( r . receive ( 1000 , m ) ; # # ) #`, not `for ( #variable #range ) #body ;?`")]
+         "are `for ( r . receive ( 1000 , m ) ; # # ) #`, not `for ( #variable #range ) #body ;?`"),
+        # findings 2 and 10 (QUEUE 120, 128): the text read against the text where it stands
+        ("fable4 2 (undef): #undef UINT8_MAX, then the program's own constant of that name, read as <cstdint>'s 255: was PROVED "
+         "(g++: a write at 600 of 256); now refused", "Cap", fable4("r4-undef"), 2,
+         "#undef UINT8_MAX, a name no file of the program read here #defines"),
+        ("fable4 2 (macro): the program's own constant UINT8_MAX in a file that does not include <cstdint>, read as its macro: "
+         "was PROVED (g++: a write at 600 of 256); now refused", "Cap", fable4("r4-macro"), 2,
+         "the macro UINT8_MAX is expanded in the text read (a system header's, behind the prover's own headers) and not where it stands"),
+        ("fable4 3 (view): a view of the object's own a handed to a method that writes a and reads the view: was PROVED "
+         "(g++: an index of 200 into 4); now refused", "T", fable4("r4-view"), 2,
+         "a view of this object's own `a` handed to 'pick', which names `a` itself"),
+        ("fable4 3 (overlap): a view of the object's own a handed to a method that memcpys it into a: was PROVED (ASan: "
+         "memcpy-param-overlap); now refused", "T", fable4("r4-overlap"), 2,
+         "a view of this object's own `a` handed to 'take', which names `a` itself"),
+        # plausible 6: the byte view by its declaration, not its spelling
+        ("fable4 plausible 6 (bytes): a class of the program's own named Bytes, its at() reading 4096 past: was PROVED, read as "
+         "the prover's view; now read as the class it is, and refused", "Peek", fable4("r4-bytes"), 2,
+         "the type 'const unsigned char *' is not one the model knows exactly"),
+        # finding 8 (QUEUE 126): an object made in a claim is owed to be given
+        ("fable4 8 (ctor-throws): a constructor that throws at 1000, made in a claim of every number: was PROVED (the model's "
+         "`some .thrown` taken for an object made); now not proved", "Lot", fable4("r4-ctor-throws"), 1, NOT_PROVED % "Lot"),
+        ("fable4 8, planted: a constructor that throws at 70000: was PROVED; now not proved", "Lot", fable4("p4-ctor-throws"), 1, NOT_PROVED % "Lot"),
+        ("fable4 10 (uncompiled): a file Clang rejects and g++ accepts, its namespace's own uint8_t of 32 bits read as <cstdint>'s: "
+         "was PROVED, unpaired (g++: a write at 600 of 256); now refused", "Cap", fable4("r4-uncompiled"), 2,
+         "the text read brings a uint8_t that is not the one the class reads where it stands")]
 # (what, classes, case, READ_ONLY, exit, expected)
 FABLE4_READS = [
+    ("2, planted: the program's own constant SIZE_MAX, read as <cstdint>'s macro", "Cap", "p4-macro", "1", 2,
+     "the macro SIZE_MAX is expanded in the text read (a system header's, behind the prover's own headers) and not where it stands"),
+    ("3, planted: the write of the array in a method the callee calls", "T", "p4-view", "1", 2,
+     "a view of this object's own `a` handed to 'pick', which names `a` itself (in 'mark', which it calls)"),
+    ("plausible 6, planted: a class named Bytes of model/bytes.h, beside a model class", "Peek", "p4-bytes", "1", 2,
+     "the type 'const unsigned char *' is not one the model knows exactly"),
+    ("3, guard: a view of the object's own a handed to a method that never names a: read", "T", "p4-view-apart", "1", 0, "READ T"),
+    ("10, planted: a file whose first include is of nothing, its namespace's own uint16_t of 64 bits", "Cap", "p4-uncompiled", "1", 2,
+     "the text read brings a uint16_t that is not the one the class reads where it stands"),
     ("9, planted: `if ( uint32_t k = key; past( i ) )`, the init a declaration", "Slot", "p4-if-init", "1", 2,
      "are `if ( # # ) #`, not `if ( #condition ) #then ;?`"),
     ("7, planted (plausible 4): a class's claim, a range-for's init-statement (a setLimit)", "Gauge", "p4-for-init", "claims", 1,
@@ -2178,6 +2213,15 @@ def fable4_reads():
     for what, klass, case, ro, code, expect in FABLE4_READS:
         got, out = prove(with_env(fable4(case), READ_ONLY=ro), klass)
         check("fable4 %s: refused" % what, got == code and expect in out, "(exit %d) %s" % (got, out.strip()[-300:]))
+    # plausible 2: a text field assigned a range of itself (read on 59f2a2b as the text from its second element on)
+    got, out = prove(with_env(replace("sample/closed/tags.h", "last.assign( tag.begin() + 1, tag.end() );",
+                                      "tag.assign( tag.begin() + 1, tag.end() );"), READ_ONLY="1"), "Tags")
+    # plausible 12: a path with a quotation mark, as a Lean string of gen/Reading/COwed.lean (was written as it is)
+    import reading
+    check("fable4 plausible 12: a path with a quotation mark or a backslash is one Lean string",
+          reading.lean_list(['@/a/q"x/c\\d.h:54', "n"]) == '["@/a/q\\"x/c\\\\d.h:54", "n"]', reading.lean_list(['@/a/q"x/c\\d.h:54', "n"]))
+    check("fable4 plausible 2, planted: text assigned from a range of itself: refused", got == 2 and "text assigned from itself" in out,
+          "(exit %d) %s" % (got, out.strip()[-300:]))
 
 
 # A statement's parts (statement.py; QUEUE 125 and 127): each statement, alone in a function's body, and its
@@ -4180,7 +4224,7 @@ REVIEWED_71 = [
      ("sample/made/latch.h", "    uint32_t i = at % 16;", "    uint32_t asserted = 0;\n    asserted = at < 16 ? 5u : 7u;\n"
                                                          "    count = count + asserted;\n    uint32_t i = at % 16;"), "conditional operator"),
     ("2: a system call before an end, its argument a cast of a literal", "Latch",
-     ("sample/made/latch.h", "    if ( at >= 16 ) {\n      abort();\n    }", "    if ( at >= 16 ) { fputs( (const char*) 16, stderr ); exit( 1 ); }"), "call expr"),
+     ("sample/made/latch.h", "    if ( at >= 16 ) {\n      abort();\n    }", "    if ( at >= 16 ) { getenv( (const char*) 16 ); exit( 1 ); }"), "call expr"),     # (of latch.h's own <cstdlib>: until 2026-12-19 fputs and stderr, which latch.h does not compile with where it stands, now paired: QUEUE 128)
     ("2: a thrown value made of a subscript of a literal", "Mark",
      ("sample/made/mark.h", 'throw std::length_error( "a mark is made of 8 bytes" );',
       'throw std::length_error( &"a mark is made of 8 bytes"[ 4000 ] );'), "a thrown value made of more than literals"),
@@ -4541,6 +4585,8 @@ ACCEPTED_REFUSED = [
     ("#error", DIAL, "#error no\n", "`#error`: a directive not on the list"),
     ("the null directive", DIAL, "#\n", "`#`: a directive not on the list"),
     ("a directive by `%:`", DIAL, "%:include <cstdint>\n", "a directive by `%:`"),
+    ("#undef of a system header's name (the Fable review of ba540b1, 2, planted)", DIAL, "#undef SIZE_MAX\n",
+     "#undef SIZE_MAX, a name no file of the program read here #defines"),
     ("a directive after a comment on its line (the Fable review, 3)", DIAL, "/* c */ #ifdef X\n#endif\n", "`#ifdef` not in its listed form"),
     ("a carriage return", DIAL, "\r\n", "the control character"),
     ("a form feed", GAUGE, "\f\n", "the control character"),

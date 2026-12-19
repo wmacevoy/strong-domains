@@ -567,6 +567,16 @@ of its class's arrays of bytes, gives where they begin (`data()`): it is owed no
 reads and writes nothing, and a `memcpy` from it (`memcpy( kept, head.data(), 12 )`) reads that
 array of that value, owed within it as a copy from the class's own array is.
 
+**A view of the object's own bytes, handed to its own method** (`pick( a, 4 )`, `take( a + from, 3 )`,
+`a` a field) is a copy of those bytes made at the call in the model (`Prooc.Bytes.ofArray`), and the
+array itself, live, in C++. So it is refused where the method called, or any function it calls whose
+text is read, names that array (`reader.view_apart`, by Clang's binding of each member named there;
+since 2026-12-19, the Fable review of ba540b1, finding 3: a callee that wrote `a[0]` and then read the
+view read 200 where the model read 1, and one that copied the view into `a` overlapped). A method that
+never names the array cannot tell the copy from the array. Not modelled live: that would make every
+view of a field a place the callee's writes reach, a change of the model's `Bytes`, where the refusal
+is one rule at the one call.
+
 **A class proved once is not proved again** (since 2026-11-29: "development that checks n domains
 for the n+1 domain is O(n^2) and it shows"), and since 2026-12-17 each check of it is keyed by what
 decides its verdict and nothing else ("if an old proof works, then it does work"). Each time, a
@@ -1417,7 +1427,8 @@ alone: its methods are proved where the class that holds it is. A character is a
 point (read as a signed 32-bit number, as it is here), a parameter or a subclass's field. Text is a
 `std::vector` of numbers or a `std::wstring`, a field, a `List` in the model: read by `size()` and
 `f[i]` (`none` past its end), changed by `push_back`, `clear()`, `= g` (whole) and
-`f.assign( g.begin() + i, g.end() )` (`Prooc.dropFrom`, `none` past its end). The invariant must
+`f.assign( g.begin() + i, g.end() )` (`Prooc.dropFrom`, `none` past its end; `g` another field than `f`:
+a range of the text assigned to is undefined in C++, refused since 2026-12-19). The invariant must
 say a constant bounds each (`f.size() <= N`), or the class is refused, "text with no bound"; it may
 say something of every element, `for ( uint64_t i = 0; i < f.size(); i++ ) if ( !( ... f[i] ... ) )
 return false;`, which is `f.all` in the model. The from/ line `closed FILE BASE` names a set the class
@@ -1577,7 +1588,13 @@ SUBJECT=prover/sample ./prover/prove.sh Histogram
 It finds `class Histogram` in that file, and takes its text, not one character changed, with
 `<cstdint>` and `<cstring>` before it and its namespaces around it (`gen/Histogram.subject.hpp`).
 The file need not compile alone, and what else is in it is not read. The class's text must compile
-alone, with no error. Everything owed is derived from that text, the comparison runs that text, and
+alone, with no error. What the text read carries of the program is paired with the same text where it
+stands (`subject.bound_as_it_stands`): each use binds to the same declaration in both, and each macro
+expanded in one is expanded in the other, a system header's of the same words (since 2026-12-19, the Fable
+review of ba540b1: a name that was `<cstdint>`'s macro behind the prover's headers and the program's own
+constant where the class stood was in neither check, finding 2; and a file that did not compile where it
+stood was not paired at all, finding 10: it is now, each use that binds there; one that binds to nothing there, as what rests on a header not found does, is
+not seen, as before). Everything owed is derived from that text, the comparison runs that text, and
 the bundle names the file, its hash and the commit it was read at.
 
 Such a class may say no invariant (`--invariant-may-be-absent`): it cannot be changed from here.

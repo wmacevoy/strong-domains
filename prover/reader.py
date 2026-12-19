@@ -21,7 +21,7 @@ import sys
 import cxx
 import clang_edge
 from clang_edge import ASSERT_FAILS, NO_ASSERT, declared_at, Unsupported, in_system, operator_of
-from claims_reader import bare as bare_type, held, key as cursor_key, only_child, step, widening
+from claims_reader import bare as bare_type, held, key as cursor_key, only_child, step, trusted as trusted_file, widening
 import statement
 from cxxtypes import ABI_V4, OPTIONS, OWN, READ, USED, BytesT, CipherT, ClassT, ClosedT, GenT, Int, TermT, TextT
 from cxx import (Byte, Call, Getter, Cmp, Compl, Conv, Count, Div, Elem, Lit, LNot, Logic, Name, NonZero,
@@ -477,7 +477,15 @@ def window_parts(a):
 
 
 def is_bytes(t):
-    return t.get_canonical().spelling in ("Bytes", "const Bytes") or subarray_of(t) is not None or fixed_of(t) is not None
+    """Whether a type is a byte view: a window (Strong::subarray, Strong::fixed), or the prover's own Bytes,
+    known by its declaration's file, model/Bytes.hpp by its bytes, never by its spelling (the Fable review of
+    ba540b1, plausible 6: a class of the program's own named Bytes was read as the view, its at() never read)."""
+    if subarray_of(t) is not None or fixed_of(t) is not None:
+        return True
+    if t.get_canonical().spelling not in ("Bytes", "const Bytes"):
+        return False
+    f = t.get_canonical().get_declaration().location.file
+    return f is not None and trusted_file(os.path.realpath(f.name), "Bytes.hpp")
 
 
 def tokens_after(cursor, child):
@@ -939,6 +947,10 @@ class BodyReader:
                                                                        and inner[0].kind == CK.MEMBER_REF_EXPR
                                                                        and len(list(inner[0].get_children())) == 1) else None
                 ends.append(g)
+            if ends[0] is not None and ends[0].name == f.name:
+                # (the Fable review of ba540b1, plausible 2: [sequence.reqmts], assign( i, j ): i and j are not iterators into the text itself)
+                refuse(x, "text assigned from itself, `%s.assign( %s.begin() + i, %s.end() )`: a range of the text it is "
+                          "assigned to, which C++ leaves undefined" % (f.name, f.name, f.name))
             if ends[0] is None or ends[1] is None or ends[0].name != ends[1].name or ends[0].type.ctype != f.type.ctype:
                 refuse(x, "text assigned other than another text field's elements from an index to its end, "
                           "`%s.assign( g.begin() + i, g.end() )`" % f.name)
@@ -1206,6 +1218,8 @@ class BodyReader:
                     given.append(consumes(Name(named(whole), "param", place=where(a), decl=declared_at(self.decl_of(pa))), pa, ln))
                 else:
                     given.append(self.sub_view(a, n, t))
+                    if given[-1].field is not None:
+                        self.view_apart(c, a, m)
                 continue
             if isinstance(t, TermT):
                 given.append(self.texpr(a))
@@ -1242,6 +1256,41 @@ class BodyReader:
             self.calls_fuel = True
         named(m.name)
         return Call(m, given, place=where(c))
+
+    def view_apart(self, c, a, m):
+        """Refused: a view of one of this object's own arrays (`a`, handed at the call `c` to the method `m` of
+        this class) where that method, or one it calls, names the array itself. The model hands the view as a
+        copy of the bytes made at the call (Prooc.Bytes.ofArray); in C++ it is the array, live: a write of the
+        array in the callee is seen through the view, and a copy of the view into it overlaps (the Fable review
+        of ba540b1, finding 3). A callee that never names the array cannot tell the two apart. By Clang's
+        binding of each member named in the callee's text, and in the text of every function it calls that is
+        defined in the text read."""
+        fields = {x.referenced.get_usr() for x in a.walk_preorder()
+                  if x.kind == CK.MEMBER_REF_EXPR and x.referenced is not None and x.referenced.kind == CK.FIELD_DECL}
+        if not fields:
+            refuse(a, "a view of this object's own bytes handed to '%s', of a field Clang does not name: whether the "
+                      "method names it itself is not seen" % m.name)
+        seen, todo = set(), [c.referenced]
+        while todo:
+            f = todo.pop()
+            f = f.get_definition() if f is not None else None
+            if f is None:
+                refuse(c, "a view of this object's own bytes handed to '%s', whose text (or that of what it calls) is not "
+                          "found: whether it names those bytes itself is not seen" % m.name)
+            if f.get_usr() in seen:
+                continue
+            seen.add(f.get_usr())
+            for x in f.walk_preorder():
+                if x.kind == CK.MEMBER_REF_EXPR and x.referenced is not None and x.referenced.get_usr() in fields:
+                    refuse(a, "a view of this object's own `%s` handed to '%s', which names `%s` itself%s: the view is "
+                              "that array in C++, live, and a copy made at the call in the model; hand it a copy of the "
+                              "bytes, or let it read the field" % (x.referenced.spelling, m.name, x.referenced.spelling,
+                                                                 "" if f.get_usr() == c.referenced.get_definition().get_usr()
+                                                                 else " (in '%s', which it calls)" % f.spelling))
+                if x.kind in (CK.CALL_EXPR, CK.MEMBER_REF_EXPR, CK.DECL_REF_EXPR) and x.referenced is not None \
+                        and x.referenced.kind in FUNCTIONS and x.referenced.get_definition() is not None \
+                        and not in_system(x.referenced.get_definition().location):
+                    todo.append(x.referenced)
 
     def view_of(self, c):
         """The view a pointer's name stands for (a parameter, or a local made from one), or None."""

@@ -222,6 +222,24 @@ def refs_in(cursor, path):
     for x in cursor.walk_preorder():
         if x.kind in REFS and x.location.file and os.path.realpath(x.location.file.name) == path:
             found.setdefault((x.location.offset, x.kind), []).append(x.referenced)
+    # and each macro expanded in it there, by its place: the definition expanded (macros_in)
+    lo, hi = cursor.extent.start.offset, cursor.extent.end.offset
+    for (at, kind), ds in macros_in(cursor.translation_unit, path).items():
+        if lo <= at < hi:
+            found[(at, kind)] = ds
+    return found
+
+
+def macros_in(tu, path):
+    """The macros expanded in the file `path` of a unit (parsed with its preprocessing kept), by (offset,
+    kind): the definition each expands. A use is paired by the declaration it binds to; a name the
+    preprocessor replaced is no use, so the text read and the text where it stands are paired on their
+    macros too, both ways (the Fable review of ba540b1, finding 2: UINT8_MAX was <cstdint>'s 255 behind
+    the prover's prelude, and the program's own constant, 1000, where the class stood)."""
+    found = {}
+    for m in tu.cursor.get_children():
+        if m.kind == CK.MACRO_INSTANTIATION and m.location.file and os.path.realpath(m.location.file.name) == path:
+            found.setdefault((m.location.offset, m.kind), []).append(m.referenced)
     return found
 
 
@@ -230,7 +248,7 @@ def next_at(out):
     return sum(len(e.encode("utf-8")) + 1 for e in out)
 
 
-def bound_as_it_stands(index, out, chunks, flags, what, own):
+def bound_as_it_stands(index, out, chunks, flags, what, own, compiled=True):
     """Refused: a use in a text carried into the text read (`out`, its elements joined by newlines) that
     binds there to another declaration than the same use binds to where it stands. `chunks`: for
     each text carried, (where it begins and ends in the text read, the file it stands in, its offset
@@ -242,10 +260,18 @@ def bound_as_it_stands(index, out, chunks, flags, what, own):
     same name in every unit (a USR with no file in it: a class, a function, a template with linkage);
     anywhere else in the text read (a text carried and not paired), it is refused. A use not found
     where it stands, or bound to nothing there, is refused too: it was not seen. The uses at one place
-    (a system macro's expansion puts several there) are paired in order."""
+    (a system macro's expansion puts several there) are paired in order. `compiled`: whether the class's
+    file compiles where it stands. Where it does not (a header of its build's not found here), a use that
+    binds to nothing there is left unpaired: Clang drops a declaration whose type it did not find
+    (`fixed<4> d`), and binds nothing that rests on one (`d`, `std::swap( key, t )`), so the use was not
+    seen, as none was before 2026-12-19; every use that does bind there is paired (the Fable review of
+    ba540b1, finding 10: a file that did not compile was not paired at all). A macro is expanded whatever
+    compiles: one the text read expands and the file does not, where it stands, may be the prover's own
+    (THROWS: the header that gives it there is the one not found, trusted to be the prover's: README,
+    *What is trusted*), never a system header's."""
     here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gen", "bound-as-it-stands.hpp")
     GENERATED.add(os.path.realpath(here))
-    tu = parse(index, here, flags, unsaved_files=[(here, "\n".join(out) + "\n")])
+    tu = parse(index, here, flags, unsaved_files=[(here, "\n".join(out) + "\n")], options=0x1)     # (its macros kept: macros_in)
     errors = [d for d in tu.diagnostics if d.severity >= ci.Diagnostic.Error]
     if errors:
         raise Unsupported("%s: the text read does not compile (line %d: %s), so what its names bind to there cannot be seen"
@@ -264,6 +290,20 @@ def bound_as_it_stands(index, out, chunks, flags, what, own):
         return any(d is not None and d.location.file is not None and
                    (os.path.realpath(d.location.file.name), d.location.offset) == place
                    for d in (rs, rs.canonical, rs.get_definition()))
+
+    def same_macro(mr, ms):
+        """A macro expanded in the text read and the one expanded at that place where it stands: a system
+        header's, of the same name and the same words; or the prover's own in both (its command line's, its
+        prelude's or a trusted header's there; its command line's, a trusted header's or the contracts' shim
+        where it stands, all that no_program_macros leaves)."""
+        if mr is None or ms is None:
+            return mr is None and ms is None
+        system_r = mr.location.file is not None and not in_read(mr) and in_system(mr.location)
+        system_s = ms.location.file is not None and in_system(ms.location)
+        if system_r or system_s:
+            return system_r and system_s and mr.spelling == ms.spelling \
+                and [t.spelling for t in mr.get_tokens()] == [t.spelling for t in ms.get_tokens()]
+        return mr.spelling == ms.spelling
 
     def same(rr, rs):
         if rr is None or rs is None:     # (a dependent name, bound where its template is made: the same text)
@@ -292,9 +332,36 @@ def bound_as_it_stands(index, out, chunks, flags, what, own):
             if a <= o < b:
                 read.setdefault((path, offset + o - a, x.kind), (x, [], stand, who))[1].append(x.referenced)
                 break
+    expanded = set()     # each macro expanded in a text carried, by its place where it stands
+    for (o, kind), mrs in macros_in(tu, os.path.realpath(here)).items():
+        for a, b, path, offset, stand, who in chunks:
+            if a <= o < b:
+                at = offset + o - a
+                expanded.add((path, at))
+                mss = stand.get((at, kind))
+                line = open(path, "rb").read()[:at].count(b"\n") + 1
+                if mss is None and not compiled and all(mr is not None and (mr.location.file is None or in_read(mr)) for mr in mrs):
+                    break       # (the prover's own, where the header that gives it was not found)
+                if mss is None or len(mss) != len(mrs) or not all(same_macro(mr, ms) for mr, ms in zip(mrs, mss)):
+                    raise Unsupported("%s: the macro %s is expanded in the text read (%s) and %s where it stands (%s:%d): "
+                                      "the words there are other words than those read"
+                                      % (what, mrs[0].spelling if mrs[0] is not None else "?",
+                                         "a system header's, behind the prover's own headers" if mrs[0] is not None and not in_read(mrs[0])
+                                         else "the prover's own", "not" if mss is None else "is another",
+                                         os.path.basename(path), line))
+                break
+    for a, b, path, offset, stand, who in chunks:
+        for (at, kind), mss in stand.items():
+            if kind == CK.MACRO_INSTANTIATION and offset <= at < offset + (b - a) and (path, at) not in expanded:
+                line = open(path, "rb").read()[:at].count(b"\n") + 1
+                raise Unsupported("%s: the macro %s is expanded where it stands (%s:%d) and not in the text read: the words "
+                                  "there are other words than those read" % (what, mss[0].spelling if mss and mss[0] is not None else "?",
+                                                                             os.path.basename(path), line))
     for (path, at, kind), (x, rrs, stand, who) in read.items():
         line = open(path, "rb").read()[:at].count(b"\n") + 1
         rss = stand.get((at, kind))
+        if not compiled and (rss is None or all(rs is None for rs in rss)):
+            continue        # (not seen there: Clang binds nothing that rests on what it did not find)
         if rss is None or len(rss) != len(rrs):
             raise Unsupported("%s: `%s` (%s:%d) is not found where it stands, so what it binds to there was not "
                               "seen" % (what, x.spelling, os.path.basename(path), line))
@@ -484,12 +551,13 @@ def subject_text(index, path, name, std, builtin, function=False, uses=(), needs
                                "the bodies of %s in %s read where they stand" % (uname, os.path.basename(f))))
             out += dtext
             out += ["}" for _ in uspaces] + [USES_END % uname]
-    if not alone and stands:     # every use in what is carried as it stands binds as it does there (a class that does not
-        # compile where it stands, carrying nothing of the program's but itself and what it uses, is not paired: FINDINGS, open)
+    if not alone:     # every use in what is carried as it stands binds as it does there. Whether or not the file compiles
+        # there (until 2026-12-19 one that did not was not paired at all: the Fable review of ba540b1, finding 10, a
+        # line outside the class that Clang calls an error and g++ a warning): a use bound to nothing there is refused
         model = os.path.join(os.path.dirname(os.path.abspath(__file__)), "model")
         flags = ["-x", "c++", "-std=" + std, "-Wno-pragma-once-outside-header", "-iquote" + os.path.dirname(os.path.abspath(path)),
                  "-I" + model] + builtin + PRE_FLAGS      # (as prooc.py compiles the text read)
-        bound_as_it_stands(index, out, chunks, flags, os.path.basename(path), own)
+        bound_as_it_stands(index, out, chunks, flags, os.path.basename(path), own, compiled=stands)
     return "\n".join(out) + "\n", lines, "::".join(spaces + (name,))
 
 

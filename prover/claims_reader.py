@@ -875,7 +875,12 @@ class ProofReader:
         if t.startswith("Strong::subarray<unsigned char *") and not written:
             refuse(a, "a window lent for writing, handed to other than a function of the set called as a statement (not yet)")
         fixed = re.match(r"Strong::fixed<(\d+)[UL]*[,>]", t)
-        if not (t.startswith("Strong::subarray<") or fixed or t in ("Bytes", "const Bytes")):
+        view = t in ("Bytes", "const Bytes")
+        if view:        # (the prover's own, by its declaration's file, never by the spelling: reader.is_bytes)
+            f = p.type.get_canonical().get_declaration().location.file
+            if f is None or not trusted(os.path.realpath(f.name), "Bytes.hpp"):
+                refuse(a, "a parameter of a class named Bytes that is not the prover's byte view (model/Bytes.hpp, by its bytes)")
+        if not (t.startswith("Strong::subarray<") or fixed or view):
             return self.number(a, width(p.type, a), made)
         found = []
         def walk(c):

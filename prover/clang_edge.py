@@ -204,7 +204,8 @@ def compiler_chosen(tu, files, allowed=()):
     - no name of a macro the compiler defines itself (Clang's: its definition is in no file; the list is
       Clang's own, not written here), anywhere;
     - a conditional (`#if`, `#ifdef`, `#elif`, ...) tests only names its own file #defines, outside any
-      conditional, on an earlier line, and no file #undefs (but pre, post and the contracts' flags);
+      conditional, on an earlier line, and no file #undefs (but pre, post and the contracts' flags); an
+      #undef is of a name a file of the program's #defines (or pre, post), never a system header's;
       in a conditional on __cpp_contracts, an #undef only of those; `allowed` (the macros the prover gives on the command
       line, pre and post) only in the shim `#ifndef pre` / `#define pre( condition )` / `#endif`: `#ifndef X / #define X 1 / #endif` is a default a
       build's -DX=0 overrides (the fresh review of QUEUE 97 to 102, F4), but for the file's include guard
@@ -302,6 +303,7 @@ def compiler_chosen(tu, files, allowed=()):
     # F1 and F2).
     before = {}
     tests = {w for f in files for (word, words, line) in items[f] if word in CONDITIONALS for w in tested(words)}
+    own = {words[0] for f in files for (word, words, line) in items[f] if word == "define" and words}
     for f in files:
         its = [it for it in items[f] if it[0]]
         guard = len(its) >= 2 and its[0][0] == "ifndef" and len(its[0][1]) == 1 and its[1][0] == "define" \
@@ -320,6 +322,12 @@ def compiler_chosen(tu, files, allowed=()):
                 depth -= 1
             elif word == "define" and words and depth == (1 if guard else 0):
                 seen.add(words[0])
+            elif word == "undef" and words and words[0] not in own and words[0] not in ("pre", "post"):
+                # (the Fable review of ba540b1, finding 2: `#undef UINT8_MAX` made the name the program's own
+                # constant where the class stands, and the system's macro where it is read)
+                raise Unsupported("%s:%d: #undef %s, a name no file of the program read here #defines: a system header's, "
+                                  "the compiler's or a flag's, which means one thing before it and another after, and the "
+                                  "prover reads the class behind headers of its own" % (os.path.basename(f), line, words[0]))
             elif word == "undef" and words and words[0] in tests and words[0] not in ("pre", "post") and words[0] not in flags:
                 raise Unsupported("%s:%d: #undef %s, a name a conditional tests: what it chooses changed partway through "
                                   "the text, where the compiler's own names (__cpp_contracts) may choose" % (os.path.basename(f), line, words[0]))
