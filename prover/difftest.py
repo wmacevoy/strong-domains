@@ -136,6 +136,10 @@ class Case:
         for need, make in (("push", k_push), ("set", k_set)):
             if (need == "push" and self.arr or need == "set" and self.k is not None) and all(m.name != need for m in self.methods):
                 self.methods.append(make(self, False))
+        # the claims' cases: put and at, for claims of what put( i, v ) stored (its two arguments)
+        for need, make in ((("put", k_put), ("at", k_at)) if claims_mode and self.arr else ()):
+            if all(m.name != need for m in self.methods):
+                self.methods.append(make(self, False))
         self.claims = []        # made by make_claims, from g++'s sweep
 
     # what the class has
