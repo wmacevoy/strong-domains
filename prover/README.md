@@ -598,6 +598,42 @@ sanitizers', libstdc++), taken to change only with the compiler.
 A `build/` written by a proof's elaboration, a K4 here until 2026-12-17, is refused by a check
 (QUEUE 78): *What a proof file may say*.
 
+**The judge, side by side** (since 2026-12-18, strong-domains issue #8, item 2). `judge.sh` proves
+its classes each in a process of its own (`prove_many.py`), as many at a time as the machine has
+cores, and prints what one run of `prove.sh` over them would, class by class, stopping where it
+would. What makes the two the same: each class is proved with what the one run hands it (the
+classes before it, `PROVE_AFTER`, for its claims' `--with` and `--file`); every class's tree, which
+the claims of each class after it read, is written first, each class read by a run of its own
+(`READ_ONLY=1`: a class and those it uses are read from their sources, never from another's `gen/`),
+and is written again only by a rename (`prooc.py`), the same bytes; and a class
+starts only once each class whose Lean its own Lean files import (by `replay.py`'s reading of
+their headers, never listed by hand), or that its `from/` file names, has passed. An import of no
+class it knows makes it wait for every class before it; and once it has passed, its files are read
+again, and an import it did not wait for proves it again after every class before it. The library's
+compiled files are put in `build/` by a rename and only where they differ, as two runs share it.
+`JUDGE_JOBS=1`: the one run of `prove.sh`, as before. Red cases: `test_prooc.py`, `judge_order`.
+
+**What a test's verdict is keyed by** (since 2026-12-18, QUEUE 96; `testkeys.py`). A case of
+`test_prooc.py` whose key is as when it last passed here is not run again, and its output is given
+as it was, "as when last run here": "the future cost is the same" (the owner, 2026-12-18). Its key
+is of its own text (the case as the suite holds it, each function by its code and each global it
+names, followed to the end, so a change to one red case's expectation reruns that case alone),
+Python's version and the environment it runs in, and every file it read: the case runs under
+`strace`, which sees each file named by the case and by everything it starts (`prove.sh`, Lean,
+the compiler, each tool), never a list kept by hand. A file of this repository is held by its text,
+one outside it (Lean's, the compiler's, Python's) by its size and time, a directory listed by its
+names, a path looked up by whether it is there; what the case made under its own `TMPDIR` is not an
+input, a file it copied there is its source, read where the copy is read, and a `.pyc` is its `.py`.
+Where no key can be made (no `strace`, a trace line not understood, a case that holds what is not
+read) the case runs as ever. `PROOF_CACHE=off` runs every case. A proof's verdict in a case is the
+kernel's, by `replay.py`'s keys as ever; this keeps whether the case passed, not a proof. What
+would break it, each a K4: a statement of `test_prooc.py` outside every case's code that changes
+what a case does other than through the environment (which is in the key): the suite's own file is
+held only as far as a case's code reaches, so that a change to one case reruns that case alone; a
+program that decides by a file's time or size without reading it (as make does; none here); a file read by a program the case did not start (a server); a test whose
+verdict depends on the wall clock (`draft.py` gives each try 30 s, QUEUE 80). Red cases:
+`test_prooc.py`, `keyed_reads` (seen red with a copy's reads kept as its own path's).
+
 **What a proof file may say** (since 2026-12-17, QUEUE 78; the owner, 2026-12-17: "ok.", to "is this
 a white-list set of allows?"). A proof is allow-listed as a proof by the audit and the kernel: its
 type exactly `C.Owed`, its axioms the three. But Lean runs what a proof file says while it checks it,

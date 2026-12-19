@@ -42,6 +42,32 @@ change that makes a line here untrue updates it in the same change.
   `test_prooc.py` 415 s, 372 cases 16 at a time), 5.7 GB peak used. On make (2 cores), `test_prooc.py`
   6,222 s one at a time (at `8affdf0`), 5,210 s two at a time. What is left is one at a time: the
   judge (`prover/judge.sh`) and, in the tests, `hunt_code.py` (413 s, the longest case).
+  Since 2026-12-18 (strong-domains issue #8, item 2; QUEUE item 96, branch `prover-judge-fast`):
+  the judge proves its classes side by side (`prover/prove_many.py`; `JUDGE_JOBS=1`: one run of
+  `prove.sh`, as before), and a test case whose text and every file it read are as when it last
+  passed here is not run again (`prover/testkeys.py`; needs `strace`, else every case runs;
+  `PROOF_CACHE=off` runs every case). Both: `prover/README.md`. Measured on a cpx51 at `ee55bf4`
+  (before), each alone: `--lite` cold 1,960 s (the judge about 1,050 s, the tests 534 s, the exchange,
+  frames and tutorial checks after them, one at a time, about 370 s), and after a change of one red
+  case's expectation 1,505 s. After: the judge cold 163 s (its classes read side by side in 30 s,
+  then proved), the same verdict. A case run under `strace` the first time is slower (hunt_code.py
+  600 s, from 413 s); `--lite` after, cold and after a one-file change, not yet measured on a cpx51.
+  `tools/check.sh` sets `TMPDIR` to `build/tmp` when the caller has not set one, and a keyed suite
+  keeps each case's copy and trace under `TMPDIR` (else `/var/tmp`), removed once the case's key is
+  written (the keys themselves: `prover/build/tests/`): on a /tmp that is memory, 16 cases at once
+  filled make's (2026-12-19). **A cache hit is proved already** (the owner,
+  2026-12-19: "a cache hit is proved already. a release CI that discovers any cache mistake is a stop
+  and repair before any other (not cache failure) error."): a merge's gate may use the cache, and a hit
+  there stands as PROVED (a test's as passed), the same as a run; a cache mistake is repaired in the key
+  or in what `build/` keeps, never by counting a hit for less. A release's gate and CI run with
+  `PROOF_CACHE=off` (every case run, no verdict reused, no case traced), and where a verdict of theirs
+  differs from the cache's for the same commit, that is reported first and repaired before any other
+  failure (as the principal reads the rule, 2026-12-19; no tool compares the two yet). Superseded the
+  same day: "every gate runs `PROOF_CACHE=off`" (the principal, in `102e83c`). The push CI
+  (`check.yml`) sets `PROOF_CACHE=off` too: a fresh runner has no cache to hit, and tracing pays only
+  where a key will be reused: on a fresh clone it is cost alone (`one_walk` ran over 35 min under
+  `strace` at a gate on a cpx51). A merge that changes the cache itself (`replay.py`, `testkeys.py`,
+  what `prove.sh` keys or keeps) is gated uncached (the principal, 2026-12-19).
 - **What a merge is held to:** `tools/check.sh --narrow NAME...`, NAME each sample, class or lesson
   the change touched: every class of the prover's own read again with no Lean and gen/ as committed
   (so a change to the reader, lint or model is seen on every sample), the suite's cases with no

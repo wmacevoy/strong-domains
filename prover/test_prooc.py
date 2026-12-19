@@ -23,6 +23,7 @@ import traceback
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import treefile   # noqa: E402  (the fakes of a tree, frames_cases)
+import testkeys   # noqa: E402  (each case's verdict keyed, run_cases)
 # Each case runs in a copy of this directory without its build/; the prelude and the compiled audit
 # are made once, here, and every copy's prove.sh starts with them (prove.sh, PROVER_CACHE).
 os.environ.setdefault("PROVER_CACHE", os.path.join(HERE, "build", "cache"))
@@ -2190,6 +2191,32 @@ def one_case(case):
         return [out.read(), list(failures), time.monotonic() - start]
 
 
+def traced_case(name, own, d, i, before):
+    """The case, in a process of its own under strace (testkeys.py), with a TMPDIR of its own; its
+    result, kept with its key if it passed."""
+    scratch = os.path.realpath(tempfile.mkdtemp(dir=d, prefix="%d." % i))
+    log, said = os.path.join(d, "%d.trace" % i), os.path.join(scratch, "case.json")     # (what it writes is its own: not an input)
+    start = time.monotonic()
+    r = subprocess.run(testkeys.traced([sys.executable, os.path.abspath(__file__), "--one-case", name, said], log),
+                       env=dict(os.environ, TMPDIR=scratch), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    try:
+        try:
+            result = json.load(open(said))
+        except (OSError, ValueError):
+            return ["%s: its process ended, exit %d, before it said how the case went\n%s" % (name, r.returncode, r.stdout[-2000:]),
+                    [name + ": its process ended"], time.monotonic() - start]
+        if not result[1]:
+            try:
+                testkeys.keep(name, own, testkeys.reads(log, os.getcwd()), os.path.realpath(d), result, before)     # (d: this run's own, the scratch in it)
+            except testkeys.NoKey as e:
+                result[0] += "%s: not kept, no key (%s)\n" % (name, e)
+        return result
+    finally:        # (each case's copy and trace gone once its key is written, or it is not: what is written is bounded)
+        shutil.rmtree(scratch, ignore_errors=True)
+        if os.path.exists(log):
+            os.remove(log)
+
+
 def run_cases(cases):
     """Every case at once, as many at a time as the machine has cores (QUEUE item 80; TEST_JOBS=N to
     say otherwise, 1 for one at a time), each in a process forked for it alone: its globals are a
@@ -2200,8 +2227,25 @@ def run_cases(cases):
     a case in the order given, so a failure is read under its name. The exit code: 1 if any failed."""
     jobs = int(os.environ.get("TEST_JOBS", "0")) or os.cpu_count()
     results, running, waiting = {}, {}, list(range(len(cases)))
+    # Each case's verdict keyed by its text and what it read (testkeys.py, QUEUE item 96): one whose key
+    # is as when it last passed here is not run again; PROOF_CACHE=off runs every case.
+    keyed = testkeys.on()
+    before, memo, own, again = (testkeys.repository_texts() if keyed else {}), {}, {}, set()
+    for i, (name, f) in enumerate(cases):
+        try:
+            own[i] = testkeys.own_key(name, f, globals()) if keyed and not getattr(f, "untraced", False) else None
+        except testkeys.NoKey as e:
+            own[i] = None
+            print("%s: no key (%s): run" % (name, e))
+        r = testkeys.kept(name, own[i], memo) if own[i] else None
+        if r is not None:
+            results[i] = r
+            again.add(i)
+            waiting.remove(i)
     sys.stdout.flush()
-    with tempfile.TemporaryDirectory() as d:
+    # (keyed, each case's own TMPDIR is in here, and its trace: the caller's TMPDIR (tools/check.sh sets
+    # one), else /var/tmp, on a disk, not a /tmp that is memory, which 16 cases at once filled on make, 2026-12-19)
+    with tempfile.TemporaryDirectory(dir=(os.environ.get("TMPDIR") or "/var/tmp") if keyed else None) as d:
         while waiting or running:
             while waiting and len(running) < jobs:
                 i = waiting.pop(0)
@@ -2209,8 +2253,9 @@ def run_cases(cases):
                 pid = os.fork()
                 if pid == 0:
                     try:
+                        result = traced_case(cases[i][0], own[i], d, i, before) if own[i] else one_case(cases[i])
                         with open(path, "w") as said:
-                            json.dump(one_case(cases[i]), said)
+                            json.dump(result, said)
                     finally:
                         os._exit(0)
                 running[pid] = (i, path)
@@ -2223,12 +2268,12 @@ def run_cases(cases):
                               [cases[i][0] + ": its process ended"], 0.0]
             sys.stdout.write(results[i][0])
             sys.stdout.flush()
-    print("\n%d cases, %d at a time:" % (len(cases), jobs))
+    print("\n%d cases, %d at a time, %d as when last run here (testkeys.py: each one's text and every file it read the same):" % (len(cases), jobs, len(again)))
     failed = []
     for i, (name, _) in enumerate(cases):
         out, fails, seconds = results[i]
         failed += fails
-        print("%-4s %7.1f s  %s" % ("FAIL" if fails else "ok", seconds, name[:100]))
+        print("%-4s %7.1f s  %s%s" % ("FAIL" if fails else "ok", seconds, name[:100], " (as when last run here)" if i in again else ""))
     print("FAIL: %d" % len(failed) if failed else "PASS")
     return 1 if failed else 0
 
@@ -4137,6 +4182,91 @@ def fable2_reads():
               and "__SIZEOF_LONG__" in out, "(exit %d) %s" % (got, out.strip()[-300:]))
 
 
+def keyed_reads():
+    """testkeys.py (QUEUE item 96): what a case reads is seen through every program it starts and
+    every copy it makes, and a change to any of it changes the key; what it only copied, or made, is
+    not an input. Seen red: a scratch commit (never merged) that kept a copy's reads as its own path's."""
+    if shutil.which("strace") is None:
+        print("keyed reads: no strace here, so no case is keyed: not run")
+        return
+    with tempfile.TemporaryDirectory() as d:
+        d = os.path.realpath(d)
+        src, scratch = os.path.join(d, "src"), os.path.join(d, "scratch")
+        os.makedirs(os.path.join(src, "sub"))
+        os.makedirs(scratch)
+        for f, text in (("a.txt", "a"), ("b.txt", "b"), ("c.txt", "c"), ("sub/x", "x"), ("m.py", "M = 1\n")):
+            open(os.path.join(src, f), "w").write(text)
+        prog = ("import shutil, subprocess, sys\n"
+                "shutil.copytree(%r, %r)\n"                      # b.txt read only in the copy, c.txt not at all
+                "open(%r).read()\n"
+                "open(%r, 'w').write('made')\nopen(%r).read()\n"  # what it made: not an input
+                "subprocess.run(['sh', '-c', 'cat a.txt > /dev/null; [ -f none ] || ls sub > /dev/null'], cwd=%r, check=True)\n"
+                "sys.path.insert(0, %r)\nimport m\n") % (src, os.path.join(scratch, "w"), os.path.join(scratch, "w", "b.txt"),
+                                                          os.path.join(scratch, "made"), os.path.join(scratch, "made"), src, src)
+        def run():
+            shutil.rmtree(os.path.join(scratch, "w"), ignore_errors=True)
+            log = os.path.join(d, "trace")
+            subprocess.run(testkeys.traced([sys.executable, "-c", prog], log), check=True, env=dict(os.environ, PYTHONDONTWRITEBYTECODE=""))
+            return testkeys.inputs(testkeys.reads(log, os.getcwd()), scratch)
+        run()       # (m's .pyc made)
+        ins = run()
+        at = lambda f: os.path.join(src, f)
+        check("keyed reads: a file read by a program it starts", ins.get(at("a.txt")) == "read", repr(ins.get(at("a.txt"))))
+        check("keyed reads: a file read in a copy it made is read where it was copied from", ins.get(at("b.txt")) == "read", repr(ins.get(at("b.txt"))))
+        check("keyed reads: a file it copied and never read is not read", ins.get(at("c.txt")) != "read", repr(ins.get(at("c.txt"))))
+        check("keyed reads: what it made is not an input", not [p for p in ins if p.startswith(scratch)], repr([p for p in ins if p.startswith(scratch)][:3]))
+        check("keyed reads: a path looked up and not there", ins.get(at("none")) == "absent", repr(ins.get(at("none"))))
+        check("keyed reads: a directory listed", ins.get(at("sub")) == "list", repr(ins.get(at("sub"))))
+        check("keyed reads: a module imported from its .pyc is its .py, read", ins.get(at("m.py")) == "read", repr(ins.get(at("m.py"))))
+        def same():
+            return all(testkeys.state(p, k, {}) == was[p] for p, k in ins.items())
+        was = {p: testkeys.state(p, k, {}) for p, k in ins.items()}
+        for name, f, text in (("a file copied and not read", "c.txt", "cc"),):
+            open(at(f), "w").write(text)
+            check("keyed reads: the key the same when %s changes" % name, same())
+        for name, f, text in (("a file read", "a.txt", "aa"), ("a file read in a copy", "b.txt", "bb"), ("a module", "m.py", "M = 22\n"),
+                              ("a file looked up and not there", "none", ""), ("a directory listed", "sub/y", "")):
+            was = {p: testkeys.state(p, k, {}) for p, k in ins.items()}     # (each change seen alone)
+            old = open(at(f)).read() if os.path.exists(at(f)) else None
+            open(at(f), "w").write(text)
+            check("keyed reads: the key changes when %s changes" % name, not same())
+            if old is None:
+                os.remove(at(f))
+            else:
+                open(at(f), "w").write(old)
+
+
+keyed_reads.untraced = True      # (it runs strace, which cannot run under the strace a keyed case runs under: never keyed)
+
+
+def judge_order():
+    """prove_many.py (the judge, side by side): a class waits for each class whose Lean it imports or
+    that it uses, and for every class before it where an import is of none it knows."""
+    import prove_many
+    with tempfile.TemporaryDirectory() as d:
+        work = os.path.join(d, "w")
+        shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("build", "__pycache__"))
+        here = os.getcwd()
+        os.chdir(work)
+        try:
+            order = ["Gauge", "Tally", "Water", "Tray", "Station", "Bounds", "larger"]
+            got = prove_many.deps("Station", order)
+            check("judge order: Station waits for Water and Tray, which it uses and imports, and no other", got == {"Water", "Tray"}, repr(got))
+            check("judge order: Tally waits for none", prove_many.deps("Tally", order) == set(), repr(prove_many.deps("Tally", order)))
+            p = os.path.join("proofs", "StationProof.lean")
+            open(p, "w").write("import GaugeModel\n" + open(p).read())
+            got = prove_many.deps("Station", order)
+            check("judge order: an import of another class's module makes Station wait for it", got == {"Water", "Tray", "Gauge"}, repr(got))
+            open(p, "w").write("import SomewhereModel\n" + open(p).read())
+            got = prove_many.deps("Station", order)
+            check("judge order: an import of no class known makes Station wait for every class before it", got == set(order[:4]), repr(got))
+            open(p, "w").write("import largerModel\n" + open(p).read())
+            got = prove_many.deps("Station", order)
+            check("judge order: an import of a class after it makes Station wait for every class before it", got == set(order[:4]), repr(got))
+        finally:
+            os.chdir(here)
+
+
 def stale_used():
     """The Fable review of 2c30391, finding 4 (QUEUE item 100): a class it uses changed after both were
     proved, then the user named alone, or every class named with the user first, with PROOF_CACHE=off.
@@ -4899,6 +5029,15 @@ def code_hunt():
           r.returncode == 0, (r.stdout + r.stderr)[-600:])
 
 
+if sys.argv[1:2] == ["--one-case"]:     # (run_cases, under strace: the case named, alone; its result to the file named)
+    found = [c for c in red_cases() if c[0] == sys.argv[2]]
+    if not found and callable(globals().get(sys.argv[2])):
+        found = [(sys.argv[2], globals()[sys.argv[2]])]
+    if len(found) != 1:
+        sys.exit("test_prooc: --one-case: no one case named %r" % sys.argv[2])
+    json.dump(one_case(found[0]), open(sys.argv[3], "w"))
+    sys.exit(0)
+
 CASES = []
 if os.environ.get("ONLY") == "scope":
     CASES.append(claims_scope_cases)
@@ -4948,6 +5087,10 @@ elif os.environ.get("ONLY") == "red":     # (a gate's first step: every red case
     pass
 elif os.environ.get("ONLY") == "accepted":     # (while working: what a file read may be written with, alone)
     CASES.append(accepted_cases)
+    RED = []
+elif os.environ.get("ONLY") == "keys":     # (while working: QUEUE item 96's cases, and the judge's order, alone)
+    CASES.append(keyed_reads)
+    CASES.append(judge_order)
     RED = []
 elif os.environ.get("ONLY") == "ingress":     # (while working: the ingress rule's cases alone)
     CASES.append(ingress_cases)
@@ -5004,6 +5147,8 @@ elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every c
     CASES.append(lint_cases)
     CASES.append(lint_cache_cases)
     CASES.append(domain_cases)
+    CASES.append(keyed_reads)
+    CASES.append(judge_order)
     RED = [c for c in RED if names & set(c[1].split())]
 elif len(sys.argv) > 1:      # only the red cases whose names have one of these words
     RED = [c for c in RED if any(w in c[0] for w in sys.argv[1:])]
@@ -5051,4 +5196,6 @@ else:
     CASES.append(stale_used)
     CASES.append(fable3_stale)
     CASES.append(fable3_check_sh)
+    CASES.append(keyed_reads)
+    CASES.append(judge_order)
 sys.exit(run_cases([(f.__name__, f) for f in CASES] + red_cases()))
