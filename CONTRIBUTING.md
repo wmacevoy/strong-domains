@@ -55,8 +55,10 @@ change that makes a line here untrue updates it in the same change.
   `tools/check.sh` sets `TMPDIR` to `build/tmp` when the caller has not set one, and a keyed suite
   keeps each case's copy and trace under `TMPDIR` (else `/var/tmp`), removed once the case's key is
   written (the keys themselves: `prover/build/tests/`): on a /tmp that is memory, 16 cases at once
-  filled make's (2026-12-19). A release gate and CI run with `PROOF_CACHE=off`, every case run and no
-  verdict reused (the principal, 2026-12-19); a merge's gate may reuse them.
+  filled make's (2026-12-19). Every gate (a merge's or a release's) and CI run with `PROOF_CACHE=off`:
+  every case run, no verdict reused, and no case traced (the principal, 2026-12-19). Tracing pays only
+  where a key will be reused: on a fresh clone it is cost alone (`one_walk` ran over 35 min under
+  `strace` at a gate on a cpx51).
 - **What a merge is held to:** `tools/check.sh --narrow NAME...`, NAME each sample, class or lesson
   the change touched: every class of the prover's own read again with no Lean and gen/ as committed
   (so a change to the reader, lint or model is seen on every sample), the suite's cases with no
