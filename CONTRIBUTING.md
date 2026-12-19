@@ -91,6 +91,12 @@ change that makes a line here untrue updates it in the same change.
   in `prover/test_prooc.py`, the groups at once, each in a clone of its own as the lanes are (QUEUE 135: twelve
   groups, 1,153 s side by side on a cpx51, uncached; one after another they did not end in a server's 4 h). Then a case refused earlier, or a list too tight, costs minutes rather than
   a 40-minute rerun. Update an earlier-failing red case's expected text and go on.
+  While fixing, run the case by name, not the set: `CASE="WORD..."` beside `ONLY=GROUP` (or with no
+  `ONLY`: of every case) runs only the cases whose name has one of the words, each printing the lines it
+  prints in a whole run: a red case by any word of its name as the run's last lines give it
+  (`ONLY=red CASE=ifdef-pre`; its name, not its directory under `prover/red/`), a function of cases by its own (`CASE=fable2_reads`). A word in no name
+  is refused (exit 2), so a name mistyped does not pass over nothing. Seen 2026-12-19 on make: two red
+  cases named, 27 s; the whole of `ONLY=red` was 18 min on 16 cores and 33 on 4.
   A change made after the review that loosens a rule (accepts more) needs two things in the merge's
   report: a one-sentence argument that it is sound, and a red case beside it. A change that tightens a
   rule needs neither. (Both rules: the principal, 2026-12-18, after QUEUE 103's restarts.)

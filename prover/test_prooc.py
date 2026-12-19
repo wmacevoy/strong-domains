@@ -8,6 +8,7 @@ The generator's own suite: each case is a way a class could be wrong, and the to
 
 Usage: LEAN=/path/to/lean python3 prover/test_prooc.py     (seen red 2026-11-18; about 3 minutes)
 Its cases run at once, as many at a time as the machine has cores (run_cases; TEST_JOBS=1: one at a time).
+ONLY=GROUP: a group's cases alone (the list at the end); CASE="WORD...": only the cases named with a word.
 """
 import hashlib
 import json
@@ -5439,4 +5440,16 @@ else:
     CASES.append(fable3_check_sh)
     CASES.append(keyed_reads)
     CASES.append(judge_order)
-sys.exit(run_cases([(f.__name__, f) for f in CASES] + red_cases()))
+cases = [(f.__name__, f) for f in CASES] + red_cases()
+# CASE="WORD...": of the cases chosen above, only those whose name (as the last lines print it) has one
+# of the words; a word in no name is refused, so a name mistyped never passes over nothing. Taken out of
+# the environment: a case, and its key (testkeys.py), are the same named alone as in a whole run.
+if "CASE" in os.environ:
+    words = os.environ.pop("CASE").split()
+    unmatched = [w for w in words if not any(w in name for name, _ in cases)]
+    if unmatched or not words:
+        print("test_prooc: cannot start: CASE: no case of the %d chosen is named with %s"
+              % (len(cases), ", ".join(repr(w) for w in unmatched) or "a word (CASE is empty)"))
+        sys.exit(2)
+    cases = [c for c in cases if any(w in c[0] for w in words)]
+sys.exit(run_cases(cases))
