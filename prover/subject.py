@@ -553,7 +553,7 @@ def subject_text(index, path, name, std, builtin, function=False, uses=(), needs
             out += ["}" for _ in uspaces] + [USES_END % uname]
     if not alone:     # every use in what is carried as it stands binds as it does there. Whether or not the file compiles
         # there (until 2026-12-19 one that did not was not paired at all: the Fable review of ba540b1, finding 10, a
-        # line outside the class that Clang calls an error and g++ a warning): a use bound to nothing there is refused
+        # line outside the class that Clang calls an error and g++ a warning): then each use that binds there is paired
         model = os.path.join(os.path.dirname(os.path.abspath(__file__)), "model")
         flags = ["-x", "c++", "-std=" + std, "-Wno-pragma-once-outside-header", "-iquote" + os.path.dirname(os.path.abspath(path)),
                  "-I" + model] + builtin + PRE_FLAGS      # (as prooc.py compiles the text read)

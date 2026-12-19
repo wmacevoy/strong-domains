@@ -723,7 +723,10 @@ RED = [
      replace("sample/made/key.h", "    Strong::wipe( hi );\n", "    hi = 0;\n"), 2,
      "a destructor that does other than wipe the class's fields by Strong::wipe"),
     ("the destructor wiping by memset, which a compiler may drop: refused", "Key",
-     replace("sample/made/key.h", "  ~Key() { wipe(); }", "  ~Key() { memset( tag, 0, sizeof( tag ) ); }"), 2,
+     # (with <cstring>: key.h has none, and a memset with no declaration where the class stands is refused earlier
+     # since 2026-12-19, the file paired though it does not compile there: QUEUE 128)
+     lambda work: (replace("sample/made/key.h", "#include <cstdint>\n", "#include <cstdint>\n#include <cstring>\n")(work),
+                   replace("sample/made/key.h", "  ~Key() { wipe(); }", "  ~Key() { memset( tag, 0, sizeof( tag ) ); }")(work)), 2,
      "a destructor that does other than wipe the class's fields by Strong::wipe"),
     ("a claim that a class whose destructor does nothing leaves nothing: refused", "Key",
      # (its proof drafted again: what was owed of the destructor is no longer)

@@ -1288,9 +1288,8 @@ class BodyReader:
                                                                  "" if f.get_usr() == c.referenced.get_definition().get_usr()
                                                                  else " (in '%s', which it calls)" % f.spelling))
                 if x.kind in (CK.CALL_EXPR, CK.MEMBER_REF_EXPR, CK.DECL_REF_EXPR) and x.referenced is not None \
-                        and x.referenced.kind in FUNCTIONS and x.referenced.get_definition() is not None \
-                        and not in_system(x.referenced.get_definition().location):
-                    todo.append(x.referenced)
+                        and x.referenced.kind in FUNCTIONS and not in_system(x.referenced.location):
+                    todo.append(x.referenced)       # (one with no text here is refused above: not seen)
 
     def view_of(self, c):
         """The view a pointer's name stands for (a parameter, or a local made from one), or None."""
