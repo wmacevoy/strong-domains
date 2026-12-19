@@ -511,11 +511,19 @@ local, a parameter: as before, "not one of term.h's functions"); what a part's c
 back used other than as a local's first value (given back, handed on: not yet); a part's method
 that changes the part called for the term it gives (`Strong::Term t = sender.act( given );`, the
 plain `Sender`'s step: one that changes a part is a statement of its own, so an end whose step
-gives and changes at once is not yet taken as a part); and, as of any part, the end copied out, given
+gives and changes at once is not yet taken as a part); a term handed to a part's const method that
+gives a number (not yet: none of the prover's own does); `Strong::key()` in a class with a part that
+holds a `Strong::Cipher` (*A handle of the cipher*, below); and, as of any part, the end copied out, given
 out by reference, or handed on. **Not yet, and said:** such an end is seen by the class that has it
-through its model, not its laws: a class whose ABI takes a term has no laws yet (docs/QUEUE.md item
-137). The class that has the ends is not an end of an exchange, and nothing claimed of an exchange is
-said of it (`exchange.py` reads two classes, as before).
+through its model, not its laws (docs/QUEUE.md item 137). A class whose ABI takes a term may say
+`laws` (its law file names `Network.Term`; a red case adds the line to `from/FramedSender`), but the
+laws it would need say something of every term (that a receiver handed anything replies where it did
+or to who handed it), and the claims language has no loop over every term. The class that has the ends
+is not an end of an exchange, and nothing claimed of an exchange is
+said of it (`exchange.py` reads two classes, as before). An end of an exchange may itself have an end
+as a part: its `receive` may hand the part's step what the network hands it, and its `act` handing
+the part what its user hands it is refused as any other use of that is (`test_prooc.py`,
+`end_as_part_cases`).
 
 **A call** to a method of the class is the model of that method. A private method is read and may
 be called, and nothing is owed of it alone: it is not on the boundary, and may be called where the
@@ -1211,7 +1219,8 @@ opens and the term as it was when not; `bool ok = h.open( n, b );` also gives `o
 Anything else is refused, saying so: a handle other than a field of the class (a local, a
 parameter), one assigned other than by the constructor, any of its methods but `seal` and `open`,
 a term lent to it that is not a local or parameter of the method's own, and `Strong::key()` in a
-class that holds one (since 2026-12-15: C++ does not stop it, as `key()` is public for the claims;
+class that holds one, or that has a part that holds one (since 2026-12-15, and of a part since
+2026-12-19: C++ does not stop it, as `key()` is public for the claims;
 no claim rests on it, as the model reads `key()` as the key wherever it is called). Red case:
 `sample/exchange/red/credulous.h`, a receiver that keeps what it lent its handle whether or not it
 opened, proved false (`credulous_fails`). **Not yet:** the handle sealing or opening bytes in a lent

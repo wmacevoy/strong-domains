@@ -340,6 +340,17 @@ def is_cipher(t):
             and d.semantic_parent.kind == CK.NAMESPACE and d.semantic_parent.spelling == "Strong")
 
 
+def holds_cipher(t):
+    """Whether a value of this type holds a Strong::Cipher: it is one, or a field of its class is a value (or an
+    array of values) that holds one."""
+    t = t.get_canonical()
+    while t.kind in (TK.CONSTANTARRAY, TK.INCOMPLETEARRAY):
+        t = t.get_array_element_type().get_canonical()
+    if t.kind != TK.RECORD:
+        return False
+    return is_cipher(t) or any(holds_cipher(x.type) for x in t.get_declaration().get_children() if x.kind == CK.FIELD_DECL)
+
+
 def term_of(t, cursor):
     """TermT, for trusted/term.h's Strong::Term by value or by const reference; None for a type that
     is no Strong::Term. Refused: another's, or one that may be written through; a Strong::Cipher, a
@@ -1567,6 +1578,10 @@ class BodyReader:
             # promise holds of the C++ too (trusted/term.h, Strong::Cipher)
             refuse(c, "Strong::key() in a class that holds a Strong::Cipher: an end that holds a handle reaches the "
                       "key only through it, by sealing and opening")
+        if ref.spelling == "key" and self.kc is not None and holds_cipher(self.kc.type):
+            # (the same promise, of a handle a part holds: what has such an end reaches the key only through the end)
+            refuse(c, "Strong::key() in a class with a part that holds a Strong::Cipher: what has an end that holds a "
+                      "handle reaches the key only through that end's steps")
         takes, gives = TERM_OPS[ref.spelling]
         args = list(c.get_arguments())
         if len(args) != len(takes):
