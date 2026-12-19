@@ -26,3 +26,4 @@ jobs:
       - run: tools/check.sh --narrow
         env:
           LEAN_CAP: none
+          PROOF_CACHE: "off"    # CI reuses no verdict, a test's or a proof's (CONTRIBUTING.md)
