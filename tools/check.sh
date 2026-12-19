@@ -78,6 +78,9 @@ esac
 # The prelude and the compiled audit, made once and used by every run of prove.sh in both lanes
 # (prover/prove.sh): the same texts make the same entry, whichever lane makes it first.
 PROVER_CACHE=$PWD/build/cache; export PROVER_CACHE
+# What the runs write for a while (each test case's copy, its trace) goes to a disk, not to a /tmp that
+# is memory: 16 cases at once filled make's (3.8 GB) on 2026-12-19. The caller's TMPDIR, if set, is kept.
+[ -n "$TMPDIR" ] || { TMPDIR=$PWD/build/tmp; mkdir -p "$TMPDIR"; export TMPDIR; }
 prover_lane() {
     # 1. The prover's own tests: first the judge (what it writes of its own classes is what is committed;
     # not run here until 2026-11-29, when it was found failing on main), then the red cases.

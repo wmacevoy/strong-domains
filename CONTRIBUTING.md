@@ -52,6 +52,9 @@ change that makes a line here untrue updates it in the same change.
   case's expectation 1,505 s. After: the judge cold 163 s (its classes read side by side in 30 s,
   then proved), the same verdict. A case run under `strace` the first time is slower (hunt_code.py
   600 s, from 413 s); `--lite` after, cold and after a one-file change, not yet measured on a cpx51.
+  `tools/check.sh` sets `TMPDIR` to `build/tmp` when the caller has not set one, and a keyed suite
+  keeps its cases' copies and traces under `prover/build/`, each removed once the case's key is written:
+  on a /tmp that is memory, 16 cases at once filled make's (2026-12-19).
 - **What a merge is held to:** `tools/check.sh --narrow NAME...`, NAME each sample, class or lesson
   the change touched: every class of the prover's own read again with no Lean and gen/ as committed
   (so a change to the reader, lint or model is seen on every sample), the suite's cases with no

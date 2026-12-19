@@ -2200,18 +2200,21 @@ def traced_case(name, own, d, i, before):
     r = subprocess.run(testkeys.traced([sys.executable, os.path.abspath(__file__), "--one-case", name, said], log),
                        env=dict(os.environ, TMPDIR=scratch), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     try:
-        result = json.load(open(said))
-    except (OSError, ValueError):
-        return ["%s: its process ended, exit %d, before it said how the case went\n%s" % (name, r.returncode, r.stdout[-2000:]),
-                [name + ": its process ended"], time.monotonic() - start]
-    if not result[1]:
         try:
-            testkeys.keep(name, own, testkeys.reads(log, os.getcwd()), os.path.realpath(d), result, before)     # (d: this run's own, the scratch in it)
-        except testkeys.NoKey as e:
-            result[0] += "%s: not kept, no key (%s)\n" % (name, e)
-    shutil.rmtree(scratch, ignore_errors=True)
-    os.remove(log)
-    return result
+            result = json.load(open(said))
+        except (OSError, ValueError):
+            return ["%s: its process ended, exit %d, before it said how the case went\n%s" % (name, r.returncode, r.stdout[-2000:]),
+                    [name + ": its process ended"], time.monotonic() - start]
+        if not result[1]:
+            try:
+                testkeys.keep(name, own, testkeys.reads(log, os.getcwd()), os.path.realpath(d), result, before)     # (d: this run's own, the scratch in it)
+            except testkeys.NoKey as e:
+                result[0] += "%s: not kept, no key (%s)\n" % (name, e)
+        return result
+    finally:        # (each case's copy and trace gone once its key is written, or it is not: what is written is bounded)
+        shutil.rmtree(scratch, ignore_errors=True)
+        if os.path.exists(log):
+            os.remove(log)
 
 
 def run_cases(cases):
@@ -2240,7 +2243,9 @@ def run_cases(cases):
             again.add(i)
             waiting.remove(i)
     sys.stdout.flush()
-    with tempfile.TemporaryDirectory() as d:
+    # (keyed, each case's own TMPDIR is in here, and its trace: the caller's TMPDIR (tools/check.sh sets
+    # one), else /var/tmp, on a disk, not a /tmp that is memory, which 16 cases at once filled on make, 2026-12-19)
+    with tempfile.TemporaryDirectory(dir=(os.environ.get("TMPDIR") or "/var/tmp") if keyed else None) as d:
         while waiting or running:
             while waiting and len(running) < jobs:
                 i = waiting.pop(0)

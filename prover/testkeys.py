@@ -295,6 +295,8 @@ def inputs(found, scratch):
             continue
         if p == scratch or p.startswith(scratch + os.sep):
             continue
+        if kind == "list" and scratch.startswith(p.rstrip(os.sep) + os.sep):
+            continue        # (a directory that holds the case's own, a temporary one others write too: its names are not read for the case)
         lean = toolchain()
         if lean and (p == lean or p.startswith(lean + os.sep)):
             p, kind = lean, "toolchain"     # (Lean's thousands of files, as one: its version and its program)
