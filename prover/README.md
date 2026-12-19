@@ -225,6 +225,10 @@ Chosen on purpose (SE1/U4), and all of it outside the proof:
 - **A wipe is made.** `Strong::wipe` (`trusted/wipe.h`) sets every byte of a field to 0 by volatile
   stores, which a compiler may not drop as dead: read by a person, and read by the generator as a
   memset of 0 or an assignment of 0 (since 2026-12-15, docs/QUEUE.md item 60).
+- **A copy of no bytes makes no call.** `Strong::copy` (`trusted/copy.h`) is `memcpy`, and no call of
+  it when the number of bytes is 0, where `memcpy` is undefined if a pointer is null: read by a
+  person, and read by the generator as that `memcpy` (since 2026-12-19; the owner: "do the once
+  version").
 - **A window is what it says.** `Strong::subarray<const unsigned char*>` (the program's own
   `subarray.h`, read by a person) is read as the byte view. That its elements are there and stay
   is whoever makes one to keep: `lint.py` holds that it is a local or a parameter and that what a
@@ -821,7 +825,14 @@ by a class that is not proved with it, where the constructor takes a view.
 **Bytes copied** (since 2026-11-27): `memcpy( FIELD [+ k], SOURCE [+ j], n )`, into one of the
 class's arrays of bytes, from another or from a view (of unsigned or signed bytes): what is owed is
 that both places are within, for every view and number handed it (`Prooc.copyIn`, `copyOwn`: `none`
-where either is passed). Not within one array, whose two places may overlap. And `memset( FIELD [+
+where either is passed). Not within one array, whose two places may overlap. From a view, or with a
+`buffer`, the library's `memcpy` is read only of a number of bytes written out above 0 (a literal or a
+constant): of no bytes it is undefined where a pointer is null, as a view's of no bytes may be, and the
+model says of no bytes copied that nothing is wrong. Any other number of them is copied by
+`Strong::copy( FIELD [+ k], SOURCE [+ j], n )` (`trusted/copy.h`), read as that `memcpy`, which makes no
+call when `n` is 0; the raw call is refused where it is read (`reader.memcpy`, by Clang's binding of the
+callee, never by its word: since 2026-12-19, `sample/made/inbox.h`, `sample/held/holder.h`). From the
+class's own array, a local number or another value's array, it is as it was. And `memset( FIELD [+
 k], BYTE, n )` of part of an array of bytes, owed within it (`Prooc.fill`). An array of `char` is
 bytes that are only copied: an element of one read or written as a number is refused
 (`model/Stamp.hpp`).

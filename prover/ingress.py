@@ -150,7 +150,7 @@ if STRONG:
             rel = os.path.relpath(os.path.join(root, f), SUBJECT)
             if ("/" + STRONG.strip("/") + "/") not in "/" + rel or not f.endswith((".h", ".hpp", ".cc", ".cpp")):
                 continue
-            if f in ("caller.h", "subarray.h", "throws.h", "term.h", "frames.h", "wipe.h"):     # who called and the end of the process; the window on an array; THROWS; a term (Network.Term); a term's bytes (Frames.lean); a field wiped: trusted, read by a person
+            if f in ("caller.h", "subarray.h", "throws.h", "term.h", "frames.h", "wipe.h", "copy.h"):     # who called and the end of the process; the window on an array; THROWS; a term (Network.Term); a term's bytes (Frames.lean); a field wiped: trusted, read by a person
                 continue
             lines = plain(open(os.path.join(root, f), encoding="utf-8", errors="replace").read()).split("\n")
             for first, last, _ in proved.get(rel, []):

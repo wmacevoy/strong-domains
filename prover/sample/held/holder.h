@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
+#include "../strong/copy.h"
 
 namespace Held {
 
@@ -45,7 +46,7 @@ public:
     if ( n > held.len() ) {
       return false;
     }
-    memcpy( held.data(), p, n );
+    Strong::copy( held.data(), p, n );
     kept = n;
     return true;
   }

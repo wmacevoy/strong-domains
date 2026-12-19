@@ -5,8 +5,8 @@
   "~": "Klass",
   "name": "Holder",
   "qual": "Held::Holder",
-  "place": "Holder.subject.hpp:48:7",
-  "decl": "gen/Holder.subject.hpp:3171",
+  "place": "Holder.subject.hpp:98:7",
+  "decl": "gen/Holder.subject.hpp:5241",
   "is_function": false,
   "fields": [
    {
@@ -28,7 +28,7 @@
       "len"
      ]
     },
-    "decl": "gen/Holder.subject.hpp:3241"
+    "decl": "gen/Holder.subject.hpp:5311"
    },
    {
     "~": "Field",
@@ -43,7 +43,7 @@
     "count": null,
     "chars": false,
     "buffer": null,
-    "decl": "gen/Holder.subject.hpp:3258"
+    "decl": "gen/Holder.subject.hpp:5328"
    }
   ],
   "field": {
@@ -96,8 +96,8 @@
      "signed": false,
      "is_bool": true
     },
-    "place": "Holder.subject.hpp:61:8",
-    "decl": "gen/Holder.subject.hpp:3394",
+    "place": "Holder.subject.hpp:111:8",
+    "decl": "gen/Holder.subject.hpp:5464",
     "params": [
      {
       "~": "tuple",
@@ -132,21 +132,21 @@
     "borrowed": [],
     "body": {
      "~": "Block",
-     "place": "Holder.subject.hpp:62:3",
+     "place": "Holder.subject.hpp:112:3",
      "parens": 0,
      "stmts": [
       {
        "~": "Ite",
-       "place": "Holder.subject.hpp:63:5",
+       "place": "Holder.subject.hpp:113:5",
        "parens": 0,
        "c": {
         "~": "Cmp",
-        "place": "Holder.subject.hpp:63:10",
+        "place": "Holder.subject.hpp:113:10",
         "parens": 0,
         "op": ">",
         "a": {
          "~": "Conv",
-         "place": "Holder.subject.hpp:63:10",
+         "place": "Holder.subject.hpp:113:10",
          "parens": 0,
          "src": {
           "~": "Int",
@@ -162,7 +162,7 @@
          },
          "e": {
           "~": "Size",
-          "place": "Holder.subject.hpp:63:10",
+          "place": "Holder.subject.hpp:113:10",
           "parens": 0,
           "view": "p",
           "decls": {
@@ -170,7 +170,7 @@
            "items": [
             [
              "view",
-             "gen/Holder.subject.hpp:3421"
+             "gen/Holder.subject.hpp:5491"
             ]
            ]
           }
@@ -180,7 +180,7 @@
         },
         "b": {
          "~": "Lit",
-         "place": "Holder.subject.hpp:63:14",
+         "place": "Holder.subject.hpp:113:14",
          "parens": 0,
          "value": 64,
          "width": 64,
@@ -191,16 +191,16 @@
        },
        "then": {
         "~": "Block",
-        "place": "Holder.subject.hpp:63:27",
+        "place": "Holder.subject.hpp:113:27",
         "parens": 0,
         "stmts": [
          {
           "~": "Ret",
-          "place": "Holder.subject.hpp:64:7",
+          "place": "Holder.subject.hpp:114:7",
           "parens": 0,
           "value": {
            "~": "Truth",
-           "place": "Holder.subject.hpp:64:14",
+           "place": "Holder.subject.hpp:114:14",
            "parens": 0,
            "value": false
           }
@@ -211,7 +211,7 @@
       },
       {
        "~": "Memcpy",
-       "place": "Holder.subject.hpp:66:5",
+       "place": "Holder.subject.hpp:116:5",
        "parens": 0,
        "field": "held",
        "k": null,
@@ -220,7 +220,7 @@
        "j": null,
        "n": {
         "~": "Size",
-        "place": "Holder.subject.hpp:66:29",
+        "place": "Holder.subject.hpp:116:35",
         "parens": 0,
         "view": "p",
         "decls": {
@@ -228,7 +228,7 @@
          "items": [
           [
            "view",
-           "gen/Holder.subject.hpp:3421"
+           "gen/Holder.subject.hpp:5491"
           ]
          ]
         }
@@ -241,30 +241,30 @@
         "items": [
          [
           "field",
-          "gen/Holder.subject.hpp:3241"
+          "gen/Holder.subject.hpp:5311"
          ],
          [
           "src_view",
-          "gen/Holder.subject.hpp:3421"
+          "gen/Holder.subject.hpp:5491"
          ]
         ]
        }
       },
       {
        "~": "Set",
-       "place": "Holder.subject.hpp:67:5",
+       "place": "Holder.subject.hpp:117:5",
        "parens": 0,
        "target": {
         "~": "Name",
-        "place": "Holder.subject.hpp:67:5",
+        "place": "Holder.subject.hpp:117:5",
         "parens": 0,
         "x": "kept",
         "what": "field",
-        "decl": "gen/Holder.subject.hpp:3258"
+        "decl": "gen/Holder.subject.hpp:5328"
        },
        "value": {
         "~": "Conv",
-        "place": "Holder.subject.hpp:67:12",
+        "place": "Holder.subject.hpp:117:12",
         "parens": 0,
         "src": {
          "~": "Int",
@@ -280,7 +280,7 @@
         },
         "e": {
          "~": "Size",
-         "place": "Holder.subject.hpp:67:12",
+         "place": "Holder.subject.hpp:117:12",
          "parens": 0,
          "view": "p",
          "decls": {
@@ -288,7 +288,7 @@
           "items": [
            [
             "view",
-            "gen/Holder.subject.hpp:3421"
+            "gen/Holder.subject.hpp:5491"
            ]
           ]
          }
@@ -299,11 +299,11 @@
       },
       {
        "~": "Ret",
-       "place": "Holder.subject.hpp:68:5",
+       "place": "Holder.subject.hpp:118:5",
        "parens": 0,
        "value": {
         "~": "Truth",
-        "place": "Holder.subject.hpp:68:12",
+        "place": "Holder.subject.hpp:118:12",
         "parens": 0,
         "value": true
        }
@@ -335,7 +335,9 @@
      "false",
      ";",
      "}",
-     "memcpy",
+     "Strong",
+     "::",
+     "copy",
      "(",
      "held",
      ".",
@@ -367,11 +369,11 @@
      "items": [
       [
        "p",
-       "gen/Holder.subject.hpp:3421"
+       "gen/Holder.subject.hpp:5491"
       ],
       [
        "n",
-       "gen/Holder.subject.hpp:3433"
+       "gen/Holder.subject.hpp:5503"
       ]
      ]
     }
@@ -388,8 +390,8 @@
      "signed": false,
      "is_bool": false
     },
-    "place": "Holder.subject.hpp:71:12",
-    "decl": "gen/Holder.subject.hpp:3584",
+    "place": "Holder.subject.hpp:121:12",
+    "decl": "gen/Holder.subject.hpp:5660",
     "params": [],
     "declared": [],
     "lengths": {
@@ -400,16 +402,16 @@
     "borrowed": [],
     "body": {
      "~": "Block",
-     "place": "Holder.subject.hpp:71:40",
+     "place": "Holder.subject.hpp:121:40",
      "parens": 0,
      "stmts": [
       {
        "~": "Ret",
-       "place": "Holder.subject.hpp:71:42",
+       "place": "Holder.subject.hpp:121:42",
        "parens": 0,
        "value": {
         "~": "Conv",
-        "place": "Holder.subject.hpp:71:49",
+        "place": "Holder.subject.hpp:121:49",
         "parens": 0,
         "src": {
          "~": "Int",
@@ -425,11 +427,11 @@
         },
         "e": {
          "~": "Name",
-         "place": "Holder.subject.hpp:71:49",
+         "place": "Holder.subject.hpp:121:49",
          "parens": 0,
          "x": "kept",
          "what": "field",
-         "decl": "gen/Holder.subject.hpp:3258"
+         "decl": "gen/Holder.subject.hpp:5328"
         },
         "cast": false,
         "same": false
@@ -484,8 +486,8 @@
     "const": false,
     "public": true,
     "result": null,
-    "place": "Holder.subject.hpp:58:3",
-    "decl": "gen/Holder.subject.hpp:3275",
+    "place": "Holder.subject.hpp:108:3",
+    "decl": "gen/Holder.subject.hpp:5345",
     "params": [],
     "declared": [],
     "lengths": {
@@ -496,7 +498,7 @@
     "borrowed": [],
     "body": {
      "~": "Block",
-     "place": "Holder.subject.hpp:58:47",
+     "place": "Holder.subject.hpp:108:47",
      "parens": 0,
      "stmts": []
     },
@@ -515,7 +517,7 @@
     "inits": [
      {
       "~": "Init",
-      "place": "Holder.subject.hpp:58:23",
+      "place": "Holder.subject.hpp:108:23",
       "parens": 0,
       "field": "held",
       "value": null,
@@ -524,19 +526,19 @@
        "items": [
         [
          "field",
-         "gen/Holder.subject.hpp:3241"
+         "gen/Holder.subject.hpp:5311"
         ]
        ]
       }
      },
      {
       "~": "Init",
-      "place": "Holder.subject.hpp:58:37",
+      "place": "Holder.subject.hpp:108:37",
       "parens": 0,
       "field": "kept",
       "value": {
        "~": "Lit",
-       "place": "Holder.subject.hpp:58:43",
+       "place": "Holder.subject.hpp:108:43",
        "parens": 0,
        "value": 0,
        "width": 64,
@@ -553,7 +555,7 @@
        "items": [
         [
          "field",
-         "gen/Holder.subject.hpp:3258"
+         "gen/Holder.subject.hpp:5328"
         ]
        ]
       }
@@ -573,12 +575,12 @@
   },
   "inv": {
    "~": "Cmp",
-   "place": "Holder.subject.hpp:73:35",
+   "place": "Holder.subject.hpp:123:35",
    "parens": 0,
    "op": "<=",
    "a": {
     "~": "Conv",
-    "place": "Holder.subject.hpp:73:35",
+    "place": "Holder.subject.hpp:123:35",
     "parens": 0,
     "src": {
      "~": "Int",
@@ -594,18 +596,18 @@
     },
     "e": {
      "~": "Name",
-     "place": "Holder.subject.hpp:73:35",
+     "place": "Holder.subject.hpp:123:35",
      "parens": 0,
      "x": "kept",
      "what": "field",
-     "decl": "gen/Holder.subject.hpp:3258"
+     "decl": "gen/Holder.subject.hpp:5328"
     },
     "cast": false,
     "same": false
    },
    "b": {
     "~": "Lit",
-    "place": "Holder.subject.hpp:73:43",
+    "place": "Holder.subject.hpp:123:43",
     "parens": 0,
     "value": 64,
     "width": 64,
@@ -630,7 +632,7 @@
   },
   "seen_by_laws": [],
   "laws_self": false,
-  "said": "Holder, lines 30 to 56 of holder.h",
+  "said": "Holder, lines 31 to 57 of holder.h",
   "header": "Holder.subject.hpp"
  }
 }

@@ -410,6 +410,9 @@ RED = [
     ("as it is: proved, bytes copied into a buffer of the program's own type among them", "Holder", lambda work: None, 0, "PROVED Holder"),
     ("the C++ no longer tests that there is room: the copy may pass the buffer's end, and the safety proof fails", "Holder",
      replace("sample/held/holder.h", "    if ( n > held.len() ) {\n      return false;\n    }\n", ""), 1, "HolderProof.lean"),
+    ("the bytes copied into the buffer by the library's memcpy, their number perhaps 0: refused", "Holder",
+     with_env(replace("sample/held/holder.h", "Strong::copy( held.data(), p, n );", "memcpy( held.data(), p, n );"), READ_ONLY="1"), 2,
+     "a memcpy of a number of bytes that may be 0, from a view or with a buffer"),
     ("the buffer is made of a number that is not a constant: refused", "Holder",
      replace("sample/held/holder.h", "Holder() noexcept : held( ROOM ), kept( 0 ) {}", "Holder() noexcept : held( 2 * ROOM ), kept( 0 ) {}"), 2, "not a literal or a constant"),
     ("as it is: proved, a call of a function outside the program by its contract among them", "Gather", lambda work: None, 0, "PROVED Gather"),
@@ -826,6 +829,12 @@ RED = [
     ("the text is a std::string of what p points to, to its first zero: how many bytes is not said, refused", "Mark Opener",
      replace("sample/made/opener.h", "std::string( p + 8, n - 8 )", "std::string( p + 8 )"), 2, "what a value to be given back is made of"),
     ("as it is: proved, a view whose length is a bounded number", "bounded_of Inbox", lambda work: None, 0, "PROVED Inbox"),
+    # The copy is Strong::copy's (trusted/copy.h), which makes no call of memcpy of no bytes: the library's own, of a number
+    # of bytes that may be 0 from a view, is undefined where the pointer is null, and the model says nothing is wrong of no
+    # bytes copied (PROVED until 2026-12-19; g++ -fsanitize=undefined of keep( nullptr, Length( 0 ) ): copy_masked, below).
+    ("the bytes copied by the library's memcpy, their number perhaps 0 and the view's pointer perhaps null: refused", "bounded_of Inbox",
+     with_env(replace("sample/made/inbox.h", "Strong::copy( held, p, n.number() );", "memcpy( held, p, n.number() );"), READ_ONLY="1"), 2,
+     "a memcpy of a number of bytes that may be 0, from a view or with a buffer"),
     ("the length's bound is 65, past the 64 places: the copy may pass the array's end, and the safety proof fails", "bounded_of Inbox",
      replace("sample/made/inbox.h", "typedef bounded<0, 64, uint64_t> Length;", "typedef bounded<0, 65, uint64_t> Length;"), 1, "InboxProof.lean"),
     ("as it is: proved, an abort of the standard library's, from the class's own file's <cstdlib>", "Latch", lambda work: None, 0, "PROVED Latch"),
@@ -2209,6 +2218,48 @@ FABLE4_READS = [
     ("7, planted (plausible 4): a class's claim, a range-for's init-statement (a setLimit)", "Gauge", "p4-for-init", "claims", 1,
      "are `for ( gauge . setLimit ( 1000 ) ; # # ) #`, not `for ( #variable #range ) #body ;?`"),
 ]
+
+
+COPY_RUN = """#include "made/inbox.h"
+int main()
+{
+  Strong::Inbox in;
+  in.keep( nullptr, Strong::Length( 0 ) );
+  return (int) in.at( 0 );
+}
+"""
+
+
+def copy_masked():
+    """Strong::copy (trusted/copy.h) against the library's memcpy, run: Inbox as it is, handed no bytes at a null
+    pointer, ends clean under the sanitizer; with the raw call put back, the sanitizer says what the reader's
+    refusal is of (the red case of RED beside Inbox's). And the constant above 0 from a view, and the raw call
+    with a constant 0, read and refused."""
+    with tempfile.TemporaryDirectory() as d:
+        for what, raw in (("Strong::copy", False), ("memcpy", True)):
+            sample = os.path.join(d, what.replace(":", ""), "sample")
+            shutil.copytree(os.path.join(HERE, "sample"), sample, symlinks=False)
+            if raw:
+                replace("made/inbox.h", "Strong::copy( held, p, n.number() );", "memcpy( held, p, n.number() );")(sample)
+            cpp = os.path.join(d, "run.cpp")
+            open(cpp, "w").write(COPY_RUN)
+            exe = os.path.join(d, "run")
+            built = subprocess.run([os.environ.get("CXX", "c++"), "-std=c++20", "-fsanitize=undefined", "-fno-sanitize-recover=all",
+                                    "-I" + sample, "-I" + os.path.join(HERE, "trusted"), cpp, "-o", exe], capture_output=True, text=True)
+            ran = subprocess.run([exe], capture_output=True, text=True) if built.returncode == 0 else None
+            out = built.stderr + (ran.stderr if ran else "")
+            if raw:
+                check("copy: Inbox with the library's memcpy, handed no bytes at a null pointer: the sanitizer stops it",
+                      ran is not None and ran.returncode != 0 and "null pointer passed as argument 2" in out, out.strip()[-300:])
+            else:
+                check("copy: Inbox as it is (Strong::copy), handed no bytes at a null pointer: clean under the sanitizer",
+                      ran is not None and ran.returncode == 0 and out.strip() == "", out.strip()[-300:])
+    got, out = prove(with_env(replace("sample/made/inbox.h", "Strong::copy( held, p, n.number() );", "memcpy( held, p, 0 );"), READ_ONLY="1"), "bounded_of Inbox")
+    check("copy: the library's memcpy of 0 bytes written out, from a view: refused", got == 2 and "a memcpy of a number of bytes that may be 0" in out,
+          "(exit %d) %s" % (got, out.strip()[-300:]))
+    got, out = prove(with_env(replace("sample/made/inbox.h", "Strong::copy( held, p, n.number() );", "memcpy( held, p, 64 );"), READ_ONLY="1"), "bounded_of Inbox")
+    check("copy: the library's memcpy of 64 bytes written out, from a view: read, as it was", got == 0 and "READ Inbox" in out,
+          "(exit %d) %s" % (got, out.strip()[-300:]))
 
 
 def fable4_reads():
@@ -5287,6 +5338,9 @@ elif os.environ.get("ONLY") == "conversions":     # (while working: docs/QUEUE.m
     CASES.append(claims_no_drop_cases)
     CASES.append(exchange_claims_cases)
     RED = []
+elif os.environ.get("ONLY") == "copy":     # (while working: Strong::copy's cases alone, QUEUE 141; ONLY_LEAN=no: those with none)
+    CASES.append(copy_masked)
+    RED = [c for c in RED if c[1] in ("bounded_of Inbox", "Holder") and os.environ.get("ONLY_LEAN") != "no"]
 elif os.environ.get("ONLY") == "nodrop":     # (while working: docs/QUEUE.md items 70 and 71's cases alone)
     CASES.append(claims_no_drop_cases)
     CASES.append(claims_window_cases)
@@ -5374,6 +5428,7 @@ elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every c
     CASES.append(fable_reads)
     CASES.append(fable2_reads)
     CASES.append(fable4_reads)
+    CASES.append(copy_masked)
     CASES.append(statement_cases)
     CASES.append(accepted_cases)
     CASES.append(mutations_found)
@@ -5420,6 +5475,7 @@ else:
     CASES.append(fable_reads)
     CASES.append(fable2_reads)
     CASES.append(fable4_reads)
+    CASES.append(copy_masked)
     CASES.append(statement_cases)
     CASES.append(accepted_cases)
     CASES.append(mutations_found)

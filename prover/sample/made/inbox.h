@@ -7,6 +7,7 @@
   given that the view has that many bytes. Ordinary C++; nothing here knows the tool.
 */
 #include "strong/bounded.h"
+#include "strong/copy.h"
 #include <cstdint>
 #include <cstring>
 
@@ -26,7 +27,7 @@ public:
   /* Keeps the n bytes of p. */
   void keep( const unsigned char* p, Length n ) noexcept
   {
-    memcpy( held, p, n.number() );
+    Strong::copy( held, p, n.number() );
     count = n.number();
   }
 

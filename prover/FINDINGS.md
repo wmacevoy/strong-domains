@@ -1,3 +1,47 @@
+## 2026-12-19 — a copy of no bytes makes no call: `Strong::copy` (`trusted/copy.h`), and the library's `memcpy` refused where it may be of none from a view (row 96, QUEUE item 141)
+
+**What happened.** The round-4 review's plausible 1, run to a witness in the entry below (the open K4 of
+2026-12-16): `sample/made/inbox.h`, PROVED, called `memcpy( held, p, n.number() )`, and
+`keep( nullptr, Length( 0 ) )` under `g++ -fsanitize=undefined` says "null pointer passed as argument 2,
+which is declared to never be null". `memcpy` of no bytes is undefined where a pointer is null; a view of
+no bytes may have one (an empty vector's `data()`); the model (`Prooc.copyIn`) says of no bytes copied that
+nothing is wrong. The owner, asked "why not mask the call?" and offered the mask at each call or once in
+a trusted primitive beside `Strong::wipe`: "do the once version." And: "the behavior needs to be
+understood by the claims so it can't sneak back in."
+
+**What it changed.**
+- *`trusted/copy.h`*: `Strong::copy( to, from, n )`, `memcpy( to, from, n )` and no call of it when `n` is
+  0. Read by a person; read by the generator as that `memcpy`, owed the same (`reader.memcpy`, the call
+  known by Clang's name for the function, `is_copy`). Its own text is put before a class whose file, or
+  that of a class it uses, includes it (`subject.py`, as `term.h` is), and not in the prelude: so a class
+  that does not copy by it is read as it was, to the byte.
+- *The raw call cannot come back* (the reader's refusal, `reader.memcpy`): the library's `memcpy` from a
+  view, or with a `buffer`, is read only of a number of bytes written out above 0 (a literal or a
+  constant); of any other number it is refused, saying to copy by `Strong::copy`. Held in the reader and
+  not as something owed in the model (`none` at 0 bytes, so each proof owes `n ≠ 0`): the refusal is at
+  the one place every `memcpy` is read, changes no trusted Lean and no proof that stands, and asks of a
+  class one word where the other asks a test and a proof; its cost is that a class which tests `n != 0`
+  itself before the raw call is refused too, and writes `Strong::copy`. From the class's own array, a
+  local number or another value's array the raw call is as it was.
+- *Samples*: `sample/made/inbox.h` and `sample/held/holder.h` copy by `Strong::copy` (no other class of
+  `judge.sh`'s is refused by the new rule: all 65 read again). `gen/` moved for those two alone, and
+  only by that: `Inbox.{read.hpp,subject.hpp,tree}`, `InboxModel.lean`, `InboxOwed.lean`,
+  `Holder.{subject.hpp,tree}`, `HolderModel.lean`, `HolderOwed.lean` (the include's line, the call's
+  words, `copy.h`'s text before the class; the models' definitions are the same). Both PROVED by the
+  proofs that stood.
+- *Red* (`test_prooc.py`; `ONLY=copy`): the raw call put back into Inbox and into Holder, each refused;
+  `copy_masked`: Inbox as it is, handed no bytes at a null pointer, clean under the sanitizer, and with
+  the raw call the sanitizer's line above; the raw call of 0 bytes written out refused, of 64 read.
+
+**Refused now, that was read** (REQ13/CON-2): the library's `memcpy`, from a view or with a `buffer`, of a
+number of bytes that is not a literal or a constant above 0. A program takes `trusted/copy.h` with its
+prover pin, as it keeps the others.
+
+**Left open, and said.** `trusted/subarray.h`'s `copy( to, i, n )` calls `std::memcpy` with no test of
+`n` (its `put` has one): a window of no bytes at a null pointer, copied by `W.copy( FIELD, 0, 0 )`, is
+the same fault inside a trusted header; read, not run. Its fix is one line there and in the prelude's
+copy of it, and moves every consumer's copy of `subarray.h`: the owner's to say.
+
 ## 2026-12-19 — round 4, the faults in reading the class's and the claims' own text (QUEUE items 120, 121, 125 to 128): merged `522ec00`
 
 **What happened.** Six of the round-4 review's findings (rows 75, 76, 80 to 83) are of one family: the
@@ -917,6 +961,7 @@ longer proved, by what the last column says.
 | 87 | 2026-12-19 Fable review of ba540b1, 14 | the model hands an end's `receive` only a term the network knows (`Network.lean`, `Reach.to_a`, `Reach.to_b`), and the C++ `receive` is public: a claim that what a Keeper last kept is known to the network PROVED, false under g++ once its user calls `receive( secret( 41 ) )` (row 64 was the `act` half; the README says it of the model, not among what is trusted) | open: QUEUE item 132 |
 | 88 | 2026-12-19 Fable review of ba540b1, 15 | the lint's `one end` (`rules/one_end.py`, `of_template`, `see`) does not see a copy of an end made in a constructor template, a member function template of a class that is no template, or an `operator()` template of the program's own: `lint: ok`, and under g++ each copy seals nonce 0 again, the proved `no_nonce_twice` false (a lint pass, not a PROVED line; row 66's family) | open: QUEUE item 133 |
 | 89 | 2026-12-19 the cache worker, the review's plausible 11 run to a witness (on `fce47cf`, the cache off) | a compiled module of a class's left in `build/` when the class no longer has it: Cap's claims file removed and Cap changed (`clip` lets 1000000 through), `build/CapClaimsProof.olean` of the run before still there; the proof of Box, which uses Cap, imports it (`allowlist.py --of` allows a module of a class proved before it) and takes its `never_over_100`: Box PROVED, the invariant among them, and under g++ `invariant()` is false after `put( 1000000 )`. The `Laws` variant through a later class is refused by the audit (a proof that imports both `CapLaws` and `CapModel`) | held since `522ec00` (`cache-mistakes`): QUEUE item 130, the same rule (`forget`); planted red case (`cache_mistakes`) |
+| 96 | 2026-12-19 Fable review of ba540b1, plausible 1, run to a witness | the library's `memcpy` of a number of bytes that may be 0, from a view whose pointer may be null, is undefined in C++ and "nothing wrong" in the model (`Prooc.copyIn`): `sample/made/inbox.h` PROVED, and `keep( nullptr, Length( 0 ) )` under g++ 14.2 `-fsanitize=undefined`: "null pointer passed as argument 2, which is declared to never be null" (the open K4 of 2026-12-16) | held on branch `copy-masked`: QUEUE item 141, the raw call refused where it is read and `Strong::copy` (`trusted/copy.h`) in its place (`ONLY=copy`) |
 
 None was found by this batch: the measurement's worst cases are mutants, meanings not on main.
 

@@ -398,7 +398,7 @@ _TRUSTED = {}
 # trusted/ is a file of the program's (a class of model/ is), held to every list: a file there is always
 # equal to itself (the review of QUEUE 104, 4: model/Sneak.hpp, included, chose by `#ifdef __clang__`).
 TRUSTED_FILES = {"model": ("forall.h", "runs.h", "Bytes.hpp"),     # (Bytes.hpp: the byte view, by hand; it tests PROOC_CHECKED)
-                 "trusted": ("bounded.h", "caller.h", "frames.h", "subarray.h", "term.h", "throws.h", "wipe.h")}
+                 "trusted": ("bounded.h", "caller.h", "frames.h", "subarray.h", "term.h", "throws.h", "wipe.h", "copy.h")}
 
 
 def trusted(path, name=None):

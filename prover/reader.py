@@ -2002,6 +2002,7 @@ class BodyReader:
         if self.in_ctor and not (k in (CK.BINARY_OPERATOR, CK.DECL_STMT) or is_throw(c) or guard_of(c) is not None
                                  or self.term_set(c) is not None
                                  or (k == CK.CALL_EXPR and c.spelling in ("memset", "memcpy"))
+                                 or (k == CK.CALL_EXPR and is_copy(c))
                                  or (k == CK.CALL_EXPR and c.spelling == "copy" and self.window_of(c) is not None)):
             refuse(c, "the constructor may assign its fields, copy or set bytes into them, and test what it is "
                       "given and throw (`if ( c ) throw ...;`): nothing else")
@@ -2032,6 +2033,8 @@ class BodyReader:
             return self.memset(c)
         if k == CK.CALL_EXPR and is_wipe(c):
             return self.wipe(c)
+        if k == CK.CALL_EXPR and is_copy(c):
+            return self.memcpy(c, masked=True)
         if k == CK.CALL_EXPR and c.spelling == "memcpy":
             return self.memcpy(c)
         if k == CK.CALL_EXPR and c.spelling == "copy" and self.window_of(c) is not None:
@@ -2604,13 +2607,22 @@ class BodyReader:
         return (named(self.name_of(obj[0])), u.k.gives[parts[0].spelling], self.expr(k) if k is not None else None,
                 u.k.name, parts[0].spelling, declared_at(parts[0].referenced))
 
-    def memcpy(self, c):
+    def memcpy(self, c, masked=False):
         """memcpy( FIELD [+ k], SOURCE [+ j], n ): n bytes into one of the class's byte arrays,
         from another or from a view. What is owed is that both are within: the model is `none`
-        where either is passed, as a read or a write outside an array is."""
+        where either is passed, as a read or a write outside an array is. `masked`: the call is
+        Strong::copy( FIELD [+ k], SOURCE [+ j], n ) (trusted/copy.h: is_copy), which is that memcpy and
+        no call of it when n is 0, and is read as it. The library's own, of a number of bytes that is
+        not a number written out above 0, from a view or with a buffer, is refused: memcpy of no bytes
+        is undefined where a pointer is null, a view of no bytes may have a null pointer (a buffer of
+        none too), and the model says of no bytes copied that nothing is wrong (the owner, 2026-12-19:
+        "do the once version")."""
         parts = list(c.get_children())
         ref = unparen(parts[0]).referenced if parts else None
-        if ref is None or ref.kind != CK.FUNCTION_DECL or not in_system(ref.location) or len(parts) != 4:
+        if masked:
+            if len(parts) != 4:
+                refuse(c, "Strong::copy takes where to, where from, and how many bytes")
+        elif ref is None or ref.kind != CK.FUNCTION_DECL or not in_system(ref.location) or len(parts) != 4:
             refuse(c, "a memcpy that is not the library's")
         dnum, snum = self.number_place(parts[1]), self.number_place(parts[2])
         if (dnum or snum) and (self.loops or self.in_block):
@@ -2626,6 +2638,12 @@ class BodyReader:
         if obj is None and not dnum and src[0] == dst[0]:
             refuse(c, "a memcpy within one array (its two places may overlap, which is undefined)")
         n = unparen(parts[3])
+        maybe_null = (obj is None and not snum and src[0] is None) \
+            or any(x is not None and getattr(self.k.field.get(x), "buffer", None) for x in (dst[0], src[0]))
+        if not masked and maybe_null and not (self.literal(n) or 0) > 0:
+            refuse(c, "a memcpy of a number of bytes that may be 0, from a view or with a buffer: memcpy of no bytes is "
+                      "undefined where a pointer is null, and a view of no bytes may have a null pointer; copy them by "
+                      "Strong::copy( to, from, n ) (trusted/copy.h), which makes no call of memcpy when n is 0")
         signed = int_of(n.type, n).signed and self.literal(n) is None
         if signed and int_of(parts[3].type, parts[3]).signed:
             refuse(n, "a memcpy of a number of bytes of a signed type")
@@ -3685,6 +3703,17 @@ def is_wipe(c):
     # of the program's) is not it
     return c.kind == CK.CALL_EXPR and r is not None and r.kind == CK.FUNCTION_DECL and r.spelling == "wipe" \
         and r.semantic_parent is not None and r.semantic_parent.spelling == "Strong" and usr_of(r) == WIPE_USR
+
+
+COPY_USR = "c:@N@Strong@F@copy#*v#*1v#l#"       # `void Strong::copy( void*, const void*, std::size_t )`, as the prelude says it
+
+
+def is_copy(c):
+    """Whether a call is of Strong::copy (trusted/copy.h; subject.PRELUDE): that very function, by Clang's
+    name for it, as is_wipe's."""
+    r = c.referenced
+    return c.kind == CK.CALL_EXPR and r is not None and r.kind == CK.FUNCTION_DECL and r.spelling == "copy" \
+        and r.semantic_parent is not None and r.semantic_parent.spelling == "Strong" and usr_of(r) == COPY_USR
 
 
 def wipes_only(dtor, cursor):
