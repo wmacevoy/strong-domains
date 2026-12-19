@@ -29,14 +29,13 @@ import sys
 
 import clang.cindex as ci
 
-import accepted   # noqa: E402
-import claims_reader   # noqa: E402
-from clang_edge import READ_AS, configure_libclang, probe, system_roots, Unsupported   # noqa: E402
+from clang_edge import READ_AS, configure_libclang, probe, Unsupported   # noqa: E402
 from cxxtypes import ABI_V4, OPTIONS, READ
 import reader
 import stage
 import treefile
-from subject import PRE_FLAGS, compiler_free, file_scope, named_as, no_specialization_of, spaces_of, subject_text, with_pre
+import subject
+from subject import PRE_FLAGS, file_scope, named_as, no_specialization_of, spaces_of, subject_text, with_pre
 
 
 def main():
@@ -135,6 +134,7 @@ def main():
             name = (args.as_name or wanted) + ".subject.hpp"
             said = "%s, %s" % (wanted, lines)
             here = os.path.abspath(os.path.join(args.out, name))
+            subject.GENERATED.add(os.path.realpath(here))       # (the prover's text, not the program's: subject.parse)
             written.append((name, text))
         else:
             name = said = os.path.basename(path)
@@ -146,21 +146,16 @@ def main():
             header = name.rsplit(".", 2 if wanted else 1)[0] + ".read.hpp"
             written.append((header, read))
             READ_AS[here] = os.path.abspath(os.path.join(args.out, header))     # (a declaration in it is said in that text)
+            subject.GENERATED.add(os.path.realpath(READ_AS[here]))
         READ["text"] = (read or text).encode("utf-8")
         OPTIONS["term_file"] = here         # where subject_text wrote trusted/term.h, if it did (reader.in_term_h)
-        tu = index.parse(here, args=flags + PRE_FLAGS, unsaved_files=[(here, read or text)])
+        tu = subject.parse(index, here, flags + PRE_FLAGS, unsaved_files=[(here, read or text)])     # (every file of the program's in it held:
+        # the class's own file of model/, as it stands, and each header it, or `includes`, names)
         fatal = [d for d in tu.diagnostics if d.severity >= ci.Diagnostic.Error]
         if fatal:
             for d in fatal:
                 print("prooc: %s" % d, file=sys.stderr)
             return 1
-        if not wanted:      # (a class read where it stands is held to it where subject_text parses its file; its macros recorded, 0x200)
-            compiler_free(index.parse(here, args=flags + PRE_FLAGS, unsaved_files=[(here, text)], options=0x201))
-        for f in dict.fromkeys(os.path.realpath(i.include.name) for i in tu.get_includes()):     # (and each file of the program's
-            # the text read includes, the headers `includes` names among them: what it says is compiled too; the
-            # file itself and what it includes are held where they are parsed, subject.compiler_free)
-            if not any(f.startswith(r + os.sep) for r in system_roots()) and not claims_reader.trusted(f) and f not in READ_AS.values():
-                accepted.program_file(tu, f)
         classes = file_scope(tu.cursor, here, "function" if args.function else bool(args.klass))
         if not classes:
             raise Unsupported("%s: no class at file scope" % path)

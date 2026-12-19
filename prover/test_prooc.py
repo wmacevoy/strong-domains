@@ -169,7 +169,7 @@ REFUSED += [
     ("a window lent for writing, put into itself", lender("  void w( Strong::subarray<unsigned char*> to ) noexcept { if ( to.size() > 2 ) to.put( 1, to.sub( 0, 1 ) ); }"),
      "a window put into itself"),
     ("a window lent for writing, given back", lender("  Strong::subarray<unsigned char*> k( Strong::subarray<unsigned char*> to ) noexcept { return to; }"),
-     "a return, of a value that is not read"),
+     "a method that gives back a window that may be written"),     # (earlier since 2026-12-18: the Fable review of 2cf947c, finding 8)
     ("a method lent a number for writing, called inside an expression (not yet: a call of one of the class's own, as "
      "a statement of its own, is written back since 2026-12-13)",
      lender("  bool inc( uint32_t& x ) noexcept { x = x + 1; return true; }\n  void two() noexcept { uint32_t y = 0; bool b = inc( y ); level = y; }"),
@@ -2038,6 +2038,113 @@ RED += [("fable2 1 (x3): an end's receive says pre( addr < 100 ): was PROVED, th
          "Head Sender Receiver Sender_Receiver", fable("r-f1"), 1, "Sender's rewind, public and not const, changes the end"),
         ("review F1, planted (p103-f1): a receiver's public forget(): was PROVED, a term handed again moves where it replies; now refused",
          "Head Sender Receiver Sender_Receiver", fable("p103-f1"), 1, "Receiver's forget, public and not const, changes the end")]
+# The Fable review of 2cf947c (round 3, docs/reviews/2026-12-18-fable-soundness-3.md; QUEUE items 105 to 113)
+# and QUEUE item 92: each review case, and one planted beside it of the same class, PROVED on 2cf947c and
+# refused (or not proved) now. This block: the files read, the Lean run, and item 92.
+RED += [("fable3 q92 (reader-5): ask gives 0 to most, uint64_t, its top 4 bits index 8 bytes: was PROVED (no world gave 2^63 or more); now not proved",
+         "Slot", fable("q92"), 1, "FAIL: Slot: a proof does not hold"),
+        ("fable3 q92, planted: fetch gives 1 to most, its top 3 bits index 4 bytes: was PROVED; now not proved",
+         "Bin", fable("p92"), 1, "FAIL: Bin: a proof does not hold"),
+        # finding 11 (QUEUE 112): `#ifdef pre` chose the class read; a build with no flag compiles the other
+        ("fable3 11 (ifdef-pre): #ifdef pre around a safe class, #else an unsafe one: was PROVED (g++ with no flag: a write past 4 cells); now refused",
+         "Slot", fable("f3-ifdef-pre"), 2, "#ifdef tests pre, a name the prover defines on its command line"),
+        ("fable3 11, planted: #ifndef prooc_pre, the unsafe class first: was READ; now refused",
+         "Slot", with_env(fable("p3-ifdef-pre"), READ_ONLY="1"), 2, "#ifndef tests prooc_pre, a name the prover defines on its command line"),
+        # finding 12: a header `includes` names, read after the prover's prelude, testing its PROOC_INSIDE
+        ("fable3 12 (includes-prelude): an includes header's #ifdef PROOC_INSIDE: was PROVED (g++: a write past 256 cells); now refused",
+         "Box", fable("f3-includes"), 2, "cfg.h:4: #ifdef tests PROOC_INSIDE, which no file of the program read here defines"),
+        ("fable3 12, planted: an includes header's #ifdef NDEBUG: was READ; now refused",
+         "Box", with_env(fable("p3-includes"), READ_ONLY="1"), 2, "cfg.h:4: #ifdef tests NDEBUG, which no file of the program read here defines"),
+        # finding 13: the file of `outside NAME file FILE`, held to no list
+        ("fable3 13 (outside-file): #ifdef __clang__ in the outside file: was PROVED (g++: a write of 288 into 32); now refused",
+         "Gather", fable("f3-outside"), 2, "`__clang__`, a name reserved to the compiler"),
+        ("fable3 13, planted: #if in the outside file: was READ; now refused",
+         "Gather", with_env(fable("p3-outside"), READ_ONLY="1"), 2, "`#if`: a directive not on the list")]
+# The Fable review of 2cf947c (round 3; docs/reviews/2026-12-18-fable-soundness-3.md; QUEUE items 105, 110
+# and 111): the walk. Each review case was PROVED on 2cf947c (its proofs the review's, read: draft tactics
+# and the sample's own), and is refused now; each planted one beside it was read or PROVED there.
+RED += [("fable3 1 (C/alias): a reference to an end in an exchange's claim, read as a copy: was PROVED, false at from = 1000; now refused",
+         "Head Sender Receiver Sender_Receiver", fable("f3-alias"), 1, "a reference (`Receiver &`)"),
+        ("fable3 2 (C/static): a static end in an exchange's claim, read as made each round: was PROVED, false at the 21st; now refused",
+         "Head Sender Receiver Sender_Receiver", fable("f3-static"), 1, "a static, extern or thread_local declaration"),
+        ("fable3 9 (C/trip): fwrite( \"x\", 1, 4000, stderr ) before an end, of literals alone: was PROVED, reads 4000 bytes of 2; now refused",
+         "Trip", fable("f3-trip"), 2, "call expr"),
+        ("fable3 9, planted (f3-p110): write( 2, \"the end\\n\", 4000 ) before an end: was read; now refused",
+         "Trip", with_env(fable("f3-p110"), READ_ONLY="1"), 2, "call expr"),
+        ("fable3 10 (A/copy-ctor): a copy constructor written out, a `default:` in its body: was PROVED, a copy at 1037; now refused",
+         "Percent Dial", fable("f3-copy-ctor"), 2, "a copy or move constructor written out"),
+        ("fable3 10, planted (f3-p111): a move constructor written out, a `default:` in its body: was read; now refused",
+         "Percent", with_env(fable("f3-p111"), READ_ONLY="1"), 2, "a copy or move constructor written out")]
+
+
+def fable3_walk_reads():
+    """QUEUE 105's variants (the Fable review of 2cf947c, findings 1 and 2): each a claim added to the
+    sample exchange's claims file, read by exchange_claims.py alone (no Lean). Each was read on 2cf947c;
+    each is refused now. The storage classes are refused by the walk alone (claims_reader.held), the
+    references by the exchange's reader."""
+    real = open(os.path.join(HERE, "claims", "Sender_Receiver.claims.cpp")).read()
+    for name, claim, expect in [
+            ("a const reference to an end (read as the old end)",
+             "Receiver r;\n  const Receiver& q = r;\n  const Strong::Term m = Strong::pub( 1 );\n  r.receive( 1000, m );\n  HOLDS( q.replies_to() == 0 );",
+             "a reference (`const Receiver &`)"),
+            ("a reference to an end made outside the loop, changed in it (passed the rule for loops)",
+             "Sender s;\n  for ( uint64_t i : all<uint64_t>() ) {\n    Sender& z = s;\n    const Strong::Term m = z.act( Strong::pub( i ) );\n    HOLDS( Strong::number( Strong::first( m ) ) != 20 );\n  }",
+             "a reference (`Sender &`)"),
+            ("a thread_local end (made once)",
+             "for ( uint64_t i : all<uint64_t>() ) {\n    thread_local Sender s;\n    const Strong::Term m = s.act( Strong::pub( i ) );\n    HOLDS( Strong::number( Strong::first( m ) ) != 20 );\n  }",
+             "a static, extern or thread_local declaration"),
+            ("a static term (made once, read as made each round)",
+             "for ( uint64_t i : all<uint64_t>() ) {\n    Sender s;\n    static const Strong::Term m = s.act( Strong::pub( i ) );\n    HOLDS( Strong::number( Strong::first( m ) ) == 0 );\n  }",
+             "a static, extern or thread_local declaration"),
+]:
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "Sender_Receiver.claims.cpp")
+            open(path, "w").write(real + "\nCLAIM( fable3_variant )\n{\n  %s\n}\n" % claim)
+            for m in ("Sender.tree", "Receiver.tree"):
+                shutil.copy(os.path.join(HERE, "gen", m), d)
+            r = subprocess.run([sys.executable, os.path.join(HERE, "exchange_claims.py"), path, "--ends", "Sender", "Receiver", *ENDS_FILES,
+                                "-I" + os.path.join(HERE, "model"), "-I" + os.path.join(HERE, "sample"), "-o", d],
+                               capture_output=True, text=True)
+            check("fable3 walk: refused: " + name,
+                  r.returncode != 0 and "REFUSED" in r.stderr and expect in r.stderr
+                  and not os.path.exists(os.path.join(d, "Sender_ReceiverClaimsOwed.lean")),
+                  "(exit %d) %s" % (r.returncode, r.stderr.strip()[-200:]))
+
+
+# The Fable review of 2cf947c (round 3; docs/reviews/2026-12-18-fable-soundness-3.md; QUEUE items 106, 107, 109): the
+# ends, and a window given back. Each review case was PROVED on 2cf947c (its proofs the review's), and false as g++ built
+# it (a nonce sealed twice; a byte the invariant keeps below 4 written 200); refused now. The planted ones beside them
+# are read alone, in others_keep_cases and below (READ_ONLY).
+EXCHANGE = "Head Sender Receiver Sender_Receiver"
+RED += [("fable3 3 (D/only): an end read under `only`, its rewind() unread: was PROVED, act, rewind, act seals nonce 0 twice; now refused",
+         EXCHANGE, fable("f3-only"), 1, "Sender is read under `only`"),
+        ("fable3 7 (D/oracle): an end's const stamp( n, t ) sealing with its cipher: was PROVED, nonce 0 sealed twice; now refused",
+         EXCHANGE, fable("f3-oracle"), 1, "Sender's stamp, public and not one of its steps"),
+        ("fable3 4 (D/atom): an end's act branching on is_pub( given ): was PROVED, a public term sealed under nonce 0 twice; now refused",
+         EXCHANGE, fable("f3-atom"), 1, "Sender's act asks is_pub of what its user hands it"),
+        ("fable3 8 (D/winout): a method giving back a window that may be written of the class's own byte: was PROVED, "
+         "the byte written 200, read past four; now refused", "Slot", fable("f3-winout"), 2, "a method that gives back a window that may be written"),
+        ("fable3 8 (D/window): an end's raw() giving back a written window of its own bytes: was read; now refused",
+         "Head Sender", with_env(fable("f3-window"), READ_ONLY="1"), 2, "a method that gives back a window that may be written"),
+        ("fable3 8, planted: a table's row() giving back a written window of its four cells: was read; now refused",
+         "Table", with_env(fable("f3-p-winout"), READ_ONLY="1"), 2, "a method that gives back a window that may be written")]
+# The fresh review of the fixes (2026-12-18, after 8c864b4; F1, F2): a name a conditional tests, #undef'd
+# under __cpp_contracts, or #defined after its test. Each review case PROVED on 8c864b4 (its proofs draft.py's,
+# read), false as g++ builds it (-fcontracts; -DNARROW_WORD): the value kept cut to 32 bits; refused now.
+RED += [("fable3 r1 (undef under __cpp_contracts): a name #defined, #undef'd where the compiler has contracts, then tested: "
+         "was PROVED (g++ -fcontracts: what is kept cut to 32 bits); now refused", "Wide", fable("f3r-undef"), 2, "#undef WIDE_WORD"),
+        ("fable3 r1, planted: a name #defined, #undef'd, then tested: was read; now refused",
+         "Wide", with_env(fable("p3r-undef"), READ_ONLY="1"), 2, "#undef WIDE_WORD"),
+        # (loosened after the gate's narrow run, the accepted case "a #define continued": an #undef of a name no
+        # conditional tests is read, since Clang and g++ meet it at one place of one text; under __cpp_contracts,
+        # where they need not, an #undef only of pre, post or a flag, as this planted case holds)
+        ("fable3 r1, planted: #undef of a name no conditional tests, under __cpp_contracts: was read; now refused",
+         "Wide", with_env(fable("p3r-undef2"), READ_ONLY="1"), 2, "in a conditional on __cpp_contracts"),
+        ("fable3 r2 (defined after its test): #ifdef NARROW_WORD before its #define: was PROVED (g++ -DNARROW_WORD: cut to "
+         "32 bits); now refused (by its #undef, which hid g++'s warning; the planted one by the order)", "Wide", fable("f3r-late"), 2,
+         "#undef NARROW_WORD"),
+        ("fable3 r2, planted: #ifndef NARROW_WORD before its #define: was read; now refused",
+         "Wide", with_env(fable("p3r-late"), READ_ONLY="1"), 2, "which this file does not #define, outside a conditional, before the test")]
 RED += meaning_reds() + [
     # D16: a part's invariant cannot be broken from the whole (its state is private, changed by its own
     # proved methods alone), so no class reaches the case; the pin is the other way: with the parts'
@@ -3378,7 +3485,18 @@ def others_keep_cases():
             ("review of 6dcde06 (rv103-take), plain form: a take handing receive a term made of a field: refused", "rv103-take",
              "Receiver's take calls a step"),
             ("review of 6dcde06 (rv103-act2), plain form: a send calling act twice with what it was given: accepted", "rv103-act2",
-             "exchange: wrote")):
+             "exchange: wrote"),
+            # (the Fable review of 2cf947c, round 3: each accepted on 2cf947c; the review's PROVED, in RED)
+            ("fable3 3 (f3-only): an end read under `only`: refused", "f3-only", "Sender is read under `only`"),
+            ("fable3 3, planted (f3-p-only): a receiver read under `only`, its forget() unread: refused", "f3-p-only",
+             "Receiver is read under `only`"),
+            ("fable3 7 (f3-oracle): a const stamp sealing with the end's cipher: refused", "f3-oracle",
+             "Sender's stamp, public and not one of its steps"),
+            ("fable3 7, planted (f3-p-oracle): a const stamp sealing by a private method: refused", "f3-p-oracle",
+             "Sender's stamp, public and not one of its steps"),
+            ("fable3 4 (f3-atom): act branching on is_pub( given ): refused", "f3-atom", "Sender's act asks is_pub of what its user hands it"),
+            ("fable3 4, planted (f3-p-atom): a wire end's send branching on is_pair( given ): refused", "f3-p-atom",
+             "Sender's send asks is_pair of what its user hands it")):
         with tempfile.TemporaryDirectory() as d:
             work = os.path.join(d, "w")
             shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("build", "gen", "__pycache__"))
@@ -3460,6 +3578,29 @@ def one_end_cases():
                 ("review 7: std::swap of two ends: refused", "", "Sender t; std::swap( s, t );", "", 1, "swap, a function template, handed"),
                 ("review 7: std::optional of an end: refused", "", "std::optional<Sender> o; o.emplace(); o.emplace();", "", 1,
                  "of a system header's template holding an end"),
+                # (the Fable review of 2cf947c, finding 6, D/base: each linted ok on 2cf947c, and sealed nonce 0 twice under g++)
+                ("fable3 6 (D/base): a lambda's init capture `[c = s]`: refused", "",
+                 "auto f = [c = s]( const Strong::Term& t ) mutable { return c.act( t ); }; (void)f( Strong::pub( 2 ) );", "", 1,
+                 "a lambda whose init capture `c = s` copies `s`"),
+                ("fable3 6, planted: a second init capture, `[k = 1, c = s]`: refused", "",
+                 "auto f = [k = 1, c = s]() mutable { return c.act( Strong::pub( k ) ); }; (void)f();", "", 1,
+                 "a lambda whose init capture `c = s` copies `s`"),
+                ("fable3 6 (D/base): the program's own class template holding an end, `Box<Sender> b = a`: refused",
+                 "template <class T> struct Held { T v; };", "Held<Sender> a; Held<Sender> b = a; (void)b.v.act( Strong::pub( 2 ) );", "", 1,
+                 "Held, " + copied),
+                ("fable3 6, planted (D/lint1 c20): the program's own class template holding an end, assigned: refused",
+                 "template <class T> struct Held { T v; };", "Held<Sender> a; Held<Sender> b; b = a;", "", 1,
+                 "Held::operator=, which holds an end"),
+                ("fable3 6 (D/base): a member of a class template handed the end, `Cloner<Sender>::clone( s )`: refused",
+                 "template <class T> struct Cloner { static T clone( const T& x ) { T y = x; return y; } };",
+                 "Sender c = Cloner<Sender>::clone( s ); (void)c.act( Strong::pub( 2 ) );", "", 1,
+                 "clone, a member of a class template, handed"),
+                ("fable3 6, planted (D/lint1 c04): a method of a class template's instance handed the end: refused",
+                 "template <class T> struct Cloner { T again( const T& x ) { return x; } };",
+                 "Cloner<Sender> k; Sender c = k.again( s ); (void)c.act( Strong::pub( 2 ) );", "", 1,
+                 "again, a member of a class template, handed"),
+                ("fable3 6: a lambda's init capture of a fresh end, `[c = Sender()]`: accepted", "",
+                 "auto f = [c = Sender()]() mutable { return c.act( Strong::pub( 2 ) ); }; (void)f();", "", 0, "lint: ok"),
                 ("copied in a claims file under CLAIMS: accepted", "", copy, "claims/x.claims.cpp", 0, "lint: ok")):
             for sub in ("weak", "claims"):
                 for f in os.listdir(os.path.join(p, sub)):
@@ -4027,6 +4168,137 @@ def stale_used():
                       "(exit %d) %s" % (got, out.strip()[-300:]))
 
 
+
+# The one way a file is read, and the one way Lean runs (the Fable review of 2cf947c: 8 of its 13 findings
+# were a list or rule applied in too few places). Every Clang translation unit a part of the prover makes
+# is made by subject.parse, which holds every file of the program's in it (subject.hold: accepted.py's
+# lists and compiler_chosen); every run of Lean on a file goes through lean.sh, which holds the file to the
+# allow-list and runs Lean sealed. Each part that does otherwise is named here with why it may.
+PARSE_ELSEWHERE = {
+    "subject.py": "hold and parse themselves",
+    "clang_edge.py": "its probes: an empty text of its own, to ask Clang its macros and its target",
+    "lint.py": "the program around the classes, held by the lint's rules, not read into anything proved",
+    "reading.py": "the text prooc.py read and held, in the same run of prove.sh, after it (trusted: imports none of the reader)",
+    "cxxtree.py": "the same text, as reading.py",
+    "spike-tree/tree.py": "the spike of 2026-11-18, not run by prove.sh",
+    "sample/stats/tools/abi_lint.py": "a sample program's own tool, not the prover's",
+}
+CLANG_READS = re.compile(r"\.parse\s*\(|\.parse\s*(?=[,)\]]|$)|=\s*\w+\.parse\b|[\"']parse[\"']|TranslationUnit\.from_|\bindex\.read\b")     # (a call, a bound method, getattr)
+LEAN_ELSEWHERE = {
+    "exchange/check.sh": "the course's exchange: the prover's own Lean beside it, under capped.sh; no subject's text",
+    "frames/check.sh": "the frames' own Lean, as exchange/check.sh",
+    "network-spike/check.sh": "the spike of the network, its own Lean, not run by prove.sh",
+    "spike-tree/red.sh": "the spike of 2026-11-18, not run by prove.sh",
+    "measure/run_row.sh": "a measurement of the drafts, not a proof: nothing it runs says PROVED",
+    "hunt_names.py": "its own Refute.lean, written by it, under capped.sh: a test of the hunt",
+    "sample/hello-laws/tools/proofs.sh": "a sample program's own tool, not the prover's",
+}
+LEAN_RUN = re.compile(r'\$\{?LEAN\}?"?\s+(?!--version\b)[^\s=)|;&]|\$bin/lean\b|\{lean\}|subprocess\.\w+\(\s*\[[^]]*\blean\b(?!\s*,\s*"--version")')
+THROUGH_LEAN_SH = re.compile(r'(lean\.sh"?|LEAN_SH|"\{leansh\}")\s*,?\s*\S+\s*,?\s*("\$LEAN"|"\{lean\}"|lean\b)')
+LEAN_OWN = re.compile(r'"\$LEAN" (?:-o (\w+)\.olean|-c (\w+)\.c) (\w+)\.lean')
+
+
+def held_parses():
+    """Every Clang parse under prover/ is subject.parse (or subject.hold), but where PARSE_ELSEWHERE says
+    why not; and every run of Lean on a file, in prove.sh, draft.py and judge.sh, is lean.sh's, but the
+    prelude's compile of the prover's own Lean (LEAN_OWN: prove.sh's cache). A new route to a file, or to Lean, fails here
+    until it goes through them or is named with its reason."""
+    import glob
+    own = {os.path.basename(x)[:-5] for x in glob.glob(os.path.join(HERE, "*.lean"))}
+    for root, dirs, files in os.walk(HERE):
+        dirs[:] = [x for x in dirs if x not in ("build", "gen", "__pycache__", "red")]
+        for f in files:
+            if not f.endswith((".py", ".sh")) or f in ("test_prooc.py", "lean.sh"):
+                continue
+            rel = os.path.relpath(os.path.join(root, f), HERE)
+            for n, line in enumerate(open(os.path.join(root, f), encoding="utf-8"), 1):
+                code = line.split("#")[0] if f.endswith(".sh") or line.lstrip().startswith("#") else line.split("  #")[0]
+                if f.endswith(".py"):
+                    clang = code.replace("subject.parse(", "").replace("ap.parse_args", "")
+                    if CLANG_READS.search(clang) and not (rel == "subject.py" and ("compiler_free(index.parse(" in code or "tu = index.parse(path, args=args, unsaved_files" in code)):
+                        check("held_parses: %s:%d parses with Clang outside subject.parse" % (rel, n), rel in PARSE_ELSEWHERE and rel != "subject.py",
+                              line.strip()[:120])
+                # Lean: no run of Lean on a file but through lean.sh; in prove.sh, the prelude's compile of the
+                # prover's own files (LEAN_OWN: each "$LEAN" on the line one of them)
+                code = THROUGH_LEAN_SH.sub("", code)      # (lean.sh, its writable directory and the Lean it is given: not a run of Lean)
+                if LEAN_RUN.search(code) and rel not in LEAN_ELSEWHERE:
+                    runs = len(re.findall(r'"\$LEAN"\s+(?!--version\b)\S', code))
+                    ours = [m for m in LEAN_OWN.finditer(code) if (m.group(1) or m.group(2)) == m.group(3) and m.group(3) in own]
+                    check("held_parses: %s:%d runs Lean on a file outside lean.sh" % (rel, n),
+                          rel == "prove.sh" and runs > 0 and len(ours) == runs and not LEAN_RUN.search(LEAN_OWN.sub("", code)), line.strip()[:120])
+    for f in ("prove.sh", "judge.sh"):     # (lean.sh --draft lets `sorry` through: draft.py's runs alone)
+        check("held_parses: %s gives lean.sh no --draft" % f, "--draft" not in open(os.path.join(HERE, f)).read())
+    check("held_parses: every reason names a file there", all(os.path.exists(os.path.join(HERE, f)) for f in list(PARSE_ELSEWHERE) + list(LEAN_ELSEWHERE)))
+
+def fable3_check_sh():
+    """The Fable review of 2cf947c, finding 14 (QUEUE item 113, plausible, not run by the review): the
+    check.sh draft.py writes for an agent ran Lean unsealed and not held to the allow-list, in the domain's
+    build/. Here a proof an agent might write there, with a `#eval` that writes a file into build/, is
+    checked by that check.sh: on 2cf947c the file is written; now it is refused before Lean runs, and
+    nothing is written. Planted beside it: the same by `initialize`. Needs Lean (Gauge is proved first,
+    for build/ and the parser)."""
+    import glob
+    with tempfile.TemporaryDirectory() as d:
+        work = os.path.join(d, "w")
+        shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("build", "gen", "__pycache__"))
+        env = dict(os.environ, LEAN=LEAN, PYTHON=sys.executable, SUBJECT=os.path.join(work, "sample"))
+        r = subprocess.run(["sh", os.path.join(work, "prove.sh"), "Gauge"], capture_output=True, text=True, env=env, cwd=work)
+        check("fable3 14: Gauge proved first", r.returncode == 0, (r.stdout + r.stderr)[-300:])
+        cache = os.environ.get("PROVER_CACHE", os.path.join(work, "build", "cache"))
+        parse = (glob.glob(os.path.join(cache, "*", "parse")) or [""])[0]
+        sys.path.insert(0, work)
+        import importlib
+        draft = importlib.import_module("draft")
+        for what, cmd in (("the review's, #eval", '#eval IO.FS.writeFile "%s" "ran"'),
+                          ("planted, initialize", 'initialize IO.FS.writeFile "%s" "ran"')):
+            stamp = os.path.join(work, "build", "stamp")
+            left = os.path.join(work, "build", "left", "Gauge", "new_safe")
+            os.makedirs(left, exist_ok=True)
+            open(os.path.join(left, "GaugeProof.lean"), "w").write(open(os.path.join(work, "proofs", "GaugeProof.lean")).read() + "\n" + cmd % stamp + "\n")
+            keys = dict(name="new_safe", klass="Gauge", build=os.path.join(work, "build"), lean=LEAN,
+                        capped=os.path.join(work, "capped.sh"), leansh=os.path.join(work, "lean.sh"), parse=parse, python=sys.executable)
+            open(os.path.join(left, "check.sh"), "w").write(draft.CHECK.format(**keys))
+            subprocess.run(["sh", os.path.join(left, "check.sh")], capture_output=True, text=True, env=env, cwd=work)
+            said = open(os.path.join(left, ".check.out")).read() if os.path.exists(os.path.join(left, ".check.out")) else ""
+            check("fable3 14 (%s): draft's check.sh on a proof that writes into build/: refused, nothing written" % what,
+                  not os.path.exists(stamp) and "says what a proof may not" in said, said[-300:])
+            if os.path.exists(stamp):
+                os.remove(stamp)
+
+def fable3_stale():
+    """The Fable review of 2cf947c, finding 5 (QUEUE item 108): Slot v1 and Helper proved, Helper's proof
+    keeping a lemma of Slot's model; then Slot's C++ changed (v2 lets one more index through) and its
+    proof made `Helper.Proof.slot_move_inv`, importing HelperProof. Each with PROOF_CACHE=off, `Slot`
+    alone and `Helper Slot` were PROVED on 2cf947c (on build/ oleans an earlier run made of v1; UBSan: an
+    index 1592726068 of 4 bytes); each is refused now, before Lean, as `Slot Helper` is. Planted beside it:
+    Helper's proof imports SlotOwed in place of SlotModel. Needs Lean (v1 is proved first)."""
+    R = os.path.join(FABLE, "f3-stale")
+    for what, helper in (("the review's B/stale", "HelperProof.lean"), ("planted, by SlotOwed", "HelperProof.owed.lean")):
+        with tempfile.TemporaryDirectory() as d:
+            work = os.path.join(d, "w")
+            shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("build", "gen", "__pycache__"))
+            env = dict(os.environ, LEAN=LEAN, PYTHON=sys.executable, SUBJECT=os.path.join(work, "sample"), PROOF_CACHE="off")
+
+            def put(src, dst):
+                shutil.copy(os.path.join(R, src), os.path.join(work, dst))
+
+            def run(*klasses):
+                r = subprocess.run(["sh", os.path.join(work, "prove.sh")] + list(klasses), capture_output=True, text=True, env=env)
+                return r.returncode, r.stdout + r.stderr
+            put("model/Helper.hpp", "model/Helper.hpp")
+            put("v1/Slot.hpp", "model/Slot.hpp")
+            put("keep/SlotProof.v1.lean", "proofs/SlotProof.lean")
+            put("keep/" + helper, "proofs/HelperProof.lean")
+            got, out = run("Slot", "Helper")
+            check("fable3 5 (%s): v1, Slot then Helper: both proved" % what, got == 0, out.strip()[-300:])
+            put("v2/Slot.hpp", "model/Slot.hpp")
+            put("keep/SlotProof.v2.lean", "proofs/SlotProof.lean")
+            for order, who in ((["Slot"], "Slot"), (["Helper", "Slot"], "Helper"), (["Slot", "Helper"], "Slot")):
+                got, out = run(*order)
+                check("fable3 5 (%s): v2, %s: refused, an import of a class not proved before it in this run" % (what, " ".join(order)),
+                      got == 1 and "FAIL: %s: the proof says what a proof may not" % who in out and "PROVED Slot" not in out,
+                      "(exit %d) %s" % (got, out.strip()[-300:]))
+
 # What a file read may be written with (accepted.py; prover/README.md): each form not on a list refused,
 # in a file of the program read where it stands (Dial's, sample/stats/dial.h), in one the prover reads as
 # its own model (model/Gauge.hpp), and in a claims file (claims/Gauge.claims.cpp); before any of it, each
@@ -4145,6 +4417,115 @@ def fable_reads():
     for what, klass, case, ro, code, expect in FABLE_READS:
         got, out = prove(with_env(fable(case), READ_ONLY=ro), klass)
         check("fable %s: refused" % what, got == code and expect in out, "(exit %d) %s" % (got, out.strip()[-300:]))
+
+
+# One walk (the Fable review of 2cf947c, findings 1 and 2: an exchange's claims reader applied neither
+# NO_DROP nor the storage-class check): every reader of C++ reads a body through claims_reader.held. Held
+# two ways. By its words: no reader defines a walk of its own (a `def no_drop` or `def held` outside
+# claims_reader.py, or a `def check(c, up)` beside one), and each reader calls held. By running: each
+# reader is run on the samples with clang's Cursor.get_children watched (a sitecustomize put on
+# PYTHONPATH for the run alone), and within the span of a class or claims file a reader walks, every
+# statement or expression it looks into lies under a body held was given, or is a block whose every
+# statement does: a reader that read a body some other way would look into it outside held.
+WALK_HOOK = """import atexit, json, os, sys
+import clang.cindex as ci
+_seen = {}
+_orig = ci.Cursor.get_children
+def _span(c):
+    f = c.extent.start.file
+    return (os.path.realpath(f.name), c.extent.start.offset, c.extent.end.offset) if f is not None else None
+def get_children(self):
+    try:
+        if self.kind.is_expression() or self.kind.is_statement():
+            at = _span(self)
+            if at is not None:
+                _seen[at] = (self.kind.name, [_span(x)[1:] for x in _orig(self) if _span(x)] if self.kind == ci.CursorKind.COMPOUND_STMT else None)
+    except Exception:
+        pass
+    return _orig(self)
+ci.Cursor.get_children = get_children
+def _dump():
+    cr = sys.modules.get("claims_reader")
+    with open(os.path.join(os.environ["WALK_LOG"], "%d.json" % os.getpid()), "w") as out:
+        json.dump({"argv": sys.argv, "read": [list(k) + list(v) for k, v in _seen.items()],
+                   "walked": list(getattr(cr, "WALKED", [])) if cr else []}, out)
+atexit.register(_dump)
+"""
+
+
+def walk_outside(log):
+    """Of the runs logged in `log`, each statement or expression looked into inside a block (a body) that
+    is not under one of held's bodies, within the span a reader walked in that file: [(program, file,
+    offset, kind, text)]. (A declaration's value read outside any body, a constant or an array's length,
+    is read as one literal, reader.plain_literal, and is not a body.)"""
+    out = []
+    for p in sorted(os.listdir(log)):
+        d = json.load(open(os.path.join(log, p)))
+        walked = d["walked"]
+        span = {}
+        for f, a, b in walked:
+            lo, hi = span.get(f, (a, b))
+            span[f] = (min(lo, a), max(hi, b))
+        read = {(f, a, b): (k, ch) for f, a, b, k, ch in d["read"]}
+
+        def under(f, a, b):
+            if any(f == x and wa <= a and b <= wb for x, wa, wb in walked):
+                return True
+            k, ch = read.get((f, a, b), (None, None))
+            return k == "COMPOUND_STMT" and ch is not None and all(under(f, ca, cb) for ca, cb in ch)
+        blocks = [(f, a, b) for (f, a, b), (k, _) in read.items() if k == "COMPOUND_STMT"]
+        for (f, a, b), (k, _) in read.items():
+            if f in span and span[f][0] <= a and b <= span[f][1] and not under(f, a, b) \
+                    and any(f == x and xa <= a and b <= xb for x, xa, xb in blocks):
+                text = open(f, encoding="utf-8", errors="replace").read()[a:b] if os.path.exists(f) else ""
+                out.append((os.path.basename(d["argv"][0]), os.path.basename(f), a, k, text[:60]))
+    return out
+
+
+def one_walk():
+    """Every reader reads C++ through claims_reader.held (above): by the readers' words, and by running them."""
+    for name in ("reader.py", "claims_reader.py", "exchange_claims.py", "claims.py", "subject.py", "prooc.py", "laws.py"):
+        text = open(os.path.join(HERE, name)).read()
+        own = [w for w in ("def no_drop(", "def held(", "def check(c, up)") if w in text]
+        check("one walk: %s defines no walk of its own" % name,
+              name == "claims_reader.py" and own == ["def no_drop(", "def held(", "def check(c, up)"] or (name != "claims_reader.py" and not own)
+              or (name == "reader.py" and own == ["def no_drop("]), own)
+    for name in ("reader.py", "claims_reader.py", "exchange_claims.py"):
+        check("one walk: %s reads through held" % name, "held(" in open(os.path.join(HERE, name)).read())
+    with tempfile.TemporaryDirectory() as d:
+        work, hook, log = os.path.join(d, "w"), os.path.join(d, "hook"), os.path.join(d, "log")
+        shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("build", "gen", "__pycache__"))
+        os.makedirs(hook)
+        os.makedirs(log)
+        open(os.path.join(hook, "sitecustomize.py"), "w").write(WALK_HOOK)
+        env = dict(os.environ, PYTHON=sys.executable, SUBJECT=os.path.join(work, "sample"), READ_ONLY="claims",
+                   WALK_LOG=log, PYTHONPATH=hook)
+        # (a class of model/, from/ with laws, a template, a function, a buffer, ends of an exchange, a used class)
+        classes = "Gauge Percent Dial Score bounded_of Tank fits Holder Head Sender Receiver Mark Keeper".split()
+        r = subprocess.run(["sh", os.path.join(work, "prove.sh")] + classes, capture_output=True, text=True, env=env, cwd=work)
+        check("one walk: the classes read, watched", r.returncode == 0, (r.stdout + r.stderr)[-300:])
+        for x, ea, eb, more in (("Sender_Receiver", "Sender", "Receiver", ["--codec", "Head"]),
+                                ("FramedSender_FramedReceiver", "FramedSender", "FramedReceiver", ["--frames"])):
+            g = os.path.join(d, "g" + x)
+            os.makedirs(g)
+            for e in (ea, eb):
+                shutil.copy(os.path.join(HERE, "gen", e + ".tree"), g)
+            src = {"Sender": "exchange/sender.h", "Receiver": "exchange/receiver.h",
+                   "FramedSender": "frames/sender.h", "FramedReceiver": "frames/receiver.h"}
+            r = subprocess.run([sys.executable, os.path.join(work, "exchange_claims.py"), os.path.join(work, "claims", x + ".claims.cpp"),
+                                "--ends", ea, eb, *more, "--file", "%s=%s" % (ea, os.path.join(work, "sample", src[ea])),
+                                "--file", "%s=%s" % (eb, os.path.join(work, "sample", src[eb])),
+                                "-I" + os.path.join(work, "model"), "-I" + os.path.join(work, "sample"), "-o", g],
+                               capture_output=True, text=True, env=env)
+            check("one walk: %s's claims read, watched" % x, r.returncode == 0, r.stderr[-300:])
+        runs = [json.load(open(os.path.join(log, p)))["argv"][0] for p in os.listdir(log)]
+        check("one walk: each reader was watched holding what it read",
+              all(any(os.path.basename(a) == n for a in runs) for n in ("prooc.py", "claims.py", "exchange_claims.py"))
+              and all(json.load(open(os.path.join(log, p)))["walked"] for p in os.listdir(log)
+                      if os.path.basename(json.load(open(os.path.join(log, p)))["argv"][0]) in ("prooc.py", "claims.py", "exchange_claims.py")),
+              sorted(set(os.path.basename(a) for a in runs)))
+        outside = walk_outside(log)
+        check("one walk: nothing a reader read lies outside a body held walked", not outside, "%d, the first: %r" % (len(outside), outside[:8]))
 
 
 def reader_no_drop_cases():
@@ -4452,7 +4833,9 @@ def capped_lean():
             cwd = os.getcwd()
             os.chdir(d)
             try:
-                said = draft.failing(fake, big, [])[1].stdout.strip()      # (as `alone` runs each try)
+                os.makedirs("gen")     # (through lean.sh, as `alone` runs each try; a gen/ file, which lean.sh does not hold to the allow-list)
+                shutil.copy(big, os.path.join("gen", "Big.lean"))
+                said = draft.failing(fake, os.path.join("gen", "Big.lean"), [])[1].stdout.strip()
             finally:
                 os.chdir(cwd)
             check("capped: draft.py runs Lean under a cap of 2 GB (memory.max %s)" % said, said == str(2 << 30), said)
@@ -4464,7 +4847,7 @@ def capped_lean():
             for m in re.finditer(r'"\$(LEAN|audit|bin/leanchecker)"( |$)', l):
                 if "--version" in l[m.end():m.end() + 10]:
                     continue
-                if not re.search(r'(capped(\.sh"?)?( --writes "\$\w+")?|sealed)$', l[:m.start()].rstrip()):
+                if not re.search(r'(capped(\.sh"?)?( --writes "\$\w+")?|sealed|lean\.sh"? "\$\w+")$', l[:m.start()].rstrip()):     # (lean.sh runs capped.sh --writes)
                     loose.append("%s:%d" % (f, i))
     check("capped: prove.sh, judge.sh and the network, exchange and Frames checks start no Lean uncapped", not loose, ", ".join(loose[:5]))
     # (QUEUE 78) and prove.sh runs every Lean after the library's, the audit and leanchecker only sealed
@@ -4537,7 +4920,13 @@ elif os.environ.get("ONLY") == "nodrop":     # (while working: docs/QUEUE.md ite
     CASES.append(claims_no_drop_cases)
     CASES.append(claims_window_cases)
     CASES.append(reader_no_drop_cases)
+    CASES.append(one_walk)
+    CASES.append(fable3_walk_reads)
     RED = []
+elif os.environ.get("ONLY") == "walk":     # (while working: the one walk, QUEUE 105, 110, 111; ONLY_LEAN=no: those with none)
+    CASES.append(one_walk)
+    CASES.append(fable3_walk_reads)
+    RED = [c for c in RED if c[0].startswith("fable3") and os.environ.get("ONLY_LEAN") != "no"]
 elif os.environ.get("ONLY") == "fable":     # (while working: QUEUE items 89 to 95's cases alone)
     CASES.append(fable_reads)
     CASES.append(allowlist_cases)
@@ -4547,6 +4936,14 @@ elif os.environ.get("ONLY") == "fable2":     # (while working: QUEUE items 97 to
     if os.environ.get("ONLY_LEAN") != "no":
         CASES.append(stale_used)
     RED = [c for c in RED if c[0].startswith("fable2") and os.environ.get("ONLY_LEAN") != "no"]
+elif os.environ.get("ONLY") == "fable3":     # (QUEUE items 105 to 113 and 92, the Fable review of 2cf947c: their cases alone; ONLY_LEAN=no: those with none)
+    CASES.append(held_parses)
+    CASES.append(one_walk)
+    CASES.append(fable3_walk_reads)
+    if os.environ.get("ONLY_LEAN") != "no":
+        CASES.append(fable3_stale)
+        CASES.append(fable3_check_sh)
+    RED = [c for c in RED if c[0].startswith("fable3") and os.environ.get("ONLY_LEAN") != "no"]
 elif os.environ.get("ONLY") == "red":     # (a gate's first step: every red case of RED alone, fail-fast; CONTRIBUTING.md)
     pass
 elif os.environ.get("ONLY") == "accepted":     # (while working: what a file read may be written with, alone)
@@ -4592,6 +4989,9 @@ elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every c
     CASES.append(claims_no_drop_cases)
     CASES.append(claims_window_cases)
     CASES.append(reader_no_drop_cases)
+    CASES.append(one_walk)
+    CASES.append(fable3_walk_reads)
+    CASES.append(held_parses)
     CASES.append(fable_reads)
     CASES.append(fable2_reads)
     CASES.append(accepted_cases)
@@ -4631,6 +5031,9 @@ else:
     CASES.append(claims_no_drop_cases)
     CASES.append(claims_window_cases)
     CASES.append(reader_no_drop_cases)
+    CASES.append(one_walk)
+    CASES.append(fable3_walk_reads)
+    CASES.append(held_parses)
     CASES.append(fable_reads)
     CASES.append(fable2_reads)
     CASES.append(accepted_cases)
@@ -4646,4 +5049,6 @@ else:
     CASES.append(contract_cache_cases)
     CASES.append(replay_key_cases)
     CASES.append(stale_used)
+    CASES.append(fable3_stale)
+    CASES.append(fable3_check_sh)
 sys.exit(run_cases([(f.__name__, f) for f in CASES] + red_cases()))

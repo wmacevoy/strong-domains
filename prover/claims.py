@@ -468,8 +468,14 @@ def main():
     WORDS.update([args.klass] + [w.split(":")[0] for w in args.also])
     builtin = probe([os.environ.get("CC", "cc"), "-print-resource-dir"], "-resource-dir") \
         or probe([os.environ.get("CC", "cc"), "-print-file-name=include"], "-isystem")
-    tu = ci.Index.create().parse(args.source, args=["-x", "c++", "-std=" + args.std] + ["-D" + d for d in args.define] + ["-I" + d for d in args.include] + builtin,
-                                 options=ci.TranslationUnit.PARSE_DETAILED_PROCESSING_RECORD)     # (its macros and #includes: claims_reader.grammar)
+    import subject      # (here, not above: it reads the class reader in, which a claims reader needs only for this)
+    subject.OWN_LIST.add(os.path.realpath(args.source))     # (held to accepted.claims_file, by claims_reader.grammar)
+    try:
+        tu = subject.parse(ci.Index.create(), args.source, ["-x", "c++", "-std=" + args.std] + ["-D" + d for d in args.define] + ["-I" + d for d in args.include] + builtin,
+                           options=ci.TranslationUnit.PARSE_DETAILED_PROCESSING_RECORD)     # (its macros and #includes: claims_reader.grammar;
+        # every file of the program's it includes held as a class's file is, subject.parse)
+    except subject.Unsupported as e:
+        sys.exit("proofs: REFUSED: %s" % e)
     errors = [d for d in tu.diagnostics if d.severity >= ci.Diagnostic.Error]
     if errors:
         sys.exit("proofs: %s does not compile: %s" % (args.source, errors[0].spelling))

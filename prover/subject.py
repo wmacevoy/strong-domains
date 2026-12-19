@@ -91,7 +91,7 @@ def with_pre(index, here, text, flags):
     condition means at the head of the body what it means after the parameters."""
     if "prooc_pre" in text.replace("\n".join(PRELUDE), ""):
         raise Unsupported("%s: the name prooc_pre is the generator's own" % here)
-    tu = index.parse(here, args=flags + PRE_FLAGS, unsaved_files=[(here, text)], options=0x200)
+    tu = parse(index, here, flags + PRE_FLAGS, unsaved_files=[(here, text)], options=0x200)
     data = text.encode("utf-8")
     adds = []
 
@@ -174,7 +174,7 @@ def needed_text(index, path, name, std, builtin, kinds=None, usrs=None, at=None)
     text, the offset of its name, its kind), by which subject_text checks the uses of it and in it."""
     prelude = "\n".join(PRELUDE) + "\n"
     content = prelude + open(path, encoding="utf-8").read()
-    tu = index.parse(path, args=["-x", "c++", "-std=" + std] + builtin + PRE_FLAGS, unsaved_files=[(path, content)], options=0x201)
+    tu = parse(index, path, ["-x", "c++", "-std=" + std] + builtin + PRE_FLAGS, unsaved_files=[(path, content)], options=0x201)     # (`path` held as it stands: `parse`)
     here = os.path.abspath(path)
 
     def find(cursor, spaces):
@@ -244,7 +244,8 @@ def bound_as_it_stands(index, out, chunks, flags, what, own):
     where it stands, or bound to nothing there, is refused too: it was not seen. The uses at one place
     (a system macro's expansion puts several there) are paired in order."""
     here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gen", "bound-as-it-stands.hpp")
-    tu = index.parse(here, args=flags, unsaved_files=[(here, "\n".join(out) + "\n")])
+    GENERATED.add(os.path.realpath(here))
+    tu = parse(index, here, flags, unsaved_files=[(here, "\n".join(out) + "\n")])
     errors = [d for d in tu.diagnostics if d.severity >= ci.Diagnostic.Error]
     if errors:
         raise Unsupported("%s: the text read does not compile (line %d: %s), so what its names bind to there cannot be seen"
@@ -366,8 +367,7 @@ def subject_text(index, path, name, std, builtin, function=False, uses=(), needs
     # (with where its includes are, under SUBJECT: a function that takes a window is not found by its
     # declaration where the window's header is not)
     include = ([("-I" + os.environ["SUBJECT"])] if os.environ.get("SUBJECT") else []) + TRUSTED_LAST
-    tu = index.parse(path, args=["-x", "c++", "-std=" + std] + builtin + include + PRE_FLAGS, options=0x201)     # keep going past errors; and macros
-    compiler_free(tu)
+    tu = parse(index, path, ["-x", "c++", "-std=" + std] + builtin + include + PRE_FLAGS, options=0x201)     # keep going past errors; and macros
     here = os.path.abspath(path)
     found = [(c, sp) for c, sp in find_class(tu.cursor, name, function=function)
              if c.location.file and os.path.abspath(c.location.file.name) == here]
@@ -497,13 +497,54 @@ def compiler_free(tu):
     """The file a TU was parsed from (whatever it is) and every file of the program's it includes (not a
     system header, not the prover's own), each held whole to the lists of accepted.py (its bytes,
     directives and tokens), then to clang_edge.compiler_chosen: no text that the compiler, its flags or a
-    header not read chooses (the Fable review of 2c30391, finding 3)."""
+    header not read chooses (the Fable review of 2c30391, finding 3). Called by `hold` alone."""
     files = [os.path.realpath(i.include.name) for i in tu.get_includes()]
     files = [os.path.realpath(tu.spelling)] + [f for f in dict.fromkeys(files) if not claims_reader.trusted(f)
                                                and not any(f.startswith(r + os.sep) for r in system_roots())]
     for f in files:
         accepted.program_file(tu, f)
     compiler_chosen(tu, files, COMMAND_LINE)
+    HELD.update(files)
+
+
+# The one way a file is read (the Fable review of 2cf947c, findings 12 and 13: a header `includes FILE`
+# names was held to the lists but not to compiler_chosen, and the file of `outside NAME file FILE` to
+# neither). Every translation unit a reader makes is made by `parse`, and every file of the program's
+# that unit holds (the file parsed, if it is the program's, and every file it includes that is not a
+# system header or the prover's own) is held by `hold`: parsed as it stands, by its own path, and held
+# with what it includes to accepted.py's lists and compiler_chosen. So a new route to a file (an option,
+# a reader) is held because it parses through here; test_prooc.py's `held_parses` asserts that nothing
+# under prover/ calls Clang's parse but `hold`, `parse` and the files it names as reading no program file.
+HELD = set()            # the files held, by real path, in this process
+GENERATED = set()       # the texts the prover writes and reads (the text read, `.read.hpp`): not the program's
+OWN_LIST = set()        # a file held to another list where it is parsed (a claims file: accepted.claims_file)
+
+
+def program_files(tu):
+    """The files of the program's in `tu`: the file parsed, if it is one, and each it includes."""
+    files = [tu.spelling] + [i.include.name for i in tu.get_includes()]
+    return [f for f in dict.fromkeys(os.path.realpath(x) for x in files)
+            if f not in GENERATED and f not in OWN_LIST and os.path.isfile(f) and not claims_reader.trusted(f)
+            and not any(f.startswith(r + os.sep) for r in system_roots())]
+
+
+def hold(index, path, args):
+    """`path`, a file of the program's, held as it stands (its text on disk, nothing before it), with every
+    file of the program's it includes: by accepted.py's lists and compiler_chosen (compiler_free).
+    `args`: the flags of the unit it was met in, so that it finds its includes as there."""
+    if os.path.realpath(path) in HELD:
+        return
+    include = ([("-I" + os.environ["SUBJECT"])] if os.environ.get("SUBJECT") else []) + TRUSTED_LAST     # (as subject_text finds a file's includes)
+    compiler_free(index.parse(path, args=list(args) + include, options=0x201))     # (keep going past errors; and macros)
+
+
+def parse(index, path, args, unsaved_files=None, options=0):
+    """Clang's translation unit of `path` (its text, or the unsaved one given), as Index.parse makes it,
+    after every file of the program's in it is held (`hold`). The one way a reader parses."""
+    tu = index.parse(path, args=args, unsaved_files=unsaved_files, options=options)
+    for f in program_files(tu):
+        hold(index, f, args)
+    return tu
 
 
 def no_specialization_of(tu, c):
@@ -523,8 +564,7 @@ def closed_text(index, path, base, std, builtin, classes=None):
     file, and every class of that file whose base it is, each as it stands, in its namespaces, in the
     order of the file. The reader takes the set to be the subclasses in the text read: these."""
     include = ([("-I" + os.environ["SUBJECT"])] if os.environ.get("SUBJECT") else []) + TRUSTED_LAST
-    tu = index.parse(path, args=["-x", "c++", "-std=" + std] + builtin + include + PRE_FLAGS, options=0x201)
-    compiler_free(tu)
+    tu = parse(index, path, ["-x", "c++", "-std=" + std] + builtin + include + PRE_FLAGS, options=0x201)
     here = os.path.abspath(path)
     found = [(c, sp) for c, sp in find_class(tu.cursor, base) if c.location.file and os.path.abspath(c.location.file.name) == here]
     if len(found) != 1:
@@ -614,8 +654,7 @@ def defined_text(index, path, name, std, builtin, only=False, usr=None, bodies=N
     given back, its cursor where it stands), so that subject_text checks what each use binds to (a use
     the file binds to nothing there, not compiling, is refused)."""
     include = ([("-I" + os.environ["SUBJECT"])] if os.environ.get("SUBJECT") else []) + TRUSTED_LAST
-    tu = index.parse(path, args=["-x", "c++", "-std=" + std] + builtin + include + PRE_FLAGS, options=0x201)
-    compiler_free(tu)
+    tu = parse(index, path, ["-x", "c++", "-std=" + std] + builtin + include + PRE_FLAGS, options=0x201)
     here = os.path.abspath(path)
     data = open(path, "rb").read()
     out = ["/* defined in %s: */" % os.path.basename(path)]

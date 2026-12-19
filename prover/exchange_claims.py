@@ -41,7 +41,7 @@ from clang.cindex import CursorKind as K, TypeKind as TK
 from clang_edge import configure_libclang, operator_of, probe
 import claims_reader   # noqa: E402
 import treefile
-from claims_reader import HOLDS_USR, conversion, int_type, no_specializations, of_trusted, strip, trusted, width
+from claims_reader import HOLDS_USR, REFERENCES, conversion, held, int_type, key, no_specializations, of_trusted, strip, trusted, width
 
 TERM_OPS = {"pub": ["bv64"], "key": [], "pair": ["term", "term"], "first": ["term"], "second": ["term"],
             "is_pub": ["term"], "number": ["term"], "seal": ["term", "term", "term"],
@@ -65,6 +65,10 @@ def in_file(c, name):
     return f is not None and trusted(f.name, name)       # (by its bytes, not its name alone: claims_reader.trusted)
 
 
+def same(a, b):
+    return a is not None and b is not None and a == b
+
+
 def lean(name):
     return "«%s»" % name
 
@@ -77,6 +81,25 @@ class Claim:
         self.vars = {}      # a declaration's USR: (its Lean name, its type: term, bvN, run, or obj:C)
         self.fresh = 0
         self.runs = set()   # the USRs of the runs' variables
+        self.used = set()   # the cursors read into the statement (claims_reader.key): the rest is held to NO_DROP
+
+    def took(self, *cs, whole=False):
+        """The cursors `cs` read into the statement (with all under each, if `whole`)."""
+        for c in cs:
+            if c is not None:
+                self.used.update(key(x) for x in (c.walk_preorder() if whole else [c]))
+
+    def took_call(self, e):
+        """A call read: the call, and its callee as written (`f`, `x.m`, C++'s pointer made of `f`), the
+        one child under it of what it calls; what it is called on and its arguments are read apart."""
+        self.took(e)
+        r = e.referenced
+        for c in e.get_children():
+            while c.kind == K.UNEXPOSED_EXPR and len(list(c.get_children())) == 1 and same(c.referenced, r):
+                self.took(c)
+                c = list(c.get_children())[0]
+            if c.kind in (K.DECL_REF_EXPR, K.MEMBER_REF_EXPR) and same(c.referenced, r):
+                self.took(c)
 
     def tmp(self):
         self.fresh += 1
@@ -128,6 +151,7 @@ class Claim:
 
     def expr(self, e, want=None):
         e = strip(e)
+        self.took(e)
         x = conversion(e)
         if x is not None:
             # a conversion is read only where it changes nothing a claim could tell (a bool made a bool),
@@ -137,6 +161,7 @@ class Claim:
             if dst == "bool" and x.type.get_canonical().kind == TK.BOOL:
                 return self.expr(x, want)
             lit = strip(x)
+            self.took(lit)
             if dst.startswith("bv") and lit.kind == K.INTEGER_LITERAL:
                 n = int("".join(t.spelling for t in lit.get_tokens()).lower().rstrip("ul"), 0)
                 return "(%d#%s)" % (n % (1 << int(dst[2:])), dst[2:]), dst, False
@@ -251,12 +276,14 @@ class Claim:
         o = strip(list(ch[0].get_children())[0]) if ch and ch[0].kind == K.MEMBER_REF_EXPR and list(ch[0].get_children()) else None
         if o is None or o.kind != K.DECL_REF_EXPR or o.referenced.get_usr() not in self.runs:
             refuse(e, "a run's method called on something other than a run's loop variable")
+        self.took(o)
         return self.vars[o.referenced.get_usr()][0]
 
     def call(self, e, want):
         r = e.referenced
         if r is None:
             refuse(e, "a call of nothing this reads")
+        self.took_call(e)
         if r.kind == K.FUNCTION_DECL and in_file(e, "term.h") and r.spelling in TERM_OPS:
             args = list(e.get_arguments())
             parts = [self.expr(a, t if t.startswith("bv") else None) for a, t in zip(args, TERM_OPS[r.spelling])]
@@ -269,8 +296,10 @@ class Claim:
         if r.kind == K.FUNCTION_DECL and in_file(e, "runs.h") and r.spelling == "has":
             lst, t = list(e.get_arguments())
             lst = strip(lst)
+            self.took(lst)
             if lst.kind != K.CALL_EXPR or lst.referenced is None or lst.referenced.spelling not in LISTS or not in_file(lst, "runs.h"):
                 refuse(e, "has( list, t ) of a list that is not a run's (%s)" % ", ".join(LISTS))
+            self.took_call(lst)
             w = self.run_of(lst)
             x = self.expr(t)
             if x[1] != "term":
@@ -337,6 +366,7 @@ class Claim:
         c, rest = strip(cursors[0]), cursors[1:]
         if c.kind == K.CALL_EXPR and c.referenced is not None and c.referenced.get_usr() == HOLDS_USR \
                 and of_trusted(c.referenced, "HOLDS", "forall.h"):
+            self.took_call(c)
             t, opt = self.prop(list(c.get_arguments())[0])
             p = "Network.Holds %s" % t if opt else t
             after = self.stmts(rest, outer)
@@ -350,6 +380,12 @@ class Claim:
             if len(v) != 1:
                 refuse(c, "a declaration of other than one variable")
             v = v[0]
+            # (the Fable review of 2cf947c, finding 1: `Receiver& q = r;` was read as a copy; finding 2,
+            # `static Sender s;`, is claims_reader.held's)
+            if v.type.get_canonical().kind in REFERENCES:
+                refuse(c, "a reference (`%s`): a claim's variable is a value of its own, and a reference is "
+                          "another name for one" % v.type.spelling)
+            self.took(c, v)
             ty = self.type_of(v.type, v)
             init = [x for x in v.get_children() if x.kind not in (K.TYPE_REF, K.NAMESPACE_REF, K.TEMPLATE_REF)]
             name = lean(v.spelling)
@@ -359,6 +395,7 @@ class Claim:
                 if made is not None and made.kind == K.CALL_EXPR and made.referenced is not None and made.referenced.kind == K.CONSTRUCTOR:
                     if list(made.get_arguments()):
                         refuse(c, "an end made with arguments")
+                    self.took(made)
                     self.vars[v.get_usr()] = (name, ty)
                     return "Network.After %s.new fun %s =>\n  %s" % (klass, name, self.stmts(rest, outer))
                 x = self.expr(init[0]) if init else (None, None, True)
@@ -397,6 +434,8 @@ class Claim:
             refuse(c, "a method called on something other than an end made here")
         if o.referenced.get_usr() in outer:
             refuse(c, "a method that changes an end made outside the loop it is called in")
+        self.took_call(c)
+        self.took(o)
         self.no_fuel(c, klass, r.spelling)
         name = self.vars[o.referenced.get_usr()][0]
         args = self.args(c, r)
@@ -411,6 +450,7 @@ class Claim:
         over = [strip(c) for c in parts if c.kind not in (K.VAR_DECL, K.COMPOUND_STMT)]
         if len(var) != 1 or len(body) != 1 or len(over) != 1:
             refuse(s, "a loop that is not `for ( T x : ... ) { ... }`")
+        self.took(s, var[0], body[0], over[0], *claims_reader.ProofReader.each(var[0]))
         var, body, over = var[0], list(body[0].get_children()), over[0]
         inside = outer | {u for u, (_, t) in self.vars.items() if t.startswith("obj:")}
         name = lean(var.spelling)
@@ -420,6 +460,9 @@ class Claim:
             ends = re.match(r"runs<(\w+), (\w+)>$", over.type.get_canonical().spelling)
             if ends is None or list(ends.groups()) != list(self.ends):
                 refuse(s, "runs of other ends than the file's own (%s)" % ", ".join(self.ends))
+            if list(over.get_arguments()):
+                refuse(s, "runs<A, B>( ... ) of arguments")
+            self.took(over, whole=True)
             self.vars[var.get_usr()] = (name, "run")
             self.runs.add(var.get_usr())
             a, b = self.ends.items()
@@ -430,12 +473,14 @@ class Claim:
             # every term the network can make of what it has seen (docs/QUEUE.md item 56, G12)
             if self.type_of(var.type, var) != "term":
                 refuse(s, "a loop over w.known() whose variable is not a Strong::Term")
+            self.took_call(over)
             w = self.run_of(over)
             self.vars[var.get_usr()] = (name, "term")
             return "∀ %s : Network.Term, Network.Knows %s.seen %s →\n  %s" % (name, w, name, self.stmts(body, inside))
         if over.kind == K.CALL_EXPR and over.referenced is not None and over.referenced.spelling in LISTS and in_file(over, "runs.h"):
             if self.type_of(var.type, var) != "term":
                 refuse(s, "a loop over a run's list whose variable is not a Strong::Term")
+            self.took_call(over)
             w = self.run_of(over)
             self.vars[var.get_usr()] = (name, "term")
             return "∀ %s ∈ %s.%s,\n  %s" % (name, w, over.referenced.spelling, self.stmts(body, inside))
@@ -454,6 +499,7 @@ class Claim:
             ty = self.type_of(var.type, var)
             if not ty.startswith("bv"):
                 refuse(s, "a loop over all<T>() of other than an unsigned number, in an exchange's claims (not yet: a bool)")
+            self.took(over, whole=True)     # (made_by: the range is this one call of no argument, as itself)
             self.vars[var.get_usr()] = (name, ty)
             return "∀ %s : BitVec %s,\n  %s" % (name, ty[2:], self.stmts(body, inside))
         refuse(s, "a loop over something other than runs<A, B>(), a run's list, or all<T>()")
@@ -462,7 +508,10 @@ class Claim:
         body = [c for c in self.fn.get_children() if c.kind == K.COMPOUND_STMT]
         if len(body) != 1:
             refuse(self.fn, "a CLAIM with no body")
-        return self.stmts(list(body[0].get_children()), set())
+        text = self.stmts(list(body[0].get_children()), set())
+        self.took(body[0])
+        held(body[0], self.used, "CLAIM( %s )" % self.fn.spelling[len("claim_"):], "owed", refuse)
+        return text
 
 
 def main():
@@ -483,8 +532,14 @@ def main():
     configure_libclang()
     builtin = probe([os.environ.get("CC", "cc"), "-print-resource-dir"], "-resource-dir") \
         or probe([os.environ.get("CC", "cc"), "-print-file-name=include"], "-isystem")
-    tu = ci.Index.create().parse(args.source, args=["-x", "c++", "-std=" + args.std] + ["-I" + d for d in args.include] + builtin,
-                                 options=ci.TranslationUnit.PARSE_DETAILED_PROCESSING_RECORD)     # (its macros and #includes: claims_reader.grammar)
+    import subject      # (here, not above: it reads the class reader in, which a claims reader needs only for this)
+    subject.OWN_LIST.add(os.path.realpath(args.source))     # (held to accepted.claims_file, by claims_reader.grammar)
+    try:
+        tu = subject.parse(ci.Index.create(), args.source, ["-x", "c++", "-std=" + args.std] + ["-I" + d for d in args.include] + builtin,
+                           options=ci.TranslationUnit.PARSE_DETAILED_PROCESSING_RECORD)     # (its macros and #includes: claims_reader.grammar;
+        # every file of the program's it includes held as a class's file is, subject.parse)
+    except subject.Unsupported as e:
+        sys.exit("exchange claims: REFUSED: %s" % e)
     errors = [d for d in tu.diagnostics if d.severity >= ci.Diagnostic.Error]
     if errors:
         sys.exit("exchange claims: %s does not compile: %s" % (args.source, errors[0].spelling))

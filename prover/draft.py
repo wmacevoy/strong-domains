@@ -287,14 +287,14 @@ def alone(lean, c, owed, unfold, path, workers=4, tried=None, second=frozenset()
         return {n for n in pool.map(one, names if tried is None else [n for n in names if n in tried]) if n}
 
 
-CAPPED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "capped.sh")
+LEAN_SH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "lean.sh")     # every run of Lean on a file: the allow-list, then sealed
 
 
 def run_lean(lean, path, timeout=None):
     """One run of Lean on the file at path, from the domain's build/, under a 2 GB cap of its own,
-    writing nothing (capped.sh --writes): several run at once (`alone`)."""
+    held to the allow-list and writing nothing (lean.sh): several run at once (`alone`)."""
     with tempfile.TemporaryDirectory(dir="build" if os.path.isdir("build") else ".") as own:      # sealed, as prove.sh's: it imports proofs
-        return subprocess.run(["sh", CAPPED, "--writes", own, lean, path], capture_output=True, text=True, env=dict(os.environ, LEAN_PATH="build"), timeout=timeout)
+        return subprocess.run(["sh", LEAN_SH, own, lean, "--draft", path], capture_output=True, text=True, env=dict(os.environ, LEAN_PATH="build"), timeout=timeout)
 
 
 def failing(lean, path, owed, timeout=None):
@@ -371,13 +371,14 @@ the last error.
 CHECK = """#!/bin/sh
 # Compiles the draft here, from the domain's build/, and says what {name} rests on.
 here=$(cd "$(dirname "$0")" && pwd)
-cp "$here/{klass}Proof.lean" "$here/.check.lean"
-printf '\n#print axioms {klass}.Proof.{name}\n' >> "$here/.check.lean"
 # Only each error, with its lines, then what it rests on, on one line (Lean wraps a long list of
 # axioms): Lean's warnings on the rest of the file can be long enough that what reads this sees them
 # and not the errors.
-# under a memory cap of its own (the owner, 2026-12-14: 2G a run), so that several checks may run at once
-cd "{build}" && LEAN_PATH=. sh "{capped}" "{lean}" "$here/.check.lean" > "$here/.check.out" 2>&1
+# under a memory cap of its own (the owner, 2026-12-14: 2G a run), so that several checks may run at once;
+# held to the allow-list and sealed, writing nothing (lean.sh: the Fable review of 2cf947c, finding 14)
+own=$(mktemp -d "{build}/.writes.XXXXXX")
+cd "{build}" && LEAN_PATH=. PROVER_PARSE="{parse}" PYTHON="{python}" sh "{leansh}" "$own" "{lean}" --draft --axioms {klass}.Proof.{name} "$here/{klass}Proof.lean" > "$here/.check.out" 2>&1
+rm -rf "$own"
 grep -A8 "error" "$here/.check.out" | head -80
 tail -n 4 "$here/.check.out" | tr '\\n' ' ' | sed 's/.*\\('"'"'{klass}.Proof.{name}'"'"' d\\)/\\1/'; echo
 """
@@ -416,7 +417,8 @@ def briefs(c, owed, left, lean, tries=12):
         d = os.path.abspath(os.path.join("build", "left", c, name))
         os.makedirs(d, exist_ok=True)
         shutil.copy("proofs/%sProof.lean" % c, os.path.join(d, "%sProof.lean" % c))
-        open(os.path.join(d, "check.sh"), "w").write(CHECK.format(name=name, klass=c, build=os.path.abspath("build"), capped=CAPPED,
+        open(os.path.join(d, "check.sh"), "w").write(CHECK.format(name=name, klass=c, build=os.path.abspath("build"), leansh=LEAN_SH,
+                                                                  parse=os.environ.get("PROVER_PARSE", ""), python=sys.executable,
                                                                   lean=os.path.abspath(lean) if os.sep in lean else lean))
         open(os.path.join(d, "BRIEF.md"), "w").write(BRIEF.format(
             file=os.path.join(d, "%sProof.lean" % c), name=name, statement=st, check=os.path.join(d, "check.sh"),
@@ -589,7 +591,8 @@ def exchange_briefs(x, thms, left, lean):
         d = os.path.abspath(os.path.join("build", "left", c, name))
         os.makedirs(d, exist_ok=True)
         shutil.copy("proofs/%sProof.lean" % c, os.path.join(d, "%sProof.lean" % c))
-        open(os.path.join(d, "check.sh"), "w").write(CHECK.format(name=name, klass=c, build=os.path.abspath("build"), capped=CAPPED,
+        open(os.path.join(d, "check.sh"), "w").write(CHECK.format(name=name, klass=c, build=os.path.abspath("build"), leansh=LEAN_SH,
+                                                                  parse=os.environ.get("PROVER_PARSE", ""), python=sys.executable,
                                                                   lean=os.path.abspath(lean) if os.sep in lean else lean))
         open(os.path.join(d, "BRIEF.md"), "w").write(XBRIEF.format(
             file=os.path.join(d, "%sProof.lean" % c), name=name, statement=st, check=os.path.join(d, "check.sh"),

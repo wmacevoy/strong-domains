@@ -21,7 +21,7 @@ import sys
 import cxx
 import clang_edge
 from clang_edge import ASSERT_FAILS, NO_ASSERT, declared_at, Unsupported, in_system, operator_of
-from claims_reader import attribute_at, bare as bare_type, judged, key as cursor_key, only_child, step, widening
+from claims_reader import bare as bare_type, held, key as cursor_key, only_child, step, widening
 from cxxtypes import ABI_V4, OPTIONS, OWN, READ, USED, BytesT, CipherT, ClassT, ClosedT, GenT, Int, TermT, TextT
 from cxx import (Byte, Call, Getter, Cmp, Compl, Conv, Count, Div, Elem, Lit, LNot, Logic, Name, NonZero,
                  OtherCall, Made, FieldDo, LocalDo, Paren, Bin, SignedBin, Shift, Size, TermOp, Truth, Value,
@@ -178,9 +178,9 @@ def copies(start, end):
 
 
 def no_drop(body, tree, what, also=()):
-    """Refused: a cursor under `body` (a cursor read into `tree`) that no node of the tree consumes, nor
-    is one of `also`, and that is not on claims_reader.NO_DROP for this reader; and any attribute
-    (claims_reader.attribute_at). `what`: what was read, for the message."""
+    """A body (a cursor read into `tree`), through claims_reader.held, the one walk every reader's C++
+    goes through: refused, a cursor no node of the tree consumes, nor one of `also`, nor on
+    claims_reader.NO_DROP for this reader. `what`: what was read, for the message."""
     used = {cursor_key(c) for c in also}
     for n in nodes_in(tree):
         if isinstance(n.place, Place):
@@ -188,24 +188,13 @@ def no_drop(body, tree, what, also=()):
         for c, whole in MADE_OF.get(id(n), (None, []))[1]:
             used.update(cursor_key(x) for x in c.walk_preorder()) if whole else used.add(cursor_key(c))
 
-    t = attribute_at(body)
-    if t is not None:
-        refuse(body, "in %s, an attribute (`%s`): what is read is read as written, and an attribute is not read" % (what, t.spelling))
-
-    def check(c, up):
-        why = judged(c, up, used)
-        if why is None and c.kind == CK.CXX_THIS_EXPR and up and up[-1][1] == "consumed" and up[-1][0].kind == CK.MEMBER_REF_EXPR:
-            why = "this of a member"        # `this` a member is reached through: the member's node says this object's
-        if why is None and callee(c, up):
-            why = "callee"          # the method or function a call names: the call's node says which (what it is called on is read apart)
-        if why is None:
-            text = " ".join(t.spelling for t in c.get_tokens()) or "(no text: made by C++ unasked)"
-            refuse(c, "in %s, `%s` is parsed but read into nothing in the model (%s, of type `%s`): every part of "
-                      "what is read is read, or is a step that changes no value (docs/QUEUE.md item 71)"
-                      % (what, text, c.kind.name, c.type.spelling))
-        for x in c.get_children():
-            check(x, up + [(c, why)])
-    check(body, [])
+    def more(c, up):
+        if c.kind == CK.CXX_THIS_EXPR and up and up[-1][1] == "consumed" and up[-1][0].kind == CK.MEMBER_REF_EXPR:
+            return "this of a member"       # `this` a member is reached through: the member's node says this object's
+        if callee(c, up):
+            return "callee"         # the method or function a call names: the call's node says which (what it is called on is read apart)
+        return None
+    held(body, used, what, "in the model", refuse, more)
 
 
 def named_in(c, only):
@@ -1942,10 +1931,10 @@ class BodyReader:
                         break
                     self.head.add(cursor_key(x))
             for i, s in enumerate(inner):
-                # A call of the system's, of literals alone, just before the process ends: it says
-                # why (`fprintf( stderr, "..." ); exit( 1 );`). It reads nothing of the program's,
-                # and nothing after it is looked at: what it writes is trusted to be its own.
-                if (system_call(unparen(s)) is not None and plain_arguments(unparen(s)) and i + 1 < len(inner)
+                # A call of the system's that writes a string literal, just before the process ends: it
+                # says why (`fprintf( stderr, "..." ); exit( 1 );`). It reads nothing of the program's,
+                # and nothing after it is looked at: what it writes is trusted to be its own (said_only).
+                if (said_only(unparen(s)) and i + 1 < len(inner)
                         and is_end(inner[i + 1]) and not self.in_ctor):
                     stmts.append(consumes(Skip(place=where(s)), s, whole=True))     # (nothing of it is read: so all of it)
                     continue
@@ -2965,6 +2954,34 @@ def literals_only(c, made=False):
     return True
 
 
+# What may stand, unread, just before the process ends (BodyReader.stmt): a call that writes one string
+# literal whole, to stderr or stdout. Each reads the literal to its end and nothing else, so it can commit
+# no memory error; a call of other literals may (the Fable review of 2cf947c, finding 9: `fwrite( "x", 1,
+# 4000, stderr )` reads 4000 bytes of 2). Each: its arguments, in order ("text" a string literal, with no
+# `%` where it is a format; "stream" stderr or stdout).
+SAID = {"fputs": ("text", "stream"), "puts": ("text",), "fprintf": ("stream", "format"), "printf": ("format",)}
+
+
+def said_only(c):
+    """Whether c is a call of SAID, its arguments as listed there."""
+    name = system_call(c, SAID)
+    if name is None:
+        return False
+    args = list(c.get_arguments())
+    if len(args) != len(SAID[name]):
+        return False
+    for a, what in zip(args, SAID[name]):
+        while a.kind in (CK.UNEXPOSED_EXPR, CK.PAREN_EXPR) and len(list(a.get_children())) == 1:
+            a = list(a.get_children())[0]
+        if what == "stream":
+            if not (a.kind == CK.DECL_REF_EXPR and a.referenced is not None and a.referenced.kind == CK.VAR_DECL
+                    and in_system(a.referenced.location) and a.spelling in ("stderr", "stdout")):
+                return False
+        elif a.kind != CK.STRING_LITERAL or (what == "format" and "%" in a.spelling):
+            return False
+    return True
+
+
 def plain_arguments(c):
     """Whether every argument of a call is made of literals and names the system declares alone
     (literals_only): so the call reads nothing of the program's, and no memory outside."""
@@ -3654,6 +3671,13 @@ def read_method(cursor, klass):
     if term is None and std_held(rt):
         refuse(cursor, "a method that gives back text (not yet: a copy of it, by value)")
     unread = rt.get_canonical().kind == TK.RECORD and term is None
+    if written_of(rt):
+        # What is given back is not read, so its model leaves the object as it was; a window that may be
+        # written lets the caller write the class's own bytes after, past its invariant (the Fable review of
+        # 2cf947c, finding 8: `place()` gave back the byte the invariant keeps below 4, set to 200).
+        refuse(cursor, "a method that gives back a window that may be written (`%s`): what it gives back is not "
+                       "read, and its caller may write the bytes it reaches, the class's own among them; give "
+                       "back a window of `const unsigned char*`, or take one lent" % rt.spelling)
     m = cxx.Method(cursor.spelling, cursor.is_const_method(), cursor.access_specifier == ci.AccessSpecifier.PUBLIC,
                    None if rt.get_canonical().kind == TK.VOID or unread else term or typ(klass, rt, cursor), place=where(cursor))
     m.decl = declared_at(cursor)
@@ -4106,8 +4130,11 @@ def read_whole(cursor, closed=None):
             k.fields[-1].decl = declared_at(c)
         elif kind == CK.CONSTRUCTOR:
             if ctor_copy(c):
-                if any(t.spelling in ("delete", "default") for t in c.get_tokens()):
-                    continue        # C++'s own (it copies each field), or none
+                # C++'s own (it copies each field), or none: `= default` or `= delete` as the declaration's own
+                # end, as Clang says it; not a `default` or `delete` among its tokens (the Fable review of 2cf947c,
+                # finding 10: a body's `switch`'s `default:` passed a copy constructor of its own unread)
+                if c.is_default_method() or c.is_deleted_method():
+                    continue
                 refuse(c, "a copy or move constructor written out (not read)")
             # Its parameters as a method's are: numbers, and views (a pointer to const bytes and their number).
             m = cxx.Method("new", False, True, None, place=where(c))
@@ -4282,6 +4309,8 @@ def read_factory(c, k, kc):
     if words[:len(want)] != want or words[len(want):] not in ([], [";"]):
         refuse(stmts[-1], "a `checked` that does not end by `return %s( %s );`, its parameters as they were given"
                % (k.name, ", ".join(n for n, _ in m.params)))
+    # (its last line read by its words alone, each of them: so every cursor under it, through the one walk)
+    no_drop(stmts[-1], [], "the last line of %s" % m.name, also=list(stmts[-1].walk_preorder()))
     for x in stmts[:-1]:
         parts = list(x.get_children())
         if x.kind != CK.IF_STMT or len(parts) != 2 or not any(v.kind == CK.CXX_THROW_EXPR for v in parts[1].walk_preorder()):

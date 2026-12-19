@@ -203,9 +203,10 @@ def compiler_chosen(tu, files, allowed=()):
     So, in those files:
     - no name of a macro the compiler defines itself (Clang's: its definition is in no file; the list is
       Clang's own, not written here), anywhere;
-    - a conditional (`#if`, `#ifdef`, `#elif`, ...) tests only names some one of the files #defines, or
-      `allowed` (the macros the prover gives on the command line, pre and post, which every reading gives alike),
-      and #defines outside a conditional on that name: `#ifndef X / #define X 1 / #endif` is a default a
+    - a conditional (`#if`, `#ifdef`, `#elif`, ...) tests only names its own file #defines, outside any
+      conditional, on an earlier line, and no file #undefs (but pre, post and the contracts' flags);
+      in a conditional on __cpp_contracts, an #undef only of those; `allowed` (the macros the prover gives on the command
+      line, pre and post) only in the shim `#ifndef pre` / `#define pre( condition )` / `#endif`: `#ifndef X / #define X 1 / #endif` is a default a
       build's -DX=0 overrides (the fresh review of QUEUE 97 to 102, F4), but for the file's include guard
       (its first directive `#ifndef X`, its second `#define X`, its last the `#endif` of the first);
     - an #include's operand names no macro the compiler defines (`#include NAME( __GNUC__ )`: F3);
@@ -272,13 +273,56 @@ def compiler_chosen(tu, files, allowed=()):
         for word, words, line in items[f]:
             if "assert" in words or "assert_perror" in words:
                 raise Unsupported("%s:%d: %s" % (os.path.basename(f), line, NO_ASSERT))
-    plain, flags = set(allowed), set()
+    # A conditional on a name the prover gives on the command line (pre, post, prooc_pre: every reading
+    # defines them, a build with no flag does not) only as the shim that makes the name nothing where it
+    # is not yet a macro, `#ifndef pre` / `#define pre( condition )` / `#endif` and nothing else: then the
+    # text after is the same either way. Any other (`#ifdef pre` choosing one class or another) is what a
+    # build's flags choose (the Fable review of 2cf947c, finding 11). Until 2026-12-18 such a name could be
+    # tested like a name a file defines.
+    shims = set()
+    for f in files:
+        its = [it for it in items[f] if it[0]]
+        for n in range(len(its) - 2):
+            (w0, a0, l0), (w1, a1, _), (w2, _, _) = its[n], its[n + 1], its[n + 2]
+            if w0 == "ifndef" and len(a0) == 1 and a0[0] in allowed and w1 == "define" and a1[:2] == [a0[0], "("] \
+                    and a1[-1] == ")" and len(a1) in (3, 4) and w2 == "endif":
+                shims.add((f, l0))
+    plain, flags = set(), set()
     for f, (word, words, line), inside in groups({CONTRACTS}):
         if word == "define" and words:
             (flags if inside and words[0] not in ("pre", "post") else plain).add(words[0])
     flags -= plain
     dflt = defaulted() - set(allowed)
     plain -= dflt
+    # A name a conditional tests is #defined in the same file, outside any conditional, on an earlier line,
+    # and no file #undefs it: then the text the prover reads and the text a build compiles take one group,
+    # whatever a build's -D says (the file's own #define comes after the flag's and wins) and whatever the
+    # compiler (an #undef under __cpp_contracts made a name defined for Clang and not for g++ -fcontracts;
+    # a #define after the test was a default a -D overrides: the fresh review of the fixes of 2026-12-18,
+    # F1 and F2).
+    before = {}
+    tests = {w for f in files for (word, words, line) in items[f] if word in CONDITIONALS for w in tested(words)}
+    for f in files:
+        its = [it for it in items[f] if it[0]]
+        guard = len(its) >= 2 and its[0][0] == "ifndef" and len(its[0][1]) == 1 and its[1][0] == "define" \
+            and its[1][1][:1] == its[0][1] and its[-1][0] == "endif"
+        depth, seen = 0, set()
+        for n, (word, words, line) in enumerate(its):
+            if guard and n == 0:      # (the include guard's own test)
+                before[(f, line)] = {words[0]}
+                depth = 1
+                continue
+            if word in ("if", "ifdef", "ifndef", "elif", "elifdef", "elifndef"):
+                before[(f, line)] = set(seen)
+            if word in ("if", "ifdef", "ifndef"):
+                depth += 1
+            elif word == "endif":
+                depth -= 1
+            elif word == "define" and words and depth == (1 if guard else 0):
+                seen.add(words[0])
+            elif word == "undef" and words and words[0] in tests and words[0] not in ("pre", "post") and words[0] not in flags:
+                raise Unsupported("%s:%d: #undef %s, a name a conditional tests: what it chooses changed partway through "
+                                  "the text, where the compiler's own names (__cpp_contracts) may choose" % (os.path.basename(f), line, words[0]))
     for f, (word, words, line), inside in groups({CONTRACTS} | flags):
         at = "%s:%d" % (os.path.basename(f), line)
         if word in ("", "define", "undef") or word not in CONDITIONALS:
@@ -289,18 +333,28 @@ def compiler_chosen(tu, files, allowed=()):
                                       "compiler may build the program" % (at, w))
                 if w in flags:
                     raise Unsupported("%s: %s, which is #defined only under __cpp_contracts: what the compiler chooses" % (at, w))
-        if inside and not (word in ("else", "endif", "undef") or word in CONDITIONALS
+        if inside and not (word in ("else", "endif") or word in CONDITIONALS
+                           or (word == "undef" and words and (words[0] in ("pre", "post") or words[0] in flags))
                            or (word == "define" and words and (words[0] in ("pre", "post") or words[0] in flags)
                                and (len(words) == 1 or (words[1] == "(" and words[-1] == ")" and ")" not in words[:-1])))):
             raise Unsupported("%s: in a conditional on __cpp_contracts, what is not a #define of pre, post or a flag with no "
                               "body: what the compiler chooses there is more than the contracts' shim" % at)
         if word in CONDITIONALS:
             for w in tested(words):
+                if w in allowed:
+                    if (f, line) in shims:
+                        continue
+                    raise Unsupported("%s: #%s tests %s, a name the prover defines on its command line and a build with no "
+                                      "flag does not: only `#ifndef %s` / `#define %s( condition )` / `#endif` is read, the "
+                                      "same text either way" % (at, word, w, w, w))
                 if w in builtin:
                     raise Unsupported("%s: #%s tests %s, a macro the compiler defines: the compiler chooses what is read" % (at, word, w))
                 if w in dflt:
                     raise Unsupported("%s: #%s tests %s, which a file #defines only where it is not yet defined: a "
                                       "default, which a build's -D%s overrides" % (at, word, w, w))
+                if w in plain and w not in before.get((f, line), ()):
+                    raise Unsupported("%s: #%s tests %s, which this file does not #define, outside a conditional, before "
+                                      "the test: until then a build's -D%s chooses what is read" % (at, word, w, w))
                 if w not in plain and w != CONTRACTS and w not in flags:
                     raise Unsupported("%s: #%s tests %s, which no file of the program read here defines: the compiler, a "
                                       "flag or a header not read decides it, and what is read here may not be what is "

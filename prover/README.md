@@ -263,9 +263,16 @@ Chosen on purpose (SE1/U4), and all of it outside the proof:
   program's it includes, a macro the compiler defines itself (`__GNUC__`, `__clang__`, ...: the list
   is Clang's own), named anywhere, and a conditional (`#if`, `#ifdef`, ...) that tests a name no file
   read defines (the compiler's, a `-D` flag's, or one a header not read would give), but for the
-  contracts' shim (`#ifndef __cpp_contracts`, defining only `pre`, `post` and flags with no body), or a
+  contracts' shim (`#ifndef __cpp_contracts`, defining only `pre`, `post` and flags with no body), or that
+tests `pre`, `post` or `prooc_pre` (the prover's own `-D` names, which every reading defines and a build
+with no flag does not) other than as `#ifndef pre` / `#define pre( condition )` / `#endif` (since
+2026-12-18, the Fable review of 2cf947c, finding 11: `#ifdef pre` chose a safe class for the prover and an
+unsafe one for g++), or a
 name a file defines only as a default (`#ifndef W / #define W 1`, which `-DW=0` overrides; an include
-guard aside); an `#include` whose name is made of the compiler's macro; and a declaration named `pre` or
+guard aside), or a name its own file does not `#define`, outside a conditional, on a line before the
+test (a later `#define` is a default a build's `-D` overrides), an `#undef` of a name a conditional tests,
+and in a conditional on `__cpp_contracts` an `#undef` but of `pre`, `post` and the contracts' flags (an `#undef` under `__cpp_contracts` made a name defined for Clang and not for
+`g++ -fcontracts`: the fresh review of the fixes of 2026-12-18, F1, F2); an `#include` whose name is made of the compiler's macro; and a declaration named `pre` or
 `post`, which the prover's `-Dpre(x)=` erases where it is called (the fresh review of QUEUE 97 to 102,
 F3, F4, F6). And
   `prove.sh` refuses a `$CXX` whose target differs from Clang's in a type's size, a char's bits or
@@ -305,7 +312,16 @@ after a comment, `assert`, `%:`), and the next review found the next form.
 program read (the file a class or function is read from where it stands, a model of `model/`, and
 every file of the program's either includes: not a system header, not a header of the prover's own,
 known by its bytes) is held to it whole, and every claims file, which may hold `#include` alone of the
-directives. What each accepted directive and macro then means is checked where it is read: the names a
+directives. **One way in** (since 2026-12-18, the Fable review of 2cf947c, findings 12 and 13: a header
+`includes FILE` names was held to this list but not to `compiler_chosen`, and read after the prover's
+prelude, whose `PROOC_INSIDE` it could test; the file of `outside NAME file FILE` was held to neither):
+every translation unit a reader makes is made by `subject.parse`, and every file of the program's in it
+is held by `subject.hold`, parsed as it stands by its own path with nothing before it, to these lists
+and `compiler_chosen` together, whatever route reached it (the class's file, `uses`, `needs`, `outside`,
+`includes`, `closed`, `defined`, `buffer`, a model of `model/`, a file a claims file includes).
+`test_prooc.py`'s `held_parses` fails on any Clang parse under `prover/` outside it but those it names
+with why (the lint, which reads the program around; `reading.py` and `cxxtree.py`, which read the text
+`prooc.py` held, after it; Clang's probes). What each accepted directive and macro then means is checked where it is read: the names a
 conditional tests (`clang_edge.compiler_chosen`: a name some file read defines, not as a default, or
 the contracts' shim), the macros the text read uses (`subject.no_program_macros`: the prover's own,
 and the system's below), what a claims file includes and declares (`claims_reader.grammar`). The lists
@@ -336,8 +352,14 @@ of them writes is refused.
 --no-drop-table`). Once a body, a claim, a constructor's initializer, the invariant, a `pre( ... )`, a
 `checked`'s tests or a byte getter is read, every cursor Clang parsed under it is consumed by a node of
 the tree read (each node records the cursors it was made of), or is one of these, or the reading is
-refused (`no_drop`, in each reader; QUEUE 70, 71). No attribute stands there (`[[ ]]`, `alignas`:
-`claims_reader.attribute_at`, both readers), since libclang shows a cursor for only some. The class
+refused. Each reader (the class reader, the claims reader, an exchange's claims reader) reads a body
+through one walk, `claims_reader.held`, and no other (QUEUE 70, 71; the exchange's claims reader had
+none until 2026-12-18, the Fable review of 2cf947c, findings 1 and 2); `test_prooc.py`'s `one_walk`
+holds it, by the readers' words and by watching each run on the samples. The walk refuses, besides,
+any declaration under the body that is `static`, `extern` or `thread_local` (made once, not each
+time what is read runs). No attribute stands there (`[[ ]]`, `alignas`: `claims_reader.attribute_at`),
+since libclang shows a cursor for only some. An exchange's claims refuse a reference besides (`Receiver&
+q = r;` was read as a copy). The class
 reader's two of its own are for what its nodes say without a cursor of their own: which function a
 call calls, and the object a member is of.
 
@@ -453,9 +475,12 @@ its file's own `#include <cstdlib>`, whose standard headers are carried before i
 `sample/made/latch.h`). `assert` was read so until 2026-12-18 and is refused since (QUEUE 103: a
 build with `NDEBUG` compiles it away). Its model gives back that the process
 ended, and nothing is owed of the state it leaves, since nothing of the program runs after it; what
-follows it may rest on it. Just before an end, a call of the system's whose
-arguments are literals (`fprintf( stderr, "..." );`) is passed over: it says why, and reads nothing
-of the program's. The comparison stops where the C++ ends, and both say so (`model/Fuse.hpp`). **Not yet:**
+follows it may rest on it. Just before an end, a call of the system's that writes one string literal
+whole to `stderr` or `stdout` (`fputs( "...", stderr )`, `fprintf( stderr, "..." )` with no `%` in
+the literal, `puts`, `printf`: `reader.SAID`) is passed over: it says why, reads nothing of the
+program's, and reads the literal to its end alone. Any other call there is read, and so refused
+(until 2026-12-18 any call of literals passed, and `fwrite( "x", 1, 4000, stderr )` read 4000 bytes
+of 2: the Fable review of 2cf947c, finding 9). The comparison stops where the C++ ends, and both say so (`model/Fuse.hpp`). **Not yet:**
 an end in a constructor, a throw or an end in a class template, a call of a method that may end
 the process, and `try`.
 
@@ -502,8 +527,10 @@ constructor threw.
 **Several constructors** (since 2026-11-27): each is read, and owed as the one is; each is named in
 the model by what it takes, `new_` and its parameters' names (`Mark.new_s`, `Mark.new_b`), and one
 that takes nothing is `new`. Where a value of the class is made, the constructor called is the one
-C++ calls, as Clang resolves it. A copy or move constructor that is `= delete` or `= default` is
-C++'s own and passed over; one written out is refused. **Not yet:** several constructors in a class
+C++ calls, as Clang resolves it. A copy or move constructor that is `= delete` or `= default`, as
+Clang says of the declaration, is C++'s own and passed over; one written out is refused (until
+2026-12-18 one with `default` or `delete` among any of its tokens passed, a body's `switch` with a
+`default:` among them: the Fable review of 2cf947c, finding 10). **Not yet:** several constructors in a class
 template, or in a class with a buffer.
 
 **Part of a view handed on, and another value's bytes** (since 2026-11-27, `sample/made/keeper.h`).
@@ -591,8 +618,12 @@ nowhere to write but its own output:
   modifiers `meta`, `unsafe`, `partial`, `private`, `noncomputable`, `scoped`; the terms and tactics
   `run_tac`, `by_elab`, `include_str`, `idbg`, `sorry`, `admit`, `native_decide`; a string); an
   attribute, a `set_option` or a tactic's configuration not listed (`decide +native`); an import
-  that is neither the prover's library nor a module another check made (`gen/M.lean`, `proofs/M.lean`:
-  never Lean's own, which would bring Lean's elaborators in reach of the proof's code); and a name
+  that is neither the prover's library nor a module of the class itself or of a class proved before it
+  in the same run of `prove.sh` (`gen/M.lean`, `proofs/M.lean`, M one of what `prove.sh` makes of such a
+  class, `allowlist.py --of`; since 2026-12-18, the Fable review of 2cf947c, finding 5: a proof imported
+  `HelperProof`, whose olean an earlier run had made of another text of the class it proved a lemma of,
+  and so PROVED a class false of its C++; never Lean's own, which would bring Lean's elaborators in reach
+  of the proof's code); and a name
   that hands the kernel's check to compiled code or assumes it (`Lean.ofReduceBool`: the kernel runs
   the compiled program as it checks). The kinds listed are Lean's own syntax for proofs, made from every
   proof of the prover's own and of its consumers at their pins: each is elaborated by Lean's builtin
@@ -642,13 +673,17 @@ nowhere to write but its own output:
 | an attribute's name | `irreducible`, `reducible`, `simp` |
 | a `set_option`'s name (its value a number, `true` or `false`) | `linter.unusedSimpArgs`, `linter.unusedVariables`, `maxHeartbeats`, `maxRecDepth` |
 | a tactic's configuration | `(config := { contextual := true })`, or `false` |
-| an import | the prover's library (ProocCore, Prooc, Network, NetworkFacts, Frames, Cxx), or a module another check made (gen/M.lean, proofs/M.lean) |
+| an import | the prover's library (ProocCore, Prooc, Network, NetworkFacts, Frames, Cxx), or a module another check made (gen/M.lean, proofs/M.lean); under `--of` (prove.sh), one of the classes named alone: the class and those proved before it in the run |
 | a name: any, but none whose last part is one of these | `ofReduceBool`, `ofReduceNat`, `reduceBool`, `reduceNat`, `sorryAx`, `trustCompiler` |
 
 - **Nowhere to write, no one to ask.** Every Lean run `prove.sh` makes after the library's (on a
   proof, or on a file that may import one, where a macro a compiled proof held would act), the
-  audit, leanchecker, a `Diff` program, `judge.sh`'s interpreted audit and `draft.py`'s tries run
-  sealed (`capped.sh --writes`, inside the run's 2 GB scope): namespaces of its own with no network
+  audit, leanchecker, a `Diff` program, `judge.sh`'s interpreted audit, `draft.py`'s tries and the
+  `check.sh` it writes for an agent run sealed (`capped.sh --writes`, inside the run's 2 GB scope;
+  every run of Lean on a file through one script, `lean.sh`, which first holds each file that is not
+  the prover's own or under `gen/` to this list: since 2026-12-18, the Fable review of 2cf947c,
+  finding 14, `check.sh` ran Lean on an agent's file unsealed and unlisted; `held_parses` holds every
+  caller to it): namespaces of its own with no network
   and no other process to see or trace; `/run`, `/tmp`, `/var/tmp` and `/dev/shm`, where other
   programs' sockets are, empty (the review reached the user's systemd through its bus and had it
   write outside, 2026-12-17), but for the run's own directories; every file system read-only
@@ -787,7 +822,11 @@ locals. **Not yet:** a number's bytes copied in a loop or in a branch the model 
 **A function outside the program, called by its contract** (since 2026-11-27). `from/C` names it
 and says what it may do: `outside NAME file FILE` (where it is declared), `outside NAME reads|writes
 PARAM COUNT` (how many bytes of a pointer argument it reads or writes: a literal, a parameter, or
-PARAM-LIT), and `outside NAME gives LO HI`. It is not read. A pointer handed to it is one of the
+PARAM-LIT), and `outside NAME gives LO HI` (every value from LO to HI that the answer's type holds:
+the world's word read as that type reads it, signed or unsigned, `Prooc.pick`; until 2026-12-18 it was
+read signed, so no world gave an unsigned answer at or above 2^63, the Fable review of 2026-12-18,
+finding 4, QUEUE item 92). It is not read. Its file, where it is declared, is held as every file of the
+program read is (*What a file read may be written with*). A pointer handed to it is one of the
 class's arrays of bytes or a view, or null if its contract says nothing of it; the call's model is
 `none` where what it is handed does not keep the contract, and what it writes and gives back is a
 world's, which the method's model is handed (`world`): so what is owed is owed for every answer
@@ -1005,9 +1044,12 @@ and its length. Its bytes are copied into one of the class's arrays by `copy( to
 memcpy from the view (owed: both within); and it is handed on by `sub( i, n )`, a window of its own,
 or whole, to a method of the class's own or to a part's constructor, read as a view handed on
 (owed: within it). A constructor may take one. A method may give one back, made of the class's
-bytes or of a view, `const Strong::subarray<T> w( p, n ); return w;` (since 2026-12-08): owed that
-its n bytes at p lie within the array (or the view); one that may be written is of the class's array,
-not a view. What its caller does with it after is the caller's to keep: that the array is not
+bytes or of a view, `const Strong::subarray<const unsigned char*> w( p, n ); return w;` (since 2026-12-08): owed that
+its n bytes at p lie within the array (or the view). One that may be written (`subarray<unsigned char*>`) is
+refused as what a method gives back (since 2026-12-18, the Fable review of 2cf947c, finding 8: what is given
+back is not read, so the model left the class as it was, and its caller wrote the byte its invariant keeps
+below 4); a window to write is lent to a method, not given back by one. What its caller does with one it
+reads after is the caller's to keep: that the array is not
 changed while it reads (`sample/outside/twice.h`). The samples `Checksum` and `Kept` (`sample/view/`)
 are read so; and the program this was built for. A `Strong::fixed<N, of>` (the same `subarray.h`) is a window of N bytes by
 its type: it is read only at an index written out below N, and any other index is refused, so its
@@ -1154,18 +1196,37 @@ refused, in two places. **The class rule (`exchange.py`, every form):** a public
 method that is not const but a step or such a method (`model.changed_in`, what the model writes
 `me := ...` by; a plain end's `take`, which calls `receive` and `write_head`, passes: its user may
 call the step itself). Such a method hands a step only its parameters, literals and what steps gave
-back: it reads no field of the end and calls no method but those, since the model runs `act` of any
-input and `receive` of any term the network knows, any number of times in any order
+back: it reads no field of the end and calls no method but those, since the model runs `act` of what
+the user hands it and `receive` of any term the network knows, any number of times in any order
 (`Network.Reach`), but never `receive` of a term made of the end itself (red/rv103-take refused;
 rv103-act2, `act` called twice, accepted). So `write_head`, writing only the window it is lent, passes, and `rewind()` is refused. Held of
 every claim, not only the nonce's (a receiver's `forget()` taking a term again is refused alike). And
 an end has no constructor that takes something: a run starts from the end as its constructor of no
-arguments makes it. **The program lint (`lint.py`, `EXCHANGE_ENDS=A:B`, the ends' classes; `CLAIMS`,
+arguments makes it. An end is read whole, never under `only`: a method `only` leaves unread is in no
+tree, and no rule here sees it (since 2026-12-18, the Fable review of 2cf947c, finding 3: a `rewind()`
+left unread). No public or protected method but a step seals or opens with the end's cipher or key, names
+the cipher, or calls a method (of its own, or of a part holding a key) that does, const or not: what it
+seals is in no run (finding 7: a const `stamp( n, t )` sealed any term under any nonce its user named, and
+nonce 0 was sealed twice). **What the user hands `act`** (a plain or wire end; a wire end's `send` too) is,
+in the model, a secret atom alone (`Network.given i`), as a consumer's contract has it of a handle
+(`prover/FINDINGS.md`: "the end never reads, computes with or compares the handle beyond carrying it"). So
+`act` and `send` may only carry it (`carries_only`): into a local, a pair, the plain text of a seal, what
+they give back, or (`send`) a call of `act`; what holds it only sealed may be taken apart and asked of
+(term.h's functions read nothing of a seal's plain text) but not opened; it is never asked of (`is_pub`,
+`first`, `number`, ...), never a key or a nonce, never kept in a field (since 2026-12-18, finding 4: an
+`act` that sent a public term without moving its count on was PROVED, as no run of the model hands one).
+Then the end does the same whatever term it is handed: a run of the C++ is a run of the model with that
+term put for the atom, and every claim of what the end does (its nonces, its state) holds of it. **Trusted
+(a K4):** that what the user hands is a value the network does not know; a claim of what the network
+knows of `given_a` rests on it. **The program lint (`lint.py`, `EXCHANGE_ENDS=A:B`, the ends' classes; `CLAIMS`,
 the directories of the claims files):** nothing copies or moves an end, nor what holds one (a class
 with an end as a field, an element or a base): no constructor of it handed one, no `operator=`, no
 variable or braced list made from one that is there already, no structured binding or lambda that
-copies one, no function template handed one (`std::swap`, the program's own), no system template
-made of one (`std::optional<E>`), no class derived from one; but in the claims files, whose copies
+copies one or is made of one by an init capture (`[c = s]`), no function template or member of a class
+template's instance handed one (`std::swap`, the program's own `Cloner<E>::clone`), no system template
+made of one (`std::optional<E>`), no class derived from one, an instance of the program's own class
+template made of one (`Box<E>`) holding one as any class does (the last three since 2026-12-18, the Fable
+review of 2cf947c, finding 6); but in the claims files, whose copies
 say what a run holds. Unset, it checks nothing (`lint.py`'s head says what it does not see).
 **Trusted:** one pair of ends to a key, in one session: two ends of one name each made fresh seal
 from the same first nonce (seen by the fresh review of QUEUE 103; kept as stated trust, with no lint

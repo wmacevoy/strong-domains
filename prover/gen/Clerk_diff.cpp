@@ -23,8 +23,9 @@ int ledger_stamp(void * book, unsigned char * out, uint64_t n) {
   (void)n;
   uint64_t prooc_at = (prooc_calls++) << 62;
   for (int64_t i = 0; i < (int64_t)(n); i++) ((unsigned char *)out)[i] = (unsigned char)prooc_seeded(prooc_at + 1 + i);
-  int64_t v = (int64_t)prooc_seeded(prooc_at);
-  if (!((int64_t)(-1) <= v && v <= (int64_t)(n))) v = (int64_t)(-1);
+  uint64_t w = prooc_seeded(prooc_at);
+  __int128 v = ((int)(-1) < (int)0) ? (__int128)(int64_t)w : (__int128)w;
+  if (!((__int128)(-1) <= v && v <= (__int128)(n))) v = (__int128)(-1);
   return (int)v;
 }
 

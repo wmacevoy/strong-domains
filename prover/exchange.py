@@ -55,10 +55,12 @@ The frame codec the wrapper is built with is the adopter's, proved or assumed by
 """
 import os
 import sys
+from dataclasses import fields
 
 from cxxtypes import BytesT, CipherT, Int, TermT
 import treefile
-from cxx import Call, Name, OtherCall, OutCall, Sub, TermOp, Virtual, walk
+from cxx import (Block, Call, CallStmt, Conv, Decl, FieldDo, ForLoop, Ite, LocalDo, Name, Node, OtherCall, OutCall, Paren, Ret,
+                 Seq, Set, Sub, TermOp, Virtual, WhileLoop, walk)
 from model import changed_in
 
 
@@ -181,6 +183,19 @@ def others_keep(k, steps):
     method may leave the end as it was (`write_head`, writing only the window it is lent), or change it only by
     calling its steps (a plain end's `take`, which calls `receive`: its user may call the step itself). And
     an end with a constructor that takes something: what it makes is no run's start."""
+    # Read under `only`, an end's other methods are not in its tree, and no rule here sees them: a public
+    # `rewind()` left unread sealed one nonce twice, PROVED (the Fable review of 2cf947c, finding 3).
+    if k.only:
+        sys.exit("exchange: refused: %s is read under `only` (from/%s): an end is read whole, since what is claimed "
+                 "of runs of its steps holds only if no method its user may call between them is left unread"
+                 % (k.name, k.name))
+    reach = reaches_cipher(k, steps)
+    for m in k.methods:
+        if (m.public or m.protected) and m.name not in steps and m.name in reach:
+            sys.exit("exchange: refused: %s's %s, %s and not one of its steps (%s), seals or opens with the end's cipher "
+                     "or key: its user may call it between steps, and what it seals is in no run (a const `stamp( n, t )` "
+                     "sealed under a nonce the user names, PROVED); make it private, or leave the cipher to the steps"
+                     % (k.name, m.name, "public" if m.public else "protected", ", ".join(steps)))
     # The methods that leave the end as it was but by calling its steps: found as a least fixed point, each
     # method's calls of those already found not counted (`write_head`, called by `take`, is one).
     keep, grew = set(steps), True
@@ -220,8 +235,164 @@ def others_keep(k, steps):
                      "constructor of no arguments makes it, and one made otherwise is in a state no run has" % k.name)
 
 
+def reaches_cipher(k, steps):
+    """The names of k's methods that seal or open (term.h's `seal`, `opened`, a cipher's `seal` and `open`),
+    name a field that is a handle of the cipher, or call a method of k that does, or a method of a part
+    whose class holds a key or a handle (key_in), a step's call aside: what a user may reach of the key
+    other than through the steps (the Fable review of 2cf947c, finding 7: a const method lends the
+    cipher, an oracle sealing any term under any nonce)."""
+    cipher = {f.name for f in k.fields if isinstance(f.type, CipherT)}
+
+    def own(m):
+        for x in walk(m.body):
+            if isinstance(x, TermOp) and x.name in ("seal", "opened", "opened_in", "key"):
+                return True
+            if isinstance(x, Name) and x.what == "field" and x.x in cipher:
+                return True
+            if isinstance(x, (OtherCall, FieldDo, LocalDo)) and getattr(x.klass, "k", None) is not None \
+                    and key_in(x.klass.k) is not None:
+                return True
+        return False
+    out = {m.name for m in k.methods if m.body is not None and own(m)}
+    grew = True
+    while grew:
+        grew = False
+        for m in k.methods:
+            if m.name not in out and m.body is not None and any(
+                    isinstance(x, Call) and x.method.name in out and x.method.name not in steps for x in walk(m.body)):
+                out.add(m.name)
+                grew = True
+    return out
+
+
+# What an end's user hands `act` (or a wire end's `send`), as it carries it: (0) not at all, (1) only inside
+# what it sealed, (2) as it is. The model hands it a secret atom alone (Network.given), as a consumer's
+# contract has it of a handle (prover/FINDINGS.md: "the end never reads, computes with or compares the
+# handle beyond carrying it"); so the end may only carry it, and then what it does is the same whatever
+# term it is handed, a run of the model with that term put for the atom (the Fable review of 2cf947c,
+# finding 4: `is_pub( given )` chose a branch no run of the model takes, and a nonce was sealed twice).
+INSPECT = {"first": 1, "second": 1, "is_pub": 0, "is_pair": 0, "is_secret": 0, "number": 0, "opens": 0}
+
+
+def carries_only(k, m, param, act_carries=None):
+    """Refuse `m` (k's act or send) if it uses its parameter `param` other than to carry it: into a local
+    of the method, a pair, the plain text of a seal, what it gives back, or (send) a call of the end's
+    act. What only holds it sealed may be taken apart and asked of (term.h's functions read nothing of a
+    seal's plain text) but not opened. What m gives back: how it carries `param` (0, 1 or 2)."""
+    rets = []
+
+    def no(x, why):
+        sys.exit("exchange: refused: %s's %s %s what its user hands it (`%s`), at %s: an end carries what it is "
+                 "handed (a handle, the user's) and never reads, computes with or compares it, "
+                 "since the model hands it a secret atom alone (Network.given) and its conduct must be the same for any "
+                 "term" % (k.name, m.name, why, param, x.place))
+
+    def val(e, env):
+        if e is None:
+            return 0
+        if isinstance(e, Name):
+            if e.what == "param" and e.x == param:
+                return 2
+            return env.get(e.x, 0) if e.what == "local" else 0
+        if isinstance(e, (Paren, Conv)):
+            return max([val(c, env) for c in children(e)] or [0])
+        if isinstance(e, TermOp):
+            v = [val(a, env) for a in e.args]
+            if e.name == "pair":
+                return max(v)
+            if e.name == "seal":
+                if v[0] or v[1]:
+                    no(e, "seals with (as key or nonce)")
+                return 1 if v[2] else 0
+            if e.name in INSPECT:
+                if 2 in v:
+                    no(e, "asks %s of" % e.name)
+                return INSPECT[e.name] if any(v) else 0
+            if any(v):
+                no(e, "hands term.h's %s" % e.name)
+            return 0
+        if isinstance(e, Call) and e.method.name == "act" and act_carries is not None:
+            for a in e.args:
+                val(a, env)
+            return act_carries
+        if any(val(c, env) for c in children(e)):
+            no(e, "hands on, or reads,")
+        return 0
+
+    def run(s, env):
+        if s is None:
+            return env
+        if isinstance(s, (Block, Seq)):
+            for x in s.stmts:
+                env = run(x, env)
+            return env
+        if isinstance(s, Decl):
+            return dict(env, **{s.x: val(s.value, env)})
+        if isinstance(s, Set):
+            v = val(s.value, env)
+            if isinstance(s.target, Name) and s.target.what == "local":
+                return dict(env, **{s.target.x: v})
+            if v:
+                no(s, "keeps in its state")
+            return env
+        if isinstance(s, Ite):
+            val(s.c, env)
+            a, b = run(s.then, dict(env)), run(s.other, dict(env))
+            return {x: max(a.get(x, 0), b.get(x, 0)) for x in set(a) | set(b)}
+        if isinstance(s, (WhileLoop, ForLoop)):
+            for _ in range(3):      # (a loop's locals, joined over its rounds: 0, 1 or 2 each, so three rounds settle it)
+                inner = run(s.init, dict(env)) if isinstance(s, ForLoop) else dict(env)
+                val(s.c, inner)
+                after = run(getattr(s, "inc", None), run(s.body, inner))
+                env = {x: max(env.get(x, 0), after.get(x, 0)) for x in set(env) | set(after)}
+            return env
+        if isinstance(s, Ret):
+            rets.append(val(s.value, env) if s.value is not None else 0)
+            return env
+        if isinstance(s, CallStmt):
+            val(s.call, env)
+            return env
+        for c in children(s):       # (any other statement: none of what it reads may carry what was handed)
+            if isinstance(c, (Block, Seq)):
+                run(c, dict(env))
+            elif val(c, env):
+                no(c, "hands on, or reads,")
+        return env
+    run(m.body, {})
+    return max(rets or [0])
+
+
+def children(n):
+    """The nodes right under n (as cxx.walk finds them)."""
+    out = []
+    for f in fields(n):
+        v = getattr(n, f.name)
+        out += [x for x in (v if isinstance(v, list) else [v]) if isinstance(x, Node)]
+    return out
+
+
+def handed(k, name):
+    """Of k's step `name`, the parameter that is what its user hands it (its first term), or None."""
+    for m in k.methods:
+        if m.name == name:
+            ps = [p for p, t in m.params if isinstance(t, TermT)]
+            return (m, ps[0]) if ps else None
+    return None
+
+
+def carries(k, wire=False):
+    """Refuse a plain or wire end whose act (and send) reads what its user hands it (carries_only)."""
+    a = handed(k, "act")
+    gives = carries_only(k, *a) if a else 2
+    if wire:
+        s = handed(k, "send")
+        if s:
+            carries_only(k, *s, act_carries=gives)
+
+
 def end(k):
     cls = k.name
+    carries(k)
     for name in ("receive", "act"):
         if not method(k, name) and not (name == "receive" and method(k, name, True)):
             sys.exit("exchange: refused: %s has no `Strong::Term %s( const Strong::Term& )`%s (as gen/%s.tree reads it)"
@@ -322,6 +493,7 @@ def blank : Prooc.Bytes := ⟨Array.replicate %(n)d 0#8, by decide⟩
 
 def wire(k, n):
     cls = k.name
+    carries(k, wire=True)
     return ("""def wire%(C)s : Network.Wire %(c)s where
   start := %(c)s.new
   receive s %(xn)s d := if h : d.1.length = %(n)d then
