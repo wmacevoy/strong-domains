@@ -40,6 +40,7 @@ from clang.cindex import CursorKind as K, TypeKind as TK
 
 from clang_edge import configure_libclang, operator_of, probe
 import claims_reader   # noqa: E402
+import statement
 import treefile
 from claims_reader import HOLDS_USR, REFERENCES, conversion, held, int_type, key, no_specializations, of_trusted, strip, trusted, width
 
@@ -444,12 +445,11 @@ class Claim:
         return text, name
 
     def loop(self, s, outer):
-        parts = list(s.get_children())
-        var = [c for c in parts if c.kind == K.VAR_DECL]
-        body = [c for c in parts if c.kind == K.COMPOUND_STMT]
-        over = [strip(c) for c in parts if c.kind not in (K.VAR_DECL, K.COMPOUND_STMT)]
-        if len(var) != 1 or len(body) != 1 or len(over) != 1:
+        # (by name: a range-for's init-statement has no cursor, and is refused by its words: statement.py, QUEUE 125)
+        var, over, body = statement.in_order(s, refuse, "variable", "range", "body")
+        if body.kind != K.COMPOUND_STMT:
             refuse(s, "a loop that is not `for ( T x : ... ) { ... }`")
+        var, body, over = [var], [body], [strip(over)]
         self.took(s, var[0], body[0], over[0], *claims_reader.ProofReader.each(var[0]))
         var, body, over = var[0], list(body[0].get_children()), over[0]
         inside = outer | {u for u, (_, t) in self.vars.items() if t.startswith("obj:")}

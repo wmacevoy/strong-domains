@@ -22,6 +22,7 @@ import cxx
 import clang_edge
 from clang_edge import ASSERT_FAILS, NO_ASSERT, declared_at, Unsupported, in_system, operator_of
 from claims_reader import bare as bare_type, held, key as cursor_key, only_child, step, widening
+import statement
 from cxxtypes import ABI_V4, OPTIONS, OWN, READ, USED, BytesT, CipherT, ClassT, ClosedT, GenT, Int, TermT, TextT
 from cxx import (Byte, Call, Getter, Cmp, Compl, Conv, Count, Div, Elem, Lit, LNot, Logic, Name, NonZero,
                  OtherCall, Made, FieldDo, LocalDo, Paren, Bin, SignedBin, Shift, Size, TermOp, Truth, Value,
@@ -2139,10 +2140,11 @@ class BodyReader:
                 decls.append(bound_to(Decl(named(v.spelling), t, value, word=next((w.spelling for w in v.get_tokens()), ""), place=where(v)), {"x": declared_at(v)}))
             return consumes(decls[0], c) if len(decls) == 1 else Seq(decls, place=at)
         if k == CK.IF_STMT:
-            parts = list(c.get_children())
-            test = self.cond(parts[0])
-            then = self.branch(parts[1])
-            return Ite(test, then, self.branch(parts[2]) if len(parts) > 2 else None, place=at)
+            # (by name, never by place: `if ( init; c ) a` has three children, as `if ( c ) a else b` has: QUEUE 127)
+            condition, then, other = statement.in_order(c, refuse, "condition", "then", "else")
+            test = self.cond(condition)
+            then = self.branch(then)
+            return Ite(test, then, self.branch(other) if other is not None else None, place=at)
         if k == CK.RETURN_STMT and self.m is not None and self.m.unread:
             value = [unparen(x) for x in c.get_children()]
             given = value[:1]
@@ -2169,11 +2171,11 @@ class BodyReader:
         if k in (CK.WHILE_STMT, CK.FOR_STMT) and getattr(self.k, "generic", None):
             refuse(c, "a loop in a class template")
         if k == CK.WHILE_STMT:
-            cond, body = list(c.get_children())
+            cond, body = statement.in_order(c, refuse, "condition", "body")
             return self.loop(c, None, cond, None, body)
         if k == CK.FOR_STMT:
-            parts = list(c.get_children())
-            if len(parts) != 4:
+            parts = statement.in_order(c, refuse, "init", "condition", "step", "body")
+            if any(x is None for x in parts):
                 refuse(c, "a for with a part left out: write all three, or a while")
             return self.loop(c, parts[0], parts[1], parts[2], parts[3])
         if k == CK.BREAK_STMT and self.loops:
@@ -2901,13 +2903,12 @@ def guard_of(c):
     """The condition of `if ( c ) throw ...;` (or `{ throw ...; }`), with no else; else None."""
     if c.kind != CK.IF_STMT:
         return None
-    parts = list(c.get_children())
-    if len(parts) != 2:
+    condition, then, other = statement.in_order(c, refuse, "condition", "then", "else")
+    if other is not None:
         return None
-    then = parts[1]
     if then.kind == CK.COMPOUND_STMT and len(list(then.get_children())) == 1:
         then = list(then.get_children())[0]
-    return parts[0] if is_throw(then) else None
+    return condition if is_throw(then) else None
 
 
 def is_std_count(c):
@@ -3820,8 +3821,8 @@ def invariant_of(cursor):
     items = []
     for s in stmts[:-1]:
         if s.kind == CK.IF_STMT and bare_words(s)[-2:] == ["return", "false"]:
-            parts = list(s.get_children())
-            test = unparen(parts[0]) if len(parts) == 2 else None
+            parts = statement.in_order(s, refuse, "condition", "then", "else")
+            test = unparen(parts[0]) if parts[2] is None else None
             if test is not None and test.kind == CK.UNARY_OPERATOR and first_token(test) == "!":
                 # (the statement, and what it is read through: the if, its `!`, and `return false;` exactly)
                 items.append(("cond", list(test.get_children())[0], s, [s, test] + returns_false(parts[1])))
@@ -3849,13 +3850,13 @@ def every_parts(loop):
     """What a loop over every element of text in the invariant (every_of) is read through, but its
     condition: `T i = 0` (its literal and type checked), `i < f.size()`, `i++` (by its words), the `if`,
     its `!` and `return false;`. The condition is read by cond."""
-    parts = list(loop.get_children())
+    parts = statement.in_order(loop, refuse, "init", "condition", "step", "body")
     body = parts[3]
     out = [loop] + list(parts[0].walk_preorder()) + list(parts[1].walk_preorder()) + list(parts[2].walk_preorder())
     if body.kind == CK.COMPOUND_STMT and len(list(body.get_children())) == 1:
         out.append(body)
         body = list(body.get_children())[0]
-    ifs = list(body.get_children())
+    ifs = statement.in_order(body, refuse, "condition", "then")
     return out + [body, unparen(ifs[0])] + returns_false(ifs[1])
 
 
@@ -3869,8 +3870,8 @@ def every_of(loop):
     """("every", the field, the loop's variable's declaration, the condition, the loop), of a loop over every element of
     a text field in the invariant (since 2026-12-14), `for ( T i = 0; i < f.size(); i++ ) if ( !( c ) )
     return false;`, read by its cursors; or None, where it does not begin `T i = 0`."""
-    parts = list(loop.get_children())
-    if len(parts) != 4 or parts[0].kind != CK.DECL_STMT:
+    parts = statement.in_order(loop, refuse, "init", "condition", "step", "body")
+    if any(x is None for x in parts) or parts[0].kind != CK.DECL_STMT:
         return None
     var = [x for x in parts[0].get_children() if x.kind == CK.VAR_DECL]
     first = [x for x in var[0].get_children() if x.kind != CK.TYPE_REF] if len(var) == 1 else []
@@ -3896,8 +3897,8 @@ def every_of(loop):
     tv = int_of(var[0].type, var[0])
     if tv.signed or tv.width != 64:
         refuse(loop, "a loop over every element of text whose variable is not an unsigned number of 64 bits")
-    ifs = list(body.get_children())
-    neg = unparen(ifs[0]) if len(ifs) == 2 else None
+    ifs = statement.in_order(body, refuse, "condition", "then", "else")
+    neg = unparen(ifs[0]) if ifs[2] is None else None
     if neg is None or neg.kind != CK.UNARY_OPERATOR or first_token(neg) != "!":
         refuse(loop, shape)
     return ("every", field.spelling, var[0], list(neg.get_children())[0], loop)
@@ -3906,9 +3907,9 @@ def every_of(loop):
 def neighbours(loop, shape):
     """("sorted", field, count, order, loop), of a loop over neighbours in the invariant, read by its
     words, which must be exactly the shape's: any other loop in an invariant is refused."""
-    parts = list(loop.get_children())
-    var = [x for x in parts[0].get_children() if x.kind == CK.VAR_DECL] if parts and parts[0].kind == CK.DECL_STMT else []
-    if len(parts) != 4 or len(var) != 1:
+    parts = statement.in_order(loop, refuse, "init", "condition", "step", "body")
+    var = [x for x in parts[0].get_children() if x.kind == CK.VAR_DECL] if parts[0] is not None and parts[0].kind == CK.DECL_STMT else []
+    if any(x is None for x in parts) or len(var) != 1:
         refuse(loop, shape)
     v = var[0].spelling
     w = bare_words(loop)
@@ -4312,8 +4313,8 @@ def read_factory(c, k, kc):
     # (its last line read by its words alone, each of them: so every cursor under it, through the one walk)
     no_drop(stmts[-1], [], "the last line of %s" % m.name, also=list(stmts[-1].walk_preorder()))
     for x in stmts[:-1]:
-        parts = list(x.get_children())
-        if x.kind != CK.IF_STMT or len(parts) != 2 or not any(v.kind == CK.CXX_THROW_EXPR for v in parts[1].walk_preorder()):
+        parts = statement.in_order(x, refuse, "condition", "then", "else") if x.kind == CK.IF_STMT else None
+        if parts is None or parts[2] is not None or not any(v.kind == CK.CXX_THROW_EXPR for v in parts[1].walk_preorder()):
             refuse(x, "in a `checked`, what is not a test `if ( condition ) { throw E(); }`")
     m.throws = bool(stmts[:-1])
     throws_held(c, m, body[0])

@@ -27,6 +27,7 @@ import clang.cindex as ci
 from clang.cindex import CursorKind as K, TypeKind as TK
 
 import accepted
+import statement
 from clang_edge import ASSERT_FAILS, NO_ASSERT, Unsupported, declared_at, directive_marks, in_system, operator_of
 from cxxtypes import Int
 from cxx import walk
@@ -337,6 +338,11 @@ def held(body, used, where, into, refuse, more=None):
                                      or c.tls_kind != ci.TLSKind.NONE):
             refuse(c, "in %s, a static, extern or thread_local declaration: it is made once, not each time what "
                       "is read runs, and kept outside it" % where)
+        if c.kind.is_statement():       # (its parts are what its kind's shape names: statement.py, QUEUE 125 and 127)
+            try:
+                statement.parts(c)
+            except statement.Unread as e:
+                refuse(c, "in %s, %s" % (where, e))
         why = judged(c, up, used)
         if why is None and more is not None:
             why = more(c, up)
@@ -1116,14 +1122,12 @@ class ProofReader:
             name, klass = self.objs[obj]
             return self.made(Do(m.spelling, m.result_type.get_canonical().kind == TK.VOID, args, name, klass), s, *self.member(s)), made
         # a loop
-        parts = list(s.get_children())
-        var = [c for c in parts if c.kind == K.VAR_DECL]
-        body = [c for c in parts if c.kind == K.COMPOUND_STMT]
-        if len(var) != 1 or len(body) != 1:
+        # (by name: a range-for's init-statement has no cursor, and is refused by its words: statement.py, QUEUE 125)
+        var, over, body_at = statement.in_order(s, refuse, "variable", "range", "body")
+        if body_at.kind != K.COMPOUND_STMT:
             refuse(s, "a loop that is not `for ( T x : all<T>() ) { ... }`")
-        var, body_at = var[0], body[0]
         body = list(body_at.get_children())
-        over = [c for c in parts if c.kind not in (K.VAR_DECL, K.COMPOUND_STMT)]
+        over = [over]
         seq = byte_vector(var.type)
         if not seq and "vector<unsigned char" in var.type.get_canonical().spelling:
             refuse(var, "a loop's variable `%s` of type `%s`: a sequence of bytes is a std::vector<unsigned char>, "

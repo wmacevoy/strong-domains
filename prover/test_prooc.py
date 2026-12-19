@@ -2146,6 +2146,99 @@ RED += [("fable3 r1 (undef under __cpp_contracts): a name #defined, #undef'd whe
          "#undef NARROW_WORD"),
         ("fable3 r2, planted: #ifndef NARROW_WORD before its #define: was read; now refused",
          "Wide", with_env(fable("p3r-late"), READ_ONLY="1"), 2, "which this file does not #define, outside a conditional, before the test")]
+# The Fable review of ba540b1 (round 4, docs/reviews/2026-12-19-soundness-4.md; QUEUE items 120, 121 and 125 to
+# 128): each review case, and one planted beside it, as files under red/fable-2026-12-19/CASE laid over the copy.
+# Each review case was PROVED on 59f2a2b (its proofs the review's), and false as g++ built it; refused now. The
+# planted ones are read alone (FABLE4_READS, no Lean).
+FABLE4 = os.path.join(HERE, "red", "fable-2026-12-19")
+
+
+def fable4(case):
+    def edit(work):
+        shutil.copytree(os.path.join(FABLE4, case), work, dirs_exist_ok=True)
+    return edit
+
+
+RED += [("fable4 9 (if-init): `if ( past( i ); keyed( key ) )` read as if ( past ) keyed else then: was PROVED (g++: a write at "
+         "600 of 4); now refused", "Slot", fable4("r4-if-init"), 2, "are `if ( # ; # ) #`, not `if ( #condition ) #then ;?`"),
+        ("fable4 7 (for-init): an exchange's claim, a range-for's init-statement (a receive) read by nothing: was PROVED, "
+         "false at from = 1000; now refused", "Head Sender Receiver Sender_Receiver", fable4("r4-for-init"), 1,
+         "are `for ( r . receive ( 1000 , m ) ; # # ) #`, not `for ( #variable #range ) #body ;?`")]
+# (what, classes, case, READ_ONLY, exit, expected)
+FABLE4_READS = [
+    ("9, planted: `if ( uint32_t k = key; past( i ) )`, the init a declaration", "Slot", "p4-if-init", "1", 2,
+     "are `if ( # # ) #`, not `if ( #condition ) #then ;?`"),
+    ("7, planted (plausible 4): a class's claim, a range-for's init-statement (a setLimit)", "Gauge", "p4-for-init", "claims", 1,
+     "are `for ( gauge . setLimit ( 1000 ) ; # # ) #`, not `for ( #variable #range ) #body ;?`"),
+]
+
+
+def fable4_reads():
+    """QUEUE items 120, 121 and 125 to 128 (FABLE4_READS): each refused now, before Lean."""
+    for what, klass, case, ro, code, expect in FABLE4_READS:
+        got, out = prove(with_env(fable4(case), READ_ONLY=ro), klass)
+        check("fable4 %s: refused" % what, got == code and expect in out, "(exit %d) %s" % (got, out.strip()[-300:]))
+
+
+# A statement's parts (statement.py; QUEUE 125 and 127): each statement, alone in a function's body, and its
+# parts by name as the source's text; or the words of its refusal. (the statement, its kind, its parts or why not)
+STATEMENTS = [
+    ("if ( s.f( k ) ) k = 1; else k = 2;", "IF_STMT", {"condition": "s.f( k )", "then": "k = 1", "else": "k = 2"}),
+    ("if ( s.f( k ) ) { k = 1; }", "IF_STMT", {"condition": "s.f( k )", "then": "{ k = 1; }"}),
+    ("if ( s.f( k ); s.g( k ) ) { k = 1; }", "IF_STMT", "are `if ( # ; # ) #`"),       # (three children, as an if with an else)
+    ("if ( int q = 1; s.g( q ) ) { k = 1; }", "IF_STMT", "are `if ( # # ) #`"),
+    ("if ( s.f( k ); s.g( k ) ) { k = 1; } else { k = 2; }", "IF_STMT", "are `if ( # ; # ) # else #`"),
+    ("if ( int q = k ) { k = q; }", "IF_STMT", "a part with no words of its own"),
+    ("if constexpr ( sizeof( int ) == 4 ) { k = 1; }", "IF_STMT", "are `if constexpr ( # ) #`"),
+    ("while ( k < 3 ) k++;", "WHILE_STMT", {"condition": "k < 3", "body": "k++"}),
+    ("while ( int q = k ) { k = q - 1; }", "WHILE_STMT", "a part with no words of its own"),
+    ("for ( uint32_t n : all() ) { k += n; }", "CXX_FOR_RANGE_STMT", {"variable": "uint32_t n :", "range": "all()", "body": "{ k += n; }"}),
+    ("for ( s.f( 1 ); uint32_t n : all() ) { k += n; }", "CXX_FOR_RANGE_STMT", "are `for ( s . f ( 1 ) ; # # ) #`"),     # (the init has no cursor)
+    ("for ( int i = 0, j = 1; i < k; i++ ) k--;", "FOR_STMT", {"init": "int i = 0, j = 1;", "condition": "i < k", "step": "i++", "body": "k--"}),
+    ("for ( k = 0; k < 3; k++ ) { }", "FOR_STMT", {"init": "k = 0", "condition": "k < 3", "step": "k++", "body": "{ }"}),
+    ("for ( ; k < 3; ) k++;", "FOR_STMT", {"init": None, "condition": "k < 3", "step": None, "body": "k++"}),
+    ("for ( k = 0; ; k++ ) break;", "FOR_STMT", {"init": "k = 0", "condition": None, "step": "k++", "body": "break"}),
+    ("for ( ; ; k++ ) break;", "FOR_STMT", {"init": None, "condition": None, "step": "k++", "body": "break"}),
+    ("for ( ; k++; ) break;", "FOR_STMT", {"init": None, "condition": "k++", "step": None, "body": "break"}),
+    ("for ( int q = k; int r = q; q-- ) k = r;", "FOR_STMT", "a part with no words of its own"),
+    ("uint32_t a = 1, b = 2;", "DECL_STMT", {"declarations": ["uint32_t a = 1", "b = 2"]}),
+    ("uint32_t a = 1, *b = &a;", "DECL_STMT", "are `# , * # ;`"),
+    ("{ k = 1; ; s.f( k ); }", "COMPOUND_STMT", {"statements": ["k = 1", ";", "s.f( k )"]}),
+    ("return;", "RETURN_STMT", {}),
+    ("switch ( s.f( k ); k ) { default: break; }", "SWITCH_STMT", "a kind with no shape listed (SWITCH_STMT)"),
+    ("do { k++; } while ( k < 9 );", "DO_STMT", "a kind with no shape listed (DO_STMT)"),
+    ("try { k++; } catch ( ... ) { }", "CXX_TRY_STMT", "a kind with no shape listed (CXX_TRY_STMT)"),
+]
+
+
+def statement_cases():
+    """statement.py in small parts (STATEMENTS), and the README's table as its lists are. No Lean."""
+    import clang.cindex as ci
+    import clang_edge
+    import statement
+    readme = open(os.path.join(HERE, "README.md"), encoding="utf-8").read()
+    table = subprocess.run([sys.executable, os.path.join(HERE, "statement.py"), "--table"], capture_output=True, text=True).stdout
+    check("statement: prover/README.md shows the shapes as statement.py holds them (statement.py --table)", table and table in readme,
+          "README.md, *What a file read may be written with*: paste `python prover/statement.py --table`")
+    clang_edge.configure_libclang()
+    head = ("#include <cstdint>\nstruct S { bool f( int ); bool g( int ); };\nstruct V { const uint32_t* begin() const; "
+            "const uint32_t* end() const; };\nV all();\nvoid h( S& s, int k )\n{\n")
+    for text, kind, want in STATEMENTS:
+        src = head + text + "\n}\n"
+        tu = ci.Index.create().parse("statement_case.cpp", args=["-std=c++20"] + clang_edge.builtin_args(), unsaved_files=[("statement_case.cpp", src)])
+        fn = [c for c in tu.cursor.get_children() if c.spelling == "h"][0]
+        c = next((x for x in fn.walk_preorder() if x.kind.name == kind and x.extent.start.offset >= len(head)), None)
+
+        def said(x):
+            return None if x is None else [said(y) for y in x] if isinstance(x, list) else src[x.extent.start.offset:x.extent.end.offset]
+        try:
+            got = {n: said(x) for n, x in statement.parts(c).items()} if c is not None else "(not parsed as %s)" % kind
+        except statement.Unread as e:
+            got = str(e)
+        check("statement: `%s`: %s" % (text, "its parts by name" if isinstance(want, dict) else "refused"),
+              got == want if isinstance(want, dict) else isinstance(got, str) and want in got, repr(got)[:300])
+
+
 RED += meaning_reds() + [
     # D16: a part's invariant cannot be broken from the whole (its state is private, changed by its own
     # proved methods alone), so no class reaches the case; the pin is the other way: with the parts'
@@ -5083,6 +5176,10 @@ elif os.environ.get("ONLY") == "fable3":     # (QUEUE items 105 to 113 and 92, t
         CASES.append(fable3_stale)
         CASES.append(fable3_check_sh)
     RED = [c for c in RED if c[0].startswith("fable3") and os.environ.get("ONLY_LEAN") != "no"]
+elif os.environ.get("ONLY") == "fable4":     # (QUEUE items 120, 121 and 125 to 128, the Fable review of ba540b1: their cases alone; ONLY_LEAN=no: those with none)
+    CASES.append(statement_cases)
+    CASES.append(fable4_reads)
+    RED = [c for c in RED if c[0].startswith("fable4") and os.environ.get("ONLY_LEAN") != "no"]
 elif os.environ.get("ONLY") == "red":     # (a gate's first step: every red case of RED alone, fail-fast; CONTRIBUTING.md)
     pass
 elif os.environ.get("ONLY") == "accepted":     # (while working: what a file read may be written with, alone)
@@ -5137,6 +5234,8 @@ elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every c
     CASES.append(held_parses)
     CASES.append(fable_reads)
     CASES.append(fable2_reads)
+    CASES.append(fable4_reads)
+    CASES.append(statement_cases)
     CASES.append(accepted_cases)
     CASES.append(mutations_found)
     CASES.append(looping_asks)
@@ -5181,6 +5280,8 @@ else:
     CASES.append(held_parses)
     CASES.append(fable_reads)
     CASES.append(fable2_reads)
+    CASES.append(fable4_reads)
+    CASES.append(statement_cases)
     CASES.append(accepted_cases)
     CASES.append(mutations_found)
     CASES.append(name_hunt)

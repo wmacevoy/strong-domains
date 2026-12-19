@@ -73,6 +73,7 @@ prover ... it will get too big to reason about too"). One boundary matters more 
 | `owed.py` | the tree, as what must be proved | no | no |
 | `compare.py` | the tree, as the two programs and the script that compare model and C++ | no | no |
 | `stage.py` | each stage after the reader (model, owed, laws, compare), run alone from a saved `gen/C.tree`: what `prooc.py` writes of it, by the same functions; and `stage.py facts`, what `prove.sh` reports of a class (the statements owed, whether it says an invariant), from the tree | no | no |
+| `statement.py` | a statement's parts by name, from its own tokens: the shapes a statement read may have | yes | says what is of no shape; the readers refuse |
 | `subject.py` | a class where it stands in another program: its text, and `pre(...)` at the head of the body | yes | yes |
 | `claims_reader.py`, `claims.py` | a claims file read into the tree; and what is owed of it | the reader | the reader |
 | `hunt_names.py` | claims made at random (seeded) to confuse the translation of names and loops, each false at a value run small does not take: each refused, or what it owes shown false by Lean (part of `test_prooc.py`'s full run) | yes | no |
@@ -374,6 +375,30 @@ call calls, and the object a member is of.
 | callee | the class reader | the method or function a consumed call names, and C++'s pointer to it: the call's node says which |
 | this of a member | the class reader | `this`, under a consumed member it reaches: the member's node says this object's |
 
+**A statement's parts, by its own words** (`statement.py`; `python prover/statement.py --table`; since
+2026-12-19, the Fable review of ba540b1, findings 7 and 9, QUEUE 125 and 127). libclang gives a statement's
+parts as a list of children with no names: `if ( init; c ) a` has three, as `if ( c ) a else b` has, and was
+read as it; the init-statement of a range-for has no cursor, and was read by nothing. So no reader takes a
+statement's children by their place. The statement's tokens that lie in no child's extent are its own words,
+and they must be the words of one of its kind's shapes below, each child where the shape has a part: the
+reader then has the parts by name (`statement.parts`). Refused: a word no shape has (a part with no cursor,
+or an init-statement), a child with no word of its own (a condition's variable: C++ makes its test unasked),
+a kind not listed (`switch`, `do`, `try`, `goto`, a label). Every reader asks before it reads an `if` or
+a loop, and the one walk (`claims_reader.held`) asks it of every statement under every body read, whoever
+read it. An expression's parts are not held this way: each reader's own rules read them, and the walk above
+refuses what is left unread. `test_prooc.py`'s `statement_cases` holds each shape and refusal alone.
+
+| Statement | Its shapes: its own words, and its parts by name |
+| --- | --- |
+| BREAK_STMT | `break ;?` |
+| COMPOUND_STMT | { #statement ;? ... } |
+| CONTINUE_STMT | `continue ;?` |
+| CXX_FOR_RANGE_STMT | `for ( #variable #range ) #body ;?`; `for ( #variable : #range ) #body ;?` |
+| DECL_STMT | #declaration , #declaration ... ;? |
+| FOR_STMT | for ( #init ; #condition ; #step ) #body ;?  (#init a declaration holds its own `;`; a part left out is None) |
+| IF_STMT | `if ( #condition ) #then ;?`; `if ( #condition ) #then ;? else #else ;?` |
+| RETURN_STMT | `return ;?`; `return #value ;?` |
+| WHILE_STMT | `while ( #condition ) #body ;?` |
 ## The subset
 
 Unsigned integers of 8 to 64 bits and `bool`, arrays of them with a fixed size, `static const`
