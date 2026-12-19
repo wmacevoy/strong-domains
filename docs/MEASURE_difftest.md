@@ -118,7 +118,7 @@ Widening to the claims reader would take:
    variable in more than one argument.**
 4. **A planted-bug set for `claims.py` and `claims_reader.py`**, one per form, measured as above.
 
-That is about an agent day, and it was not begun in this one.
+This was done the same day, on the branch `difftest-claims`: see *The claims' cases*, below.
 
 The baseline (no bug), seeds 0:80: claims-left 1, left 33, proved 9, proved-with-claims 12,
 run-small-false 25, in 1600 s at one job. Seeds 80:240, at three jobs: claims-left 2, left 76, proved 12,
@@ -126,3 +126,72 @@ proved-with-claims 32, run-small-false 38, in 1035 s. Over the 240 seeds, 65 cas
 with their claims), and none was seen false: **no finding against main**. At `--jobs 3` on 4 cores
 a case is about 6.5 s, so the default 64 seeds take about 7 minutes. That is too slow for `--lite`,
 so the lane is its own and runs on burst.
+
+## The claims' cases (2026-12-19, on e68d1f0; its prover is 59f2a2b's)
+
+`difftest.py --claims` makes cases for the claims reader. Each is a class with no wrong method, of
+the kinds the draft proves most often, and one or two claims:
+
+- **Loops:** one loop (or `all<uint8_t>()`); two nested, the inner one at times `all<bool>()`; or
+  one with the object made before it, so that its state is carried from round to round.
+- **Calls:** handed a loop's variable, twice to `put( i, v )`.
+- **The HOLDS:** comparisons (`== != < <= > >=`), `&&`, `||`, `!`, `?:`, and numbers made with
+  `+ - % &`.
+- **True or false, and where:** each is said at a trap, a tuple of the loops' values out of run
+  small's sight: the outer loop at least 8 from its ends, the inner loop at an end or inside. g++'s
+  sweep gives the value there, and the claim is true or false there alone. g++ labels each claim
+  before the prover sees it.
+
+Eighteen bugs were planted in the claims' reading: C1 to C9 in `claims.py` and R1 to R9 in
+`claims_reader.py`. Each is listed with its exact text in `prover/difftest/planted.py`, and
+`prover/difftest/measure.py` reruns the measure (`--check` says whether each can still be planted).
+Seeds 0:40, one job each, on a 4-core server:
+
+| Bug | File | Changed | Found |
+|---|---|---|---|
+| C1 | claims.py | `==` owed as `<=` (the M19 above) | 3rd case (192 s) |
+| C2 | claims.py | a loop's last value left out (the M20 above) | 21st case (670 s) |
+| C3 | claims.py | a loop's first value left out | 3rd case (192 s) |
+| C4 | claims.py | `&&` owed as `\|\|` | 7th case (353 s) |
+| C5 | claims.py | `<` owed as `<=` | not in 80 |
+| C6 | claims.py | `!` dropped | seed 43 (4th case of 40:80, 266 s)\* |
+| C7 | claims.py | `&` owed as `\|` | 5th case (409 s) |
+| C8 | claims.py | `-` owed as `+` | not in 80 |
+| C9 | claims.py | `?:` its sides swapped | 7th case (352 s) |
+| R1 | claims_reader.py | `&&` read as `\|\|` | 7th case (355 s) |
+| R2 | claims_reader.py | `all<bool>()` is `false` alone | not in 80 |
+| R3 | claims_reader.py | a loop at its first value alone | not in 40: 31 of 40 refused (proves less) |
+| R4 | claims_reader.py | `!` dropped | not in 80: 10 of 40 refused |
+| R5 | claims_reader.py | a method's bool read negated | 39th case (1230 s) |
+| R6 | claims_reader.py | a call's arguments reversed | not in 80 |
+| R7 | claims_reader.py | a literal read one more | 10th case (371 s) |
+| R8 | claims_reader.py | `a - b` read as `b - a` | not in 80 |
+| R9 | claims_reader.py | `?:` read swapped | 7th case (357 s) |
+
+**11 of 18 were found**, ten of them in the first 40 seeds. Every find is a false PROVED that only
+the witness saw: `holds-false` after `proved-with-claims`, a claim false at its trap. Nothing in
+prove.sh looks there. C1 and C2 are the M19 and M20 that the classes' cases never found.
+
+\* Seeds 40:80 were run on a variant that also wrote a call as a loop's init-statement. That shape
+was taken out again: a class's claims compile as C++17 (`prove.sh`, `-std=c++17`), which refuses
+it, so its cases were `other` (6 of each 40). The round-4 review's finding 7 is of an exchange's
+claims, which compile as C++20, and this lane makes no exchange. The `if` with an init-statement
+of its finding 9 is C++17, and would fit the classes' cases; it is not added here, as it is QUEUE
+127 on main and would only refind it.
+
+Not found, and why, read from the generator:
+
+- **C5, C8 and R8** need a form that is drawn rarely. C5 needs `<` in a false claim at its trap
+  (about 2 in 100 claims). C8 and R8 need a `-` whose value decides the claim.
+- **R2** needs an inner `all<bool>()` with its trap at `true` and the claim false there (about 2
+  in 100 claims).
+- **R6** needs `put` handed two different values, in a claim that reads what it stored.
+- **R3 and R4** are refused in most cases: the reader then proves less, which is safe.
+
+A fairer draw for these forms is the next step. It is a matter of weights in `wide_shape`,
+`wide_probe` and `make_claims_wide`, with the measure rerun.
+
+**The baseline (no bug):** seeds 0:48 gave claims-fail 22, proved 9, proved-with-claims 15 and
+run-small-false 2. Every claim false at its trap was declined (claims-fail), and none was seen
+false: **no finding against main**. Seeds 0:40 again, on the variant, also had no finding. At 3
+jobs on 4 cores a case is about 9 s, so `DIFFTEST_CLAIM_SEEDS=0:64` adds about 10 minutes.
