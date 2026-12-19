@@ -4833,7 +4833,9 @@ def capped_lean():
             cwd = os.getcwd()
             os.chdir(d)
             try:
-                said = draft.failing(fake, big, [])[1].stdout.strip()      # (as `alone` runs each try)
+                os.makedirs("gen")     # (through lean.sh, as `alone` runs each try; a gen/ file, which lean.sh does not hold to the allow-list)
+                shutil.copy(big, os.path.join("gen", "Big.lean"))
+                said = draft.failing(fake, os.path.join("gen", "Big.lean"), [])[1].stdout.strip()
             finally:
                 os.chdir(cwd)
             check("capped: draft.py runs Lean under a cap of 2 GB (memory.max %s)" % said, said == str(2 << 30), said)
@@ -4845,7 +4847,7 @@ def capped_lean():
             for m in re.finditer(r'"\$(LEAN|audit|bin/leanchecker)"( |$)', l):
                 if "--version" in l[m.end():m.end() + 10]:
                     continue
-                if not re.search(r'(capped(\.sh"?)?( --writes "\$\w+")?|sealed)$', l[:m.start()].rstrip()):
+                if not re.search(r'(capped(\.sh"?)?( --writes "\$\w+")?|sealed|lean\.sh"? "\$\w+")$', l[:m.start()].rstrip()):     # (lean.sh runs capped.sh --writes)
                     loose.append("%s:%d" % (f, i))
     check("capped: prove.sh, judge.sh and the network, exchange and Frames checks start no Lean uncapped", not loose, ", ".join(loose[:5]))
     # (QUEUE 78) and prove.sh runs every Lean after the library's, the audit and leanchecker only sealed
