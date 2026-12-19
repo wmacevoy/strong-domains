@@ -1,0 +1,3421 @@
+{
+ "tree": 2,
+ "class": "Porter",
+ "klass": {
+  "~": "Klass",
+  "name": "Porter",
+  "qual": "Porter",
+  "place": "Porter.subject.hpp:260:7",
+  "decl": "gen/Porter.subject.hpp:12186",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "sender",
+    "type": {
+     "~": "ClassT",
+     "#": 1,
+     "k": {
+      "~": "Klass",
+      "#": 2,
+      "name": "FramedSender",
+      "qual": "FramedSender",
+      "place": "Porter.subject.hpp:150:7",
+      "decl": "gen/Porter.subject.hpp:9989",
+      "is_function": false,
+      "fields": [
+       {
+        "~": "Field",
+        "#": 3,
+        "name": "count",
+        "type": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "count": null,
+        "chars": false,
+        "buffer": null,
+        "decl": "gen/Porter.subject.hpp:10751"
+       }
+      ],
+      "field": {
+       "~": "dict",
+       "items": [
+        [
+         "count",
+         {
+          "~": "ref",
+          "to": 3
+         }
+        ]
+       ]
+      },
+      "constants": {
+       "~": "dict",
+       "items": []
+      },
+      "constant_usrs": {
+       "~": "dict",
+       "items": []
+      },
+      "methods": [
+       {
+        "~": "Method",
+        "#": 4,
+        "name": "act_gives",
+        "const": true,
+        "public": true,
+        "result": {
+         "~": "TermT"
+        },
+        "place": "Porter.subject.hpp:158:16",
+        "decl": "gen/Porter.subject.hpp:10077",
+        "params": [
+         {
+          "~": "tuple",
+          "items": [
+           "given",
+           {
+            "~": "TermT"
+           }
+          ]
+         }
+        ],
+        "declared": [
+         "given"
+        ],
+        "lengths": {
+         "~": "dict",
+         "items": []
+        },
+        "lent": [],
+        "borrowed": [
+         "given"
+        ],
+        "body": {
+         "~": "Block",
+         "place": "Porter.subject.hpp:159:3",
+         "parens": 0,
+         "stmts": [
+          {
+           "~": "Ite",
+           "place": "Porter.subject.hpp:160:5",
+           "parens": 0,
+           "c": {
+            "~": "Cmp",
+            "place": "Porter.subject.hpp:160:10",
+            "parens": 0,
+            "op": "==",
+            "a": {
+             "~": "Conv",
+             "place": "Porter.subject.hpp:160:10",
+             "parens": 0,
+             "src": {
+              "~": "Int",
+              "width": 64,
+              "signed": false,
+              "is_bool": false
+             },
+             "dst": {
+              "~": "Int",
+              "width": 64,
+              "signed": false,
+              "is_bool": false
+             },
+             "e": {
+              "~": "Name",
+              "place": "Porter.subject.hpp:160:10",
+              "parens": 0,
+              "x": "count",
+              "what": "field",
+              "decl": "gen/Porter.subject.hpp:10751"
+             },
+             "cast": false,
+             "same": false
+            },
+            "b": {
+             "~": "Paren",
+             "place": "Porter.subject.hpp:160:19",
+             "parens": 0,
+             "e": {
+              "~": "Lit",
+              "place": "Porter.subject.hpp:160:19",
+              "parens": 0,
+              "value": -1,
+              "width": 64,
+              "written": null,
+              "converted": null
+             }
+            },
+            "signed": false
+           },
+           "then": {
+            "~": "Block",
+            "place": "Porter.subject.hpp:160:32",
+            "parens": 0,
+            "stmts": [
+             {
+              "~": "Ret",
+              "place": "Porter.subject.hpp:161:7",
+              "parens": 0,
+              "value": {
+               "~": "TermOp",
+               "place": "Porter.subject.hpp:161:14",
+               "parens": 0,
+               "name": "pub",
+               "args": [
+                {
+                 "~": "Lit",
+                 "place": "Porter.subject.hpp:161:27",
+                 "parens": 0,
+                 "value": 0,
+                 "width": 64,
+                 "written": "0",
+                 "converted": {
+                  "~": "Int",
+                  "width": 64,
+                  "signed": false,
+                  "is_bool": false
+                 }
+                }
+               ],
+               "gives": "term",
+               "decls": {
+                "~": "dict",
+                "items": [
+                 [
+                  "name",
+                  "gen/Porter.subject.hpp:4998"
+                 ]
+                ]
+               }
+              }
+             }
+            ]
+           },
+           "other": null
+          },
+          {
+           "~": "Ret",
+           "place": "Porter.subject.hpp:163:5",
+           "parens": 0,
+           "value": {
+            "~": "TermOp",
+            "place": "Porter.subject.hpp:163:12",
+            "parens": 0,
+            "name": "pair",
+            "args": [
+             {
+              "~": "TermOp",
+              "place": "Porter.subject.hpp:163:26",
+              "parens": 0,
+              "name": "pub",
+              "args": [
+               {
+                "~": "Conv",
+                "place": "Porter.subject.hpp:163:39",
+                "parens": 0,
+                "src": {
+                 "~": "Int",
+                 "width": 64,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "dst": {
+                 "~": "Int",
+                 "width": 64,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "e": {
+                 "~": "Name",
+                 "place": "Porter.subject.hpp:163:39",
+                 "parens": 0,
+                 "x": "count",
+                 "what": "field",
+                 "decl": "gen/Porter.subject.hpp:10751"
+                },
+                "cast": false,
+                "same": false
+               }
+              ],
+              "gives": "term",
+              "decls": {
+               "~": "dict",
+               "items": [
+                [
+                 "name",
+                 "gen/Porter.subject.hpp:4998"
+                ]
+               ]
+              }
+             },
+             {
+              "~": "TermOp",
+              "place": "Porter.subject.hpp:163:48",
+              "parens": 0,
+              "name": "pair",
+              "args": [
+               {
+                "~": "TermOp",
+                "place": "Porter.subject.hpp:163:62",
+                "parens": 0,
+                "name": "pub",
+                "args": [
+                 {
+                  "~": "Conv",
+                  "place": "Porter.subject.hpp:163:75",
+                  "parens": 0,
+                  "src": {
+                   "~": "Int",
+                   "width": 64,
+                   "signed": false,
+                   "is_bool": false
+                  },
+                  "dst": {
+                   "~": "Int",
+                   "width": 64,
+                   "signed": false,
+                   "is_bool": false
+                  },
+                  "e": {
+                   "~": "Name",
+                   "place": "Porter.subject.hpp:163:75",
+                   "parens": 0,
+                   "x": "count",
+                   "what": "field",
+                   "decl": "gen/Porter.subject.hpp:10751"
+                  },
+                  "cast": false,
+                  "same": false
+                 }
+                ],
+                "gives": "term",
+                "decls": {
+                 "~": "dict",
+                 "items": [
+                  [
+                   "name",
+                   "gen/Porter.subject.hpp:4998"
+                  ]
+                 ]
+                }
+               },
+               {
+                "~": "TermOp",
+                "place": "Porter.subject.hpp:163:84",
+                "parens": 0,
+                "name": "pair",
+                "args": [
+                 {
+                  "~": "TermOp",
+                  "place": "Porter.subject.hpp:163:98",
+                  "parens": 0,
+                  "name": "pub",
+                  "args": [
+                   {
+                    "~": "Lit",
+                    "place": "Porter.subject.hpp:163:111",
+                    "parens": 0,
+                    "value": 1,
+                    "width": 64,
+                    "written": "1",
+                    "converted": {
+                     "~": "Int",
+                     "width": 64,
+                     "signed": false,
+                     "is_bool": false
+                    }
+                   }
+                  ],
+                  "gives": "term",
+                  "decls": {
+                   "~": "dict",
+                   "items": [
+                    [
+                     "name",
+                     "gen/Porter.subject.hpp:4998"
+                    ]
+                   ]
+                  }
+                 },
+                 {
+                  "~": "Name",
+                  "place": "Porter.subject.hpp:163:116",
+                  "parens": 0,
+                  "x": "given",
+                  "what": "param",
+                  "decl": "gen/Porter.subject.hpp:10108"
+                 }
+                ],
+                "gives": "term",
+                "decls": {
+                 "~": "dict",
+                 "items": [
+                  [
+                   "name",
+                   "gen/Porter.subject.hpp:5220"
+                  ]
+                 ]
+                }
+               }
+              ],
+              "gives": "term",
+              "decls": {
+               "~": "dict",
+               "items": [
+                [
+                 "name",
+                 "gen/Porter.subject.hpp:5220"
+                ]
+               ]
+              }
+             }
+            ],
+            "gives": "term",
+            "decls": {
+             "~": "dict",
+             "items": [
+              [
+               "name",
+               "gen/Porter.subject.hpp:5220"
+              ]
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "pre": [],
+        "tested": false,
+        "fuel": false,
+        "post": [],
+        "rec": false,
+        "throws": false,
+        "world": false,
+        "ends": false,
+        "words": [
+         "{",
+         "if",
+         "(",
+         "count",
+         "==",
+         "UINT64_MAX",
+         ")",
+         "{",
+         "return",
+         "Strong",
+         "::",
+         "pub",
+         "(",
+         "0",
+         ")",
+         ";",
+         "}",
+         "return",
+         "Strong",
+         "::",
+         "pair",
+         "(",
+         "Strong",
+         "::",
+         "pub",
+         "(",
+         "count",
+         ")",
+         ",",
+         "Strong",
+         "::",
+         "pair",
+         "(",
+         "Strong",
+         "::",
+         "pub",
+         "(",
+         "count",
+         ")",
+         ",",
+         "Strong",
+         "::",
+         "pair",
+         "(",
+         "Strong",
+         "::",
+         "pub",
+         "(",
+         "1",
+         ")",
+         ",",
+         "given",
+         ")",
+         ")",
+         ")",
+         ";",
+         "}"
+        ],
+        "inits": [],
+        "unread": null,
+        "usr": "c:@S@FramedSender@F@act_gives#&1$@N@Strong@S@Term#1",
+        "dtor": false,
+        "throws_said": null,
+        "param_decls": {
+         "~": "dict",
+         "items": [
+          [
+           "given",
+           "gen/Porter.subject.hpp:10108"
+          ]
+         ]
+        }
+       },
+       {
+        "~": "Method",
+        "#": 5,
+        "name": "act",
+        "const": false,
+        "public": true,
+        "result": null,
+        "place": "Porter.subject.hpp:166:8",
+        "decl": "gen/Porter.subject.hpp:10345",
+        "params": [
+         {
+          "~": "tuple",
+          "items": [
+           "given",
+           {
+            "~": "TermT"
+           }
+          ]
+         }
+        ],
+        "declared": [
+         "given"
+        ],
+        "lengths": {
+         "~": "dict",
+         "items": []
+        },
+        "lent": [],
+        "borrowed": [
+         "given"
+        ],
+        "body": {
+         "~": "Block",
+         "place": "Porter.subject.hpp:167:3",
+         "parens": 0,
+         "stmts": [
+          {
+           "~": "Ite",
+           "place": "Porter.subject.hpp:168:5",
+           "parens": 0,
+           "c": {
+            "~": "Cmp",
+            "place": "Porter.subject.hpp:168:10",
+            "parens": 0,
+            "op": "!=",
+            "a": {
+             "~": "Conv",
+             "place": "Porter.subject.hpp:168:10",
+             "parens": 0,
+             "src": {
+              "~": "Int",
+              "width": 64,
+              "signed": false,
+              "is_bool": false
+             },
+             "dst": {
+              "~": "Int",
+              "width": 64,
+              "signed": false,
+              "is_bool": false
+             },
+             "e": {
+              "~": "Name",
+              "place": "Porter.subject.hpp:168:10",
+              "parens": 0,
+              "x": "count",
+              "what": "field",
+              "decl": "gen/Porter.subject.hpp:10751"
+             },
+             "cast": false,
+             "same": true
+            },
+            "b": {
+             "~": "Paren",
+             "place": "Porter.subject.hpp:168:19",
+             "parens": 0,
+             "e": {
+              "~": "Lit",
+              "place": "Porter.subject.hpp:168:19",
+              "parens": 0,
+              "value": -1,
+              "width": 64,
+              "written": null,
+              "converted": null
+             }
+            },
+            "signed": false
+           },
+           "then": {
+            "~": "Block",
+            "place": "Porter.subject.hpp:168:32",
+            "parens": 0,
+            "stmts": [
+             {
+              "~": "Set",
+              "place": "Porter.subject.hpp:169:7",
+              "parens": 0,
+              "target": {
+               "~": "Name",
+               "place": "Porter.subject.hpp:169:7",
+               "parens": 0,
+               "x": "count",
+               "what": "field",
+               "decl": "gen/Porter.subject.hpp:10751"
+              },
+              "value": {
+               "~": "Bin",
+               "place": "Porter.subject.hpp:169:15",
+               "parens": 0,
+               "op": "+",
+               "a": {
+                "~": "Conv",
+                "place": "Porter.subject.hpp:169:15",
+                "parens": 0,
+                "src": {
+                 "~": "Int",
+                 "width": 64,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "dst": {
+                 "~": "Int",
+                 "width": 64,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "e": {
+                 "~": "Name",
+                 "place": "Porter.subject.hpp:169:15",
+                 "parens": 0,
+                 "x": "count",
+                 "what": "field",
+                 "decl": "gen/Porter.subject.hpp:10751"
+                },
+                "cast": false,
+                "same": true
+               },
+               "b": {
+                "~": "Lit",
+                "place": "Porter.subject.hpp:169:23",
+                "parens": 0,
+                "value": 1,
+                "width": 64,
+                "written": "1",
+                "converted": {
+                 "~": "Int",
+                 "width": 64,
+                 "signed": false,
+                 "is_bool": false
+                }
+               }
+              }
+             }
+            ]
+           },
+           "other": null
+          }
+         ]
+        },
+        "pre": [],
+        "tested": false,
+        "fuel": false,
+        "post": [],
+        "rec": false,
+        "throws": false,
+        "world": false,
+        "ends": false,
+        "words": [
+         "{",
+         "if",
+         "(",
+         "count",
+         "!=",
+         "UINT64_MAX",
+         ")",
+         "{",
+         "count",
+         "=",
+         "count",
+         "+",
+         "1",
+         ";",
+         "}",
+         "}"
+        ],
+        "inits": [],
+        "unread": null,
+        "usr": "c:@S@FramedSender@F@act#&1$@N@Strong@S@Term#",
+        "dtor": false,
+        "throws_said": null,
+        "param_decls": {
+         "~": "dict",
+         "items": [
+          [
+           "given",
+           "gen/Porter.subject.hpp:10387"
+          ]
+         ]
+        }
+       },
+       {
+        "~": "Method",
+        "#": 6,
+        "name": "receive_gives",
+        "const": true,
+        "public": true,
+        "result": {
+         "~": "TermT"
+        },
+        "place": "Porter.subject.hpp:173:16",
+        "decl": "gen/Porter.subject.hpp:10492",
+        "params": [
+         {
+          "~": "tuple",
+          "items": [
+           "got",
+           {
+            "~": "TermT"
+           }
+          ]
+         }
+        ],
+        "declared": [
+         "got"
+        ],
+        "lengths": {
+         "~": "dict",
+         "items": []
+        },
+        "lent": [],
+        "borrowed": [
+         "got"
+        ],
+        "body": {
+         "~": "Block",
+         "place": "Porter.subject.hpp:174:3",
+         "parens": 0,
+         "stmts": [
+          {
+           "~": "Ret",
+           "place": "Porter.subject.hpp:175:5",
+           "parens": 0,
+           "value": {
+            "~": "TermOp",
+            "place": "Porter.subject.hpp:175:12",
+            "parens": 0,
+            "name": "pub",
+            "args": [
+             {
+              "~": "Lit",
+              "place": "Porter.subject.hpp:175:25",
+              "parens": 0,
+              "value": 0,
+              "width": 64,
+              "written": "0",
+              "converted": {
+               "~": "Int",
+               "width": 64,
+               "signed": false,
+               "is_bool": false
+              }
+             }
+            ],
+            "gives": "term",
+            "decls": {
+             "~": "dict",
+             "items": [
+              [
+               "name",
+               "gen/Porter.subject.hpp:4998"
+              ]
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "pre": [],
+        "tested": false,
+        "fuel": false,
+        "post": [],
+        "rec": false,
+        "throws": false,
+        "world": false,
+        "ends": false,
+        "words": [
+         "{",
+         "return",
+         "Strong",
+         "::",
+         "pub",
+         "(",
+         "0",
+         ")",
+         ";",
+         "}"
+        ],
+        "inits": [],
+        "unread": null,
+        "usr": "c:@S@FramedSender@F@receive_gives#&1$@N@Strong@S@Term#1",
+        "dtor": false,
+        "throws_said": null,
+        "param_decls": {
+         "~": "dict",
+         "items": [
+          [
+           "got",
+           "gen/Porter.subject.hpp:10544"
+          ]
+         ]
+        }
+       },
+       {
+        "~": "Method",
+        "#": 7,
+        "name": "receive",
+        "const": false,
+        "public": true,
+        "result": null,
+        "place": "Porter.subject.hpp:178:8",
+        "decl": "gen/Porter.subject.hpp:10610",
+        "params": [
+         {
+          "~": "tuple",
+          "items": [
+           "got",
+           {
+            "~": "TermT"
+           }
+          ]
+         }
+        ],
+        "declared": [
+         "got"
+        ],
+        "lengths": {
+         "~": "dict",
+         "items": []
+        },
+        "lent": [],
+        "borrowed": [
+         "got"
+        ],
+        "body": {
+         "~": "Block",
+         "place": "Porter.subject.hpp:179:3",
+         "parens": 0,
+         "stmts": []
+        },
+        "pre": [],
+        "tested": false,
+        "fuel": false,
+        "post": [],
+        "rec": false,
+        "throws": false,
+        "world": false,
+        "ends": false,
+        "words": [
+         "{",
+         "}"
+        ],
+        "inits": [],
+        "unread": null,
+        "usr": "c:@S@FramedSender@F@receive#&1$@N@Strong@S@Term#",
+        "dtor": false,
+        "throws_said": null,
+        "param_decls": {
+         "~": "dict",
+         "items": [
+          [
+           "got",
+           "gen/Porter.subject.hpp:10656"
+          ]
+         ]
+        }
+       }
+      ],
+      "public": [
+       {
+        "~": "ref",
+        "to": 4
+       },
+       {
+        "~": "ref",
+        "to": 5
+       },
+       {
+        "~": "ref",
+        "to": 6
+       },
+       {
+        "~": "ref",
+        "to": 7
+       }
+      ],
+      "gives": {
+       "~": "dict",
+       "items": []
+      },
+      "uses": {
+       "~": "dict",
+       "items": []
+      },
+      "ctors": [
+       {
+        "~": "Method",
+        "#": 8,
+        "name": "new",
+        "const": false,
+        "public": true,
+        "result": null,
+        "place": "Porter.subject.hpp:153:3",
+        "decl": "gen/Porter.subject.hpp:10014",
+        "params": [],
+        "declared": [],
+        "lengths": {
+         "~": "dict",
+         "items": []
+        },
+        "lent": [],
+        "borrowed": [],
+        "body": {
+         "~": "Block",
+         "place": "Porter.subject.hpp:154:3",
+         "parens": 0,
+         "stmts": [
+          {
+           "~": "Set",
+           "place": "Porter.subject.hpp:155:5",
+           "parens": 0,
+           "target": {
+            "~": "Name",
+            "place": "Porter.subject.hpp:155:5",
+            "parens": 0,
+            "x": "count",
+            "what": "field",
+            "decl": "gen/Porter.subject.hpp:10751"
+           },
+           "value": {
+            "~": "Lit",
+            "place": "Porter.subject.hpp:155:13",
+            "parens": 0,
+            "value": 0,
+            "width": 64,
+            "written": "0",
+            "converted": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            }
+           }
+          }
+         ]
+        },
+        "pre": [],
+        "tested": false,
+        "fuel": false,
+        "post": [],
+        "rec": false,
+        "throws": false,
+        "world": false,
+        "ends": false,
+        "words": [
+         "{",
+         "count",
+         "=",
+         "0",
+         ";",
+         "}"
+        ],
+        "inits": [],
+        "unread": null,
+        "usr": "c:@S@FramedSender@F@FramedSender#",
+        "dtor": false,
+        "throws_said": null
+       }
+      ],
+      "factories": [],
+      "only": false,
+      "handles": {
+       "~": "set",
+       "items": []
+      },
+      "inv": {
+       "~": "Truth",
+       "place": "Porter.subject.hpp:184:12",
+       "parens": 0,
+       "value": true
+      },
+      "inv_words": [
+       "{",
+       "return",
+       "true",
+       ";",
+       "}"
+      ],
+      "usr": "c:@S@FramedSender"
+     },
+     "at": null,
+     "qual": "FramedSender",
+     "ga": ""
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Porter.subject.hpp:13303"
+   },
+   {
+    "~": "Field",
+    "#": 9,
+    "name": "receiver",
+    "type": {
+     "~": "ClassT",
+     "#": 10,
+     "k": {
+      "~": "Klass",
+      "#": 11,
+      "name": "FramedReceiver",
+      "qual": "FramedReceiver",
+      "place": "Porter.subject.hpp:193:7",
+      "decl": "gen/Porter.subject.hpp:10847",
+      "is_function": false,
+      "fields": [
+       {
+        "~": "Field",
+        "#": 12,
+        "name": "next",
+        "type": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "count": null,
+        "chars": false,
+        "buffer": null,
+        "decl": "gen/Porter.subject.hpp:12082"
+       },
+       {
+        "~": "Field",
+        "#": 13,
+        "name": "kept",
+        "type": {
+         "~": "TermT"
+        },
+        "count": null,
+        "chars": false,
+        "buffer": null,
+        "decl": "gen/Porter.subject.hpp:12103"
+       },
+       {
+        "~": "Field",
+        "#": 14,
+        "name": "peer",
+        "type": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "count": null,
+        "chars": false,
+        "buffer": null,
+        "decl": "gen/Porter.subject.hpp:12120"
+       }
+      ],
+      "field": {
+       "~": "dict",
+       "items": [
+        [
+         "next",
+         {
+          "~": "ref",
+          "to": 12
+         }
+        ],
+        [
+         "kept",
+         {
+          "~": "ref",
+          "to": 13
+         }
+        ],
+        [
+         "peer",
+         {
+          "~": "ref",
+          "to": 14
+         }
+        ]
+       ]
+      },
+      "constants": {
+       "~": "dict",
+       "items": []
+      },
+      "constant_usrs": {
+       "~": "dict",
+       "items": []
+      },
+      "methods": [
+       {
+        "~": "Method",
+        "#": 15,
+        "name": "receive_gives",
+        "const": true,
+        "public": true,
+        "result": {
+         "~": "TermT"
+        },
+        "place": "Porter.subject.hpp:203:16",
+        "decl": "gen/Porter.subject.hpp:10981",
+        "params": [
+         {
+          "~": "tuple",
+          "items": [
+           "from",
+           {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           }
+          ]
+         },
+         {
+          "~": "tuple",
+          "items": [
+           "got",
+           {
+            "~": "TermT"
+           }
+          ]
+         }
+        ],
+        "declared": [
+         "from",
+         "got"
+        ],
+        "lengths": {
+         "~": "dict",
+         "items": []
+        },
+        "lent": [],
+        "borrowed": [
+         "got"
+        ],
+        "body": {
+         "~": "Block",
+         "place": "Porter.subject.hpp:204:3",
+         "parens": 0,
+         "stmts": [
+          {
+           "~": "Ret",
+           "place": "Porter.subject.hpp:205:5",
+           "parens": 0,
+           "value": {
+            "~": "TermOp",
+            "place": "Porter.subject.hpp:205:12",
+            "parens": 0,
+            "name": "pub",
+            "args": [
+             {
+              "~": "Lit",
+              "place": "Porter.subject.hpp:205:25",
+              "parens": 0,
+              "value": 0,
+              "width": 64,
+              "written": "0",
+              "converted": {
+               "~": "Int",
+               "width": 64,
+               "signed": false,
+               "is_bool": false
+              }
+             }
+            ],
+            "gives": "term",
+            "decls": {
+             "~": "dict",
+             "items": [
+              [
+               "name",
+               "gen/Porter.subject.hpp:4998"
+              ]
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "pre": [],
+        "tested": false,
+        "fuel": false,
+        "post": [],
+        "rec": false,
+        "throws": false,
+        "world": false,
+        "ends": false,
+        "words": [
+         "{",
+         "return",
+         "Strong",
+         "::",
+         "pub",
+         "(",
+         "0",
+         ")",
+         ";",
+         "}"
+        ],
+        "inits": [],
+        "unread": null,
+        "usr": "c:@S@FramedReceiver@F@receive_gives#l#&1$@N@Strong@S@Term#1",
+        "dtor": false,
+        "throws_said": null,
+        "param_decls": {
+         "~": "dict",
+         "items": [
+          [
+           "from",
+           "gen/Porter.subject.hpp:11022"
+          ],
+          [
+           "got",
+           "gen/Porter.subject.hpp:11065"
+          ]
+         ]
+        }
+       },
+       {
+        "~": "Method",
+        "#": 16,
+        "name": "receive",
+        "const": false,
+        "public": true,
+        "result": null,
+        "place": "Porter.subject.hpp:208:8",
+        "decl": "gen/Porter.subject.hpp:11131",
+        "params": [
+         {
+          "~": "tuple",
+          "items": [
+           "from",
+           {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           }
+          ]
+         },
+         {
+          "~": "tuple",
+          "items": [
+           "got",
+           {
+            "~": "TermT"
+           }
+          ]
+         }
+        ],
+        "declared": [
+         "from",
+         "got"
+        ],
+        "lengths": {
+         "~": "dict",
+         "items": []
+        },
+        "lent": [],
+        "borrowed": [
+         "got"
+        ],
+        "body": {
+         "~": "Block",
+         "place": "Porter.subject.hpp:209:3",
+         "parens": 0,
+         "stmts": [
+          {
+           "~": "Ite",
+           "place": "Porter.subject.hpp:210:5",
+           "parens": 0,
+           "c": {
+            "~": "LNot",
+            "place": "Porter.subject.hpp:210:10",
+            "parens": 0,
+            "c": {
+             "~": "TermOp",
+             "place": "Porter.subject.hpp:210:11",
+             "parens": 0,
+             "name": "is_pub",
+             "args": [
+              {
+               "~": "Name",
+               "place": "Porter.subject.hpp:210:27",
+               "parens": 0,
+               "x": "got",
+               "what": "param",
+               "decl": "gen/Porter.subject.hpp:11175"
+              }
+             ],
+             "gives": "bool",
+             "decls": {
+              "~": "dict",
+              "items": [
+               [
+                "name",
+                "gen/Porter.subject.hpp:5577"
+               ]
+              ]
+             }
+            }
+           },
+           "then": {
+            "~": "Block",
+            "place": "Porter.subject.hpp:210:35",
+            "parens": 0,
+            "stmts": [
+             {
+              "~": "Decl",
+              "place": "Porter.subject.hpp:211:16",
+              "parens": 0,
+              "x": "n",
+              "type": {
+               "~": "Int",
+               "width": 64,
+               "signed": false,
+               "is_bool": false
+              },
+              "value": {
+               "~": "Conv",
+               "place": "Porter.subject.hpp:211:20",
+               "parens": 0,
+               "src": {
+                "~": "Int",
+                "width": 64,
+                "signed": false,
+                "is_bool": false
+               },
+               "dst": {
+                "~": "Int",
+                "width": 64,
+                "signed": false,
+                "is_bool": false
+               },
+               "e": {
+                "~": "TermOp",
+                "place": "Porter.subject.hpp:211:20",
+                "parens": 0,
+                "name": "number",
+                "args": [
+                 {
+                  "~": "TermOp",
+                  "place": "Porter.subject.hpp:211:36",
+                  "parens": 0,
+                  "name": "first",
+                  "args": [
+                   {
+                    "~": "Name",
+                    "place": "Porter.subject.hpp:211:51",
+                    "parens": 0,
+                    "x": "got",
+                    "what": "param",
+                    "decl": "gen/Porter.subject.hpp:11175"
+                   }
+                  ],
+                  "gives": "term",
+                  "decls": {
+                   "~": "dict",
+                   "items": [
+                    [
+                     "name",
+                     "gen/Porter.subject.hpp:5382"
+                    ]
+                   ]
+                  }
+                 }
+                ],
+                "gives": "u64",
+                "decls": {
+                 "~": "dict",
+                 "items": [
+                  [
+                   "name",
+                   "gen/Porter.subject.hpp:5716"
+                  ]
+                 ]
+                }
+               },
+               "cast": false,
+               "same": true
+              },
+              "word": "uint64_t",
+              "decls": {
+               "~": "dict",
+               "items": [
+                [
+                 "x",
+                 "gen/Porter.subject.hpp:11245"
+                ]
+               ]
+              }
+             },
+             {
+              "~": "Ite",
+              "place": "Porter.subject.hpp:212:7",
+              "parens": 0,
+              "c": {
+               "~": "Logic",
+               "place": "Porter.subject.hpp:212:12",
+               "parens": 0,
+               "op": "&&",
+               "a": {
+                "~": "Cmp",
+                "place": "Porter.subject.hpp:212:12",
+                "parens": 0,
+                "op": ">=",
+                "a": {
+                 "~": "Conv",
+                 "place": "Porter.subject.hpp:212:12",
+                 "parens": 0,
+                 "src": {
+                  "~": "Int",
+                  "width": 64,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "dst": {
+                  "~": "Int",
+                  "width": 64,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "e": {
+                  "~": "Name",
+                  "place": "Porter.subject.hpp:212:12",
+                  "parens": 0,
+                  "x": "n",
+                  "what": "local",
+                  "decl": "gen/Porter.subject.hpp:11245"
+                 },
+                 "cast": false,
+                 "same": true
+                },
+                "b": {
+                 "~": "Conv",
+                 "place": "Porter.subject.hpp:212:17",
+                 "parens": 0,
+                 "src": {
+                  "~": "Int",
+                  "width": 64,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "dst": {
+                  "~": "Int",
+                  "width": 64,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "e": {
+                  "~": "Name",
+                  "place": "Porter.subject.hpp:212:17",
+                  "parens": 0,
+                  "x": "next",
+                  "what": "field",
+                  "decl": "gen/Porter.subject.hpp:12082"
+                 },
+                 "cast": false,
+                 "same": true
+                },
+                "signed": false
+               },
+               "b": {
+                "~": "Cmp",
+                "place": "Porter.subject.hpp:212:25",
+                "parens": 0,
+                "op": "<",
+                "a": {
+                 "~": "Conv",
+                 "place": "Porter.subject.hpp:212:25",
+                 "parens": 0,
+                 "src": {
+                  "~": "Int",
+                  "width": 64,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "dst": {
+                  "~": "Int",
+                  "width": 64,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "e": {
+                  "~": "Name",
+                  "place": "Porter.subject.hpp:212:25",
+                  "parens": 0,
+                  "x": "n",
+                  "what": "local",
+                  "decl": "gen/Porter.subject.hpp:11245"
+                 },
+                 "cast": false,
+                 "same": true
+                },
+                "b": {
+                 "~": "Paren",
+                 "place": "Porter.subject.hpp:212:29",
+                 "parens": 0,
+                 "e": {
+                  "~": "Lit",
+                  "place": "Porter.subject.hpp:212:29",
+                  "parens": 0,
+                  "value": -1,
+                  "width": 64,
+                  "written": null,
+                  "converted": null
+                 }
+                },
+                "signed": false
+               }
+              },
+              "then": {
+               "~": "Block",
+               "place": "Porter.subject.hpp:212:42",
+               "parens": 0,
+               "stmts": [
+                {
+                 "~": "Set",
+                 "place": "Porter.subject.hpp:213:9",
+                 "parens": 0,
+                 "target": {
+                  "~": "Name",
+                  "place": "Porter.subject.hpp:213:9",
+                  "parens": 0,
+                  "x": "kept",
+                  "what": "field",
+                  "decl": "gen/Porter.subject.hpp:12103"
+                 },
+                 "value": {
+                  "~": "TermOp",
+                  "place": "Porter.subject.hpp:213:16",
+                  "parens": 0,
+                  "name": "second",
+                  "args": [
+                   {
+                    "~": "TermOp",
+                    "place": "Porter.subject.hpp:213:32",
+                    "parens": 0,
+                    "name": "second",
+                    "args": [
+                     {
+                      "~": "TermOp",
+                      "place": "Porter.subject.hpp:213:48",
+                      "parens": 0,
+                      "name": "second",
+                      "args": [
+                       {
+                        "~": "Name",
+                        "place": "Porter.subject.hpp:213:64",
+                        "parens": 0,
+                        "x": "got",
+                        "what": "param",
+                        "decl": "gen/Porter.subject.hpp:11175"
+                       }
+                      ],
+                      "gives": "term",
+                      "decls": {
+                       "~": "dict",
+                       "items": [
+                        [
+                         "name",
+                         "gen/Porter.subject.hpp:5479"
+                        ]
+                       ]
+                      }
+                     }
+                    ],
+                    "gives": "term",
+                    "decls": {
+                     "~": "dict",
+                     "items": [
+                      [
+                       "name",
+                       "gen/Porter.subject.hpp:5479"
+                      ]
+                     ]
+                    }
+                   }
+                  ],
+                  "gives": "term",
+                  "decls": {
+                   "~": "dict",
+                   "items": [
+                    [
+                     "name",
+                     "gen/Porter.subject.hpp:5479"
+                    ]
+                   ]
+                  }
+                 }
+                },
+                {
+                 "~": "Set",
+                 "place": "Porter.subject.hpp:214:9",
+                 "parens": 0,
+                 "target": {
+                  "~": "Name",
+                  "place": "Porter.subject.hpp:214:9",
+                  "parens": 0,
+                  "x": "next",
+                  "what": "field",
+                  "decl": "gen/Porter.subject.hpp:12082"
+                 },
+                 "value": {
+                  "~": "Bin",
+                  "place": "Porter.subject.hpp:214:16",
+                  "parens": 0,
+                  "op": "+",
+                  "a": {
+                   "~": "Conv",
+                   "place": "Porter.subject.hpp:214:16",
+                   "parens": 0,
+                   "src": {
+                    "~": "Int",
+                    "width": 64,
+                    "signed": false,
+                    "is_bool": false
+                   },
+                   "dst": {
+                    "~": "Int",
+                    "width": 64,
+                    "signed": false,
+                    "is_bool": false
+                   },
+                   "e": {
+                    "~": "Name",
+                    "place": "Porter.subject.hpp:214:16",
+                    "parens": 0,
+                    "x": "n",
+                    "what": "local",
+                    "decl": "gen/Porter.subject.hpp:11245"
+                   },
+                   "cast": false,
+                   "same": true
+                  },
+                  "b": {
+                   "~": "Lit",
+                   "place": "Porter.subject.hpp:214:20",
+                   "parens": 0,
+                   "value": 1,
+                   "width": 64,
+                   "written": "1",
+                   "converted": {
+                    "~": "Int",
+                    "width": 64,
+                    "signed": false,
+                    "is_bool": false
+                   }
+                  }
+                 }
+                },
+                {
+                 "~": "Set",
+                 "place": "Porter.subject.hpp:215:9",
+                 "parens": 0,
+                 "target": {
+                  "~": "Name",
+                  "place": "Porter.subject.hpp:215:9",
+                  "parens": 0,
+                  "x": "peer",
+                  "what": "field",
+                  "decl": "gen/Porter.subject.hpp:12120"
+                 },
+                 "value": {
+                  "~": "Conv",
+                  "place": "Porter.subject.hpp:215:16",
+                  "parens": 0,
+                  "src": {
+                   "~": "Int",
+                   "width": 64,
+                   "signed": false,
+                   "is_bool": false
+                  },
+                  "dst": {
+                   "~": "Int",
+                   "width": 64,
+                   "signed": false,
+                   "is_bool": false
+                  },
+                  "e": {
+                   "~": "Name",
+                   "place": "Porter.subject.hpp:215:16",
+                   "parens": 0,
+                   "x": "from",
+                   "what": "param",
+                   "decl": "gen/Porter.subject.hpp:11149"
+                  },
+                  "cast": false,
+                  "same": true
+                 }
+                }
+               ]
+              },
+              "other": null
+             }
+            ]
+           },
+           "other": null
+          }
+         ]
+        },
+        "pre": [],
+        "tested": false,
+        "fuel": false,
+        "post": [],
+        "rec": false,
+        "throws": false,
+        "world": false,
+        "ends": false,
+        "words": [
+         "{",
+         "if",
+         "(",
+         "!",
+         "Strong",
+         "::",
+         "is_pub",
+         "(",
+         "got",
+         ")",
+         ")",
+         "{",
+         "uint64_t",
+         "n",
+         "=",
+         "Strong",
+         "::",
+         "number",
+         "(",
+         "Strong",
+         "::",
+         "first",
+         "(",
+         "got",
+         ")",
+         ")",
+         ";",
+         "if",
+         "(",
+         "n",
+         ">=",
+         "next",
+         "&&",
+         "n",
+         "<",
+         "UINT64_MAX",
+         ")",
+         "{",
+         "kept",
+         "=",
+         "Strong",
+         "::",
+         "second",
+         "(",
+         "Strong",
+         "::",
+         "second",
+         "(",
+         "Strong",
+         "::",
+         "second",
+         "(",
+         "got",
+         ")",
+         ")",
+         ")",
+         ";",
+         "next",
+         "=",
+         "n",
+         "+",
+         "1",
+         ";",
+         "peer",
+         "=",
+         "from",
+         ";",
+         "}",
+         "}",
+         "}"
+        ],
+        "inits": [],
+        "unread": null,
+        "usr": "c:@S@FramedReceiver@F@receive#l#&1$@N@Strong@S@Term#",
+        "dtor": false,
+        "throws_said": null,
+        "param_decls": {
+         "~": "dict",
+         "items": [
+          [
+           "from",
+           "gen/Porter.subject.hpp:11149"
+          ],
+          [
+           "got",
+           "gen/Porter.subject.hpp:11175"
+          ]
+         ]
+        }
+       },
+       {
+        "~": "Method",
+        "#": 17,
+        "name": "act_gives",
+        "const": true,
+        "public": true,
+        "result": {
+         "~": "TermT"
+        },
+        "place": "Porter.subject.hpp:220:16",
+        "decl": "gen/Porter.subject.hpp:11483",
+        "params": [
+         {
+          "~": "tuple",
+          "items": [
+           "given",
+           {
+            "~": "TermT"
+           }
+          ]
+         }
+        ],
+        "declared": [
+         "given"
+        ],
+        "lengths": {
+         "~": "dict",
+         "items": []
+        },
+        "lent": [],
+        "borrowed": [
+         "given"
+        ],
+        "body": {
+         "~": "Block",
+         "place": "Porter.subject.hpp:221:3",
+         "parens": 0,
+         "stmts": [
+          {
+           "~": "Ret",
+           "place": "Porter.subject.hpp:222:5",
+           "parens": 0,
+           "value": {
+            "~": "TermOp",
+            "place": "Porter.subject.hpp:222:12",
+            "parens": 0,
+            "name": "pub",
+            "args": [
+             {
+              "~": "Lit",
+              "place": "Porter.subject.hpp:222:25",
+              "parens": 0,
+              "value": 0,
+              "width": 64,
+              "written": "0",
+              "converted": {
+               "~": "Int",
+               "width": 64,
+               "signed": false,
+               "is_bool": false
+              }
+             }
+            ],
+            "gives": "term",
+            "decls": {
+             "~": "dict",
+             "items": [
+              [
+               "name",
+               "gen/Porter.subject.hpp:4998"
+              ]
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "pre": [],
+        "tested": false,
+        "fuel": false,
+        "post": [],
+        "rec": false,
+        "throws": false,
+        "world": false,
+        "ends": false,
+        "words": [
+         "{",
+         "return",
+         "Strong",
+         "::",
+         "pub",
+         "(",
+         "0",
+         ")",
+         ";",
+         "}"
+        ],
+        "inits": [],
+        "unread": null,
+        "usr": "c:@S@FramedReceiver@F@act_gives#&1$@N@Strong@S@Term#1",
+        "dtor": false,
+        "throws_said": null,
+        "param_decls": {
+         "~": "dict",
+         "items": [
+          [
+           "given",
+           "gen/Porter.subject.hpp:11531"
+          ]
+         ]
+        }
+       },
+       {
+        "~": "Method",
+        "#": 18,
+        "name": "act",
+        "const": false,
+        "public": true,
+        "result": null,
+        "place": "Porter.subject.hpp:225:8",
+        "decl": "gen/Porter.subject.hpp:11599",
+        "params": [
+         {
+          "~": "tuple",
+          "items": [
+           "given",
+           {
+            "~": "TermT"
+           }
+          ]
+         }
+        ],
+        "declared": [
+         "given"
+        ],
+        "lengths": {
+         "~": "dict",
+         "items": []
+        },
+        "lent": [],
+        "borrowed": [
+         "given"
+        ],
+        "body": {
+         "~": "Block",
+         "place": "Porter.subject.hpp:226:3",
+         "parens": 0,
+         "stmts": []
+        },
+        "pre": [],
+        "tested": false,
+        "fuel": false,
+        "post": [],
+        "rec": false,
+        "throws": false,
+        "world": false,
+        "ends": false,
+        "words": [
+         "{",
+         "}"
+        ],
+        "inits": [],
+        "unread": null,
+        "usr": "c:@S@FramedReceiver@F@act#&1$@N@Strong@S@Term#",
+        "dtor": false,
+        "throws_said": null,
+        "param_decls": {
+         "~": "dict",
+         "items": [
+          [
+           "given",
+           "gen/Porter.subject.hpp:11641"
+          ]
+         ]
+        }
+       },
+       {
+        "~": "Method",
+        "#": 19,
+        "name": "last",
+        "const": true,
+        "public": true,
+        "result": {
+         "~": "TermT"
+        },
+        "place": "Porter.subject.hpp:230:16",
+        "decl": "gen/Porter.subject.hpp:11766",
+        "params": [],
+        "declared": [],
+        "lengths": {
+         "~": "dict",
+         "items": []
+        },
+        "lent": [],
+        "borrowed": [],
+        "body": {
+         "~": "Block",
+         "place": "Porter.subject.hpp:231:3",
+         "parens": 0,
+         "stmts": [
+          {
+           "~": "Ret",
+           "place": "Porter.subject.hpp:232:5",
+           "parens": 0,
+           "value": {
+            "~": "Name",
+            "place": "Porter.subject.hpp:232:12",
+            "parens": 0,
+            "x": "kept",
+            "what": "field",
+            "decl": "gen/Porter.subject.hpp:12103"
+           }
+          }
+         ]
+        },
+        "pre": [],
+        "tested": false,
+        "fuel": false,
+        "post": [],
+        "rec": false,
+        "throws": false,
+        "world": false,
+        "ends": false,
+        "words": [
+         "{",
+         "return",
+         "kept",
+         ";",
+         "}"
+        ],
+        "inits": [],
+        "unread": null,
+        "usr": "c:@S@FramedReceiver@F@last#1",
+        "dtor": false,
+        "throws_said": null
+       },
+       {
+        "~": "Method",
+        "#": 20,
+        "name": "expects",
+        "const": true,
+        "public": true,
+        "result": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "place": "Porter.subject.hpp:235:12",
+        "decl": "gen/Porter.subject.hpp:11825",
+        "params": [],
+        "declared": [],
+        "lengths": {
+         "~": "dict",
+         "items": []
+        },
+        "lent": [],
+        "borrowed": [],
+        "body": {
+         "~": "Block",
+         "place": "Porter.subject.hpp:236:3",
+         "parens": 0,
+         "stmts": [
+          {
+           "~": "Ret",
+           "place": "Porter.subject.hpp:237:5",
+           "parens": 0,
+           "value": {
+            "~": "Conv",
+            "place": "Porter.subject.hpp:237:12",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Name",
+             "place": "Porter.subject.hpp:237:12",
+             "parens": 0,
+             "x": "next",
+             "what": "field",
+             "decl": "gen/Porter.subject.hpp:12082"
+            },
+            "cast": false,
+            "same": false
+           }
+          }
+         ]
+        },
+        "pre": [],
+        "tested": false,
+        "fuel": false,
+        "post": [],
+        "rec": false,
+        "throws": false,
+        "world": false,
+        "ends": false,
+        "words": [
+         "{",
+         "return",
+         "next",
+         ";",
+         "}"
+        ],
+        "inits": [],
+        "unread": null,
+        "usr": "c:@S@FramedReceiver@F@expects#1",
+        "dtor": false,
+        "throws_said": null
+       },
+       {
+        "~": "Method",
+        "#": 21,
+        "name": "replies_to",
+        "const": true,
+        "public": true,
+        "result": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "place": "Porter.subject.hpp:240:12",
+        "decl": "gen/Porter.subject.hpp:11887",
+        "params": [],
+        "declared": [],
+        "lengths": {
+         "~": "dict",
+         "items": []
+        },
+        "lent": [],
+        "borrowed": [],
+        "body": {
+         "~": "Block",
+         "place": "Porter.subject.hpp:241:3",
+         "parens": 0,
+         "stmts": [
+          {
+           "~": "Ret",
+           "place": "Porter.subject.hpp:242:5",
+           "parens": 0,
+           "value": {
+            "~": "Conv",
+            "place": "Porter.subject.hpp:242:12",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Name",
+             "place": "Porter.subject.hpp:242:12",
+             "parens": 0,
+             "x": "peer",
+             "what": "field",
+             "decl": "gen/Porter.subject.hpp:12120"
+            },
+            "cast": false,
+            "same": false
+           }
+          }
+         ]
+        },
+        "pre": [],
+        "tested": false,
+        "fuel": false,
+        "post": [],
+        "rec": false,
+        "throws": false,
+        "world": false,
+        "ends": false,
+        "words": [
+         "{",
+         "return",
+         "peer",
+         ";",
+         "}"
+        ],
+        "inits": [],
+        "unread": null,
+        "usr": "c:@S@FramedReceiver@F@replies_to#1",
+        "dtor": false,
+        "throws_said": null
+       }
+      ],
+      "public": [
+       {
+        "~": "ref",
+        "to": 15
+       },
+       {
+        "~": "ref",
+        "to": 16
+       },
+       {
+        "~": "ref",
+        "to": 17
+       },
+       {
+        "~": "ref",
+        "to": 18
+       },
+       {
+        "~": "ref",
+        "to": 19
+       },
+       {
+        "~": "ref",
+        "to": 20
+       },
+       {
+        "~": "ref",
+        "to": 21
+       }
+      ],
+      "gives": {
+       "~": "dict",
+       "items": []
+      },
+      "uses": {
+       "~": "dict",
+       "items": []
+      },
+      "ctors": [
+       {
+        "~": "Method",
+        "#": 22,
+        "name": "new",
+        "const": false,
+        "public": true,
+        "result": null,
+        "place": "Porter.subject.hpp:196:3",
+        "decl": "gen/Porter.subject.hpp:10874",
+        "params": [],
+        "declared": [],
+        "lengths": {
+         "~": "dict",
+         "items": []
+        },
+        "lent": [],
+        "borrowed": [],
+        "body": {
+         "~": "Block",
+         "place": "Porter.subject.hpp:197:3",
+         "parens": 0,
+         "stmts": [
+          {
+           "~": "Set",
+           "place": "Porter.subject.hpp:198:5",
+           "parens": 0,
+           "target": {
+            "~": "Name",
+            "place": "Porter.subject.hpp:198:5",
+            "parens": 0,
+            "x": "next",
+            "what": "field",
+            "decl": "gen/Porter.subject.hpp:12082"
+           },
+           "value": {
+            "~": "Lit",
+            "place": "Porter.subject.hpp:198:12",
+            "parens": 0,
+            "value": 0,
+            "width": 64,
+            "written": "0",
+            "converted": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            }
+           }
+          },
+          {
+           "~": "Set",
+           "place": "Porter.subject.hpp:199:5",
+           "parens": 0,
+           "target": {
+            "~": "Name",
+            "place": "Porter.subject.hpp:199:5",
+            "parens": 0,
+            "x": "kept",
+            "what": "field",
+            "decl": "gen/Porter.subject.hpp:12103"
+           },
+           "value": {
+            "~": "TermOp",
+            "place": "Porter.subject.hpp:199:12",
+            "parens": 0,
+            "name": "pub",
+            "args": [
+             {
+              "~": "Lit",
+              "place": "Porter.subject.hpp:199:25",
+              "parens": 0,
+              "value": 0,
+              "width": 64,
+              "written": "0",
+              "converted": {
+               "~": "Int",
+               "width": 64,
+               "signed": false,
+               "is_bool": false
+              }
+             }
+            ],
+            "gives": "term",
+            "decls": {
+             "~": "dict",
+             "items": [
+              [
+               "name",
+               "gen/Porter.subject.hpp:4998"
+              ]
+             ]
+            }
+           }
+          },
+          {
+           "~": "Set",
+           "place": "Porter.subject.hpp:200:5",
+           "parens": 0,
+           "target": {
+            "~": "Name",
+            "place": "Porter.subject.hpp:200:5",
+            "parens": 0,
+            "x": "peer",
+            "what": "field",
+            "decl": "gen/Porter.subject.hpp:12120"
+           },
+           "value": {
+            "~": "Lit",
+            "place": "Porter.subject.hpp:200:12",
+            "parens": 0,
+            "value": 0,
+            "width": 64,
+            "written": "0",
+            "converted": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            }
+           }
+          }
+         ]
+        },
+        "pre": [],
+        "tested": false,
+        "fuel": false,
+        "post": [],
+        "rec": false,
+        "throws": false,
+        "world": false,
+        "ends": false,
+        "words": [
+         "{",
+         "next",
+         "=",
+         "0",
+         ";",
+         "kept",
+         "=",
+         "Strong",
+         "::",
+         "pub",
+         "(",
+         "0",
+         ")",
+         ";",
+         "peer",
+         "=",
+         "0",
+         ";",
+         "}"
+        ],
+        "inits": [],
+        "unread": null,
+        "usr": "c:@S@FramedReceiver@F@FramedReceiver#",
+        "dtor": false,
+        "throws_said": null
+       }
+      ],
+      "factories": [],
+      "only": false,
+      "handles": {
+       "~": "set",
+       "items": []
+      },
+      "inv": {
+       "~": "Truth",
+       "place": "Porter.subject.hpp:249:12",
+       "parens": 0,
+       "value": true
+      },
+      "inv_words": [
+       "{",
+       "return",
+       "true",
+       ";",
+       "}"
+      ],
+      "usr": "c:@S@FramedReceiver"
+     },
+     "at": null,
+     "qual": "FramedReceiver",
+     "ga": ""
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Porter.subject.hpp:13328"
+   },
+   {
+    "~": "Field",
+    "#": 23,
+    "name": "carried",
+    "type": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Porter.subject.hpp:13349"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "sender",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ],
+    [
+     "receiver",
+     {
+      "~": "ref",
+      "to": 9
+     }
+    ],
+    [
+     "carried",
+     {
+      "~": "ref",
+      "to": 23
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": [
+    [
+     "HERE",
+     7
+    ]
+   ]
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": [
+    [
+     "c:@S@Porter@HERE",
+     "HERE"
+    ]
+   ]
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 24,
+    "name": "carry",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Porter.subject.hpp:269:8",
+    "decl": "gen/Porter.subject.hpp:12546",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "given",
+       {
+        "~": "TermT"
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "given"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [
+     "given"
+    ],
+    "body": {
+     "~": "Block",
+     "place": "Porter.subject.hpp:270:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Decl",
+       "place": "Porter.subject.hpp:271:18",
+       "parens": 0,
+       "x": "sent",
+       "type": {
+        "~": "TermT"
+       },
+       "value": {
+        "~": "OtherCall",
+        "place": "Porter.subject.hpp:271:25",
+        "parens": 0,
+        "obj": "sender",
+        "klass": {
+         "~": "ref",
+         "to": 1
+        },
+        "method": {
+         "~": "ref",
+         "to": 4
+        },
+        "args": [
+         {
+          "~": "Name",
+          "place": "Porter.subject.hpp:271:43",
+          "parens": 0,
+          "x": "given",
+          "what": "param",
+          "decl": "gen/Porter.subject.hpp:12573"
+         }
+        ],
+        "fn": false,
+        "field": true,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "obj",
+           "gen/Porter.subject.hpp:13303"
+          ]
+         ]
+        }
+       },
+       "word": "Strong",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/Porter.subject.hpp:12611"
+         ]
+        ]
+       }
+      },
+      {
+       "~": "FieldDo",
+       "place": "Porter.subject.hpp:272:5",
+       "parens": 0,
+       "field": "sender",
+       "klass": {
+        "~": "ref",
+        "to": 1
+       },
+       "method": {
+        "~": "ref",
+        "to": 5
+       },
+       "args": [
+        {
+         "~": "Name",
+         "place": "Porter.subject.hpp:272:17",
+         "parens": 0,
+         "x": "given",
+         "what": "param",
+         "decl": "gen/Porter.subject.hpp:12573"
+        }
+       ],
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "field",
+          "gen/Porter.subject.hpp:13303"
+         ]
+        ]
+       }
+      },
+      {
+       "~": "FieldDo",
+       "place": "Porter.subject.hpp:273:5",
+       "parens": 0,
+       "field": "receiver",
+       "klass": {
+        "~": "ref",
+        "to": 10
+       },
+       "method": {
+        "~": "ref",
+        "to": 16
+       },
+       "args": [
+        {
+         "~": "Lit",
+         "place": "Porter.subject.hpp:273:23",
+         "parens": 0,
+         "value": 7,
+         "width": 64,
+         "written": null,
+         "converted": null
+        },
+        {
+         "~": "Name",
+         "place": "Porter.subject.hpp:273:29",
+         "parens": 0,
+         "x": "sent",
+         "what": "local",
+         "decl": "gen/Porter.subject.hpp:12611"
+        }
+       ],
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "field",
+          "gen/Porter.subject.hpp:13328"
+         ]
+        ]
+       }
+      },
+      {
+       "~": "Ite",
+       "place": "Porter.subject.hpp:274:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Porter.subject.hpp:274:10",
+        "parens": 0,
+        "op": "<",
+        "a": {
+         "~": "Conv",
+         "place": "Porter.subject.hpp:274:10",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Porter.subject.hpp:274:10",
+          "parens": 0,
+          "x": "carried",
+          "what": "field",
+          "decl": "gen/Porter.subject.hpp:13349"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Paren",
+         "place": "Porter.subject.hpp:274:20",
+         "parens": 0,
+         "e": {
+          "~": "Lit",
+          "place": "Porter.subject.hpp:274:20",
+          "parens": 0,
+          "value": -1,
+          "width": 64,
+          "written": null,
+          "converted": null
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Block",
+        "place": "Porter.subject.hpp:274:33",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Set",
+          "place": "Porter.subject.hpp:275:7",
+          "parens": 0,
+          "target": {
+           "~": "Name",
+           "place": "Porter.subject.hpp:275:7",
+           "parens": 0,
+           "x": "carried",
+           "what": "field",
+           "decl": "gen/Porter.subject.hpp:13349"
+          },
+          "value": {
+           "~": "Bin",
+           "place": "Porter.subject.hpp:275:17",
+           "parens": 0,
+           "op": "+",
+           "a": {
+            "~": "Conv",
+            "place": "Porter.subject.hpp:275:17",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Name",
+             "place": "Porter.subject.hpp:275:17",
+             "parens": 0,
+             "x": "carried",
+             "what": "field",
+             "decl": "gen/Porter.subject.hpp:13349"
+            },
+            "cast": false,
+            "same": true
+           },
+           "b": {
+            "~": "Lit",
+            "place": "Porter.subject.hpp:275:27",
+            "parens": 0,
+            "value": 1,
+            "width": 64,
+            "written": "1",
+            "converted": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            }
+           }
+          }
+         }
+        ]
+       },
+       "other": null
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "Strong",
+     "::",
+     "Term",
+     "sent",
+     "=",
+     "sender",
+     ".",
+     "act_gives",
+     "(",
+     "given",
+     ")",
+     ";",
+     "sender",
+     ".",
+     "act",
+     "(",
+     "given",
+     ")",
+     ";",
+     "receiver",
+     ".",
+     "receive",
+     "(",
+     "HERE",
+     ",",
+     "sent",
+     ")",
+     ";",
+     "if",
+     "(",
+     "carried",
+     "<",
+     "UINT64_MAX",
+     ")",
+     "{",
+     "carried",
+     "=",
+     "carried",
+     "+",
+     "1",
+     ";",
+     "}",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Porter@F@carry#&1$@N@Strong@S@Term#",
+    "dtor": false,
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "given",
+       "gen/Porter.subject.hpp:12573"
+      ]
+     ]
+    }
+   },
+   {
+    "~": "Method",
+    "#": 25,
+    "name": "count",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Porter.subject.hpp:281:12",
+    "decl": "gen/Porter.subject.hpp:12965",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Porter.subject.hpp:281:35",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Porter.subject.hpp:281:37",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Porter.subject.hpp:281:44",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Porter.subject.hpp:281:44",
+         "parens": 0,
+         "x": "carried",
+         "what": "field",
+         "decl": "gen/Porter.subject.hpp:13349"
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "carried",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Porter@F@count#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 26,
+    "name": "expects",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Porter.subject.hpp:283:12",
+    "decl": "gen/Porter.subject.hpp:13020",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Porter.subject.hpp:283:37",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Porter.subject.hpp:283:39",
+       "parens": 0,
+       "value": {
+        "~": "OtherCall",
+        "place": "Porter.subject.hpp:283:46",
+        "parens": 0,
+        "obj": "receiver",
+        "klass": {
+         "~": "ref",
+         "to": 10
+        },
+        "method": {
+         "~": "ref",
+         "to": 20
+        },
+        "args": [],
+        "fn": false,
+        "field": true,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "obj",
+           "gen/Porter.subject.hpp:13328"
+          ]
+         ]
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "receiver",
+     ".",
+     "expects",
+     "(",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Porter@F@expects#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 27,
+    "name": "last",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "TermT"
+    },
+    "place": "Porter.subject.hpp:285:16",
+    "decl": "gen/Porter.subject.hpp:13092",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Porter.subject.hpp:286:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Decl",
+       "place": "Porter.subject.hpp:287:18",
+       "parens": 0,
+       "x": "kept",
+       "type": {
+        "~": "TermT"
+       },
+       "value": {
+        "~": "OtherCall",
+        "place": "Porter.subject.hpp:287:25",
+        "parens": 0,
+        "obj": "receiver",
+        "klass": {
+         "~": "ref",
+         "to": 10
+        },
+        "method": {
+         "~": "ref",
+         "to": 19
+        },
+        "args": [],
+        "fn": false,
+        "field": true,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "obj",
+           "gen/Porter.subject.hpp:13328"
+          ]
+         ]
+        }
+       },
+       "word": "Strong",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/Porter.subject.hpp:13135"
+         ]
+        ]
+       }
+      },
+      {
+       "~": "Ret",
+       "place": "Porter.subject.hpp:288:5",
+       "parens": 0,
+       "value": {
+        "~": "Name",
+        "place": "Porter.subject.hpp:288:12",
+        "parens": 0,
+        "x": "kept",
+        "what": "local",
+        "decl": "gen/Porter.subject.hpp:13135"
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "Strong",
+     "::",
+     "Term",
+     "kept",
+     "=",
+     "receiver",
+     ".",
+     "last",
+     "(",
+     ")",
+     ";",
+     "return",
+     "kept",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@S@Porter@F@last#1",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 24
+   },
+   {
+    "~": "ref",
+    "to": 25
+   },
+   {
+    "~": "ref",
+    "to": 26
+   },
+   {
+    "~": "ref",
+    "to": 27
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": [
+    [
+     "FramedSender",
+     {
+      "~": "ref",
+      "to": 2
+     }
+    ],
+    [
+     "FramedReceiver",
+     {
+      "~": "ref",
+      "to": 11
+     }
+    ]
+   ]
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Porter.subject.hpp:265:3",
+    "decl": "gen/Porter.subject.hpp:12313",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Porter.subject.hpp:265:58",
+     "parens": 0,
+     "stmts": []
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "}"
+    ],
+    "inits": [
+     {
+      "~": "Init",
+      "place": "Porter.subject.hpp:265:23",
+      "parens": 0,
+      "field": "sender",
+      "value": {
+       "~": "Made",
+       "place": "Porter.subject.hpp:265:23",
+       "parens": 0,
+       "klass": {
+        "~": "ref",
+        "to": 1
+       },
+       "args": [],
+       "ctor": {
+        "~": "ref",
+        "to": 8
+       }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Porter.subject.hpp:13303"
+        ]
+       ]
+      }
+     },
+     {
+      "~": "Init",
+      "place": "Porter.subject.hpp:265:33",
+      "parens": 0,
+      "field": "receiver",
+      "value": {
+       "~": "Made",
+       "place": "Porter.subject.hpp:265:33",
+       "parens": 0,
+       "klass": {
+        "~": "ref",
+        "to": 10
+       },
+       "args": [],
+       "ctor": {
+        "~": "ref",
+        "to": 22
+       }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Porter.subject.hpp:13328"
+        ]
+       ]
+      }
+     },
+     {
+      "~": "Init",
+      "place": "Porter.subject.hpp:265:45",
+      "parens": 0,
+      "field": "carried",
+      "value": {
+       "~": "Lit",
+       "place": "Porter.subject.hpp:265:54",
+       "parens": 0,
+       "value": 0,
+       "width": 64,
+       "written": "0",
+       "converted": {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Porter.subject.hpp:13349"
+        ]
+       ]
+      }
+     }
+    ],
+    "unread": null,
+    "usr": "c:@S@Porter@F@Porter#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Logic",
+   "place": "Porter.subject.hpp:291:35",
+   "parens": 0,
+   "op": "||",
+   "a": {
+    "~": "Cmp",
+    "place": "Porter.subject.hpp:291:35",
+    "parens": 0,
+    "op": "==",
+    "a": {
+     "~": "OtherCall",
+     "place": "Porter.subject.hpp:291:35",
+     "parens": 0,
+     "obj": "receiver",
+     "klass": {
+      "~": "ref",
+      "to": 10
+     },
+     "method": {
+      "~": "ref",
+      "to": 21
+     },
+     "args": [],
+     "fn": false,
+     "field": true,
+     "decls": {
+      "~": "dict",
+      "items": [
+       [
+        "obj",
+        "gen/Porter.subject.hpp:13328"
+       ]
+      ]
+     }
+    },
+    "b": {
+     "~": "Lit",
+     "place": "Porter.subject.hpp:291:60",
+     "parens": 0,
+     "value": 0,
+     "width": 64,
+     "written": "0",
+     "converted": {
+      "~": "Int",
+      "width": 64,
+      "signed": false,
+      "is_bool": false
+     }
+    },
+    "signed": false
+   },
+   "b": {
+    "~": "Cmp",
+    "place": "Porter.subject.hpp:291:65",
+    "parens": 0,
+    "op": "==",
+    "a": {
+     "~": "OtherCall",
+     "place": "Porter.subject.hpp:291:65",
+     "parens": 0,
+     "obj": "receiver",
+     "klass": {
+      "~": "ref",
+      "to": 10
+     },
+     "method": {
+      "~": "ref",
+      "to": 21
+     },
+     "args": [],
+     "fn": false,
+     "field": true,
+     "decls": {
+      "~": "dict",
+      "items": [
+       [
+        "obj",
+        "gen/Porter.subject.hpp:13328"
+       ]
+      ]
+     }
+    },
+    "b": {
+     "~": "Lit",
+     "place": "Porter.subject.hpp:291:90",
+     "parens": 0,
+     "value": 7,
+     "width": 64,
+     "written": null,
+     "converted": null
+    },
+    "signed": false
+   }
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "receiver",
+   ".",
+   "replies_to",
+   "(",
+   ")",
+   "==",
+   "0",
+   "||",
+   "receiver",
+   ".",
+   "replies_to",
+   "(",
+   ")",
+   "==",
+   "HERE",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  },
+  "seen_by_laws": [],
+  "laws_self": false,
+  "said": "Porter, lines 20 to 57 of porter.h",
+  "header": "Porter.subject.hpp"
+ }
+}
