@@ -642,9 +642,12 @@ def num(v, t):
     return "%dull" % v if t == "uint64_t" else "%du" % v
 
 
-def wide_shape(case, methods):
-    """(loops, before, calls, traps) of one claim: one loop, two nested, or one with the object made before it."""
+def wide_shape(case, methods, focus=None):
+    """(loops, before, calls, traps) of one claim: one loop, two nested, or one with the object made before it.
+    focus "bool": two nested, the inner all<bool>(), its traps at true; "put": see put_shape."""
     r = case.rng
+    if focus == "put":
+        return put_shape(case, methods)
     centres = [0, case.k or 0, case.arr[1] if case.arr else 0, 2 ** 31, U32]
 
     def span(width):
@@ -652,7 +655,7 @@ def wide_shape(case, methods):
         lo = max(0, min(U32 - width, c - width // 2))
         return lo, lo + width
 
-    shape = r.choice(["one", "one", "nested", "before"])
+    shape = "nested" if focus == "bool" else r.choice(["one", "one", "nested", "before"])
     if shape == "one":
         if r.random() < 0.15:
             loops = [("v0", "uint8_t", 0, 255)]
@@ -662,7 +665,7 @@ def wide_shape(case, methods):
     elif shape == "nested":
         lo, hi = span(r.choice([32, 64]))
         loops = [("v0", "uint32_t", lo, hi)]
-        if r.random() < 0.3:
+        if focus == "bool" or r.random() < 0.3:
             loops.append(("v1", "bool", 0, 1))
         else:
             lo1, hi1 = span(r.choice([16, 32, 48]))
@@ -676,7 +679,7 @@ def wide_shape(case, methods):
         tr = [r.randint(lo + 8, hi - 8)]
         if len(loops) > 1:
             _, t1, lo1, hi1 = loops[1]
-            tr.append(r.choice([lo1, hi1, r.randint(lo1, hi1)]))
+            tr.append(1 if focus == "bool" else r.choice([lo1, hi1, r.randint(lo1, hi1)]))
         traps.append(tuple(tr))
     vars_ = [v for v, _, _, _ in loops]
     setters = [m for m in methods if not m.const and m.params and all(t == "uint32_t" for t, _ in m.params)]
@@ -691,6 +694,22 @@ def wide_shape(case, methods):
         calls += [(m.name, [])] * r.choice([0, 0, 1, 2])
     r.shuffle(calls)
     return loops, shape == "before", calls, traps
+
+
+def put_shape(case, methods):
+    """A claim of what put( i, v ) stored: a push or more (so that n > 0), then put handed the loop's
+    variable as one argument and a literal as the other, and the probe at( j ): its two arguments read
+    in the wrong order store elsewhere or nothing."""
+    r = case.rng
+    et, n = case.arr
+    lo = r.choice([0, 0, 2 ** 31 - 32])
+    loops = [("v0", "uint32_t", lo, lo + r.choice([32, 64]))]
+    count = r.randint(1, n)
+    calls = [("push", [num(r.choice([0, 1, 7, 255]), "uint32_t")])] * count
+    i = num(r.randrange(count), "uint32_t")
+    calls.append(("put", [i, "v0"] if r.random() < 0.7 else ["v0", i]))
+    traps = [(r.randint(lo + 8, lo + 24),) for _ in range(2)]
+    return loops, False, calls, traps
 
 
 def wide_probe(case, methods, loops):
@@ -746,15 +765,25 @@ def make_claims_wide(case, d, cxx):
     method of two), and a HOLDS of comparisons, `&&`, `||`, `!` and `?:`, of numbers made with `+ - % &`.
     Each said where g++'s sweep puts it: true, or false at a trap alone (out of run small's sight)."""
     r = case.rng
+    names = {m.name for m in case.methods}
     for i in range(r.randint(1, 2)):
-        loops, before, calls, traps = wide_shape(case, case.methods)
+        # what the claim is drawn to test: a mix; or each of the forms a planted bug of the claims
+        # needs, which a mix draws in about 2 claims of 100 (the measure of 2026-12-19): `<` false at
+        # its trap, a `-` that decides, `!`, an all<bool>() false at true, what put stored
+        focus = r.choice(["mix", "mix", "lt", "minus", "not", "bool", "put"])
+        if focus == "put" and not {"put", "at", "push"} <= names:
+            focus = "mix"
+        loops, before, calls, traps = wide_shape(case, case.methods, focus)
         probes = [wide_probe(case, case.methods, loops) for _ in range(2)]
+        if focus == "put":
+            j = r.choice([c[1][0] for c in calls if c[0] == "put"] + ["v0"])
+            probes = [("d.at( %s )" % j, "uint64_t", "at")]
         probes = [p for p in probes if p]
         if not probes:
             return
         bools = [m for m in case.methods if m.const and m.ret == "bool"]
         ask = None          # a const method that gives a bool, as a condition of its own
-        if bools and r.random() < 0.4:
+        if bools and focus == "mix" and r.random() < 0.4:
             m = r.choice(bools)
             vars_ = [v for v, t, _, _ in loops if t != "bool"]
             args = [r.choice(vars_) if vars_ and r.random() < 0.6 else num(r.choice(edges(case, "uint32_t")), "uint32_t") for _ in m.params]
@@ -766,6 +795,13 @@ def make_claims_wide(case, d, cxx):
         if rc != 0:
             continue
         got = swept(out)
+        misread = None      # of put's claims: what at( j ) gives at the trap with put's two arguments swapped
+        if focus == "put":
+            swapped = [(m, a[::-1] if m == "put" else a) for m, a in calls]
+            sk2 = Claim("s", loops, swapped, "true", True, uses, probes=sk.probes, traps=traps)
+            rc2, out2 = build_run(cxx, d, "sweep", claims_main_program(case, [sk2], "sweep"), timeout=60)
+            if rc2 == 0:
+                misread = swept(out2).get((0, 0), (0, 0, {}))[2]
         (e, t, _), (mn, mx, at) = probes[0], got.get((0, 0), (0, 0, {}))
         want = r.random() < 0.4            # true; else false at a trap alone
         k = r.randrange(len(traps))
@@ -773,13 +809,21 @@ def make_claims_wide(case, d, cxx):
         trap = trap_text(loops, traps[k])
         top = 2 ** WIDTH[t] - 1
         form = r.choice(["eq", "eq", "order", "not", "both", "range", "two"])
+        if focus in ("lt", "minus", "not"):
+            form = focus
+        elif focus == "bool":
+            form = r.choice(["eq", "order", "not"])
+        elif focus == "put":
+            form = "eq"
         if ask:
             form = "bool"
             _, _, at3 = got.get((0, len(probes) - 1), (0, 0, {}))
             tv = at3.get(k)
         if tv is None:
             form = "range"
-        if form == "bool":
+        if form == "eq" and focus == "put" and not want and misread and misread.get(k) not in (None, tv):
+            cond = "%s || %s == %s" % (trap, e, num(misread[k], t))
+        elif form == "bool":
             # true at the trap where it says what the method gives there
             cond = "%s || %s%s" % (trap, "" if bool(tv) == want else "!", ask[0])
         elif form == "eq":
@@ -792,7 +836,16 @@ def make_claims_wide(case, d, cxx):
             if not 0 <= a <= top or (op, a) in (("<=", top), (">=", 0), ("<", 0), (">", top)):
                 op, a = "==", tv if want else (tv + 1) & top
             cond = "%s || %s %s %s" % (trap, e, op, num(a, t))
-        elif form == "not":
+        elif form == "lt" and (tv < top if want else tv > 0):
+            cond = "%s || %s < %s" % (trap, e, num(tv + 1 if want else tv, t))
+        elif form == "minus":
+            c = r.choice([1, 3, 255, 0x10000, 12345])
+            v = (tv - c) & top
+            # false: what a misreading gives there (`+` for `-`, or the sides swapped), so that a
+            # prover reading it so would prove it
+            bad = r.choice([(tv + c) & top, (c - tv) & top])
+            cond = "%s || ( %s - %s ) == %s" % (trap, e, num(c, t), num(v if want else (bad if bad != v else (v + 1) & top), t))
+        elif form == "not" or form == "lt":
             cond = "%s || !( %s != %s )" % (trap, e, num(tv if want else (tv + 1) & top, t))
         elif form == "both":
             # true at the trap: between min(tv, least) and tv; false: from tv + 1 up

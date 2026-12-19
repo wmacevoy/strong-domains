@@ -54,7 +54,9 @@ but how two compare by `<=`, as in the template's own proof.
 Before any of this, prove.sh runs the file small (PROOC_RUN, model/forall.h): each loop over whole
 numbers at its first and last PROOC_EDGE (8) values, every loop within at those of its own. A claim
 false there is declined in a second, and never reaches what this writes. So what this owes is tested
-only by claims false inside their ranges: hunt_names.py's, and `difftest.py --claims`'s.
+only by claims false inside their ranges: hunt_names.py's, and `difftest.py --claims`'s. A class's
+claims compile as C++17 there (prove.sh, -std=c++17), which refuses what C++20 added, such as a
+range-for's init-statement; an exchange's claims compile as C++20, and may have one.
 
 claims_reader.py reads the file into a tree (cxx.py's last section), and alone refuses; this is the
 command, and writes what is owed from the tree.
