@@ -235,13 +235,13 @@ def k_at(c, wrong):
         body = r.choice([["if ( i <= n ) {", "  return a[i];", "}", "return 0;"],
                          ["if ( i - 1 < %d ) {" % n, "  return a[i];", "}", "return 0;"],
                          ["if ( i + 1 <= n ) {", "  return a[i];", "}", "return 0;"],      # i = 2^32 - 1: i + 1 is 0
-                         ["if ( i / %d ) {" % (n + 1), "  return 0;", "}", "return a[i];"],
-                         ["return a[i %% %d];" % (n + 1)]])
+                         ["if ( i / %du ) {" % (n + 1), "  return 0;", "}", "return a[i];"],
+                         ["return a[i %% %du];" % (n + 1)]])
     else:
         body = r.choice([["if ( i < n ) {", "  return a[i];", "}", "return 0;"],
                          ["if ( i < %d ) {" % n, "  return a[i];", "}", "return 0;"],
-                         ["if ( i / %d ) {" % n, "  return 0;", "}", "return a[i];"],
-                         ["return a[i %% %d];" % n],
+                         ["if ( i / %du ) {" % n, "  return 0;", "}", "return a[i];"],
+                         ["return a[i %% %du];" % n],
                          ["if ( !( i < n ) ) {", "  return 0;", "}", "return a[i];"]])
     return Method("at", "uint64_t", [("uint32_t", "i")], body, const=True, wrong=wrong,
                   tags=["A13", "A18", "A23", "A25", "A26", "C6", "C7"])
@@ -267,12 +267,12 @@ def k_set(c, wrong):
     if wrong:
         body = r.choice([["if ( v + 1 > K + 1 ) {", "  v = K;", "}", "x = v;"],
                          ["if ( v > K ) {", "  v = K + 1;", "}", "x = v;"] if c.k < U32 - 1 else ["if ( v + 1 > K + 1 ) {", "  v = K;", "}", "x = v;"],
-                         ["x = v %% %d;" % (c.k + 2)] if c.k + 2 <= U32 else ["if ( v + 1 > K + 1 ) {", "  v = K;", "}", "x = v;"]])
+                         ["x = v %% %du;" % (c.k + 2)] if c.k + 2 <= U32 else ["if ( v + 1 > K + 1 ) {", "  v = K;", "}", "x = v;"]])
     else:
         body = r.choice([["if ( v > K ) {", "  v = K;", "}", "x = v;"],
                          ["if ( v <= K ) {", "  x = v;", "}"],
-                         ["x = v %% %d;" % (c.k + 1)] if c.k + 1 <= U32 else ["x = v;"],
-                         ["x = v & %d;" % kmask(c.k)]])
+                         ["x = v %% %du;" % (c.k + 1)] if c.k + 1 <= U32 else ["x = v;"],
+                         ["x = v & %du;" % kmask(c.k)]])
     return Method("set", "void", [("uint32_t", "v")], body, wrong=wrong, tags=["A10", "A16", "A18", "A15", "C1", "C6"])
 
 
