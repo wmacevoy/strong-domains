@@ -32,6 +32,9 @@ change that makes a line here untrue updates it in the same change.
   program names it by digest. Not yet published (2026-11-21): that needs this repository pushed.
 - **Build, run:** there is nothing to build or run but the check.
 - **Reset to a known state:** `rm -rf build prover/build` — everything in them is rebuilt by the check.
+- **Temporary files:** make's `/tmp` is memory (a tmpfs, filled on 2026-12-19). Every temporary file here
+  follows `TMPDIR` (`mktemp`, Python's `tempfile`; nothing names `/tmp`), and `tools/check.sh` sets it to
+  `build/tmp` on disk when the caller has not; run a test or `prover/` script alone with `TMPDIR` set the same.
 
 ## Check it
 
