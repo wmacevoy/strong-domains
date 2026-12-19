@@ -66,7 +66,7 @@ change that makes a line here untrue updates it in the same change.
   or in what `build/` keeps, never by counting a hit for less. A release's gate and CI run with
   `PROOF_CACHE=off` (every case run, no verdict reused, no case traced), and where a verdict of theirs
   differs from the cache's for the same commit, that is reported first and repaired before any other
-  failure (as the principal reads the rule, 2026-12-19; no tool compares the two yet). Superseded the
+  failure (as the principal reads the rule, 2026-12-19; no tool compares the two yet: QUEUE 136). Superseded the
   same day: "every gate runs `PROOF_CACHE=off`" (the principal, in `102e83c`). The push CI
   (`check.yml`) sets `PROOF_CACHE=off` too: a fresh runner has no cache to hit, and tracing pays only
   where a key will be reused: on a fresh clone it is cost alone (`one_walk` ran over 35 min under

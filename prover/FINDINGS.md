@@ -1,3 +1,29 @@
+## 2026-12-19 — the cache's two mistakes repaired in the key and in what `build/` keeps (rows 84, 85, and 89; QUEUE items 129, 130)
+
+**What happened.** Round 4's findings 11 and 12 (rows 84, 85) are of a `build/` that persists between
+runs. The owner's rule the same day: "a cache hit is proved already. a release CI that discovers any
+cache mistake is a stop and repair before any other (not cache failure) error." So neither is repaired
+by counting a hit for less than a proof; each is a mistake in what the hit rested on. Both were seen
+PROVED again on main (`59f2a2b`) before any change, and as red cases on `fce47cf`. Run on the way: the
+review's plausible 11 (a module of a class's left in `build/`) to a witness, row 89, with a
+`ClaimsProof`; its `Laws` form through a later class is refused by the audit.
+
+- *Row 84, the key.* A hit's key was taken over the `gen/` text of a class not yet made in this run,
+  which is an earlier run's. Now a module another class made is under a key only if that class was
+  proved before this one in this run (`replay.py --made`), which is what a proof's imports are held to
+  when the check is made (`allowlist.py --of`): so the hit's verdict is the made check's.
+- *Rows 85 and 89, what `build/` keeps.* A class's proof could import a compiled module of its own
+  that `prove.sh` makes later, or no longer makes. Now a class made again has every compiled module of
+  its own removed first, and on a hit each one its key does not hold (`prove.sh`, `forget`).
+
+**What it changed.** `replay.py` (`--made`, required), `prove.sh` (`proved_before`, `forget`), the
+red case `cache_mistakes` (five checks seen failing before the fix), `prover/README.md` (*Why a verdict
+cannot depend on what is outside its key*). Both tighten: fewer keys, fewer files importable; nothing is
+accepted that was refused. Not repaired here: nothing yet sets a release's uncached verdicts beside the
+cache's (QUEUE item 136, the rule's second sentence), and two classes whose names collide in a module's
+name (`X` with claims and `XClaims`: QUEUE item 77) are told apart by neither rule. On branch
+`cache-mistakes`, not merged: the owner approves round 4's fixes.
+
 ## 2026-12-19 — an independent review of the prover at ba540b1 (round 4): fifteen findings shown (rows 74 to 88)
 
 **What happened.** A fourth independent review (Claude Fable 5.2, 2026-12-19;
@@ -827,11 +853,12 @@ longer proved, by what the last column says.
 | 81 | 2026-12-19 Fable review of ba540b1, 8 | an object made in a claim by a constructor that may throw is owed `C.new args = some x` without `gave` (`claims.py`, `Owed.chain`), true where the model says `.thrown`: Lot's claim PROVED of every round, and at `n = 1000` the claim's body ends by `std::length_error` before its HOLDS | open: QUEUE item 126 |
 | 82 | 2026-12-19 Fable review of ba540b1, 9 | `if ( init; cond ) then` (C++17) has three children in libclang, as `if ( cond ) then else` has, and `reader.py` (`BodyReader.stmt`, `IF_STMT`) reads them by position: `if ( past( i ); keyed( key ) ) { a[i] = 1; }` read as `if past(i) then keyed(key) else a[i] := 1`, Slot PROVED, UBSan index 600 out of bounds of 4 | open: QUEUE item 127 |
 | 83 | 2026-12-19 Fable review of ba540b1, 10 | a class whose file Clang rejects where it stands is read with no pairing at all (`subject.py`, `subject_text`; recorded as open, 2026-12-16, for a missing #include): with one line outside the class that is an error to Clang and a warning to g++ (a narrowing in braces), the namespace's own `typedef uint32_t uint8_t;` is not carried; Cap PROVED (`i` read as 8 bits, 32 built), UBSan index 600 out of bounds of 256 | open: QUEUE item 128 |
-| 84 | 2026-12-19 Fable review of ba540b1, 11 | a cache hit counts as proved earlier in the run (`prove.sh`, `cached`, `$before`) and skips `allowlist.py --of`, its key taken over another class's `gen/` text as the earlier run left it: Helper, first in the run, a hit; Slot's new proof imports the stale `HelperProof` olean, proved of the old Slot; Slot PROVED, UBSan index 1592726068 out of bounds of 4 (row 65's rule passed round by the cache) | open: QUEUE item 129 |
-| 85 | 2026-12-19 Fable review of ba540b1, 12 | a class's own proof may import the class's own later-built modules (`allowlist.py`, `MODULE_OF`: `CClaimsProof` and the rest), whose olean in `build/` is the earlier run's until the claims step makes it again: Slot's proof uses a lemma only the old `SlotClaimsProof` has, Slot PROVED with the cache off, UBSan index 1592726068 out of bounds of 4 | open: QUEUE item 130 |
+| 84 | 2026-12-19 Fable review of ba540b1, 11 | a cache hit counts as proved earlier in the run (`prove.sh`, `cached`, `$before`) and skips `allowlist.py --of`, its key taken over another class's `gen/` text as the earlier run left it: Helper, first in the run, a hit; Slot's new proof imports the stale `HelperProof` olean, proved of the old Slot; Slot PROVED, UBSan index 1592726068 out of bounds of 4 (row 65's rule passed round by the cache) | fixed on branch `cache-mistakes`, not merged (the owner approves): QUEUE item 129: no key over a module of a class not yet proved in this run (`replay.py --made`); its review case refused (`cache_mistakes`) |
+| 85 | 2026-12-19 Fable review of ba540b1, 12 | a class's own proof may import the class's own later-built modules (`allowlist.py`, `MODULE_OF`: `CClaimsProof` and the rest), whose olean in `build/` is the earlier run's until the claims step makes it again: Slot's proof uses a lemma only the old `SlotClaimsProof` has, Slot PROVED with the cache off, UBSan index 1592726068 out of bounds of 4 | fixed on branch `cache-mistakes`, not merged (the owner approves): QUEUE item 130: `build/` keeps no compiled module of a class made again (`prove.sh`, `forget`); its review case not proved (`cache_mistakes`) |
 | 86 | 2026-12-19 Fable review of ba540b1, 13 | a wire end's `send` is run in the model with one window, `blank`, exactly N zero bytes (`exchange.py`, `wire`), and takes any window in C++: `if ( out.size() != 8 ) { return given; }` is a branch no run has; the sample exchange so changed PROVED, `secrets_are_kept` among its claims, and g++ gives back the user's secret unsealed for a window of 16 | open: QUEUE item 131 |
 | 87 | 2026-12-19 Fable review of ba540b1, 14 | the model hands an end's `receive` only a term the network knows (`Network.lean`, `Reach.to_a`, `Reach.to_b`), and the C++ `receive` is public: a claim that what a Keeper last kept is known to the network PROVED, false under g++ once its user calls `receive( secret( 41 ) )` (row 64 was the `act` half; the README says it of the model, not among what is trusted) | open: QUEUE item 132 |
 | 88 | 2026-12-19 Fable review of ba540b1, 15 | the lint's `one end` (`rules/one_end.py`, `of_template`, `see`) does not see a copy of an end made in a constructor template, a member function template of a class that is no template, or an `operator()` template of the program's own: `lint: ok`, and under g++ each copy seals nonce 0 again, the proved `no_nonce_twice` false (a lint pass, not a PROVED line; row 66's family) | open: QUEUE item 133 |
+| 89 | 2026-12-19 the cache worker, the review's plausible 11 run to a witness (on `fce47cf`, the cache off) | a compiled module of a class's left in `build/` when the class no longer has it: Cap's claims file removed and Cap changed (`clip` lets 1000000 through), `build/CapClaimsProof.olean` of the run before still there; the proof of Box, which uses Cap, imports it (`allowlist.py --of` allows a module of a class proved before it) and takes its `never_over_100`: Box PROVED, the invariant among them, and under g++ `invariant()` is false after `put( 1000000 )`. The `Laws` variant through a later class is refused by the audit (a proof that imports both `CapLaws` and `CapModel`) | fixed on branch `cache-mistakes`, not merged (the owner approves): QUEUE item 130, the same rule (`forget`); planted red case (`cache_mistakes`) |
 
 None was found by this batch: the measurement's worst cases are mutants, meanings not on main.
 

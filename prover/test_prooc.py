@@ -4429,6 +4429,95 @@ def fable3_stale():
                       got == 1 and "FAIL: %s: the proof says what a proof may not" % who in out and "PROVED Slot" not in out,
                       "(exit %d) %s" % (got, out.strip()[-300:]))
 
+def cache_mistakes():
+    """The Fable review of ba540b1, findings 11 and 12 (QUEUE items 129 and 130), each a cache mistake by
+    the owner's rule (2026-12-19: "a cache hit is proved already"): repaired in the key and in what build/
+    keeps, never by counting a hit for less. Needs Lean (each v1 is proved first).
+    11: f3-stale's Slot and Helper, the cache on. Slot v1 and Helper proved; then Slot's C++ changed (v2)
+    and its proof made Helper's lemma. `Helper Slot` was PROVED on ba540b1 (UBSan: an index 1592726068 of
+    4 bytes): Helper by a hit, its key taken of gen/SlotModel.lean as the run before left it. Now Helper
+    has no key until Slot is made in this run, and is refused as with the cache off. Planted: `Helper`
+    alone. And a hit still stands: nothing changed, `Slot Helper` again, each as when last proved, and
+    build/ keeps no module of Slot's that this run did not make or key.
+    12: Slot v2's proof imports SlotClaimsProof, Slot's own, which prove.sh makes after it: build/ held
+    v1's, with the lemma. PROVED on ba540b1 with the cache off; now build/ keeps no compiled module of a
+    class that is made again, and Lean finds none.
+    Planted (the review's plausible 11, run to a witness on fce47cf: Box PROVED, its invariant false in
+    g++ after put( 1000000 )): Cap's claims file removed and Cap changed, Cap's ClaimsProof of the run
+    before left in build/ and imported by the proof of Box, which uses Cap."""
+    red = os.path.join(HERE, "red")
+    stale, own, left = "fable-2026-12-18/f3-stale/", "fable-2026-12-19/r4-own/", "fable-2026-12-19/r4-left/"
+
+    def world(d):
+        work = os.path.join(d, "w")
+        shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("build", "gen", "__pycache__"))
+
+        def run(cache, *klasses):
+            env = dict(os.environ, LEAN=LEAN, PYTHON=sys.executable, SUBJECT=os.path.join(work, "sample"), PROOF_CACHE=cache)
+            r = subprocess.run(["sh", os.path.join(work, "prove.sh")] + list(klasses), capture_output=True, text=True, env=env)
+            return r.returncode, r.stdout + r.stderr
+
+        def put(src, dst):
+            shutil.copy(os.path.join(red, src), os.path.join(work, dst))
+        return work, run, put
+
+    for what, order in (("the review's D-01, Helper Slot", ["Helper", "Slot"]), ("planted, Helper alone", ["Helper"])):
+        with tempfile.TemporaryDirectory() as d:
+            work, run, put = world(d)
+            put(stale + "model/Helper.hpp", "model/Helper.hpp")
+            put(stale + "v1/Slot.hpp", "model/Slot.hpp")
+            put(stale + "keep/SlotProof.v1.lean", "proofs/SlotProof.lean")
+            put(stale + "keep/HelperProof.lean", "proofs/HelperProof.lean")
+            got, out = run("on", "Slot", "Helper")
+            check("review4 11 (%s): v1, Slot then Helper: both proved" % what, got == 0, out.strip()[-300:])
+            if order == ["Helper"]:
+                # (a module of Slot's that no run here made: as a build/ of an earlier prover might hold)
+                shutil.copy(os.path.join(work, "build", "SlotProof.olean"), os.path.join(work, "build", "SlotLawsProof.olean"))
+                got, out = run("on", "Slot", "Helper")
+                check("review4 11: nothing changed, Slot then Helper again: each a hit, as when last proved",
+                      got == 0 and all(("PROVED %s: as when it was last proved here" % c) in out for c in ("Slot", "Helper")),
+                      "(exit %d) %s" % (got, out.strip()[-300:]))
+                check("review4 11: a hit: build/ keeps no module of Slot's that its key does not hold",
+                      not os.path.exists(os.path.join(work, "build", "SlotLawsProof.olean")))
+            put(stale + "v2/Slot.hpp", "model/Slot.hpp")
+            put(stale + "keep/SlotProof.v2.lean", "proofs/SlotProof.lean")
+            got, out = run("on", *order)
+            check("review4 11 (%s): v2, the cache on: Helper is no hit, and is refused as with the cache off" % what,
+                  got == 1 and "FAIL: Helper: the proof says what a proof may not" in out and "PROVED" not in out,
+                  "(exit %d) %s" % (got, out.strip()[-300:]))
+    with tempfile.TemporaryDirectory() as d:
+        work, run, put = world(d)
+        put(stale + "v1/Slot.hpp", "model/Slot.hpp")
+        put(stale + "keep/SlotProof.v1.lean", "proofs/SlotProof.lean")
+        put(own + "claims/Slot.claims.cpp", "claims/Slot.claims.cpp")
+        put(own + "keep/SlotClaimsProof.v1.lean", "proofs/SlotClaimsProof.lean")
+        got, out = run("off", "Slot")
+        check("review4 12 (the review's D-02): v1, Slot and its claims: proved", got == 0, out.strip()[-300:])
+        put(stale + "v2/Slot.hpp", "model/Slot.hpp")
+        put(own + "keep/SlotProof.v2.lean", "proofs/SlotProof.lean")
+        put(own + "keep/SlotClaimsProof.v2.lean", "proofs/SlotClaimsProof.lean")
+        got, out = run("off", "Slot")
+        check("review4 12 (the review's D-02): v2, Slot's proof imports its own ClaimsProof, made after it: build/ keeps none, not proved",
+              got == 1 and "FAIL: Slot: a proof does not hold (proofs/SlotProof.lean)" in out and "SlotClaimsProof" in out and "PROVED" not in out,
+              "(exit %d) %s" % (got, out.strip()[-300:]))
+    with tempfile.TemporaryDirectory() as d:
+        work, run, put = world(d)
+        fable("p100")(work)
+        put(left + "from/Cap", "from/Cap")       # (Cap with no laws: Box sees its model)
+        put(left + "keep/BoxProof.v1.lean", "proofs/BoxProof.lean")
+        os.remove(os.path.join(work, "claims", "Box.claims.cpp"))
+        os.remove(os.path.join(work, "proofs", "BoxClaimsProof.lean"))
+        got, out = run("off", "Cap", "Box")
+        check("review4 plausible 11, planted: v1, Cap with its claims, then Box: proved", got == 0, out.strip()[-300:])
+        replace("sample/fable/p100/cap.h", "    if ( n > top ) {", "    if ( n == 1000000 ) {\n      return n;\n    }\n    if ( n > top ) {")(work)
+        os.remove(os.path.join(work, "claims", "Cap.claims.cpp"))
+        put(left + "keep/BoxProof.v2.lean", "proofs/BoxProof.lean")
+        got, out = run("off", "Cap", "Box")
+        check("review4 plausible 11, planted: v2, Cap's claims removed, Box's proof imports the CapClaimsProof left in build/: build/ keeps none, not proved",
+              got == 1 and "FAIL: Box: a proof does not hold (proofs/BoxProof.lean)" in out and "CapClaimsProof" in out and "PROVED Box" not in out,
+              "(exit %d) %s" % (got, out.strip()[-300:]))
+
+
 # What a file read may be written with (accepted.py; prover/README.md): each form not on a list refused,
 # in a file of the program read where it stands (Dial's, sample/stats/dial.h), in one the prover reads as
 # its own model (model/Gauge.hpp), and in a claims file (claims/Gauge.claims.cpp); before any of it, each
@@ -5048,6 +5137,7 @@ elif os.environ.get("ONLY") == "allowlist":      # (while working: the allow-lis
     RED = [c for c in RED if "QUEUE 78" in c[0]]
 elif os.environ.get("ONLY") == "replay":      # (while working: the replay's cases alone)
     CASES.append(replay_key_cases)
+    CASES.append(cache_mistakes)
     RED = []
 elif os.environ.get("ONLY") == "conversions":     # (while working: docs/QUEUE.md item 69's cases alone)
     CASES.append(claims_conversion_cases)
@@ -5195,6 +5285,7 @@ else:
     CASES.append(replay_key_cases)
     CASES.append(stale_used)
     CASES.append(fable3_stale)
+    CASES.append(cache_mistakes)
     CASES.append(fable3_check_sh)
     CASES.append(keyed_reads)
     CASES.append(judge_order)

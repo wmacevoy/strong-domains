@@ -576,9 +576,20 @@ function of the module's text, the environment its imports make, and Lean itself
 text of every file in the import closure, so the environment is made from text the key holds,
 provided each imported `.olean` was made from that text. That is held two ways: what C compiles
 itself is compiled again whenever the key misses; what another check made (a used class's model,
-an exchange's ends) is used under the key only if `build/M.olean.src`, written by that check when it
+an exchange's ends) is used under the key only if it is a module of a class proved before this one
+in this run (`replay.py --made`: as a proof's imports are held, *What a proof file may say*), and
+`build/M.olean.src`, written by that check when it
 passed (and removed when it starts again), names the hash of the text closure M has now; else there
-is no key, and the check is made as ever (and makes no key, and no stamp, after). The imports are
+is no key, and the check is made as ever (and makes no key, and no stamp, after).
+A class not yet made in this run has in `gen/` the text an earlier run left: a key of that text
+stood for a check that is refused when made (the Fable review of ba540b1, finding 11; until
+2026-12-19). And `build/` keeps of a class's own compiled modules only what its key holds
+(`prove.sh`, `forget`): a class made again has each removed first, so its proof imports none of
+its own that `prove.sh` makes after it (its `ClaimsProof` of the run before: the same review,
+finding 12); on a hit, one its key does not hold (its claims file or `laws` line since removed) is
+removed, so no later proof imports it. A hit is proved already (the owner, 2026-12-19): a cache
+mistake is repaired here, in the key or in what `build/` keeps, and a hit is never counted for
+less. Red cases: `test_prooc.py`, `cache_mistakes`. The imports are
 found from each file's header by `replay.py`, never listed by hand, and a header it does not
 understand makes no key; `replay_key_cases` holds its reading to Lean's own (`lean --deps`) on
 every Lean file it proves. The audit and leanchecker read the same compiled modules, and the audit

@@ -3,14 +3,18 @@
 else; so that a check whose key is as when it last passed here is not made again (prover/README.md,
 "What a verdict is keyed by", says why each key is enough).
 
-    replay.py lean --home H --lib M,... [--own M=FILE ...] [--program] ROOT...
+    replay.py lean --home H --lib M,... --made C,... [--own M=FILE ...] [--program] ROOT...
         the key of the kernel's verdict (and the audit's, and leanchecker's) on the modules ROOT...:
         Lean's version, the audit's rules (H/Audit.lean), the allow-list (H/allowlist.py,
         H/Parse.lean), and the text of every Lean file the roots
         import, followed to the end, each found from its `import` lines, never listed by hand. A
         module is the prover's library (one of --lib: H/M.lean), the check's own (--own), Lean's own
         (Init, Std, Lean, Lake: its version), or one another check made (gen/M.lean or proofs/M.lean,
-        exactly one): that one only if build/M.olean.src says it was made from the text it has now.
+        exactly one): that one only if it is a module of a class of --made (the classes proved before
+        this one in this run of prove.sh, by allowlist.py's MODULE_OF; none: `--made ""`), and
+        build/M.olean.src says it was made from the text it has now. A class not yet made in this run
+        has in gen/ the text an earlier run left, and a key of that text would stand for a check
+        prove.sh refuses when it makes it (the Fable review of ba540b1, finding 11).
         A file that may read the world at elaboration (include_str, #eval, IO...) makes no key;
         --program: the roots are programs run by `lean --run`, whose IO is theirs to do.
     replay.py stamp --home H --lib M,... M=FILE ...
@@ -29,6 +33,9 @@ import os
 import re
 import subprocess
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from allowlist import MODULE_OF   # noqa: E402  (the modules of a class: the same list a proof's imports are held to)
 
 TOOLCHAIN = ("Init", "Std", "Lean", "Lake")
 # What lets Lean's elaboration read the world outside the file's text and its imports: a file that says
@@ -97,8 +104,8 @@ def imports(text, path):
 
 
 class Lean:
-    def __init__(self, home, lib, own):
-        self.home, self.lib, self.own = home, set(lib), dict(own)
+    def __init__(self, home, lib, own, made=()):
+        self.home, self.lib, self.own, self.made = home, set(lib), dict(own), list(made)
         self.cache = {}
 
     def source(self, m):
@@ -153,6 +160,8 @@ class Lean:
             if not (program and n in roots) and OUTSIDE.search(text):
                 raise NoKey("%s: it may read what is outside its text and imports at elaboration (%s)" % (path, OUTSIDE.search(text).group(0).decode()))
             if external:
+                if not any(n == c + s for c in self.made for s in MODULE_OF):
+                    raise NoKey("import %s: a module of no class proved before this one in this run (its text in %s may be an earlier run's)" % (n, path))
                 stamp = os.path.join("build", n.replace(".", "/") + ".olean.src")
                 if not os.path.isfile(stamp) or open(stamp).read().strip() != self.text_hash(n):
                     raise NoKey("build/%s.olean: not made from the text %s has now (no %s that says so)" % (n.replace(".", "/"), path, stamp))
@@ -190,7 +199,7 @@ def main(argv):
     mode, rest = argv[0], argv[1:]
     program = "--program" in rest
     rest = [a for a in rest if a != "--program"]
-    opts = {"--home": None, "--lib": "", "--own": [], "--input": []}
+    opts = {"--home": None, "--lib": "", "--made": None, "--own": [], "--input": []}
     plain, command = [], []
     i = 0
     while i < len(rest):
@@ -208,7 +217,10 @@ def main(argv):
             plain.append(a)
             i += 1
     if mode == "lean":
-        return Lean(opts["--home"], opts["--lib"].split(","), pairs(opts["--own"])).key(plain, program)
+        if opts["--made"] is None:      # (not left to a default: a key that asked nothing of its imports' classes)
+            raise SystemExit("replay.py lean: --made C,... is required (the classes proved before this one in this run)")
+        made = [c for c in opts["--made"].split(",") if c]
+        return Lean(opts["--home"], opts["--lib"].split(","), pairs(opts["--own"]), made).key(plain, program)
     if mode == "stamp":
         own = pairs(plain)
         lean = Lean(opts["--home"], opts["--lib"].split(","), own)
