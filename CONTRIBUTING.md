@@ -42,6 +42,16 @@ change that makes a line here untrue updates it in the same change.
   `test_prooc.py` 415 s, 372 cases 16 at a time), 5.7 GB peak used. On make (2 cores), `test_prooc.py`
   6,222 s one at a time (at `8affdf0`), 5,210 s two at a time. What is left is one at a time: the
   judge (`prover/judge.sh`) and, in the tests, `hunt_code.py` (413 s, the longest case).
+  Since 2026-12-18 (strong-domains issue #8, item 2; QUEUE item 96, branch `prover-judge-fast`):
+  the judge proves its classes side by side (`prover/prove_many.py`; `JUDGE_JOBS=1`: one run of
+  `prove.sh`, as before), and a test case whose text and every file it read are as when it last
+  passed here is not run again (`prover/testkeys.py`; needs `strace`, else every case runs;
+  `PROOF_CACHE=off` runs every case). Both: `prover/README.md`. Measured on a cpx51 at `ee55bf4`
+  (before), each alone: `--lite` cold 1,960 s (the judge about 1,050 s, the tests 534 s, the exchange,
+  frames and tutorial checks after them, one at a time, about 370 s), and after a change of one red
+  case's expectation 1,505 s. After: the judge cold 163 s (its classes read side by side in 30 s,
+  then proved), the same verdict. A case run under `strace` the first time is slower (hunt_code.py
+  600 s, from 413 s); `--lite` after, cold and after a one-file change, not yet measured on a cpx51.
 - **What a merge is held to:** `tools/check.sh --narrow NAME...`, NAME each sample, class or lesson
   the change touched: every class of the prover's own read again with no Lean and gen/ as committed
   (so a change to the reader, lint or model is seen on every sample), the suite's cases with no

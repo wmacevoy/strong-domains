@@ -69,6 +69,8 @@ def case_text(obj, globs, seen=None):
                                for k, v in sorted(obj.items(), key=lambda kv: repr(kv[0]))) + "}"
     if isinstance(obj, (set, frozenset)):
         return "{" + ", ".join(sorted(case_text(x, globs, seen) for x in obj)) + "}"
+    if isinstance(obj, re.Pattern):
+        return "re %r %d" % (obj.pattern, obj.flags)
     if isinstance(obj, types.ModuleType):
         f = getattr(obj, "__file__", None) or ""
         if os.path.realpath(f).startswith(HERE + os.sep):
