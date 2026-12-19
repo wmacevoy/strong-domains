@@ -3705,12 +3705,12 @@ def is_wipe(c):
         and r.semantic_parent is not None and r.semantic_parent.spelling == "Strong" and usr_of(r) == WIPE_USR
 
 
-COPY_USR = "c:@N@Strong@F@copy#*v#*1v#l#"       # `void Strong::copy( void*, const void*, std::size_t )`, as the prelude says it
+COPY_USR = "c:@N@Strong@F@copy#*v#*1v#l#"       # `void Strong::copy( void*, const void*, std::size_t )`, as trusted/copy.h says it
 
 
 def is_copy(c):
-    """Whether a call is of Strong::copy (trusted/copy.h; subject.PRELUDE): that very function, by Clang's
-    name for it, as is_wipe's."""
+    """Whether a call is of Strong::copy (trusted/copy.h): that very function, by Clang's name for it, as
+    is_wipe's, and defined in the prover's own text of it."""
     r = c.referenced
     if not (c.kind == CK.CALL_EXPR and r is not None and r.kind == CK.FUNCTION_DECL and r.spelling == "copy"
             and r.semantic_parent is not None and r.semantic_parent.spelling == "Strong" and usr_of(r) == COPY_USR):

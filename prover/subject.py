@@ -460,11 +460,12 @@ def subject_text(index, path, name, std, builtin, function=False, uses=(), needs
         trusted = open(TERM_H, encoding="utf-8").read().rstrip("\n").split("\n")
         OPTIONS["term"] = (len(out) + 1, len(out) + len(trusted))      # its lines in the text read
         out += trusted
+    copy_lines = None
     if not alone and any(COPY_INCLUDE.search(open(f, encoding="utf-8", errors="replace").read()) for f in [path] + [u for u, _ in uses]):
         # Strong::copy (trusted/copy.h): the prover's own text of it, as of term.h, where the class's file or one of a
         # class it uses includes it. Not in PRELUDE: a class that does not copy by it is read as it was, to the byte.
         trusted = open(COPY_H, encoding="utf-8").read().rstrip("\n").split("\n")
-        OPTIONS["copy"] = (len(out) + 1, len(out) + len(trusted))      # its lines in the text read (reader.is_copy)
+        copy_lines = (len(out) + 1, len(out) + len(trusted))      # its lines in the text read (reader.is_copy)
         out += trusted
     own = next_at(out)      # (the prover's own text ends here: bound_as_it_stands)
     out += [] if alone else ['#include "%s"' % os.path.abspath(f) for f in OPTIONS.get("includes", [])]     # headers it is written with: compiled, not read
@@ -566,6 +567,8 @@ def subject_text(index, path, name, std, builtin, function=False, uses=(), needs
         flags = ["-x", "c++", "-std=" + std, "-Wno-pragma-once-outside-header", "-iquote" + os.path.dirname(os.path.abspath(path)),
                  "-I" + model] + builtin + PRE_FLAGS      # (as prooc.py compiles the text read)
         bound_as_it_stands(index, out, chunks, flags, os.path.basename(path), own, compiled=stands)
+    if not alone:
+        OPTIONS["copy"] = copy_lines        # (set last, and to None where it is not written: the text returned is the one read, not a buffer's type's above)
     return "\n".join(out) + "\n", lines, "::".join(spaces + (name,))
 
 
@@ -862,7 +865,7 @@ def file_scope(cursor, here, spaces_allowed):
         elif c.kind == CK.FUNCTION_TEMPLATE and c.spelling == "wipe" and c.semantic_parent.spelling == "Strong":
             continue        # a field wiped (PRELUDE, trusted/wipe.h): read where it is called (reader.wipe)
         elif c.kind == CK.FUNCTION_DECL and c.spelling == "copy" and c.semantic_parent.spelling == "Strong":
-            continue        # bytes copied, none of them by no call (PRELUDE, trusted/copy.h): read where it is called (reader.memcpy)
+            continue        # bytes copied, none of them by no call (trusted/copy.h): read where it is called, if it is the prover's (reader.is_copy)
         elif c.kind in NAMES and (c.kind != CK.VAR_DECL or (c.type.is_const_qualified() and outer_constant(c) is not None)):
             continue        # a name for a type, or for a number a literal gives: no state
         elif c.kind == CK.NAMESPACE and spaces_allowed:
