@@ -86,14 +86,41 @@ change that makes a line here untrue updates it in the same change.
   `volatile` passed gosh's lane and would have broken goshlib, which had no lane.
   Review, then fixes, then one gate: start the gate only when the review has returned and its fixes
   are in (the principal, 2026-12-18: row 71's gate ran `--lite` five times, about 8 h of server, for one real find).
-  The gate's first step, before the long lanes, runs every red case, fail-fast: `ONLY=red`, then each
+  The gate's first step, before `--lite` (the other lanes start beside it: `tools/gate.sh`, below), runs every red case, fail-fast: `ONLY=red`, then each
   red group the change reaches (`ONLY=accepted`, `allowlist`, `fable`, `fable2`, `nodrop`, `q103`, ...)
   in `prover/test_prooc.py`, the groups at once, each in a clone of its own as the lanes are (QUEUE 135: twelve
   groups, 1,153 s side by side on a cpx51, uncached; one after another they did not end in a server's 4 h). Then a case refused earlier, or a list too tight, costs minutes rather than
   a 40-minute rerun. Update an earlier-failing red case's expected text and go on.
+  While fixing, run the case by name, not the set: `CASE="WORD..."` beside `ONLY=GROUP` (or with no
+  `ONLY`: of every case) runs only the cases whose name has one of the words, each printing the lines it
+  prints in a whole run: a red case by any word of its name as the run's last lines give it
+  (`ONLY=red CASE=ifdef-pre`; its name, not its directory under `prover/red/`), a function of cases by its own (`CASE=fable2_reads`). A word in no name
+  is refused (exit 2), so a name mistyped does not pass over nothing. Seen 2026-12-19 on make: two red
+  cases named, 27 s; the whole of `ONLY=red` was 18 min on 16 cores and 33 on 4.
   A change made after the review that loosens a rule (accepts more) needs two things in the merge's
   report: a one-sentence argument that it is sound, and a red case beside it. A change that tightens a
   rule needs neither. (Both rules: the principal, 2026-12-18, after QUEUE 103's restarts.)
+- **The gate is one command:** `tools/gate.sh cached|uncached [LANE...]`, of the commit checked out, on
+  the machine where it is started (a burst server whoever runs the gate brought up; it starts none). Each
+  lane in a clone of its own (`build/gate/LANE`): `./se --doctor` first; then every red group side by
+  side, fail fast (one red stops every lane), with `--narrow`, `--gosh` and `--goshlib` beside them; then
+  `--lite`, once every red group is green. `uncached` is fresh clones and `PROOF_CACHE=off`; `cached`
+  keeps the clones of the last gate there with their `build/` (which gate may be which: *While working*,
+  above); there is no default, and the table it ends with says which it was. That table gives each lane's
+  seconds, how it ended and its log's last line, then `gate: PASS` (exit 0) or `gate: FAIL` and the lanes
+  (exit 1). `LANE...` cuts the gate to those lanes (`doctor`, `red-GROUP`, `narrow`, `gosh`,
+  `goshlib`, `lite`), and its last line says it was cut. What else it reads (`GOSH`, `GOSHLIB`,
+  `GOSH_AT_HEAD` for a burst server's copy of gosh, `TEST_JOBS`, `GATE_DIR`): its head.
+  Each lane's last measured time, to size a gate by; the gate prints the new numbers, and a gate whose
+  times differ much moves this table:
+
+  | lane | seconds | measured |
+  | ---- | ------- | -------- |
+  | the red groups, twelve side by side | 1,153 | the gate at `fce47cf`, 2026-12-19, a cpx51 (16 cores), uncached, by an ad hoc script; the worker's report, not checked by the principal |
+  | `narrow` | 651 | the same gate, beside the red groups |
+  | `lite` | 1,443 (24:03) | the same gate, after the red groups |
+  | `gosh` | 3,147 (52:27) | the same gate: the longest lane |
+  | `goshlib` | 920 | the same gate |
 - **goshlib's lane:** `tools/check.sh --goshlib` runs goshlib's own `tools/proofs.sh` (every part
   it proves, and its red cases) in a copy of goshlib at `tools/goshlib.commit`
   (`build/goshlib-at-COMMIT`), with this prover put where that script looks for its pinned one, so
