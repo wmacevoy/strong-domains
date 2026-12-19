@@ -168,7 +168,7 @@ Seeds 0:40, one job each, on a 4-core server:
 | R8 | claims_reader.py | `a - b` read as `b - a` | not in 80 |
 | R9 | claims_reader.py | `?:` read swapped | 7th case (357 s) |
 
-**11 of 18 were found**, ten of them in the first 40 seeds. Every find is a false PROVED that only
+**11 of 18 were found at first**, ten of them in the first 40 seeds. Every find is a false PROVED that only
 the witness saw: `holds-false` after `proved-with-claims`, a claim false at its trap. Nothing in
 prove.sh looks there. C1 and C2 are the M19 and M20 that the classes' cases never found.
 
@@ -188,10 +188,26 @@ Not found, and why, read from the generator:
 - **R6** needs `put` handed two different values, in a claim that reads what it stored.
 - **R3 and R4** are refused in most cases: the reader then proves less, which is safe.
 
-A fairer draw for these forms is the next step. It is a matter of weights in `wide_shape`,
-`wide_probe` and `make_claims_wide`, with the measure rerun.
+**After the draw was made fair** (each claim given a focus: `<` false at its trap, a `-` that
+decides, `!`, `all<bool>()` false at `true`, what `put` stored; and a false claim made true under
+the likely misreading, worked out by g++), the six were run again over seeds 0:40:
 
-**The baseline (no bug):** seeds 0:48 gave claims-fail 22, proved 9, proved-with-claims 15 and
+- **C5** was found at the 8th case (357 s), and **R2** at the 25th (847 s). Both ran on the
+  weights alone.
+- **C8** was found at the 5th case (394 s), and **R8** at the 2nd (318 s). Both ran on the weights
+  and the misreadings, commit 1a51597.
+- **R4** was not found: 17 of 40 cases refused, so it proves less.
+- **R6** was not found: no case drew a claim of `put`. Commit f20c4af gives every case with an
+  array `put` and `at`. Its rerun (R6, C5, C8, R8, R2, R4, C1 and C2, and a baseline) was cut short
+  at 6 cases each, with no find yet, when make was rebooted. It is the next step.
+
+So **15 of 18** claims bugs are found. Each later generator is one more step from the commit of the
+first table, so a rerun of all 18 on f20c4af would give one table of one generator.
+
+The draw is set by `wide_shape`, `put_shape`, `wide_probe` and `make_claims_wide`.
+
+**The baseline (no bug):** seeds 0:40 on 1a51597 and 0:40 on the weights alone had no finding.
+Seeds 0:48 gave claims-fail 22, proved 9, proved-with-claims 15 and
 run-small-false 2. Every claim false at its trap was declined (claims-fail), and none was seen
 false: **no finding against main**. Seeds 0:40 again, on the variant, also had no finding. At 3
 jobs on 4 cores a case is about 9 s, so `DIFFTEST_CLAIM_SEEDS=0:64` adds about 10 minutes.
