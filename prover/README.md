@@ -269,7 +269,10 @@ with no flag does not) other than as `#ifndef pre` / `#define pre( condition )` 
 2026-12-18, the Fable review of 2cf947c, finding 11: `#ifdef pre` chose a safe class for the prover and an
 unsafe one for g++), or a
 name a file defines only as a default (`#ifndef W / #define W 1`, which `-DW=0` overrides; an include
-guard aside); an `#include` whose name is made of the compiler's macro; and a declaration named `pre` or
+guard aside), or a name its own file does not `#define`, outside a conditional, on a line before the
+test (a later `#define` is a default a build's `-D` overrides), an `#undef` of a name a conditional tests,
+and in a conditional on `__cpp_contracts` an `#undef` but of `pre`, `post` and the contracts' flags (an `#undef` under `__cpp_contracts` made a name defined for Clang and not for
+`g++ -fcontracts`: the fresh review of the fixes of 2026-12-18, F1, F2); an `#include` whose name is made of the compiler's macro; and a declaration named `pre` or
 `post`, which the prover's `-Dpre(x)=` erases where it is called (the fresh review of QUEUE 97 to 102,
 F3, F4, F6). And
   `prove.sh` refuses a `$CXX` whose target differs from Clang's in a type's size, a char's bits or

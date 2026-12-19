@@ -2,7 +2,7 @@
 """allowlist.py: what a proof file may say, read by Lean's own parser before Lean elaborates it
 (docs/QUEUE.md items 78 and 81; prover/README.md, *What a proof file may say*).
 
-    allowlist.py --parse PROGRAM [--any-import | --of NAME,...] PROOF.lean...
+    allowlist.py --parse PROGRAM [--any-import | --of NAME,...] [--sorry] PROOF.lean...
     allowlist.py --table
 
 PROGRAM is Parse.lean compiled (prove.sh makes it with the audit): it parses a file with Lean's own
@@ -173,7 +173,12 @@ def under(pieces, i):
     return out
 
 
-def check(pieces, any_import, exists):
+# --sorry (lean.sh --draft: draft.py's tries and check.sh, never prove.sh): a statement left as `sorry`, which
+# Lean then accepts with sorryAx under it; the audit refuses sorryAx in what prove.sh checks, and a draft gives no verdict.
+SORRY = {"Lean.Parser.Tactic.tacticSorry", "Lean.Parser.Term.sorry"}
+
+
+def check(pieces, any_import, exists, sorry=False):
     """The refusals of one proof file, as (line, why), from what Parse.lean printed of it."""
     found = []
     for i, (what, line, text, depth) in enumerate(pieces):
@@ -181,7 +186,7 @@ def check(pieces, any_import, exists):
             found.append((line, "Lean's parser does not read it as Lean would: %s" % text))
         elif what == "command" and text not in COMMANDS:
             found.append((line, "`%s`: a command a proof may not hold (COMMANDS)" % text))
-        elif what == "node" and text not in ACCEPTED:
+        elif what == "node" and text not in ACCEPTED and not (sorry and text in SORRY):
             found.append((line, "`%s`: syntax a proof may not hold (KINDS)" % text))
         elif what == "ident" and text.split(".")[-1] in NAMES:
             found.append((line, "`%s`: a name that hands the kernel's check to compiled code, or assumes (NAMES)" % text))
@@ -230,7 +235,7 @@ def main(argv):
     if argv == ["--table"]:
         sys.stdout.write(table())
         return 0
-    program, any_import, files, of = None, False, [], None
+    program, any_import, files, of, sorry = None, False, [], None, False
     i = 0
     while i < len(argv):
         if argv[i] == "--parse":
@@ -238,6 +243,8 @@ def main(argv):
             i += 2
         elif argv[i] == "--any-import":
             any_import, i = True, i + 1
+        elif argv[i] == "--sorry":
+            sorry, i = True, i + 1
         elif argv[i] == "--of":
             of, i = [n for n in argv[i + 1].split(",") if n], i + 2
         else:
@@ -272,7 +279,7 @@ def main(argv):
             print("%s:1: refused: %s" % (path, "not UTF-8" if isinstance(e, UnicodeDecodeError) else "cannot be read"))
             bad += 1
             continue
-        for n, why in check(parsed(program, path), any_import, exists):
+        for n, why in check(parsed(program, path), any_import, exists, sorry):
             print("%s:%d: refused: %s" % (path, n, why))
             bad += 1
     return 1 if bad else 0

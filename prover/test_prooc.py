@@ -2128,6 +2128,23 @@ RED += [("fable3 3 (D/only): an end read under `only`, its rewind() unread: was 
          "Head Sender", with_env(fable("f3-window"), READ_ONLY="1"), 2, "a method that gives back a window that may be written"),
         ("fable3 8, planted: a table's row() giving back a written window of its four cells: was read; now refused",
          "Table", with_env(fable("f3-p-winout"), READ_ONLY="1"), 2, "a method that gives back a window that may be written")]
+# The fresh review of the fixes (2026-12-18, after 8c864b4; F1, F2): a name a conditional tests, #undef'd
+# under __cpp_contracts, or #defined after its test. Each review case PROVED on 8c864b4 (its proofs draft.py's,
+# read), false as g++ builds it (-fcontracts; -DNARROW_WORD): the value kept cut to 32 bits; refused now.
+RED += [("fable3 r1 (undef under __cpp_contracts): a name #defined, #undef'd where the compiler has contracts, then tested: "
+         "was PROVED (g++ -fcontracts: what is kept cut to 32 bits); now refused", "Wide", fable("f3r-undef"), 2, "#undef WIDE_WORD"),
+        ("fable3 r1, planted: a name #defined, #undef'd, then tested: was read; now refused",
+         "Wide", with_env(fable("p3r-undef"), READ_ONLY="1"), 2, "#undef WIDE_WORD"),
+        # (loosened after the gate's narrow run, the accepted case "a #define continued": an #undef of a name no
+        # conditional tests is read, since Clang and g++ meet it at one place of one text; under __cpp_contracts,
+        # where they need not, an #undef only of pre, post or a flag, as this planted case holds)
+        ("fable3 r1, planted: #undef of a name no conditional tests, under __cpp_contracts: was read; now refused",
+         "Wide", with_env(fable("p3r-undef2"), READ_ONLY="1"), 2, "in a conditional on __cpp_contracts"),
+        ("fable3 r2 (defined after its test): #ifdef NARROW_WORD before its #define: was PROVED (g++ -DNARROW_WORD: cut to "
+         "32 bits); now refused (by its #undef, which hid g++'s warning; the planted one by the order)", "Wide", fable("f3r-late"), 2,
+         "#undef NARROW_WORD"),
+        ("fable3 r2, planted: #ifndef NARROW_WORD before its #define: was read; now refused",
+         "Wide", with_env(fable("p3r-late"), READ_ONLY="1"), 2, "which this file does not #define, outside a conditional, before the test")]
 RED += meaning_reds() + [
     # D16: a part's invariant cannot be broken from the whole (its state is private, changed by its own
     # proved methods alone), so no class reaches the case; the pin is the other way: with the parts'
@@ -4166,7 +4183,19 @@ PARSE_ELSEWHERE = {
     "spike-tree/tree.py": "the spike of 2026-11-18, not run by prove.sh",
     "sample/stats/tools/abi_lint.py": "a sample program's own tool, not the prover's",
 }
-CLANG_READS = re.compile(r"\.parse\(|TranslationUnit\.from_source|TranslationUnit\.from_ast_file|\bindex\.read\(")
+CLANG_READS = re.compile(r"\.parse\s*\(|\.parse\s*(?=[,)\]]|$)|=\s*\w+\.parse\b|[\"']parse[\"']|TranslationUnit\.from_|\bindex\.read\b")     # (a call, a bound method, getattr)
+LEAN_ELSEWHERE = {
+    "exchange/check.sh": "the course's exchange: the prover's own Lean beside it, under capped.sh; no subject's text",
+    "frames/check.sh": "the frames' own Lean, as exchange/check.sh",
+    "network-spike/check.sh": "the spike of the network, its own Lean, not run by prove.sh",
+    "spike-tree/red.sh": "the spike of 2026-11-18, not run by prove.sh",
+    "measure/run_row.sh": "a measurement of the drafts, not a proof: nothing it runs says PROVED",
+    "hunt_names.py": "its own Refute.lean, written by it, under capped.sh: a test of the hunt",
+    "sample/hello-laws/tools/proofs.sh": "a sample program's own tool, not the prover's",
+}
+LEAN_RUN = re.compile(r'\$\{?LEAN\}?"?\s+(?!--version\b)[^\s=)|;&]|\$bin/lean\b|\{lean\}|subprocess\.\w+\(\s*\[[^]]*\blean\b(?!\s*,\s*"--version")')
+THROUGH_LEAN_SH = re.compile(r'(lean\.sh"?|LEAN_SH|"\{leansh\}")\s*,?\s*\S+\s*,?\s*("\$LEAN"|"\{lean\}"|lean\b)')
+LEAN_OWN = re.compile(r'"\$LEAN" (?:-o (\w+)\.olean|-c (\w+)\.c) (\w+)\.lean')
 
 
 def held_parses():
@@ -4174,29 +4203,32 @@ def held_parses():
     why not; and every run of Lean on a file, in prove.sh, draft.py and judge.sh, is lean.sh's, but the
     prelude's compile of the prover's own Lean (LEAN_OWN: prove.sh's cache). A new route to a file, or to Lean, fails here
     until it goes through them or is named with its reason."""
+    import glob
+    own = {os.path.basename(x)[:-5] for x in glob.glob(os.path.join(HERE, "*.lean"))}
     for root, dirs, files in os.walk(HERE):
         dirs[:] = [x for x in dirs if x not in ("build", "gen", "__pycache__", "red")]
         for f in files:
-            if not f.endswith(".py") or f == "test_prooc.py":
+            if not f.endswith((".py", ".sh")) or f in ("test_prooc.py", "lean.sh"):
                 continue
             rel = os.path.relpath(os.path.join(root, f), HERE)
             for n, line in enumerate(open(os.path.join(root, f), encoding="utf-8"), 1):
-                code = line.split("#")[0]
-                if CLANG_READS.search(code) and "subject.parse(" not in code and "ap.parse_args" not in code \
-                        and not (rel == "subject.py" and ("compiler_free(index.parse(" in code or "tu = index.parse(path, args=args, unsaved_files" in code)):
-                    check("held_parses: %s:%d parses with Clang outside subject.parse" % (rel, n), rel in PARSE_ELSEWHERE and rel != "subject.py",
-                          line.strip()[:120])
-    check("held_parses: every reason names a file there", all(os.path.exists(os.path.join(HERE, f)) for f in PARSE_ELSEWHERE))
-    # Lean: no file of these runs "$LEAN" (or lean) on a file but through lean.sh; LEAN_OWN the prelude's lines
-    for f in ("prove.sh", "judge.sh", "draft.py", "replay.py"):
-        for n, line in enumerate(open(os.path.join(HERE, f), encoding="utf-8"), 1):
-            code = line.split("#")[0] if f.endswith(".sh") else line
-            runs = (re.search(r'(capped\.sh|\bcapped\b|CAPPED|\bsealed\b)', code) and re.search(r'LEAN"|\{lean\}|, lean,', code)) \
-                or re.search(r'"\$LEAN" +(-o|-c|--run|[^-\s])', code)
-            own = "-o ProocCore.olean ProocCore.lean" in code or "-c Parse.c Parse.lean" in code      # (LEAN_OWN: the prelude's compile, of the prover's own files copied)
-            if runs and "lean.sh" not in code and not own:
-                check("held_parses: %s:%d runs Lean on a file outside lean.sh" % (f, n), False, line.strip()[:120])
-
+                code = line.split("#")[0] if f.endswith(".sh") or line.lstrip().startswith("#") else line.split("  #")[0]
+                if f.endswith(".py"):
+                    clang = code.replace("subject.parse(", "").replace("ap.parse_args", "")
+                    if CLANG_READS.search(clang) and not (rel == "subject.py" and ("compiler_free(index.parse(" in code or "tu = index.parse(path, args=args, unsaved_files" in code)):
+                        check("held_parses: %s:%d parses with Clang outside subject.parse" % (rel, n), rel in PARSE_ELSEWHERE and rel != "subject.py",
+                              line.strip()[:120])
+                # Lean: no run of Lean on a file but through lean.sh; in prove.sh, the prelude's compile of the
+                # prover's own files (LEAN_OWN: each "$LEAN" on the line one of them)
+                code = THROUGH_LEAN_SH.sub("", code)      # (lean.sh, its writable directory and the Lean it is given: not a run of Lean)
+                if LEAN_RUN.search(code) and rel not in LEAN_ELSEWHERE:
+                    runs = len(re.findall(r'"\$LEAN"\s+(?!--version\b)\S', code))
+                    ours = [m for m in LEAN_OWN.finditer(code) if (m.group(1) or m.group(2)) == m.group(3) and m.group(3) in own]
+                    check("held_parses: %s:%d runs Lean on a file outside lean.sh" % (rel, n),
+                          rel == "prove.sh" and runs > 0 and len(ours) == runs and not LEAN_RUN.search(LEAN_OWN.sub("", code)), line.strip()[:120])
+    for f in ("prove.sh", "judge.sh"):     # (lean.sh --draft lets `sorry` through: draft.py's runs alone)
+        check("held_parses: %s gives lean.sh no --draft" % f, "--draft" not in open(os.path.join(HERE, f)).read())
+    check("held_parses: every reason names a file there", all(os.path.exists(os.path.join(HERE, f)) for f in list(PARSE_ELSEWHERE) + list(LEAN_ELSEWHERE)))
 
 def fable3_check_sh():
     """The Fable review of 2cf947c, finding 14 (QUEUE item 113, plausible, not run by the review): the

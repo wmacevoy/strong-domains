@@ -294,7 +294,7 @@ def run_lean(lean, path, timeout=None):
     """One run of Lean on the file at path, from the domain's build/, under a 2 GB cap of its own,
     held to the allow-list and writing nothing (lean.sh): several run at once (`alone`)."""
     with tempfile.TemporaryDirectory(dir="build" if os.path.isdir("build") else ".") as own:      # sealed, as prove.sh's: it imports proofs
-        return subprocess.run(["sh", LEAN_SH, own, lean, path], capture_output=True, text=True, env=dict(os.environ, LEAN_PATH="build"), timeout=timeout)
+        return subprocess.run(["sh", LEAN_SH, own, lean, "--draft", path], capture_output=True, text=True, env=dict(os.environ, LEAN_PATH="build"), timeout=timeout)
 
 
 def failing(lean, path, owed, timeout=None):
@@ -377,7 +377,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 # under a memory cap of its own (the owner, 2026-12-14: 2G a run), so that several checks may run at once;
 # held to the allow-list and sealed, writing nothing (lean.sh: the Fable review of 2cf947c, finding 14)
 own=$(mktemp -d "{build}/.writes.XXXXXX")
-cd "{build}" && LEAN_PATH=. PROVER_PARSE="{parse}" PYTHON="{python}" sh "{leansh}" "$own" "{lean}" --axioms {klass}.Proof.{name} "$here/{klass}Proof.lean" > "$here/.check.out" 2>&1
+cd "{build}" && LEAN_PATH=. PROVER_PARSE="{parse}" PYTHON="{python}" sh "{leansh}" "$own" "{lean}" --draft --axioms {klass}.Proof.{name} "$here/{klass}Proof.lean" > "$here/.check.out" 2>&1
 rm -rf "$own"
 grep -A8 "error" "$here/.check.out" | head -80
 tail -n 4 "$here/.check.out" | tr '\\n' ' ' | sed 's/.*\\('"'"'{klass}.Proof.{name}'"'"' d\\)/\\1/'; echo
