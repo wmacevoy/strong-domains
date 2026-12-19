@@ -10,7 +10,9 @@ Usage: LEAN=/path/to/lean python3 prover/test_prooc.py     (seen red 2026-11-18;
 Its cases run at once, as many at a time as the machine has cores (run_cases; TEST_JOBS=1: one at a time).
 ONLY=GROUP: a group's cases alone (the list at the end); CASE="WORD...": only the cases named with a word.
 """
+import contextlib
 import hashlib
+import io
 import json
 import os
 import re
@@ -2437,6 +2439,9 @@ def red_case(name, klass, edit, code, expect):
         got, out = -1, str(e)
     if code is None:
         print("%-78s (exit %d: %s)" % ("noted: " + name[:70], got, out.strip().splitlines()[-1][:60] if out.strip() else ""))
+        return
+    if got < 0 or got > 128:      # (ended by a signal, as prove.sh ends when a Lean of its was: never the failure a red case waits for)
+        check("%s: %s" % (klass, name), False, "killed: no verdict (exit %d) %s" % (got, out.strip()[-300:]))
         return
     check("%s: %s" % (klass, name), got == code and expect in out, "(exit %d) %s" % (got, out.strip()[-300:]))
 
@@ -5425,6 +5430,102 @@ def capped_lean():
               and not os.path.exists(os.path.join(other, "made")), (r.stdout + r.stderr)[-300:])
 
 
+def killed_at(rel):
+    """An edit: in the copy, capped.sh's run of a program on `rel` ends by KILL, as the kernel ends one at the cap."""
+    def edit(work):
+        path = os.path.join(work, "capped.sh")
+        text = open(path).read()
+        open(path, "w").write(text.replace("\n", '\ncase "$*" in *%s*) kill -KILL $$ ;; esac\n' % rel, 1))
+    return edit
+
+
+def killed_no_verdict():
+    """A Lean that is killed (as at its 2 GB cap) gave no verdict (QUEUE 143): prove.sh says it was killed,
+    with the kill's status, not "FAIL: a proof does not hold" and exit 1, which a red case waits for and
+    took for its failure (seen 2026-12-19: a Lean of Fuse's red case, capped at 24 MB, and the case's
+    words were in what prove.sh said); and a red case whose run was killed fails, so keeps no verdict."""
+    case = ("the C++ ends the process a blow later, and the Lean of its proof is killed", "Fuse",
+            both(replace("model/Fuse.hpp", "if ( blows == 3 ) {", "if ( blows == 4 ) {"), killed_at("proofs/FuseProof.lean")), 1, "FuseProof.lean")
+    got, out = prove(case[2], case[1])
+    check("killed: prove.sh says of a Lean killed on a proof that it was killed, no verdict, and exits as the kill (exit %d)" % got,
+          got == 137 and "KILLED: Lean, on proofs/FuseProof.lean" in out and "no verdict" in out and "FAIL" not in out, out.strip()[-300:])
+    held = len(failures)
+    with contextlib.redirect_stdout(io.StringIO()) as said:
+        red_case(*case)
+    failed = failures[held:]
+    del failures[held:]
+    check("killed: a red case whose Lean was killed fails, as killed: no verdict", len(failed) == 1 and "killed: no verdict" in said.getvalue(),
+          said.getvalue().strip()[-300:])
+
+
+def running_named(word):
+    """The processes whose command line has `word`."""
+    found = []
+    for pid in os.listdir("/proc"):
+        try:
+            if pid.isdigit() and word.encode() in open("/proc/%s/cmdline" % pid, "rb").read():
+                found.append(int(pid))
+        except OSError:      # (ended since it was listed)
+            pass
+    return found
+
+
+def none_left(word, seconds=10):
+    """Whether no process named with `word` is left, within `seconds`; what is left then is killed here."""
+    end = time.monotonic() + seconds
+    while running_named(word) and time.monotonic() < end:
+        time.sleep(0.1)
+    left = running_named(word)
+    for pid in left:
+        try:
+            os.kill(pid, 9)
+        except OSError:
+            pass
+    return not left
+
+
+def draft_leaves_none():
+    """draft.py leaves no Lean running (QUEUE 117): a try past its time, and every run when draft.py is
+    stopped by TERM, is ended whole. The "Lean" is a script that only waits (a minute, then ends), run
+    through lean.sh as each try is: under the cap it is the first process of a namespace of its own, the
+    child of the process draft.py started, and outlived that one's end (seen 2026-12-19, real Lean)."""
+    with tempfile.TemporaryDirectory() as d:
+        fake = os.path.join(d, "lean")
+        open(fake, "w").write("#!/bin/sh\ni=0\nwhile [ $i -lt 60 ]; do sleep 1; i=$((i + 1)); done\n")
+        os.chmod(fake, 0o755)
+        os.makedirs(os.path.join(d, "gen"))     # (a gen/ file, which lean.sh does not hold to the allow-list)
+        open(os.path.join(d, "gen", "Waits.lean"), "w").write("\n")
+        import draft
+        cwd = os.getcwd()
+        os.chdir(d)
+        try:
+            try:
+                draft.failing(fake, os.path.join("gen", "Waits.lean"), [], timeout=3)
+                timed = False
+            except subprocess.TimeoutExpired:
+                timed = True
+        finally:
+            os.chdir(cwd)
+        check("draft: a try past its time is ended whole: no process of it is left", timed and none_left(fake), "timed out: %s" % timed)
+        # (as main() sets it: TERM is draft.stop; the path in the environment, so that the driver is not named with it)
+        prog = ("import os, signal, draft\nsignal.signal(signal.SIGTERM, draft.stop)\n"
+                "draft.run_lean(os.environ['FAKE_LEAN'], os.path.join('gen', 'Waits.lean'))\n")
+        p = subprocess.Popen([sys.executable, "-c", prog], cwd=d, env=dict(os.environ, PYTHONPATH=HERE, FAKE_LEAN=fake),
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        end = time.monotonic() + 30
+        while not running_named(fake) and p.poll() is None and time.monotonic() < end:
+            time.sleep(0.1)
+        started = bool(running_named(fake))
+        p.terminate()
+        try:
+            code = p.wait(timeout=30)
+        except subprocess.TimeoutExpired:
+            p.kill()
+            code = p.wait()
+        check("draft: stopped by TERM while a run of Lean is under way, it ends as by the signal (exit %d) and leaves no process of the run" % code,
+              started and code == 128 + 15 and none_left(fake), "started: %s" % started)
+
+
 def binding_guard(path=os.path.join(HERE, "reader.py")):
     lines = [(i + 1, l) for i, l in enumerate(open(path).read().split("\n")) if any(p.search(l) for p in SPELLED)]
     check("names: reader.py binds no local, parameter or method by its spelling (%d lines do)" % len(lines), not lines,
@@ -5466,6 +5567,8 @@ if os.environ.get("ONLY") == "scope":
 elif os.environ.get("ONLY") == "allowlist":      # (while working: the allow-list's cases alone)
     CASES.append(allowlist_cases)
     CASES.append(capped_lean)
+    CASES.append(killed_no_verdict)
+    CASES.append(draft_leaves_none)
     RED = [c for c in RED if "QUEUE 78" in c[0]]
 elif os.environ.get("ONLY") == "replay":      # (while working: the replay's cases alone)
     CASES.append(replay_key_cases)
@@ -5594,6 +5697,8 @@ else:
     CASES.append(binding_guard)
     CASES.append(laws_from_source)
     CASES.append(capped_lean)
+    CASES.append(killed_no_verdict)
+    CASES.append(draft_leaves_none)
     CASES.append(allowlist_cases)
     CASES.append(reading_reds)
     CASES.append(refusals)

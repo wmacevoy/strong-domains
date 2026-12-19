@@ -19,6 +19,14 @@ cd "${DOMAIN:-$home}"
 bin=$(dirname "$(command -v "$LEAN")")
 PATH="$bin:$PATH"; export PATH          # the audit and leanchecker ask `lean` where its library is
 capped() { sh "$home/capped.sh" "$@"; }  # each run of Lean, of leanchecker and of the audit under a 2 GB cap of its own
+# killed STATUS WHAT: a program ended by a signal (status over 128; 137 is KILL, the kernel's at capped.sh's
+# 2 GB) gave no verdict, and that is said, with the program's status as this script's: not a FAIL, exit 1,
+# which a red case waits for (seen 2026-12-19: a Lean killed at its cap was "a proof does not hold").
+killed() {
+    [ "$1" -gt 128 ] || return 0
+    echo "KILLED: $2: killed by signal $(( $1 - 128 )) (9 is KILL, the kernel's at the 2 GB cap of capped.sh): no verdict" >&2
+    exit "$1"
+}
 # The cache (prover/README.md, "What a verdict is keyed by"): each check's key is of exactly what
 # decides its verdict (replay.py), and a check whose key is as when it last passed here is not made
 # again. LIB: the prover's Lean library, made once (below) and imported by name.
@@ -65,7 +73,7 @@ if [ -z "$READ_ONLY" ]; then
         cp "$home/ProocCore.lean" "$home/Prooc.lean" "$home/Network.lean" "$home/NetworkFacts.lean" "$home/Frames.lean" "$home/Cxx.lean" "$home/Audit.lean" "$home/Parse.lean" "$made/"
         (cd "$made" && export LEAN_PATH=. && capped "$LEAN" -o ProocCore.olean ProocCore.lean && capped "$LEAN" -o Prooc.olean Prooc.lean && capped "$LEAN" -o Network.olean Network.lean && capped "$LEAN" -o NetworkFacts.olean NetworkFacts.lean && capped "$LEAN" -o Frames.olean Frames.lean && capped "$LEAN" -o Cxx.olean Cxx.lean && capped "$LEAN" -c Audit.c Audit.lean && "$bin/leanc" Audit.c -o audit \
             && capped "$LEAN" -c Parse.c Parse.lean && "$bin/leanc" Parse.c -o parse -rdynamic) \
-            || { rm -rf "$made"; echo "FAIL: the prelude, the network or the audit does not compile"; exit 1; }
+            || { r=$?; rm -rf "$made"; killed $r "Lean, on the prelude, the network or the audit"; echo "FAIL: the prelude, the network or the audit does not compile"; exit 1; }
         mv -T "$made" "$cache" 2>/dev/null || rm -rf "$made"      # another run made it first: the same
     fi
     put "$cache/ProocCore.olean" build/ProocCore.olean
@@ -89,18 +97,19 @@ allowed() { f=$1; who=$2; shift 2; ofs="$who$(for n in "$@" $before; do printf '
     LEAN_SYSROOT=$(cd "$(dirname "$(command -v "$LEAN")")/.." && pwd -P) "$PYTHON" "$home/allowlist.py" --parse "$cache/parse" --of "$ofs" "$f" || { set -- "$f" "$who"; echo "FAIL: $2: the proof says what a proof may not ($1; prover/README.md, What a proof file may say)"; exit 1; }; }
 sealed_lean() {     # sealed_lean OUT.olean FILE.lean
     own_dir=$(mktemp -d "$PWD/build/.writes.XXXXXX")
-    r=0; sh "$home/lean.sh" "$own_dir" "$LEAN" -o "$own_dir/out.olean" "$2" && mv "$own_dir/out.olean" "$1" || r=1
-    rm -rf "$own_dir"; return $r
+    r=0; sh "$home/lean.sh" "$own_dir" "$LEAN" -o "$own_dir/out.olean" "$2" || r=$?
+    [ $r != 0 ] || mv "$own_dir/out.olean" "$1" || r=1
+    rm -rf "$own_dir"; killed $r "Lean, on $2"; [ $r = 0 ] || return 1
 }
 sealed_run() {      # sealed_run FILE.lean: a Diff program, run by Lean (lean.sh), which writes nothing
     own_dir=$(mktemp -d "$PWD/build/.writes.XXXXXX")
     r=0; sh "$home/lean.sh" "$own_dir" "$LEAN" --run "$@" || r=$?
-    rm -rf "$own_dir"; return $r
+    rm -rf "$own_dir"; killed $r "Lean, running $1"; return $r
 }
 sealed() {          # sealed PROGRAM ARGS...: the audit or leanchecker, which write nothing
     own_dir=$(mktemp -d "$PWD/build/.writes.XXXXXX")
     r=0; capped --writes "$own_dir" "$@" || r=$?
-    rm -rf "$own_dir"; return $r
+    rm -rf "$own_dir"; killed $r "$(basename "$1"), on $2"; return $r
 }
 # "ends NAME: why", in a class's from/C (or declares/C, for one of model/): that method or constructor
 # may end the process. A throw is declared by THROWS( E, ... ) in its declaration (REQUIREMENTS_v5);

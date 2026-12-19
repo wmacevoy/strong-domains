@@ -24,9 +24,11 @@ import argparse
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 
 # The primitives a model is written with, and the facts of BitVec the arithmetic needs: unfolded
 # or used by the automatic proof, beside the class's own definitions.
@@ -278,6 +280,8 @@ def alone(lean, c, owed, unfold, path, workers=4, tried=None, second=frozenset()
             write(c, owed, unfold, set(names) - {name}, p, second, loops)
         try:
             bad, r = failing(lean, p, owed, timeout=SECONDS)
+            if killed(r):       # (as past SECONDS: LEFT is no verdict of the statement, and the others are still tried)
+                print("draft: %s: its try was killed (exit %d; 137 is the kernel's at the 2 GB cap): LEFT, with no verdict of the automatic proof" % (name, r.returncode))
             return name if name in bad or r.returncode not in (0, 1) else None
         except subprocess.TimeoutExpired:
             return name
@@ -290,11 +294,71 @@ def alone(lean, c, owed, unfold, path, workers=4, tried=None, second=frozenset()
 LEAN_SH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "lean.sh")     # every run of Lean on a file: the allow-list, then sealed
 
 
+# Each run of Lean is a process group of its own, ended whole when it passes its time or this program
+# is stopped (QUEUE 117). Why: Lean is the first process of a namespace of its own (capped.sh), the
+# child of the process started here, and the end of that one (all a timeout did) left Lean running,
+# for minutes after this program and its caller had ended (seen 2026-12-19: ten, 750 MB each).
+GROUPS = set()      # the groups running now, each by its first process
+STOPPED = []        # the signal that stopped this program, once one has
+
+
+class Stopped(Exception):
+    pass
+
+
+def end_group(pgid):
+    """TERM, then KILL, to every process of the group: the first of a namespace takes only KILL from outside it."""
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        try:
+            os.killpg(pgid, sig)
+        except ProcessLookupError:
+            return
+        time.sleep(0.2)
+
+
+def stop(signum, frame):
+    """TERM or INT (main sets it): no run starts after, each one running is ended, and this program ends as by the signal."""
+    STOPPED.append(signum)
+    for pgid in list(GROUPS):
+        end_group(pgid)
+    sys.exit(128 + signum)
+
+
 def run_lean(lean, path, timeout=None):
     """One run of Lean on the file at path, from the domain's build/, under a 2 GB cap of its own,
-    held to the allow-list and writing nothing (lean.sh): several run at once (`alone`)."""
+    held to the allow-list and writing nothing (lean.sh): several run at once (`alone`). Past timeout
+    (subprocess.TimeoutExpired), or this program stopped (Stopped), nothing of the run is left running."""
     with tempfile.TemporaryDirectory(dir="build" if os.path.isdir("build") else ".") as own:      # sealed, as prove.sh's: it imports proofs
-        return subprocess.run(["sh", LEAN_SH, own, lean, "--draft", path], capture_output=True, text=True, env=dict(os.environ, LEAN_PATH="build"), timeout=timeout)
+        if STOPPED:
+            raise Stopped()
+        argv = ["sh", LEAN_SH, own, lean, "--draft", path]
+        p = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=dict(os.environ, LEAN_PATH="build"), start_new_session=True)
+        GROUPS.add(p.pid)
+        try:
+            if STOPPED:     # (stopped between the test above and the group's being listed: stop did not see it)
+                raise Stopped()
+            out, err = p.communicate(timeout=timeout)
+            if STOPPED:     # (ended by stop, not by itself: what it said is of no run)
+                raise Stopped()
+        except BaseException:
+            end_group(p.pid)
+            p.wait()
+            raise
+        finally:
+            GROUPS.discard(p.pid)
+        return subprocess.CompletedProcess(argv, p.returncode, out, err)
+
+
+def killed(r):
+    """The run ended by a signal (lean.sh's status over 128: 137 is KILL, the kernel's at the 2 GB cap): no verdict."""
+    return r.returncode < 0 or r.returncode > 128
+
+
+def no_verdict(r, path):
+    """A whole draft's run that was killed is not a draft that is wrong: said, and this program ends with the run's status."""
+    if killed(r):
+        print("draft: KILLED: Lean, on %s: killed (exit %d; 137 is the kernel's at the 2 GB cap): no verdict" % (path, r.returncode))
+        sys.exit(r.returncode % 256)
 
 
 def failing(lean, path, owed, timeout=None):
@@ -615,6 +679,7 @@ def draft_exchange(x, lean, out=None):
     left = start_left | alone(lean, c, owed, [], path, tried=tried, writer=writer)
     writer(left, path)
     still, r = failing(lean, path, owed)
+    no_verdict(r, path)
     if still or r.returncode not in (0, 1):
         print(r.stdout + r.stderr)
         sys.exit("draft: %s does not compile with what is left as sorry: the draft is wrong, not the exchange" % path)
@@ -633,6 +698,8 @@ def main():
     ap.add_argument("--exchange", action="store_true", help="KLASS is an exchange A_B: draft what its claims owe")
     a = ap.parse_args()
     c, lean = a.klass, os.environ.get("LEAN", "lean")
+    signal.signal(signal.SIGTERM, stop)
+    signal.signal(signal.SIGINT, stop)
     if a.gather:
         return gather(c, lean)
     if a.exchange:
@@ -656,6 +723,7 @@ def main():
     lines = open(path).read().split("\n")
     first = next(i + 1 for i, x in enumerate(lines) if any(x.startswith("theorem %s :" % n) for n, _ in owed))
     r = run_lean(lean, path)
+    no_verdict(r, path)
     loops = not any(int(m.group(1)) < first for m in re.finditer(r":(\d+):\d+: error", r.stdout + r.stderr))
     if not loops:
         print("draft: %s: a loop's lemma is not closed by the automatic proof: none is written" % c)
@@ -664,6 +732,7 @@ def main():
     left -= second
     write(c, owed, unfold, left, path, second, loops)
     still, r = failing(lean, path, owed)
+    no_verdict(r, path)
     if still or r.returncode not in (0, 1):
         print(r.stdout + r.stderr)
         sys.exit("draft: %s does not compile with what is left as sorry: the draft is wrong, not the class" % path)
