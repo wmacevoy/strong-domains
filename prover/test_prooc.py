@@ -2991,6 +2991,177 @@ def replay_key_cases():
               kept == ["Tally", "Bits"] and ("PROVED Gauge:" in out or "FAIL: Gauge" in out), "(exit %d, kept %s) %s" % (got, kept, out.strip()[-300:]))
 
 
+def store_cases():
+    """The store (PROOF_STORE; prover/README.md, "The store"; the owner, 2026-12-29: "what lets coders
+    move on instead of sit on their hands?", "proved wrong is also proved"): the verdict of each run of
+    Lean, the audit and leanchecker kept under the key of what decides it, for every copy of a domain.
+    A second copy, elsewhere, makes no check the first made, and says each as kept; a refusal kept is
+    the refusal, its lines and exit code the same; a byte changed in a text under a key misses; what is
+    no verdict is not kept; two runs keep one key at once; and an entry that is not what it says is a
+    CACHE MISTAKE, never used. Needs Lean."""
+    lib = "ProocCore,Prooc,Network,NetworkFacts,Frames,Cxx"
+    replay_py = os.path.join(HERE, "replay.py")
+    with tempfile.TemporaryDirectory() as d:
+        store = os.path.join(d, "store")
+        os.mkdir(store)
+
+        def world(name, edit=lambda work: None):
+            work = os.path.join(d, name, "w")
+            shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("build", "gen", "__pycache__"))
+            edit(work)
+
+            def run(klass, **more):
+                env = dict(os.environ, LEAN=LEAN, PYTHON=sys.executable, SUBJECT=os.path.join(work, "sample"), PROOF_STORE=store, PROOF_CACHE="on")
+                env.update(more)
+                r = subprocess.run(["sh", os.path.join(work, "prove.sh")] + klass.split(), capture_output=True, text=True, env=env)
+                return r.returncode, r.stdout, r.stderr.replace(work, "WORK")
+            return work, run
+
+        def entries():
+            return sorted(os.path.join(store, top, f) for top in os.listdir(store) if len(top) == 2 for f in os.listdir(os.path.join(store, top)))
+
+        def unkept(out):
+            return re.sub(r"^KEPT .*\n", "", out, flags=re.M)
+
+        def says_kept(out):
+            return re.findall(r"^KEPT (.*?): (accepted|refused) already", out, flags=re.M)
+
+        # a class proved in one copy, then in another, elsewhere
+        work_a, run = world("a")
+        got_a, out_a, err_a = run("Gauge")
+        made = entries()
+        check("store: as it is, the store empty: Gauge proved, nothing said kept, each verdict kept",
+              got_a == 0 and "PROVED Gauge:" in out_a and not says_kept(out_a) and len(made) >= 10, "(exit %d, %d entries) %s" % (got_a, len(made), out_a.strip()[-300:]))
+        if got_a:
+            return
+        work_b, run = world("b")
+        got, out, err = run("Gauge")
+        check("store: a second copy, elsewhere: every check the first made said kept, none made, and what is said besides the same",
+              got == 0 and len(says_kept(out)) == len(made) and entries() == made and unkept(out) == out_a and err == err_a
+              and all(v == "accepted" for _, v in says_kept(out)),
+              "(exit %d, %d said kept of %d, %d entries) %s" % (got, len(says_kept(out)), len(made), len(entries()), out.strip()[-300:]))
+        check("store: a hit says its check and its key",
+              re.search(r"^KEPT proofs/GaugeProof\.lean: accepted already, as the store keeps it \(lean, key [0-9a-f]{64}\)$", out, re.M) is not None
+              and re.search(r"^KEPT audit Gauge: accepted already, as the store keeps it \(audit Gauge, key [0-9a-f]{64}\)$", out, re.M) is not None, out[:400])
+        # the key: the same in two copies, and another when a byte of a library module changes
+        own = ["--own", "GaugeModel=gen/GaugeModel.lean", "--own", "GaugeOwed=gen/GaugeOwed.lean", "--own", "GaugeProof=proofs/GaugeProof.lean"]
+
+        def key(work, home):
+            r = subprocess.run([sys.executable, replay_py, "lean", "--home", home, "--lib", lib, "--made", "", "--built"] + own + ["GaugeProof"],
+                               capture_output=True, text=True, cwd=work, env=dict(os.environ, LEAN=LEAN))
+            return r.stdout.strip() or r.stderr.strip()
+        other = os.path.join(d, "home")
+        os.mkdir(other)
+        for f in os.listdir(work_b):
+            if f.endswith(".lean") or f == "allowlist.py":
+                shutil.copy(os.path.join(work_b, f), other)
+        same = key(work_a, work_a), key(work_b, work_b), key(work_b, other)
+        with open(os.path.join(other, "ProocCore.lean"), "a") as f:
+            f.write(" ")
+        check("store: a check's key is the same in two copies of a domain, and with the library elsewhere",
+              len(set(same)) == 1 and re.fullmatch(r"[0-9a-f]{64}", same[0]) is not None, str(same))
+        check("store: a byte more in a library module that a proof imports (ProocCore.lean): another key",
+              re.fullmatch(r"[0-9a-f]{64}", key(work_b, other)) is not None and key(work_b, other) != same[0], key(work_b, other))
+        # a byte changed in a proof: its check, and each that reads it, made again; the others kept
+        work, run = world("byte", replace("proofs/GaugeProof.lean", "import GaugeOwed\n", "import GaugeOwed\n-- a comment: the proof file changed\n"))
+        got, out, err = run("Gauge")
+        said = [w for w, _ in says_kept(out)]
+        check("store: a byte changed in a proof file: its check, its audit and the kernel asked again are made, the model's is kept",
+              got == 0 and "gen/GaugeModel.lean" in said and "gen/GaugeOwed.lean" in said and "gen/Reading/GaugeProof.lean" in said
+              and not {"proofs/GaugeProof.lean", "audit Gauge", "leanchecker GaugeProof"} & set(said) and len(entries()) >= len(made) + 3,
+              "(exit %d, kept %s) %s" % (got, said, out.strip()[-300:]))
+        # a refusal kept is the refusal: Lean's, then the audit's
+        fuse = replace("model/Fuse.hpp", "if ( blows == 3 ) {", "if ( blows == 4 ) {")
+        _, run = world("f1", fuse)
+        got_1, out_1, err_1 = run("Fuse")
+        _, run = world("f2", fuse)
+        got, out, err = run("Fuse")
+        check("store: Lean's refusal of a proof, kept: in a second copy the same lines and exit code, said kept, Lean not run",
+              got_1 == 1 and "FAIL: Fuse: a proof does not hold" in out_1 and "FuseProof.lean:" in out_1 and not says_kept(out_1)
+              and (got, unkept(out), err) == (got_1, out_1, err_1) and ("proofs/FuseProof.lean", "refused") in says_kept(out) and len(says_kept(out)) == 3,
+              "(exit %d then %d, kept %s) %s" % (got_1, got, says_kept(out), out.strip()[-300:]))
+        _, run = world("f3", fuse)
+        got, out, err = run("Fuse", PROOF_CACHE="off")
+        check("store: PROOF_CACHE=off: every check made, nothing of the store read (a release)", (got, out, err) == (got_1, out_1, err_1), out.strip()[-300:])
+        # a Lean that is killed gave no verdict, and none is kept: the same text, checked after, is checked
+        later = replace("model/Fuse.hpp", "if ( blows == 3 ) {", "if ( blows == 5 ) {")
+        _, run = world("k1", both(later, killed_at("proofs/FuseProof.lean")))
+        n = len(entries())
+        got_k, out_k, err_k = run("Fuse")
+        kept_k = len(entries()) - n
+        _, run = world("k2", later)
+        got, out, err = run("Fuse")
+        check("store: a Lean killed on a proof: KILLED, nothing kept of it (its model's and what is owed, 2 entries); the same text after is checked, not said kept",
+              got_k == 137 and "KILLED: Lean, on proofs/FuseProof.lean" in err_k and kept_k == 2
+              and got == 1 and "FAIL: Fuse: a proof does not hold" in out and [w for w, _ in says_kept(out)] == ["gen/FuseModel.lean", "gen/FuseOwed.lean"],
+              "(exit %d, %d kept; then exit %d, said kept %s) %s" % (got_k, kept_k, got, says_kept(out), (out_k + err_k).strip()[-300:]))
+        owed = replace("proofs/GaugeProof.lean", OWED, "theorem owed : True := trivial\n")
+        _, run = world("g1", owed)
+        got_1, out_1, err_1 = run("Gauge")
+        _, run = world("g2", owed)
+        got, out, err = run("Gauge")
+        check("store: the audit's refusal of a proof, kept: in a second copy the same lines and exit code, said kept",
+              got_1 == 1 and "REFUSED: " in out_1 and "FAIL: Gauge: the audit refused the proof" in out_1
+              and (got, unkept(out), err) == (got_1, unkept(out_1), err_1) and ("audit Gauge", "refused") in says_kept(out)
+              and ("audit Gauge", "refused") not in says_kept(out_1),
+              "(exit %d then %d, kept %s) %s" % (got_1, got, says_kept(out), out.strip()[-300:]))
+
+        # what is no verdict is not kept; what is, is given back as it was
+        def cli(mode, *args, files=None):
+            return subprocess.run([sys.executable, replay_py, mode] + list(args) + ["--out", files + ".out", "--err", files + ".err"],
+                                  capture_output=True, text=True, env=dict(os.environ, PROOF_STORE=store))
+        f = os.path.join(d, "said")
+        olean = os.path.join(d, "x.olean")
+        k = hashlib.sha256(b"a key").hexdigest()
+        before = entries()
+        open(f + ".err", "w").write("")
+        open(olean, "wb").write(b"compiled\n")
+        open(f + ".out", "w").write("x.lean:1:2: error: no\n")
+        cli("keep", "lean", k, "137", files=f)                      # killed
+        cli("keep", "lean", k, "2", files=f)                        # not started
+        cli("keep", "leanchecker X", k, "1", files=f)               # (its refusal is never kept: made each time)
+        open(f + ".out", "w").write("no room to write\n")
+        cli("keep", "lean", k, "1", files=f)                        # 1, and not as Lean says an error
+        cli("keep", "audit X", k, "1", files=f)                     # 1, and not REFUSED
+        cli("keep", "lean", k, "0", "--olean", os.path.join(d, "none.olean"), files=f)    # accepted, and no compiled file
+        check("store: a kill (137), a failure to start (2), a 1 that is not the program's refusal, an acceptance with no compiled file: nothing kept",
+              entries() == before and cli("kept", "lean", k, files=f).returncode == 3, str(len(entries()) - len(before)))
+        # two runs keep one key at once
+        open(f + ".out", "w").write("a warning\n")
+        at_once = [subprocess.Popen([sys.executable, replay_py, "keep", "lean", k, "0", "--olean", olean, "--out", f + ".out", "--err", f + ".err"],
+                                 env=dict(os.environ, PROOF_STORE=store)) for _ in range(12)]
+        codes = [p.wait() for p in at_once]
+        g = os.path.join(d, "got")
+        r = cli("kept", "lean", k, "--olean", g + ".olean", files=g)
+        check("store: twelve runs keep one key at once: one entry, whole, nothing left beside it, and it is given back as it was kept",
+              codes == [0] * 12 and len(entries()) == len(before) + 1 and not [e for e in entries() if ".part." in e]
+              and (r.returncode, r.stdout.strip()) == (0, "0") and open(g + ".out").read() == "a warning\n" and open(g + ".olean", "rb").read() == b"compiled\n",
+              "%s %s %s" % (codes, r.returncode, r.stdout + r.stderr))
+        # an entry that is not what it says
+        mine = [e for e in entries() if e not in before][0]
+        k2 = hashlib.sha256(b"another key").hexdigest()
+        cli("keep", "lean", k2, "0", "--olean", olean, files=f)
+        other_entry = [e for e in entries() if e not in before and e != mine][0]
+        shutil.copy(mine, other_entry)                               # whole, by its hash, and of another check
+        r2 = cli("kept", "lean", k2, "--olean", g + ".olean", files=g)
+        data = open(mine, "rb").read()
+        open(mine, "wb").write(data[:-1] + bytes([data[-1] ^ 1]))    # one bit of the compiled file
+        r1 = cli("kept", "lean", k, "--olean", g + ".olean", files=g)
+        check("store: an entry with one bit changed, and an entry put under another's name: CACHE MISTAKE, exit 5, never given",
+              r1.returncode == 5 and "CACHE MISTAKE" in r1.stderr and r1.stdout == "" and r2.returncode == 5 and "CACHE MISTAKE" in r2.stderr and r2.stdout == "",
+              "%d %s / %d %s" % (r1.returncode, r1.stderr, r2.returncode, r2.stderr))
+        for e in made:                                               # and of a run: every entry Gauge's checks made, one bit changed
+            data = open(e, "rb").read()
+            open(e, "wb").write(data[:-1] + bytes([data[-1] ^ 1]))
+        _, run = world("m")
+        got, out, err = run("Gauge")
+        check("store: prove.sh, the entries of Gauge's checks each one bit changed: FAIL: CACHE MISTAKE at the first, nothing proved by it",
+              got == 1 and "FAIL: CACHE MISTAKE" in out and "CACHE MISTAKE" in err and "PROVED" not in out and not says_kept(out),
+              "(exit %d) %s %s" % (got, out.strip()[-300:], err.strip()[-200:]))
+        got, out, err = run("Gauge", PROOF_STORE=os.path.join(d, "no-such"))
+        check("store: PROOF_STORE that is not a directory: refused at the start", got == 1 and "is not a directory" in out and "PROVED" not in out, out.strip()[-200:])
+
+
 def lint_cache_cases():
     """The lint's cache: a file is read as it was before only if nothing it rests on has changed,
     and a copy of the program elsewhere reads what another copy read."""
@@ -5571,6 +5742,9 @@ elif os.environ.get("ONLY") == "allowlist":      # (while working: the allow-lis
     CASES.append(killed_no_verdict)
     CASES.append(draft_leaves_none)
     RED = [c for c in RED if "QUEUE 78" in c[0]]
+elif os.environ.get("ONLY") == "store":      # (while working: the store's cases alone)
+    CASES.append(store_cases)
+    RED = []
 elif os.environ.get("ONLY") == "replay":      # (while working: the replay's cases alone)
     CASES.append(replay_key_cases)
     CASES.append(cache_mistakes)
@@ -5748,6 +5922,7 @@ else:
     CASES.append(stale_used)
     CASES.append(fable3_stale)
     CASES.append(cache_mistakes)
+    CASES.append(store_cases)
     CASES.append(fable3_check_sh)
     CASES.append(keyed_reads)
     CASES.append(judge_order)

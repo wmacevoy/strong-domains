@@ -687,6 +687,63 @@ sanitizers', libstdc++), taken to change only with the compiler.
 A `build/` written by a proof's elaboration, a K4 here until 2026-12-17, is refused by a check
 (QUEUE 78): *What a proof file may say*.
 
+**The store** (since 2026-12-29; `PROOF_STORE`, a directory; the owner: "tests take seconds: what
+moves back to this? ... what lets coders move on instead of sit on their hands?"). The keys above
+are kept in a domain's own `build/`, so a copy of the domain elsewhere (each case of
+`test_prooc.py` proves in one, a CI run, another checkout) made every check again. With
+`PROOF_STORE` set, the verdict of each run of Lean on a file, of the audit and of leanchecker is
+kept there too, each under the key of what decides it: `replay.py lean --built` of the modules that
+run reads (for Lean on a file, its module; for the audit of `N`, `NOwed` and `NProof`; for
+leanchecker, the module it is asked of), so the same key as above, of one run's modules instead of
+all of a class's, with the kind of check. An entry holds the verdict, what the run wrote (its
+output and errors, byte for byte), and for an accepted Lean run the `.olean` it made. A later run
+of `prove.sh` that makes the same key, in any copy, does not make the check: it says `KEPT WHAT:
+accepted already` (or `refused already`) with the kind and the key, writes what the check wrote, puts
+the `.olean` in `build/` by a rename, and goes on, or fails, exactly as after the check itself: so
+`build/` after a hit is what it is after the run, and nothing later knows the difference. Not set,
+nothing changes; `PROOF_CACHE=off` reads and writes none of it (a release makes every check).
+`PROOF_STORE/log` has a line for each check asked for: `kept` or `made`, and its kind.
+
+- *The key has no path in it.* A file is named in a key by where it is in the check (a library
+  module as `lib/M.lean`, the rest as `gen/...`, `proofs/...`), never by where the check is: until
+  2026-12-29 the library's files were named by the prover's own path, the one thing that made a
+  copy's key its own. The text of every file in the import closure, Lean's version, the audit's
+  rules and the allow-list are in it as before: a byte changed in any of them is another key.
+- *Proved wrong is also proved* (the owner, 2026-12-29). A refusal is a verdict, and is kept as an
+  acceptance is: Lean's (status 1, and an error at a place in a file among its lines), the audit's
+  (status 1, and `REFUSED:`). A hit gives the same lines and the same exit code. What is no
+  verdict is never kept: a run killed (at the 2 GB cap, or otherwise: any status but 0 and 1), one
+  that did not start, a status of 1 that is not the program's own refusal (a file not found, no
+  room to write), an acceptance with no compiled file, a check with no key (an import with no
+  compiled file in `build/`, a file that may read the world), a text that changed while the check
+  ran (the key is taken again before anything is kept), and leanchecker's refusal (never expected:
+  made again each time).
+- *Who writes it.* `prove.sh` alone, outside the seal, after a check it ran sealed: a run with
+  `LEAN_CAP=none` (neither capped nor sealed) reads the store and writes nothing. What is under
+  check cannot write it: the seal (`capped.sh --writes`) leaves a proof one directory to write, of
+  its own, and every other file read-only, the store with them; and a proof file may say nothing
+  that reads or writes a file (*What a proof file may say*). It could be read by a sealed program,
+  were one to try, unless it is under `/tmp`, `/var/tmp`, `/run` or `/dev/shm`, which the seal
+  empties: it holds verdicts and compiled files of texts, no secret. An entry is written whole
+  beside its place and renamed, and never written over: two runs keeping one key leave one entry.
+- *A hit is proved already; a mistake stops the run.* Each entry starts with the hash of the rest of
+  it, and says its own name, kind and key: one that is not what these say is never used, `CACHE
+  MISTAKE` is said, and `prove.sh` fails there, before any other failure (the owner, 2026-12-19: "a
+  release CI that discovers any cache mistake is a stop and repair before any other (not cache
+  failure) error"). The K4, the one `build/` already carries ("a `build/` edited by hand"), now in
+  a shared place: whoever can write the directory can write an entry that is whole by its own
+  hash; a later Lean run imports a compiled file on the store's word, as it does one in `build/`.
+  So the store is for a machine and its users that the proofs are already trusted to; a release
+  proves with `PROOF_CACHE=off`. Nothing removes entries: the directory may be deleted whole at any
+  time, and is then filled again.
+- *What it does not keep* (measured 2026-12-29, a small class, 38 s proved alone: Lean 24 s, the
+  claims' reading 5 s, the class's reading 2.5 s, the compiler 2 s): the comparison (a Lean program
+  run on a script, and the C++ compiled), the claims run small, `draft.py`'s tries (Lean on a
+  statement with no proof yet: no verdict of a proof), and everything read and generated,
+  which are made each time; the comparison's and the run's keys (`replay.py cxx`) still have the copy's path in them.
+
+Red cases: `test_prooc.py`, `store_cases` (`ONLY=store`).
+
 **The judge, side by side** (since 2026-12-18, strong-domains issue #8, item 2). `judge.sh` proves
 its classes each in a process of its own (`prove_many.py`), as many at a time as the machine has
 cores, and prints what one run of `prove.sh` over them would, class by class, stopping where it
@@ -702,7 +759,10 @@ again, and an import it did not wait for proves it again after every class befor
 compiled files are put in `build/` by a rename and only where they differ, as two runs share it.
 `JUDGE_JOBS=1`: the one run of `prove.sh`, as before. Red cases: `test_prooc.py`, `judge_order`.
 
-**What a test's verdict is keyed by** (since 2026-12-18, QUEUE 96; `testkeys.py`). A case of
+**What a test's verdict is keyed by** (since 2026-12-18, QUEUE 96; `testkeys.py`; since 2026-12-29
+only where `TEST_KEYS=on` asks for it, the principal: tracing costs a small case more than its Lean
+did, and a case's key misses on any change to a script of `prover/`, where *The store* keeps each
+Lean verdict and the case's reading is made again in seconds). A case of
 `test_prooc.py` whose key is as when it last passed here is not run again, and its output is given
 as it was, "as when last run here": "the future cost is the same" (the owner, 2026-12-18). Its key
 is of its own text (the case as the suite holds it, each function by its code and each global it
@@ -713,7 +773,7 @@ the compiler, each tool), never a list kept by hand. A file of this repository i
 one outside it (Lean's, the compiler's, Python's) by its size and time, a directory listed by its
 names, a path looked up by whether it is there; what the case made under its own `TMPDIR` is not an
 input, a file it copied there is its source, read where the copy is read, and a `.pyc` is its `.py`.
-Where no key can be made (no `strace`, a trace line not understood, a case that holds what is not
+Where no key can be made (no `TEST_KEYS=on`, no `strace`, a trace line not understood, a case that holds what is not
 read) the case runs as ever. `PROOF_CACHE=off` runs every case. A proof's verdict in a case is the
 kernel's, by `replay.py`'s keys as ever; this keeps whether the case passed, not a proof. What
 would break it, each a K4: a statement of `test_prooc.py` outside every case's code that changes

@@ -52,7 +52,10 @@ VOLATILE = re.compile(r"^(PWD|OLDPWD|SHLVL|_|TERM|TERM_.*|COLORTERM|COLUMNS|LINE
 
 
 def on():
-    return os.environ.get("PROOF_CACHE", "on") != "off" and shutil.which("strace") is not None
+    # TEST_KEYS=on asks for it (since 2026-12-29; until then every run with strace on PATH was keyed):
+    # tracing costs a small case more than its Lean did, and a case's key misses on any change to a
+    # script of prover/; the store (replay.py, PROOF_STORE) keeps the Lean verdicts through such a change.
+    return os.environ.get("TEST_KEYS") == "on" and os.environ.get("PROOF_CACHE", "on") != "off" and shutil.which("strace") is not None
 
 
 # ---- a case's own text ----

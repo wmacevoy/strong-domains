@@ -56,6 +56,8 @@ COMMIT=$(git rev-parse HEAD)
 export LEAN PYTHON GOSH GOSHLIB
 [ -x "$LEAN" ] && [ -x "$PYTHON" ] || { echo "gate: cannot start: no Lean at $LEAN, or no Python at $PYTHON (set LEAN, PYTHON)"; exit 2; }
 : "${GATE_DIR:=$ROOT/build/gate}"
+# cached: every lane's Lean verdicts kept in one store, and read from it (prover/README.md, The store)
+[ "$CACHE" != cached ] || { : "${PROOF_STORE:=$GATE_DIR/store}"; mkdir -p "$PROOF_STORE" || exit 2; export PROOF_STORE; }
 LOGS=$GATE_DIR/logs
 mkdir -p "$LOGS" || exit 2
 

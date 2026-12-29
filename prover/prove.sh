@@ -40,6 +40,35 @@ cached() { [ "${PROOF_CACHE:-on}" != off ] && [ -n "$2" ] && [ -f "build/$1" ] &
 # (allowed, below). Else its text in gen/ is an earlier run's, and the hit would stand for a check that
 # is refused when made (the Fable review of ba540b1, finding 11).
 proved_before() { for n in $before; do printf '%s,' "${n%%:*}"; done; }
+# The store (PROOF_STORE, a directory; prover/README.md, "The store"): the verdict of each run of Lean on a
+# file, of the audit and of leanchecker, kept under the key of what decides it (replay.py lean --built, of
+# the modules the run reads) with what the run wrote, for every run of this script that makes the same
+# key, in any copy of the domain: a hit is proved already, or refused already, and says so (KEPT). Not
+# set, or PROOF_CACHE=off: every check is made, as ever. Written only by a run whose seal held (not
+# LEAN_CAP=none), and never by what is under check: the seal leaves it one directory to write, and the
+# store is not it.
+store=""; [ -z "$PROOF_STORE" ] || [ "${PROOF_CACHE:-on}" = off ] || store=$PROOF_STORE
+[ -z "$store" ] || [ -d "$store" ] || { echo "FAIL: PROOF_STORE ($store) is not a directory"; exit 1; }
+exec 3>&1       # (where KEPT is said, also from a check whose output goes to a file)
+# kept KIND WHAT OLEAN MODULE...: the verdict kept of the check KIND on MODULE..., if any: its status in
+# $kstatus and what it wrote in $said.out, $said.err and OLEAN. An entry that is not what it says: CACHE MISTAKE, and the run stops.
+kept() {
+    kkind=$1; kwhat=$2; kolean=$3; shift 3
+    kkey=$(replay lean --home "$home" --lib "$LIB" --made "$(proved_before)" $own --built "$@") || kkey=""
+    [ -n "$kkey" ] || return 3
+    ks=0; kstatus=$("$PYTHON" "$home/replay.py" kept "$kkind" "$kkey" --out "$said.out" --err "$said.err" ${kolean:+--olean "$kolean"}) || ks=$?
+    [ $ks != 3 ] || return 3
+    [ $ks = 0 ] || { echo "FAIL: CACHE MISTAKE: the store (PROOF_STORE) holds for $kwhat ($kkind, key $kkey) what is not that check's verdict (above): repair the store before anything else"; exit 1; }
+    echo "KEPT $kwhat: $( [ "$kstatus" = 0 ] && echo accepted || echo refused ) already, as the store keeps it ($kkind, key $kkey)" >&3
+}
+# keep STATUS OLEAN MODULE...: after the check `kept` found none of was made: its verdict kept, if it is
+# one (replay.py keep), the seal held, and the text is still what the key was taken of.
+keep() {
+    kstatus=$1; kolean=$2; shift 2
+    [ -n "$kkey" ] && [ "$LEAN_CAP" != none ] || return 0
+    [ "$kkey" = "$(replay lean --home "$home" --lib "$LIB" --made "$(proved_before)" $own --built "$@" || true)" ] || return 0
+    "$PYTHON" "$home/replay.py" keep "$kkind" "$kkey" "$kstatus" --out "$said.out" --err "$said.err" ${kolean:+--olean "$kolean"} || echo "prove.sh: the store did not keep $kkind (above): the check stands" >&2
+}
 # forget C [MODULE...]: build/ keeps no compiled module of C's, nor its stamp, but MODULE... (those a key
 # that hit holds). A class made again is made from nothing of its own that an earlier run left: its proof
 # imported its own ClaimsProof of the run before, which prove.sh makes after it (the same review, finding
@@ -98,6 +127,19 @@ fi
 allowed() { f=$1; who=$2; shift 2; ofs="$who$(for n in "$@" $before; do printf ',%s' "${n%%:*}"; done)"
     LEAN_SYSROOT=$(cd "$(dirname "$(command -v "$LEAN")")/.." && pwd -P) "$PYTHON" "$home/allowlist.py" --parse "$cache/parse" --of "$ofs" "$f" || { set -- "$f" "$who"; echo "FAIL: $2: the proof says what a proof may not ($1; prover/README.md, What a proof file may say)"; exit 1; }; }
 sealed_lean() {     # sealed_lean OUT.olean FILE.lean
+    if [ -n "$store" ]; then
+        said=$(mktemp "$PWD/build/.said.XXXXXX")
+        m=$(echo "${1#build/}" | sed 's/\.olean$//; s|/|.|g')
+        if kept lean "$2" "$1" "$m"; then r=$kstatus
+        else
+            own_dir=$(mktemp -d "$PWD/build/.writes.XXXXXX")
+            r=0; sh "$home/lean.sh" "$own_dir" "$LEAN" -o "$own_dir/out.olean" "$2" > "$said.out" 2> "$said.err" || r=$?
+            [ $r != 0 ] || mv "$own_dir/out.olean" "$1" || r=2
+            rm -rf "$own_dir"; keep $r "$1" "$m"
+        fi
+        cat "$said.out"; cat "$said.err" >&2; rm -f "$said" "$said.out" "$said.err"
+        killed $r "Lean, on $2"; [ $r = 0 ] || return 1; return 0
+    fi
     own_dir=$(mktemp -d "$PWD/build/.writes.XXXXXX")
     r=0; sh "$home/lean.sh" "$own_dir" "$LEAN" -o "$own_dir/out.olean" "$2" || r=$?
     [ $r != 0 ] || mv "$own_dir/out.olean" "$1" || r=1
@@ -108,7 +150,21 @@ sealed_run() {      # sealed_run FILE.lean: a Diff program, run by Lean (lean.sh
     r=0; sh "$home/lean.sh" "$own_dir" "$LEAN" --run "$@" || r=$?
     rm -rf "$own_dir"; killed $r "Lean, running $1"; return $r
 }
-sealed() {          # sealed PROGRAM ARGS...: the audit or leanchecker, which write nothing
+sealed() {          # sealed PROGRAM NAME: the audit (of NAMEOwed and NAMEProof) or leanchecker (of the module NAME), which write nothing
+    if [ -n "$store" ]; then
+        said=$(mktemp "$PWD/build/.said.XXXXXX")
+        case "$(basename "$1")" in audit) of="${2}Owed ${2}Proof" ;; *) of=$2 ;; esac
+        have=1; for m in $of; do [ -f "build/$(echo "$m" | tr . /).olean" ] || have=""; done       # (what it reads, compiled: else no key)
+        if [ -n "$have" ] && kept "$(basename "$1") $2" "$(basename "$1") $2" "" $of; then r=$kstatus
+        else
+            [ -n "$have" ] || kkey=""
+            own_dir=$(mktemp -d "$PWD/build/.writes.XXXXXX")
+            r=0; capped --writes "$own_dir" "$@" > "$said.out" 2> "$said.err" || r=$?
+            rm -rf "$own_dir"; keep $r "" $of
+        fi
+        cat "$said.out"; cat "$said.err" >&2; rm -f "$said" "$said.out" "$said.err"
+        killed $r "$(basename "$1"), on $2"; return $r
+    fi
     own_dir=$(mktemp -d "$PWD/build/.writes.XXXXXX")
     r=0; capped --writes "$own_dir" "$@" || r=$?
     rm -rf "$own_dir"; killed $r "$(basename "$1"), on $2"; return $r

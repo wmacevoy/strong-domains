@@ -17,6 +17,13 @@ else; so that a check whose key is as when it last passed here is not made again
         prove.sh refuses when it makes it (the Fable review of ba540b1, finding 11).
         A file that may read the world at elaboration (include_str, #eval, IO...) makes no key;
         --program: the roots are programs run by `lean --run`, whose IO is theirs to do.
+        --built: no key either when a file one of the roots imports has no compiled file in build/ (a
+        key for the store, below: a Lean run without what it imports would say so, and that is no
+        verdict on the text).
+        A file is named in the key by where it is in the check, never by where the check is: a
+        module of the prover's library as lib/M.lean, another as the check names it (gen/...,
+        proofs/...). So the key is the same in every copy of a domain (until 2026-12-29 the library's
+        files were named by H's path, and a copy's key was its own).
     replay.py stamp --home H --lib M,... M=FILE ...
         after a check passed: build/M.olean.src, the hash of the text each module of its own was
         made from, read by the key of every later check that imports it.
@@ -24,11 +31,25 @@ else; so that a check whose key is as when it last passed here is not made again
         the key of a run of the C++ compiled from SOURCE: the compiler's version, its flags, every
         file the compiler itself says the source includes (its -M list, system headers too), and each
         --input (a script it reads).
-Each prints the key, one line. Exit 3, and why on stderr, when no key can be made (an import not
+    replay.py kept KIND KEY --out FILE --err FILE [--olean FILE]
+    replay.py keep KIND KEY STATUS --out FILE --err FILE [--olean FILE]
+        the store (PROOF_STORE, a directory; prover/README.md, "The store"): a verdict of a check of
+        the kind KIND ("lean", "audit NAME", "leanchecker NAME") under the key KEY (of `replay.py
+        lean`), kept with what the check wrote (its output, its errors, and for Lean the compiled
+        file), for any run of prove.sh anywhere that makes the same key. `keep` after a check ended
+        with STATUS: kept only if it is a verdict, accepted (0) or refused (1, and the output says
+        the refusal as that program says one: Lean an error at a place in a file, the audit
+        REFUSED); a kill, a cap, a failure to start is none, and nothing is written. Written whole
+        beside its place, then renamed: two runs keeping one key leave one entry, the first.
+        `kept` prints the status kept (0 or 1) and writes the files as the check did; exit 3: none
+        kept. An entry that is not what its own hash, name, kind and key say is never used: CACHE
+        MISTAKE on stderr, exit 5.
+Each of lean, stamp and cxx prints the key, one line. Exit 3, and why on stderr, when no key can be made (an import not
 found, an olean made from another text, a file of the check missing): the check is then made as ever.
 Run where prove.sh runs (the domain's directory).
 """
 import hashlib
+import json
 import os
 import re
 import subprocess
@@ -104,9 +125,15 @@ def imports(text, path):
 
 
 class Lean:
-    def __init__(self, home, lib, own, made=()):
-        self.home, self.lib, self.own, self.made = home, set(lib), dict(own), list(made)
+    def __init__(self, home, lib, own, made=(), built=False):
+        self.home, self.lib, self.own, self.made, self.built = home, set(lib), dict(own), list(made), built
         self.cache = {}
+
+    def place(self, m, path):
+        """How M's file is named in a key: by where it is in the check, not where the check is."""
+        if m not in self.own and m in self.lib:
+            return "lib/%s.lean" % m
+        return path
 
     def source(self, m):
         """(where M's text is, and whether another check made it), or None for Lean's own."""
@@ -143,7 +170,7 @@ class Lean:
         if m not in self.cache:
             h = hashlib.sha256()
             for n, (path, text, _) in sorted(self.closure([m]).items()):
-                h.update(b"== %s %s\n" % (n.encode(), path.encode()))
+                h.update(b"== %s %s\n" % (n.encode(), self.place(n, path).encode()))
                 h.update(text)
             self.cache[m] = h.hexdigest()
         return self.cache[m]
@@ -165,9 +192,90 @@ class Lean:
                 stamp = os.path.join("build", n.replace(".", "/") + ".olean.src")
                 if not os.path.isfile(stamp) or open(stamp).read().strip() != self.text_hash(n):
                     raise NoKey("build/%s.olean: not made from the text %s has now (no %s that says so)" % (n.replace(".", "/"), path, stamp))
-            h.update(b"== %s %s\n" % (n.encode(), path.encode()))
+            if self.built and n not in roots and not os.path.isfile(os.path.join("build", n.replace(".", "/") + ".olean")):
+                raise NoKey("import %s: no build/%s.olean for the check to import" % (n, n.replace(".", "/")))
+            h.update(b"== %s %s\n" % (n.encode(), self.place(n, path).encode()))
             h.update(text)
         return h.hexdigest()
+
+
+# ---- the store: a verdict kept for every run that makes the same key ----
+
+class Mistake(Exception):
+    pass
+
+
+# What each kind of check says when it refuses: a status of 1 without it is not that program's verdict
+# (a file not found, an import not compiled, no room to write), and is not kept.
+REFUSAL = {"lean": re.compile(rb"^[^\s:]+\.lean:\d+:\d+: error", re.M), "audit": re.compile(rb"^REFUSED: ", re.M)}
+
+
+def entry(store, kind, key):
+    if not re.fullmatch(r"[0-9a-f]{64}", key):
+        raise SystemExit("replay.py: %r is not a key" % key)
+    name = hashlib.sha256(("%s\n%s\n" % (kind, key)).encode()).hexdigest()
+    return name, os.path.join(store, name[:2], name)
+
+
+def keep(store, kind, key, status, out, err, olean):
+    """Keeps the verdict, if it is one; says whether it did."""
+    said, errs = read(out), read(err)
+    refusal = REFUSAL.get(kind.split()[0])
+    if status == 0:
+        compiled = read(olean) if olean else b""
+        if olean and not compiled:
+            return False
+    elif status == 1 and refusal is not None and refusal.search(said):
+        compiled = b""
+    else:
+        return False
+    name, path = entry(store, kind, key)
+    if os.path.exists(path):
+        return False        # (the first stays: an entry is never written over)
+    head = json.dumps({"entry": name, "kind": kind, "key": key, "status": status,
+                       "out": len(said), "err": len(errs), "olean": len(compiled)}, sort_keys=True).encode() + b"\n"
+    body = head + said + errs + compiled
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    part = "%s.part.%d.%s" % (path, os.getpid(), os.urandom(4).hex())
+    with open(part, "wb") as f:
+        f.write(hashlib.sha256(body).hexdigest().encode() + b"\n" + body)
+    os.replace(part, path)
+    return True
+
+
+def kept(store, kind, key, out, err, olean):
+    """The status kept, its files written as the check wrote them; None: none kept."""
+    name, path = entry(store, kind, key)
+    try:
+        with open(path, "rb") as f:
+            data = f.read()
+    except FileNotFoundError:
+        return None
+    digest, _, body = data.partition(b"\n")
+    if hashlib.sha256(body).hexdigest().encode() != digest:
+        raise Mistake("%s: it is not what its own hash says" % path)
+    head, _, rest = body.partition(b"\n")
+    try:
+        h = json.loads(head)
+        same = (h["entry"], h["kind"], h["key"]) == (name, kind, key)
+        status, n_out, n_err, n_olean = h["status"], h["out"], h["err"], h["olean"]
+    except (ValueError, KeyError, TypeError):
+        raise Mistake("%s: its first line is not read" % path)
+    if not same:
+        raise Mistake("%s: it says it is of another check than the one asked (%s, key %s)" % (path, kind, key))
+    if status not in (0, 1) or n_out + n_err + n_olean != len(rest) or (status == 1 and n_olean) or (status == 0 and bool(olean) != bool(n_olean)):
+        raise Mistake("%s: what it holds is not a verdict of %s" % (path, kind))
+    with open(out, "wb") as f:
+        f.write(rest[:n_out])
+    with open(err, "wb") as f:
+        f.write(rest[n_out:n_out + n_err])
+    if status == 0 and olean:
+        os.makedirs(os.path.dirname(olean) or ".", exist_ok=True)
+        part = "%s.part.%d" % (olean, os.getpid())
+        with open(part, "wb") as f:
+            f.write(rest[n_out + n_err:])
+        os.replace(part, olean)
+    return status
 
 
 def cxx_key(command, inputs):
@@ -199,7 +307,9 @@ def main(argv):
     mode, rest = argv[0], argv[1:]
     program = "--program" in rest
     rest = [a for a in rest if a != "--program"]
-    opts = {"--home": None, "--lib": "", "--made": None, "--own": [], "--input": []}
+    built = "--built" in rest
+    rest = [a for a in rest if a != "--built"]
+    opts = {"--home": None, "--lib": "", "--made": None, "--own": [], "--input": [], "--out": None, "--err": None, "--olean": None}
     plain, command = [], []
     i = 0
     while i < len(rest):
@@ -220,7 +330,7 @@ def main(argv):
         if opts["--made"] is None:      # (not left to a default: a key that asked nothing of its imports' classes)
             raise SystemExit("replay.py lean: --made C,... is required (the classes proved before this one in this run)")
         made = [c for c in opts["--made"].split(",") if c]
-        return Lean(opts["--home"], opts["--lib"].split(","), pairs(opts["--own"]), made).key(plain, program)
+        return Lean(opts["--home"], opts["--lib"].split(","), pairs(opts["--own"]), made, built).key(plain, program)
     if mode == "stamp":
         own = pairs(plain)
         lean = Lean(opts["--home"], opts["--lib"].split(","), own)
@@ -232,7 +342,22 @@ def main(argv):
         return ""
     if mode == "cxx":
         return cxx_key(command, opts["--input"])
-    raise SystemExit("replay.py: lean, stamp or cxx")
+    if mode in ("kept", "keep"):
+        store = os.environ.get("PROOF_STORE")
+        if not store or not os.path.isdir(store):
+            raise SystemExit("replay.py %s: PROOF_STORE is not a directory" % mode)
+        if opts["--out"] is None or opts["--err"] is None or len(plain) != (2 if mode == "kept" else 3):
+            raise SystemExit("replay.py %s: KIND KEY%s --out FILE --err FILE [--olean FILE]" % (mode, "" if mode == "kept" else " STATUS"))
+        if mode == "keep":
+            keep(store, plain[0], plain[1], int(plain[2]), opts["--out"], opts["--err"], opts["--olean"])
+            return ""
+        status = kept(store, plain[0], plain[1], opts["--out"], opts["--err"], opts["--olean"])
+        with open(os.path.join(store, "log"), "a") as f:       # (one line a check asked for: what a run found kept, and what it made)
+            f.write("%s %s\n" % ("made" if status is None else "kept", plain[0].split()[0]))
+        if status is None:
+            sys.exit(3)
+        return str(status)
+    raise SystemExit("replay.py: lean, stamp, cxx, kept or keep")
 
 
 if __name__ == "__main__":
@@ -241,5 +366,8 @@ if __name__ == "__main__":
     except NoKey as e:
         print("replay.py: no key: %s" % e, file=sys.stderr)
         sys.exit(3)
+    except Mistake as e:
+        print("CACHE MISTAKE: the store's entry %s: not used" % e, file=sys.stderr)
+        sys.exit(5)
     if out:
         print(out)
