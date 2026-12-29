@@ -358,7 +358,7 @@ def no_verdict(r, path):
     """A whole draft's run that was killed is not a draft that is wrong: said, and this program ends with the run's status."""
     if killed(r):
         print("draft: KILLED: Lean, on %s: killed (exit %d; 137 is the kernel's at the 2 GB cap): no verdict" % (path, r.returncode))
-        sys.exit(r.returncode % 256)
+        sys.exit(r.returncode if r.returncode > 0 else 128 - r.returncode)
 
 
 def failing(lean, path, owed, timeout=None):

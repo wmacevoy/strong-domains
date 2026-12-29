@@ -8,7 +8,8 @@ The generator's own suite: each case is a way a class could be wrong, and the to
 
 Usage: LEAN=/path/to/lean python3 prover/test_prooc.py     (seen red 2026-11-18; about 3 minutes)
 Its cases run at once, as many at a time as the machine has cores (run_cases; TEST_JOBS=1: one at a time).
-ONLY=GROUP: a group's cases alone (the list at the end); CASE="WORD...": only the cases named with a word.
+ONLY=GROUP: a group's cases alone (the list at the end); CASE="WORD...": only the cases named with a word;
+WORD... after the file's name: only the red cases named with one. A group or a word that names nothing is refused (exit 2).
 """
 import contextlib
 import hashlib
@@ -5688,7 +5689,14 @@ elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every c
     CASES.append(keyed_reads)
     CASES.append(judge_order)
     RED = [c for c in RED if names & set(c[1].split())]
+elif "ONLY" in os.environ:      # (no group above: refused, as CASE is below; it ran every case, silently, and a group mistyped passed as the suite)
+    print("test_prooc: cannot start: ONLY: no group is named %r (the groups: each ONLY == \"...\" at the end of prover/test_prooc.py)" % os.environ["ONLY"])
+    sys.exit(2)
 elif len(sys.argv) > 1:      # only the red cases whose names have one of these words
+    unmatched = [w for w in sys.argv[1:] if not any(w in c[0] for c in RED)]
+    if unmatched:       # (refused, as CASE is below: with no case named, it ran none and printed PASS)
+        print("test_prooc: cannot start: no red case of the %d is named with %s" % (len(RED), ", ".join(repr(w) for w in unmatched)))
+        sys.exit(2)
     RED = [c for c in RED if any(w in c[0] for w in sys.argv[1:])]
 else:
     CASES.append(tree_names)

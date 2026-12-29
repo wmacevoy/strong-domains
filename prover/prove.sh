@@ -12,6 +12,8 @@
 # READ_ONLY=1 stops after the generator has read each class and written gen/: what ingress.py and
 # lint.py need, so that the program is looked over before anything is proved. READ_ONLY=claims reads
 # each claims file as well (no Lean).
+# It ends 0 with each class PROVED (or READ); 1 at the first FAIL; and with a killed program's own status,
+# over 128, where Lean, the audit or leanchecker was killed (KILLED: no verdict; `killed`, below).
 set -e
 home=$(cd "$(dirname "$0")" && pwd)
 cd "${DOMAIN:-$home}"

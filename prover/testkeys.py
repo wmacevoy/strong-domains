@@ -166,39 +166,58 @@ def _args(s):
     return out
 
 
+def _calls(log):
+    """Each call of the trace, as it is read: (pid, name, its arguments as written, its result), a call
+    written in two parts (unfinished, resumed) as one. Raises NoKey where a line is not understood."""
+    pending = {}
+    with open(log, encoding="utf-8", errors="surrogateescape") as f:
+        for raw in f:
+            m = LINE.match(raw.rstrip("\n"))
+            if not m:
+                raise NoKey("a line of the trace not read: %r" % raw[:120])
+            pid, rest = m.group(1), m.group(2)
+            if rest.endswith("<unfinished ...>"):
+                pending[pid] = rest[:-len("<unfinished ...>")].rstrip()
+                continue
+            if rest.startswith("<... "):
+                head = pending.pop(pid, None)
+                if head is None:
+                    raise NoKey("a call resumed that did not start: %r" % raw[:120])
+                rest = head + rest[rest.index("resumed>") + len("resumed>"):]
+            if rest.startswith("+++") or rest.startswith("---"):
+                continue
+            c = CALL.match(rest)
+            if not c:
+                raise NoKey("a call of the trace not read: %r" % rest[:120])
+            yield pid, c.group(1), c.group(2), c.group(3)
+
+
+def _fd_path(a):
+    f = FD.match(a)
+    return f.group(1) if f else None
+
+
 def reads(log, top=None):
     """What the trace says was read: {path: 'read' | 'list' | 'is' | 'absent'}, each path as first seen,
     with a copy's path taken for its source's (top: the directory the first process started in).
-    Raises NoKey where a line is not understood."""
-    calls, pending, cwd = [], {}, {}
-    for raw in open(log, encoding="utf-8", errors="surrogateescape"):
-        m = LINE.match(raw.rstrip("\n"))
-        if not m:
-            raise NoKey("a line of the trace not read: %r" % raw[:120])
-        pid, rest = m.group(1), m.group(2)
-        if rest.endswith("<unfinished ...>"):
-            pending[pid] = rest[:-len("<unfinished ...>")].rstrip()
-            continue
-        if rest.startswith("<... "):
-            head = pending.pop(pid, None)
-            if head is None:
-                raise NoKey("a call resumed that did not start: %r" % raw[:120])
-            rest = head + rest[rest.index("resumed>") + len("resumed>"):]
-        if rest.startswith("+++") or rest.startswith("---"):
-            continue
-        c = CALL.match(rest)
-        if not c:
-            raise NoKey("a call of the trace not read: %r" % rest[:120])
-        calls.append((pid, c.group(1), _args(c.group(2)), c.group(3)))
-
+    Raises NoKey where a line is not understood.
+    The trace is read a line at a time, twice, and what is held is the paths and the processes, not the
+    calls: a case's trace may be gigabytes (QUEUE 142: 2.9 GB, held whole, was 14 GB of this process).
+    The first reading is of what a call must know that the trace says later: each process's parent,
+    and each file that is copied."""
     parent = {}     # (a child's first call may be written before its parent's clone returns)
-    for pid, name, args, result in calls:
-        if name in ("clone", "clone3", "fork", "vfork") and result.split()[0].isdigit():
-            parent[result.split()[0]] = pid
+    copied_from = set()
+    for pid, name, args, result in _calls(log):
+        if name in ("clone", "clone3", "fork", "vfork"):
+            if result.split()[0].isdigit():
+                parent[result.split()[0]] = pid
+        elif name in ("sendfile", "copy_file_range"):
+            args = _args(args)
+            src = _fd_path(args[1] if name == "sendfile" else args[0])
+            if src is not None:
+                copied_from.add((pid, src))
 
-    def fd_path(a):
-        f = FD.match(a)
-        return f.group(1) if f else None
+    cwd = {}
 
     def path_of(pid, dirfd, a):
         q = QUOTED.fullmatch(a)
@@ -207,16 +226,26 @@ def reads(log, top=None):
         p = _unquote(q.group(1))
         if p.startswith("/"):
             return os.path.normpath(p)
-        base = fd_path(dirfd) if dirfd is not None else cwd.get(pid)
+        base = _fd_path(dirfd) if dirfd is not None else cwd.get(pid)
         if base is None:
             raise NoKey("a relative path with no directory known: %r" % p)
         return os.path.normpath(os.path.join(base, p)) if p else base
 
-    copies, copied_from, events = {}, set(), []
-    for pid, name, args, result in calls:
+    copies, out = {}, {}
+
+    def seen(pid, p, kind):
+        if kind == "read" and (pid, p) in copied_from:
+            kind = "is"         # (opened to be copied: what is read of it is read where the copy is)
+        p = copies.get(p, p)
+        out.setdefault(p, kind)
+        if kind in ("read", "list") and out[p] == "is":
+            out[p] = kind
+
+    for pid, name, args, result in _calls(log):
+        args = _args(args)
         for a in args[:1]:      # each AT_FDCWD<...> says the process's directory
             if a.startswith("AT_FDCWD<"):
-                cwd[pid] = fd_path(a)
+                cwd[pid] = _fd_path(a)
         if not cwd and top:
             cwd[pid] = top
         if pid not in cwd and parent.get(pid) in cwd:
@@ -229,20 +258,19 @@ def reads(log, top=None):
         absent = result.startswith("-1 ENOENT") or result.startswith("-1 ENOTDIR")
         if name in ("chdir", "fchdir"):
             if ok:
-                cwd[pid] = path_of(pid, None, args[0]) if name == "chdir" else fd_path(args[0])
+                cwd[pid] = path_of(pid, None, args[0]) if name == "chdir" else _fd_path(args[0])
             continue
         if name in ("sendfile", "copy_file_range"):
-            src, dst = (fd_path(args[1]), fd_path(args[0])) if name == "sendfile" else (fd_path(args[0]), fd_path(args[2]))
+            src, dst = (_fd_path(args[1]), _fd_path(args[0])) if name == "sendfile" else (_fd_path(args[0]), _fd_path(args[2]))
             if src is None or dst is None:
                 raise NoKey("a copy whose files are not said: %s" % name)
-            events.append((pid, (dst, src), "copy"))     # (from here on, what is read of dst is read of src)
-            copied_from.add((pid, src))
+            copies[dst] = copies.get(src, src)     # (from here on, what is read of dst is read of src)
             continue
         if name == "getdents64":
-            d = fd_path(args[0])
+            d = _fd_path(args[0])
             if d is None:
                 raise NoKey("a directory listed that is not said")
-            events.append((pid, d, "list"))
+            seen(pid, d, "list")
             continue
         if name in ("openat", "open", "creat"):
             p = path_of(pid, args[0] if name == "openat" else None, args[1] if name == "openat" else args[0])
@@ -252,9 +280,9 @@ def reads(log, top=None):
                 if r:
                     p = r.group(1)
                 kind = "list" if "O_DIRECTORY" in flags else ("is" if "O_WRONLY" in flags else "read")
-                events.append((pid, p, kind))
+                seen(pid, p, kind)
             elif absent:
-                events.append((pid, p, "absent"))
+                seen(pid, p, "absent")
             continue
         if name in ("newfstatat", "statx", "faccessat", "faccessat2", "readlinkat", "execveat"):
             p = path_of(pid, args[0], args[1])
@@ -263,20 +291,9 @@ def reads(log, top=None):
         else:
             raise NoKey("a call not read: %s" % name)
         if ok:
-            events.append((pid, p, "read" if name.startswith("execve") else "is"))
+            seen(pid, p, "read" if name.startswith("execve") else "is")
         elif absent:
-            events.append((pid, p, "absent"))
-    out = {}
-    for pid, p, kind in events:
-        if kind == "copy":
-            copies[p[0]] = copies.get(p[1], p[1])
-            continue
-        if kind == "read" and (pid, p) in copied_from:
-            kind = "is"         # (opened to be copied: what is read of it is read where the copy is)
-        p = copies.get(p, p)
-        out.setdefault(p, kind)
-        if kind in ("read", "list") and out[p] == "is":
-            out[p] = kind
+            seen(pid, p, "absent")
     return out
 
 
