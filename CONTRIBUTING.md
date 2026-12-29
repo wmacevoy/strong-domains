@@ -66,7 +66,16 @@ change that makes a line here untrue updates it in the same change.
   or in what `build/` keeps, never by counting a hit for less. A release's gate and CI run with
   `PROOF_CACHE=off` (every case run, no verdict reused, no case traced), and where a verdict of theirs
   differs from the cache's for the same commit, that is reported first and repaired before any other
-  failure (as the principal reads the rule, 2026-12-19; no tool compares the two yet: QUEUE 136). Superseded the
+  failure (as the principal reads the rule, 2026-12-19; no tool compares the two yet: QUEUE 136).
+  What the two caches reach (seen 2026-12-29, `prover/FINDINGS.md` row 99): a test's key holds, by its text,
+  every script of `prover/` its run read (23 of them for a red case: `reader.py`, `prove.sh`, `prooc.py`,
+  `testkeys.py`, ...), so a change to any of them, a comment too, misses the key of every case that runs
+  `prove.sh`: the tests' keys serve a run again of the same tree, or a change outside those scripts. And a
+  proof's key (`replay.py`) is kept in the `build/` of the directory proved in, which a case's copy of
+  `prover/` starts without: it serves the judge and the consumers' lanes, and no test case (QUEUE 145).
+  The judge holds the compiled audit to the interpreted one, a run of Lean a proof that no key covers,
+  only as the whole check runs it (`judge.sh --interpreted`: a pre-release's; the owner, 2026-12-29: "can
+  that be done on a pre-release?"); `--lite` and a merge's gate do not, and the judge's last line says which. Superseded the
   same day: "every gate runs `PROOF_CACHE=off`" (the principal, in `102e83c`). The push CI
   (`check.yml`) sets `PROOF_CACHE=off` too: a fresh runner has no cache to hit, and tracing pays only
   where a key will be reused: on a fresh clone it is cost alone (`one_walk` ran over 35 min under
@@ -95,7 +104,9 @@ change that makes a line here untrue updates it in the same change.
   `ONLY`: of every case) runs only the cases whose name has one of the words, each printing the lines it
   prints in a whole run: a red case by any word of its name as the run's last lines give it
   (`ONLY=red CASE=ifdef-pre`; its name, not its directory under `prover/red/`), a function of cases by its own (`CASE=fable2_reads`). A word in no name
-  is refused (exit 2), so a name mistyped does not pass over nothing. Seen 2026-12-19 on make: two red
+  is refused (exit 2), so a name mistyped does not pass over nothing; so are `ONLY=` a group that is not one,
+  and a word after `test_prooc.py` that no red case's name has (since 2026-12-29: the first ran every case
+  of the suite, the second none, and printed PASS). Seen 2026-12-19 on make: two red
   cases named, 27 s; the whole of `ONLY=red` was 18 min on 16 cores and 33 on 4.
   A change made after the review that loosens a rule (accepts more) needs two things in the merge's
   report: a one-sentence argument that it is sound, and a red case beside it. A change that tightens a
