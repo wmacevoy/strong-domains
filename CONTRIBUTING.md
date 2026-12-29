@@ -48,7 +48,7 @@ change that makes a line here untrue updates it in the same change.
   Since 2026-12-18 (strong-domains issue #8, item 2; QUEUE item 96, branch `prover-judge-fast`):
   the judge proves its classes side by side (`prover/prove_many.py`; `JUDGE_JOBS=1`: one run of
   `prove.sh`, as before), and a test case whose text and every file it read are as when it last
-  passed here is not run again (`prover/testkeys.py`; needs `strace`, else every case runs;
+  passed here is not run again (`prover/testkeys.py`; only with `TEST_KEYS=on`, since 2026-12-29, and `strace`, else every case runs;
   `PROOF_CACHE=off` runs every case). Both: `prover/README.md`. Measured on a cpx51 at `ee55bf4`
   (before), each alone: `--lite` cold 1,960 s (the judge about 1,050 s, the tests 534 s, the exchange,
   frames and tutorial checks after them, one at a time, about 370 s), and after a change of one red
@@ -73,6 +73,14 @@ change that makes a line here untrue updates it in the same change.
   `prove.sh`: the tests' keys serve a run again of the same tree, or a change outside those scripts. And a
   proof's key (`replay.py`) is kept in the `build/` of the directory proved in, which a case's copy of
   `prover/` starts without: it serves the judge and the consumers' lanes, and no test case (QUEUE 145).
+  Since 2026-12-29 a third reaches the cases: the store (`PROOF_STORE`, a directory; `prover/README.md`,
+  *The store*) keeps the verdict of each run of Lean, the audit and leanchecker, accepted or refused,
+  under a key with no path in it, for every copy of `prover/`; and the tests' keys are made only where
+  `TEST_KEYS=on` asks (tracing cost a small case more than its Lean did). A release's check and CI run
+  with `PROOF_CACHE=off`, which reads and writes no store (the owner's rule: a release's CI is where a
+  cache mistake is found, first); a merge's checks run with the cache and the store on
+  (`tools/gate.sh cached` sets `PROOF_STORE` to `GATE_DIR/store` where the caller set none) (the
+  principal, 2026-12-29).
   The judge holds the compiled audit to the interpreted one, a run of Lean a proof that no key covers,
   only as the whole check runs it (`judge.sh --interpreted`: a pre-release's; the owner, 2026-12-29: "can
   that be done on a pre-release?"); `--lite` and a merge's gate do not, and the judge's last line says which. Superseded the
