@@ -72,7 +72,10 @@ change that makes a line here untrue updates it in the same change.
   `testkeys.py`, ...), so a change to any of them, a comment too, misses the key of every case that runs
   `prove.sh`: the tests' keys serve a run again of the same tree, or a change outside those scripts. And a
   proof's key (`replay.py`) is kept in the `build/` of the directory proved in, which a case's copy of
-  `prover/` starts without: it serves the judge and the consumers' lanes, and no test case (QUEUE 145). Superseded the
+  `prover/` starts without: it serves the judge and the consumers' lanes, and no test case (QUEUE 145).
+  The judge holds the compiled audit to the interpreted one, a run of Lean a proof that no key covers,
+  only as the whole check runs it (`judge.sh --interpreted`: a pre-release's; the owner, 2026-12-29: "can
+  that be done on a pre-release?"); `--lite` and a merge's gate do not, and the judge's last line says which. Superseded the
   same day: "every gate runs `PROOF_CACHE=off`" (the principal, in `102e83c`). The push CI
   (`check.yml`) sets `PROOF_CACHE=off` too: a fresh runner has no cache to hit, and tracing pays only
   where a key will be reused: on a fresh clone it is cost alone (`one_walk` ran over 35 min under

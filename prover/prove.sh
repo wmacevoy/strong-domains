@@ -67,7 +67,7 @@ if [ -z "$READ_ONLY" ]; then
     # (PROVER_CACHE; the prover's own build/cache if not set), so that a run starts with them made:
     # Prooc compiled, and the audit compiled to a program by the same Lean (`lean -c`, `leanc`), not
     # elaborated again and interpreted at each proof. What the audit asks is its text, as before;
-    # judge.sh holds the program to the interpreted audit on every class it proves.
+    # judge.sh --interpreted (the whole check) holds the program to the interpreted audit on every class it proves.
     cache=${PROVER_CACHE:-$home/build/cache}/$( (cat "$home/ProocCore.lean" "$home/Prooc.lean" "$home/Network.lean" "$home/NetworkFacts.lean" "$home/Frames.lean" "$home/Cxx.lean" "$home/Audit.lean" "$home/Parse.lean"; "$LEAN" --version) | sha256sum | cut -c1-16)
     if [ ! -x "$cache/audit" ] || [ ! -x "$cache/parse" ]; then
         mkdir -p "$(dirname "$cache")"

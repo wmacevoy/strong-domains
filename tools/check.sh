@@ -86,7 +86,8 @@ prover_lane() {
     # not run here until 2026-11-29, when it was found failing on main), then the red cases.
     mkdir -p build
     sh tools/consumer-names.sh || { echo "check: FAIL: a consumer named in the prover (tools/consumer-names.sh)"; exit 1; }
-    PATH="$(dirname "$LEAN"):$PATH" sh prover/judge.sh || { echo "check: FAIL: the judge (prover/judge.sh)"; exit 1; }
+    # (the whole check, a pre-release's, holds the compiled audit to the interpreted one too: judge.sh's head)
+    PATH="$(dirname "$LEAN"):$PATH" sh prover/judge.sh $([ "$MODE" != heavy ] || echo --interpreted) || { echo "check: FAIL: the judge (prover/judge.sh)"; exit 1; }
     PATH="$(dirname "$LEAN"):$PATH" "$PYTHON" prover/test_prooc.py > build/prover-tests.log 2>&1 || { grep FAIL build/prover-tests.log | tail -n 20; echo "check: FAIL: the prover's own tests (log: build/prover-tests.log)"; exit 1; }
     echo "prover: its own tests pass ($(grep -c . build/prover-tests.log) lines: build/prover-tests.log)"
     LEAN=$LEAN sh prover/network-spike/check.sh || { echo "check: FAIL: the network spike (prover/network-spike)"; exit 1; }

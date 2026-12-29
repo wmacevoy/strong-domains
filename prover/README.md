@@ -803,7 +803,7 @@ nowhere to write but its own output:
 
 - **Nowhere to write, no one to ask.** Every Lean run `prove.sh` makes after the library's (on a
   proof, or on a file that may import one, where a macro a compiled proof held would act), the
-  audit, leanchecker, a `Diff` program, `judge.sh`'s interpreted audit, `draft.py`'s tries and the
+  audit, leanchecker, a `Diff` program, `judge.sh`'s interpreted audit (`judge.sh --interpreted`, which the whole check runs: a pre-release's, not a merge's), `draft.py`'s tries and the
   `check.sh` it writes for an agent run sealed (`capped.sh --writes`, inside the run's 2 GB scope;
   every run of Lean on a file through one script, `lean.sh`, which first holds each file that is not
   the prover's own or under `gen/` to this list: since 2026-12-18, the Fable review of 2cf947c,
