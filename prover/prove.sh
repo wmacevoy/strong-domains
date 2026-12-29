@@ -54,11 +54,13 @@ exec 3>&1       # (where KEPT is said, also from a check whose output goes to a 
 # $kstatus and what it wrote in $said.out, $said.err and OLEAN. An entry that is not what it says: CACHE MISTAKE, and the run stops.
 kept() {
     kkind=$1; kwhat=$2; kolean=$3; shift 3
-    kkey=$(replay lean --home "$home" --lib "$LIB" --made "$(proved_before)" $own --built "$@") || kkey=""
-    [ -n "$kkey" ] || return 3
-    ks=0; kstatus=$("$PYTHON" "$home/replay.py" kept "$kkind" "$kkey" --out "$said.out" --err "$said.err" ${kolean:+--olean "$kolean"}) || ks=$?
-    [ $ks != 3 ] || return 3
-    [ $ks = 0 ] || { echo "FAIL: CACHE MISTAKE: the store (PROOF_STORE) holds for $kwhat ($kkind, key $kkey) what is not that check's verdict (above): repair the store before anything else"; exit 1; }
+    kkey=""; ks=0
+    kline=$(replay kept "$kkind" --out "$said.out" --err "$said.err" ${kolean:+--olean "$kolean"} --home "$home" --lib "$LIB" --made "$(proved_before)" $own --built "$@") || ks=$?
+    [ $ks != 3 ] || return 3    # (no key: build/replay.log says why)
+    [ $ks != 5 ] || { tail -n 1 build/replay.log >&2; echo "FAIL: CACHE MISTAKE: the store (PROOF_STORE) holds for $kwhat ($kkind) what is not that check's verdict (above): repair the store before anything else"; exit 1; }
+    [ $ks = 0 ] || { tail -n 1 build/replay.log >&2; echo "FAIL: the store (PROOF_STORE) was not read for $kwhat ($kkind; above)"; exit 1; }
+    kkey=${kline% *}; kstatus=${kline#* }
+    [ "$kstatus" != - ] || return 3
     echo "KEPT $kwhat: $( [ "$kstatus" = 0 ] && echo accepted || echo refused ) already, as the store keeps it ($kkind, key $kkey)" >&3
 }
 # keep STATUS OLEAN MODULE...: after the check `kept` found none of was made: its verdict kept, if it is
@@ -66,8 +68,8 @@ kept() {
 keep() {
     kstatus=$1; kolean=$2; shift 2
     [ -n "$kkey" ] && [ "$LEAN_CAP" != none ] || return 0
-    [ "$kkey" = "$(replay lean --home "$home" --lib "$LIB" --made "$(proved_before)" $own --built "$@" || true)" ] || return 0
-    "$PYTHON" "$home/replay.py" keep "$kkind" "$kkey" "$kstatus" --out "$said.out" --err "$said.err" ${kolean:+--olean "$kolean"} || echo "prove.sh: the store did not keep $kkind (above): the check stands" >&2
+    replay keep "$kkind" "$kkey" "$kstatus" --out "$said.out" --err "$said.err" ${kolean:+--olean "$kolean"} --home "$home" --lib "$LIB" --made "$(proved_before)" $own --built "$@" \
+        || [ $? = 3 ] || echo "prove.sh: the store did not keep $kkind (build/replay.log): the check stands" >&2
 }
 # forget C [MODULE...]: build/ keeps no compiled module of C's, nor its stamp, but MODULE... (those a key
 # that hit holds). A class made again is made from nothing of its own that an earlier run left: its proof

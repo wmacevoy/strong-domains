@@ -33,6 +33,8 @@ else; so that a check whose key is as when it last passed here is not made again
         --input (a script it reads).
     replay.py kept KIND KEY --out FILE --err FILE [--olean FILE]
     replay.py keep KIND KEY STATUS --out FILE --err FILE [--olean FILE]
+    replay.py kept KIND --out FILE --err FILE [--olean FILE] (and as lean: --home H ... ROOT...)
+    replay.py keep KIND KEY STATUS --out FILE --err FILE [--olean FILE] (and as lean: --home H ... ROOT...)
         the store (PROOF_STORE, a directory; prover/README.md, "The store"): a verdict of a check of
         the kind KIND ("lean", "audit NAME", "leanchecker NAME") under the key KEY (of `replay.py
         lean`), kept with what the check wrote (its output, its errors, and for Lean the compiled
@@ -42,7 +44,10 @@ else; so that a check whose key is as when it last passed here is not made again
         REFUSED); a kill, a cap, a failure to start is none, and nothing is written. Written whole
         beside its place, then renamed: two runs keeping one key leave one entry, the first.
         `kept` prints the status kept (0 or 1) and writes the files as the check did; exit 3: none
-        kept. An entry that is not what its own hash, name, kind and key say is never used: CACHE
+        kept. With lean's arguments in place of KEY (prove.sh's way: one start of Python a check, not
+        two), `kept` takes the key itself and prints it first, then the status, or `-` for none kept
+        (exit 0; exit 3: no key); and `keep` takes the key again and keeps nothing if it is not KEY
+        (the text changed while the check ran). An entry that is not what its own hash, name, kind and key say is never used: CACHE
         MISTAKE on stderr, exit 5.
 Each of lean, stamp and cxx prints the key, one line. Exit 3, and why on stderr, when no key can be made (an import not
 found, an olean made from another text, a file of the check missing): the check is then made as ever.
@@ -346,14 +351,25 @@ def main(argv):
         store = os.environ.get("PROOF_STORE")
         if not store or not os.path.isdir(store):
             raise SystemExit("replay.py %s: PROOF_STORE is not a directory" % mode)
-        if opts["--out"] is None or opts["--err"] is None or len(plain) != (2 if mode == "kept" else 3):
+        if opts["--out"] is None or opts["--err"] is None:
+            raise SystemExit("replay.py %s: --out FILE --err FILE" % mode)
+        taken = None        # the key taken here, of lean's arguments, where they are given
+        if opts["--home"] is not None:
+            n = 1 if mode == "kept" else 3
+            made = [c for c in (opts["--made"] or "").split(",") if c]
+            taken = Lean(opts["--home"], opts["--lib"].split(","), pairs(opts["--own"]), made, built).key(plain[n:])
+            plain = plain[:n] + ([taken] if mode == "kept" else [])
+        if len(plain) != (2 if mode == "kept" else 3):
             raise SystemExit("replay.py %s: KIND KEY%s --out FILE --err FILE [--olean FILE]" % (mode, "" if mode == "kept" else " STATUS"))
         if mode == "keep":
-            keep(store, plain[0], plain[1], int(plain[2]), opts["--out"], opts["--err"], opts["--olean"])
+            if taken is None or taken == plain[1]:
+                keep(store, plain[0], plain[1], int(plain[2]), opts["--out"], opts["--err"], opts["--olean"])
             return ""
         status = kept(store, plain[0], plain[1], opts["--out"], opts["--err"], opts["--olean"])
         with open(os.path.join(store, "log"), "a") as f:       # (one line a check asked for: what a run found kept, and what it made)
             f.write("%s %s\n" % ("made" if status is None else "kept", plain[0].split()[0]))
+        if taken is not None:
+            return "%s %s" % (taken, "-" if status is None else status)
         if status is None:
             sys.exit(3)
         return str(status)
