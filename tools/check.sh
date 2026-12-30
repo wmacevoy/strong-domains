@@ -168,11 +168,11 @@ gosh_lane() {
         mark='# 3. prove. Each domain of gosh is proved'
         grep -q "^$mark" "$G/tools/proofs.sh" || { echo "check: cannot start: gosh's tools/proofs.sh at $GOSH_COMMIT has no line '$mark' to stop at"; exit 2; }
         sed "s|^$mark.*|echo 'gosh: read and linted, nothing proved'; exit 0|" "$G/tools/proofs.sh" > "$G/tools/.lint-only.sh"
-        (cd "$G" && env -u GOSH PROVER=$GP PROOFS_OUT=$OLDPWD/build/gosh sh tools/.lint-only.sh) || { rm -f "$G/tools/.lint-only.sh"; echo "check: FAIL: gosh's lint (at $GOSH_COMMIT), by this prover"; exit 1; }
+        (cd "$G" && env -u GOSH PROVER=$GP PROOFS_OUT=$OLDPWD/build/gosh sh tools/.lint-only.sh --whole) || { rm -f "$G/tools/.lint-only.sh"; echo "check: FAIL: gosh's lint (at $GOSH_COMMIT), by this prover"; exit 1; }
         rm -f "$G/tools/.lint-only.sh"
         return 0
     fi
-    (cd "$G" && env -u GOSH PROVER=$GP PROOFS_OUT=$OLDPWD/build/gosh tools/proofs.sh) || { echo "check: FAIL: gosh's proofs (at $GOSH_COMMIT), by this prover"; exit 1; }
+    (cd "$G" && env -u GOSH PROVER=$GP PROOFS_OUT=$OLDPWD/build/gosh tools/proofs.sh --whole) || { echo "check: FAIL: gosh's proofs (at $GOSH_COMMIT), by this prover"; exit 1; }
     echo "gosh: its proofs pass, by this prover (at $GOSH_COMMIT)"
 }
 
@@ -226,8 +226,8 @@ consumers_lane() {
         # gosh's tools/proofs.sh up to its step 1 (compile), which puts its domains together, then the
         # reading alone; without its test that gosh is built, which the lint and the core's classes need
         { sed -n "1,/^$gosh_mark/p" "$G/tools/proofs.sh" | grep -v -F "$gosh_built"
-          echo 'READ_ONLY=claims DOMAIN="$W" "$PROVER/prove.sh" $DOMAINS'; } > "$G/tools/.read-only.sh"
-        (cd "$G" && env -u GOSH PROVER="$GP" PROOFS_OUT="$C/$1/gosh-out" sh tools/.read-only.sh)
+          echo 'READ_ONLY=claims DOMAIN="$W" "$PROVER/prove.sh" $MEMBERS'; } > "$G/tools/.read-only.sh"
+        (cd "$G" && env -u GOSH PROVER="$GP" PROOFS_OUT="$C/$1/gosh-out" sh tools/.read-only.sh --whole)
     }
     read_goshlib() {    # read_goshlib SIDE: goshlib's parts read by SIDE's prover, by its own tools/proofs.sh (goshlib_lane)
         L=$C/$1/goshlib
