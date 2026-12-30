@@ -763,7 +763,8 @@ RED = [
     ("a part left out of the constructor's list (C++ would make it anyway): refused, it is made where it is written", "Water Tray Station",
      replace("sample/has/station.h", "Station() noexcept : water(), tray(), shots( 0 ) {}", "Station() noexcept : water(), shots( 0 ) {}"),
      2, "the constructor does not assign tray"),
-    # An end as a part (REQ12/DOM-4; since 2026-12-19, sample/porter/): a class that has the two ends of an exchange as
+    # An end as a part (since 2026-12-19, sample/porter/; a member of its ends' domain, Framed, as it reasons from their
+    # models: not yet a part seen as a user sees it, REQ12/DOM-4, docs/QUEUE.md item 137): a class that has the two ends of an exchange as
     # parts and takes their steps itself, handing a part's step a term it holds by value (a parameter, or
     # what a part's const method gave back, kept in a local). Proved; its invariant broken, and each thing
     # just outside what is read, seen to fail.

@@ -500,8 +500,11 @@ could be handed, so nothing is owed at the call that a number's call does not ow
 by a reference that is not const is refused where the part is read), cannot keep by reference (a
 reference kept is refused there too) and has no other way to reach, so the call is that function of
 that value. The class that has the part reads only the part's ABI (which methods, const or not, what
-each takes and gives), *A part is seen as a user sees it* (docs/STRONG_DOMAINS.md); the term adds
-nothing to what it sees. So what is true of an end only because of who takes its steps can be the
+each takes and gives) where it reads the call; the term adds nothing to what it reads. What it
+*reasons from* is more, today: the porter's proof is of its ends' models, so the porter is a member of its
+ends' domain (`Framed`: the two ends, their exchange, the porter; *The unit is the domain*, below), and is
+not yet a part seen as a user sees it (REQ12/DOM-4). When an end of terms can state the law the porter needs
+(docs/QUEUE.md item 137), the porter moves out of that domain and becomes the sample of that. So what is true of an end only because of who takes its steps can be the
 invariant of the class that has it, proved of that class's own methods: the porter's is that its
 receiver replies to no one or to HERE, which the receiver alone cannot say and which no longer proves
 once the porter gives its user the receiver's step (`test_prooc.py`, "the porter"). **Still refused,
@@ -515,7 +518,9 @@ gives and changes at once is not yet taken as a part); a term handed to a part's
 gives a number (not yet: none of the prover's own does); `Strong::key()` in a class with a part that
 holds a `Strong::Cipher` (*A handle of the cipher*, below); and, as of any part, the end copied out, given
 out by reference, or handed on. **Not yet, and said:** such an end is seen by the class that has it
-through its model, not its laws (docs/QUEUE.md item 137). A class whose ABI takes a term may say
+through its model, not its laws (docs/QUEUE.md item 137), so that class is inside the end's domain, the one
+place a model may be seen: from outside it, an end that states no laws is refused ("it uses U, of another
+domain, which states no laws"). A class whose ABI takes a term may say
 `laws` (its law file names `Network.Term`; a red case adds the line to `from/FramedSender`), but the
 laws it would need say something of every term (that a receiver handed anything replies where it did
 or to who handed it), and the claims language has no loop over every term. The class that has the ends
@@ -1636,11 +1641,51 @@ second had been left out, which made a statement ask more than the file said, ne
 
 **Claims of a set** (since 2026-11-22). A domain is a set of classes and functions, the simplest
 one of either: "make the prover bend, not the world" (the owner). So a claims file is of the class
-whose file it is and of every domain proved before it in the run: it may make objects of any of
-their classes, each once, and call their functions (`sample/set/`: `claims/Jar.claims.cpp` makes two
-jars and calls `fits`). Each class and function is still proved alone; the claims file is where
-what they do together is claimed. A function is called in a condition or to make what a method is
+whose file it is and of the members of its domain proved before it in the run: it may make objects of any of
+their classes, each once, and call their functions (`sample/set/`, the domain `Jars`: `claims/Jar.claims.cpp`
+makes two jars and calls `fits`). Each class and function's own statements are still owed one at a time; the
+claims file is where what they do together is claimed. (Until 2026-12-30 the set was every name proved
+before it in the run, of any domain, held by a list read after: `allowlist.py --of`. The reader is still
+handed all of them; a claim that names one outside the domain now stops at Lean, "unknown module prefix",
+and the reader's own refusal is docs/QUEUE.md item 154.) A function is called in a condition or to make what a method is
 handed, not as a statement, since what it gives would be kept nowhere; but see the next.
+
+**The unit is the domain** (since 2026-12-30; the owner: "the point of a strong domain is isolation of
+reasoning", and "checks should not be allowed outside a domain as a lint; it should be a constraint").
+A domain is a namespace: the classes and functions `from/` names in it (`FILE class Jars::Jar`,
+`FILE function Jars::fits`), an exchange of two of them, and what stands under its `imp`
+(`Measure::imp::greater` is inside `Measure`). A name in no namespace is a domain of one. No word
+declares the set: the namespace is the declaration.
+
+- **Inside**, a domain's text is one text: a member's claims may name any member, and its proofs see
+  every member's model.
+- **From outside**, a user (`uses U` in `from/C`, U of another domain) reasons from U's laws alone
+  (`gen/ULaws.lean`), never from its model or a proof. A U that states no laws is refused there.
+- **A constraint, not a list read afterwards.** For each name `prove.sh` stages a directory
+  (`build/.domain.*`, removed after) holding: the domain's members reached so far in the run (their
+  generated Lean and proofs, compiled), the law file alone of each outside domain it uses, and the
+  prover's library. The seal hides the checkout (`capped.sh`, `SEAL_HIDES`), and Lean, the audit and
+  `leanchecker` run there: an import of anything else is `unknown module prefix`. Each run says what
+  was there: `ALONE C: its Lean, audit and kernel ran where only these were: the domain D (members), in
+  full; the laws alone of U; and the prover's library`. Its keys, `build/`'s and the store's, are
+  taken of that directory's text (`replay.py --staged`).
+- **Laws over laws.** A domain with laws that uses another keeps them over every state of that one that
+  keeps its laws (`gen/DLawsOwed.lean`: `∀ U_S [U.ABI U_S] [U.Laws U_S], ...`), never over its model.
+- **An exchange** is a member of its ends' domain, since its claims name both: two ends (and their
+  codec) of two namespaces, or of none, are refused.
+- **The comparison is a test, not a proof.** It runs the model beside the C++, so it needs each used
+  domain's model plugged in (`UInstance`): it runs in a second directory, the first with those added,
+  where no proof runs.
+
+The prover's own samples: `Jars` (`fits`, `Jar`; `pour` uses `Jar` from outside, through its laws),
+`Measure` (`imp::greater` and `greater`, over the laws of `Bounds`), `Post` (`Head`, `Sender`,
+`Receiver` and their exchange, `sample/exchange/`), `Framed` (`FramedSender`, `FramedReceiver`, their
+exchange and `Porter`, `sample/frames/` and `sample/porter/`); every other sample is a domain of one.
+Red cases: `test_prooc.py`, "the domain alone:" (a proof importing a model of another domain, a user
+importing a model beside the laws, a used class with no laws, an exchange across two domains).
+Not held by the constraint, and said (docs/QUEUE.md item 154): `draft.py`'s tries run in `build/`,
+where every name's compiled Lean is (what it writes is then checked in the stage); the readers are
+handed every class before in the run; the seal hides the checkout, not other files of the machine.
 
 **A claim lends a written window** (since 2026-12-13, `claims/quick.claims.cpp`; QUEUE item 55,
 part 2). A loop that gives its sequence by value, `for ( std::vector<unsigned char> b : every_bytes() )`,

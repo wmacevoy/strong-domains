@@ -505,8 +505,10 @@ on 2026-11-22. Nothing in it is checked yet; where the lint holds part of it, th
 
 **A domain is not a class** (SHAPE-B): it is a set of classes, functions and state, the simplest
 one class or one function. Its invariant is over all of that state, and its parts are read
-together, as one text. Today the prover proves one class at a time; a domain of several, with one
-invariant across them, is design. A domain has two sides, and each has one rule.
+together, as one text. Since 2026-12-30 the prover's unit is the domain, a namespace: each member's
+Lean runs where only the domain, the laws of what it uses and the prover's library are
+(`prover/README.md`, *The unit is the domain*). What each member owes is still stated one class or
+function at a time; one invariant across several is design. A domain has two sides, and each has one rule.
 
 - **The ABI is a borrow.** "the abi callers can pass in references to their state, but that must
   be ephemeral, none is kept" *(owner, 2026-11-22)*. A caller may lend references to its own state
