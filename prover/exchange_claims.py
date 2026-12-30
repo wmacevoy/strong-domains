@@ -77,8 +77,12 @@ def lean(name):
 class Claim:
     """One CLAIM, read and written at once: the statement, as Lean text."""
 
-    def __init__(self, fn, ends, trees):
+    def __init__(self, fn, ends, trees, named, usrs):
         self.fn, self.ends, self.trees = fn, ends, trees     # ends: {C++ class name: lowercase end name}; trees: {that name: its cxx.Klass, read from gen/C.tree}
+        # An end is the class it was read as, by what it is (Clang's name for its one definition, `usrs`:
+        # {that name: the end}) and, in a type's spelling, by its whole C++ name (`named`: {Post::Sender: Sender}),
+        # never by its last name alone: a class of that spelling in another namespace is not the end.
+        self.named, self.usrs = named, usrs
         self.vars = {}      # a declaration's USR: (its Lean name, its type: term, bvN, run, or obj:C)
         self.fresh = 0
         self.runs = set()   # the USRs of the runs' variables
@@ -102,6 +106,10 @@ class Claim:
             if c.kind in (K.DECL_REF_EXPR, K.MEMBER_REF_EXPR) and same(c.referenced, r):
                 self.took(c)
 
+    def end(self, klass):
+        """The end that the class at cursor `klass` is, or None."""
+        return self.usrs.get(klass.get_usr()) if klass is not None else None
+
     def tmp(self):
         self.fresh += 1
         return "«·%d»" % self.fresh
@@ -113,8 +121,8 @@ class Claim:
             return "term"
         if s == "bool":
             return "bool"
-        if s in self.ends:
-            return "obj:" + s
+        if s in self.named:
+            return "obj:" + self.named[s]
         return "bv%d" % width(t, c)
 
     def lean_type(self, ty):
@@ -310,7 +318,7 @@ class Claim:
         if r.kind == K.CXX_METHOD and r.spelling in ("operator==", "operator!="):
             a, b = self.operands(e)
             return self.compare(e, "==" if r.spelling == "operator==" else "!=", a, b,
-                                whole=r.semantic_parent.spelling in self.ends and r.is_default_method())
+                                whole=self.end(r.semantic_parent) is not None and r.is_default_method())
         if r.kind == K.CXX_METHOD and in_file(e, "runs.h"):
             w = self.run_of(e)
             if r.spelling in ("a", "b"):
@@ -323,11 +331,11 @@ class Claim:
                 tx, o = self.bind([x], lambda v: "(%s %s.seen %s)" % (p, w, v[0]))
                 return tx, "prop", o
             refuse(e, "w.%s() here: a run's list is read only in a loop over it, or in has( list, t )" % r.spelling)
-        if r.kind == K.CXX_METHOD and r.semantic_parent.spelling in self.ends:
+        if r.kind == K.CXX_METHOD and self.end(r.semantic_parent) is not None:
             if not r.is_const_method():
                 refuse(e, "in an expression, a method that is not const: call it as a statement of its own")
             o = self.on(e)
-            klass = r.semantic_parent.spelling
+            klass = self.end(r.semantic_parent)
             if o[1] != "obj:" + klass:
                 refuse(e, "a method of %s called on something else" % klass)
             self.no_fuel(e, klass, r.spelling)
@@ -408,7 +416,7 @@ class Claim:
                 refuse(c, "a variable with no first value")
             call = strip(init[0])
             if call.kind == K.CALL_EXPR and call.referenced is not None and call.referenced.kind == K.CXX_METHOD \
-                    and call.referenced.semantic_parent.spelling in self.ends and not call.referenced.is_const_method():
+                    and self.end(call.referenced.semantic_parent) is not None and not call.referenced.is_const_method():
                 text, obj = self.changes(call, outer, name)
                 self.vars[v.get_usr()] = (name, self.type_of(call.referenced.result_type, call))
                 return "Network.After %s fun (%s, %s) =>\n  %s" % (text, obj, name, self.stmts(rest, outer))
@@ -420,7 +428,7 @@ class Claim:
                 return "let %s := %s;\n  %s" % (name, x[0], self.stmts(rest, outer))
             return "Network.After %s fun %s =>\n  %s" % (x[0], name, self.stmts(rest, outer))
         if c.kind == K.CALL_EXPR and c.referenced is not None and c.referenced.kind == K.CXX_METHOD \
-                and c.referenced.semantic_parent.spelling in self.ends:
+                and self.end(c.referenced.semantic_parent) is not None:
             text, obj = self.changes(c, outer, None)
             return "Network.After %s fun (%s, _) =>\n  %s" % (text, obj, self.stmts(rest, outer))
         refuse(c, "a statement this does not read (a loop, an end made, a method called, a term named, HOLDS)")
@@ -428,7 +436,7 @@ class Claim:
     def changes(self, c, outer, gives):
         """A method called as a statement: the model's call, as an Option's text, and the object's name."""
         r = c.referenced
-        klass = r.semantic_parent.spelling
+        klass = self.end(r.semantic_parent)
         ch = list(c.get_children())
         o = strip(list(ch[0].get_children())[0]) if ch and ch[0].kind == K.MEMBER_REF_EXPR and list(ch[0].get_children()) else None
         if o is None or o.kind != K.DECL_REF_EXPR or o.referenced.get_usr() not in self.vars:
@@ -457,8 +465,8 @@ class Claim:
         t = var.type.get_canonical().spelling
         if over.kind == K.CALL_EXPR and over.referenced is not None and over.referenced.kind == K.CONSTRUCTOR \
                 and in_file(over, "runs.h") and over.type.get_canonical().spelling.startswith("runs<"):
-            ends = re.match(r"runs<(\w+), (\w+)>$", over.type.get_canonical().spelling)
-            if ends is None or list(ends.groups()) != list(self.ends):
+            ends = re.match(r"runs<([\w:]+), ([\w:]+)>$", over.type.get_canonical().spelling)
+            if ends is None or [self.named.get(g) for g in ends.groups()] != list(self.ends):
                 refuse(s, "runs of other ends than the file's own (%s)" % ", ".join(self.ends))
             if list(over.get_arguments()):
                 refuse(s, "runs<A, B>( ... ) of arguments")
@@ -525,6 +533,8 @@ def main():
     ap.add_argument("--frames", action="store_true", help="the ends are ends over Strong::Frames (exchange.py --frames)")
     ap.add_argument("--file", action="append", default=[], metavar="END=FILE",
                     help="the file an end was read from: the one class of its spelling in what the claims file compiles")
+    ap.add_argument("--named", action="append", default=[], metavar="END=CXXNAME",
+                    help="an end's C++ name with its namespaces (Post::Sender), where it has any: else its name, at file scope")
     args = ap.parse_args()
     a, b = args.ends
     if a == b:
@@ -551,9 +561,21 @@ def main():
     # What is read below takes a class to be an end by its spelling (`runs<A, B>`, of classes at file
     # scope; a method's class): so the class of that spelling at file scope must be the end as it was
     # read, defined in the file it was read from (a class of the claims file's own is the grammar's)
+    cxxname = dict(n.split("=", 1) for n in args.named)
+    usrs = {}
+
+    def defined(scope, want):
+        """Each definition of the class named `want` (its namespaces, then its name), from `scope`."""
+        if len(want) == 1:
+            return [c for c in scope.get_children() if c.kind in (K.CLASS_DECL, K.STRUCT_DECL, K.CLASS_TEMPLATE)
+                    and c.spelling == want[0] and c.is_definition()]
+        return [d for c in scope.get_children() if c.kind == K.NAMESPACE and c.spelling == want[0] for d in defined(c, want[1:])]
     for e in (a, b):
-        defs = [c for c in tu.cursor.get_children() if c.kind in (K.CLASS_DECL, K.STRUCT_DECL, K.CLASS_TEMPLATE)
-                and c.spelling == e and c.is_definition()]
+        if cxxname.get(e, e).split("::")[-1] != e:
+            sys.exit("exchange claims: REFUSED: the end %s is named %s (--named): an end's name is the last of its C++ name" % (e, cxxname[e]))
+        defs = defined(tu.cursor, cxxname.get(e, e).split("::"))
+        if len(defs) == 1:
+            usrs[defs[0].get_usr()] = e
         if e not in files or len(defs) != 1 or not defs[0].location.file \
                 or os.path.realpath(defs[0].location.file.name) != os.path.realpath(files[e]):
             sys.exit("exchange claims: REFUSED: the class %s that %s compiles is not the end as it was read (%s)"
@@ -567,7 +589,7 @@ def main():
         for c in tu.cursor.get_children():
             if (c.kind == K.FUNCTION_DECL and c.is_definition() and c.spelling.startswith("claim_")
                     and c.location.file and os.path.realpath(c.location.file.name) == here):
-                claims.append((c.spelling[len("claim_"):], c.location.line, Claim(c, ends, trees).read()))
+                claims.append((c.spelling[len("claim_"):], c.location.line, Claim(c, ends, trees, {cxxname.get(e, e): e for e in ends}, usrs).read()))
     except (Refused, claims_reader.Refused) as e:
         sys.exit("exchange claims: REFUSED: %s" % e)
     if not claims:

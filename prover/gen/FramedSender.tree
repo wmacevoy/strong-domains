@@ -4,9 +4,9 @@
  "klass": {
   "~": "Klass",
   "name": "FramedSender",
-  "qual": "FramedSender",
-  "place": "FramedSender.subject.hpp:150:7",
-  "decl": "gen/FramedSender.subject.hpp:9966",
+  "qual": "Framed::FramedSender",
+  "place": "FramedSender.subject.hpp:151:7",
+  "decl": "gen/FramedSender.subject.hpp:9993",
   "is_function": false,
   "fields": [
    {
@@ -22,7 +22,7 @@
     "count": null,
     "chars": false,
     "buffer": null,
-    "decl": "gen/FramedSender.subject.hpp:10728"
+    "decl": "gen/FramedSender.subject.hpp:10755"
    }
   ],
   "field": {
@@ -55,8 +55,8 @@
     "result": {
      "~": "TermT"
     },
-    "place": "FramedSender.subject.hpp:158:16",
-    "decl": "gen/FramedSender.subject.hpp:10054",
+    "place": "FramedSender.subject.hpp:159:16",
+    "decl": "gen/FramedSender.subject.hpp:10081",
     "params": [
      {
       "~": "tuple",
@@ -81,21 +81,21 @@
     ],
     "body": {
      "~": "Block",
-     "place": "FramedSender.subject.hpp:159:3",
+     "place": "FramedSender.subject.hpp:160:3",
      "parens": 0,
      "stmts": [
       {
        "~": "Ite",
-       "place": "FramedSender.subject.hpp:160:5",
+       "place": "FramedSender.subject.hpp:161:5",
        "parens": 0,
        "c": {
         "~": "Cmp",
-        "place": "FramedSender.subject.hpp:160:10",
+        "place": "FramedSender.subject.hpp:161:10",
         "parens": 0,
         "op": "==",
         "a": {
          "~": "Conv",
-         "place": "FramedSender.subject.hpp:160:10",
+         "place": "FramedSender.subject.hpp:161:10",
          "parens": 0,
          "src": {
           "~": "Int",
@@ -111,22 +111,22 @@
          },
          "e": {
           "~": "Name",
-          "place": "FramedSender.subject.hpp:160:10",
+          "place": "FramedSender.subject.hpp:161:10",
           "parens": 0,
           "x": "count",
           "what": "field",
-          "decl": "gen/FramedSender.subject.hpp:10728"
+          "decl": "gen/FramedSender.subject.hpp:10755"
          },
          "cast": false,
          "same": false
         },
         "b": {
          "~": "Paren",
-         "place": "FramedSender.subject.hpp:160:19",
+         "place": "FramedSender.subject.hpp:161:19",
          "parens": 0,
          "e": {
           "~": "Lit",
-          "place": "FramedSender.subject.hpp:160:19",
+          "place": "FramedSender.subject.hpp:161:19",
           "parens": 0,
           "value": -1,
           "width": 64,
@@ -138,22 +138,22 @@
        },
        "then": {
         "~": "Block",
-        "place": "FramedSender.subject.hpp:160:32",
+        "place": "FramedSender.subject.hpp:161:32",
         "parens": 0,
         "stmts": [
          {
           "~": "Ret",
-          "place": "FramedSender.subject.hpp:161:7",
+          "place": "FramedSender.subject.hpp:162:7",
           "parens": 0,
           "value": {
            "~": "TermOp",
-           "place": "FramedSender.subject.hpp:161:14",
+           "place": "FramedSender.subject.hpp:162:14",
            "parens": 0,
            "name": "pub",
            "args": [
             {
              "~": "Lit",
-             "place": "FramedSender.subject.hpp:161:27",
+             "place": "FramedSender.subject.hpp:162:27",
              "parens": 0,
              "value": 0,
              "width": 64,
@@ -172,7 +172,7 @@
             "items": [
              [
               "name",
-              "gen/FramedSender.subject.hpp:5004"
+              "gen/FramedSender.subject.hpp:5012"
              ]
             ]
            }
@@ -184,23 +184,23 @@
       },
       {
        "~": "Ret",
-       "place": "FramedSender.subject.hpp:163:5",
+       "place": "FramedSender.subject.hpp:164:5",
        "parens": 0,
        "value": {
         "~": "TermOp",
-        "place": "FramedSender.subject.hpp:163:12",
+        "place": "FramedSender.subject.hpp:164:12",
         "parens": 0,
         "name": "pair",
         "args": [
          {
           "~": "TermOp",
-          "place": "FramedSender.subject.hpp:163:26",
+          "place": "FramedSender.subject.hpp:164:26",
           "parens": 0,
           "name": "pub",
           "args": [
            {
             "~": "Conv",
-            "place": "FramedSender.subject.hpp:163:39",
+            "place": "FramedSender.subject.hpp:164:39",
             "parens": 0,
             "src": {
              "~": "Int",
@@ -216,11 +216,11 @@
             },
             "e": {
              "~": "Name",
-             "place": "FramedSender.subject.hpp:163:39",
+             "place": "FramedSender.subject.hpp:164:39",
              "parens": 0,
              "x": "count",
              "what": "field",
-             "decl": "gen/FramedSender.subject.hpp:10728"
+             "decl": "gen/FramedSender.subject.hpp:10755"
             },
             "cast": false,
             "same": false
@@ -232,26 +232,26 @@
            "items": [
             [
              "name",
-             "gen/FramedSender.subject.hpp:5004"
+             "gen/FramedSender.subject.hpp:5012"
             ]
            ]
           }
          },
          {
           "~": "TermOp",
-          "place": "FramedSender.subject.hpp:163:48",
+          "place": "FramedSender.subject.hpp:164:48",
           "parens": 0,
           "name": "pair",
           "args": [
            {
             "~": "TermOp",
-            "place": "FramedSender.subject.hpp:163:62",
+            "place": "FramedSender.subject.hpp:164:62",
             "parens": 0,
             "name": "pub",
             "args": [
              {
               "~": "Conv",
-              "place": "FramedSender.subject.hpp:163:75",
+              "place": "FramedSender.subject.hpp:164:75",
               "parens": 0,
               "src": {
                "~": "Int",
@@ -267,11 +267,11 @@
               },
               "e": {
                "~": "Name",
-               "place": "FramedSender.subject.hpp:163:75",
+               "place": "FramedSender.subject.hpp:164:75",
                "parens": 0,
                "x": "count",
                "what": "field",
-               "decl": "gen/FramedSender.subject.hpp:10728"
+               "decl": "gen/FramedSender.subject.hpp:10755"
               },
               "cast": false,
               "same": false
@@ -283,26 +283,26 @@
              "items": [
               [
                "name",
-               "gen/FramedSender.subject.hpp:5004"
+               "gen/FramedSender.subject.hpp:5012"
               ]
              ]
             }
            },
            {
             "~": "TermOp",
-            "place": "FramedSender.subject.hpp:163:84",
+            "place": "FramedSender.subject.hpp:164:84",
             "parens": 0,
             "name": "pair",
             "args": [
              {
               "~": "TermOp",
-              "place": "FramedSender.subject.hpp:163:98",
+              "place": "FramedSender.subject.hpp:164:98",
               "parens": 0,
               "name": "pub",
               "args": [
                {
                 "~": "Lit",
-                "place": "FramedSender.subject.hpp:163:111",
+                "place": "FramedSender.subject.hpp:164:111",
                 "parens": 0,
                 "value": 1,
                 "width": 64,
@@ -321,18 +321,18 @@
                "items": [
                 [
                  "name",
-                 "gen/FramedSender.subject.hpp:5004"
+                 "gen/FramedSender.subject.hpp:5012"
                 ]
                ]
               }
              },
              {
               "~": "Name",
-              "place": "FramedSender.subject.hpp:163:116",
+              "place": "FramedSender.subject.hpp:164:116",
               "parens": 0,
               "x": "given",
               "what": "param",
-              "decl": "gen/FramedSender.subject.hpp:10085"
+              "decl": "gen/FramedSender.subject.hpp:10112"
              }
             ],
             "gives": "term",
@@ -341,7 +341,7 @@
              "items": [
               [
                "name",
-               "gen/FramedSender.subject.hpp:5226"
+               "gen/FramedSender.subject.hpp:5234"
               ]
              ]
             }
@@ -353,7 +353,7 @@
            "items": [
             [
              "name",
-             "gen/FramedSender.subject.hpp:5226"
+             "gen/FramedSender.subject.hpp:5234"
             ]
            ]
           }
@@ -365,7 +365,7 @@
          "items": [
           [
            "name",
-           "gen/FramedSender.subject.hpp:5226"
+           "gen/FramedSender.subject.hpp:5234"
           ]
          ]
         }
@@ -442,7 +442,7 @@
     ],
     "inits": [],
     "unread": null,
-    "usr": "c:@S@FramedSender@F@act_gives#&1$@N@Strong@S@Term#1",
+    "usr": "c:@N@Framed@S@FramedSender@F@act_gives#&1$@N@Strong@S@Term#1",
     "dtor": false,
     "throws_said": null,
     "param_decls": {
@@ -450,7 +450,7 @@
      "items": [
       [
        "given",
-       "gen/FramedSender.subject.hpp:10085"
+       "gen/FramedSender.subject.hpp:10112"
       ]
      ]
     }
@@ -462,8 +462,8 @@
     "const": false,
     "public": true,
     "result": null,
-    "place": "FramedSender.subject.hpp:166:8",
-    "decl": "gen/FramedSender.subject.hpp:10322",
+    "place": "FramedSender.subject.hpp:167:8",
+    "decl": "gen/FramedSender.subject.hpp:10349",
     "params": [
      {
       "~": "tuple",
@@ -488,21 +488,21 @@
     ],
     "body": {
      "~": "Block",
-     "place": "FramedSender.subject.hpp:167:3",
+     "place": "FramedSender.subject.hpp:168:3",
      "parens": 0,
      "stmts": [
       {
        "~": "Ite",
-       "place": "FramedSender.subject.hpp:168:5",
+       "place": "FramedSender.subject.hpp:169:5",
        "parens": 0,
        "c": {
         "~": "Cmp",
-        "place": "FramedSender.subject.hpp:168:10",
+        "place": "FramedSender.subject.hpp:169:10",
         "parens": 0,
         "op": "!=",
         "a": {
          "~": "Conv",
-         "place": "FramedSender.subject.hpp:168:10",
+         "place": "FramedSender.subject.hpp:169:10",
          "parens": 0,
          "src": {
           "~": "Int",
@@ -518,22 +518,22 @@
          },
          "e": {
           "~": "Name",
-          "place": "FramedSender.subject.hpp:168:10",
+          "place": "FramedSender.subject.hpp:169:10",
           "parens": 0,
           "x": "count",
           "what": "field",
-          "decl": "gen/FramedSender.subject.hpp:10728"
+          "decl": "gen/FramedSender.subject.hpp:10755"
          },
          "cast": false,
          "same": true
         },
         "b": {
          "~": "Paren",
-         "place": "FramedSender.subject.hpp:168:19",
+         "place": "FramedSender.subject.hpp:169:19",
          "parens": 0,
          "e": {
           "~": "Lit",
-          "place": "FramedSender.subject.hpp:168:19",
+          "place": "FramedSender.subject.hpp:169:19",
           "parens": 0,
           "value": -1,
           "width": 64,
@@ -545,29 +545,29 @@
        },
        "then": {
         "~": "Block",
-        "place": "FramedSender.subject.hpp:168:32",
+        "place": "FramedSender.subject.hpp:169:32",
         "parens": 0,
         "stmts": [
          {
           "~": "Set",
-          "place": "FramedSender.subject.hpp:169:7",
+          "place": "FramedSender.subject.hpp:170:7",
           "parens": 0,
           "target": {
            "~": "Name",
-           "place": "FramedSender.subject.hpp:169:7",
+           "place": "FramedSender.subject.hpp:170:7",
            "parens": 0,
            "x": "count",
            "what": "field",
-           "decl": "gen/FramedSender.subject.hpp:10728"
+           "decl": "gen/FramedSender.subject.hpp:10755"
           },
           "value": {
            "~": "Bin",
-           "place": "FramedSender.subject.hpp:169:15",
+           "place": "FramedSender.subject.hpp:170:15",
            "parens": 0,
            "op": "+",
            "a": {
             "~": "Conv",
-            "place": "FramedSender.subject.hpp:169:15",
+            "place": "FramedSender.subject.hpp:170:15",
             "parens": 0,
             "src": {
              "~": "Int",
@@ -583,18 +583,18 @@
             },
             "e": {
              "~": "Name",
-             "place": "FramedSender.subject.hpp:169:15",
+             "place": "FramedSender.subject.hpp:170:15",
              "parens": 0,
              "x": "count",
              "what": "field",
-             "decl": "gen/FramedSender.subject.hpp:10728"
+             "decl": "gen/FramedSender.subject.hpp:10755"
             },
             "cast": false,
             "same": true
            },
            "b": {
             "~": "Lit",
-            "place": "FramedSender.subject.hpp:169:23",
+            "place": "FramedSender.subject.hpp:170:23",
             "parens": 0,
             "value": 1,
             "width": 64,
@@ -642,7 +642,7 @@
     ],
     "inits": [],
     "unread": null,
-    "usr": "c:@S@FramedSender@F@act#&1$@N@Strong@S@Term#",
+    "usr": "c:@N@Framed@S@FramedSender@F@act#&1$@N@Strong@S@Term#",
     "dtor": false,
     "throws_said": null,
     "param_decls": {
@@ -650,7 +650,7 @@
      "items": [
       [
        "given",
-       "gen/FramedSender.subject.hpp:10364"
+       "gen/FramedSender.subject.hpp:10391"
       ]
      ]
     }
@@ -664,8 +664,8 @@
     "result": {
      "~": "TermT"
     },
-    "place": "FramedSender.subject.hpp:173:16",
-    "decl": "gen/FramedSender.subject.hpp:10469",
+    "place": "FramedSender.subject.hpp:174:16",
+    "decl": "gen/FramedSender.subject.hpp:10496",
     "params": [
      {
       "~": "tuple",
@@ -690,22 +690,22 @@
     ],
     "body": {
      "~": "Block",
-     "place": "FramedSender.subject.hpp:174:3",
+     "place": "FramedSender.subject.hpp:175:3",
      "parens": 0,
      "stmts": [
       {
        "~": "Ret",
-       "place": "FramedSender.subject.hpp:175:5",
+       "place": "FramedSender.subject.hpp:176:5",
        "parens": 0,
        "value": {
         "~": "TermOp",
-        "place": "FramedSender.subject.hpp:175:12",
+        "place": "FramedSender.subject.hpp:176:12",
         "parens": 0,
         "name": "pub",
         "args": [
          {
           "~": "Lit",
-          "place": "FramedSender.subject.hpp:175:25",
+          "place": "FramedSender.subject.hpp:176:25",
           "parens": 0,
           "value": 0,
           "width": 64,
@@ -724,7 +724,7 @@
          "items": [
           [
            "name",
-           "gen/FramedSender.subject.hpp:5004"
+           "gen/FramedSender.subject.hpp:5012"
           ]
          ]
         }
@@ -754,7 +754,7 @@
     ],
     "inits": [],
     "unread": null,
-    "usr": "c:@S@FramedSender@F@receive_gives#&1$@N@Strong@S@Term#1",
+    "usr": "c:@N@Framed@S@FramedSender@F@receive_gives#&1$@N@Strong@S@Term#1",
     "dtor": false,
     "throws_said": null,
     "param_decls": {
@@ -762,7 +762,7 @@
      "items": [
       [
        "got",
-       "gen/FramedSender.subject.hpp:10521"
+       "gen/FramedSender.subject.hpp:10548"
       ]
      ]
     }
@@ -774,8 +774,8 @@
     "const": false,
     "public": true,
     "result": null,
-    "place": "FramedSender.subject.hpp:178:8",
-    "decl": "gen/FramedSender.subject.hpp:10587",
+    "place": "FramedSender.subject.hpp:179:8",
+    "decl": "gen/FramedSender.subject.hpp:10614",
     "params": [
      {
       "~": "tuple",
@@ -800,7 +800,7 @@
     ],
     "body": {
      "~": "Block",
-     "place": "FramedSender.subject.hpp:179:3",
+     "place": "FramedSender.subject.hpp:180:3",
      "parens": 0,
      "stmts": []
     },
@@ -818,7 +818,7 @@
     ],
     "inits": [],
     "unread": null,
-    "usr": "c:@S@FramedSender@F@receive#&1$@N@Strong@S@Term#",
+    "usr": "c:@N@Framed@S@FramedSender@F@receive#&1$@N@Strong@S@Term#",
     "dtor": false,
     "throws_said": null,
     "param_decls": {
@@ -826,7 +826,7 @@
      "items": [
       [
        "got",
-       "gen/FramedSender.subject.hpp:10633"
+       "gen/FramedSender.subject.hpp:10660"
       ]
      ]
     }
@@ -865,8 +865,8 @@
     "const": false,
     "public": true,
     "result": null,
-    "place": "FramedSender.subject.hpp:153:3",
-    "decl": "gen/FramedSender.subject.hpp:9991",
+    "place": "FramedSender.subject.hpp:154:3",
+    "decl": "gen/FramedSender.subject.hpp:10018",
     "params": [],
     "declared": [],
     "lengths": {
@@ -877,24 +877,24 @@
     "borrowed": [],
     "body": {
      "~": "Block",
-     "place": "FramedSender.subject.hpp:154:3",
+     "place": "FramedSender.subject.hpp:155:3",
      "parens": 0,
      "stmts": [
       {
        "~": "Set",
-       "place": "FramedSender.subject.hpp:155:5",
+       "place": "FramedSender.subject.hpp:156:5",
        "parens": 0,
        "target": {
         "~": "Name",
-        "place": "FramedSender.subject.hpp:155:5",
+        "place": "FramedSender.subject.hpp:156:5",
         "parens": 0,
         "x": "count",
         "what": "field",
-        "decl": "gen/FramedSender.subject.hpp:10728"
+        "decl": "gen/FramedSender.subject.hpp:10755"
        },
        "value": {
         "~": "Lit",
-        "place": "FramedSender.subject.hpp:155:13",
+        "place": "FramedSender.subject.hpp:156:13",
         "parens": 0,
         "value": 0,
         "width": 64,
@@ -927,7 +927,7 @@
     ],
     "inits": [],
     "unread": null,
-    "usr": "c:@S@FramedSender@F@FramedSender#",
+    "usr": "c:@N@Framed@S@FramedSender@F@FramedSender#",
     "dtor": false,
     "throws_said": null
    }
@@ -940,7 +940,7 @@
   },
   "inv": {
    "~": "Truth",
-   "place": "FramedSender.subject.hpp:184:12",
+   "place": "FramedSender.subject.hpp:185:12",
    "parens": 0,
    "value": true
   },
@@ -958,7 +958,7 @@
   },
   "seen_by_laws": [],
   "laws_self": false,
-  "said": "FramedSender, lines 18 to 57 of sender.h",
+  "said": "Framed::FramedSender, lines 20 to 59 of sender.h",
   "header": "FramedSender.subject.hpp"
  }
 }

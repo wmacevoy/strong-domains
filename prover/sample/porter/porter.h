@@ -17,6 +17,8 @@
 #include "frames/sender.h"
 #include "frames/receiver.h"
 
+namespace Framed {
+
 class Porter
 {
 public:
@@ -55,3 +57,5 @@ private:
   FramedReceiver receiver;
   uint64_t carried;
 };
+
+}

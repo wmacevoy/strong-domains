@@ -18,6 +18,8 @@
 #include "../strong/subarray.h"
 #include "../strong/term.h"
 
+namespace Post {
+
 class Sender
 {
 public:
@@ -86,3 +88,5 @@ private:
   Strong::Cipher cipher;
   uint64_t count;
 };
+
+}

@@ -4,9 +4,9 @@
  "klass": {
   "~": "Klass",
   "name": "Sender",
-  "qual": "Sender",
-  "place": "Sender.subject.hpp:150:7",
-  "decl": "gen/Sender.subject.hpp:9960",
+  "qual": "Post::Sender",
+  "place": "Sender.subject.hpp:151:7",
+  "decl": "gen/Sender.subject.hpp:9983",
   "is_function": false,
   "fields": [
    {
@@ -19,7 +19,7 @@
     "count": null,
     "chars": false,
     "buffer": null,
-    "decl": "gen/Sender.subject.hpp:12051"
+    "decl": "gen/Sender.subject.hpp:12074"
    },
    {
     "~": "Field",
@@ -34,7 +34,7 @@
     "count": null,
     "chars": false,
     "buffer": null,
-    "decl": "gen/Sender.subject.hpp:12070"
+    "decl": "gen/Sender.subject.hpp:12093"
    }
   ],
   "field": {
@@ -72,8 +72,8 @@
     "const": false,
     "public": true,
     "result": null,
-    "place": "Sender.subject.hpp:161:8",
-    "decl": "gen/Sender.subject.hpp:10246",
+    "place": "Sender.subject.hpp:162:8",
+    "decl": "gen/Sender.subject.hpp:10269",
     "params": [
      {
       "~": "tuple",
@@ -119,21 +119,21 @@
     ],
     "body": {
      "~": "Block",
-     "place": "Sender.subject.hpp:162:3",
+     "place": "Sender.subject.hpp:163:3",
      "parens": 0,
      "stmts": [
       {
        "~": "Ite",
-       "place": "Sender.subject.hpp:163:5",
+       "place": "Sender.subject.hpp:164:5",
        "parens": 0,
        "c": {
         "~": "Cmp",
-        "place": "Sender.subject.hpp:163:10",
+        "place": "Sender.subject.hpp:164:10",
         "parens": 0,
         "op": "<",
         "a": {
          "~": "Size",
-         "place": "Sender.subject.hpp:163:10",
+         "place": "Sender.subject.hpp:164:10",
          "parens": 0,
          "view": "out",
          "decls": {
@@ -141,14 +141,14 @@
           "items": [
            [
             "view",
-            "gen/Sender.subject.hpp:10303"
+            "gen/Sender.subject.hpp:10326"
            ]
           ]
          }
         },
         "b": {
          "~": "Lit",
-         "place": "Sender.subject.hpp:163:23",
+         "place": "Sender.subject.hpp:164:23",
          "parens": 0,
          "value": 8,
          "width": 64,
@@ -164,120 +164,18 @@
        },
        "then": {
         "~": "Block",
-        "place": "Sender.subject.hpp:163:27",
+        "place": "Sender.subject.hpp:164:27",
         "parens": 0,
         "stmts": [
          {
           "~": "Ret",
-          "place": "Sender.subject.hpp:164:7",
+          "place": "Sender.subject.hpp:165:7",
           "parens": 0,
           "value": null
          }
         ]
        },
        "other": null
-      },
-      {
-       "~": "WinSet",
-       "place": "Sender.subject.hpp:166:5",
-       "parens": 0,
-       "view": "out",
-       "index": {
-        "~": "Lit",
-        "place": "Sender.subject.hpp:166:14",
-        "parens": 0,
-        "value": 0,
-        "width": 64,
-        "written": "0",
-        "converted": {
-         "~": "Int",
-         "width": 64,
-         "signed": false,
-         "is_bool": false
-        }
-       },
-       "value": {
-        "~": "Conv",
-        "place": "Sender.subject.hpp:166:17",
-        "parens": 0,
-        "src": {
-         "~": "Int",
-         "width": 8,
-         "signed": false,
-         "is_bool": false
-        },
-        "dst": {
-         "~": "Int",
-         "width": 8,
-         "signed": false,
-         "is_bool": false
-        },
-        "e": {
-         "~": "Conv",
-         "place": "Sender.subject.hpp:166:45",
-         "parens": 0,
-         "src": {
-          "~": "Int",
-          "width": 64,
-          "signed": false,
-          "is_bool": false
-         },
-         "dst": {
-          "~": "Int",
-          "width": 8,
-          "signed": false,
-          "is_bool": false
-         },
-         "e": {
-          "~": "Shift",
-          "place": "Sender.subject.hpp:166:45",
-          "parens": 0,
-          "op": ">>",
-          "a": {
-           "~": "Conv",
-           "place": "Sender.subject.hpp:166:45",
-           "parens": 0,
-           "src": {
-            "~": "Int",
-            "width": 64,
-            "signed": false,
-            "is_bool": false
-           },
-           "dst": {
-            "~": "Int",
-            "width": 64,
-            "signed": false,
-            "is_bool": false
-           },
-           "e": {
-            "~": "Name",
-            "place": "Sender.subject.hpp:166:45",
-            "parens": 0,
-            "x": "n",
-            "what": "param",
-            "decl": "gen/Sender.subject.hpp:10267"
-           },
-           "cast": false,
-           "same": true
-          },
-          "b": null,
-          "amount": 56
-         },
-         "cast": false,
-         "same": false
-        },
-        "cast": true,
-        "same": true
-       },
-       "decls": {
-        "~": "dict",
-        "items": [
-         [
-          "view",
-          "gen/Sender.subject.hpp:10303"
-         ]
-        ]
-       }
       },
       {
        "~": "WinSet",
@@ -288,9 +186,9 @@
         "~": "Lit",
         "place": "Sender.subject.hpp:167:14",
         "parens": 0,
-        "value": 1,
+        "value": 0,
         "width": 64,
-        "written": "1",
+        "written": "0",
         "converted": {
          "~": "Int",
          "width": 64,
@@ -357,13 +255,13 @@
             "parens": 0,
             "x": "n",
             "what": "param",
-            "decl": "gen/Sender.subject.hpp:10267"
+            "decl": "gen/Sender.subject.hpp:10290"
            },
            "cast": false,
            "same": true
           },
           "b": null,
-          "amount": 48
+          "amount": 56
          },
          "cast": false,
          "same": false
@@ -376,7 +274,7 @@
         "items": [
          [
           "view",
-          "gen/Sender.subject.hpp:10303"
+          "gen/Sender.subject.hpp:10326"
          ]
         ]
        }
@@ -390,9 +288,9 @@
         "~": "Lit",
         "place": "Sender.subject.hpp:168:14",
         "parens": 0,
-        "value": 2,
+        "value": 1,
         "width": 64,
-        "written": "2",
+        "written": "1",
         "converted": {
          "~": "Int",
          "width": 64,
@@ -459,13 +357,13 @@
             "parens": 0,
             "x": "n",
             "what": "param",
-            "decl": "gen/Sender.subject.hpp:10267"
+            "decl": "gen/Sender.subject.hpp:10290"
            },
            "cast": false,
            "same": true
           },
           "b": null,
-          "amount": 40
+          "amount": 48
          },
          "cast": false,
          "same": false
@@ -478,7 +376,7 @@
         "items": [
          [
           "view",
-          "gen/Sender.subject.hpp:10303"
+          "gen/Sender.subject.hpp:10326"
          ]
         ]
        }
@@ -492,9 +390,9 @@
         "~": "Lit",
         "place": "Sender.subject.hpp:169:14",
         "parens": 0,
-        "value": 3,
+        "value": 2,
         "width": 64,
-        "written": "3",
+        "written": "2",
         "converted": {
          "~": "Int",
          "width": 64,
@@ -561,13 +459,13 @@
             "parens": 0,
             "x": "n",
             "what": "param",
-            "decl": "gen/Sender.subject.hpp:10267"
+            "decl": "gen/Sender.subject.hpp:10290"
            },
            "cast": false,
            "same": true
           },
           "b": null,
-          "amount": 32
+          "amount": 40
          },
          "cast": false,
          "same": false
@@ -580,7 +478,7 @@
         "items": [
          [
           "view",
-          "gen/Sender.subject.hpp:10303"
+          "gen/Sender.subject.hpp:10326"
          ]
         ]
        }
@@ -594,9 +492,9 @@
         "~": "Lit",
         "place": "Sender.subject.hpp:170:14",
         "parens": 0,
-        "value": 4,
+        "value": 3,
         "width": 64,
-        "written": "4",
+        "written": "3",
         "converted": {
          "~": "Int",
          "width": 64,
@@ -663,13 +561,13 @@
             "parens": 0,
             "x": "n",
             "what": "param",
-            "decl": "gen/Sender.subject.hpp:10267"
+            "decl": "gen/Sender.subject.hpp:10290"
            },
            "cast": false,
            "same": true
           },
           "b": null,
-          "amount": 24
+          "amount": 32
          },
          "cast": false,
          "same": false
@@ -682,7 +580,7 @@
         "items": [
          [
           "view",
-          "gen/Sender.subject.hpp:10303"
+          "gen/Sender.subject.hpp:10326"
          ]
         ]
        }
@@ -696,9 +594,9 @@
         "~": "Lit",
         "place": "Sender.subject.hpp:171:14",
         "parens": 0,
-        "value": 5,
+        "value": 4,
         "width": 64,
-        "written": "5",
+        "written": "4",
         "converted": {
          "~": "Int",
          "width": 64,
@@ -765,13 +663,13 @@
             "parens": 0,
             "x": "n",
             "what": "param",
-            "decl": "gen/Sender.subject.hpp:10267"
+            "decl": "gen/Sender.subject.hpp:10290"
            },
            "cast": false,
            "same": true
           },
           "b": null,
-          "amount": 16
+          "amount": 24
          },
          "cast": false,
          "same": false
@@ -784,7 +682,7 @@
         "items": [
          [
           "view",
-          "gen/Sender.subject.hpp:10303"
+          "gen/Sender.subject.hpp:10326"
          ]
         ]
        }
@@ -798,9 +696,9 @@
         "~": "Lit",
         "place": "Sender.subject.hpp:172:14",
         "parens": 0,
-        "value": 6,
+        "value": 5,
         "width": 64,
-        "written": "6",
+        "written": "5",
         "converted": {
          "~": "Int",
          "width": 64,
@@ -867,13 +765,13 @@
             "parens": 0,
             "x": "n",
             "what": "param",
-            "decl": "gen/Sender.subject.hpp:10267"
+            "decl": "gen/Sender.subject.hpp:10290"
            },
            "cast": false,
            "same": true
           },
           "b": null,
-          "amount": 8
+          "amount": 16
          },
          "cast": false,
          "same": false
@@ -886,7 +784,7 @@
         "items": [
          [
           "view",
-          "gen/Sender.subject.hpp:10303"
+          "gen/Sender.subject.hpp:10326"
          ]
         ]
        }
@@ -900,9 +798,9 @@
         "~": "Lit",
         "place": "Sender.subject.hpp:173:14",
         "parens": 0,
-        "value": 7,
+        "value": 6,
         "width": 64,
-        "written": "7",
+        "written": "6",
         "converted": {
          "~": "Int",
          "width": 64,
@@ -943,8 +841,110 @@
           "is_bool": false
          },
          "e": {
-          "~": "Conv",
+          "~": "Shift",
           "place": "Sender.subject.hpp:173:45",
+          "parens": 0,
+          "op": ">>",
+          "a": {
+           "~": "Conv",
+           "place": "Sender.subject.hpp:173:45",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "Sender.subject.hpp:173:45",
+            "parens": 0,
+            "x": "n",
+            "what": "param",
+            "decl": "gen/Sender.subject.hpp:10290"
+           },
+           "cast": false,
+           "same": true
+          },
+          "b": null,
+          "amount": 8
+         },
+         "cast": false,
+         "same": false
+        },
+        "cast": true,
+        "same": true
+       },
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "view",
+          "gen/Sender.subject.hpp:10326"
+         ]
+        ]
+       }
+      },
+      {
+       "~": "WinSet",
+       "place": "Sender.subject.hpp:174:5",
+       "parens": 0,
+       "view": "out",
+       "index": {
+        "~": "Lit",
+        "place": "Sender.subject.hpp:174:14",
+        "parens": 0,
+        "value": 7,
+        "width": 64,
+        "written": "7",
+        "converted": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        }
+       },
+       "value": {
+        "~": "Conv",
+        "place": "Sender.subject.hpp:174:17",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Conv",
+         "place": "Sender.subject.hpp:174:45",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 8,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Conv",
+          "place": "Sender.subject.hpp:174:45",
           "parens": 0,
           "src": {
            "~": "Int",
@@ -960,11 +960,11 @@
           },
           "e": {
            "~": "Name",
-           "place": "Sender.subject.hpp:173:45",
+           "place": "Sender.subject.hpp:174:45",
            "parens": 0,
            "x": "n",
            "what": "param",
-           "decl": "gen/Sender.subject.hpp:10267"
+           "decl": "gen/Sender.subject.hpp:10290"
           },
           "cast": false,
           "same": true
@@ -980,7 +980,7 @@
         "items": [
          [
           "view",
-          "gen/Sender.subject.hpp:10303"
+          "gen/Sender.subject.hpp:10326"
          ]
         ]
        }
@@ -1157,7 +1157,7 @@
     ],
     "inits": [],
     "unread": null,
-    "usr": "c:@S@Sender@F@write_head#l#$@N@Strong@S@subarray>#*c#v#",
+    "usr": "c:@N@Post@S@Sender@F@write_head#l#$@N@Strong@S@subarray>#*c#v#",
     "dtor": false,
     "throws_said": null,
     "param_decls": {
@@ -1165,11 +1165,11 @@
      "items": [
       [
        "n",
-       "gen/Sender.subject.hpp:10267"
+       "gen/Sender.subject.hpp:10290"
       ],
       [
        "out",
-       "gen/Sender.subject.hpp:10303"
+       "gen/Sender.subject.hpp:10326"
       ]
      ]
     }
@@ -1183,8 +1183,8 @@
     "result": {
      "~": "TermT"
     },
-    "place": "Sender.subject.hpp:176:16",
-    "decl": "gen/Sender.subject.hpp:10839",
+    "place": "Sender.subject.hpp:177:16",
+    "decl": "gen/Sender.subject.hpp:10862",
     "params": [
      {
       "~": "tuple",
@@ -1209,21 +1209,21 @@
     ],
     "body": {
      "~": "Block",
-     "place": "Sender.subject.hpp:177:3",
+     "place": "Sender.subject.hpp:178:3",
      "parens": 0,
      "stmts": [
       {
        "~": "Ite",
-       "place": "Sender.subject.hpp:178:5",
+       "place": "Sender.subject.hpp:179:5",
        "parens": 0,
        "c": {
         "~": "Cmp",
-        "place": "Sender.subject.hpp:178:10",
+        "place": "Sender.subject.hpp:179:10",
         "parens": 0,
         "op": "==",
         "a": {
          "~": "Conv",
-         "place": "Sender.subject.hpp:178:10",
+         "place": "Sender.subject.hpp:179:10",
          "parens": 0,
          "src": {
           "~": "Int",
@@ -1239,22 +1239,22 @@
          },
          "e": {
           "~": "Name",
-          "place": "Sender.subject.hpp:178:10",
+          "place": "Sender.subject.hpp:179:10",
           "parens": 0,
           "x": "count",
           "what": "field",
-          "decl": "gen/Sender.subject.hpp:12070"
+          "decl": "gen/Sender.subject.hpp:12093"
          },
          "cast": false,
          "same": true
         },
         "b": {
          "~": "Paren",
-         "place": "Sender.subject.hpp:178:19",
+         "place": "Sender.subject.hpp:179:19",
          "parens": 0,
          "e": {
           "~": "Lit",
-          "place": "Sender.subject.hpp:178:19",
+          "place": "Sender.subject.hpp:179:19",
           "parens": 0,
           "value": -1,
           "width": 64,
@@ -1266,28 +1266,28 @@
        },
        "then": {
         "~": "Block",
-        "place": "Sender.subject.hpp:178:32",
+        "place": "Sender.subject.hpp:179:32",
         "parens": 0,
         "stmts": [
          {
           "~": "Ret",
-          "place": "Sender.subject.hpp:179:7",
+          "place": "Sender.subject.hpp:180:7",
           "parens": 0,
           "value": {
            "~": "TermOp",
-           "place": "Sender.subject.hpp:179:14",
+           "place": "Sender.subject.hpp:180:14",
            "parens": 0,
            "name": "pair",
            "args": [
             {
              "~": "TermOp",
-             "place": "Sender.subject.hpp:179:28",
+             "place": "Sender.subject.hpp:180:28",
              "parens": 0,
              "name": "pub",
              "args": [
               {
                "~": "Lit",
-               "place": "Sender.subject.hpp:179:41",
+               "place": "Sender.subject.hpp:180:41",
                "parens": 0,
                "value": 0,
                "width": 64,
@@ -1306,20 +1306,20 @@
               "items": [
                [
                 "name",
-                "gen/Sender.subject.hpp:4998"
+                "gen/Sender.subject.hpp:5004"
                ]
               ]
              }
             },
             {
              "~": "TermOp",
-             "place": "Sender.subject.hpp:179:46",
+             "place": "Sender.subject.hpp:180:46",
              "parens": 0,
              "name": "pub",
              "args": [
               {
                "~": "Lit",
-               "place": "Sender.subject.hpp:179:59",
+               "place": "Sender.subject.hpp:180:59",
                "parens": 0,
                "value": 0,
                "width": 64,
@@ -1338,7 +1338,7 @@
               "items": [
                [
                 "name",
-                "gen/Sender.subject.hpp:4998"
+                "gen/Sender.subject.hpp:5004"
                ]
               ]
              }
@@ -1350,7 +1350,7 @@
             "items": [
              [
               "name",
-              "gen/Sender.subject.hpp:5220"
+              "gen/Sender.subject.hpp:5226"
              ]
             ]
            }
@@ -1362,7 +1362,7 @@
       },
       {
        "~": "Decl",
-       "place": "Sender.subject.hpp:181:18",
+       "place": "Sender.subject.hpp:182:18",
        "parens": 0,
        "x": "body",
        "type": {
@@ -1370,11 +1370,11 @@
        },
        "value": {
         "~": "Name",
-        "place": "Sender.subject.hpp:181:25",
+        "place": "Sender.subject.hpp:182:25",
         "parens": 0,
         "x": "given",
         "what": "param",
-        "decl": "gen/Sender.subject.hpp:10864"
+        "decl": "gen/Sender.subject.hpp:10887"
        },
        "word": "Strong",
        "decls": {
@@ -1382,47 +1382,47 @@
         "items": [
          [
           "x",
-          "gen/Sender.subject.hpp:11006"
+          "gen/Sender.subject.hpp:11029"
          ]
         ]
        }
       },
       {
        "~": "Set",
-       "place": "Sender.subject.hpp:182:5",
+       "place": "Sender.subject.hpp:183:5",
        "parens": 0,
        "target": {
         "~": "Name",
         "#": 4,
-        "place": "Sender.subject.hpp:182:25",
+        "place": "Sender.subject.hpp:183:25",
         "parens": 0,
         "x": "body",
         "what": "local",
-        "decl": "gen/Sender.subject.hpp:11006"
+        "decl": "gen/Sender.subject.hpp:11029"
        },
        "value": {
         "~": "TermOp",
-        "place": "Sender.subject.hpp:182:5",
+        "place": "Sender.subject.hpp:183:5",
         "parens": 0,
         "name": "seal",
         "args": [
          {
           "~": "Name",
-          "place": "Sender.subject.hpp:182:5",
+          "place": "Sender.subject.hpp:183:5",
           "parens": 0,
           "x": "cipher",
           "what": "field",
-          "decl": "gen/Sender.subject.hpp:12051"
+          "decl": "gen/Sender.subject.hpp:12074"
          },
          {
           "~": "TermOp",
-          "place": "Sender.subject.hpp:182:5",
+          "place": "Sender.subject.hpp:183:5",
           "parens": 0,
           "name": "pub",
           "args": [
            {
             "~": "Conv",
-            "place": "Sender.subject.hpp:182:18",
+            "place": "Sender.subject.hpp:183:18",
             "parens": 0,
             "src": {
              "~": "Int",
@@ -1438,11 +1438,11 @@
             },
             "e": {
              "~": "Name",
-             "place": "Sender.subject.hpp:182:18",
+             "place": "Sender.subject.hpp:183:18",
              "parens": 0,
              "x": "count",
              "what": "field",
-             "decl": "gen/Sender.subject.hpp:12070"
+             "decl": "gen/Sender.subject.hpp:12093"
             },
             "cast": false,
             "same": true
@@ -1460,7 +1460,7 @@
       },
       {
        "~": "Decl",
-       "place": "Sender.subject.hpp:183:18",
+       "place": "Sender.subject.hpp:184:18",
        "parens": 0,
        "x": "nonce",
        "type": {
@@ -1468,13 +1468,13 @@
        },
        "value": {
         "~": "TermOp",
-        "place": "Sender.subject.hpp:183:26",
+        "place": "Sender.subject.hpp:184:26",
         "parens": 0,
         "name": "pub",
         "args": [
          {
           "~": "Conv",
-          "place": "Sender.subject.hpp:183:39",
+          "place": "Sender.subject.hpp:184:39",
           "parens": 0,
           "src": {
            "~": "Int",
@@ -1490,11 +1490,11 @@
           },
           "e": {
            "~": "Name",
-           "place": "Sender.subject.hpp:183:39",
+           "place": "Sender.subject.hpp:184:39",
            "parens": 0,
            "x": "count",
            "what": "field",
-           "decl": "gen/Sender.subject.hpp:12070"
+           "decl": "gen/Sender.subject.hpp:12093"
           },
           "cast": false,
           "same": true
@@ -1506,7 +1506,7 @@
          "items": [
           [
            "name",
-           "gen/Sender.subject.hpp:4998"
+           "gen/Sender.subject.hpp:5004"
           ]
          ]
         }
@@ -1517,31 +1517,31 @@
         "items": [
          [
           "x",
-          "gen/Sender.subject.hpp:11069"
+          "gen/Sender.subject.hpp:11092"
          ]
         ]
        }
       },
       {
        "~": "Set",
-       "place": "Sender.subject.hpp:184:5",
+       "place": "Sender.subject.hpp:185:5",
        "parens": 0,
        "target": {
         "~": "Name",
-        "place": "Sender.subject.hpp:184:5",
+        "place": "Sender.subject.hpp:185:5",
         "parens": 0,
         "x": "count",
         "what": "field",
-        "decl": "gen/Sender.subject.hpp:12070"
+        "decl": "gen/Sender.subject.hpp:12093"
        },
        "value": {
         "~": "Bin",
-        "place": "Sender.subject.hpp:184:13",
+        "place": "Sender.subject.hpp:185:13",
         "parens": 0,
         "op": "+",
         "a": {
          "~": "Conv",
-         "place": "Sender.subject.hpp:184:13",
+         "place": "Sender.subject.hpp:185:13",
          "parens": 0,
          "src": {
           "~": "Int",
@@ -1557,18 +1557,18 @@
          },
          "e": {
           "~": "Name",
-          "place": "Sender.subject.hpp:184:13",
+          "place": "Sender.subject.hpp:185:13",
           "parens": 0,
           "x": "count",
           "what": "field",
-          "decl": "gen/Sender.subject.hpp:12070"
+          "decl": "gen/Sender.subject.hpp:12093"
          },
          "cast": false,
          "same": true
         },
         "b": {
          "~": "Lit",
-         "place": "Sender.subject.hpp:184:21",
+         "place": "Sender.subject.hpp:185:21",
          "parens": 0,
          "value": 1,
          "width": 64,
@@ -1584,29 +1584,29 @@
       },
       {
        "~": "Ret",
-       "place": "Sender.subject.hpp:185:5",
+       "place": "Sender.subject.hpp:186:5",
        "parens": 0,
        "value": {
         "~": "TermOp",
-        "place": "Sender.subject.hpp:185:12",
+        "place": "Sender.subject.hpp:186:12",
         "parens": 0,
         "name": "pair",
         "args": [
          {
           "~": "Name",
-          "place": "Sender.subject.hpp:185:26",
+          "place": "Sender.subject.hpp:186:26",
           "parens": 0,
           "x": "nonce",
           "what": "local",
-          "decl": "gen/Sender.subject.hpp:11069"
+          "decl": "gen/Sender.subject.hpp:11092"
          },
          {
           "~": "Name",
-          "place": "Sender.subject.hpp:185:33",
+          "place": "Sender.subject.hpp:186:33",
           "parens": 0,
           "x": "body",
           "what": "local",
-          "decl": "gen/Sender.subject.hpp:11006"
+          "decl": "gen/Sender.subject.hpp:11029"
          }
         ],
         "gives": "term",
@@ -1615,7 +1615,7 @@
          "items": [
           [
            "name",
-           "gen/Sender.subject.hpp:5220"
+           "gen/Sender.subject.hpp:5226"
           ]
          ]
         }
@@ -1709,7 +1709,7 @@
     ],
     "inits": [],
     "unread": null,
-    "usr": "c:@S@Sender@F@act#&1$@N@Strong@S@Term#",
+    "usr": "c:@N@Post@S@Sender@F@act#&1$@N@Strong@S@Term#",
     "dtor": false,
     "throws_said": null,
     "param_decls": {
@@ -1717,7 +1717,7 @@
      "items": [
       [
        "given",
-       "gen/Sender.subject.hpp:10864"
+       "gen/Sender.subject.hpp:10887"
       ]
      ]
     }
@@ -1731,8 +1731,8 @@
     "result": {
      "~": "TermT"
     },
-    "place": "Sender.subject.hpp:188:16",
-    "decl": "gen/Sender.subject.hpp:11182",
+    "place": "Sender.subject.hpp:189:16",
+    "decl": "gen/Sender.subject.hpp:11205",
     "params": [
      {
       "~": "tuple",
@@ -1757,28 +1757,28 @@
     ],
     "body": {
      "~": "Block",
-     "place": "Sender.subject.hpp:189:3",
+     "place": "Sender.subject.hpp:190:3",
      "parens": 0,
      "stmts": [
       {
        "~": "Ret",
-       "place": "Sender.subject.hpp:190:5",
+       "place": "Sender.subject.hpp:191:5",
        "parens": 0,
        "value": {
         "~": "TermOp",
-        "place": "Sender.subject.hpp:190:12",
+        "place": "Sender.subject.hpp:191:12",
         "parens": 0,
         "name": "pair",
         "args": [
          {
           "~": "TermOp",
-          "place": "Sender.subject.hpp:190:26",
+          "place": "Sender.subject.hpp:191:26",
           "parens": 0,
           "name": "pub",
           "args": [
            {
             "~": "Lit",
-            "place": "Sender.subject.hpp:190:39",
+            "place": "Sender.subject.hpp:191:39",
             "parens": 0,
             "value": 0,
             "width": 64,
@@ -1797,20 +1797,20 @@
            "items": [
             [
              "name",
-             "gen/Sender.subject.hpp:4998"
+             "gen/Sender.subject.hpp:5004"
             ]
            ]
           }
          },
          {
           "~": "TermOp",
-          "place": "Sender.subject.hpp:190:44",
+          "place": "Sender.subject.hpp:191:44",
           "parens": 0,
           "name": "pub",
           "args": [
            {
             "~": "Lit",
-            "place": "Sender.subject.hpp:190:57",
+            "place": "Sender.subject.hpp:191:57",
             "parens": 0,
             "value": 0,
             "width": 64,
@@ -1829,7 +1829,7 @@
            "items": [
             [
              "name",
-             "gen/Sender.subject.hpp:4998"
+             "gen/Sender.subject.hpp:5004"
             ]
            ]
           }
@@ -1841,7 +1841,7 @@
          "items": [
           [
            "name",
-           "gen/Sender.subject.hpp:5220"
+           "gen/Sender.subject.hpp:5226"
           ]
          ]
         }
@@ -1883,7 +1883,7 @@
     ],
     "inits": [],
     "unread": null,
-    "usr": "c:@S@Sender@F@receive#&1$@N@Strong@S@Term#",
+    "usr": "c:@N@Post@S@Sender@F@receive#&1$@N@Strong@S@Term#",
     "dtor": false,
     "throws_said": null,
     "param_decls": {
@@ -1891,7 +1891,7 @@
      "items": [
       [
        "got",
-       "gen/Sender.subject.hpp:11228"
+       "gen/Sender.subject.hpp:11251"
       ]
      ]
     }
@@ -1905,8 +1905,8 @@
     "result": {
      "~": "TermT"
     },
-    "place": "Sender.subject.hpp:194:16",
-    "decl": "gen/Sender.subject.hpp:11377",
+    "place": "Sender.subject.hpp:195:16",
+    "decl": "gen/Sender.subject.hpp:11400",
     "params": [
      {
       "~": "tuple",
@@ -1966,12 +1966,12 @@
     ],
     "body": {
      "~": "Block",
-     "place": "Sender.subject.hpp:195:3",
+     "place": "Sender.subject.hpp:196:3",
      "parens": 0,
      "stmts": [
       {
        "~": "Decl",
-       "place": "Sender.subject.hpp:196:18",
+       "place": "Sender.subject.hpp:197:18",
        "parens": 0,
        "x": "t",
        "type": {
@@ -1979,7 +1979,7 @@
        },
        "value": {
         "~": "Call",
-        "place": "Sender.subject.hpp:196:22",
+        "place": "Sender.subject.hpp:197:22",
         "parens": 0,
         "method": {
          "~": "ref",
@@ -1988,11 +1988,11 @@
         "args": [
          {
           "~": "Name",
-          "place": "Sender.subject.hpp:196:31",
+          "place": "Sender.subject.hpp:197:31",
           "parens": 0,
           "x": "body",
           "what": "param",
-          "decl": "gen/Sender.subject.hpp:11443"
+          "decl": "gen/Sender.subject.hpp:11466"
          }
         ]
        },
@@ -2002,18 +2002,18 @@
         "items": [
          [
           "x",
-          "gen/Sender.subject.hpp:11518"
+          "gen/Sender.subject.hpp:11541"
          ]
         ]
        }
       },
       {
        "~": "CallStmt",
-       "place": "Sender.subject.hpp:197:5",
+       "place": "Sender.subject.hpp:198:5",
        "parens": 0,
        "call": {
         "~": "Call",
-        "place": "Sender.subject.hpp:197:5",
+        "place": "Sender.subject.hpp:198:5",
         "parens": 0,
         "method": {
          "~": "ref",
@@ -2022,23 +2022,23 @@
         "args": [
          {
           "~": "TermOp",
-          "place": "Sender.subject.hpp:197:17",
+          "place": "Sender.subject.hpp:198:17",
           "parens": 0,
           "name": "number",
           "args": [
            {
             "~": "TermOp",
-            "place": "Sender.subject.hpp:197:33",
+            "place": "Sender.subject.hpp:198:33",
             "parens": 0,
             "name": "first",
             "args": [
              {
               "~": "Name",
-              "place": "Sender.subject.hpp:197:48",
+              "place": "Sender.subject.hpp:198:48",
               "parens": 0,
               "x": "t",
               "what": "local",
-              "decl": "gen/Sender.subject.hpp:11518"
+              "decl": "gen/Sender.subject.hpp:11541"
              }
             ],
             "gives": "term",
@@ -2047,7 +2047,7 @@
              "items": [
               [
                "name",
-               "gen/Sender.subject.hpp:5382"
+               "gen/Sender.subject.hpp:5388"
               ]
              ]
             }
@@ -2059,39 +2059,39 @@
            "items": [
             [
              "name",
-             "gen/Sender.subject.hpp:5716"
+             "gen/Sender.subject.hpp:5722"
             ]
            ]
           }
          },
          {
           "~": "Name",
-          "place": "Sender.subject.hpp:197:55",
+          "place": "Sender.subject.hpp:198:55",
           "parens": 0,
           "x": "out",
           "what": "param",
-          "decl": "gen/Sender.subject.hpp:11482"
+          "decl": "gen/Sender.subject.hpp:11505"
          }
         ]
        }
       },
       {
        "~": "Ret",
-       "place": "Sender.subject.hpp:198:5",
+       "place": "Sender.subject.hpp:199:5",
        "parens": 0,
        "value": {
         "~": "TermOp",
-        "place": "Sender.subject.hpp:198:12",
+        "place": "Sender.subject.hpp:199:12",
         "parens": 0,
         "name": "second",
         "args": [
          {
           "~": "Name",
-          "place": "Sender.subject.hpp:198:28",
+          "place": "Sender.subject.hpp:199:28",
           "parens": 0,
           "x": "t",
           "what": "local",
-          "decl": "gen/Sender.subject.hpp:11518"
+          "decl": "gen/Sender.subject.hpp:11541"
          }
         ],
         "gives": "term",
@@ -2100,7 +2100,7 @@
          "items": [
           [
            "name",
-           "gen/Sender.subject.hpp:5479"
+           "gen/Sender.subject.hpp:5485"
           ]
          ]
         }
@@ -2157,7 +2157,7 @@
     ],
     "inits": [],
     "unread": null,
-    "usr": "c:@S@Sender@F@take#$@N@Strong@S@fixed>#Vl8#v#&1$@N@Strong@S@Term#$@N@Strong@S@subarray>#*c#v#",
+    "usr": "c:@N@Post@S@Sender@F@take#$@N@Strong@S@fixed>#Vl8#v#&1$@N@Strong@S@Term#$@N@Strong@S@subarray>#*c#v#",
     "dtor": false,
     "throws_said": null,
     "param_decls": {
@@ -2165,15 +2165,15 @@
      "items": [
       [
        "head",
-       "gen/Sender.subject.hpp:11417"
+       "gen/Sender.subject.hpp:11440"
       ],
       [
        "body",
-       "gen/Sender.subject.hpp:11443"
+       "gen/Sender.subject.hpp:11466"
       ],
       [
        "out",
-       "gen/Sender.subject.hpp:11482"
+       "gen/Sender.subject.hpp:11505"
       ]
      ]
     }
@@ -2187,8 +2187,8 @@
     "result": {
      "~": "TermT"
     },
-    "place": "Sender.subject.hpp:202:16",
-    "decl": "gen/Sender.subject.hpp:11756",
+    "place": "Sender.subject.hpp:203:16",
+    "decl": "gen/Sender.subject.hpp:11779",
     "params": [
      {
       "~": "tuple",
@@ -2232,12 +2232,12 @@
     ],
     "body": {
      "~": "Block",
-     "place": "Sender.subject.hpp:203:3",
+     "place": "Sender.subject.hpp:204:3",
      "parens": 0,
      "stmts": [
       {
        "~": "Decl",
-       "place": "Sender.subject.hpp:204:18",
+       "place": "Sender.subject.hpp:205:18",
        "parens": 0,
        "x": "t",
        "type": {
@@ -2245,7 +2245,7 @@
        },
        "value": {
         "~": "Call",
-        "place": "Sender.subject.hpp:204:22",
+        "place": "Sender.subject.hpp:205:22",
         "parens": 0,
         "method": {
          "~": "ref",
@@ -2254,11 +2254,11 @@
         "args": [
          {
           "~": "Name",
-          "place": "Sender.subject.hpp:204:27",
+          "place": "Sender.subject.hpp:205:27",
           "parens": 0,
           "x": "given",
           "what": "param",
-          "decl": "gen/Sender.subject.hpp:11782"
+          "decl": "gen/Sender.subject.hpp:11805"
          }
         ]
        },
@@ -2268,18 +2268,18 @@
         "items": [
          [
           "x",
-          "gen/Sender.subject.hpp:11858"
+          "gen/Sender.subject.hpp:11881"
          ]
         ]
        }
       },
       {
        "~": "CallStmt",
-       "place": "Sender.subject.hpp:205:5",
+       "place": "Sender.subject.hpp:206:5",
        "parens": 0,
        "call": {
         "~": "Call",
-        "place": "Sender.subject.hpp:205:5",
+        "place": "Sender.subject.hpp:206:5",
         "parens": 0,
         "method": {
          "~": "ref",
@@ -2288,23 +2288,23 @@
         "args": [
          {
           "~": "TermOp",
-          "place": "Sender.subject.hpp:205:17",
+          "place": "Sender.subject.hpp:206:17",
           "parens": 0,
           "name": "number",
           "args": [
            {
             "~": "TermOp",
-            "place": "Sender.subject.hpp:205:33",
+            "place": "Sender.subject.hpp:206:33",
             "parens": 0,
             "name": "first",
             "args": [
              {
               "~": "Name",
-              "place": "Sender.subject.hpp:205:48",
+              "place": "Sender.subject.hpp:206:48",
               "parens": 0,
               "x": "t",
               "what": "local",
-              "decl": "gen/Sender.subject.hpp:11858"
+              "decl": "gen/Sender.subject.hpp:11881"
              }
             ],
             "gives": "term",
@@ -2313,7 +2313,7 @@
              "items": [
               [
                "name",
-               "gen/Sender.subject.hpp:5382"
+               "gen/Sender.subject.hpp:5388"
               ]
              ]
             }
@@ -2325,39 +2325,39 @@
            "items": [
             [
              "name",
-             "gen/Sender.subject.hpp:5716"
+             "gen/Sender.subject.hpp:5722"
             ]
            ]
           }
          },
          {
           "~": "Name",
-          "place": "Sender.subject.hpp:205:55",
+          "place": "Sender.subject.hpp:206:55",
           "parens": 0,
           "x": "out",
           "what": "param",
-          "decl": "gen/Sender.subject.hpp:11822"
+          "decl": "gen/Sender.subject.hpp:11845"
          }
         ]
        }
       },
       {
        "~": "Ret",
-       "place": "Sender.subject.hpp:206:5",
+       "place": "Sender.subject.hpp:207:5",
        "parens": 0,
        "value": {
         "~": "TermOp",
-        "place": "Sender.subject.hpp:206:12",
+        "place": "Sender.subject.hpp:207:12",
         "parens": 0,
         "name": "second",
         "args": [
          {
           "~": "Name",
-          "place": "Sender.subject.hpp:206:28",
+          "place": "Sender.subject.hpp:207:28",
           "parens": 0,
           "x": "t",
           "what": "local",
-          "decl": "gen/Sender.subject.hpp:11858"
+          "decl": "gen/Sender.subject.hpp:11881"
          }
         ],
         "gives": "term",
@@ -2366,7 +2366,7 @@
          "items": [
           [
            "name",
-           "gen/Sender.subject.hpp:5479"
+           "gen/Sender.subject.hpp:5485"
           ]
          ]
         }
@@ -2423,7 +2423,7 @@
     ],
     "inits": [],
     "unread": null,
-    "usr": "c:@S@Sender@F@send#&1$@N@Strong@S@Term#$@N@Strong@S@subarray>#*c#v#",
+    "usr": "c:@N@Post@S@Sender@F@send#&1$@N@Strong@S@Term#$@N@Strong@S@subarray>#*c#v#",
     "dtor": false,
     "throws_said": null,
     "param_decls": {
@@ -2431,11 +2431,11 @@
      "items": [
       [
        "given",
-       "gen/Sender.subject.hpp:11782"
+       "gen/Sender.subject.hpp:11805"
       ],
       [
        "out",
-       "gen/Sender.subject.hpp:11822"
+       "gen/Sender.subject.hpp:11845"
       ]
      ]
     }
@@ -2478,8 +2478,8 @@
     "const": false,
     "public": true,
     "result": null,
-    "place": "Sender.subject.hpp:153:3",
-    "decl": "gen/Sender.subject.hpp:9979",
+    "place": "Sender.subject.hpp:154:3",
+    "decl": "gen/Sender.subject.hpp:10002",
     "params": [],
     "declared": [],
     "lengths": {
@@ -2490,30 +2490,9 @@
     "borrowed": [],
     "body": {
      "~": "Block",
-     "place": "Sender.subject.hpp:154:3",
+     "place": "Sender.subject.hpp:155:3",
      "parens": 0,
      "stmts": [
-      {
-       "~": "Set",
-       "place": "Sender.subject.hpp:155:5",
-       "parens": 0,
-       "target": {
-        "~": "Name",
-        "place": "Sender.subject.hpp:155:5",
-        "parens": 0,
-        "x": "cipher",
-        "what": "field",
-        "decl": "gen/Sender.subject.hpp:12051"
-       },
-       "value": {
-        "~": "TermOp",
-        "place": "Sender.subject.hpp:155:14",
-        "parens": 0,
-        "name": "key",
-        "args": [],
-        "gives": "term"
-       }
-      },
       {
        "~": "Set",
        "place": "Sender.subject.hpp:156:5",
@@ -2522,13 +2501,34 @@
         "~": "Name",
         "place": "Sender.subject.hpp:156:5",
         "parens": 0,
+        "x": "cipher",
+        "what": "field",
+        "decl": "gen/Sender.subject.hpp:12074"
+       },
+       "value": {
+        "~": "TermOp",
+        "place": "Sender.subject.hpp:156:14",
+        "parens": 0,
+        "name": "key",
+        "args": [],
+        "gives": "term"
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Sender.subject.hpp:157:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Sender.subject.hpp:157:5",
+        "parens": 0,
         "x": "count",
         "what": "field",
-        "decl": "gen/Sender.subject.hpp:12070"
+        "decl": "gen/Sender.subject.hpp:12093"
        },
        "value": {
         "~": "Lit",
-        "place": "Sender.subject.hpp:156:13",
+        "place": "Sender.subject.hpp:157:13",
         "parens": 0,
         "value": 0,
         "width": 64,
@@ -2569,7 +2569,7 @@
     ],
     "inits": [],
     "unread": null,
-    "usr": "c:@S@Sender@F@Sender#",
+    "usr": "c:@N@Post@S@Sender@F@Sender#",
     "dtor": false,
     "throws_said": null
    }
@@ -2582,7 +2582,7 @@
   },
   "inv": {
    "~": "Truth",
-   "place": "Sender.subject.hpp:211:12",
+   "place": "Sender.subject.hpp:212:12",
    "parens": 0,
    "value": true
   },
@@ -2600,7 +2600,7 @@
   },
   "seen_by_laws": [],
   "laws_self": false,
-  "said": "Sender, lines 21 to 88 of sender.h",
+  "said": "Post::Sender, lines 23 to 90 of sender.h",
   "header": "Sender.subject.hpp"
  }
 }

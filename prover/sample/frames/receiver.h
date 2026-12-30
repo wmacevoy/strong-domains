@@ -11,6 +11,8 @@
 
 #include "../strong/term.h"
 
+namespace Framed {
+
 class FramedReceiver
 {
 public:
@@ -75,3 +77,5 @@ private:
   Strong::Term kept;
   uint64_t peer;
 };
+
+}

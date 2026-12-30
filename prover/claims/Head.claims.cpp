@@ -14,7 +14,7 @@
 CLAIM( a_count_written_is_read_back )
 {
   for ( uint64_t n : all<uint64_t>() ) {
-    Head h;
+    Post::Head h;
     h.set( n );
     HOLDS( h.number() == n );
   }
@@ -24,10 +24,10 @@ CLAIM( a_count_written_is_read_back )
 CLAIM( eight_bytes_are_the_head_of_their_count )
 {
   for ( const std::vector<unsigned char>& b : every_bytes( 8 ) ) {
-    Head h;
-    h.load( Eight( b.data() ) );
-    Head g;
+    Post::Head h;
+    h.load( Post::Eight( b.data() ) );
+    Post::Head g;
     g.set( h.number() );
-    HOLDS( g.same( Eight( b.data() ) ) == 1 );
+    HOLDS( g.same( Post::Eight( b.data() ) ) == 1 );
   }
 }

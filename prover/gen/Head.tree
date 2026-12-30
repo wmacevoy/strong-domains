@@ -4,9 +4,9 @@
  "klass": {
   "~": "Klass",
   "name": "Head",
-  "qual": "Head",
-  "place": "Head.subject.hpp:26:7",
-  "decl": "gen/Head.subject.hpp:2705",
+  "qual": "Post::Head",
+  "place": "Head.subject.hpp:29:7",
+  "decl": "gen/Head.subject.hpp:2747",
   "is_function": false,
   "fields": [
    {
@@ -22,7 +22,7 @@
     "count": null,
     "chars": false,
     "buffer": null,
-    "decl": "gen/Head.subject.hpp:4287"
+    "decl": "gen/Head.subject.hpp:4329"
    },
    {
     "~": "Field",
@@ -37,7 +37,7 @@
     "count": null,
     "chars": false,
     "buffer": null,
-    "decl": "gen/Head.subject.hpp:4291"
+    "decl": "gen/Head.subject.hpp:4333"
    },
    {
     "~": "Field",
@@ -52,7 +52,7 @@
     "count": null,
     "chars": false,
     "buffer": null,
-    "decl": "gen/Head.subject.hpp:4295"
+    "decl": "gen/Head.subject.hpp:4337"
    },
    {
     "~": "Field",
@@ -67,7 +67,7 @@
     "count": null,
     "chars": false,
     "buffer": null,
-    "decl": "gen/Head.subject.hpp:4299"
+    "decl": "gen/Head.subject.hpp:4341"
    },
    {
     "~": "Field",
@@ -82,7 +82,7 @@
     "count": null,
     "chars": false,
     "buffer": null,
-    "decl": "gen/Head.subject.hpp:4303"
+    "decl": "gen/Head.subject.hpp:4345"
    },
    {
     "~": "Field",
@@ -97,7 +97,7 @@
     "count": null,
     "chars": false,
     "buffer": null,
-    "decl": "gen/Head.subject.hpp:4307"
+    "decl": "gen/Head.subject.hpp:4349"
    },
    {
     "~": "Field",
@@ -112,7 +112,7 @@
     "count": null,
     "chars": false,
     "buffer": null,
-    "decl": "gen/Head.subject.hpp:4311"
+    "decl": "gen/Head.subject.hpp:4353"
    },
    {
     "~": "Field",
@@ -127,7 +127,7 @@
     "count": null,
     "chars": false,
     "buffer": null,
-    "decl": "gen/Head.subject.hpp:4315"
+    "decl": "gen/Head.subject.hpp:4357"
    }
   ],
   "field": {
@@ -207,8 +207,8 @@
     "const": false,
     "public": true,
     "result": null,
-    "place": "Head.subject.hpp:42:8",
-    "decl": "gen/Head.subject.hpp:2883",
+    "place": "Head.subject.hpp:45:8",
+    "decl": "gen/Head.subject.hpp:2925",
     "params": [
      {
       "~": "tuple",
@@ -234,267 +234,9 @@
     "borrowed": [],
     "body": {
      "~": "Block",
-     "place": "Head.subject.hpp:43:3",
+     "place": "Head.subject.hpp:46:3",
      "parens": 0,
      "stmts": [
-      {
-       "~": "Set",
-       "place": "Head.subject.hpp:44:5",
-       "parens": 0,
-       "target": {
-        "~": "Name",
-        "place": "Head.subject.hpp:44:5",
-        "parens": 0,
-        "x": "b0",
-        "what": "field",
-        "decl": "gen/Head.subject.hpp:4287"
-       },
-       "value": {
-        "~": "Conv",
-        "place": "Head.subject.hpp:44:10",
-        "parens": 0,
-        "src": {
-         "~": "Int",
-         "width": 8,
-         "signed": false,
-         "is_bool": false
-        },
-        "dst": {
-         "~": "Int",
-         "width": 8,
-         "signed": false,
-         "is_bool": false
-        },
-        "e": {
-         "~": "Conv",
-         "place": "Head.subject.hpp:44:32",
-         "parens": 0,
-         "src": {
-          "~": "Int",
-          "width": 64,
-          "signed": false,
-          "is_bool": false
-         },
-         "dst": {
-          "~": "Int",
-          "width": 8,
-          "signed": false,
-          "is_bool": false
-         },
-         "e": {
-          "~": "Shift",
-          "place": "Head.subject.hpp:44:32",
-          "parens": 0,
-          "op": ">>",
-          "a": {
-           "~": "Conv",
-           "place": "Head.subject.hpp:44:32",
-           "parens": 0,
-           "src": {
-            "~": "Int",
-            "width": 64,
-            "signed": false,
-            "is_bool": false
-           },
-           "dst": {
-            "~": "Int",
-            "width": 64,
-            "signed": false,
-            "is_bool": false
-           },
-           "e": {
-            "~": "Name",
-            "place": "Head.subject.hpp:44:32",
-            "parens": 0,
-            "x": "n",
-            "what": "param",
-            "decl": "gen/Head.subject.hpp:2897"
-           },
-           "cast": false,
-           "same": true
-          },
-          "b": null,
-          "amount": 56
-         },
-         "cast": false,
-         "same": false
-        },
-        "cast": true,
-        "same": true
-       }
-      },
-      {
-       "~": "Set",
-       "place": "Head.subject.hpp:45:5",
-       "parens": 0,
-       "target": {
-        "~": "Name",
-        "place": "Head.subject.hpp:45:5",
-        "parens": 0,
-        "x": "b1",
-        "what": "field",
-        "decl": "gen/Head.subject.hpp:4291"
-       },
-       "value": {
-        "~": "Conv",
-        "place": "Head.subject.hpp:45:10",
-        "parens": 0,
-        "src": {
-         "~": "Int",
-         "width": 8,
-         "signed": false,
-         "is_bool": false
-        },
-        "dst": {
-         "~": "Int",
-         "width": 8,
-         "signed": false,
-         "is_bool": false
-        },
-        "e": {
-         "~": "Conv",
-         "place": "Head.subject.hpp:45:32",
-         "parens": 0,
-         "src": {
-          "~": "Int",
-          "width": 64,
-          "signed": false,
-          "is_bool": false
-         },
-         "dst": {
-          "~": "Int",
-          "width": 8,
-          "signed": false,
-          "is_bool": false
-         },
-         "e": {
-          "~": "Shift",
-          "place": "Head.subject.hpp:45:32",
-          "parens": 0,
-          "op": ">>",
-          "a": {
-           "~": "Conv",
-           "place": "Head.subject.hpp:45:32",
-           "parens": 0,
-           "src": {
-            "~": "Int",
-            "width": 64,
-            "signed": false,
-            "is_bool": false
-           },
-           "dst": {
-            "~": "Int",
-            "width": 64,
-            "signed": false,
-            "is_bool": false
-           },
-           "e": {
-            "~": "Name",
-            "place": "Head.subject.hpp:45:32",
-            "parens": 0,
-            "x": "n",
-            "what": "param",
-            "decl": "gen/Head.subject.hpp:2897"
-           },
-           "cast": false,
-           "same": true
-          },
-          "b": null,
-          "amount": 48
-         },
-         "cast": false,
-         "same": false
-        },
-        "cast": true,
-        "same": true
-       }
-      },
-      {
-       "~": "Set",
-       "place": "Head.subject.hpp:46:5",
-       "parens": 0,
-       "target": {
-        "~": "Name",
-        "place": "Head.subject.hpp:46:5",
-        "parens": 0,
-        "x": "b2",
-        "what": "field",
-        "decl": "gen/Head.subject.hpp:4295"
-       },
-       "value": {
-        "~": "Conv",
-        "place": "Head.subject.hpp:46:10",
-        "parens": 0,
-        "src": {
-         "~": "Int",
-         "width": 8,
-         "signed": false,
-         "is_bool": false
-        },
-        "dst": {
-         "~": "Int",
-         "width": 8,
-         "signed": false,
-         "is_bool": false
-        },
-        "e": {
-         "~": "Conv",
-         "place": "Head.subject.hpp:46:32",
-         "parens": 0,
-         "src": {
-          "~": "Int",
-          "width": 64,
-          "signed": false,
-          "is_bool": false
-         },
-         "dst": {
-          "~": "Int",
-          "width": 8,
-          "signed": false,
-          "is_bool": false
-         },
-         "e": {
-          "~": "Shift",
-          "place": "Head.subject.hpp:46:32",
-          "parens": 0,
-          "op": ">>",
-          "a": {
-           "~": "Conv",
-           "place": "Head.subject.hpp:46:32",
-           "parens": 0,
-           "src": {
-            "~": "Int",
-            "width": 64,
-            "signed": false,
-            "is_bool": false
-           },
-           "dst": {
-            "~": "Int",
-            "width": 64,
-            "signed": false,
-            "is_bool": false
-           },
-           "e": {
-            "~": "Name",
-            "place": "Head.subject.hpp:46:32",
-            "parens": 0,
-            "x": "n",
-            "what": "param",
-            "decl": "gen/Head.subject.hpp:2897"
-           },
-           "cast": false,
-           "same": true
-          },
-          "b": null,
-          "amount": 40
-         },
-         "cast": false,
-         "same": false
-        },
-        "cast": true,
-        "same": true
-       }
-      },
       {
        "~": "Set",
        "place": "Head.subject.hpp:47:5",
@@ -503,9 +245,9 @@
         "~": "Name",
         "place": "Head.subject.hpp:47:5",
         "parens": 0,
-        "x": "b3",
+        "x": "b0",
         "what": "field",
-        "decl": "gen/Head.subject.hpp:4299"
+        "decl": "gen/Head.subject.hpp:4329"
        },
        "value": {
         "~": "Conv",
@@ -566,13 +308,13 @@
             "parens": 0,
             "x": "n",
             "what": "param",
-            "decl": "gen/Head.subject.hpp:2897"
+            "decl": "gen/Head.subject.hpp:2939"
            },
            "cast": false,
            "same": true
           },
           "b": null,
-          "amount": 32
+          "amount": 56
          },
          "cast": false,
          "same": false
@@ -589,9 +331,9 @@
         "~": "Name",
         "place": "Head.subject.hpp:48:5",
         "parens": 0,
-        "x": "b4",
+        "x": "b1",
         "what": "field",
-        "decl": "gen/Head.subject.hpp:4303"
+        "decl": "gen/Head.subject.hpp:4333"
        },
        "value": {
         "~": "Conv",
@@ -652,13 +394,13 @@
             "parens": 0,
             "x": "n",
             "what": "param",
-            "decl": "gen/Head.subject.hpp:2897"
+            "decl": "gen/Head.subject.hpp:2939"
            },
            "cast": false,
            "same": true
           },
           "b": null,
-          "amount": 24
+          "amount": 48
          },
          "cast": false,
          "same": false
@@ -675,9 +417,9 @@
         "~": "Name",
         "place": "Head.subject.hpp:49:5",
         "parens": 0,
-        "x": "b5",
+        "x": "b2",
         "what": "field",
-        "decl": "gen/Head.subject.hpp:4307"
+        "decl": "gen/Head.subject.hpp:4337"
        },
        "value": {
         "~": "Conv",
@@ -738,13 +480,13 @@
             "parens": 0,
             "x": "n",
             "what": "param",
-            "decl": "gen/Head.subject.hpp:2897"
+            "decl": "gen/Head.subject.hpp:2939"
            },
            "cast": false,
            "same": true
           },
           "b": null,
-          "amount": 16
+          "amount": 40
          },
          "cast": false,
          "same": false
@@ -761,9 +503,9 @@
         "~": "Name",
         "place": "Head.subject.hpp:50:5",
         "parens": 0,
-        "x": "b6",
+        "x": "b3",
         "what": "field",
-        "decl": "gen/Head.subject.hpp:4311"
+        "decl": "gen/Head.subject.hpp:4341"
        },
        "value": {
         "~": "Conv",
@@ -824,13 +566,13 @@
             "parens": 0,
             "x": "n",
             "what": "param",
-            "decl": "gen/Head.subject.hpp:2897"
+            "decl": "gen/Head.subject.hpp:2939"
            },
            "cast": false,
            "same": true
           },
           "b": null,
-          "amount": 8
+          "amount": 32
          },
          "cast": false,
          "same": false
@@ -847,9 +589,9 @@
         "~": "Name",
         "place": "Head.subject.hpp:51:5",
         "parens": 0,
-        "x": "b7",
+        "x": "b4",
         "what": "field",
-        "decl": "gen/Head.subject.hpp:4315"
+        "decl": "gen/Head.subject.hpp:4345"
        },
        "value": {
         "~": "Conv",
@@ -884,8 +626,266 @@
           "is_bool": false
          },
          "e": {
-          "~": "Conv",
+          "~": "Shift",
           "place": "Head.subject.hpp:51:32",
+          "parens": 0,
+          "op": ">>",
+          "a": {
+           "~": "Conv",
+           "place": "Head.subject.hpp:51:32",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "Head.subject.hpp:51:32",
+            "parens": 0,
+            "x": "n",
+            "what": "param",
+            "decl": "gen/Head.subject.hpp:2939"
+           },
+           "cast": false,
+           "same": true
+          },
+          "b": null,
+          "amount": 24
+         },
+         "cast": false,
+         "same": false
+        },
+        "cast": true,
+        "same": true
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Head.subject.hpp:52:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Head.subject.hpp:52:5",
+        "parens": 0,
+        "x": "b5",
+        "what": "field",
+        "decl": "gen/Head.subject.hpp:4349"
+       },
+       "value": {
+        "~": "Conv",
+        "place": "Head.subject.hpp:52:10",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Conv",
+         "place": "Head.subject.hpp:52:32",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 8,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Shift",
+          "place": "Head.subject.hpp:52:32",
+          "parens": 0,
+          "op": ">>",
+          "a": {
+           "~": "Conv",
+           "place": "Head.subject.hpp:52:32",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "Head.subject.hpp:52:32",
+            "parens": 0,
+            "x": "n",
+            "what": "param",
+            "decl": "gen/Head.subject.hpp:2939"
+           },
+           "cast": false,
+           "same": true
+          },
+          "b": null,
+          "amount": 16
+         },
+         "cast": false,
+         "same": false
+        },
+        "cast": true,
+        "same": true
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Head.subject.hpp:53:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Head.subject.hpp:53:5",
+        "parens": 0,
+        "x": "b6",
+        "what": "field",
+        "decl": "gen/Head.subject.hpp:4353"
+       },
+       "value": {
+        "~": "Conv",
+        "place": "Head.subject.hpp:53:10",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Conv",
+         "place": "Head.subject.hpp:53:32",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 8,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Shift",
+          "place": "Head.subject.hpp:53:32",
+          "parens": 0,
+          "op": ">>",
+          "a": {
+           "~": "Conv",
+           "place": "Head.subject.hpp:53:32",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 64,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "Head.subject.hpp:53:32",
+            "parens": 0,
+            "x": "n",
+            "what": "param",
+            "decl": "gen/Head.subject.hpp:2939"
+           },
+           "cast": false,
+           "same": true
+          },
+          "b": null,
+          "amount": 8
+         },
+         "cast": false,
+         "same": false
+        },
+        "cast": true,
+        "same": true
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Head.subject.hpp:54:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Head.subject.hpp:54:5",
+        "parens": 0,
+        "x": "b7",
+        "what": "field",
+        "decl": "gen/Head.subject.hpp:4357"
+       },
+       "value": {
+        "~": "Conv",
+        "place": "Head.subject.hpp:54:10",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Conv",
+         "place": "Head.subject.hpp:54:32",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 8,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Conv",
+          "place": "Head.subject.hpp:54:32",
           "parens": 0,
           "src": {
            "~": "Int",
@@ -901,11 +901,11 @@
           },
           "e": {
            "~": "Name",
-           "place": "Head.subject.hpp:51:32",
+           "place": "Head.subject.hpp:54:32",
            "parens": 0,
            "x": "n",
            "what": "param",
-           "decl": "gen/Head.subject.hpp:2897"
+           "decl": "gen/Head.subject.hpp:2939"
           },
           "cast": false,
           "same": true
@@ -1027,7 +1027,7 @@
     ],
     "inits": [],
     "unread": null,
-    "usr": "c:@S@Head@F@set#l#",
+    "usr": "c:@N@Post@S@Head@F@set#l#",
     "dtor": false,
     "throws_said": null,
     "param_decls": {
@@ -1035,7 +1035,7 @@
      "items": [
       [
        "n",
-       "gen/Head.subject.hpp:2897"
+       "gen/Head.subject.hpp:2939"
       ]
      ]
     }
@@ -1047,8 +1047,8 @@
     "const": false,
     "public": true,
     "result": null,
-    "place": "Head.subject.hpp:55:8",
-    "decl": "gen/Head.subject.hpp:3297",
+    "place": "Head.subject.hpp:58:8",
+    "decl": "gen/Head.subject.hpp:3339",
     "params": [
      {
       "~": "tuple",
@@ -1077,24 +1077,24 @@
     "borrowed": [],
     "body": {
      "~": "Block",
-     "place": "Head.subject.hpp:56:3",
+     "place": "Head.subject.hpp:59:3",
      "parens": 0,
      "stmts": [
       {
        "~": "Set",
-       "place": "Head.subject.hpp:57:5",
+       "place": "Head.subject.hpp:60:5",
        "parens": 0,
        "target": {
         "~": "Name",
-        "place": "Head.subject.hpp:57:5",
+        "place": "Head.subject.hpp:60:5",
         "parens": 0,
         "x": "b0",
         "what": "field",
-        "decl": "gen/Head.subject.hpp:4287"
+        "decl": "gen/Head.subject.hpp:4329"
        },
        "value": {
         "~": "Byte",
-        "place": "Head.subject.hpp:57:10",
+        "place": "Head.subject.hpp:60:10",
         "parens": 0,
         "view": "w",
         "index": null,
@@ -1105,100 +1105,7 @@
          "items": [
           [
            "view",
-           "gen/Head.subject.hpp:3309"
-          ]
-         ]
-        }
-       }
-      },
-      {
-       "~": "Set",
-       "place": "Head.subject.hpp:58:5",
-       "parens": 0,
-       "target": {
-        "~": "Name",
-        "place": "Head.subject.hpp:58:5",
-        "parens": 0,
-        "x": "b1",
-        "what": "field",
-        "decl": "gen/Head.subject.hpp:4291"
-       },
-       "value": {
-        "~": "Byte",
-        "place": "Head.subject.hpp:58:10",
-        "parens": 0,
-        "view": "w",
-        "index": null,
-        "lit": 1,
-        "whole": true,
-        "decls": {
-         "~": "dict",
-         "items": [
-          [
-           "view",
-           "gen/Head.subject.hpp:3309"
-          ]
-         ]
-        }
-       }
-      },
-      {
-       "~": "Set",
-       "place": "Head.subject.hpp:59:5",
-       "parens": 0,
-       "target": {
-        "~": "Name",
-        "place": "Head.subject.hpp:59:5",
-        "parens": 0,
-        "x": "b2",
-        "what": "field",
-        "decl": "gen/Head.subject.hpp:4295"
-       },
-       "value": {
-        "~": "Byte",
-        "place": "Head.subject.hpp:59:10",
-        "parens": 0,
-        "view": "w",
-        "index": null,
-        "lit": 2,
-        "whole": true,
-        "decls": {
-         "~": "dict",
-         "items": [
-          [
-           "view",
-           "gen/Head.subject.hpp:3309"
-          ]
-         ]
-        }
-       }
-      },
-      {
-       "~": "Set",
-       "place": "Head.subject.hpp:60:5",
-       "parens": 0,
-       "target": {
-        "~": "Name",
-        "place": "Head.subject.hpp:60:5",
-        "parens": 0,
-        "x": "b3",
-        "what": "field",
-        "decl": "gen/Head.subject.hpp:4299"
-       },
-       "value": {
-        "~": "Byte",
-        "place": "Head.subject.hpp:60:10",
-        "parens": 0,
-        "view": "w",
-        "index": null,
-        "lit": 3,
-        "whole": true,
-        "decls": {
-         "~": "dict",
-         "items": [
-          [
-           "view",
-           "gen/Head.subject.hpp:3309"
+           "gen/Head.subject.hpp:3351"
           ]
          ]
         }
@@ -1212,9 +1119,9 @@
         "~": "Name",
         "place": "Head.subject.hpp:61:5",
         "parens": 0,
-        "x": "b4",
+        "x": "b1",
         "what": "field",
-        "decl": "gen/Head.subject.hpp:4303"
+        "decl": "gen/Head.subject.hpp:4333"
        },
        "value": {
         "~": "Byte",
@@ -1222,14 +1129,14 @@
         "parens": 0,
         "view": "w",
         "index": null,
-        "lit": 4,
+        "lit": 1,
         "whole": true,
         "decls": {
          "~": "dict",
          "items": [
           [
            "view",
-           "gen/Head.subject.hpp:3309"
+           "gen/Head.subject.hpp:3351"
           ]
          ]
         }
@@ -1243,9 +1150,9 @@
         "~": "Name",
         "place": "Head.subject.hpp:62:5",
         "parens": 0,
-        "x": "b5",
+        "x": "b2",
         "what": "field",
-        "decl": "gen/Head.subject.hpp:4307"
+        "decl": "gen/Head.subject.hpp:4337"
        },
        "value": {
         "~": "Byte",
@@ -1253,14 +1160,14 @@
         "parens": 0,
         "view": "w",
         "index": null,
-        "lit": 5,
+        "lit": 2,
         "whole": true,
         "decls": {
          "~": "dict",
          "items": [
           [
            "view",
-           "gen/Head.subject.hpp:3309"
+           "gen/Head.subject.hpp:3351"
           ]
          ]
         }
@@ -1274,9 +1181,9 @@
         "~": "Name",
         "place": "Head.subject.hpp:63:5",
         "parens": 0,
-        "x": "b6",
+        "x": "b3",
         "what": "field",
-        "decl": "gen/Head.subject.hpp:4311"
+        "decl": "gen/Head.subject.hpp:4341"
        },
        "value": {
         "~": "Byte",
@@ -1284,14 +1191,14 @@
         "parens": 0,
         "view": "w",
         "index": null,
-        "lit": 6,
+        "lit": 3,
         "whole": true,
         "decls": {
          "~": "dict",
          "items": [
           [
            "view",
-           "gen/Head.subject.hpp:3309"
+           "gen/Head.subject.hpp:3351"
           ]
          ]
         }
@@ -1305,13 +1212,106 @@
         "~": "Name",
         "place": "Head.subject.hpp:64:5",
         "parens": 0,
-        "x": "b7",
+        "x": "b4",
         "what": "field",
-        "decl": "gen/Head.subject.hpp:4315"
+        "decl": "gen/Head.subject.hpp:4345"
        },
        "value": {
         "~": "Byte",
         "place": "Head.subject.hpp:64:10",
+        "parens": 0,
+        "view": "w",
+        "index": null,
+        "lit": 4,
+        "whole": true,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "view",
+           "gen/Head.subject.hpp:3351"
+          ]
+         ]
+        }
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Head.subject.hpp:65:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Head.subject.hpp:65:5",
+        "parens": 0,
+        "x": "b5",
+        "what": "field",
+        "decl": "gen/Head.subject.hpp:4349"
+       },
+       "value": {
+        "~": "Byte",
+        "place": "Head.subject.hpp:65:10",
+        "parens": 0,
+        "view": "w",
+        "index": null,
+        "lit": 5,
+        "whole": true,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "view",
+           "gen/Head.subject.hpp:3351"
+          ]
+         ]
+        }
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Head.subject.hpp:66:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Head.subject.hpp:66:5",
+        "parens": 0,
+        "x": "b6",
+        "what": "field",
+        "decl": "gen/Head.subject.hpp:4353"
+       },
+       "value": {
+        "~": "Byte",
+        "place": "Head.subject.hpp:66:10",
+        "parens": 0,
+        "view": "w",
+        "index": null,
+        "lit": 6,
+        "whole": true,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "view",
+           "gen/Head.subject.hpp:3351"
+          ]
+         ]
+        }
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Head.subject.hpp:67:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Head.subject.hpp:67:5",
+        "parens": 0,
+        "x": "b7",
+        "what": "field",
+        "decl": "gen/Head.subject.hpp:4357"
+       },
+       "value": {
+        "~": "Byte",
+        "place": "Head.subject.hpp:67:10",
         "parens": 0,
         "view": "w",
         "index": null,
@@ -1322,7 +1322,7 @@
          "items": [
           [
            "view",
-           "gen/Head.subject.hpp:3309"
+           "gen/Head.subject.hpp:3351"
           ]
          ]
         }
@@ -1416,7 +1416,7 @@
     ],
     "inits": [],
     "unread": null,
-    "usr": "c:@S@Head@F@load#$@N@Strong@S@fixed>#Vl8#v#",
+    "usr": "c:@N@Post@S@Head@F@load#$@N@Strong@S@fixed>#Vl8#v#",
     "dtor": false,
     "throws_said": null,
     "param_decls": {
@@ -1424,7 +1424,7 @@
      "items": [
       [
        "w",
-       "gen/Head.subject.hpp:3309"
+       "gen/Head.subject.hpp:3351"
       ]
      ]
     }
@@ -1441,8 +1441,8 @@
      "signed": false,
      "is_bool": false
     },
-    "place": "Head.subject.hpp:68:12",
-    "decl": "gen/Head.subject.hpp:3539",
+    "place": "Head.subject.hpp:71:12",
+    "decl": "gen/Head.subject.hpp:3581",
     "params": [],
     "declared": [],
     "lengths": {
@@ -1453,60 +1453,60 @@
     "borrowed": [],
     "body": {
      "~": "Block",
-     "place": "Head.subject.hpp:69:3",
+     "place": "Head.subject.hpp:72:3",
      "parens": 0,
      "stmts": [
       {
        "~": "Ret",
-       "place": "Head.subject.hpp:70:5",
+       "place": "Head.subject.hpp:73:5",
        "parens": 0,
        "value": {
         "~": "Bin",
-        "place": "Head.subject.hpp:70:12",
+        "place": "Head.subject.hpp:73:12",
         "parens": 0,
         "op": "|",
         "a": {
          "~": "Bin",
-         "place": "Head.subject.hpp:70:12",
+         "place": "Head.subject.hpp:73:12",
          "parens": 0,
          "op": "|",
          "a": {
           "~": "Bin",
-          "place": "Head.subject.hpp:70:12",
+          "place": "Head.subject.hpp:73:12",
           "parens": 0,
           "op": "|",
           "a": {
            "~": "Bin",
-           "place": "Head.subject.hpp:70:12",
+           "place": "Head.subject.hpp:73:12",
            "parens": 0,
            "op": "|",
            "a": {
             "~": "Bin",
-            "place": "Head.subject.hpp:70:12",
+            "place": "Head.subject.hpp:73:12",
             "parens": 0,
             "op": "|",
             "a": {
              "~": "Bin",
-             "place": "Head.subject.hpp:70:12",
+             "place": "Head.subject.hpp:73:12",
              "parens": 0,
              "op": "|",
              "a": {
               "~": "Bin",
-              "place": "Head.subject.hpp:70:12",
+              "place": "Head.subject.hpp:73:12",
               "parens": 0,
               "op": "|",
               "a": {
                "~": "Paren",
-               "place": "Head.subject.hpp:70:12",
+               "place": "Head.subject.hpp:73:12",
                "parens": 0,
                "e": {
                 "~": "Shift",
-                "place": "Head.subject.hpp:70:14",
+                "place": "Head.subject.hpp:73:14",
                 "parens": 0,
                 "op": "<<",
                 "a": {
                  "~": "Conv",
-                 "place": "Head.subject.hpp:70:14",
+                 "place": "Head.subject.hpp:73:14",
                  "parens": 0,
                  "src": {
                   "~": "Int",
@@ -1522,7 +1522,7 @@
                  },
                  "e": {
                   "~": "Conv",
-                  "place": "Head.subject.hpp:70:37",
+                  "place": "Head.subject.hpp:73:37",
                   "parens": 0,
                   "src": {
                    "~": "Int",
@@ -1538,7 +1538,7 @@
                   },
                   "e": {
                    "~": "Conv",
-                   "place": "Head.subject.hpp:70:37",
+                   "place": "Head.subject.hpp:73:37",
                    "parens": 0,
                    "src": {
                     "~": "Int",
@@ -1554,11 +1554,11 @@
                    },
                    "e": {
                     "~": "Name",
-                    "place": "Head.subject.hpp:70:37",
+                    "place": "Head.subject.hpp:73:37",
                     "parens": 0,
                     "x": "b0",
                     "what": "field",
-                    "decl": "gen/Head.subject.hpp:4287"
+                    "decl": "gen/Head.subject.hpp:4329"
                    },
                    "cast": false,
                    "same": false
@@ -1575,16 +1575,16 @@
               },
               "b": {
                "~": "Paren",
-               "place": "Head.subject.hpp:70:52",
+               "place": "Head.subject.hpp:73:52",
                "parens": 0,
                "e": {
                 "~": "Shift",
-                "place": "Head.subject.hpp:70:54",
+                "place": "Head.subject.hpp:73:54",
                 "parens": 0,
                 "op": "<<",
                 "a": {
                  "~": "Conv",
-                 "place": "Head.subject.hpp:70:54",
+                 "place": "Head.subject.hpp:73:54",
                  "parens": 0,
                  "src": {
                   "~": "Int",
@@ -1600,7 +1600,7 @@
                  },
                  "e": {
                   "~": "Conv",
-                  "place": "Head.subject.hpp:70:77",
+                  "place": "Head.subject.hpp:73:77",
                   "parens": 0,
                   "src": {
                    "~": "Int",
@@ -1616,7 +1616,7 @@
                   },
                   "e": {
                    "~": "Conv",
-                   "place": "Head.subject.hpp:70:77",
+                   "place": "Head.subject.hpp:73:77",
                    "parens": 0,
                    "src": {
                     "~": "Int",
@@ -1632,11 +1632,11 @@
                    },
                    "e": {
                     "~": "Name",
-                    "place": "Head.subject.hpp:70:77",
+                    "place": "Head.subject.hpp:73:77",
                     "parens": 0,
                     "x": "b1",
                     "what": "field",
-                    "decl": "gen/Head.subject.hpp:4291"
+                    "decl": "gen/Head.subject.hpp:4333"
                    },
                    "cast": false,
                    "same": false
@@ -1654,16 +1654,16 @@
              },
              "b": {
               "~": "Paren",
-              "place": "Head.subject.hpp:70:92",
+              "place": "Head.subject.hpp:73:92",
               "parens": 0,
               "e": {
                "~": "Shift",
-               "place": "Head.subject.hpp:70:94",
+               "place": "Head.subject.hpp:73:94",
                "parens": 0,
                "op": "<<",
                "a": {
                 "~": "Conv",
-                "place": "Head.subject.hpp:70:94",
+                "place": "Head.subject.hpp:73:94",
                 "parens": 0,
                 "src": {
                  "~": "Int",
@@ -1679,7 +1679,7 @@
                 },
                 "e": {
                  "~": "Conv",
-                 "place": "Head.subject.hpp:70:117",
+                 "place": "Head.subject.hpp:73:117",
                  "parens": 0,
                  "src": {
                   "~": "Int",
@@ -1695,7 +1695,7 @@
                  },
                  "e": {
                   "~": "Conv",
-                  "place": "Head.subject.hpp:70:117",
+                  "place": "Head.subject.hpp:73:117",
                   "parens": 0,
                   "src": {
                    "~": "Int",
@@ -1711,11 +1711,11 @@
                   },
                   "e": {
                    "~": "Name",
-                   "place": "Head.subject.hpp:70:117",
+                   "place": "Head.subject.hpp:73:117",
                    "parens": 0,
                    "x": "b2",
                    "what": "field",
-                   "decl": "gen/Head.subject.hpp:4295"
+                   "decl": "gen/Head.subject.hpp:4337"
                   },
                   "cast": false,
                   "same": false
@@ -1733,16 +1733,16 @@
             },
             "b": {
              "~": "Paren",
-             "place": "Head.subject.hpp:71:14",
+             "place": "Head.subject.hpp:74:14",
              "parens": 0,
              "e": {
               "~": "Shift",
-              "place": "Head.subject.hpp:71:16",
+              "place": "Head.subject.hpp:74:16",
               "parens": 0,
               "op": "<<",
               "a": {
                "~": "Conv",
-               "place": "Head.subject.hpp:71:16",
+               "place": "Head.subject.hpp:74:16",
                "parens": 0,
                "src": {
                 "~": "Int",
@@ -1758,7 +1758,7 @@
                },
                "e": {
                 "~": "Conv",
-                "place": "Head.subject.hpp:71:39",
+                "place": "Head.subject.hpp:74:39",
                 "parens": 0,
                 "src": {
                  "~": "Int",
@@ -1774,7 +1774,7 @@
                 },
                 "e": {
                  "~": "Conv",
-                 "place": "Head.subject.hpp:71:39",
+                 "place": "Head.subject.hpp:74:39",
                  "parens": 0,
                  "src": {
                   "~": "Int",
@@ -1790,11 +1790,11 @@
                  },
                  "e": {
                   "~": "Name",
-                  "place": "Head.subject.hpp:71:39",
+                  "place": "Head.subject.hpp:74:39",
                   "parens": 0,
                   "x": "b3",
                   "what": "field",
-                  "decl": "gen/Head.subject.hpp:4299"
+                  "decl": "gen/Head.subject.hpp:4341"
                  },
                  "cast": false,
                  "same": false
@@ -1812,16 +1812,16 @@
            },
            "b": {
             "~": "Paren",
-            "place": "Head.subject.hpp:71:54",
+            "place": "Head.subject.hpp:74:54",
             "parens": 0,
             "e": {
              "~": "Shift",
-             "place": "Head.subject.hpp:71:56",
+             "place": "Head.subject.hpp:74:56",
              "parens": 0,
              "op": "<<",
              "a": {
               "~": "Conv",
-              "place": "Head.subject.hpp:71:56",
+              "place": "Head.subject.hpp:74:56",
               "parens": 0,
               "src": {
                "~": "Int",
@@ -1837,7 +1837,7 @@
               },
               "e": {
                "~": "Conv",
-               "place": "Head.subject.hpp:71:79",
+               "place": "Head.subject.hpp:74:79",
                "parens": 0,
                "src": {
                 "~": "Int",
@@ -1853,7 +1853,7 @@
                },
                "e": {
                 "~": "Conv",
-                "place": "Head.subject.hpp:71:79",
+                "place": "Head.subject.hpp:74:79",
                 "parens": 0,
                 "src": {
                  "~": "Int",
@@ -1869,11 +1869,11 @@
                 },
                 "e": {
                  "~": "Name",
-                 "place": "Head.subject.hpp:71:79",
+                 "place": "Head.subject.hpp:74:79",
                  "parens": 0,
                  "x": "b4",
                  "what": "field",
-                 "decl": "gen/Head.subject.hpp:4303"
+                 "decl": "gen/Head.subject.hpp:4345"
                 },
                 "cast": false,
                 "same": false
@@ -1891,16 +1891,16 @@
           },
           "b": {
            "~": "Paren",
-           "place": "Head.subject.hpp:71:94",
+           "place": "Head.subject.hpp:74:94",
            "parens": 0,
            "e": {
             "~": "Shift",
-            "place": "Head.subject.hpp:71:96",
+            "place": "Head.subject.hpp:74:96",
             "parens": 0,
             "op": "<<",
             "a": {
              "~": "Conv",
-             "place": "Head.subject.hpp:71:96",
+             "place": "Head.subject.hpp:74:96",
              "parens": 0,
              "src": {
               "~": "Int",
@@ -1916,7 +1916,7 @@
              },
              "e": {
               "~": "Conv",
-              "place": "Head.subject.hpp:71:119",
+              "place": "Head.subject.hpp:74:119",
               "parens": 0,
               "src": {
                "~": "Int",
@@ -1932,7 +1932,7 @@
               },
               "e": {
                "~": "Conv",
-               "place": "Head.subject.hpp:71:119",
+               "place": "Head.subject.hpp:74:119",
                "parens": 0,
                "src": {
                 "~": "Int",
@@ -1948,11 +1948,11 @@
                },
                "e": {
                 "~": "Name",
-                "place": "Head.subject.hpp:71:119",
+                "place": "Head.subject.hpp:74:119",
                 "parens": 0,
                 "x": "b5",
                 "what": "field",
-                "decl": "gen/Head.subject.hpp:4307"
+                "decl": "gen/Head.subject.hpp:4349"
                },
                "cast": false,
                "same": false
@@ -1970,16 +1970,16 @@
          },
          "b": {
           "~": "Paren",
-          "place": "Head.subject.hpp:72:14",
+          "place": "Head.subject.hpp:75:14",
           "parens": 0,
           "e": {
            "~": "Shift",
-           "place": "Head.subject.hpp:72:16",
+           "place": "Head.subject.hpp:75:16",
            "parens": 0,
            "op": "<<",
            "a": {
             "~": "Conv",
-            "place": "Head.subject.hpp:72:16",
+            "place": "Head.subject.hpp:75:16",
             "parens": 0,
             "src": {
              "~": "Int",
@@ -1995,7 +1995,7 @@
             },
             "e": {
              "~": "Conv",
-             "place": "Head.subject.hpp:72:39",
+             "place": "Head.subject.hpp:75:39",
              "parens": 0,
              "src": {
               "~": "Int",
@@ -2011,7 +2011,7 @@
              },
              "e": {
               "~": "Conv",
-              "place": "Head.subject.hpp:72:39",
+              "place": "Head.subject.hpp:75:39",
               "parens": 0,
               "src": {
                "~": "Int",
@@ -2027,11 +2027,11 @@
               },
               "e": {
                "~": "Name",
-               "place": "Head.subject.hpp:72:39",
+               "place": "Head.subject.hpp:75:39",
                "parens": 0,
                "x": "b6",
                "what": "field",
-               "decl": "gen/Head.subject.hpp:4311"
+               "decl": "gen/Head.subject.hpp:4353"
               },
               "cast": false,
               "same": false
@@ -2049,7 +2049,7 @@
         },
         "b": {
          "~": "Conv",
-         "place": "Head.subject.hpp:72:53",
+         "place": "Head.subject.hpp:75:53",
          "parens": 0,
          "src": {
           "~": "Int",
@@ -2065,7 +2065,7 @@
          },
          "e": {
           "~": "Conv",
-          "place": "Head.subject.hpp:72:76",
+          "place": "Head.subject.hpp:75:76",
           "parens": 0,
           "src": {
            "~": "Int",
@@ -2081,7 +2081,7 @@
           },
           "e": {
            "~": "Conv",
-           "place": "Head.subject.hpp:72:76",
+           "place": "Head.subject.hpp:75:76",
            "parens": 0,
            "src": {
             "~": "Int",
@@ -2097,11 +2097,11 @@
            },
            "e": {
             "~": "Name",
-            "place": "Head.subject.hpp:72:76",
+            "place": "Head.subject.hpp:75:76",
             "parens": 0,
             "x": "b7",
             "what": "field",
-            "decl": "gen/Head.subject.hpp:4315"
+            "decl": "gen/Head.subject.hpp:4357"
            },
            "cast": false,
            "same": false
@@ -2223,7 +2223,7 @@
     ],
     "inits": [],
     "unread": null,
-    "usr": "c:@S@Head@F@number#1",
+    "usr": "c:@N@Post@S@Head@F@number#1",
     "dtor": false,
     "throws_said": null
    },
@@ -2239,8 +2239,8 @@
      "signed": false,
      "is_bool": false
     },
-    "place": "Head.subject.hpp:76:12",
-    "decl": "gen/Head.subject.hpp:3970",
+    "place": "Head.subject.hpp:79:12",
+    "decl": "gen/Head.subject.hpp:4012",
     "params": [
      {
       "~": "tuple",
@@ -2269,56 +2269,56 @@
     "borrowed": [],
     "body": {
      "~": "Block",
-     "place": "Head.subject.hpp:77:3",
+     "place": "Head.subject.hpp:80:3",
      "parens": 0,
      "stmts": [
       {
        "~": "Ite",
-       "place": "Head.subject.hpp:78:5",
+       "place": "Head.subject.hpp:81:5",
        "parens": 0,
        "c": {
         "~": "Logic",
-        "place": "Head.subject.hpp:78:10",
+        "place": "Head.subject.hpp:81:10",
         "parens": 0,
         "op": "&&",
         "a": {
          "~": "Logic",
-         "place": "Head.subject.hpp:78:10",
+         "place": "Head.subject.hpp:81:10",
          "parens": 0,
          "op": "&&",
          "a": {
           "~": "Logic",
-          "place": "Head.subject.hpp:78:10",
+          "place": "Head.subject.hpp:81:10",
           "parens": 0,
           "op": "&&",
           "a": {
            "~": "Logic",
-           "place": "Head.subject.hpp:78:10",
+           "place": "Head.subject.hpp:81:10",
            "parens": 0,
            "op": "&&",
            "a": {
             "~": "Logic",
-            "place": "Head.subject.hpp:78:10",
+            "place": "Head.subject.hpp:81:10",
             "parens": 0,
             "op": "&&",
             "a": {
              "~": "Logic",
-             "place": "Head.subject.hpp:78:10",
+             "place": "Head.subject.hpp:81:10",
              "parens": 0,
              "op": "&&",
              "a": {
               "~": "Logic",
-              "place": "Head.subject.hpp:78:10",
+              "place": "Head.subject.hpp:81:10",
               "parens": 0,
               "op": "&&",
               "a": {
                "~": "Cmp",
-               "place": "Head.subject.hpp:78:10",
+               "place": "Head.subject.hpp:81:10",
                "parens": 0,
                "op": "==",
                "a": {
                 "~": "Conv",
-                "place": "Head.subject.hpp:78:10",
+                "place": "Head.subject.hpp:81:10",
                 "parens": 0,
                 "src": {
                  "~": "Int",
@@ -2334,7 +2334,7 @@
                 },
                 "e": {
                  "~": "Byte",
-                 "place": "Head.subject.hpp:78:10",
+                 "place": "Head.subject.hpp:81:10",
                  "parens": 0,
                  "view": "w",
                  "index": null,
@@ -2345,7 +2345,7 @@
                   "items": [
                    [
                     "view",
-                    "gen/Head.subject.hpp:3982"
+                    "gen/Head.subject.hpp:4024"
                    ]
                   ]
                  }
@@ -2355,7 +2355,7 @@
                },
                "b": {
                 "~": "Conv",
-                "place": "Head.subject.hpp:78:23",
+                "place": "Head.subject.hpp:81:23",
                 "parens": 0,
                 "src": {
                  "~": "Int",
@@ -2371,7 +2371,7 @@
                 },
                 "e": {
                  "~": "Conv",
-                 "place": "Head.subject.hpp:78:23",
+                 "place": "Head.subject.hpp:81:23",
                  "parens": 0,
                  "src": {
                   "~": "Int",
@@ -2387,11 +2387,11 @@
                  },
                  "e": {
                   "~": "Name",
-                  "place": "Head.subject.hpp:78:23",
+                  "place": "Head.subject.hpp:81:23",
                   "parens": 0,
                   "x": "b0",
                   "what": "field",
-                  "decl": "gen/Head.subject.hpp:4287"
+                  "decl": "gen/Head.subject.hpp:4329"
                  },
                  "cast": false,
                  "same": false
@@ -2403,12 +2403,12 @@
               },
               "b": {
                "~": "Cmp",
-               "place": "Head.subject.hpp:78:29",
+               "place": "Head.subject.hpp:81:29",
                "parens": 0,
                "op": "==",
                "a": {
                 "~": "Conv",
-                "place": "Head.subject.hpp:78:29",
+                "place": "Head.subject.hpp:81:29",
                 "parens": 0,
                 "src": {
                  "~": "Int",
@@ -2424,7 +2424,7 @@
                 },
                 "e": {
                  "~": "Byte",
-                 "place": "Head.subject.hpp:78:29",
+                 "place": "Head.subject.hpp:81:29",
                  "parens": 0,
                  "view": "w",
                  "index": null,
@@ -2435,7 +2435,7 @@
                   "items": [
                    [
                     "view",
-                    "gen/Head.subject.hpp:3982"
+                    "gen/Head.subject.hpp:4024"
                    ]
                   ]
                  }
@@ -2445,7 +2445,7 @@
                },
                "b": {
                 "~": "Conv",
-                "place": "Head.subject.hpp:78:42",
+                "place": "Head.subject.hpp:81:42",
                 "parens": 0,
                 "src": {
                  "~": "Int",
@@ -2461,7 +2461,7 @@
                 },
                 "e": {
                  "~": "Conv",
-                 "place": "Head.subject.hpp:78:42",
+                 "place": "Head.subject.hpp:81:42",
                  "parens": 0,
                  "src": {
                   "~": "Int",
@@ -2477,11 +2477,11 @@
                  },
                  "e": {
                   "~": "Name",
-                  "place": "Head.subject.hpp:78:42",
+                  "place": "Head.subject.hpp:81:42",
                   "parens": 0,
                   "x": "b1",
                   "what": "field",
-                  "decl": "gen/Head.subject.hpp:4291"
+                  "decl": "gen/Head.subject.hpp:4333"
                  },
                  "cast": false,
                  "same": false
@@ -2494,12 +2494,12 @@
              },
              "b": {
               "~": "Cmp",
-              "place": "Head.subject.hpp:78:48",
+              "place": "Head.subject.hpp:81:48",
               "parens": 0,
               "op": "==",
               "a": {
                "~": "Conv",
-               "place": "Head.subject.hpp:78:48",
+               "place": "Head.subject.hpp:81:48",
                "parens": 0,
                "src": {
                 "~": "Int",
@@ -2515,7 +2515,7 @@
                },
                "e": {
                 "~": "Byte",
-                "place": "Head.subject.hpp:78:48",
+                "place": "Head.subject.hpp:81:48",
                 "parens": 0,
                 "view": "w",
                 "index": null,
@@ -2526,7 +2526,7 @@
                  "items": [
                   [
                    "view",
-                   "gen/Head.subject.hpp:3982"
+                   "gen/Head.subject.hpp:4024"
                   ]
                  ]
                 }
@@ -2536,7 +2536,7 @@
               },
               "b": {
                "~": "Conv",
-               "place": "Head.subject.hpp:78:61",
+               "place": "Head.subject.hpp:81:61",
                "parens": 0,
                "src": {
                 "~": "Int",
@@ -2552,7 +2552,7 @@
                },
                "e": {
                 "~": "Conv",
-                "place": "Head.subject.hpp:78:61",
+                "place": "Head.subject.hpp:81:61",
                 "parens": 0,
                 "src": {
                  "~": "Int",
@@ -2568,11 +2568,11 @@
                 },
                 "e": {
                  "~": "Name",
-                 "place": "Head.subject.hpp:78:61",
+                 "place": "Head.subject.hpp:81:61",
                  "parens": 0,
                  "x": "b2",
                  "what": "field",
-                 "decl": "gen/Head.subject.hpp:4295"
+                 "decl": "gen/Head.subject.hpp:4337"
                 },
                 "cast": false,
                 "same": false
@@ -2585,12 +2585,12 @@
             },
             "b": {
              "~": "Cmp",
-             "place": "Head.subject.hpp:78:67",
+             "place": "Head.subject.hpp:81:67",
              "parens": 0,
              "op": "==",
              "a": {
               "~": "Conv",
-              "place": "Head.subject.hpp:78:67",
+              "place": "Head.subject.hpp:81:67",
               "parens": 0,
               "src": {
                "~": "Int",
@@ -2606,7 +2606,7 @@
               },
               "e": {
                "~": "Byte",
-               "place": "Head.subject.hpp:78:67",
+               "place": "Head.subject.hpp:81:67",
                "parens": 0,
                "view": "w",
                "index": null,
@@ -2617,7 +2617,7 @@
                 "items": [
                  [
                   "view",
-                  "gen/Head.subject.hpp:3982"
+                  "gen/Head.subject.hpp:4024"
                  ]
                 ]
                }
@@ -2627,7 +2627,7 @@
              },
              "b": {
               "~": "Conv",
-              "place": "Head.subject.hpp:78:80",
+              "place": "Head.subject.hpp:81:80",
               "parens": 0,
               "src": {
                "~": "Int",
@@ -2643,7 +2643,7 @@
               },
               "e": {
                "~": "Conv",
-               "place": "Head.subject.hpp:78:80",
+               "place": "Head.subject.hpp:81:80",
                "parens": 0,
                "src": {
                 "~": "Int",
@@ -2659,11 +2659,11 @@
                },
                "e": {
                 "~": "Name",
-                "place": "Head.subject.hpp:78:80",
+                "place": "Head.subject.hpp:81:80",
                 "parens": 0,
                 "x": "b3",
                 "what": "field",
-                "decl": "gen/Head.subject.hpp:4299"
+                "decl": "gen/Head.subject.hpp:4341"
                },
                "cast": false,
                "same": false
@@ -2676,12 +2676,12 @@
            },
            "b": {
             "~": "Cmp",
-            "place": "Head.subject.hpp:78:86",
+            "place": "Head.subject.hpp:81:86",
             "parens": 0,
             "op": "==",
             "a": {
              "~": "Conv",
-             "place": "Head.subject.hpp:78:86",
+             "place": "Head.subject.hpp:81:86",
              "parens": 0,
              "src": {
               "~": "Int",
@@ -2697,7 +2697,7 @@
              },
              "e": {
               "~": "Byte",
-              "place": "Head.subject.hpp:78:86",
+              "place": "Head.subject.hpp:81:86",
               "parens": 0,
               "view": "w",
               "index": null,
@@ -2708,7 +2708,7 @@
                "items": [
                 [
                  "view",
-                 "gen/Head.subject.hpp:3982"
+                 "gen/Head.subject.hpp:4024"
                 ]
                ]
               }
@@ -2718,7 +2718,7 @@
             },
             "b": {
              "~": "Conv",
-             "place": "Head.subject.hpp:78:99",
+             "place": "Head.subject.hpp:81:99",
              "parens": 0,
              "src": {
               "~": "Int",
@@ -2734,7 +2734,7 @@
              },
              "e": {
               "~": "Conv",
-              "place": "Head.subject.hpp:78:99",
+              "place": "Head.subject.hpp:81:99",
               "parens": 0,
               "src": {
                "~": "Int",
@@ -2750,11 +2750,11 @@
               },
               "e": {
                "~": "Name",
-               "place": "Head.subject.hpp:78:99",
+               "place": "Head.subject.hpp:81:99",
                "parens": 0,
                "x": "b4",
                "what": "field",
-               "decl": "gen/Head.subject.hpp:4303"
+               "decl": "gen/Head.subject.hpp:4345"
               },
               "cast": false,
               "same": false
@@ -2767,12 +2767,12 @@
           },
           "b": {
            "~": "Cmp",
-           "place": "Head.subject.hpp:78:105",
+           "place": "Head.subject.hpp:81:105",
            "parens": 0,
            "op": "==",
            "a": {
             "~": "Conv",
-            "place": "Head.subject.hpp:78:105",
+            "place": "Head.subject.hpp:81:105",
             "parens": 0,
             "src": {
              "~": "Int",
@@ -2788,7 +2788,7 @@
             },
             "e": {
              "~": "Byte",
-             "place": "Head.subject.hpp:78:105",
+             "place": "Head.subject.hpp:81:105",
              "parens": 0,
              "view": "w",
              "index": null,
@@ -2799,7 +2799,7 @@
               "items": [
                [
                 "view",
-                "gen/Head.subject.hpp:3982"
+                "gen/Head.subject.hpp:4024"
                ]
               ]
              }
@@ -2809,7 +2809,7 @@
            },
            "b": {
             "~": "Conv",
-            "place": "Head.subject.hpp:78:118",
+            "place": "Head.subject.hpp:81:118",
             "parens": 0,
             "src": {
              "~": "Int",
@@ -2825,7 +2825,7 @@
             },
             "e": {
              "~": "Conv",
-             "place": "Head.subject.hpp:78:118",
+             "place": "Head.subject.hpp:81:118",
              "parens": 0,
              "src": {
               "~": "Int",
@@ -2841,11 +2841,11 @@
              },
              "e": {
               "~": "Name",
-              "place": "Head.subject.hpp:78:118",
+              "place": "Head.subject.hpp:81:118",
               "parens": 0,
               "x": "b5",
               "what": "field",
-              "decl": "gen/Head.subject.hpp:4307"
+              "decl": "gen/Head.subject.hpp:4349"
              },
              "cast": false,
              "same": false
@@ -2858,12 +2858,12 @@
          },
          "b": {
           "~": "Cmp",
-          "place": "Head.subject.hpp:79:13",
+          "place": "Head.subject.hpp:82:13",
           "parens": 0,
           "op": "==",
           "a": {
            "~": "Conv",
-           "place": "Head.subject.hpp:79:13",
+           "place": "Head.subject.hpp:82:13",
            "parens": 0,
            "src": {
             "~": "Int",
@@ -2879,7 +2879,7 @@
            },
            "e": {
             "~": "Byte",
-            "place": "Head.subject.hpp:79:13",
+            "place": "Head.subject.hpp:82:13",
             "parens": 0,
             "view": "w",
             "index": null,
@@ -2890,7 +2890,7 @@
              "items": [
               [
                "view",
-               "gen/Head.subject.hpp:3982"
+               "gen/Head.subject.hpp:4024"
               ]
              ]
             }
@@ -2900,7 +2900,7 @@
           },
           "b": {
            "~": "Conv",
-           "place": "Head.subject.hpp:79:26",
+           "place": "Head.subject.hpp:82:26",
            "parens": 0,
            "src": {
             "~": "Int",
@@ -2916,7 +2916,7 @@
            },
            "e": {
             "~": "Conv",
-            "place": "Head.subject.hpp:79:26",
+            "place": "Head.subject.hpp:82:26",
             "parens": 0,
             "src": {
              "~": "Int",
@@ -2932,11 +2932,11 @@
             },
             "e": {
              "~": "Name",
-             "place": "Head.subject.hpp:79:26",
+             "place": "Head.subject.hpp:82:26",
              "parens": 0,
              "x": "b6",
              "what": "field",
-             "decl": "gen/Head.subject.hpp:4311"
+             "decl": "gen/Head.subject.hpp:4353"
             },
             "cast": false,
             "same": false
@@ -2949,12 +2949,12 @@
         },
         "b": {
          "~": "Cmp",
-         "place": "Head.subject.hpp:79:32",
+         "place": "Head.subject.hpp:82:32",
          "parens": 0,
          "op": "==",
          "a": {
           "~": "Conv",
-          "place": "Head.subject.hpp:79:32",
+          "place": "Head.subject.hpp:82:32",
           "parens": 0,
           "src": {
            "~": "Int",
@@ -2970,7 +2970,7 @@
           },
           "e": {
            "~": "Byte",
-           "place": "Head.subject.hpp:79:32",
+           "place": "Head.subject.hpp:82:32",
            "parens": 0,
            "view": "w",
            "index": null,
@@ -2981,7 +2981,7 @@
             "items": [
              [
               "view",
-              "gen/Head.subject.hpp:3982"
+              "gen/Head.subject.hpp:4024"
              ]
             ]
            }
@@ -2991,7 +2991,7 @@
          },
          "b": {
           "~": "Conv",
-          "place": "Head.subject.hpp:79:45",
+          "place": "Head.subject.hpp:82:45",
           "parens": 0,
           "src": {
            "~": "Int",
@@ -3007,7 +3007,7 @@
           },
           "e": {
            "~": "Conv",
-           "place": "Head.subject.hpp:79:45",
+           "place": "Head.subject.hpp:82:45",
            "parens": 0,
            "src": {
             "~": "Int",
@@ -3023,11 +3023,11 @@
            },
            "e": {
             "~": "Name",
-            "place": "Head.subject.hpp:79:45",
+            "place": "Head.subject.hpp:82:45",
             "parens": 0,
             "x": "b7",
             "what": "field",
-            "decl": "gen/Head.subject.hpp:4315"
+            "decl": "gen/Head.subject.hpp:4357"
            },
            "cast": false,
            "same": false
@@ -3040,16 +3040,16 @@
        },
        "then": {
         "~": "Block",
-        "place": "Head.subject.hpp:79:50",
+        "place": "Head.subject.hpp:82:50",
         "parens": 0,
         "stmts": [
          {
           "~": "Ret",
-          "place": "Head.subject.hpp:80:7",
+          "place": "Head.subject.hpp:83:7",
           "parens": 0,
           "value": {
            "~": "Lit",
-           "place": "Head.subject.hpp:80:14",
+           "place": "Head.subject.hpp:83:14",
            "parens": 0,
            "value": 1,
            "width": 64,
@@ -3068,11 +3068,11 @@
       },
       {
        "~": "Ret",
-       "place": "Head.subject.hpp:82:5",
+       "place": "Head.subject.hpp:85:5",
        "parens": 0,
        "value": {
         "~": "Lit",
-        "place": "Head.subject.hpp:82:12",
+        "place": "Head.subject.hpp:85:12",
         "parens": 0,
         "value": 0,
         "width": 64,
@@ -3183,7 +3183,7 @@
     ],
     "inits": [],
     "unread": null,
-    "usr": "c:@S@Head@F@same#$@N@Strong@S@fixed>#Vl8#v#1",
+    "usr": "c:@N@Post@S@Head@F@same#$@N@Strong@S@fixed>#Vl8#v#1",
     "dtor": false,
     "throws_said": null,
     "param_decls": {
@@ -3191,7 +3191,7 @@
      "items": [
       [
        "w",
-       "gen/Head.subject.hpp:3982"
+       "gen/Head.subject.hpp:4024"
       ]
      ]
     }
@@ -3230,8 +3230,8 @@
     "const": false,
     "public": true,
     "result": null,
-    "place": "Head.subject.hpp:29:3",
-    "decl": "gen/Head.subject.hpp:2722",
+    "place": "Head.subject.hpp:32:3",
+    "decl": "gen/Head.subject.hpp:2764",
     "params": [],
     "declared": [],
     "lengths": {
@@ -3242,90 +3242,9 @@
     "borrowed": [],
     "body": {
      "~": "Block",
-     "place": "Head.subject.hpp:30:3",
+     "place": "Head.subject.hpp:33:3",
      "parens": 0,
      "stmts": [
-      {
-       "~": "Set",
-       "place": "Head.subject.hpp:31:5",
-       "parens": 0,
-       "target": {
-        "~": "Name",
-        "place": "Head.subject.hpp:31:5",
-        "parens": 0,
-        "x": "b0",
-        "what": "field",
-        "decl": "gen/Head.subject.hpp:4287"
-       },
-       "value": {
-        "~": "Lit",
-        "place": "Head.subject.hpp:31:10",
-        "parens": 0,
-        "value": 0,
-        "width": 8,
-        "written": "0",
-        "converted": {
-         "~": "Int",
-         "width": 8,
-         "signed": false,
-         "is_bool": false
-        }
-       }
-      },
-      {
-       "~": "Set",
-       "place": "Head.subject.hpp:32:5",
-       "parens": 0,
-       "target": {
-        "~": "Name",
-        "place": "Head.subject.hpp:32:5",
-        "parens": 0,
-        "x": "b1",
-        "what": "field",
-        "decl": "gen/Head.subject.hpp:4291"
-       },
-       "value": {
-        "~": "Lit",
-        "place": "Head.subject.hpp:32:10",
-        "parens": 0,
-        "value": 0,
-        "width": 8,
-        "written": "0",
-        "converted": {
-         "~": "Int",
-         "width": 8,
-         "signed": false,
-         "is_bool": false
-        }
-       }
-      },
-      {
-       "~": "Set",
-       "place": "Head.subject.hpp:33:5",
-       "parens": 0,
-       "target": {
-        "~": "Name",
-        "place": "Head.subject.hpp:33:5",
-        "parens": 0,
-        "x": "b2",
-        "what": "field",
-        "decl": "gen/Head.subject.hpp:4295"
-       },
-       "value": {
-        "~": "Lit",
-        "place": "Head.subject.hpp:33:10",
-        "parens": 0,
-        "value": 0,
-        "width": 8,
-        "written": "0",
-        "converted": {
-         "~": "Int",
-         "width": 8,
-         "signed": false,
-         "is_bool": false
-        }
-       }
-      },
       {
        "~": "Set",
        "place": "Head.subject.hpp:34:5",
@@ -3334,9 +3253,9 @@
         "~": "Name",
         "place": "Head.subject.hpp:34:5",
         "parens": 0,
-        "x": "b3",
+        "x": "b0",
         "what": "field",
-        "decl": "gen/Head.subject.hpp:4299"
+        "decl": "gen/Head.subject.hpp:4329"
        },
        "value": {
         "~": "Lit",
@@ -3361,9 +3280,9 @@
         "~": "Name",
         "place": "Head.subject.hpp:35:5",
         "parens": 0,
-        "x": "b4",
+        "x": "b1",
         "what": "field",
-        "decl": "gen/Head.subject.hpp:4303"
+        "decl": "gen/Head.subject.hpp:4333"
        },
        "value": {
         "~": "Lit",
@@ -3388,9 +3307,9 @@
         "~": "Name",
         "place": "Head.subject.hpp:36:5",
         "parens": 0,
-        "x": "b5",
+        "x": "b2",
         "what": "field",
-        "decl": "gen/Head.subject.hpp:4307"
+        "decl": "gen/Head.subject.hpp:4337"
        },
        "value": {
         "~": "Lit",
@@ -3415,9 +3334,9 @@
         "~": "Name",
         "place": "Head.subject.hpp:37:5",
         "parens": 0,
-        "x": "b6",
+        "x": "b3",
         "what": "field",
-        "decl": "gen/Head.subject.hpp:4311"
+        "decl": "gen/Head.subject.hpp:4341"
        },
        "value": {
         "~": "Lit",
@@ -3442,13 +3361,94 @@
         "~": "Name",
         "place": "Head.subject.hpp:38:5",
         "parens": 0,
-        "x": "b7",
+        "x": "b4",
         "what": "field",
-        "decl": "gen/Head.subject.hpp:4315"
+        "decl": "gen/Head.subject.hpp:4345"
        },
        "value": {
         "~": "Lit",
         "place": "Head.subject.hpp:38:10",
+        "parens": 0,
+        "value": 0,
+        "width": 8,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Head.subject.hpp:39:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Head.subject.hpp:39:5",
+        "parens": 0,
+        "x": "b5",
+        "what": "field",
+        "decl": "gen/Head.subject.hpp:4349"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Head.subject.hpp:39:10",
+        "parens": 0,
+        "value": 0,
+        "width": 8,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Head.subject.hpp:40:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Head.subject.hpp:40:5",
+        "parens": 0,
+        "x": "b6",
+        "what": "field",
+        "decl": "gen/Head.subject.hpp:4353"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Head.subject.hpp:40:10",
+        "parens": 0,
+        "value": 0,
+        "width": 8,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      },
+      {
+       "~": "Set",
+       "place": "Head.subject.hpp:41:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Head.subject.hpp:41:5",
+        "parens": 0,
+        "x": "b7",
+        "what": "field",
+        "decl": "gen/Head.subject.hpp:4357"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Head.subject.hpp:41:10",
         "parens": 0,
         "value": 0,
         "width": 8,
@@ -3509,7 +3509,7 @@
     ],
     "inits": [],
     "unread": null,
-    "usr": "c:@S@Head@F@Head#",
+    "usr": "c:@N@Post@S@Head@F@Head#",
     "dtor": false,
     "throws_said": null
    }
@@ -3522,7 +3522,7 @@
   },
   "inv": {
    "~": "Truth",
-   "place": "Head.subject.hpp:87:12",
+   "place": "Head.subject.hpp:90:12",
    "parens": 0,
    "value": true
   },
@@ -3540,7 +3540,7 @@
   },
   "seen_by_laws": [],
   "laws_self": false,
-  "said": "Head, lines 15 to 81 of head.h",
+  "said": "Post::Head, lines 17 to 83 of head.h",
   "header": "Head.subject.hpp"
  }
 }

@@ -49,10 +49,11 @@ proved_before() { for n in $before; do printf '%s,' "${n%%:*}"; done; }
 # LEAN_CAP=none), and never by what is under check: the seal leaves it one directory to write, and the
 # store is not it.
 store=""; [ -z "$PROOF_STORE" ] || [ "${PROOF_CACHE:-on}" = off ] || store=$PROOF_STORE
-# DOMAIN_ALONE=1 (a switch, for now: slice 1 of the domain as the prover's unit; CLAUDE.md, *The unit is
-# the domain*; the owner, 2026-12-30: "checks should not be allowed outside a domain as a lint; it should be
-# a constraint."). Each class's Lean, audit and leanchecker run in a directory staged for it alone (`staged`,
-# below), and its keys, build/'s and the store's, are taken there, of that directory's text (replay.py --staged).
+# THE UNIT IS THE DOMAIN (the owner, 2026-12-30: "the point of a strong domain is isolation of reasoning";
+# "checks should not be allowed outside a domain as a lint; it should be a constraint."). Each name's Lean, audit
+# and leanchecker run in a directory staged for its domain alone (`staged`, below): all of the domain reached so
+# far in the run, the laws alone of each other domain it uses, and the prover's library. A wider import does
+# not resolve there. Its keys, build/'s and the store's, are taken there, of that directory's text (replay.py --staged).
 stage=""; tstage=""; hides=""; trap 'rm -rf $stage $tstage' EXIT
 # domain_of NAME: the domain NAME is of, read from its namespaces as from/NAME spells it where it stands
 # (`FILE class Jars::Jar`: Jars; an implementation's `imp` and what is under it is inside: `Measure::imp::greater`,
@@ -61,7 +62,11 @@ domain_of() {
     [ -f "from/$1" ] || return 0
     awk 'NR == 1 && ($2 == "class" || $2 == "function") && $3 ~ /::/ { q = $3; sub(/::[^:]*$/, "", q); sub(/::imp(::.*)?$/, "", q); if (q != "imp") print q }' "from/$1"
 }
-MODULES="Model Owed Proof ClaimsOwed ClaimsProof Laws Instance LawsOwed LawsProof"
+# cxx_of NAME: its C++ name as from/NAME spells it (`Post::Sender`), or NAME
+cxx_of() {
+    { [ -f "from/$1" ] && awk -v n="$1" 'NR == 1 && ($2 == "class" || $2 == "function") { print $3; f = 1 } END { if (!f) print n }' "from/$1"; } || echo "$1"
+}
+MODULES="Model Owed Proof ClaimsOwed ClaimsProof Laws Instance LawsOwed LawsProof Exchange"
 # stage_compiled N: what build/ holds compiled of N, into the stage (of a member proved before in this run, or of
 # the class itself where its key hit: made, each, of the text the stage holds of it)
 stage_compiled() {
@@ -95,7 +100,7 @@ unstage() { rm -rf $stage $tstage; stage=""; tstage=""; }
 # checkout itself hidden (capped.sh, SEAL_HIDES), so an import of anything else does not resolve: there is no
 # such file. It refuses a U outside that states no laws: nothing of it may be seen.
 staged() {
-    sc=$1; sd=$(domain_of "$sc"); members=""; outside=""
+    sc=$1; sd=${2:-$(domain_of "$sc")}; members=""; outside=""     # (an exchange: of its ends' domain, which the caller says)
     stage=$(mktemp -d "$PWD/build/.domain.XXXXXX"); mkdir -p "$stage/build/Reading" "$stage/gen/Reading" "$stage/proofs"
     for f in $(echo "$LIB" | tr , ' '); do cp "build/$f.olean" "build/$f.lean" "$stage/build/"; done
     for n in $before "$sc"; do n=${n%%:*}
@@ -110,7 +115,7 @@ staged() {
     for u in $( [ ! -f "from/$sc" ] || sed -n 's/^uses //p' "from/$sc" ); do
         case " $members " in *" $u "*) continue ;; esac
         { [ -f "build/${u}Laws.olean" ] && grep -q '^laws$' "from/$u"; } \
-            || { echo "FAIL: $sc: it uses $u, of another domain, which states no laws: nothing of $u may be seen from outside it (DOMAIN_ALONE)"; exit 1; }
+            || { echo "FAIL: $sc: it uses $u, of another domain, which states no laws: nothing of $u may be seen from outside it"; exit 1; }
         cp "gen/${u}Laws.lean" "$stage/gen/"; cp "build/${u}Laws.olean" "$stage/build/"; outside="$outside $u"
     done
     hides=$(pwd -P)
@@ -283,7 +288,7 @@ prove_exchange() {
     fi
     "$CXX" -std=c++20 -fsyntax-only -Wall -Wextra -Werror $inc "claims/$x.claims.cpp" || { echo "FAIL: $x: claims/$x.claims.cpp does not compile"; exit 1; }
     "$PYTHON" "$home/exchange.py" "$ea" "$eb" $withcodec -o gen >/dev/null || { echo "FAIL: $x: $ea and $eb are not the two ends of an exchange"; exit 1; }
-    "$PYTHON" "$home/exchange_claims.py" "claims/$x.claims.cpp" --ends "$ea" "$eb" $files $withcodec $inc -o gen >/dev/null || { echo "FAIL: $x: claims/$x.claims.cpp is not read"; exit 1; }
+    "$PYTHON" "$home/exchange_claims.py" "claims/$x.claims.cpp" --ends "$ea" "$eb" --named "$ea=$(cxx_of "$ea")" --named "$eb=$(cxx_of "$eb")" $files $withcodec $inc -o gen >/dev/null || { echo "FAIL: $x: claims/$x.claims.cpp is not read"; exit 1; }
     # READ_ONLY=claims: read, as a class's claims file is, and no more (until 2026-12-30 no exchange was read
     # without proving it, so its text was in no reading pass: the narrow check's, or a consumer's by content)
     [ "$READ_ONLY" != claims ] || { echo "READ $x"; return 0; }
@@ -291,7 +296,14 @@ prove_exchange() {
     # its proof, and all they import, the two ends' and the codec's models among them), and the run
     # small by the C++ it compiles. Each check whose key is as when it last passed is not made again.
     own="--own ${x}Exchange=gen/${x}Exchange.lean --own ${x}ClaimsOwed=gen/${x}ClaimsOwed.lean --own ${x}ClaimsProof=proofs/${x}ClaimsProof.lean"
-    lkey=$(replay lean --home "$home" --lib "$LIB" --made "$(proved_before)" $own "${x}ClaimsProof") || lkey=""
+    # An exchange's claims name both its ends, so the two (and a codec they read through) are members of one
+    # domain, the exchange with them: it is proved in that domain's stage, of their models.
+    xd=$(domain_of "$ea")
+    { [ -n "$xd" ] && [ "$(domain_of "$eb")" = "$xd" ] && { [ -z "$codec" ] || [ "$(domain_of "$codec")" = "$xd" ]; }; } \
+        || { echo "FAIL: $x: $ea and $eb${codec:+, and the codec $codec,} are not of one domain (one namespace): an exchange's claims name both ends, so they are members of one domain"; exit 1; }
+    staged "$x" "$xd"
+    xkey() { if [ -n "$stage" ]; then (cd "$stage" && replay lean --staged --home "$home" --lib "$LIB" $own "${x}ClaimsProof"); else replay lean --home "$home" --lib "$LIB" --made "$(proved_before)" $own "${x}ClaimsProof"; fi; }
+    lkey=$(xkey) || lkey=""
     runflags="-std=c++20 -O1 -g -DPROOC_RUN -DPROOC_CHECKED ${withcodec:+$( [ "$withcodec" != --frames ] || echo -DPROOC_FRAMED )} -fsanitize=address,undefined -fno-sanitize-recover=all $inc"
     rkey=$(replay cxx -- "$CXX" $runflags "claims/$x.claims.cpp") || rkey=""
     lean_hit=""; run_hit=""
@@ -300,6 +312,7 @@ prove_exchange() {
     [ -z "$lean_hit" ] || forget "$x" "${x}Exchange" "${x}ClaimsOwed" "${x}ClaimsProof"      # (as of a class, below)
     if [ -n "$lean_hit" ] && [ -n "$run_hit" ] && [ -f "build/${x}ClaimsProof.olean" ] && [ -f "build/$x.bundle" ]; then
         echo "PROVED $x: as when it was last proved here, every check's key the same (the cache: build/$x.lean.key, build/$x.run.key)"
+        unstage
         return 0
     fi
     [ -n "$lean_hit" ] || { rm -f "build/$x.lean.key"; forget "$x"; }
@@ -332,8 +345,12 @@ prove_exchange() {
         echo "the kernel, asked again (leanchecker): accepted"
     } > "build/$x.bundle"
     echo "PROVED $x, as claims/$x.claims.cpp says it: $(grep -c -E 'HOLDS\(' "claims/$x.claims.cpp") HOLDS in $(grep -c -E '^CLAIM\(' "claims/$x.claims.cpp") claims, in every run the network can make of $ea and $eb"
-    [ -n "$lean_hit" ] || [ -z "$lkey" ] || [ "$lkey" != "$(replay lean --home "$home" --lib "$LIB" --made "$(proved_before)" $own "${x}ClaimsProof" || true)" ] || { echo "$lkey" > "build/$x.lean.key"; replay stamp --home "$home" --lib "$LIB" ${x}Exchange=gen/${x}Exchange.lean ${x}ClaimsOwed=gen/${x}ClaimsOwed.lean ${x}ClaimsProof=proofs/${x}ClaimsProof.lean || true; }
+    [ -n "$lean_hit" ] || [ -z "$lkey" ] || [ "$lkey" != "$(xkey || true)" ] || { echo "$lkey" > "build/$x.lean.key"; [ -n "$stage" ] || replay stamp --home "$home" --lib "$LIB" ${x}Exchange=gen/${x}Exchange.lean ${x}ClaimsOwed=gen/${x}ClaimsOwed.lean ${x}ClaimsProof=proofs/${x}ClaimsProof.lean || true; }
     [ -z "$rkey" ] || echo "$rkey" > "build/$x.run.key"
+    if [ -n "$stage" ]; then
+        echo "ALONE $x: its Lean, audit and kernel ran where only these were: the domain $sd (${members# }), in full; and the prover's library"
+        unstage
+    fi
 }
 files=""       # --file NAME=FILE of each domain read so far in this run (claims.py)
 before=""      # each domain proved so far in this run, NAME:CXXNAME:KIND: a proof file of a later one may use it
@@ -519,10 +536,10 @@ for c in "$@"; do
     [ ! -f "claims/$c.claims.cpp" ] || { own="$own --own ${c}ClaimsOwed=gen/${c}ClaimsOwed.lean --own ${c}ClaimsProof=proofs/${c}ClaimsProof.lean"; mods="$mods ${c}ClaimsOwed ${c}ClaimsProof"; }
     # (its model plugged in, CInstance, is of its laws' proof only where it uses no other domain: else it is over their
     # models, what the comparison of a user runs and no proof imports: laws.py)
-    lawmods="Laws Instance LawsOwed"; [ -z "$laws" ] || [ -z "$stage" ] || grep -q "^import ${c}Instance$" "gen/${c}LawsOwed.lean" || lawmods="Laws LawsOwed"
+    lawmods="Laws Instance LawsOwed"; [ -z "$laws" ] || grep -q "^import ${c}Instance$" "gen/${c}LawsOwed.lean" || lawmods="Laws LawsOwed"
     [ -z "$laws" ] || for f in $lawmods LawsProof; do own="$own --own ${c}$f=gen/${c}$f.lean"; mods="$mods ${c}$f"; done
     # (the keys are taken in C's stage, of its text alone, where there is one: replay.py --staged)
-    [ -z "$DOMAIN_ALONE" ] || staged "$c"
+    staged "$c"
     lean_key() { if [ -n "$stage" ]; then (cd "$stage" && replay lean --staged --home "$home" --lib "$LIB" $own $mods); else replay lean --home "$home" --lib "$LIB" --made "$(proved_before)" $own $mods; fi; }
     lkey=$(lean_key) || lkey=""
     lean_hit=""; ! cached "$c.lean.key" "$lkey" || [ ! -f "build/${c}Proof.olean" ] || lean_hit=1
