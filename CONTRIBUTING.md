@@ -192,12 +192,12 @@ change that makes a line here untrue updates it in the same change.
 
   | lane | seconds | measured |
   | ---- | ------- | -------- |
-  | the red groups, twelve side by side | 1,153 | the gate at `fce47cf`, 2026-12-19, a cpx51 (16 cores), uncached, by an ad hoc script; the worker's report, not checked by the principal |
-  | `narrow` | 651 | the same gate, beside the red groups |
-  | `lite` | 1,443 (24:03) | the same gate, after the red groups |
-  | `consumers` | 244 | alone on make (2 cores), 2026-12-30: gosh 111 s, goshlib 133 s; not yet in a gate on a cpx51 |
-  | `gosh` (only when named: owed, or a pin's move) | 3,147 (52:27) | the gate at `fce47cf`: the longest lane |
-  | `goshlib` (only when named) | 920 | the same gate |
+  | the red groups, thirteen side by side | 1,257 | the batch gate at `c428be3`, 2026-12-30, a cpx51 (16 cores), uncached, by `tools/gate.sh` with `gosh` and `goshlib` named (all: 2,454 s); the worker's report, not checked by the principal. The longest: `red-fable` 1,256, `red-red` 1,235, `red-walk` 811 |
+  | `narrow` | 507 | the same gate, beside the red groups |
+  | `lite` | 1,192 (19:52) | the same gate, after the red groups |
+  | `consumers` | 556 | the same gate, beside the red groups: gosh 335 s, goshlib 215 s (alone on make, 2 cores, 2026-12-30: 244 s) |
+  | `gosh` (only when named: owed, or a pin's move) | 1,500 (25:00) | the same gate, gosh's red cases side by side since its `daa80f7` (3,147 s at `fce47cf`): its build 145 s, compile, read and ingress 266, the lint cold 330, 20 domains proved 360, the core's three 79, the red cases (67, up to 16 at once) 316 |
+  | `goshlib` (only when named) | 1,008 | the same gate |
 - **goshlib's lane:** `tools/check.sh --goshlib` runs goshlib's own `tools/proofs.sh` (every part
   it proves, and its red cases) in a copy of goshlib at `tools/goshlib.commit`
   (`build/goshlib-at-COMMIT`), with this prover put where that script looks for its pinned one, so
