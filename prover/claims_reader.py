@@ -28,7 +28,7 @@ from clang.cindex import CursorKind as K, TypeKind as TK
 
 import accepted
 import statement
-from clang_edge import ASSERT_FAILS, NO_ASSERT, Unsupported, declared_at, directive_marks, in_system, operator_of
+from clang_edge import ASSERT_FAILS, NO_ASSERT, Unsupported, declared_at, directive_marks, in_system, operator_of, real
 from cxxtypes import Int
 from cxx import walk
 from cxx import (Bin, Cmp, Conv, Lit, LNot, Logic, Name,
@@ -453,7 +453,7 @@ def grammar(tu, source, files):
     allowed = {os.path.realpath(f) for f in files}
 
     def mine(c):
-        return c.location.file is not None and os.path.realpath(c.location.file.name) == here
+        return c.location.file is not None and real(c.location.file.name) == here
 
     def no(line, why):
         raise Refused("%s:%d: %s: a claims file holds only #include <H> of a system header, #include \"F\" of a "

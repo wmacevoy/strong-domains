@@ -3325,12 +3325,25 @@ def throws_said(cursor):
     return said[0] if said else None
 
 
+INLINE = {}     # of each namespace asked (its cursor: Clang's hash and equality of it), whether it is written `inline namespace`
+
+
+def inline_namespace(p):
+    """Whether the namespace `p` begins with the word `inline`: asked of its tokens once for each cursor.
+    Clang lexes the whole namespace to give its first token, and every class of std asks of std (28,518
+    times, 2.5 s of a 5.7 s reading of a function that says THROWS, 2026-12-30)."""
+    if p not in INLINE:
+        first = next(iter(p.get_tokens()), None)
+        INLINE[p] = first is not None and first.spelling == "inline"
+    return INLINE[p]
+
+
 def qualified(decl):
     """A class's or namespace's name with every scope it is in, `std::logic_error`: an inline namespace
     left out, as C++ finds a name through it."""
     parts, p = [], decl
     while p is not None and p.kind != CK.TRANSLATION_UNIT:
-        if not (p.kind == CK.NAMESPACE and next(iter(p.get_tokens()), None) is not None and next(iter(p.get_tokens())).spelling == "inline"):
+        if not (p.kind == CK.NAMESPACE and inline_namespace(p)):
             parts.append(p.spelling)
         p = p.semantic_parent
     return "::".join(reversed(parts))
