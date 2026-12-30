@@ -130,13 +130,18 @@ change that makes a line here untrue updates it in the same change.
 - **The gate is one command:** `tools/gate.sh cached|uncached [LANE...]`, of the commit checked out, on
   the machine where it is started (a burst server whoever runs the gate brought up; it starts none). Each
   lane in a clone of its own (`build/gate/LANE`): `./se --doctor` first; then every red group side by
-  side, fail fast (one red stops every lane), with `--narrow`, `--gosh` and `--goshlib` beside them; then
-  `--lite`, once every red group is green. `uncached` is fresh clones and `PROOF_CACHE=off`; `cached`
+  side, fail fast (one red stops every lane), with `--narrow` and `--consumers` beside them; then
+  `--lite`, once every red group is green. It holds the consumers by content (REQ15/CON-2; since
+  2026-12-30, until when every gate started `--gosh` and `--goshlib`): those two are lanes still, started
+  only when named. A consumer the `consumers` lane says is not read as it was has its proofs owed: the
+  table says so, and the gate fails unless that consumer's lane was named and is green in the same gate
+  (`tools/gate.sh cached doctor ... consumers goshlib`); a consumer not read at all, or with no pin or
+  checkout, no lane pays. `uncached` is fresh clones and `PROOF_CACHE=off`; `cached`
   keeps the clones of the last gate there with their `build/` (which gate may be which: *While working*,
   above); there is no default, and the table it ends with says which it was. That table gives each lane's
   seconds, how it ended and its log's last line, then `gate: PASS` (exit 0) or `gate: FAIL` and the lanes
-  (exit 1). `LANE...` cuts the gate to those lanes (`doctor`, `red-GROUP`, `narrow`, `gosh`,
-  `goshlib`, `lite`), and its last line says it was cut. What else it reads (`GOSH`, `GOSHLIB`,
+  (exit 1). `LANE...` runs those lanes alone (`doctor`, `red-GROUP`, `narrow`, `consumers`, `lite`; and
+  `gosh`, `goshlib`), and where one of a merge's gate is left out its last line says the gate was cut. What else it reads (`GOSH`, `GOSHLIB`,
   `GOSH_AT_HEAD` for a burst server's copy of gosh, `TEST_JOBS`, `GATE_DIR`): its head.
   Each lane's last measured time, to size a gate by; the gate prints the new numbers, and a gate whose
   times differ much moves this table:
@@ -146,8 +151,9 @@ change that makes a line here untrue updates it in the same change.
   | the red groups, twelve side by side | 1,153 | the gate at `fce47cf`, 2026-12-19, a cpx51 (16 cores), uncached, by an ad hoc script; the worker's report, not checked by the principal |
   | `narrow` | 651 | the same gate, beside the red groups |
   | `lite` | 1,443 (24:03) | the same gate, after the red groups |
-  | `gosh` | 3,147 (52:27) | the same gate: the longest lane |
-  | `goshlib` | 920 | the same gate |
+  | `consumers` | 244 | alone on make (2 cores), 2026-12-30: gosh 111 s, goshlib 133 s; not yet in a gate on a cpx51 |
+  | `gosh` (only when named: owed, or a pin's move) | 3,147 (52:27) | the gate at `fce47cf`: the longest lane |
+  | `goshlib` (only when named) | 920 | the same gate |
 - **goshlib's lane:** `tools/check.sh --goshlib` runs goshlib's own `tools/proofs.sh` (every part
   it proves, and its red cases) in a copy of goshlib at `tools/goshlib.commit`
   (`build/goshlib-at-COMMIT`), with this prover put where that script looks for its pinned one, so
