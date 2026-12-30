@@ -303,6 +303,12 @@ prove_exchange() {
     "$CXX" -std=c++20 -fsyntax-only -Wall -Wextra -Werror $inc "claims/$x.claims.cpp" || { echo "FAIL: $x: claims/$x.claims.cpp does not compile"; exit 1; }
     "$PYTHON" "$home/exchange.py" "$ea" "$eb" $withcodec -o gen >/dev/null || { echo "FAIL: $x: $ea and $eb are not the two ends of an exchange"; exit 1; }
     "$PYTHON" "$home/exchange_claims.py" "claims/$x.claims.cpp" --ends "$ea" "$eb" --named "$ea=$(cxx_of "$ea")" --named "$eb=$(cxx_of "$eb")" $files $withcodec $inc -o gen >/dev/null || { echo "FAIL: $x: claims/$x.claims.cpp is not read"; exit 1; }
+    # An exchange's claims name both its ends, so the two (and a codec they read through) are members of one
+    # domain, the exchange with them: it is proved in that domain's stage, of their models
+    # (refused where it is read, too, so a reading alone says it).
+    xd=$(domain_of "$ea")
+    { [ -n "$xd" ] && [ "$(domain_of "$eb")" = "$xd" ] && { [ -z "$codec" ] || [ "$(domain_of "$codec")" = "$xd" ]; }; } \
+        || { echo "FAIL: $x: $ea and $eb${codec:+, and the codec $codec,} are not of one domain (one namespace): an exchange's claims name both ends, so they are members of one domain"; exit 1; }
     # READ_ONLY=claims: read, as a class's claims file is, and no more (until 2026-12-30 no exchange was read
     # without proving it, so its text was in no reading pass: the narrow check's, or a consumer's by content)
     [ "$READ_ONLY" != claims ] || { echo "READ $x"; return 0; }
@@ -310,11 +316,6 @@ prove_exchange() {
     # its proof, and all they import, the two ends' and the codec's models among them), and the run
     # small by the C++ it compiles. Each check whose key is as when it last passed is not made again.
     own="--own ${x}Exchange=gen/${x}Exchange.lean --own ${x}ClaimsOwed=gen/${x}ClaimsOwed.lean --own ${x}ClaimsProof=proofs/${x}ClaimsProof.lean"
-    # An exchange's claims name both its ends, so the two (and a codec they read through) are members of one
-    # domain, the exchange with them: it is proved in that domain's stage, of their models.
-    xd=$(domain_of "$ea")
-    { [ -n "$xd" ] && [ "$(domain_of "$eb")" = "$xd" ] && { [ -z "$codec" ] || [ "$(domain_of "$codec")" = "$xd" ]; }; } \
-        || { echo "FAIL: $x: $ea and $eb${codec:+, and the codec $codec,} are not of one domain (one namespace): an exchange's claims name both ends, so they are members of one domain"; exit 1; }
     staged "$x" "$xd"
     xkey() { (cd "$stage" && replay lean --staged --home "$home" --lib "$LIB" $own "${x}ClaimsProof"); }
     lkey=$(xkey) || lkey=""
@@ -490,6 +491,14 @@ for c in "$@"; do
     # (the text the class was read from, as the tree's declarations are offsets in it)
     readfrom=$source; [ ! -f "from/$c" ] || readfrom="gen/$c.subject.hpp"; [ ! -f "gen/$c.read.hpp" ] || readfrom="gen/$c.read.hpp"
     reading=$(reading_of "$c" "$readfrom" "$(echo "${cname:-$c}" | sed 's/.*:://')")
+    # What it uses of another domain states laws, or nothing of that one may be seen: said here, where it is
+    # read (so a reading alone refuses it too: tools/check.sh --narrow, --consumers), and held where its Lean runs
+    # (staged), which has that one's laws alone.
+    cdom=$(domain_of "$c")
+    for u in $( [ ! -f "from/$c" ] || sed -n 's/^uses //p' "from/$c" ); do
+        { [ -n "$cdom" ] && [ "$(domain_of "$u")" = "$cdom" ]; } || ! [ -f "from/$u" ] || grep -q '^laws$' "from/$u" \
+            || { echo "FAIL: $c: it uses $u, of another domain, which states no laws: nothing of $u may be seen from outside it"; exit 1; }
+    done
     if [ -n "$READ_ONLY" ]; then
         # READ_ONLY=claims: its claims file read too (claims.py, no Lean), for the narrow check (tools/check.sh --narrow)
         if [ "$READ_ONLY" = claims ] && [ -f "claims/$c.claims.cpp" ]; then
@@ -502,13 +511,6 @@ for c in "$@"; do
     fi
     # Generated before any key, as each key is of the text its check reads: what the claims owe
     # (claims.py), what the laws owe (laws.py), and the comparison's script.
-    # What it uses of another domain states laws, or nothing of that one may be seen: said here, before
-    # anything is generated of it, and held where its Lean runs (staged), which has that one's laws alone.
-    cdom=$(domain_of "$c")
-    for u in $( [ ! -f "from/$c" ] || sed -n 's/^uses //p' "from/$c" ); do
-        { [ -n "$cdom" ] && [ "$(domain_of "$u")" = "$cdom" ]; } || ! [ -f "from/$u" ] || grep -q '^laws$' "from/$u" \
-            || { echo "FAIL: $c: it uses $u, of another domain, which states no laws: nothing of $u may be seen from outside it"; exit 1; }
-    done
     if [ -f "claims/$c.claims.cpp" ]; then
         # The claims see the class through its header, read as the generator reads it: C++26's
         # pre( condition ) and post( condition ) as nothing (subject.py, PRE_FLAGS: the generator finds
