@@ -4113,6 +4113,8 @@ WRAP = """#pragma once
 #include "../strong/term.h"
 #include "frames/sender.h"
 
+namespace Framed {
+
 class Wrap
 {
 public:
@@ -4132,8 +4134,10 @@ ACT
   bool invariant() const { return true; }
 
 private:
-  Framed::FramedSender inner;
+  FramedSender inner;
 };
+
+}
 """
 
 
@@ -4151,7 +4155,8 @@ def end_as_part_cases():
             work = os.path.join(d, "w")
             shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("build", "gen", "__pycache__"))
             open(os.path.join(work, "sample", "porter", "wrap.h"), "w").write(WRAP.replace("ACT", act))
-            open(os.path.join(work, "from", "Wrap"), "w").write("porter/wrap.h\nuses FramedSender\n")
+            # (of its part's domain, Framed, since 2026-12-30: it reasons from FramedSender's model, which only a member may)
+            open(os.path.join(work, "from", "Wrap"), "w").write("porter/wrap.h class Framed::Wrap\nuses FramedSender\n")
             env = dict(os.environ, LEAN=LEAN, PYTHON=sys.executable, SUBJECT=os.path.join(work, "sample"), READ_ONLY="1")
             r = subprocess.run(["sh", os.path.join(work, "prove.sh"), "FramedSender", "Wrap", "Receiver"], capture_output=True, text=True, env=env)
             if r.returncode != 0:
