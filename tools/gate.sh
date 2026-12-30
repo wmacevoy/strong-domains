@@ -175,7 +175,7 @@ fi
 # The table: a lane not started (the doctor, or a red group, failed first) is not green.
 echo
 echo "gate at $COMMIT, $HOW, on $(hostname) ($(nproc) cores), $WHEN UTC"
-printf '%-14s %8s  %-9s %s\n' lane seconds ended "its log's last line"
+printf '%-14s %8s  %-10s %s\n' lane seconds ended "its log's last line"
 bad=""
 for l in $LANES; do
     last=$(tail -n 1 "$LOGS/$l.log" 2> /dev/null)
@@ -187,7 +187,7 @@ for l in $LANES; do
         elif [ "$l" = consumers ] && [ -n "$CONSUMERS_PAID" ]; then how="owed, paid"
         else how="RED ($rc)"; bad="$bad $l"; fi
     fi
-    printf '%-14s %8s  %-9s %s\n' "$l" "$s" "$how" "$last"
+    printf '%-14s %8s  %-10s %s\n' "$l" "$s" "$how" "$last"
 done
 case " $LANES " in *" red-"*) [ -z "$RED_S" ] || echo "the red groups, side by side: $RED_S s" ;; esac
 for c in $OWED; do

@@ -93,7 +93,14 @@ change that makes a line here untrue updates it in the same change.
   the change touched: every class of the prover's own read again with no Lean and gen/ as committed
   (so a change to the reader, lint or model is seen on every sample), the suite's cases with no
   Lean, and the proofs and red cases of each NAME (80 s with none, 162 s with `quick`, measured
-  2026-12-13). The owner, 2026-12-13: "yes, narrow check per merge, full at pin moves"; since
+  2026-12-13; with none, on make on 2026-12-30: 779 s before and 739 s after the classes were read side by
+  side, 728 s a second run. It runs no Lean with no NAME: all of it is the reader, the read step 191 s in
+  turn and 153 s two at a time on make's one core of two threads, and the suite's 37 cases 588 s, two at a
+  time; the same tool at `a32a461` takes 87 s today: the reader costs about four times a class what it
+  did, and the reviews of 2026-12-18 and 19 put their reader cases in it: `docs/QUEUE.md` rows 151, 149).
+  It reads its classes side by side (`NARROW_JOBS=1`: in turn, one run of `prove.sh`), and keeps the Lean
+  verdicts of a NAME's cases in `build/store` where the caller names no `PROOF_STORE` (not with
+  `PROOF_CACHE=off`): quick's ten red cases alone 95 s with no store, 51 s a second run with one. The owner, 2026-12-13: "yes, narrow check per merge, full at pin moves"; since
   2026-12-16 a merge that changes `prover/` is held to more (next line; by content since 2026-12-30). Why: 160 lands on main since 2026-11-18, about 5 a day since 12-01; the checks before a merge are recorded catching 3 things (627616c, 8f48cff, 9d6463d), each cheap to patch after; main reaches nothing until gosh moves its pin.
 - **A merge that changes `prover/`** (REQ15/CON-2; the owner, 2026-12-29: "yes, amend con-2 by content
   once the store is in"): the narrow check and `tools/check.sh --consumers`. That lane reads each
