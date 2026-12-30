@@ -71,16 +71,21 @@ stage_compiled() {
 # test_staged C: $tstage, the stage of C's comparison with the C++, which is a test and no proof: C's stage, and
 # with it what the program gen/CDiff.lean imports, the model of each domain C uses plugged in for its laws
 # (gen/UInstance.lean, gen/UModel.lean): the model is run, so it needs one. No proof runs there.
+# bring MODULE: gen/MODULE.lean into $tstage with all it imports, compiled; made there where build/ has none of it
+# (a model plugged in over other domains' models, UInstance of a U that uses another: no proof's stage makes it)
 bring() {
-    for mod in $(sed -n 's/^import //p' "$1"); do
-        [ -f "gen/$mod.lean" ] && [ ! -f "$tstage/gen/$mod.lean" ] || continue
-        cp "gen/$mod.lean" "$tstage/gen/"; [ ! -f "build/$mod.olean" ] || cp "build/$mod.olean" "$tstage/build/"
-        bring "gen/$mod.lean"
-    done
+    [ -f "gen/$1.lean" ] && [ ! -f "$tstage/build/$1.olean" ] || return 0
+    cp "gen/$1.lean" "$tstage/gen/"
+    for i in $(sed -n 's/^import //p' "gen/$1.lean"); do bring "$i"; done
+    if [ -f "build/$1.olean" ]; then cp "build/$1.olean" "$tstage/build/"; return 0; fi
+    own_dir=$(mktemp -d "$tstage/build/.writes.XXXXXX")
+    r=0; (cd "$tstage" && SEAL_HIDES="$hides" sh "$home/lean.sh" "$own_dir" "$LEAN" -o "$own_dir/out.olean" "gen/$1.lean" && mv "$own_dir/out.olean" "build/$1.olean") || r=$?
+    rm -rf "$own_dir"; killed $r "Lean, on gen/$1.lean"
+    [ $r = 0 ] || { echo "FAIL: gen/$1.lean does not compile, for the comparison of a class that uses it"; exit 1; }
 }
 test_staged() {
     tstage=$(mktemp -d "$top/build/.domain.XXXXXX"); cp -r "$stage/." "$tstage/"
-    cp "gen/$1Diff.lean" "$tstage/gen/"; bring "gen/$1Diff.lean"
+    cp "gen/$1Diff.lean" "$tstage/gen/"; for i in $(sed -n 's/^import //p' "gen/$1Diff.lean"); do [ "$i" = "$1Model" ] || bring "$i"; done     # (its own model: made in its stage)
 }
 unstage() { rm -rf $stage $tstage; stage=""; tstage=""; }
 # staged C: $stage, a directory of what C's Lean may see, and nothing else: the library compiled; of every
@@ -512,7 +517,10 @@ for c in "$@"; do
     mods="${c}Model ${c}Owed ${c}Proof"
     if [ "$reading" = checked ]; then own="$own --own Reading.${c}Owed=gen/Reading/${c}Owed.lean --own Reading.${c}Proof=gen/Reading/${c}Proof.lean"; mods="$mods Reading.${c}Owed Reading.${c}Proof"; fi
     [ ! -f "claims/$c.claims.cpp" ] || { own="$own --own ${c}ClaimsOwed=gen/${c}ClaimsOwed.lean --own ${c}ClaimsProof=proofs/${c}ClaimsProof.lean"; mods="$mods ${c}ClaimsOwed ${c}ClaimsProof"; }
-    [ -z "$laws" ] || for f in Laws Instance LawsOwed LawsProof; do own="$own --own ${c}$f=gen/${c}$f.lean"; mods="$mods ${c}$f"; done
+    # (its model plugged in, CInstance, is of its laws' proof only where it uses no other domain: else it is over their
+    # models, what the comparison of a user runs and no proof imports: laws.py)
+    lawmods="Laws Instance LawsOwed"; [ -z "$laws" ] || [ -z "$stage" ] || grep -q "^import ${c}Instance$" "gen/${c}LawsOwed.lean" || lawmods="Laws LawsOwed"
+    [ -z "$laws" ] || for f in $lawmods LawsProof; do own="$own --own ${c}$f=gen/${c}$f.lean"; mods="$mods ${c}$f"; done
     # (the keys are taken in C's stage, of its text alone, where there is one: replay.py --staged)
     [ -z "$DOMAIN_ALONE" ] || staged "$c"
     lean_key() { if [ -n "$stage" ]; then (cd "$stage" && replay lean --staged --home "$home" --lib "$LIB" $own $mods); else replay lean --home "$home" --lib "$LIB" --made "$(proved_before)" $own $mods; fi; }
@@ -655,7 +663,7 @@ for c in "$@"; do
     fi
     if [ -n "$laws" ]; then
         if [ -z "$lean_hit" ]; then
-            for f in Laws Instance LawsOwed; do sealed_lean "build/${c}$f.olean" "gen/${c}$f.lean" || { echo "FAIL: $c: gen/${c}$f.lean does not compile"; exit 1; }; done
+            for f in $lawmods; do sealed_lean "build/${c}$f.olean" "gen/${c}$f.lean" || { echo "FAIL: $c: gen/${c}$f.lean does not compile"; exit 1; }; done
             sealed_lean "build/${c}LawsProof.olean" "gen/${c}LawsProof.lean" || { echo "FAIL: $c: its model does not keep its laws (gen/${c}LawsProof.lean)"; exit 1; }
             sealed "$audit" "${c}Laws" > "build/${c}Laws.audit" || { cat "build/${c}Laws.audit"; echo "FAIL: $c: the audit refused its laws' proof"; exit 1; }
             sealed "$bin/leanchecker" "${c}LawsProof" || { echo "FAIL: $c: Lean's kernel, asked again, does not accept its laws' proof"; exit 1; }
