@@ -1,6 +1,5 @@
 import spreadClaimsOwed
 import spreadProof
-import maxProof
 
 /-! The proofs about spreadClaims: a DRAFT by draft.py. Nothing here is trusted, and nothing here says
 what is owed: that is `spreadClaims.Owed`, generated from the class. Each statement was tried by the
@@ -41,7 +40,11 @@ theorem a_number_has_no_spread_loop1 : ∀ (a : BitVec 32), (∃ none1, (MinMax.
     rw [hs3] at hany6
     exact ⟨0#32, by simp [spread.call, hany6, hr6, hl, hg, hr3, hr4], rfl⟩
 
-theorem spread_is_at_most_the_larger_loop2 : ∀ (a : BitVec 32) (b : BitVec 32), (∃ ab1, (MinMax.ABI.new (S := MinMax_S)) = some ab1 ∧ (∃ ab2, (MinMax.ABI.add (S := MinMax_S)) ab1 (a) = some (ab2, ()) ∧ (∃ ab3, (MinMax.ABI.add (S := MinMax_S)) ab2 (b) = some (ab3, ()) ∧ (∃ ba4, (MinMax.ABI.new (S := MinMax_S)) = some ba4 ∧ (∃ ba5, (MinMax.ABI.add (S := MinMax_S)) ba4 (b) = some (ba5, ()) ∧ (∃ ba6, (MinMax.ABI.add (S := MinMax_S)) ba5 (a) = some (ba6, ()) ∧ ((∃ r7 r8, (spread.call (MinMax_S := MinMax_S)) (spread.raw (MinMax_S := MinMax_S)) (ab3) = some ((spread.raw (MinMax_S := MinMax_S)), Prooc.Outcome.gave r7) ∧ max.call max.raw (a) (b) = some (max.raw, r8) ∧ (r7 ≤ r8)) ∧ ((∃ r9 r10, (spread.call (MinMax_S := MinMax_S)) (spread.raw (MinMax_S := MinMax_S)) (ab3) = some ((spread.raw (MinMax_S := MinMax_S)), Prooc.Outcome.gave r9) ∧ (spread.call (MinMax_S := MinMax_S)) (spread.raw (MinMax_S := MinMax_S)) (ba6) = some ((spread.raw (MinMax_S := MinMax_S)), Prooc.Outcome.gave r10) ∧ (r9 = r10)) ∧ True)))))))) := by
+-- (max is of another domain: what the claim says of it is known from max's laws alone, never its model)
+variable {max_S : Type} [max.ABI max_S] [laws_max : max.Laws max_S]
+include laws_max
+
+theorem spread_is_at_most_the_larger_loop2 : ∀ (a : BitVec 32) (b : BitVec 32), (∃ ab1, (MinMax.ABI.new (S := MinMax_S)) = some ab1 ∧ (∃ ab2, (MinMax.ABI.add (S := MinMax_S)) ab1 (a) = some (ab2, ()) ∧ (∃ ab3, (MinMax.ABI.add (S := MinMax_S)) ab2 (b) = some (ab3, ()) ∧ (∃ ba4, (MinMax.ABI.new (S := MinMax_S)) = some ba4 ∧ (∃ ba5, (MinMax.ABI.add (S := MinMax_S)) ba4 (b) = some (ba5, ()) ∧ (∃ ba6, (MinMax.ABI.add (S := MinMax_S)) ba5 (a) = some (ba6, ()) ∧ ((∃ r7 r8, (spread.call (MinMax_S := MinMax_S)) (spread.raw (MinMax_S := MinMax_S)) (ab3) = some ((spread.raw (MinMax_S := MinMax_S)), Prooc.Outcome.gave r7) ∧ (max.ABI.call (S := max_S)) (max.ABI.raw (S := max_S)) (a) (b) = some ((max.ABI.raw (S := max_S)), r8) ∧ (r7 ≤ r8)) ∧ ((∃ r9 r10, (spread.call (MinMax_S := MinMax_S)) (spread.raw (MinMax_S := MinMax_S)) (ab3) = some ((spread.raw (MinMax_S := MinMax_S)), Prooc.Outcome.gave r9) ∧ (spread.call (MinMax_S := MinMax_S)) (spread.raw (MinMax_S := MinMax_S)) (ba6) = some ((spread.raw (MinMax_S := MinMax_S)), Prooc.Outcome.gave r10) ∧ (r9 = r10)) ∧ True)))))))) := by
   intro a b
   -- What two adds of a and b give, and what the laws say of its least and greatest.
   have hpair : ∀ (x y : BitVec 32) (s1 s2 s3 : MinMax_S),
@@ -102,26 +105,21 @@ theorem spread_is_at_most_the_larger_loop2 : ∀ (a : BitVec 32) (b : BitVec 32)
   obtain ⟨lB, gB, hlB, hgB, hB1, hB2, hB3, hB4⟩ := hpair b a ab1 ba5 ba6 h1 h5 h6
   have hcA := hcall ab3 x3 gA lA hx3 hne3 hgA hlA
   have hcB := hcall ba6 x6 gB lB hx6 hne6 hgB hlB
-  have hmxA : max.call max.raw a b = some (max.raw, gA) := by
-    by_cases hab : a < b
-    · have hg : gA = b := by bv_omega
-      rw [hg]
-      simp [max.call, hab]
-    · have hg : gA = a := by bv_omega
-      rw [hg]
-      simp [max.call, hab]
-  have hleA : gA - lA ≤ gA := by bv_omega
+  -- max's law: what it gives is at least each of the two.
+  obtain ⟨⟨r1, r2, hc1, hc2, hge1, hge2⟩, -⟩ := laws_max.max_is_the_larger_loop2 a b
+  have e12 : r1 = r2 := congrArg Prod.snd (Option.some.inj (hc1.symm.trans hc2))
+  have hleA : gA - lA ≤ r1 := by bv_omega
   have eL : lB = lA := by bv_omega
   have eG : gB = gA := by bv_omega
   have heq : gA - lA = gB - lB := by rw [eL, eG]
   exact ⟨ab1, h1, ab2, h2, ab3, h3, ab1, h1, ba5, h5, ba6, h6,
-    ⟨gA - lA, gA, hcA, hmxA, hleA⟩, ⟨gA - lA, gB - lB, hcA, hcB, heq⟩, trivial⟩
+    ⟨gA - lA, r1, hcA, hc1, hleA⟩, ⟨gA - lA, gB - lB, hcA, hcB, heq⟩, trivial⟩
 
 end
 
 /-- Everything owed, of every implementation of what it uses that keeps its laws. -/
 theorem owed : spreadClaims.Owed :=
-  fun MinMax_S _ _ => { a_number_has_no_spread_loop1 := a_number_has_no_spread_loop1 (MinMax_S := MinMax_S), spread_is_at_most_the_larger_loop2 := spread_is_at_most_the_larger_loop2 (MinMax_S := MinMax_S) }
+  fun MinMax_S _ _ max_S _ _ => { a_number_has_no_spread_loop1 := a_number_has_no_spread_loop1 (MinMax_S := MinMax_S), spread_is_at_most_the_larger_loop2 := spread_is_at_most_the_larger_loop2 (MinMax_S := MinMax_S) (max_S := max_S) }
 
 end Proof
 end spreadClaims

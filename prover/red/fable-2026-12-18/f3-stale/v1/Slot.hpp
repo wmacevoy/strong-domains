@@ -2,6 +2,8 @@
 #include <cstdint>
 #include <cstring>
 
+namespace Stale {
+
 class Slot {
 public:
   Slot() noexcept
@@ -29,3 +31,5 @@ private:
   uint8_t cells[4];
   uint32_t index;
 };
+
+}

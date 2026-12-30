@@ -1,2 +1,2 @@
-src/strong/minmax.h
+src/strong/minmax.h class Strong::MinMax
 needs src/strong/minmax.h NoDataException

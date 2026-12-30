@@ -169,7 +169,8 @@ def main():
         OPTIONS["as"] = args.as_name        # (the name the model gives the domain: no local may have it, reader.apart)
         for c in classes:
             k = reader.read(c)      # all that is refused is refused here: what follows writes
-            k.declared = declared(k, args.declares) if (not wanted or c.spelling == wanted) else {}
+            # (the class asked for, by its name with or without its namespaces: `Strong::MinMax` lost its THROWS here until 2026-12-30)
+            k.declared = declared(k, args.declares) if (not wanted or named_as(spaces_of(c), c.spelling, wanted)) else {}
             k.qual = qual or k.name
             if wanted and args.as_name:
                 k.name = args.as_name       # the Lean names and the files; the C++ is written with k.qual

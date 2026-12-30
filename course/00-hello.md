@@ -70,7 +70,8 @@ inline uint32_t max( uint32_t a, uint32_t b ) noexcept
 It is in the namespace `Strong`, under `src/strong/`, and both are asked: the prover refuses a
 proved domain elsewhere. It says `noexcept`: every entry of an ABI says what it may throw, nothing
 here or `THROWS( ... )` (section 4). One more file says where it is:
-[`max.from`](hello/src/strong/max.from) holds one line, `src/strong/max.h function`. Add the domain
+[`max.from`](hello/src/strong/max.from) holds one line, `src/strong/max.h function Strong::max`: the
+file, and the function by its name with its namespace, which is its domain. Add it
 to the list in `tools/proofs.sh` (`ALL="max"`) and run it:
 
 ```sh
@@ -231,7 +232,7 @@ making one cannot fail. The prover compiles the class it reads alone, so
 [`MinMax.from`](hello/src/strong/MinMax.from) names what it needs besides:
 
 ```
-src/strong/minmax.h
+src/strong/minmax.h class Strong::MinMax
 needs src/strong/minmax.h NoDataException
 ```
 
@@ -311,11 +312,13 @@ inline uint32_t spread( const MinMax& seen ) noexcept
 The `MinMax` is a borrow: `spread` reads it by its own const methods, as it would a copy, and keeps
 nothing of it. It calls `greatest` and `least`, which may throw, and it says `noexcept`. So the
 prover owes that they never throw here (`call_never_throws`), and proves it: when `any` says a
-number was given, neither throws. (The proof reads MinMax's model today; that a user's proof rests
-on the claims of what it uses alone is queue item 46.) Nothing is tested twice. The test is in `MinMax`, once,
+number was given, neither throws. (The proof reads MinMax's model: `spread`, `MinMax` and `max` are one
+domain, the namespace `Strong`, as each `.from` says, and inside a domain a proof sees all of it. From
+another domain it would see MinMax's laws alone, what MinMax claims with `laws` in its `.from`, and the
+prover runs each proof where nothing else is.) Nothing is tested twice. The test is in `MinMax`, once,
 and `spread` asks first.
-[`spread.from`](hello/src/strong/spread.from) says `src/strong/spread.h function` and `uses
-MinMax`, and `ALL` lists it after `MinMax`, since a domain is proved after what it uses:
+[`spread.from`](hello/src/strong/spread.from) says `src/strong/spread.h function Strong::spread` and `uses
+MinMax`, and `ALL` lists it after `MinMax`, since each is proved after what it uses:
 
 ```
 draft: spread: 4 of 4 statements proved by the automatic proof
@@ -323,7 +326,7 @@ PROVED spread: 4 statements; model and C++ agree on 2001 lines, the invariant am
 ```
 
 Its claims, [`spread.claims.cpp`](hello/src/strong/spread.claims.cpp), make `MinMax`es, give them
-numbers, lend them to `spread`, and call `max`, proved before it: nothing given has no spread, a
+numbers, lend them to `spread`, and call `max`, of the same domain: nothing given has no spread, a
 number is no distance from itself, and two are never further apart than the larger of them, which
 a subtraction that wrapped below 0 would be.
 

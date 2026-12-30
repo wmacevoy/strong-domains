@@ -1654,8 +1654,9 @@ handed, not as a statement, since what it gives would be kept nowhere; but see t
 reasoning", and "checks should not be allowed outside a domain as a lint; it should be a constraint").
 A domain is a namespace: the classes and functions `from/` names in it (`FILE class Jars::Jar`,
 `FILE function Jars::fits`), an exchange of two of them, and what stands under its `imp`
-(`Measure::imp::greater` is inside `Measure`). A name in no namespace is a domain of one. No word
-declares the set: the namespace is the declaration.
+(`Measure::imp::greater` is inside `Measure`). A name in no namespace is a domain of one ("the simplest
+one class or one function", docs/STRONG_DOMAINS.md): the names at file scope are not one domain together.
+No word declares the set: the namespace is the declaration.
 
 - **Inside**, a domain's text is one text: a member's claims may name any member, and its proofs see
   every member's model.
@@ -1682,7 +1683,7 @@ The prover's own samples: `Jars` (`fits`, `Jar`; `pour` uses `Jar` from outside,
 `Receiver` and their exchange, `sample/exchange/`), `Framed` (`FramedSender`, `FramedReceiver`, their
 exchange and `Porter`, `sample/frames/` and `sample/porter/`); every other sample is a domain of one.
 Red cases: `test_prooc.py`, "the domain alone:" (a proof importing a model of another domain, a user
-importing a model beside the laws, a used class with no laws, an exchange across two domains).
+importing a model beside the laws, a used class of another domain with no laws, an exchange across two domains).
 Not held by the constraint, and said (docs/QUEUE.md item 154): `draft.py`'s tries run in `build/`,
 where every name's compiled Lean is (what it writes is then checked in the stage); the readers are
 handed every class before in the run; the seal hides the checkout, not other files of the machine.
