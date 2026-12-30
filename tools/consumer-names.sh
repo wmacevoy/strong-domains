@@ -1,7 +1,7 @@
 #!/bin/sh
 # tools/consumer-names.sh: no consumer is named under prover/ outside its history (REQ13/CON-1). A
 # consumer may be named only where a source must be checkable: prover/FINDINGS.md and prover/CHANGELOG.md
-# here (a changelog is history, and REQ13/CON-2's announcements name the consumer; the principal, 2026-12-17)
+# here (a changelog is history, and REQ15/CON-2's announcements name the consumer; the principal, 2026-12-17)
 # (and outside prover/, docs/ and commit messages); never in the prover's code, samples, tests, trusted files,
 # generated files or README (the owner, 2026-12-17: "yes, history only, do it", QUEUE row 68).
 # Reads the files git tracks under prover/; prints each line that names one and exits 1, else 0.

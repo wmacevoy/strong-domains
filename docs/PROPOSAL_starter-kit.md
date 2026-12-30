@@ -9,7 +9,7 @@ new project that adopted the guide without the prover. Line counts are from `wc 
 
 ## First, two collisions
 
-- **Scope.** `docs/REQUIREMENTS_v14.md`, *Scope decisions*, names the consumers the prover serves,
+- **Scope.** `docs/REQUIREMENTS_v15.md`, *Scope decisions*, names the consumers the prover serves,
   three of them. The next two (a security device and a record keeper) are in none of it, and a kit
   for "any project" is a promise the requirements do not make. A new version naming them, and the
   kit if it is accepted, is the owner's (SE1/R10, SE1/W14).
