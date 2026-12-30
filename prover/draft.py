@@ -101,6 +101,13 @@ def laws_kind(c, u):
     return re.search(r"\(%s_S : ([^)]+)\)" % re.escape(u), text).group(1)
 
 
+def laws_over(c, u):
+    """What U's ABI and laws are applied to, as what C owes says: its state, and a state of each domain
+    U's ABI is lent values of (`U_S D_S`; cxxtypes.over_states)."""
+    text = open("gen/%sOwed.lean" % c).read()
+    return re.search(r"\[%s\.ABI ([^\]]+)\]" % re.escape(u), text).group(1)
+
+
 def definitions(c, seen=None):
     """Every definition of the model of C, and of the models it imports (the classes it uses), by
     its full name: what a proof unfolds."""
@@ -225,7 +232,7 @@ def write(c, owed, unfold, left, path, second=frozenset(), loops=True):
          "namespace %s" % c, "namespace Proof", ""]
     us = laws_used(c)
     if us:      # of every state of each domain it uses that keeps that domain's laws, and those known
-        L += ["section"] + ["variable {%s_S : %s} [%s.ABI %s_S] [laws_%s : %s.Laws %s_S]" % (u, laws_kind(c, u), u, u, u, u, u) for u in us] + \
+        L += ["section"] + ["variable {%s_S : %s} [%s.ABI %s] [laws_%s : %s.Laws %s]" % (u, laws_kind(c, u), u, laws_over(c, u), u, u, laws_over(c, u)) for u in us] + \
              ["include %s" % " ".join("laws_%s" % u for u in us), ""]
     lemmas = {}
     for lp in counting_loops(c) if loops else []:

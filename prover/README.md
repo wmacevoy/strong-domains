@@ -1676,6 +1676,18 @@ No word declares the set: the namespace is the declaration.
   taken of that directory's text (`replay.py --staged`).
 - **Laws over laws.** A domain with laws that uses another keeps them over every state of that one that
   keeps its laws (`gen/DLawsOwed.lean`: `∀ U_S [U.ABI U_S] [U.Laws U_S], ...`), never over its model.
+- **A domain lent another's value has laws** (since 2026-12-30, branch `lent-domain`; the owner: "domains must allow
+  other domains as parameters, but reasoning about them it limited to the abi claims"). A domain whose ABI is lent
+  a value of another domain U to read (a `const U&` of a public method; `sample/borrow/pour.h`, lent two jars)
+  states laws: its ABI is over its own state and a state of U (`class ABI (S : Type) (U_S : outParam Type)`,
+  `call : S → U_S → ...`), and its laws speak of that value in U's own ABI words (`U.ABI.Inv`, `U.ABI.level`),
+  of every state of U (`gen/pourLaws.lean`, which imports `JarLaws` and nothing else of Jar). A user of it names U
+  too (`uses U`), and is proved of every state of U that keeps U's laws and every state of the domain that keeps
+  its own over that one (`(U_S : Type) [U.ABI U_S] [U.Laws U_S] (A_S : Type) [A.ABI A_S U_S] [A.Laws A_S U_S]`).
+  A function of the set may be handed such a value by the caller's own name of it (a parameter or a local of
+  that class), lent on. Refused, each saying so: a value of another domain given back or taken by a constructor;
+  one of a member of its own domain (its laws would name that one's model); a class template so lent. Not yet:
+  a value lent for writing (`U&`).
 - **An exchange** is a member of its ends' domain, since its claims name both: two ends (and their
   codec) of two namespaces, or of none, are refused.
 - **The comparison is a test, not a proof.** It runs the model beside the C++, so it needs each used

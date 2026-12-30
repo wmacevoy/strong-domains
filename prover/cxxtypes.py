@@ -101,14 +101,16 @@ class CipherT:
 #   seen       {class: [U, ...]}, the domains each class sees through their laws
 #   parts      {class: [U, ...]}, of those, the ones it has as fields: its structure is of their states
 #   templates  the names of the class templates among what the class uses
-NAMING = {"laws": {}, "seen": {}, "parts": {}, "templates": set()}
+#   over       {domain: [D, ...]}, of a domain seen through its laws, the domains whose values its ABI is
+#              lent (abi_names): its ABI and laws are over its own state and a state of each
+NAMING = {"laws": {}, "seen": {}, "parts": {}, "templates": set(), "over": {}}
 
 
 @contextmanager
-def naming(laws=None, seen=None, parts=None, templates=()):
+def naming(laws=None, seen=None, parts=None, templates=(), over=None):
     """NAMING, for what is written inside the `with`; as it was, after."""
     saved = dict(NAMING)
-    NAMING.update(laws=dict(laws or {}), seen=dict(seen or {}), parts=dict(parts or {}), templates=set(templates))
+    NAMING.update(laws=dict(laws or {}), seen=dict(seen or {}), parts=dict(parts or {}), templates=set(templates), over=dict(over or {}))
     try:
         yield
     finally:
@@ -121,7 +123,14 @@ def tree_naming(k, by_laws):
     are the tree's (Klass.seen_by_laws); `by_laws`, whether they are named so (a model, what is owed)
     or by their models (the comparison)."""
     seen = list(k.seen_by_laws)
-    return {"laws": {u: "%s_S" % u for u in seen} if by_laws else {}, "seen": {k.name: seen},
+    over = {u: abi_names(uk) for u, uk in k.uses.items() if u in seen and abi_names(uk)}
+    for u, ds in over.items():      # (a user of A holds the value it lends A: it names that value's domain itself)
+        for d in ds:
+            if d not in seen:
+                raise SystemExit("prooc: REFUSED: %s uses %s, whose ABI is lent a value of %s, and does not see %s through its "
+                                 "laws: say `uses %s` too (of a domain that states laws)" % (k.name, u, d, d, d))
+    seen = lent_first(seen, over)
+    return {"laws": {u: "%s_S" % u for u in seen} if by_laws else {}, "seen": {k.name: seen}, "over": over,
             "parts": {k.name: [u for u in seen if any(isinstance(f.type, ClassT) and f.type.k.name == u for f in k.fields)]},
             "templates": {u for u, uk in k.uses.items() if uk.generic}}
 
@@ -144,6 +153,36 @@ def dom_op(name, op):
     return "(%s.ABI.%s (S := %s))" % (name, op, v) if v else "%s.%s" % (name, op)
 
 
+def abi_names(k):
+    """The other domains whose values k's ABI is lent (a parameter of a public method that is a value of
+    another class), by name, in order: what k's ABI and laws are over, beside k's own state."""
+    out = []
+    for m in k.public:
+        for _, t in m.params:
+            if isinstance(t, ClassT) and t.k.name not in out:
+                out.append(t.k.name)
+    return out
+
+
+def lent_first(us, over=None):
+    """`us`, each domain after the domains its ABI is lent values of: a state is bound before what is over it."""
+    over, out = NAMING["over"] if over is None else over, []
+    def put(u):
+        for d in over.get(u, []):
+            if d in us and d not in out:
+                put(d)
+        if u not in out:
+            out.append(u)
+    for u in us:
+        put(u)
+    return out
+
+
+def over_states(u):
+    """The states U's ABI is over beside its own, as its ABI and laws are applied: ` D_S` for each domain it is lent values of."""
+    return "".join(" %s_S" % d for d in NAMING["over"].get(u, []))
+
+
 def state_kind(u):
     """What U_S is: a type; of a class template, a type of each type (`bounded_of_S T`)."""
     return "Type → Type" if u in NAMING["templates"] else "Type"
@@ -159,7 +198,7 @@ def given_binders(name):
     """What each of a class's definitions is given, where the class sees a domain U through its laws:
     the state `U_S` and its operations. Written into every definition, as a class template's type is,
     so that none depends on whether Lean finds U_S in its body."""
-    return "".join(" {%s_S : %s} [%s.ABI %s_S]" % (u, state_kind(u), u, u) for u in NAMING["seen"].get(name, []))
+    return "".join(" {%s_S : %s} [%s.ABI %s_S%s]" % (u, state_kind(u), u, u, over_states(u)) for u in lent_first(NAMING["seen"].get(name, [])))
 
 
 def given_args(name):
@@ -173,12 +212,12 @@ def seen_by_laws(uses, name=None):
     also each it reaches only through another (greater, Bounds through imp_greater), which is given
     to each of its definitions as well (given_binders)."""
     more = [u for u in NAMING["seen"].get(name, []) if u not in uses] if name else []
-    return [u for u in list(uses) + more if NAMING["laws"].get(u) == "%s_S" % u]
+    return lent_first([u for u in list(uses) + more if NAMING["laws"].get(u) == "%s_S" % u])
 
 
 def laws_binders(us):
     """`(U_S : Type) [U.ABI U_S] [U.Laws U_S]` for each domain seen through its laws."""
-    return " ".join("(%s_S : %s) [%s.ABI %s_S] [%s.Laws %s_S]" % (u, state_kind(u), u, u, u, u) for u in us)
+    return " ".join("(%s_S : %s) [%s.ABI %s_S%s] [%s.Laws %s_S%s]" % (u, state_kind(u), u, u, over_states(u), u, u, over_states(u)) for u in lent_first(us))
 
 
 def owed_over_laws(structure, us, fields):

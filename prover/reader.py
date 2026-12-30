@@ -1441,6 +1441,17 @@ class BodyReader:
             self.may_throw(c, m)
         given = []
         for a, (_, t) in zip(args, m.params):
+            if isinstance(t, ClassT):
+                # A value of another domain lent on, to read (`const U&`): by the caller's own name of it, a
+                # parameter or a local of that class. The function reads it as its own parameter is read, and
+                # keeps none of it (the borrow's rule, held where the function is read).
+                b = unparen(a)
+                ct = self.objects.get(self.decl_of(b)) if b.kind == CK.DECL_REF_EXPR else None
+                if ct is None or ct.k.name != t.k.name or ct.ga != t.ga:
+                    refuse(a, "a value of another class handed to a function of the set that is not the name of a parameter "
+                              "or a local of that class (it is lent on by its own name)")
+                given.append(self.local(b))
+                continue
             if not isinstance(t, Int) or int_of(a.type, a).width != t.width:
                 refuse(a, "an argument that is not the parameter's own type (a function of the set is handed numbers)")
             given.append(self.expr(a))
@@ -2248,6 +2259,8 @@ class BodyReader:
                     decls.append(consumes(bound_to(ObjDecl(named(v.spelling), u, args, ctor=by, place=where(v)), {"x": declared_at(v)}), made))
                     self.made[v] = decls[-1]
                     continue
+                if v.type.get_canonical().kind in (TK.LVALUEREFERENCE, TK.RVALUEREFERENCE):
+                    int_of(v.type, v)       # (refused: a reference kept in a local; of a class's value it was said as "no first value")
                 if len(init) != 1 and v not in self.filled:
                     refuse(v, "the local '%s' has no first value: it would begin as anything" % v.spelling)
                 t = typ(self.k, v.type, v)

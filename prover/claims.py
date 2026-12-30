@@ -64,7 +64,7 @@ import clang.cindex as ci
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from clang_edge import configure_libclang, probe   # noqa: E402
-from cxxtypes import LEAN_WORDS, convert, dom_op, dom_type, given_args, naming, owed_over_laws, seen_by_laws   # noqa: E402
+from cxxtypes import LEAN_WORDS, abi_names, convert, dom_op, dom_type, given_args, lent_first, naming, owed_over_laws, seen_by_laws   # noqa: E402
 import treefile   # noqa: E402
 
 
@@ -531,13 +531,20 @@ def main():
                          "through its laws alone (put the two in one namespace if they are one domain)" % (args.source, u))
             laws.append(u)
     proofs = len(read)
+    # (a domain whose ABI is lent another's values: its ABI and laws are over a state of that one too, cxxtypes.abi_names)
+    over = {u: abi_names(trees[u]) for u in laws if u in trees and abi_names(trees[u])}
+    for u, ds in over.items():
+        for d in ds:
+            if d not in laws:
+                sys.exit("proofs: REFUSED: %s names %s, whose ABI is lent a value of %s, which the claims do not see through its laws" % (args.source, u, d))
+    lent = abi_names(trees[args.klass])     # (of its own ABI: its laws speak of such a value by that domain's ABI, of a state of it)
     if laws_self:      # the same claims, of every state that has its operations (`S`): its laws
-        with naming(laws={args.klass: "S"}):
+        with naming(laws=dict({u: "%s_S" % u for u in lent}, **{args.klass: "S"})):
             lawful = [o for p in read for o in Owed(p, args.klass, fuelled, thrown).write()]
     # a domain seen through its laws: named by its ABI, of the state U_S
-    with naming(laws={u: "%s_S" % u for u in laws}, seen={args.klass: list(trees[args.klass].seen_by_laws)}):
+    with naming(laws={u: "%s_S" % u for u in laws}, seen={args.klass: lent_first(list(trees[args.klass].seen_by_laws), over)}, over=over):
         owed = [o for p in read for o in Owed(p, args.klass, fuelled, thrown).write()]
-        the_file(args, read, owed, laws, laws_self, lawful if laws_self else None, proofs)
+        the_file(args, read, owed, laws, laws_self, lawful if laws_self else None, proofs, lent)
 
 
 def names_used(read):
@@ -557,7 +564,7 @@ def names_used(read):
     return used
 
 
-def the_file(args, read, owed, laws, laws_self, lawful, proofs):
+def the_file(args, read, owed, laws, laws_self, lawful, proofs, lent=()):
     """Writes gen/CClaimsOwed.lean and gen/CClaims.uses (and, of a class with laws, gen/CLaws.claims.part)."""
     # the domains the file uses beside its own, whose models (or laws, of another domain's) it imports, in the order given
     used = names_used(read)
@@ -583,7 +590,8 @@ def the_file(args, read, owed, laws, laws_self, lawful, proofs):
     if laws_self:
         # A claim that names another domain of the set (Jar's of {Jar, fits}) is a claim of the set,
         # not of D alone: it is proved (DClaimsProof) but is not one of D's laws, which say D's ABI alone.
-        others = [w.split(":")[0] for w in args.also if w.split(":")[0] != args.klass]
+        # A value its ABI is lent is of another domain, and a claim that speaks of it by that domain's ABI is one of D's laws.
+        others = [w.split(":")[0] for w in args.also if w.split(":")[0] != args.klass and w.split(":")[0] not in lent]
         alone = lambda text: not any(re.search(r"(?<![\w.])%s\." % re.escape(u), text) for u in others)
         # (for laws.py, which writes them into DLaws.lean, each by its name: data, not Lean to be read back)
         part = [{"name": name, "what": what, "text": text} for name, what, text in [o for o in lawful if says(o) and alone(o[2])]]

@@ -1,0 +1,7 @@
+[
+ {
+  "name": "two_jars_take_what_each_has_room_for_loop2",
+  "what": "the loop over `want` at line 17: in every round",
+  "text": "∀ (n : BitVec 32) (want : BitVec 32), (∃ first'1, (Jar.ABI.new (S := Jar_S)) = some first'1 ∧ (∃ second'2, (Jar.ABI.new (S := Jar_S)) = some second'2 ∧ (∃ first'3, (Jar.ABI.add (S := Jar_S)) first'1 (n) = some (first'3, ()) ∧ ((∃ r'4 r'5, (pour.ABI.call (S := S)) (pour.ABI.raw (S := S)) (first'3) (second'2) (want) = some ((pour.ABI.raw (S := S)), r'4) ∧ (Jar.ABI.roomFor (S := Jar_S)) first'3 (want) = some (first'3, r'5) ∧ (r'4 ≥ r'5)) ∧ ((∃ r'6, (pour.ABI.call (S := S)) (pour.ABI.raw (S := S)) (first'3) (second'2) (want) = some ((pour.ABI.raw (S := S)), r'6) ∧ (r'6 ≤ want)) ∧ True)))))"
+ }
+]
