@@ -1,0 +1,3 @@
+lent/pair.h function Shift::pair
+uses Keg
+uses pull

@@ -1,0 +1,852 @@
+{
+ "tree": 2,
+ "class": "pull",
+ "klass": {
+  "~": "Klass",
+  "name": "pull",
+  "qual": "Tap::pull",
+  "place": "pull.subject.hpp:51:13",
+  "decl": "gen/pull.read.hpp:3212",
+  "is_function": true,
+  "fields": [],
+  "field": {
+   "~": "dict",
+   "items": []
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 0,
+    "name": "call",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": true
+    },
+    "place": "pull.subject.hpp:51:13",
+    "decl": "gen/pull.read.hpp:3212",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "keg",
+       {
+        "~": "ClassT",
+        "#": 1,
+        "k": {
+         "~": "Klass",
+         "#": 2,
+         "name": "Keg",
+         "qual": "Kegs::Keg",
+         "place": "pull.subject.hpp:26:7",
+         "decl": "gen/pull.read.hpp:2718",
+         "is_function": false,
+         "fields": [
+          {
+           "~": "Field",
+           "#": 3,
+           "name": "ml",
+           "type": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "count": null,
+           "chars": false,
+           "buffer": null,
+           "decl": "gen/pull.read.hpp:3135"
+          }
+         ],
+         "field": {
+          "~": "dict",
+          "items": [
+           [
+            "ml",
+            {
+             "~": "ref",
+             "to": 3
+            }
+           ]
+          ]
+         },
+         "constants": {
+          "~": "dict",
+          "items": [
+           [
+            "FULL",
+            2000
+           ]
+          ]
+         },
+         "constant_usrs": {
+          "~": "dict",
+          "items": [
+           [
+            "c:@N@Kegs@S@Keg@FULL",
+            "FULL"
+           ]
+          ]
+         },
+         "methods": [
+          {
+           "~": "Method",
+           "#": 4,
+           "name": "level",
+           "const": true,
+           "public": true,
+           "result": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "place": "pull.subject.hpp:33:12",
+           "decl": "gen/pull.read.hpp:2815",
+           "params": [],
+           "declared": [],
+           "lengths": {
+            "~": "dict",
+            "items": []
+           },
+           "lent": [],
+           "borrowed": [],
+           "body": {
+            "~": "Block",
+            "place": "pull.subject.hpp:33:35",
+            "parens": 0,
+            "stmts": [
+             {
+              "~": "Ret",
+              "place": "pull.subject.hpp:33:37",
+              "parens": 0,
+              "value": {
+               "~": "Conv",
+               "#": 5,
+               "place": "pull.subject.hpp:33:44",
+               "parens": 0,
+               "src": {
+                "~": "Int",
+                "width": 32,
+                "signed": false,
+                "is_bool": false
+               },
+               "dst": {
+                "~": "Int",
+                "width": 32,
+                "signed": false,
+                "is_bool": false
+               },
+               "e": {
+                "~": "Name",
+                "place": "pull.subject.hpp:33:44",
+                "parens": 0,
+                "x": "ml",
+                "what": "field",
+                "decl": "gen/pull.read.hpp:3135"
+               },
+               "cast": false,
+               "same": false
+              }
+             }
+            ]
+           },
+           "pre": [],
+           "tested": false,
+           "fuel": false,
+           "post": [],
+           "rec": false,
+           "throws": false,
+           "world": false,
+           "ends": false,
+           "words": [
+            "{",
+            "return",
+            "ml",
+            ";",
+            "}"
+           ],
+           "inits": [],
+           "unread": null,
+           "usr": "c:@N@Kegs@S@Keg@F@level#1",
+           "dtor": false,
+           "throws_said": null
+          },
+          {
+           "~": "Method",
+           "#": 6,
+           "name": "draw",
+           "const": false,
+           "public": true,
+           "result": null,
+           "place": "pull.subject.hpp:36:8",
+           "decl": "gen/pull.read.hpp:2901",
+           "params": [
+            {
+             "~": "tuple",
+             "items": [
+              "n",
+              {
+               "~": "Int",
+               "width": 32,
+               "signed": false,
+               "is_bool": false
+              }
+             ]
+            }
+           ],
+           "declared": [
+            "n"
+           ],
+           "lengths": {
+            "~": "dict",
+            "items": []
+           },
+           "lent": [],
+           "borrowed": [],
+           "body": {
+            "~": "Block",
+            "place": "pull.subject.hpp:36:47",
+            "parens": 0,
+            "stmts": [
+             {
+              "~": "Skip",
+              "place": "pull.subject.hpp:36:49",
+              "parens": 0
+             },
+             {
+              "~": "Set",
+              "place": "pull.subject.hpp:36:76",
+              "parens": 0,
+              "target": {
+               "~": "Name",
+               "place": "pull.subject.hpp:36:76",
+               "parens": 0,
+               "x": "ml",
+               "what": "field",
+               "decl": "gen/pull.read.hpp:3135"
+              },
+              "value": {
+               "~": "Bin",
+               "place": "pull.subject.hpp:36:81",
+               "parens": 0,
+               "op": "-",
+               "a": {
+                "~": "Conv",
+                "place": "pull.subject.hpp:36:81",
+                "parens": 0,
+                "src": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "dst": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "e": {
+                 "~": "Name",
+                 "place": "pull.subject.hpp:36:81",
+                 "parens": 0,
+                 "x": "ml",
+                 "what": "field",
+                 "decl": "gen/pull.read.hpp:3135"
+                },
+                "cast": false,
+                "same": true
+               },
+               "b": {
+                "~": "Conv",
+                "place": "pull.subject.hpp:36:86",
+                "parens": 0,
+                "src": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "dst": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "e": {
+                 "~": "Name",
+                 "place": "pull.subject.hpp:36:86",
+                 "parens": 0,
+                 "x": "n",
+                 "what": "param",
+                 "decl": "gen/pull.read.hpp:2916"
+                },
+                "cast": false,
+                "same": true
+               }
+              }
+             }
+            ]
+           },
+           "pre": [
+            {
+             "~": "Cmp",
+             "place": "pull.subject.hpp:36:60",
+             "parens": 0,
+             "op": "<=",
+             "a": {
+              "~": "Conv",
+              "place": "pull.subject.hpp:36:60",
+              "parens": 0,
+              "src": {
+               "~": "Int",
+               "width": 32,
+               "signed": false,
+               "is_bool": false
+              },
+              "dst": {
+               "~": "Int",
+               "width": 32,
+               "signed": false,
+               "is_bool": false
+              },
+              "e": {
+               "~": "Name",
+               "place": "pull.subject.hpp:36:60",
+               "parens": 0,
+               "x": "n",
+               "what": "param",
+               "decl": "gen/pull.read.hpp:2916"
+              },
+              "cast": false,
+              "same": true
+             },
+             "b": {
+              "~": "Getter",
+              "place": "pull.subject.hpp:36:65",
+              "parens": 0,
+              "method": "level",
+              "value": {
+               "~": "ref",
+               "to": 5
+              },
+              "decls": {
+               "~": "dict",
+               "items": [
+                [
+                 "method",
+                 "gen/pull.read.hpp:2815"
+                ]
+               ]
+              }
+             },
+             "signed": false
+            }
+           ],
+           "tested": false,
+           "fuel": false,
+           "post": [],
+           "rec": false,
+           "throws": false,
+           "world": false,
+           "ends": false,
+           "words": [
+            "{",
+            "prooc_pre",
+            "(",
+            "n",
+            "<=",
+            "level",
+            "(",
+            ")",
+            ")",
+            ";",
+            "ml",
+            "=",
+            "ml",
+            "-",
+            "n",
+            ";",
+            "}"
+           ],
+           "inits": [],
+           "unread": null,
+           "usr": "c:@N@Kegs@S@Keg@F@draw#i#",
+           "dtor": false,
+           "throws_said": null,
+           "param_decls": {
+            "~": "dict",
+            "items": [
+             [
+              "n",
+              "gen/pull.read.hpp:2916"
+             ]
+            ]
+           }
+          },
+          {
+           "~": "Method",
+           "#": 7,
+           "name": "fill",
+           "const": false,
+           "public": true,
+           "result": null,
+           "place": "pull.subject.hpp:38:8",
+           "decl": "gen/pull.read.hpp:2992",
+           "params": [],
+           "declared": [],
+           "lengths": {
+            "~": "dict",
+            "items": []
+           },
+           "lent": [],
+           "borrowed": [],
+           "body": {
+            "~": "Block",
+            "place": "pull.subject.hpp:38:24",
+            "parens": 0,
+            "stmts": [
+             {
+              "~": "Set",
+              "place": "pull.subject.hpp:38:26",
+              "parens": 0,
+              "target": {
+               "~": "Name",
+               "place": "pull.subject.hpp:38:26",
+               "parens": 0,
+               "x": "ml",
+               "what": "field",
+               "decl": "gen/pull.read.hpp:3135"
+              },
+              "value": {
+               "~": "Lit",
+               "place": "pull.subject.hpp:38:31",
+               "parens": 0,
+               "value": 2000,
+               "width": 32,
+               "written": null,
+               "converted": null
+              }
+             }
+            ]
+           },
+           "pre": [],
+           "tested": false,
+           "fuel": false,
+           "post": [],
+           "rec": false,
+           "throws": false,
+           "world": false,
+           "ends": false,
+           "words": [
+            "{",
+            "ml",
+            "=",
+            "FULL",
+            ";",
+            "}"
+           ],
+           "inits": [],
+           "unread": null,
+           "usr": "c:@N@Kegs@S@Keg@F@fill#",
+           "dtor": false,
+           "throws_said": null
+          }
+         ],
+         "public": [
+          {
+           "~": "ref",
+           "to": 4
+          },
+          {
+           "~": "ref",
+           "to": 6
+          },
+          {
+           "~": "ref",
+           "to": 7
+          }
+         ],
+         "gives": {
+          "~": "dict",
+          "items": []
+         },
+         "uses": {
+          "~": "dict",
+          "items": []
+         },
+         "ctors": [
+          {
+           "~": "Method",
+           "name": "new",
+           "const": false,
+           "public": true,
+           "result": null,
+           "place": "pull.subject.hpp:31:3",
+           "decl": "gen/pull.read.hpp:2772",
+           "params": [],
+           "declared": [],
+           "lengths": {
+            "~": "dict",
+            "items": []
+           },
+           "lent": [],
+           "borrowed": [],
+           "body": {
+            "~": "Block",
+            "place": "pull.subject.hpp:31:31",
+            "parens": 0,
+            "stmts": []
+           },
+           "pre": [],
+           "tested": false,
+           "fuel": false,
+           "post": [],
+           "rec": false,
+           "throws": false,
+           "world": false,
+           "ends": false,
+           "words": [
+            "{",
+            "}"
+           ],
+           "inits": [
+            {
+             "~": "Init",
+             "place": "pull.subject.hpp:31:20",
+             "parens": 0,
+             "field": "ml",
+             "value": {
+              "~": "Lit",
+              "place": "pull.subject.hpp:31:24",
+              "parens": 0,
+              "value": 2000,
+              "width": 32,
+              "written": null,
+              "converted": null
+             },
+             "decls": {
+              "~": "dict",
+              "items": [
+               [
+                "field",
+                "gen/pull.read.hpp:3135"
+               ]
+              ]
+             }
+            }
+           ],
+           "unread": null,
+           "usr": "c:@N@Kegs@S@Keg@F@Keg#",
+           "dtor": false,
+           "throws_said": null
+          }
+         ],
+         "factories": [],
+         "only": false,
+         "handles": {
+          "~": "set",
+          "items": []
+         },
+         "inv": {
+          "~": "Cmp",
+          "place": "pull.subject.hpp:41:35",
+          "parens": 0,
+          "op": "<=",
+          "a": {
+           "~": "Conv",
+           "place": "pull.subject.hpp:41:35",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "pull.subject.hpp:41:35",
+            "parens": 0,
+            "x": "ml",
+            "what": "field",
+            "decl": "gen/pull.read.hpp:3135"
+           },
+           "cast": false,
+           "same": false
+          },
+          "b": {
+           "~": "Lit",
+           "place": "pull.subject.hpp:41:41",
+           "parens": 0,
+           "value": 2000,
+           "width": 32,
+           "written": null,
+           "converted": null
+          },
+          "signed": false
+         },
+         "inv_words": [
+          "{",
+          "return",
+          "ml",
+          "<=",
+          "FULL",
+          ";",
+          "}"
+         ],
+         "usr": "c:@N@Kegs@S@Keg"
+        },
+        "at": null,
+        "qual": "Kegs::Keg",
+        "ga": ""
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "keg"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [
+     "keg"
+    ],
+    "borrowed": [
+     "keg"
+    ],
+    "body": {
+     "~": "Block",
+     "place": "pull.subject.hpp:52:1",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "pull.subject.hpp:53:3",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "pull.subject.hpp:53:8",
+        "parens": 0,
+        "op": "<",
+        "a": {
+         "~": "OtherCall",
+         "place": "pull.subject.hpp:53:8",
+         "parens": 0,
+         "obj": "keg",
+         "klass": {
+          "~": "ref",
+          "to": 1
+         },
+         "method": {
+          "~": "ref",
+          "to": 4
+         },
+         "args": [],
+         "fn": false,
+         "field": false,
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "obj",
+            "gen/pull.read.hpp:3229"
+           ]
+          ]
+         }
+        },
+        "b": {
+         "~": "Lit",
+         "place": "pull.subject.hpp:53:22",
+         "parens": 0,
+         "value": 250,
+         "width": 32,
+         "written": "250",
+         "converted": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Ret",
+        "place": "pull.subject.hpp:53:28",
+        "parens": 0,
+        "value": {
+         "~": "Truth",
+         "place": "pull.subject.hpp:53:35",
+         "parens": 0,
+         "value": false
+        }
+       },
+       "other": null
+      },
+      {
+       "~": "LocalDo",
+       "place": "pull.subject.hpp:54:3",
+       "parens": 0,
+       "x": "keg",
+       "klass": {
+        "~": "ref",
+        "to": 1
+       },
+       "method": {
+        "~": "ref",
+        "to": 6
+       },
+       "args": [
+        {
+         "~": "Lit",
+         "place": "pull.subject.hpp:54:13",
+         "parens": 0,
+         "value": 250,
+         "width": 32,
+         "written": "250",
+         "converted": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         }
+        }
+       ],
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/pull.read.hpp:3229"
+         ]
+        ]
+       }
+      },
+      {
+       "~": "Ret",
+       "place": "pull.subject.hpp:55:3",
+       "parens": 0,
+       "value": {
+        "~": "Truth",
+        "place": "pull.subject.hpp:55:10",
+        "parens": 0,
+        "value": true
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "keg",
+     ".",
+     "level",
+     "(",
+     ")",
+     "<",
+     "250",
+     ")",
+     "return",
+     "false",
+     ";",
+     "keg",
+     ".",
+     "draw",
+     "(",
+     "250",
+     ")",
+     ";",
+     "return",
+     "true",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Tap@F@pull#&$@N@Kegs@S@Keg#",
+    "dtor": false,
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "keg",
+       "gen/pull.read.hpp:3229"
+      ]
+     ]
+    }
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 0
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": [
+    [
+     "Keg",
+     {
+      "~": "ref",
+      "to": 2
+     }
+    ]
+   ]
+  },
+  "ctors": [],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": null,
+  "inv_words": [],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  },
+  "seen_by_laws": [
+   "Keg"
+  ],
+  "laws_self": true,
+  "said": "Tap::pull, lines 14 to 19 of pull.h",
+  "header": "pull.read.hpp"
+ }
+}

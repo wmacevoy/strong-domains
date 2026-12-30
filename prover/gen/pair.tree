@@ -1,0 +1,1097 @@
+{
+ "tree": 2,
+ "class": "pair",
+ "klass": {
+  "~": "Klass",
+  "name": "pair",
+  "qual": "Shift::pair",
+  "place": "pair.subject.hpp:62:13",
+  "decl": "gen/pair.read.hpp:3419",
+  "is_function": true,
+  "fields": [],
+  "field": {
+   "~": "dict",
+   "items": []
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 0,
+    "name": "call",
+    "const": true,
+    "public": true,
+    "result": null,
+    "place": "pair.subject.hpp:62:13",
+    "decl": "gen/pair.read.hpp:3419",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "keg",
+       {
+        "~": "ClassT",
+        "k": {
+         "~": "Klass",
+         "#": 1,
+         "name": "Keg",
+         "qual": "Kegs::Keg",
+         "place": "pair.subject.hpp:26:7",
+         "decl": "gen/pair.read.hpp:2720",
+         "is_function": false,
+         "fields": [
+          {
+           "~": "Field",
+           "#": 2,
+           "name": "ml",
+           "type": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "count": null,
+           "chars": false,
+           "buffer": null,
+           "decl": "gen/pair.read.hpp:3137"
+          }
+         ],
+         "field": {
+          "~": "dict",
+          "items": [
+           [
+            "ml",
+            {
+             "~": "ref",
+             "to": 2
+            }
+           ]
+          ]
+         },
+         "constants": {
+          "~": "dict",
+          "items": [
+           [
+            "FULL",
+            2000
+           ]
+          ]
+         },
+         "constant_usrs": {
+          "~": "dict",
+          "items": [
+           [
+            "c:@N@Kegs@S@Keg@FULL",
+            "FULL"
+           ]
+          ]
+         },
+         "methods": [
+          {
+           "~": "Method",
+           "#": 3,
+           "name": "level",
+           "const": true,
+           "public": true,
+           "result": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "place": "pair.subject.hpp:33:12",
+           "decl": "gen/pair.read.hpp:2817",
+           "params": [],
+           "declared": [],
+           "lengths": {
+            "~": "dict",
+            "items": []
+           },
+           "lent": [],
+           "borrowed": [],
+           "body": {
+            "~": "Block",
+            "place": "pair.subject.hpp:33:35",
+            "parens": 0,
+            "stmts": [
+             {
+              "~": "Ret",
+              "place": "pair.subject.hpp:33:37",
+              "parens": 0,
+              "value": {
+               "~": "Conv",
+               "#": 4,
+               "place": "pair.subject.hpp:33:44",
+               "parens": 0,
+               "src": {
+                "~": "Int",
+                "width": 32,
+                "signed": false,
+                "is_bool": false
+               },
+               "dst": {
+                "~": "Int",
+                "width": 32,
+                "signed": false,
+                "is_bool": false
+               },
+               "e": {
+                "~": "Name",
+                "place": "pair.subject.hpp:33:44",
+                "parens": 0,
+                "x": "ml",
+                "what": "field",
+                "decl": "gen/pair.read.hpp:3137"
+               },
+               "cast": false,
+               "same": false
+              }
+             }
+            ]
+           },
+           "pre": [],
+           "tested": false,
+           "fuel": false,
+           "post": [],
+           "rec": false,
+           "throws": false,
+           "world": false,
+           "ends": false,
+           "words": [
+            "{",
+            "return",
+            "ml",
+            ";",
+            "}"
+           ],
+           "inits": [],
+           "unread": null,
+           "usr": "c:@N@Kegs@S@Keg@F@level#1",
+           "dtor": false,
+           "throws_said": null
+          },
+          {
+           "~": "Method",
+           "#": 5,
+           "name": "draw",
+           "const": false,
+           "public": true,
+           "result": null,
+           "place": "pair.subject.hpp:36:8",
+           "decl": "gen/pair.read.hpp:2903",
+           "params": [
+            {
+             "~": "tuple",
+             "items": [
+              "n",
+              {
+               "~": "Int",
+               "width": 32,
+               "signed": false,
+               "is_bool": false
+              }
+             ]
+            }
+           ],
+           "declared": [
+            "n"
+           ],
+           "lengths": {
+            "~": "dict",
+            "items": []
+           },
+           "lent": [],
+           "borrowed": [],
+           "body": {
+            "~": "Block",
+            "place": "pair.subject.hpp:36:47",
+            "parens": 0,
+            "stmts": [
+             {
+              "~": "Skip",
+              "place": "pair.subject.hpp:36:49",
+              "parens": 0
+             },
+             {
+              "~": "Set",
+              "place": "pair.subject.hpp:36:76",
+              "parens": 0,
+              "target": {
+               "~": "Name",
+               "place": "pair.subject.hpp:36:76",
+               "parens": 0,
+               "x": "ml",
+               "what": "field",
+               "decl": "gen/pair.read.hpp:3137"
+              },
+              "value": {
+               "~": "Bin",
+               "place": "pair.subject.hpp:36:81",
+               "parens": 0,
+               "op": "-",
+               "a": {
+                "~": "Conv",
+                "place": "pair.subject.hpp:36:81",
+                "parens": 0,
+                "src": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "dst": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "e": {
+                 "~": "Name",
+                 "place": "pair.subject.hpp:36:81",
+                 "parens": 0,
+                 "x": "ml",
+                 "what": "field",
+                 "decl": "gen/pair.read.hpp:3137"
+                },
+                "cast": false,
+                "same": true
+               },
+               "b": {
+                "~": "Conv",
+                "place": "pair.subject.hpp:36:86",
+                "parens": 0,
+                "src": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "dst": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "e": {
+                 "~": "Name",
+                 "place": "pair.subject.hpp:36:86",
+                 "parens": 0,
+                 "x": "n",
+                 "what": "param",
+                 "decl": "gen/pair.read.hpp:2918"
+                },
+                "cast": false,
+                "same": true
+               }
+              }
+             }
+            ]
+           },
+           "pre": [
+            {
+             "~": "Cmp",
+             "place": "pair.subject.hpp:36:60",
+             "parens": 0,
+             "op": "<=",
+             "a": {
+              "~": "Conv",
+              "place": "pair.subject.hpp:36:60",
+              "parens": 0,
+              "src": {
+               "~": "Int",
+               "width": 32,
+               "signed": false,
+               "is_bool": false
+              },
+              "dst": {
+               "~": "Int",
+               "width": 32,
+               "signed": false,
+               "is_bool": false
+              },
+              "e": {
+               "~": "Name",
+               "place": "pair.subject.hpp:36:60",
+               "parens": 0,
+               "x": "n",
+               "what": "param",
+               "decl": "gen/pair.read.hpp:2918"
+              },
+              "cast": false,
+              "same": true
+             },
+             "b": {
+              "~": "Getter",
+              "place": "pair.subject.hpp:36:65",
+              "parens": 0,
+              "method": "level",
+              "value": {
+               "~": "ref",
+               "to": 4
+              },
+              "decls": {
+               "~": "dict",
+               "items": [
+                [
+                 "method",
+                 "gen/pair.read.hpp:2817"
+                ]
+               ]
+              }
+             },
+             "signed": false
+            }
+           ],
+           "tested": false,
+           "fuel": false,
+           "post": [],
+           "rec": false,
+           "throws": false,
+           "world": false,
+           "ends": false,
+           "words": [
+            "{",
+            "prooc_pre",
+            "(",
+            "n",
+            "<=",
+            "level",
+            "(",
+            ")",
+            ")",
+            ";",
+            "ml",
+            "=",
+            "ml",
+            "-",
+            "n",
+            ";",
+            "}"
+           ],
+           "inits": [],
+           "unread": null,
+           "usr": "c:@N@Kegs@S@Keg@F@draw#i#",
+           "dtor": false,
+           "throws_said": null,
+           "param_decls": {
+            "~": "dict",
+            "items": [
+             [
+              "n",
+              "gen/pair.read.hpp:2918"
+             ]
+            ]
+           }
+          },
+          {
+           "~": "Method",
+           "#": 6,
+           "name": "fill",
+           "const": false,
+           "public": true,
+           "result": null,
+           "place": "pair.subject.hpp:38:8",
+           "decl": "gen/pair.read.hpp:2994",
+           "params": [],
+           "declared": [],
+           "lengths": {
+            "~": "dict",
+            "items": []
+           },
+           "lent": [],
+           "borrowed": [],
+           "body": {
+            "~": "Block",
+            "place": "pair.subject.hpp:38:24",
+            "parens": 0,
+            "stmts": [
+             {
+              "~": "Set",
+              "place": "pair.subject.hpp:38:26",
+              "parens": 0,
+              "target": {
+               "~": "Name",
+               "place": "pair.subject.hpp:38:26",
+               "parens": 0,
+               "x": "ml",
+               "what": "field",
+               "decl": "gen/pair.read.hpp:3137"
+              },
+              "value": {
+               "~": "Lit",
+               "place": "pair.subject.hpp:38:31",
+               "parens": 0,
+               "value": 2000,
+               "width": 32,
+               "written": null,
+               "converted": null
+              }
+             }
+            ]
+           },
+           "pre": [],
+           "tested": false,
+           "fuel": false,
+           "post": [],
+           "rec": false,
+           "throws": false,
+           "world": false,
+           "ends": false,
+           "words": [
+            "{",
+            "ml",
+            "=",
+            "FULL",
+            ";",
+            "}"
+           ],
+           "inits": [],
+           "unread": null,
+           "usr": "c:@N@Kegs@S@Keg@F@fill#",
+           "dtor": false,
+           "throws_said": null
+          }
+         ],
+         "public": [
+          {
+           "~": "ref",
+           "to": 3
+          },
+          {
+           "~": "ref",
+           "to": 5
+          },
+          {
+           "~": "ref",
+           "to": 6
+          }
+         ],
+         "gives": {
+          "~": "dict",
+          "items": []
+         },
+         "uses": {
+          "~": "dict",
+          "items": []
+         },
+         "ctors": [
+          {
+           "~": "Method",
+           "name": "new",
+           "const": false,
+           "public": true,
+           "result": null,
+           "place": "pair.subject.hpp:31:3",
+           "decl": "gen/pair.read.hpp:2774",
+           "params": [],
+           "declared": [],
+           "lengths": {
+            "~": "dict",
+            "items": []
+           },
+           "lent": [],
+           "borrowed": [],
+           "body": {
+            "~": "Block",
+            "place": "pair.subject.hpp:31:31",
+            "parens": 0,
+            "stmts": []
+           },
+           "pre": [],
+           "tested": false,
+           "fuel": false,
+           "post": [],
+           "rec": false,
+           "throws": false,
+           "world": false,
+           "ends": false,
+           "words": [
+            "{",
+            "}"
+           ],
+           "inits": [
+            {
+             "~": "Init",
+             "place": "pair.subject.hpp:31:20",
+             "parens": 0,
+             "field": "ml",
+             "value": {
+              "~": "Lit",
+              "place": "pair.subject.hpp:31:24",
+              "parens": 0,
+              "value": 2000,
+              "width": 32,
+              "written": null,
+              "converted": null
+             },
+             "decls": {
+              "~": "dict",
+              "items": [
+               [
+                "field",
+                "gen/pair.read.hpp:3137"
+               ]
+              ]
+             }
+            }
+           ],
+           "unread": null,
+           "usr": "c:@N@Kegs@S@Keg@F@Keg#",
+           "dtor": false,
+           "throws_said": null
+          }
+         ],
+         "factories": [],
+         "only": false,
+         "handles": {
+          "~": "set",
+          "items": []
+         },
+         "inv": {
+          "~": "Cmp",
+          "place": "pair.subject.hpp:41:35",
+          "parens": 0,
+          "op": "<=",
+          "a": {
+           "~": "Conv",
+           "place": "pair.subject.hpp:41:35",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "pair.subject.hpp:41:35",
+            "parens": 0,
+            "x": "ml",
+            "what": "field",
+            "decl": "gen/pair.read.hpp:3137"
+           },
+           "cast": false,
+           "same": false
+          },
+          "b": {
+           "~": "Lit",
+           "place": "pair.subject.hpp:41:41",
+           "parens": 0,
+           "value": 2000,
+           "width": 32,
+           "written": null,
+           "converted": null
+          },
+          "signed": false
+         },
+         "inv_words": [
+          "{",
+          "return",
+          "ml",
+          "<=",
+          "FULL",
+          ";",
+          "}"
+         ],
+         "usr": "c:@N@Kegs@S@Keg"
+        },
+        "at": null,
+        "qual": "Kegs::Keg",
+        "ga": ""
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "keg"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [
+     "keg"
+    ],
+    "borrowed": [
+     "keg"
+    ],
+    "body": {
+     "~": "Block",
+     "place": "pair.subject.hpp:63:1",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "FnDo",
+       "place": "pair.subject.hpp:64:3",
+       "parens": 0,
+       "call": {
+        "~": "OtherCall",
+        "place": "pair.subject.hpp:64:3",
+        "parens": 0,
+        "obj": "pull",
+        "klass": {
+         "~": "ClassT",
+         "k": {
+          "~": "Klass",
+          "#": 7,
+          "name": "pull",
+          "qual": "Tap::pull",
+          "place": "pair.subject.hpp:51:13",
+          "decl": "gen/pair.read.hpp:3235",
+          "is_function": true,
+          "fields": [],
+          "field": {
+           "~": "dict",
+           "items": []
+          },
+          "constants": {
+           "~": "dict",
+           "items": []
+          },
+          "constant_usrs": {
+           "~": "dict",
+           "items": []
+          },
+          "methods": [
+           {
+            "~": "Method",
+            "#": 8,
+            "name": "call",
+            "const": true,
+            "public": true,
+            "result": {
+             "~": "Int",
+             "width": 8,
+             "signed": false,
+             "is_bool": true
+            },
+            "place": "pair.subject.hpp:51:13",
+            "decl": "gen/pair.read.hpp:3235",
+            "params": [
+             {
+              "~": "tuple",
+              "items": [
+               "keg",
+               {
+                "~": "ClassT",
+                "#": 9,
+                "k": {
+                 "~": "ref",
+                 "to": 1
+                },
+                "at": null,
+                "qual": "Kegs::Keg",
+                "ga": ""
+               }
+              ]
+             }
+            ],
+            "declared": [
+             "keg"
+            ],
+            "lengths": {
+             "~": "dict",
+             "items": []
+            },
+            "lent": [
+             "keg"
+            ],
+            "borrowed": [
+             "keg"
+            ],
+            "body": {
+             "~": "Block",
+             "place": "pair.subject.hpp:52:1",
+             "parens": 0,
+             "stmts": [
+              {
+               "~": "Ite",
+               "place": "pair.subject.hpp:53:3",
+               "parens": 0,
+               "c": {
+                "~": "Cmp",
+                "place": "pair.subject.hpp:53:8",
+                "parens": 0,
+                "op": "<",
+                "a": {
+                 "~": "OtherCall",
+                 "place": "pair.subject.hpp:53:8",
+                 "parens": 0,
+                 "obj": "keg",
+                 "klass": {
+                  "~": "ref",
+                  "to": 9
+                 },
+                 "method": {
+                  "~": "ref",
+                  "to": 3
+                 },
+                 "args": [],
+                 "fn": false,
+                 "field": false,
+                 "decls": {
+                  "~": "dict",
+                  "items": [
+                   [
+                    "obj",
+                    "gen/pair.read.hpp:3252"
+                   ]
+                  ]
+                 }
+                },
+                "b": {
+                 "~": "Lit",
+                 "place": "pair.subject.hpp:53:22",
+                 "parens": 0,
+                 "value": 250,
+                 "width": 32,
+                 "written": "250",
+                 "converted": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 }
+                },
+                "signed": false
+               },
+               "then": {
+                "~": "Ret",
+                "place": "pair.subject.hpp:53:28",
+                "parens": 0,
+                "value": {
+                 "~": "Truth",
+                 "place": "pair.subject.hpp:53:35",
+                 "parens": 0,
+                 "value": false
+                }
+               },
+               "other": null
+              },
+              {
+               "~": "LocalDo",
+               "place": "pair.subject.hpp:54:3",
+               "parens": 0,
+               "x": "keg",
+               "klass": {
+                "~": "ref",
+                "to": 9
+               },
+               "method": {
+                "~": "ref",
+                "to": 5
+               },
+               "args": [
+                {
+                 "~": "Lit",
+                 "place": "pair.subject.hpp:54:13",
+                 "parens": 0,
+                 "value": 250,
+                 "width": 32,
+                 "written": "250",
+                 "converted": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 }
+                }
+               ],
+               "decls": {
+                "~": "dict",
+                "items": [
+                 [
+                  "x",
+                  "gen/pair.read.hpp:3252"
+                 ]
+                ]
+               }
+              },
+              {
+               "~": "Ret",
+               "place": "pair.subject.hpp:55:3",
+               "parens": 0,
+               "value": {
+                "~": "Truth",
+                "place": "pair.subject.hpp:55:10",
+                "parens": 0,
+                "value": true
+               }
+              }
+             ]
+            },
+            "pre": [],
+            "tested": false,
+            "fuel": false,
+            "post": [],
+            "rec": false,
+            "throws": false,
+            "world": false,
+            "ends": false,
+            "words": [
+             "{",
+             "if",
+             "(",
+             "keg",
+             ".",
+             "level",
+             "(",
+             ")",
+             "<",
+             "250",
+             ")",
+             "return",
+             "false",
+             ";",
+             "keg",
+             ".",
+             "draw",
+             "(",
+             "250",
+             ")",
+             ";",
+             "return",
+             "true",
+             ";",
+             "}"
+            ],
+            "inits": [],
+            "unread": null,
+            "usr": "c:@N@Tap@F@pull#&$@N@Kegs@S@Keg#",
+            "dtor": false,
+            "throws_said": null,
+            "param_decls": {
+             "~": "dict",
+             "items": [
+              [
+               "keg",
+               "gen/pair.read.hpp:3252"
+              ]
+             ]
+            }
+           }
+          ],
+          "public": [
+           {
+            "~": "ref",
+            "to": 8
+           }
+          ],
+          "gives": {
+           "~": "dict",
+           "items": []
+          },
+          "uses": {
+           "~": "dict",
+           "items": [
+            [
+             "Keg",
+             {
+              "~": "ref",
+              "to": 1
+             }
+            ]
+           ]
+          },
+          "ctors": [],
+          "factories": [],
+          "only": false,
+          "handles": {
+           "~": "set",
+           "items": []
+          },
+          "inv": null,
+          "inv_words": []
+         },
+         "at": null,
+         "qual": "Tap::pull",
+         "ga": ""
+        },
+        "method": {
+         "~": "ref",
+         "to": 8
+        },
+        "args": [
+         {
+          "~": "Name",
+          "place": "pair.subject.hpp:64:14",
+          "parens": 0,
+          "x": "keg",
+          "what": "param",
+          "decl": "gen/pair.read.hpp:3436"
+         }
+        ],
+        "fn": true,
+        "field": false,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "obj",
+           "gen/pair.read.hpp:3235"
+          ]
+         ]
+        }
+       },
+       "lent": [
+        "keg"
+       ]
+      },
+      {
+       "~": "FnDo",
+       "place": "pair.subject.hpp:65:3",
+       "parens": 0,
+       "call": {
+        "~": "OtherCall",
+        "place": "pair.subject.hpp:65:3",
+        "parens": 0,
+        "obj": "pull",
+        "klass": {
+         "~": "ClassT",
+         "k": {
+          "~": "ref",
+          "to": 7
+         },
+         "at": null,
+         "qual": "Tap::pull",
+         "ga": ""
+        },
+        "method": {
+         "~": "ref",
+         "to": 8
+        },
+        "args": [
+         {
+          "~": "Name",
+          "place": "pair.subject.hpp:65:14",
+          "parens": 0,
+          "x": "keg",
+          "what": "param",
+          "decl": "gen/pair.read.hpp:3436"
+         }
+        ],
+        "fn": true,
+        "field": false,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "obj",
+           "gen/pair.read.hpp:3235"
+          ]
+         ]
+        }
+       },
+       "lent": [
+        "keg"
+       ]
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "Tap",
+     "::",
+     "pull",
+     "(",
+     "keg",
+     ")",
+     ";",
+     "Tap",
+     "::",
+     "pull",
+     "(",
+     "keg",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Shift@F@pair#&$@N@Kegs@S@Keg#",
+    "dtor": false,
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "keg",
+       "gen/pair.read.hpp:3436"
+      ]
+     ]
+    }
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 0
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": [
+    [
+     "Keg",
+     {
+      "~": "ref",
+      "to": 1
+     }
+    ],
+    [
+     "pull",
+     {
+      "~": "ref",
+      "to": 7
+     }
+    ]
+   ]
+  },
+  "ctors": [],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": null,
+  "inv_words": [],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  },
+  "seen_by_laws": [
+   "Keg",
+   "pull"
+  ],
+  "laws_self": false,
+  "said": "Shift::pair, lines 14 to 18 of pair.h",
+  "header": "pair.read.hpp"
+ }
+}

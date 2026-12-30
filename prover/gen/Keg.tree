@@ -1,0 +1,581 @@
+{
+ "tree": 2,
+ "class": "Keg",
+ "klass": {
+  "~": "Klass",
+  "name": "Keg",
+  "qual": "Kegs::Keg",
+  "place": "Keg.subject.hpp:26:7",
+  "decl": "gen/Keg.read.hpp:2694",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "ml",
+    "type": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Keg.read.hpp:3111"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "ml",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": [
+    [
+     "FULL",
+     2000
+    ]
+   ]
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": [
+    [
+     "c:@N@Kegs@S@Keg@FULL",
+     "FULL"
+    ]
+   ]
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 1,
+    "name": "level",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Keg.subject.hpp:33:12",
+    "decl": "gen/Keg.read.hpp:2791",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Keg.subject.hpp:33:35",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Keg.subject.hpp:33:37",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "#": 2,
+        "place": "Keg.subject.hpp:33:44",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Keg.subject.hpp:33:44",
+         "parens": 0,
+         "x": "ml",
+         "what": "field",
+         "decl": "gen/Keg.read.hpp:3111"
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "ml",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Kegs@S@Keg@F@level#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 3,
+    "name": "draw",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Keg.subject.hpp:36:8",
+    "decl": "gen/Keg.read.hpp:2877",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "n",
+       {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "n"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Keg.subject.hpp:36:47",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Skip",
+       "place": "Keg.subject.hpp:36:49",
+       "parens": 0
+      },
+      {
+       "~": "Set",
+       "place": "Keg.subject.hpp:36:76",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Keg.subject.hpp:36:76",
+        "parens": 0,
+        "x": "ml",
+        "what": "field",
+        "decl": "gen/Keg.read.hpp:3111"
+       },
+       "value": {
+        "~": "Bin",
+        "place": "Keg.subject.hpp:36:81",
+        "parens": 0,
+        "op": "-",
+        "a": {
+         "~": "Conv",
+         "place": "Keg.subject.hpp:36:81",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Keg.subject.hpp:36:81",
+          "parens": 0,
+          "x": "ml",
+          "what": "field",
+          "decl": "gen/Keg.read.hpp:3111"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Conv",
+         "place": "Keg.subject.hpp:36:86",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Keg.subject.hpp:36:86",
+          "parens": 0,
+          "x": "n",
+          "what": "param",
+          "decl": "gen/Keg.read.hpp:2892"
+         },
+         "cast": false,
+         "same": true
+        }
+       }
+      }
+     ]
+    },
+    "pre": [
+     {
+      "~": "Cmp",
+      "place": "Keg.subject.hpp:36:60",
+      "parens": 0,
+      "op": "<=",
+      "a": {
+       "~": "Conv",
+       "place": "Keg.subject.hpp:36:60",
+       "parens": 0,
+       "src": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       },
+       "dst": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       },
+       "e": {
+        "~": "Name",
+        "place": "Keg.subject.hpp:36:60",
+        "parens": 0,
+        "x": "n",
+        "what": "param",
+        "decl": "gen/Keg.read.hpp:2892"
+       },
+       "cast": false,
+       "same": true
+      },
+      "b": {
+       "~": "Getter",
+       "place": "Keg.subject.hpp:36:65",
+       "parens": 0,
+       "method": "level",
+       "value": {
+        "~": "ref",
+        "to": 2
+       },
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "method",
+          "gen/Keg.read.hpp:2791"
+         ]
+        ]
+       }
+      },
+      "signed": false
+     }
+    ],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "prooc_pre",
+     "(",
+     "n",
+     "<=",
+     "level",
+     "(",
+     ")",
+     ")",
+     ";",
+     "ml",
+     "=",
+     "ml",
+     "-",
+     "n",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Kegs@S@Keg@F@draw#i#",
+    "dtor": false,
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "n",
+       "gen/Keg.read.hpp:2892"
+      ]
+     ]
+    }
+   },
+   {
+    "~": "Method",
+    "#": 4,
+    "name": "fill",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Keg.subject.hpp:38:8",
+    "decl": "gen/Keg.read.hpp:2968",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Keg.subject.hpp:38:24",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Set",
+       "place": "Keg.subject.hpp:38:26",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Keg.subject.hpp:38:26",
+        "parens": 0,
+        "x": "ml",
+        "what": "field",
+        "decl": "gen/Keg.read.hpp:3111"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Keg.subject.hpp:38:31",
+        "parens": 0,
+        "value": 2000,
+        "width": 32,
+        "written": null,
+        "converted": null
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "ml",
+     "=",
+     "FULL",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Kegs@S@Keg@F@fill#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 1
+   },
+   {
+    "~": "ref",
+    "to": 3
+   },
+   {
+    "~": "ref",
+    "to": 4
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Keg.subject.hpp:31:3",
+    "decl": "gen/Keg.read.hpp:2748",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Keg.subject.hpp:31:31",
+     "parens": 0,
+     "stmts": []
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "}"
+    ],
+    "inits": [
+     {
+      "~": "Init",
+      "place": "Keg.subject.hpp:31:20",
+      "parens": 0,
+      "field": "ml",
+      "value": {
+       "~": "Lit",
+       "place": "Keg.subject.hpp:31:24",
+       "parens": 0,
+       "value": 2000,
+       "width": 32,
+       "written": null,
+       "converted": null
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Keg.read.hpp:3111"
+        ]
+       ]
+      }
+     }
+    ],
+    "unread": null,
+    "usr": "c:@N@Kegs@S@Keg@F@Keg#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Cmp",
+   "place": "Keg.subject.hpp:41:35",
+   "parens": 0,
+   "op": "<=",
+   "a": {
+    "~": "Conv",
+    "place": "Keg.subject.hpp:41:35",
+    "parens": 0,
+    "src": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "dst": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "e": {
+     "~": "Name",
+     "place": "Keg.subject.hpp:41:35",
+     "parens": 0,
+     "x": "ml",
+     "what": "field",
+     "decl": "gen/Keg.read.hpp:3111"
+    },
+    "cast": false,
+    "same": false
+   },
+   "b": {
+    "~": "Lit",
+    "place": "Keg.subject.hpp:41:41",
+    "parens": 0,
+    "value": 2000,
+    "width": 32,
+    "written": null,
+    "converted": null
+   },
+   "signed": false
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "ml",
+   "<=",
+   "FULL",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  },
+  "seen_by_laws": [],
+  "laws_self": true,
+  "said": "Kegs::Keg, lines 15 to 34 of keg.h",
+  "header": "Keg.read.hpp"
+ }
+}

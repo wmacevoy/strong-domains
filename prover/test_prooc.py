@@ -2511,6 +2511,65 @@ def writes_in_the_stage(work):
     open(path, "w").write("\n".join(lines))
 
 
+def replace_first(rel, old, new):
+    """As replace, of the first place `old` stands (one at least)."""
+    def edit(work):
+        path = os.path.join(work, rel)
+        text = open(path).read()
+        assert old in text, (rel, old)
+        open(path, "w").write(text.replace(old, new, 1))
+    return edit
+
+
+# Another domain's value is opaque, wherever it stands (REQ19/DOM-5; docs/STRONG_DOMAINS.md; sample/lent). Keg
+# is the domain Kegs; holds (Sight) is lent a keg to read and states laws in Kegs's word; serves (Bar) uses
+# both; pull (Tap) is lent a keg to change; pair (Shift) lends its keg on to pull. Each is proved where of
+# the others only their laws are. Each red case was seen red, 2026-12-30.
+RED += [("REQ19/DOM-5: as it is, serves, a user of holds, which is lent a keg to read: proved where of Keg and holds only their laws are", "Keg holds serves",
+         lambda work: None, 0,
+         "ALONE serves: its Lean, audit and kernel ran where only these were: the domain Bar (serves), in full; the laws alone of Keg holds; and the prover's library"),
+        ("REQ19/DOM-5: as it is, pair, a user of pull, which changes the keg it is lent: proved where of Keg and pull only their laws are", "Keg pull pair",
+         lambda work: None, 0,
+         "ALONE pair: its Lean, audit and kernel ran where only these were: the domain Shift (pair), in full; the laws alone of Keg pull; and the prover's library"),
+        ("REQ19/DOM-5: the proof of holds, lent a keg, imports Keg's model: no such file", "Keg holds",
+         replace("proofs/holdsProof.lean", "import holdsOwed\n", "import holdsOwed\nimport KegModel\n"), 1,
+         "unknown module prefix 'KegModel'"),
+        ("REQ19/DOM-5: the proof of serves, a user of holds, imports Keg's model to know what holds says of a keg: no such file", "Keg holds serves",
+         replace("proofs/servesProof.lean", "import servesOwed\n", "import servesOwed\nimport KegModel\n"), 1,
+         "unknown module prefix 'KegModel'"),
+        ("REQ19/DOM-5: the proof of pair imports pull's model to know what the keg answers after a pull: no such file", "Keg pull pair",
+         replace("proofs/pairProof.lean", "import pairOwed\n", "import pairOwed\nimport pullModel\n"), 1,
+         "unknown module prefix 'pullModel'"),
+        ("REQ19/DOM-5: a law of holds names the keg's field, not a word of Kegs's ABI: C++ refuses it (private)", "Keg holds",
+         replace_first("claims/holds.claims.cpp", "t.level()", "t.ml"), 1,
+         "claims/holds.claims.cpp does not compile"),
+        ("REQ19/DOM-5: holds keeps the keg it is lent, by a reference of its own", "Keg holds",
+         replace("sample/lent/holds.h", "  return ml <= keg.level();", "  const Kegs::Keg& kept = keg;\n  return ml <= kept.level();"), 2,
+         "a reference that is not a parameter"),
+        ("REQ19/DOM-5: pull takes the address of the keg it is lent", "Keg pull",
+         replace("sample/lent/pull.h", "  keg.draw( 250 );", "  Kegs::Keg* kept = &keg;\n  kept->draw( 250 );"), 2,
+         "the address of 'keg', which is lent for this call"),
+        ("REQ19/DOM-5: pull replaces the keg it is lent by assignment, not by Kegs's own operations: said as that", "Keg pull",
+         replace("sample/lent/pull.h", "  keg.draw( 250 );", "  keg = Kegs::Keg();"), 2,
+         "a value of another class ('keg') assigned whole"),
+        ("REQ19/DOM-5: pull draws from the keg it is lent without showing what draw expects: its proof does not hold", "Keg pull",
+         replace("sample/lent/pull.h", "  if ( keg.level() < 250 ) return false;\n", ""), 1,
+         "FAIL: pull: a proof does not hold (proofs/pullProof.lean)"),
+        ("REQ19/DOM-5: Keg and holds name each other (Keg says `uses holds` too): refused, saying so", "Keg holds",
+         replace("from/Keg", "laws\n", "laws\nuses holds\n"), 1,
+         "FAIL: Keg and holds name each other"),
+        ("REQ19/DOM-5: Keg and holds name each other, holds named first: refused, saying so", "holds Keg",
+         replace("from/Keg", "laws\n", "laws\nuses holds\n"), 1,
+         "FAIL: holds and Keg name each other"),
+        ("REQ19/DOM-5: pair uses pull, whose ABI is lent a keg, and does not say `uses Keg`: refused", "Keg pull pair",
+         replace("from/pair", "uses Keg\n", ""), 1,
+         "whose ABI is lent a value of Keg"),
+        ("REQ19/DOM-5: pair claims the keg holds at most 1500 ml after two pulls, which Tap's laws do not give", "Keg pull pair",
+         replace_each("claims/pair.claims.cpp", "t.level() <= 1750", "t.level() <= 1500"), 1,
+         "FAIL: pair"),
+        ]
+
+
 RED += [("the domain alone: as it is, Jar's claim of fits proved where only the domain Jars is", "fits Jar",
          lambda work: None, 0,
          "ALONE Jar: its Lean, audit and kernel ran where only these were: the domain Jars (fits Jar), in full; and the prover's library"),
