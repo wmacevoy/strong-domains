@@ -1171,8 +1171,9 @@ may be lent on for writing (since 2026-12-13): the call can touch that part alon
 rule, and its bytes are put back into `w` at j when it returns (`Prooc.Bytes.put`, j taken before the
 call). While a part of `w` is lent, the call is handed nothing else of `w`: not `w`, and not another
 part (not yet: that two parts do not overlap is not proved). A window lent for writing, or a part of it, kept in a local is refused. Not
-yet, each refused saying so: a `T&` of a value of a proved class, and a call lent something for writing
-inside an expression or of another class's method. A claim may lend a function of the set an object it made
+yet, each refused saying so: a call lent something for writing
+inside an expression or of another class's method (a `T&` of a value of another class is read since 2026-12-30:
+*The unit is the domain*, below). A claim may lend a function of the set an object it made
 (`const T&`). The samples: `append`, `decimal_digits`, `append_number` (bytes and a number written
 into a lent window at a lent place; `append_number`'s proof carries the window through its loop),
 `pour` (two jars lent for reading, and a claim of them), and `Piece` (a write through a window: a
@@ -1686,8 +1687,15 @@ No word declares the set: the namespace is the declaration.
   its own over that one (`(U_S : Type) [U.ABI U_S] [U.Laws U_S] (A_S : Type) [A.ABI A_S U_S] [A.Laws A_S U_S]`).
   A function of the set may be handed such a value by the caller's own name of it (a parameter or a local of
   that class), lent on. Refused, each saying so: a value of another domain given back or taken by a constructor;
-  one of a member of its own domain (its laws would name that one's model); a class template so lent. Not yet:
-  a value lent for writing (`U&`).
+  one of a member of its own domain (its laws would name that one's model); a class template so lent.
+  **Lent for writing** (`U&`, the same day; not in a sample here yet: the toy's `Brew::cup( Water::Tank& )`): the
+  value is changed only by U's own public methods, each a statement of its own, and the model gives it back after
+  the result (`R × U_S`). Owed once, `NAME_lent_P`: what comes back keeps U's invariant, shown from U's `_inv`
+  laws and never from its model. The comparison asks the value's getters after each call, of the C++ and of the
+  model. **A claim may lend an object to a function for writing**, as a statement of its own (`cup( t );`: an
+  addition to what a claims file may say, cxx.CallDo's `objects`): after it the object is what the call gave
+  back, and what the function gives is dropped. Not yet: a call from proved code of what is lent a value for
+  writing (the write back at a proved caller), so such a domain has no proved user yet, only claims.
 - **An exchange** is a member of its ends' domain, since its claims name both: two ends (and their
   codec) of two namespaces, or of none, are refused.
 - **The comparison is a test, not a proof.** It runs the model beside the C++, so it needs each used

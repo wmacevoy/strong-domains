@@ -114,9 +114,19 @@ def lent_said(m):
     what it lent: so the comparison checks what is written back, not only what is given back."""
     out = ""
     for j, (p, t) in enumerate(m.params):
-        if p in m.lent:
+        if p in m.lent and isinstance(t, ClassT):      # a value of another class: what each of its getters answers
+            for g in lent_getters(t):
+                out += " %s.%s={((%s.%s%s l%d).map (fun x => x.2.toNat)).getD 0}" % (p, g, t.k.name, lean_name(g), t.ga, j)
+        elif p in m.lent:
             out += " %s=%s" % (p, "x{Prooc.Bytes.toHex l%d}" % j if isinstance(t, BytesT) else "{l%d.toNat}" % j)
     return out
+
+
+def lent_getters(t):
+    """The public const methods of a class's value that take nothing, expect nothing and give a number: what
+    the comparison asks a value lent for writing when it comes back, of the C++ and of the model."""
+    return [g.name for g in t.k.public if g.const and not g.params and isinstance(g.result, Int)
+            and not (g.pre or g.throws or g.ends or g.fuel)]
 
 
 def lent_print(m):
@@ -125,7 +135,9 @@ def lent_print(m):
     for j, (p, t) in enumerate(m.params):
         if p not in m.lent:
             continue
-        if isinstance(t, BytesT):
+        if isinstance(t, ClassT):
+            L += ['      std::printf(" %s.%s=%%llu", (unsigned long long)a%d.%s());' % (p, g, j, g) for g in lent_getters(t)]
+        elif isinstance(t, BytesT):
             L += ['      std::printf(" %s=x");' % p,
                   '      for (uint8_t x : b%d) std::printf("%%02x", (unsigned)x);' % j]
         else:

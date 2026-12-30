@@ -1489,7 +1489,9 @@ class BodyReader:
         base = [unparen(x) for x in parts[0].get_children()]
         if len(base) == 1 and base[0].kind == CK.DECL_REF_EXPR:
             self.local(base[0])         # refused, if C++ binds it to other than a local or parameter of this body
-        if len(base) != 1 or self.decl_of(base[0]) not in self.made:
+        # (or a parameter of another class's value lent for writing, `U& x`: changed as a local is, by U's own methods)
+        lent = len(base) == 1 and self.m is not None and self.decl_of(base[0]) in self.objects and self.param_of(base[0]) in self.m.lent
+        if len(base) != 1 or (self.decl_of(base[0]) not in self.made and not lent):
             return None
         ref = parts[0].referenced
         u = self.objects[self.decl_of(base[0])]
@@ -1516,7 +1518,8 @@ class BodyReader:
         if m.fuel:
             self.calls_fuel = True
         named(m.name)
-        self.made[self.decl_of(base[0])].changed = True
+        if not lent:
+            self.made[self.decl_of(base[0])].changed = True
         return consumes(bound_to(LocalDo(named(self.name_of(base[0])), u, m, given, place=where(c)), {"x": declared_at(self.decl_of(base[0]))}), base[0])
 
     def part_do(self, c):
@@ -3686,9 +3689,12 @@ def read_params(cursor, klass, m):
             t = typ(klass, pt, c)
             if t.signed and ct.kind != TK.WCHAR:        # (a wchar_t is a code point: a character given)
                 refuse(c, "a signed parameter")
-        if lent and not (isinstance(t, Int) or (isinstance(t, BytesT) and t.written)):
-            refuse(c, "a `T&` of a value of another class (not yet: a borrow of a proved class for writing; "
-                      "a `const T&` of one is read, and a `T&` of a number)")
+        # A `U&` of a value of another class (since 2026-12-30): lent for writing, and changed only by U's own
+        # public methods, each a statement of its own (local_do); the model gives it back after the result.
+        if lent and isinstance(t, ClassT) and (t.at or cursor.kind == CK.CONSTRUCTOR):
+            refuse(c, "a `T&` of a value of a class template, or lent to a constructor (not yet)")
+        if lent and not (isinstance(t, (Int, ClassT)) or (isinstance(t, BytesT) and t.written)):
+            refuse(c, "a `T&` that is not of a number or of a value of another class")
         m.params.append((c.spelling, t))
     if m.lent and cursor.kind == CK.CONSTRUCTOR:
         refuse(cursor, "a constructor lent something for writing (a `T&`, a written window): not yet")

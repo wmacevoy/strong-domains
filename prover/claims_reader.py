@@ -925,7 +925,7 @@ class ProofReader:
                 out += [x] + ProofReader.member(x)
         return out
 
-    def lend(self, s):
+    def lend(self, s, made=frozenset()):
         """`f( W( b.data(), b.size() ), ... );`: a function of the set, called as a statement, lent a
         written window on a loop's sequence b, which the loop gives by value (its bytes are the claim's
         own). After it, b is what the call gave back. Each sequence lent once, and nothing else lent
@@ -933,12 +933,27 @@ class ProofReader:
         f = made_from(s.referenced)
         params = list(s.referenced.get_arguments())
         written = [p for p in params if p.type.get_canonical().spelling.startswith("Strong::subarray<unsigned char *")]
-        if s.referenced.result_type.get_canonical().kind != TK.VOID or not written:
+        # (since 2026-12-30) an object of the claim lent for writing (`U&`, U a class of the set): after the call it is
+        # what the call gives back of it, as after a method of its own; what the function gives is dropped
+        objs = [p for p in params if p not in written and p.type.get_canonical().kind == TK.LVALUEREFERENCE
+                and not p.type.get_canonical().get_pointee().is_const_qualified()
+                and p.type.get_canonical().get_pointee().get_canonical().kind == TK.RECORD]
+        if objs and written:
+            refuse(s, "a function called as a statement lent both a window and an object for writing (not yet)")
+        if not objs and (s.referenced.result_type.get_canonical().kind != TK.VOID or not written):
             refuse(s, "a function called as a statement that gives something, or is lent no window for writing: what it "
                       "gives is kept nowhere (call it in a HOLDS)")
-        args = []
+        args, lent_objs = [], []
         for a, p in zip(s.get_arguments(), params):
-            if p in written:
+            if p in objs:
+                o = strip(a)
+                if o.kind != K.DECL_REF_EXPR or o.referenced is None or o.referenced.get_usr() not in self.objs:
+                    refuse(a, "what a function is lent for writing (`T&`) is not an object of the claim, by its name")
+                if o.referenced.get_usr() not in made:
+                    refuse(a, "the object is lent before it is made")
+                args.append(self.made(Name(self.objs[o.referenced.get_usr()][0], "object", decl=declared_at(o.referenced)), o))
+                lent_objs.append(args[-1].x)
+            elif p in written:
                 w = self.argument(a, p, frozenset(), written=True)
                 var = next(x.referenced for x in a.walk_preorder() if x.kind == K.DECL_REF_EXPR and x.spelling == w.x)
                 if var.type.is_const_qualified() or var.type.kind == TK.LVALUEREFERENCE:
@@ -953,10 +968,12 @@ class ProofReader:
         lent = [a.x for a in args if isinstance(a, Window)]
         if len(set(lent)) < len(lent):
             refuse(s, "one sequence lent twice to a call for writing: the two windows would be one memory")
+        if len(set(lent_objs)) < len(lent_objs):
+            refuse(s, "one object lent twice to a call for writing: the two would be one memory")
         if f not in self.functions:
             refuse(s, "a call of `%s`, which is not a function of the set proved before this file (%s), as C++ binds it"
                       % (s.referenced.spelling, self.set_names()))
-        return self.made(CallDo(self.functions[f], args, lent), s, *self.callee(s))
+        return self.made(CallDo(self.functions[f], args, lent, objects=lent_objs, void=s.referenced.result_type.get_canonical().kind == TK.VOID), s, *self.callee(s))
 
     # conditions ---------------------------------------------------------------------------------
     def cond(self, e, made):
@@ -1118,7 +1135,7 @@ class ProofReader:
             return self.made(Prove(self.cond(list(s.get_arguments())[0], made)), s, *self.callee(s)), made
         if k == "call":
             if s.referenced is not None and s.referenced.kind == K.FUNCTION_DECL:
-                return self.lend(s), made
+                return self.lend(s, made), made
             m, obj = self.method(s)
             if obj not in made:
                 refuse(s, "the object is used before it is made")

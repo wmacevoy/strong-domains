@@ -212,9 +212,14 @@ def refuse_unless_alone(k):
     for m in list(k.public) + [c for c in k.ctors if c is not None] + list(k.factories):
         if isinstance(getattr(m, "result", None), ClassT) or (m not in k.public and any(isinstance(t, ClassT) for _, t in m.params)):
             raise SystemExit("laws: REFUSED: %s: its ABI gives another domain's value, or a constructor takes one (`%s`): a value given for good is not read yet" % (k.name, m.name))
+    def dom(q):     # (the domain a C++ name is of: its namespaces, up to an `imp`; prove.sh's domain_of)
+        spaces = q.split("::")[:-1]
+        return "::".join(spaces[:spaces.index("imp")] if "imp" in spaces else spaces)
     for u in abi_names(k):
-        if u not in k.seen_by_laws:
-            raise SystemExit("laws: REFUSED: %s: its ABI is lent a value of %s, which it does not see through %s's laws (a member of its own domain, or one that states none): its laws would name that one's model" % (k.name, u, u))
+        if u not in k.seen_by_laws and dom(k.qual) and dom(k.uses[u].qual) == dom(k.qual):
+            raise SystemExit("laws: REFUSED: %s: its ABI is lent a value of %s, a member of its own domain: its laws would name that one's model (not yet)" % (k.name, u))
+        if u not in k.seen_by_laws:     # (prove.sh says the same of any use of it, after the class is read: said here first)
+            raise SystemExit("laws: REFUSED: %s: it uses %s, of another domain, which states no laws: nothing of %s may be seen from outside it (and its ABI is lent a value of %s)" % (k.name, u, u, u))
         if k.generic:
             raise SystemExit("laws: REFUSED: %s: a class template whose ABI is lent a value of %s (not yet)" % (k.name, u))
 

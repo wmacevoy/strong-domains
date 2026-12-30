@@ -104,6 +104,17 @@ def owed_fields(k):
                   Said("%s_inv" % m.name, "%s %s" % (me, out),
                        hyps + ["%s me%s = some (me', r)" % (call, args)] + (["r ≠ Prooc.Outcome.ended"] if m.ends else []),
                        "%s me'" % inv, pre))
+        # A value of another domain lent for writing comes back one that keeps that domain's invariant: it was
+        # changed only by that domain's own operations. Owed here once, and shown from that domain's laws alone
+        # (each operation's `_inv`), so that a user of this method may go on using the value.
+        lent_all = [p for p, _ in m.params if p in m.lent]
+        for p, t in m.params:
+            if p in m.lent and isinstance(t, ClassT) and not (m.throws or m.ends):
+                i = lent_all.index(p)
+                back = "r.2" + ".2" * i + (".1" if i < len(lent_all) - 1 else "")
+                L.add(["  /-- What `%s` gives back of `%s`, which it was lent, keeps that domain's invariant. -/" % (m.name, p)],
+                      Said("%s_lent_%s" % (m.name, p), "%s%s (me : %s)%s %s" % (G, fuel_all, lt, binders(m), out),
+                           hyps + ["%s%s me%s = some (me', r)" % (call, fuel, args)], t.inv(back), pre))
         # What it says it guarantees when it returns (REQUIREMENTS_v10, *post*): of each window named,
         # what it gives back of it is a permutation of what it was lent, for every fuel that gives a result.
         lent = [p for p, _ in m.params if p in m.lent]

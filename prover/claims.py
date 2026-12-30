@@ -258,9 +258,15 @@ class Owed:
             args = "".join(" (%s)" % self.argument(a, state, gets) for a in s.args)
             fuel = self.fresh("fuel") if self.fuel(s.fn, "call") else None
             back = [self.fresh(lean(x)) for x in s.written]
-            said = "%s %s%s%s = some (%s, ((), %s))" % (op(s.fn, "call"), fuel + " " if fuel else "", op(s.fn, "raw"), args, op(s.fn, "raw"), ", ".join(back))
+            given = [self.fresh(lean(x)) for x in s.objects]       # each object lent for writing, as the call gives it back
+            dropped = [] if s.void else [self.fresh("r")]
+            said = "%s %s%s%s = some (%s, (%s, %s))" % (op(s.fn, "call"), fuel + " " if fuel else "", op(s.fn, "raw"), args, op(s.fn, "raw"),
+                                                        dropped[0] if dropped else "()", ", ".join(back + given))
             known = [(fuel, "Nat")] if fuel else []
             known += [(b, "Prooc.Bytes") for b in back]
+            if s.objects:       # (as after a method of its own: the rest of the chain reads the object as it is now)
+                state = dict(state or {}, **dict(zip(s.objects, given)))
+                return self.asked(gets, "(∃ %s, %s ∧ %s)" % (" ".join([n for n, _ in known] + dropped + given), said, self.chain(rest, state, binders + known, end)))
             before, self.now = dict(self.now), dict(self.now, **dict(zip(s.written, back)))
             outer, self.around = self.around, self.around + [said]
             try:

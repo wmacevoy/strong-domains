@@ -841,6 +841,10 @@ class CallDo(Node):
     fn: str
     args: list
     written: list
+    # (since 2026-12-30) the objects of the claim it is lent for writing (`U&`), by name: each is after it what
+    # the call gives back of it; `void`: whether the function gives nothing (else what it gives is dropped)
+    objects: list = field(default_factory=list)
+    void: bool = True
 
 
 @dataclass
