@@ -1644,10 +1644,11 @@ one of either: "make the prover bend, not the world" (the owner). So a claims fi
 whose file it is and of the members of its domain proved before it in the run: it may make objects of any of
 their classes, each once, and call their functions (`sample/set/`, the domain `Jars`: `claims/Jar.claims.cpp`
 makes two jars and calls `fits`). Each class and function's own statements are still owed one at a time; the
-claims file is where what they do together is claimed. (Until 2026-12-30 the set was every name proved
-before it in the run, of any domain, held by a list read after: `allowlist.py --of`. The reader is still
-handed all of them; a claim that names one outside the domain now stops at Lean, "unknown module prefix",
-and the reader's own refusal is docs/QUEUE.md item 154.) A function is called in a condition or to make what a method is
+claims file is where what they do together is claimed. A claim may also name a class or function of
+another domain, and is then owed over that one's laws alone, or refused where it states none (the next
+paragraph). (Until 2026-12-30 the set was every name proved before it in the run, of any domain, held by a
+list read after: `allowlist.py --of`. The reader is still handed all of them: docs/QUEUE.md item 154.)
+A function is called in a condition or to make what a method is
 handed, not as a statement, since what it gives would be kept nowhere; but see the next.
 
 **The unit is the domain** (since 2026-12-30; the owner: "the point of a strong domain is isolation of
