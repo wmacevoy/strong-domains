@@ -1,5 +1,5 @@
 #!/bin/sh
-# The gate: what a merge that changes prover/ is held to (CONTRIBUTING.md, *Check it*), as one command,
+# The gate: what a merge that changes prover/ is held to (CONTRIBUTING.md, *Check it*; REQ15/CON-2), as one command,
 # of the commit checked out, on the machine where it is started (a burst server someone brought up, or
 # make for a few lanes; it starts no server).
 #
@@ -15,19 +15,30 @@
 #     red-GROUP    ONLY=GROUP prover/test_prooc.py, every group of RED_GROUPS below side by side: the red
 #                  cases, fail fast: one group red stops every lane
 #     narrow       tools/check.sh --narrow
-#     gosh         tools/check.sh --gosh      (GOSH: the checkout of gosh, default ../gosh)
-#     goshlib      tools/check.sh --goshlib   (GOSHLIB: the checkout of goshlib, default ../goshlib)
+#     consumers    tools/check.sh --consumers: each consumer's classes at its pin read, no Lean, by the
+#                  prover where this commit left origin/main and by this one (GOSH, GOSHLIB: the checkouts
+#                  of gosh and goshlib, default ../gosh and ../goshlib). It holds the consumers by content
+#                  (REQ15/CON-2): read as it was, a consumer's proofs are as they were, and are not run
 #     lite         tools/check.sh --lite, started once every red group is green: it takes every core
-# narrow, gosh and goshlib start beside the red groups (they take a core or two each, and gosh's is the
-# longest lane). No LANE: all of them. With LANE...: those alone, and the last line says the gate was cut.
+#   and two that no gate starts unless named (until 2026-12-30 every gate did: REQ13/CON-2):
+#     gosh         tools/check.sh --gosh      a consumer's own proofs by this prover: owed when the
+#     goshlib      tools/check.sh --goshlib   consumers lane says that consumer is not read as it was
+# narrow and consumers (and gosh and goshlib, when named) start beside the red groups (they take a core or
+# two each). No LANE: all of the first list. With LANE...: those alone, and where one of the first list
+# is left out the last line says the gate was cut.
 #
 # At the end: a table, each lane's seconds, how it ended and its log's last line; then gate: PASS, exit 0,
-# or gate: FAIL, exit 1. It refuses to start (exit 2) with changes not committed, as a clone has none of them.
+# or gate: FAIL, exit 1. A consumer the consumers lane names as not read as it was has its proofs owed: the
+# table says so under the lanes, and the gate fails, unless that consumer's lane was named and is green in
+# this same gate (then the consumers lane ends "owed, paid"). Any other failure of the consumers lane (a
+# consumer not read at all, no pin, no checkout) no lane pays.
+# It refuses to start (exit 2) with changes not committed, as a clone has none of them.
 #
 # Also read: LEAN, PYTHON (as tools/check.sh; default this checkout's .tools and .pixi, which the clones
 # do not have); TEST_JOBS (each red group's cases at a time; default jobs_of below, measured on 16 cores);
 # GOSH_AT_HEAD=1 (on a burst server, where GOSH is a copy holding one commit of its own and not the pin:
-# the gosh lane's clone gets that commit as its tools/gosh.commit, as tools/check.sh's head says).
+# the gosh lane's clone, and the consumers lane's, get that commit as their tools/gosh.commit, as
+# tools/check.sh's head says).
 cd "$(dirname "$0")/.." || exit 2
 ROOT=$PWD
 RED_GROUPS="red keys fable3 fable4 accepted allowlist fable fable2 nodrop q103 walk keep replay"
@@ -40,14 +51,14 @@ case "$1" in
     *) echo "gate: cannot start: say cached or uncached first (CONTRIBUTING.md, Check it: which gate may use the cache)"; exit 2 ;;
 esac
 CACHE=$1; shift
-ALL="doctor $(for g in $RED_GROUPS; do printf 'red-%s ' "$g"; done)narrow gosh goshlib lite"
+ALL="doctor $(for g in $RED_GROUPS; do printf 'red-%s ' "$g"; done)narrow consumers lite"
 LANES=${*:-$ALL}
 for l in $LANES; do
     case "$l" in
-        doctor|narrow|gosh|goshlib|lite) ;;
+        doctor|narrow|consumers|gosh|goshlib|lite) ;;
         red-*) grep -q -F "os.environ.get(\"ONLY\") == \"${l#red-}\"" prover/test_prooc.py \
                    || { echo "gate: cannot start: $l: prover/test_prooc.py has no group ONLY=${l#red-} (it would run every case)"; exit 2; } ;;
-        *) echo "gate: cannot start: $l is not doctor, red-GROUP, narrow, gosh, goshlib or lite"; exit 2 ;;
+        *) echo "gate: cannot start: $l is not doctor, red-GROUP, narrow, consumers, gosh, goshlib or lite"; exit 2 ;;
     esac
 done
 [ -z "$(git status --porcelain)" ] || { git status --short | head -n 5; echo "gate: cannot start: changes not committed; the gate is of a commit, each lane in a clone of it"; exit 2; }
@@ -70,9 +81,9 @@ for l in $LANES; do
     [ "$CACHE" = cached ] || rm -rf "$c"
     [ -d "$c/.git" ] || git clone -q --shared --no-checkout "$ROOT" "$c" || exit 2
     git -C "$c" checkout -q -f --detach "$COMMIT" && git -C "$c" clean -q -fd || exit 2
-    # (origin/main as it is here: the narrow check asks what changed since it)
+    # (origin/main as it is here: the narrow check asks what changed since it, and the consumers lane where this commit left it)
     main=$(git rev-parse -q --verify refs/remotes/origin/main) && git -C "$c" update-ref refs/remotes/origin/main "$main"
-    [ "$l" != gosh ] || [ -z "$GOSH_AT_HEAD" ] || git -C "$GOSH" rev-parse HEAD > "$c/tools/gosh.commit" || exit 2
+    { [ "$l" != gosh ] && [ "$l" != consumers ]; } || [ -z "$GOSH_AT_HEAD" ] || git -C "$GOSH" rev-parse HEAD > "$c/tools/gosh.commit" || exit 2
 done
 
 # start LANE COMMAND...: the command in the lane's clone, in a process group of its own (so stop reaches
@@ -115,6 +126,7 @@ if ! chosen doctor || [ "$(cut -d' ' -f1 "$LOGS/doctor.end")" = 0 ]; then
             red-*) g=${l#red-}
                    start "$l" env TEST_JOBS="${TEST_JOBS:-$(jobs_of "$g")}" ONLY="$g" PATH="$(dirname "$LEAN"):$PATH" "$PYTHON" prover/test_prooc.py ;;
             narrow) start narrow tools/check.sh --narrow ;;
+            consumers) start consumers tools/check.sh --consumers ;;
             gosh) start gosh tools/check.sh --gosh ;;
             goshlib) start goshlib tools/check.sh --goshlib ;;
         esac
@@ -145,10 +157,25 @@ if ! chosen doctor || [ "$(cut -d' ' -f1 "$LOGS/doctor.end")" = 0 ]; then
     done
 fi
 
+# What the consumers lane found owed (REQ15/CON-2): the consumers it names as not read as it was
+# (tools/check.sh, by_content: "check: FAIL: NAME is not read as it was: ..."). Each is paid by its own
+# lane, named and green in this gate. The lane's failure is paid only if every line "check: FAIL" of its
+# log is one of those, or the last, which sums them up: a consumer not read, or the lane not started, is
+# no difference of content, and no proof pays it.
+OWED=""; UNPAID=""; CONSUMERS_PAID=""
+if chosen consumers && [ -f "$LOGS/consumers.end" ] && [ "$(cut -d' ' -f1 "$LOGS/consumers.end")" = 1 ]; then
+    OWED=$(sed -n 's/^check: FAIL: \([a-z0-9]*\) is not read as it was: .*/\1/p' "$LOGS/consumers.log" | tr '\n' ' ')
+    other=$(grep '^check: FAIL' "$LOGS/consumers.log" | grep -v -c -e '^check: FAIL: [a-z0-9]* is not read as it was: ' -e '^check: FAIL: a consumer is not read as it was, or was not read (above)$')
+    for c in $OWED; do
+        chosen "$c" && [ -f "$LOGS/$c.end" ] && [ "$(cut -d' ' -f1 "$LOGS/$c.end")" = 0 ] || UNPAID="$UNPAID $c"
+    done
+    [ -z "$OWED" ] || [ -n "$UNPAID" ] || [ "$other" != 0 ] || CONSUMERS_PAID=1
+fi
+
 # The table: a lane not started (the doctor, or a red group, failed first) is not green.
 echo
 echo "gate at $COMMIT, $HOW, on $(hostname) ($(nproc) cores), $WHEN UTC"
-printf '%-14s %8s  %-9s %s\n' lane seconds ended "its log's last line"
+printf '%-14s %8s  %-10s %s\n' lane seconds ended "its log's last line"
 bad=""
 for l in $LANES; do
     last=$(tail -n 1 "$LOGS/$l.log" 2> /dev/null)
@@ -156,13 +183,22 @@ for l in $LANES; do
     elif [ ! -f "$LOGS/$l.end" ]; then how="not run"; s=-; bad="$bad $l"
     else
         read -r rc s < "$LOGS/$l.end"
-        if [ "$rc" = 0 ]; then how=green; else how="RED ($rc)"; bad="$bad $l"; fi
+        if [ "$rc" = 0 ]; then how=green
+        elif [ "$l" = consumers ] && [ -n "$CONSUMERS_PAID" ]; then how="owed, paid"
+        else how="RED ($rc)"; bad="$bad $l"; fi
     fi
-    printf '%-14s %8s  %-9s %s\n' "$l" "$s" "$how" "$last"
+    printf '%-14s %8s  %-10s %s\n' "$l" "$s" "$how" "$last"
 done
 case " $LANES " in *" red-"*) [ -z "$RED_S" ] || echo "the red groups, side by side: $RED_S s" ;; esac
+for c in $OWED; do
+    case " $UNPAID " in
+        *" $c "*) echo "$c: not read as it was (the consumers lane): its proofs at its pin are OWED before the merge: name its lane in the gate (tools/gate.sh $CACHE ... $c)" ;;
+        *) echo "$c: not read as it was (the consumers lane): its proofs at its pin were owed, and pass here (the $c lane, green)" ;;
+    esac
+done
 echo "all: $(( $(date +%s) - T0 )) s; the logs: $LOGS"
-cut=""
-[ "$LANES" = "$ALL" ] || cut="; CUT to $(echo $LANES | wc -w) of $(echo $ALL | wc -w) lanes: not a merge's gate"
+cut=""; out=0
+for l in $ALL; do chosen "$l" || out=$(( out + 1 )); done
+[ "$out" = 0 ] || cut="; CUT: $out of the $(echo $ALL | wc -w) lanes of a merge's gate left out: not a merge's gate"
 [ -z "$bad" ] || { echo "gate: FAIL:$bad ($CACHE$cut)"; exit 1; }
 echo "gate: PASS ($CACHE$cut)"

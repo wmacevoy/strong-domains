@@ -93,7 +93,14 @@ change that makes a line here untrue updates it in the same change.
   the change touched: every class of the prover's own read again with no Lean and gen/ as committed
   (so a change to the reader, lint or model is seen on every sample), the suite's cases with no
   Lean, and the proofs and red cases of each NAME (80 s with none, 162 s with `quick`, measured
-  2026-12-13). The owner, 2026-12-13: "yes, narrow check per merge, full at pin moves"; since
+  2026-12-13; with none, on make on 2026-12-30: 779 s before and 739 s after the classes were read side by
+  side, 728 s a second run. It runs no Lean with no NAME: all of it is the reader, the read step 191 s in
+  turn and 153 s two at a time on make's one core of two threads, and the suite's 37 cases 588 s, two at a
+  time; the same tool at `a32a461` takes 87 s today: the reader costs about four times a class what it
+  did, and the reviews of 2026-12-18 and 19 put their reader cases in it: `docs/QUEUE.md` rows 151, 149).
+  It reads its classes side by side (`NARROW_JOBS=1`: in turn, one run of `prove.sh`), and keeps the Lean
+  verdicts of a NAME's cases in `build/store` where the caller names no `PROOF_STORE` (not with
+  `PROOF_CACHE=off`): quick's ten red cases alone 95 s with no store, 51 s a second run with one. The owner, 2026-12-13: "yes, narrow check per merge, full at pin moves"; since
   2026-12-16 a merge that changes `prover/` is held to more (next line; by content since 2026-12-30). Why: 160 lands on main since 2026-11-18, about 5 a day since 12-01; the checks before a merge are recorded catching 3 things (627616c, 8f48cff, 9d6463d), each cheap to patch after; main reaches nothing until gosh moves its pin.
 - **A merge that changes `prover/`** (REQ15/CON-2; the owner, 2026-12-29: "yes, amend con-2 by content
   once the store is in"): the narrow check and `tools/check.sh --consumers`. That lane reads each
@@ -130,13 +137,18 @@ change that makes a line here untrue updates it in the same change.
 - **The gate is one command:** `tools/gate.sh cached|uncached [LANE...]`, of the commit checked out, on
   the machine where it is started (a burst server whoever runs the gate brought up; it starts none). Each
   lane in a clone of its own (`build/gate/LANE`): `./se --doctor` first; then every red group side by
-  side, fail fast (one red stops every lane), with `--narrow`, `--gosh` and `--goshlib` beside them; then
-  `--lite`, once every red group is green. `uncached` is fresh clones and `PROOF_CACHE=off`; `cached`
+  side, fail fast (one red stops every lane), with `--narrow` and `--consumers` beside them; then
+  `--lite`, once every red group is green. It holds the consumers by content (REQ15/CON-2; since
+  2026-12-30, until when every gate started `--gosh` and `--goshlib`): those two are lanes still, started
+  only when named. A consumer the `consumers` lane says is not read as it was has its proofs owed: the
+  table says so, and the gate fails unless that consumer's lane was named and is green in the same gate
+  (`tools/gate.sh cached doctor ... consumers goshlib`); a consumer not read at all, or with no pin or
+  checkout, no lane pays. `uncached` is fresh clones and `PROOF_CACHE=off`; `cached`
   keeps the clones of the last gate there with their `build/` (which gate may be which: *While working*,
   above); there is no default, and the table it ends with says which it was. That table gives each lane's
   seconds, how it ended and its log's last line, then `gate: PASS` (exit 0) or `gate: FAIL` and the lanes
-  (exit 1). `LANE...` cuts the gate to those lanes (`doctor`, `red-GROUP`, `narrow`, `gosh`,
-  `goshlib`, `lite`), and its last line says it was cut. What else it reads (`GOSH`, `GOSHLIB`,
+  (exit 1). `LANE...` runs those lanes alone (`doctor`, `red-GROUP`, `narrow`, `consumers`, `lite`; and
+  `gosh`, `goshlib`), and where one of a merge's gate is left out its last line says the gate was cut. What else it reads (`GOSH`, `GOSHLIB`,
   `GOSH_AT_HEAD` for a burst server's copy of gosh, `TEST_JOBS`, `GATE_DIR`): its head.
   Each lane's last measured time, to size a gate by; the gate prints the new numbers, and a gate whose
   times differ much moves this table:
@@ -146,8 +158,9 @@ change that makes a line here untrue updates it in the same change.
   | the red groups, twelve side by side | 1,153 | the gate at `fce47cf`, 2026-12-19, a cpx51 (16 cores), uncached, by an ad hoc script; the worker's report, not checked by the principal |
   | `narrow` | 651 | the same gate, beside the red groups |
   | `lite` | 1,443 (24:03) | the same gate, after the red groups |
-  | `gosh` | 3,147 (52:27) | the same gate: the longest lane |
-  | `goshlib` | 920 | the same gate |
+  | `consumers` | 244 | alone on make (2 cores), 2026-12-30: gosh 111 s, goshlib 133 s; not yet in a gate on a cpx51 |
+  | `gosh` (only when named: owed, or a pin's move) | 3,147 (52:27) | the gate at `fce47cf`: the longest lane |
+  | `goshlib` (only when named) | 920 | the same gate |
 - **goshlib's lane:** `tools/check.sh --goshlib` runs goshlib's own `tools/proofs.sh` (every part
   it proves, and its red cases) in a copy of goshlib at `tools/goshlib.commit`
   (`build/goshlib-at-COMMIT`), with this prover put where that script looks for its pinned one, so

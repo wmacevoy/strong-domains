@@ -8,7 +8,8 @@
 #     tools/check.sh --narrow [NAME...]  what a merge is held to: every class of the prover's own read
 #                                again (no Lean) and gen/ as committed; the suite's cases with no Lean;
 #                                and the proofs and red cases of each NAME changed (a sample, a class of
-#                                the prover's own, or a lesson's). 80 s with no NAME, 162 s with quick
+#                                the prover's own, or a lesson's). On make, 2026-12-30: 739 s with no NAME
+#                                (728 s a second run), all of it the reader: with no NAME it runs no Lean
 #     tools/check.sh --lite      the prover's own tests alone
 #     (--narrow, --lite and the whole check first run tools/consumer-names.sh: no consumer named under
 #     prover/ outside prover/FINDINGS.md and prover/CHANGELOG.md, REQ13/CON-1)
@@ -35,7 +36,8 @@
 # (the owner, 2026-12-13: "yes, narrow check per merge, full at pin moves"; for merges that change prover/,
 # every consumer's lane from 2026-12-16, REQ13/CON-2, and by content since 2026-12-30, the owner, 2026-12-29; until 2026-12-13 --lite and --gosh-lint). The full check (--lite, which runs the judge, and --gosh-lint, or gosh's own proofs)
 # runs when gosh moves its prover pin. Why: 160 lands on main since 2026-11-18, about 5 a day since 12-01; the checks before a merge are recorded catching 3 things (627616c, 8f48cff, 9d6463d), each cheap to patch after; main reaches nothing until gosh moves its pin.
-# Measured 2026-12-13: --narrow 80 s with no NAME, 162 s with quick, 270 MB; --lite: CONTRIBUTING.md, Check it;
+# Measured 2026-12-13: --narrow 80 s with no NAME, 162 s with quick, 270 MB (2026-12-30: 779 s with no NAME, then 739 s with
+# its classes read side by side: CONTRIBUTING.md, Check it, and docs/QUEUE.md row 151); --lite: CONTRIBUTING.md, Check it;
 # --gosh-lint 210 s cold, 710 MB.
 #
 # On the burst server (a bigger machine by the hour; `burst run --isolated`), the heavy runs go from
@@ -285,11 +287,47 @@ if [ "$MODE" = narrow ]; then
     # f339cb8 to 766e212 the line this was read from was gone, and "every class read" was said of none: QUEUE 138)
     classes=$(sed -n 's/^CLASSES="\(.*\)"$/\1/p' prover/judge.sh)
     [ -n "$classes" ] || { echo "check: FAIL: no class to read: prover/judge.sh has no line CLASSES=\"...\" (the narrow check reads the classes the judge proves)"; exit 1; }
-    (cd prover && READ_ONLY=claims SUBJECT=$PWD/sample sh prove.sh $classes) > build/narrow-read.log 2>&1 \
-        || { tail -n 5 build/narrow-read.log; echo "check: FAIL: a class of the prover's own is no longer read as it was (log: build/narrow-read.log)"; exit 1; }
+    # The Lean verdicts of each NAME's red cases and proofs are kept from one run to the next on this
+    # machine (prover/README.md, The store; since 2026-12-30): in build/store here where the caller names
+    # no PROOF_STORE. Not with PROOF_CACHE=off (a release's check, and CI's), which reads and writes no
+    # store. With no NAME nothing asks it: the narrow check then runs no Lean. Measured 2026-12-30 on make,
+    # quick's ten red cases alone: 95 s with no store, 78 s the first run with one, 51 s the second.
+    [ -n "$PROOF_STORE" ] || [ "${PROOF_CACHE:-on}" = off ] || { PROOF_STORE=$PWD/build/store; mkdir -p "$PROOF_STORE"; export PROOF_STORE; }
+    # The classes are read side by side, each by a run of prove.sh of its own (PROVE_AFTER: the classes
+    # before it, as judge.sh's prove_many.py gives them), as many at a time as the machine has cores and
+    # half a GB each of free memory allow (a reading took 140 MB at most, 2026-12-30); NARROW_JOBS=N says
+    # otherwise, and NARROW_JOBS=1 is one run of prove.sh, one class after another, as until 2026-12-30
+    # (191 s of one core for 68 names, on make). Why side by side says the same (the principal, 2026-12-30):
+    # the step passes only if every class's generated text is as committed; a class's claims read the
+    # trees in gen/ of the classes before it; and if all are as committed, each class read the committed
+    # trees in either order. So side by side and in turn pass and fail on the same trees: only which
+    # class is named first on a failure can differ. (What one class's run reads of another's in gen/ is
+    # put there by a rename, prooc.py: never read half written.)
+    jobs=${NARROW_JOBS:-0}
+    if [ "$jobs" = 0 ]; then
+        jobs=$(getconf _NPROCESSORS_ONLN)
+        free_kb=$(sed -n 's/^MemAvailable: *\([0-9]*\) kB$/\1/p' /proc/meminfo 2>/dev/null)
+        [ -z "$free_kb" ] || [ "$jobs" -le $(( free_kb / 524288 )) ] || jobs=$(( free_kb / 524288 ))
+        [ "$jobs" -ge 1 ] || jobs=1
+    fi
+    if [ "$jobs" = 1 ]; then
+        (cd prover && READ_ONLY=claims SUBJECT=$PWD/sample sh prove.sh $classes) > build/narrow-read.log 2>&1 \
+            || { tail -n 5 build/narrow-read.log; echo "check: FAIL: a class of the prover's own is no longer read as it was (log: build/narrow-read.log)"; exit 1; }
+    else
+        rm -rf build/narrow-read && mkdir -p build/narrow-read
+        # (a line a class: its name, then the classes before it; each run's output and how it ended to files of its own)
+        before=""; for c in $classes; do echo "$c$before"; before="$before $c"; done > build/narrow-read/list
+        xargs -P "$jobs" -L 1 sh -c 'c=$1; shift; cd prover && READ_ONLY=claims SUBJECT=$PWD/sample PROVE_AFTER="$*" sh prove.sh "$c" > "../build/narrow-read/$c.log" 2>&1; echo $? > "../build/narrow-read/$c.rc"' sh < build/narrow-read/list || true     # (how each ended is in its .rc: one not there is a failure, below)
+        : > build/narrow-read.log
+        for c in $classes; do
+            cat "build/narrow-read/$c.log" >> build/narrow-read.log
+            [ "$(cat "build/narrow-read/$c.rc" 2>/dev/null)" = 0 ] \
+                || { tail -n 5 "build/narrow-read/$c.log"; echo "check: FAIL: a class of the prover's own is no longer read as it was: $c, the first of judge.sh's order (log: build/narrow-read.log)"; exit 1; }
+        done
+    fi
     changed=$(git status --porcelain -- prover/gen)
     [ -z "$changed" ] || { echo "$changed" | head -n 10; echo "check: FAIL: what is generated differs from what is committed (git diff -- prover/gen)"; exit 1; }
-    echo "narrow: every class of the prover's own read ($(echo $classes | wc -w) names of judge.sh's CLASSES), and gen/ as committed ($(( $(date +%s) - start )) s)"
+    echo "narrow: every class of the prover's own read ($(echo $classes | wc -w) names of judge.sh's CLASSES, $jobs at a time), and gen/ as committed ($(( $(date +%s) - start )) s)"
     # (and when a sample changes: its files are what the ingress cases walk; two cases went red on main
     # unseen, 97294e3 and cce9152, each adding a sample)
     git diff --quiet origin/main -- prover/ingress.py prover/sample 2>/dev/null || NARROW_INGRESS=1
