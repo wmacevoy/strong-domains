@@ -1061,9 +1061,12 @@ RED += [
              "uint32_t level() const noexcept { uint32_t l = ml; return l; }"), 2, "in a precondition, a call of a const"),
     # A lent view in the laws (Mark's data(), the owner, 2026-12-14): Keeper copies Mark's bytes by
     # Mark's ABI, and its proof may not reach for Mark's model instead.
-    ("Keeper's proof imports Mark's model as well as its laws: the audit refuses it", "Mark Keeper",
+    # (2026-12-30: refused earlier, by where its Lean runs: Mark is of another domain, and of it only its laws are
+    # there. The audit's own refusal of it, "it imports the model of Mark, which has laws", is seen in
+    # audit_refuses_a_model_beside_laws, where the audit is handed such a proof outside any stage.)
+    ("Keeper's proof imports Mark's model as well as its laws: no such file where it is proved", "Mark Keeper",
      replace("proofs/KeeperProof.lean", "import KeeperOwed\n", "import KeeperOwed\nimport MarkModel\n"), 1,
-     "it imports the model of Mark, which has laws"),
+     "unknown module prefix 'MarkModel'"),
     # The narrow check's read step reads claims as where they are proved: Score's header includes a
     # file that is not there (stats/not-here.h), stubbed as empty in both.
     ("Score's claims read by the narrow check's read step, its header including a file that is not there", "Score",
@@ -1740,11 +1743,14 @@ def meaning_class(name, file, text, more="", klass=""):
         os.makedirs(os.path.join(work, "sample", "meaning"), exist_ok=True)
         open(os.path.join(work, "sample", "meaning", file), "w").write(text)
         why = "compared no a meaning red: it reaches what its row makes none\n"
+        # (a row's text in a namespace is one domain: each of its names says so; D8, since 2026-12-30)
+        ns = re.search(r"^namespace (\w+) \{$", text, re.M)
+        of = lambda n, kind: " %s %s::%s" % (kind, ns.group(1), n) if ns else (" function" if kind == "function" else "")
         open(os.path.join(work, "from", name), "w").write(
-            "meaning/%s%s\n%s%s" % (file, " function" if name[0].islower() else "", more, why))
+            "meaning/%s%s\n%s%s" % (file, of(name, "function" if name[0].islower() else "class"), more, why))
         for other in klass.split():
             if other != name and not os.path.exists(os.path.join(work, "from", other)):
-                open(os.path.join(work, "from", other), "w").write("meaning/%s\n%s" % (file, why))
+                open(os.path.join(work, "from", other), "w").write("meaning/%s%s\n%s" % (file, of(other, "class"), why))
     return edit
 
 
@@ -1982,6 +1988,8 @@ public:
 #define pre( condition )
 #endif
 
+namespace Given {
+
 class Once
 {
 public:
@@ -2004,6 +2012,8 @@ inline uint32_t none_given() noexcept
 {
   Once once;
   return once.value();
+}
+
 }"""), "uses Once\n", "Once none_given"),
     ("C34", "a value given back of 17 of 16 bytes kept (Opener's `again`, let take 17)", "Spill", "spill.h", """#pragma once
 #include "made/mark.h"
@@ -2093,15 +2103,45 @@ def fable(case):
     return edit
 
 
+def one_domain(ns, names, claims):
+    """The names' C++ (from/NAME's file, as the case laid it) put in the namespace ns, from/NAME saying so, and
+    the claims file of `claims` naming each with it: a case whose claims reason of several names by their
+    models is one domain's (since 2026-12-30, the unit is the domain: at file scope each name is a domain of
+    one, and the case stopped at "names X, of another domain, which states no laws", before what it plants)."""
+    def edit(work):
+        for name in names:
+            path = os.path.join(work, "from", name)
+            lines = open(path).read().split("\n")
+            first = lines[0].split()
+            assert len(first) in (1, 2) and "::" not in lines[0], lines[0]
+            lines[0] = "%s %s %s::%s" % (first[0], first[1] if len(first) == 2 else "class", ns, name)
+            open(path, "w").write("\n".join(lines))
+            cxx = os.path.join(work, "sample", first[0])
+            text = open(cxx).read().split("\n")
+            at = next(i for i, line in enumerate(text) if re.match(r"(class|struct|typedef|template|inline)\b", line))
+            while at > 0 and (text[at - 1].startswith(("/*", " *", "//")) or text[at - 1].endswith("*/")):
+                at -= 1
+            open(cxx, "w").write("\n".join(text[:at] + ["namespace %s {" % ns, ""] + text[at:]).rstrip("\n") + "\n\n}\n")
+        for of in dict.fromkeys((claims,) + tuple(names)):       # (the case's claims, and each name's own where it has any)
+            path = os.path.join(work, "claims", of + ".claims.cpp")
+            if not os.path.exists(path):
+                continue
+            text = open(path).read()
+            for name in names:
+                text = re.sub(r"(?<![\w:/\"])%s(?=\s*[(<>&*\s])(?![^\n]*\*/)" % re.escape(name), "%s::%s" % (ns, name), text)
+            open(path, "w").write(text)
+    return edit
+
+
 # QUEUE items 89 and 90: each claim false in C++ (g++: a value, or a read outside the bytes, or a
 # throw, at a round run small does not reach), and its proof, which checked on 35ce532, fails now.
 NOT_PROVED = "a HOLDS of claims/%s.claims.cpp is not proved"
 RED += [("fable 1 (t3): a zeroed byte ticked in a loop is never 20: was PROVED, false at x = 19; now not proved",
-         "zero tick", fable("t3"), 1, NOT_PROVED % "tick"),
+         "zero tick", both(fable("t3"), one_domain("Ticks", ("zero", "tick"), "tick")), 1, NOT_PROVED % "tick"),
         ("fable 1 (t4): a zeroed byte ticked for every number is not 255 after: was PROVED, false; now not proved",
-         "zero tick", fable("t4"), 1, NOT_PROVED % "tick"),
+         "zero tick", both(fable("t4"), one_domain("Ticks", ("zero", "tick"), "tick")), 1, NOT_PROVED % "tick"),
         ("fable 1, planted: a cleared byte stepped by 3 beside a lamp (objects made) is never 2: was PROVED, false at x = 85; now not proved",
-         "Lamp clear step3", fable("p89"), 1, NOT_PROVED % "step3"),
+         "Lamp clear step3", both(fable("p89"), one_domain("Steps", ("Lamp", "clear", "step3"), "step3")), 1, NOT_PROVED % "step3"),
         ("fable 2 (t5): !( a || a throwing pick ): was PROVED, throws at 123456; now not proved",
          "Picky", fable("t5"), 1, NOT_PROVED % "Picky"),
         ("fable 2 (t6): !( i == 100 && b[i] != b[i] ): was PROVED, reads outside at 100; now not proved",
@@ -2110,9 +2150,9 @@ RED += [("fable 1 (t3): a zeroed byte ticked in a loop is never 20: was PROVED, 
          "quick", fable("p90"), 1, NOT_PROVED % "quick"),
         # (the fresh review of QUEUE items 89 to 95, 2026-12-18, construct 1: each PROVED on 95a4d44)
         ("review 1 (c1-allof): a cleared byte stepped by 3 for each x of 0..42 under each lamp is not 2 after: was PROVED, false; now not proved",
-         "Lamp clear step3", fable("c1"), 1, NOT_PROVED % "step3"),
+         "Lamp clear step3", both(fable("c1"), one_domain("Steps", ("Lamp", "clear", "step3"), "step3")), 1, NOT_PROVED % "step3"),
         ("review 1, planted: a cleared byte stepped by 3 under each of five values is 0 after: was PROVED, false (15); now not proved",
-         "Five clear step3", fable("p1"), 1, NOT_PROVED % "step3")]
+         "Five clear step3", both(fable("p1"), one_domain("Steps", ("Five", "clear", "step3"), "step3")), 1, NOT_PROVED % "step3")]
 # The Fable review of 2c30391 (docs/reviews/2026-12-18-fable-soundness-2.md; QUEUE items 97 to 102): each
 # review case was PROVED on bc29f3c (its proofs the review's), and is refused now. Finding 1 (QUEUE 97):
 # an end whose receive or act says pre( ... ), whose broken-pre steps the network's runs left out.
@@ -5100,6 +5140,34 @@ def in_namespace(rel, ns):
     return edit
 
 
+def audit_refuses_a_model_beside_laws():
+    """The audit's own rule, alone (Audit.lean: a user's proof that imports ULaws may not import UModel):
+    since 2026-12-30 prove.sh's stage holds no model of another domain, so Lean stops such a proof before
+    the audit reads it, and no run of prove.sh reaches the rule. Here the audit is handed one directly:
+    Mark and Keeper proved, then Keeper's proof with `import MarkModel` compiled against the whole of
+    build/ (no stage) and the audit run on it. As it is, the audit passes Keeper; with the import, it refuses."""
+    with tempfile.TemporaryDirectory() as d:
+        work = os.path.join(d, "w")
+        shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("build", "gen", "__pycache__"))
+        env = dict(os.environ, LEAN=LEAN, PYTHON=sys.executable, SUBJECT=os.path.join(work, "sample"))
+        r = subprocess.run(["sh", os.path.join(work, "prove.sh"), "Mark", "Keeper"], capture_output=True, text=True, env=env)
+        check("the audit alone: Mark and Keeper proved first", r.returncode == 0 and "PROVED Keeper" in r.stdout, (r.stdout + r.stderr)[-300:])
+        if r.returncode != 0:
+            return
+        audit = os.path.join(parse_program()[1], "audit")
+        env = dict(os.environ, LEAN_PATH="build", PATH=os.path.dirname(LEAN) + os.pathsep + os.environ["PATH"])
+        r = subprocess.run([audit, "Keeper"], capture_output=True, text=True, env=env, cwd=work)
+        check("the audit alone: as it is, Keeper's proof is passed", r.returncode == 0 and "REFUSED" not in r.stdout, r.stdout[-300:])
+        replace("proofs/KeeperProof.lean", "import KeeperOwed\n", "import KeeperOwed\nimport MarkModel\n")(work)
+        r = subprocess.run([LEAN, "-o", "build/KeeperProof.olean", "proofs/KeeperProof.lean"], capture_output=True, text=True, env=env, cwd=work)
+        check("the audit alone: outside a stage, Lean compiles Keeper's proof with Mark's model imported", r.returncode == 0, (r.stdout + r.stderr)[-300:])
+        if r.returncode != 0:
+            return
+        r = subprocess.run([audit, "Keeper"], capture_output=True, text=True, env=env, cwd=work)
+        check("the audit alone: Keeper's proof imports Mark's model as well as its laws: the audit refuses it",
+              r.returncode == 1 and "it imports the model of Mark, which has laws" in r.stdout, "(exit %d) %s" % (r.returncode, (r.stdout + r.stderr)[-300:]))
+
+
 def fable3_stale():
     """The Fable review of 2cf947c, finding 5 (QUEUE item 108): Slot v1 and Helper proved, Helper's proof
     keeping a lemma of Slot's model; then Slot's C++ changed (v2 lets one more index through) and its
@@ -5993,6 +6061,7 @@ elif os.environ.get("ONLY") == "fable3":     # (QUEUE items 105 to 113 and 92, t
     CASES.append(fable3_walk_reads)
     if os.environ.get("ONLY_LEAN") != "no":
         CASES.append(fable3_stale)
+        CASES.append(audit_refuses_a_model_beside_laws)
         CASES.append(fable3_check_sh)
     RED = [c for c in RED if c[0].startswith("fable3") and os.environ.get("ONLY_LEAN") != "no"]
 elif os.environ.get("ONLY") == "fable4":     # (QUEUE items 120, 121 and 125 to 128, the Fable review of ba540b1: their cases alone; ONLY_LEAN=no: those with none)
@@ -6138,6 +6207,7 @@ else:
     CASES.append(replay_key_cases)
     CASES.append(stale_used)
     CASES.append(fable3_stale)
+    CASES.append(audit_refuses_a_model_beside_laws)
     CASES.append(cache_mistakes)
     CASES.append(store_cases)
     CASES.append(fable3_check_sh)

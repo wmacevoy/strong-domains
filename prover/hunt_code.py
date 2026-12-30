@@ -227,7 +227,9 @@ def main():
     shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("build", "gen", "__pycache__"))
     os.makedirs(os.path.join(work, "sample", "hunt"), exist_ok=True)
     open(os.path.join(work, "sample", "hunt", "u.h"), "w").write(U_H)
-    open(os.path.join(work, "from", "U"), "w").write("hunt/u.h\n")
+    # (U states its laws: the hunted name is at file scope, a domain of its own, and sees U through them alone;
+    # since 2026-12-30, the unit is the domain. What is hunted is how the hunted name's own text is read.)
+    open(os.path.join(work, "from", "U"), "w").write("hunt/u.h\nlaws\n")
     env = dict(os.environ, PYTHON=python, SUBJECT=os.path.join(work, "sample"), READ_ONLY="1")
     rng = random.Random(args.seed)
     counts = {"refused": 0, "read": 0}
