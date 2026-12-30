@@ -94,13 +94,21 @@ change that makes a line here untrue updates it in the same change.
   (so a change to the reader, lint or model is seen on every sample), the suite's cases with no
   Lean, and the proofs and red cases of each NAME (80 s with none, 162 s with `quick`, measured
   2026-12-13). The owner, 2026-12-13: "yes, narrow check per merge, full at pin moves"; since
-  2026-12-16 a merge that changes `prover/` is held to more (next line). Why: 160 lands on main since 2026-11-18, about 5 a day since 12-01; the checks before a merge are recorded catching 3 things (627616c, 8f48cff, 9d6463d), each cheap to patch after; main reaches nothing until gosh moves its pin.
-- **A merge that changes `prover/`** (REQ13/CON-2, the owner, 2026-12-16): the narrow check and
-  every consumer's lane at its pin: `tools/check.sh --gosh` (gosh's proofs at `tools/gosh.commit`;
-  its time not yet measured) and `tools/check.sh --goshlib` (goshlib's proofs at
-  `tools/goshlib.commit`, next line); lwext4's lane when it lands (`docs/QUEUE.md`).
-  Why: gosh's lane was red from `566e504` until `5c3ac32` and no one saw, and a refusal of
-  `volatile` passed gosh's lane and would have broken goshlib, which had no lane.
+  2026-12-16 a merge that changes `prover/` is held to more (next line; by content since 2026-12-30). Why: 160 lands on main since 2026-11-18, about 5 a day since 12-01; the checks before a merge are recorded catching 3 things (627616c, 8f48cff, 9d6463d), each cheap to patch after; main reaches nothing until gosh moves its pin.
+- **A merge that changes `prover/`** (REQ15/CON-2; the owner, 2026-12-29: "yes, amend con-2 by content
+  once the store is in"): the narrow check and `tools/check.sh --consumers`. That lane reads each
+  consumer's classes at its pin (`tools/gosh.commit`, `tools/goshlib.commit`), no Lean, by the prover
+  where the branch left `origin/main` (`BASE=COMMIT` names another) and by the branch's, and sets what
+  is generated and how each reading ended side by side. The same ("generated text as it was"): that
+  consumer's proofs are as they were, and are not run. A difference names the consumer and the classes
+  and fails: then that consumer's lane (`tools/check.sh --gosh`, `--goshlib`, below) passes before the
+  merge. It reads nothing that needs the consumer built, and says each run what that is (gosh's core
+  classes); a pin, a checkout or a class missing is a failure, not a pass. Measured 2026-12-30 on make:
+  gosh 111 s (20 classes), goshlib 133 s (19, its exchange one), the two provers of each side by side:
+  244 s in all, no Lean; lwext4 when it pins (`docs/QUEUE.md` row 67). Why: a verdict is decided by the text it is of; and until 2026-12-30 every such
+  merge ran every consumer's proofs (REQ13/CON-2: gosh's lane 52 minutes of 16 cores), since gosh's
+  lane had been red from `566e504` until `5c3ac32` and no one saw, and a refusal of `volatile` passed
+  gosh's lane and would have broken goshlib, which had no lane.
   Review, then fixes, then one gate: start the gate only when the review has returned and its fixes
   are in (the principal, 2026-12-18: row 71's gate ran `--lite` five times, about 8 h of server, for one real find).
   The gate's first step, before `--lite` (the other lanes start beside it: `tools/gate.sh`, below), runs every red case, fail-fast: `ONLY=red`, then each
@@ -201,14 +209,15 @@ three questions in the two-contributors proposal").
   principal changes no file under `prover/`; a row's status "in progress" is the lock; one prover
   batch merges at a time. Why: two workers must not take one task, and a batch is one change for a
   set of gaps (REQ13/CON-3).
-- **Every consumer's lane on a merge that changes `prover/`** (*Check it*). Why: a break is found by
-  the prover's merge, not later by the consumer's pin move (REQ13/CON-2).
+- **Every consumer read, by content, on a merge that changes `prover/`,** and its lane where its
+  generated text differs (*Check it*). Why: a break is found by the prover's merge, not later by the
+  consumer's pin move (REQ15/CON-2).
 - **A refusal is announced.** A prover change that refuses something a consumer uses gets a line in
   the prover's changelog (`prover/CHANGELOG.md`, once it exists; until then `prover/FINDINGS.md`)
   and a queue item in that consumer's repository. Why: a refusal found at a pin move is found by
-  the wrong person, late (REQ13/CON-2).
+  the wrong person, late (REQ15/CON-2).
 - **A consumer's proof that blocks a prover change is changed by the batch's worker.** When a
-  consumer's proof fails a prover change under REQ13/CON-2, the prover batch's worker makes the
+  consumer's proof fails a prover change under REQ15/CON-2, the prover batch's worker makes the
   consumer's edit (the simplest that keeps its claims), merges it to the consumer first, then moves
   the pin in the batch (the principal, 2026-12-17, for QUEUE item 78). Why: the batch is blocked
   until it does, and the worker already holds the refusal and its fix.
@@ -222,7 +231,7 @@ three questions in the two-contributors proposal").
 - **Pins both ways.** Each consumer pins the prover (its own `tools/prover.commit`) and moves it on its
   own day; this repository pins each consumer it has a lane for (`tools/<consumer>.commit`, today
   `tools/gosh.commit` and `tools/goshlib.commit`). Why: each side changes when it is ready, and a lane tests a named commit
-  (REQ13/CON-2).
+  (REQ15/CON-2).
 - **One rented machine, shared.** One burst server at a time. A worker that did not bring it up uses
   only `burst run --isolated`, and never runs `burst extend` or `burst down` on it; the worker that
   brought it up runs `burst down` before its deadline. Why: a server deleted at its deadline is not
@@ -254,7 +263,7 @@ give the old proof and ask for a fix").
 - **Re-prove from scratch only by a stated judgement** that a better way now exists (a shorter proof,
   a lemma the prelude now has), written in the commit that does it. Why: re-proving costs attention
   and risks nothing gained.
-- **A refusal is announced** under REQ13/CON-2 (*Two or more contributors*): a statement that no longer
+- **A refusal is announced** under REQ15/CON-2 (*Two or more contributors*): a statement that no longer
   holds, or that the prover now refuses, is a line in `prover/FINDINGS.md` and a queue item in the
   consumer it reaches.
 
@@ -277,6 +286,6 @@ to fail, and the map says what is and is not shown.
 
 ## Where things are
 
-- **Working set:** `docs/` — `REQUIREMENTS_v14` (v1 to v13 kept; v13 accepted 2026-12-18; v14's words are the agent's, from the three parts the owner accepted on 2026-12-18, for them to accept or correct), `DESIGN_v1`, `QUEUE`, `FINDINGS`
+- **Working set:** `docs/` — `REQUIREMENTS_v15` (v1 to v14 kept; v13 accepted 2026-12-18; v14's words are the agent's, from the three parts the owner accepted on 2026-12-18, and v15's CON-2 the principal's, from the owner's answers of 2026-12-29, for them to accept or correct), `DESIGN_v1`, `QUEUE`, `FINDINGS`
 - **How to develop this way:** `docs/STRONG_DOMAINS.md` — the shape, and 41 guidelines (a draft).
 - **Agents:** read `AGENTS.md` (a copy of the guide's, v1.8, unedited) and this file before acting.

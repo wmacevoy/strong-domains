@@ -16,6 +16,13 @@
 #     tools/check.sh --gosh      gosh's proofs by this prover alone: with --lite, the whole check in two
 #                                runs, for a machine that cannot hold both lanes at once (2026-12-13: the
 #                                whole check was killed at a 4 GB cap with the two lanes side by side)
+#     tools/check.sh --consumers each consumer's classes at its pin (tools/gosh.commit, tools/goshlib.commit) read, no
+#                                Lean, by the prover before the change (BASE, a commit: by default where this
+#                                branch left origin/main) and by this one, and what is generated and how each
+#                                reading ended set side by side: what a merge that changes prover/ is held
+#                                to, with --narrow (REQ15/CON-2). The same: that consumer's proofs are as they
+#                                were, and are not run. A difference: it exits 1, naming the consumer and the
+#                                classes, and that consumer's proofs (--gosh, --goshlib) are owed before the merge
 #     tools/check.sh --goshlib   goshlib's proofs by this prover: its tools/proofs.sh, at the commit
 #                                tools/goshlib.commit names, in a copy of its own, with this prover in
 #                                place of the one goshlib pins. goshlib is private: the checkout at
@@ -23,10 +30,10 @@
 #                                and not on GitHub's runners (CONTRIBUTING.md, *Check it*). Not in the
 #                                whole check, which a reader without goshlib must be able to run
 #
-# What a merge is held to (REQ13/CON-2): a merge that changes prover/ passes every consumer's lane at its
-# pin, --gosh and --goshlib, with --narrow; a merge that does not change prover/ is held to --narrow alone
-# (the owner, 2026-12-13: "yes, narrow check per merge, full at pin moves"; superseded for merges that
-# change prover/ by REQ13/CON-2, the owner, 2026-12-16; until 2026-12-13 --lite and --gosh-lint). The full check (--lite, which runs the judge, and --gosh-lint, or gosh's own proofs)
+# What a merge is held to (REQ15/CON-2): a merge that changes prover/ passes --consumers with --narrow, and
+# the lane (--gosh, --goshlib) of each consumer --consumers names; a merge that does not change prover/ is held to --narrow alone
+# (the owner, 2026-12-13: "yes, narrow check per merge, full at pin moves"; for merges that change prover/,
+# every consumer's lane from 2026-12-16, REQ13/CON-2, and by content since 2026-12-30, the owner, 2026-12-29; until 2026-12-13 --lite and --gosh-lint). The full check (--lite, which runs the judge, and --gosh-lint, or gosh's own proofs)
 # runs when gosh moves its prover pin. Why: 160 lands on main since 2026-11-18, about 5 a day since 12-01; the checks before a merge are recorded catching 3 things (627616c, 8f48cff, 9d6463d), each cheap to patch after; main reaches nothing until gosh moves its pin.
 # Measured 2026-12-13: --narrow 80 s with no NAME, 162 s with quick, 270 MB; --lite: CONTRIBUTING.md, Check it;
 # --gosh-lint 210 s cold, 710 MB.
@@ -55,8 +62,9 @@ for a in "$@"; do
         --gosh) MODE=gosh ;;
         --gosh-lint) MODE=gosh-lint ;;
         --goshlib) MODE=goshlib ;;
+        --consumers) MODE=consumers ;;
         --narrow) MODE=narrow ;;
-        -*) echo "check: cannot start: $a is not --narrow, --lite, --gosh, --gosh-lint or --goshlib"; exit 2 ;;
+        -*) echo "check: cannot start: $a is not --narrow, --lite, --gosh, --gosh-lint, --goshlib or --consumers"; exit 2 ;;
         *) [ "$MODE" = narrow ] || { echo "check: cannot start: $a: a name is given only after --narrow"; exit 2; }
            NAMES="$NAMES $a" ;;
     esac
@@ -173,9 +181,98 @@ goshlib_lane() {
     echo "goshlib: $(tail -n 1 build/goshlib-lane.log), by this prover (at $GOSHLIB_COMMIT; log: build/goshlib-lane.log)"
 }
 
+consumers_lane() {
+    # 4. Each consumer by content (REQ15/CON-2): its classes at its pin read (READ_ONLY=claims: each class,
+    # its claims file, each exchange; no Lean) by the prover at BASE and by this one, each in a copy of the
+    # consumer of its own (build/consumers/SIDE/), and the two set side by side: gen/, and what the reading
+    # said and how it ended. A verdict is decided by the text it is of, so the same text needs no second
+    # proof. Nothing of a consumer is kept from one run to the next: neither keeps its generated text, and
+    # reading it twice here needs nothing from it. An empty comparison is a failure, not a pass.
+    [ -n "$BASE" ] || BASE=$(git merge-base HEAD origin/main 2>/dev/null) || { echo "check: cannot start: no commit where this branch left origin/main (git fetch; or set BASE, the prover before the change)"; exit 2; }
+    BASE=$(git rev-parse --verify -q "$BASE^{commit}") || { echo "check: cannot start: BASE is not a commit here"; exit 2; }
+    C=$PWD/build/consumers
+    rm -rf "$C" && mkdir -p "$C/base" "$C/candidate/prover"
+    git archive "$BASE" prover | tar -x -C "$C/base"
+    cp -R prover/. "$C/candidate/prover/" && rm -rf "$C/candidate/prover/build"
+    echo "consumers: read by the prover at $(git rev-parse --short "$BASE") (base) and by this one$(git diff --quiet "$BASE" -- prover && echo " (the same prover/: nothing can differ)")"
+    consumers_rc=0
+    read_gosh() {       # read_gosh SIDE: gosh's domains read by SIDE's prover, as gosh's tools/proofs.sh reads them
+        G=$C/$1/gosh; GP=$C/$1/prover-for-gosh
+        mkdir -p "$G" && git -C "$GOSH" archive "$GOSH_COMMIT" src test/src tools/proofs.sh tools/prover.commit | tar -x -C "$G"
+        # (the trusted files as at the prover gosh names, of which it keeps exact copies: gosh_lane)
+        mkdir -p "$GP" && cp -R "$C/$1/prover/." "$GP/" && rm -rf "$GP/trusted" "$GP/gen" "$GP/build"
+        git archive "$(cat "$G/tools/prover.commit")" prover/trusted prover/proofs/bounded_ofProof.lean | tar -x -C "$GP" --strip-components=1
+        # gosh's tools/proofs.sh up to its step 1 (compile), which puts its domains together, then the
+        # reading alone; without its test that gosh is built, which the lint and the core's classes need
+        { sed -n "1,/^$gosh_mark/p" "$G/tools/proofs.sh" | grep -v -F "$gosh_built"
+          echo 'READ_ONLY=claims DOMAIN="$W" "$PROVER/prove.sh" $DOMAINS'; } > "$G/tools/.read-only.sh"
+        (cd "$G" && env -u GOSH PROVER="$GP" PROOFS_OUT="$C/$1/gosh-out" sh tools/.read-only.sh)
+    }
+    read_goshlib() {    # read_goshlib SIDE: goshlib's parts read by SIDE's prover, by its own tools/proofs.sh (goshlib_lane)
+        L=$C/$1/goshlib
+        mkdir -p "$L" && git -C "$GOSHLIB" archive "$GOSHLIB_COMMIT" | tar -x -C "$L"
+        LP=$L/build/prover-$(cat "$L/tools/prover.commit")
+        mkdir -p "$LP" && cp -R "$C/$1/prover/." "$LP/" && rm -rf "$LP/build" && rm -f "$LP/FINDINGS.md" "$LP/test_prooc.py"
+        (cd "$L" && STRONG_DOMAINS=$OLDPWD READ_ONLY=claims sh tools/proofs.sh)
+    }
+    # by_content NAME GEN LANE: NAME read on both sides (read_NAME), at once; then the two set side by side.
+    # GEN: where its generated text is under build/consumers/SIDE; LANE: the lane that runs its proofs.
+    by_content() {
+        start=$(date +%s)
+        for side in base candidate; do
+            # (Python's own warning of a line of a prover script names that line's number: not what a reading said)
+            ( set +e; ( set -e; PYTHONWARNINGS=ignore::SyntaxWarning; export PYTHONWARNINGS; "read_$1" "$side" ) > "$C/$side/$1.out" 2>&1; echo "ended $?" >> "$C/$side/$1.out" ) &
+        done
+        wait
+        for side in base candidate; do      # (what a reading said, less where its copy stands)
+            sed "s|$C/$side/||g" "$C/$side/$1.out" > "$C/$side/$1.said"
+        done
+        said=$(sed -n 's/^READ //p' "$C/base/$1.said")
+        if [ -z "$said" ] || [ -z "$(find "$C/base/$2" -type f 2>/dev/null | head -n 1)" ]; then
+            tail -n 5 "$C/base/$1.said"
+            echo "check: FAIL: $1: the prover at base read no class of it (log: build/consumers/base/$1.out): nothing was compared"; consumers_rc=1; return 0
+        fi
+        # (a file of gen/ is its class's by its name: the longest name read, by either prover, that it begins with)
+        names=$(sed -n 's/^READ //p' "$C/base/$1.said" "$C/candidate/$1.said" | sort -u)
+        differ=$(diff -rq "$C/base/$2" "$C/candidate/$2" 2>&1 | sed 's|^Only in .*: ||; s|^Files .*/\([^ ]*\) and .* differ$|\1|' | while read -r f; do
+            best=""; for d in $names; do case "$f" in "$d"*) [ ${#d} -le ${#best} ] || best=$d ;; esac; done; echo "${best:-$f}"; done | sort -u | tr '\n' ' ')
+        lost=""; for d in $said; do grep -q -x "READ $d" "$C/candidate/$1.said" || lost="$lost $d"; done
+        if [ -z "$differ" ] && cmp -s "$C/base/$1.said" "$C/candidate/$1.said"; then
+            echo "$1: generated text as it was ($(echo $said | wc -w) classes, $(( $(date +%s) - start )) s)"
+            return 0
+        fi
+        [ -z "$differ" ] || echo "$1: generated text differs: $differ"
+        [ -z "$lost" ] || echo "$1: no longer read (refused, or after one that is):$lost"
+        cmp -s "$C/base/$1.said" "$C/candidate/$1.said" || { echo "$1: its reading said otherwise (< base, > this prover):"; diff "$C/base/$1.said" "$C/candidate/$1.said" | grep '^[<>]' | cut -c1-300 | head -n 12; }
+        echo "check: FAIL: $1 is not read as it was: its proofs at its pin are owed before the merge (tools/check.sh $3; compare build/consumers/base and build/consumers/candidate)"
+        consumers_rc=1
+    }
+    [ -d "$GOSH/.git" ] || { echo "check: cannot start: no checkout of gosh at $GOSH (set GOSH)"; exit 2; }
+    GOSH_COMMIT=$(cat tools/gosh.commit 2>/dev/null) && [ -n "$GOSH_COMMIT" ] || { echo "check: cannot start: no pin of gosh (tools/gosh.commit)"; exit 2; }
+    git -C "$GOSH" cat-file -e "$GOSH_COMMIT^{commit}" 2>/dev/null || git -C "$GOSH" fetch -q origin "$GOSH_COMMIT" \
+        || { echo "check: cannot start: $GOSH has no commit $GOSH_COMMIT (tools/gosh.commit), and could not fetch it"; exit 2; }
+    gosh_mark='# 1. compile.'; gosh_built='config.h" ] || missing='
+    [ "$(git -C "$GOSH" show "$GOSH_COMMIT:tools/proofs.sh" | grep -c "^$gosh_mark")" = 1 ] && [ "$(git -C "$GOSH" show "$GOSH_COMMIT:tools/proofs.sh" | grep -c -F "$gosh_built")" = 1 ] \
+        || { echo "check: cannot start: gosh's tools/proofs.sh at $GOSH_COMMIT has not one line '$gosh_mark' to stop at and one '$gosh_built' to leave out"; exit 2; }
+    by_content gosh gosh-out/gen --gosh
+    # (said each run, not silently: REQ15/CON-2, *Not held by it, and said*)
+    echo "gosh: not read here: $(git -C "$GOSH" show "$GOSH_COMMIT:tools/proofs.sh" | sed -n 's/^CORE_DOMAINS="\(.*\)"$/\1/p' | grep . || echo "(its tools/proofs.sh has no line CORE_DOMAINS=)"), the core's classes, read only where gosh is built: checked when gosh moves its prover pin, and by the whole check"
+    [ -d "$GOSHLIB/.git" ] || [ -f "$GOSHLIB/.git" ] || { echo "check: cannot start: no checkout of goshlib at $GOSHLIB (set GOSHLIB)"; exit 2; }
+    GOSHLIB_COMMIT=$(cat tools/goshlib.commit 2>/dev/null) && [ -n "$GOSHLIB_COMMIT" ] || { echo "check: cannot start: no pin of goshlib (tools/goshlib.commit)"; exit 2; }
+    git -C "$GOSHLIB" cat-file -e "$GOSHLIB_COMMIT^{commit}" 2>/dev/null || git -C "$GOSHLIB" fetch -q origin "$GOSHLIB_COMMIT" \
+        || { echo "check: cannot start: $GOSHLIB has no commit $GOSHLIB_COMMIT (tools/goshlib.commit), and could not fetch it"; exit 2; }
+    git -C "$GOSHLIB" show "$GOSHLIB_COMMIT:tools/proofs.sh" | grep -q 'READ_ONLY' || { echo "check: cannot start: goshlib's tools/proofs.sh at $GOSHLIB_COMMIT has no READ_ONLY: it cannot be read without proving it"; exit 2; }
+    by_content goshlib goshlib/build/proofs/gen --goshlib
+    # (an exchange is read without proving it only since 2026-12-30, prove.sh: a base before that wrote none)
+    for x in $(cd "$C/candidate/goshlib/build/proofs/gen" 2>/dev/null && ls | sed -n 's/Exchange\.lean$//p'); do
+        [ -f "$C/base/goshlib/build/proofs/gen/${x}Exchange.lean" ] || echo "goshlib: the exchange $x: read by this prover and not by the one at base, which read no exchange without proving it: compared on neither side"
+    done
+    return $consumers_rc
+}
+
 if [ "$MODE" = narrow ]; then
     # What a merge is held to (the owner, 2026-12-13: "yes, narrow check per merge, full at pin moves"):
-    # (1) every class and claims file of the prover's own read again, no Lean, and what is generated
+    # (1) every class, claims file and exchange (since 2026-12-30) of the prover's own read again, no Lean, and what is generated
     # the same as what is committed: a change to the reader, the lint, the refusals or the model reaches
     # every sample, and is seen here (it would have seen 8628268 refuse Twice, which the change never
     # touched); (2) every case of the prover's suite that needs no Lean; (3) the proofs and red cases of
@@ -231,6 +328,11 @@ if [ "$MODE" = goshlib ]; then
     start=$(date +%s)
     goshlib_lane
     echo "check: PASS (goshlib: goshlib's proofs by this prover, $(( $(date +%s) - start )) s; NOT run here: the prover's own tests (--lite), gosh's (--gosh))"
+    exit 0
+fi
+if [ "$MODE" = consumers ]; then
+    consumers_lane || { echo "check: FAIL: a consumer is not read as it was, or was not read (above)"; exit 1; }
+    echo "check: PASS (consumers: each read as it was, so its proofs are as they were; NOT run: any proof. With --narrow, what a merge that changes prover/ is held to)"
     exit 0
 fi
 if [ "$MODE" = gosh-lint ]; then

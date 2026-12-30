@@ -11,7 +11,7 @@
 # the name it is proved under here, so that two parts' classes of one name are two domains.
 # READ_ONLY=1 stops after the generator has read each class and written gen/: what ingress.py and
 # lint.py need, so that the program is looked over before anything is proved. READ_ONLY=claims reads
-# each claims file as well (no Lean).
+# each claims file as well, and each exchange of two ends (no Lean).
 # It ends 0 with each class PROVED (or READ); 1 at the first FAIL; and with a killed program's own status,
 # over 128, where Lean, the audit or leanchecker was killed (KILLED: no verdict; `killed`, below).
 set -e
@@ -219,6 +219,9 @@ prove_exchange() {
     "$CXX" -std=c++20 -fsyntax-only -Wall -Wextra -Werror $inc "claims/$x.claims.cpp" || { echo "FAIL: $x: claims/$x.claims.cpp does not compile"; exit 1; }
     "$PYTHON" "$home/exchange.py" "$ea" "$eb" $withcodec -o gen >/dev/null || { echo "FAIL: $x: $ea and $eb are not the two ends of an exchange"; exit 1; }
     "$PYTHON" "$home/exchange_claims.py" "claims/$x.claims.cpp" --ends "$ea" "$eb" $files $withcodec $inc -o gen >/dev/null || { echo "FAIL: $x: claims/$x.claims.cpp is not read"; exit 1; }
+    # READ_ONLY=claims: read, as a class's claims file is, and no more (until 2026-12-30 no exchange was read
+    # without proving it, so its text was in no reading pass: the narrow check's, or a consumer's by content)
+    [ "$READ_ONLY" != claims ] || { echo "READ $x"; return 0; }
     # Its keys (replay.py): the kernel's verdict by the Lean it checks (what is generated of the exchange,
     # its proof, and all they import, the two ends' and the codec's models among them), and the run
     # small by the C++ it compiles. Each check whose key is as when it last passed is not made again.
@@ -327,7 +330,7 @@ for c in "$@"; do
         ends=""
         for p in $before; do for q in $before; do [ "${p%%:*}_${q%%:*}" != "$c" ] || ends="${p%%:*} ${q%%:*}"; done; done
         [ -n "$ends" ] || { echo "FAIL: $c: claims/$c.claims.cpp is of no class, nor of an exchange A_B of two classes proved before it"; exit 1; }
-        [ -n "$READ_ONLY" ] || prove_exchange "$c" $ends
+        { [ -n "$READ_ONLY" ] && [ "$READ_ONLY" != claims ]; } || prove_exchange "$c" $ends
         continue
     fi
     kind=""; cname=""; used=""     # used: the compiled files of each class it uses, which its proof may import
