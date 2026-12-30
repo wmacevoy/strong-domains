@@ -78,7 +78,7 @@ a claim; inside, it is a fact.
 | Domain-driven design (the exemplar) | Strong domains | In gosh |
 | ----------------------------------- | -------------- | ------- |
 | An aggregate: it alone guards every change to itself, reached only through its root | A domain: a set of classes, functions and state that alone guards that state, reached only through its ABI; the simplest one class or one function (SHAPE-B) | `CounterWindow`, `StunAnswer`, `MeetupHeader`: each a domain of one class |
-| Another aggregate referred to only by its identity | A domain carried only as an opaque handle that only it opens, fresh or already open *(design)* | not yet: no strong domain is handed another to change |
+| Another aggregate referred to only by its identity | A domain carried only as an opaque handle that only it opens, fresh or already open *(design)* | not yet: no strong domain is handed another to change (queue items 53 and 158) |
 | The invariant holds outside a transaction; one transaction changes one aggregate | The invariant holds outside an open; a second open of one instance is told so *(design)* | each method of a one-class domain, from any state its invariant allows |
 | A bounded context: where a word changes meaning | Each domain is its own: inside, a length is a fact about the bytes | the meetup's messages; the STUN reader |
 | (no counterpart) | Strong and weak: where what may be relied on changes | `src/strong/`, namespace `Strong`; everything else |
@@ -146,8 +146,12 @@ judged.
   always true of its state is written as its `invariant()`, in the program's language. "a strong
   domain is not a class, is a set of classes, functions, state (thread local/retained). abi is the
   boundary, imp is the inside." "the simplest strong domain would be a single function or class."
-  *(owner, 2026-11-22)*. A domain may also **have** other domains as parts (*A domain of
-  domains*, below); the rules that span them are then its own, and proved there. Force: the state
+  *(owner, 2026-11-22)*. In the code it is a namespace, and `Domain::imp` its inside (since
+  2026-12-30; `prover/README.md`, *The unit is the domain*). A domain may also **have** other
+  domains as parts (*A domain of domains*, below); the rules that span them are then its own, and
+  proved there. And it may **name** other domains at its boundary, taking or giving their values,
+  each opaque to it as a part is (*Another domain's value*, below; REQ19/DOM-5; agreed 2026-12-30,
+  held in part, the rest queue item 158). Force: the state
   has a rule (___) that must hold after any input.
   Refuses: a pointer, reference, view or iterator into its state given out ("no ghosts in the
   machine to haunt later"); a pointer kept; writable state that is not the domain's own. Judged by
@@ -207,7 +211,8 @@ not hold, but a k4. strong is k0 given other k4's." *(owner, 2026-12-02)*. That 
 (REQUIREMENTS_v4; SE1/D15). A user of a domain may know three things about it, and nothing of its inside:
 
 - **The vocabulary**: the few words its claims are written in, each with one meaning (a *ticket*, the
-  *line*, *served*). If the words will not settle, no claim in them can be tested.
+  *line*, *served*). If the words will not settle, no claim in them can be tested. They are its own
+  nouns and the nouns of the domains it names (*Another domain's value*, below).
 - **The ABI**: its public operations, as the C++ declares them: names, parameters, results, and
   what each requires of its caller (a type first, `pre(...)` second; SHAPE-D). A parameter is a
   value, copied in, or a **borrow**: a reference to the caller's own state (`const T&` to read,
@@ -292,21 +297,79 @@ CounterWindow, at `bounded<0, 2^62 - 1, uint64_t>`, unable to prove `take_ends` 
 `sample/strong/latest.h` is now that user, proved in the narrow check. Of a T it reads only `<=` and
 what follows from it (`>=`, `==`, `!=`), as the template's own proof knows nothing more of T.
 `prover/claims.py`'s docstring says it in full.
-**A part is seen as a user sees it** (REQ18/DOM-4; the owner, 2026-12-14: "a domain should only expose the
-abi to it's container, even if it's contents are another domain. i think this is what you are asking
-and what allows domains to scale inward as well."). A domain held as a part, a field of another, is
-seen by its container through its ABI and laws, never its model, exactly as a used domain is seen by
-its user: the container's state is of each part's state (`Station Water_S Tray_S`), and its invariant
-may ask a part only what the part's ABI answers. So a domain is reasoned about the same way whether it
-is used or contained, and a domain of domains is proved one boundary at a time, inward as well as
-outward.
+
+**Another domain's value is opaque, wherever it stands** (REQ19/DOM-5; agreed 2026-12-30; held in
+part, and each position below says which part). The owner, 2026-12-30: "domains must allow other domains as
+parameters, but reasoning about them it limited to the abi claims. without this this, not complex
+domain can be factored. this is a failure in the definition of a strong domain." And, to the six
+points below: "yes, write it into STRONG_DOMAINS.md and start the toy". Until then this document had
+one rule for a part, another for a local, and for a parameter or a result only a refusal. It is one
+rule, and where the value stands does not change it. The points' words are the principal's, approved
+by the owner.
+
+1. **One vocabulary.** A domain's vocabulary is its own nouns and the nouns of the domains it names.
+   Another domain's value may appear anywhere in it: as a part, as a local, as a parameter, or as a
+   result. Wherever it appears it is the same thing: opaque. The domain's code touches it only
+   through that domain's ABI, and the domain's proof knows of it only that domain's laws.
+2. **Laws in the other's words.** A domain's laws may speak of another domain's value only in that
+   domain's own ABI words. "After `apply( s, d )`, `s.equals( target )`" is a law of the one that
+   applies; what `equals` means is the other's.
+3. **Proved for every state that keeps the laws.** A domain is proved for every state of each domain
+   it names that keeps that domain's laws. So no proof of it changes when the inside of one of them
+   does.
+4. **Lent or given.** A value crossing a boundary is lent for one call or given for good; never
+   both, and never kept while lent. A lent value that may change comes back changed only by its own
+   domain's operations, so its invariant still holds: nobody has to prove that again.
+5. **Over laws alone.** A domain may be written over a domain it does not name, only a set of laws
+   it must keep (`sync<S>`, for any `S` that keeps the `state` laws). A set of laws with no code
+   is a vocabulary others may fit.
+6. **One direction.** Domains name each other in one direction only. A rule spanning two that do
+   not name each other is a claim of whichever domain holds both, proved from their laws.
+
+This is of a value of another domain. Two classes of one namespace are one domain, not two: inside
+it every member's model is seen (REQ18/DOM-4; `prover/README.md`, *The unit is the domain*).
+
+The one rule, in each position, and what the prover holds of it today:
+
+- **A part** (held since 2026-12-14; REQ18/DOM-4; the owner, 2026-12-14: "a domain should only expose the
+  abi to it's container, even if it's contents are another domain. i think this is what you are asking
+  and what allows domains to scale inward as well."). A domain held as a part, a field of another, is
+  seen by its container through its ABI and laws, never its model, exactly as a used domain is seen by
+  its user: the container's state is of each part's state (`Station Water_S Tray_S`), and its invariant
+  may ask a part only what the part's ABI answers. So a domain is reasoned about the same way whether it
+  is used or contained, and a domain of domains is proved one boundary at a time, inward as well as
+  outward.
+- **A local, or a call of another domain's function** (held; a constraint since 2026-12-30). A user
+  reasons from the used domain's laws alone, and one that states no laws is refused
+  (`prover/README.md`, *The unit is the domain*). A domain with laws keeps them over every state of
+  what it uses that keeps its laws (point 3; `gen/DLawsOwed.lean`), never over its model.
+- **A parameter or a result.** Held: a `const T&` of a value of a proved class, lent for one call
+  and read as the value (since 2026-12-13, *The ABI is a borrow*); a value handed in by value, the
+  method owed only for values that keep that class's invariant; and, of another domain's class, a
+  proof that sees its laws alone, as for a local. **Agreed 2026-12-30 and not yet held** (queue item
+  158; the toy, strong-coffee, started 2026-12-30):
+  - the laws of a domain whose ABI takes or gives another domain's value (points 2 and 3): it has
+    no laws today (`laws.py` refuses it: "its laws would name that one's state (not yet)"), so no
+    user of it can be proved from outside;
+  - a `T&` of a value of a proved class, lent to be changed (point 4): refused, saying so (also
+    queue item 45's (l));
+  - a domain written over a set of laws with no code (point 5). Its seed is held: a claim of every
+    instance of a template (`CLAIM_OF_EVERY`, above) reads of a `T` only `<=`, and a user's proof
+    is already made for every state that keeps the used domain's laws. No C++ says "any `S` that
+    keeps these laws" yet;
+  - a refusal that says so of two domains that name each other (point 6). Today each name is proved
+    after what it uses, and an exchange across two domains is refused. A call that comes back into
+    a domain is refused by point 6 until the handle is built (*Calls, handles and threads*; queue
+    item 53).
 
 **What is in a domain's laws** (the batch, 2026-12-14). A domain that uses another inside, as a local
 or a part, has laws all the same: its ABI is over its own state alone, and in `DInstance` its model is
 plugged in over the models of what it uses, which keep their laws (`DLawsProof` takes each one's).
-Its laws hold only what is said of D alone: a claim that names another domain of the set (Jar's, of
+Its laws hold only what is said of D alone: a claim that names another member of its domain (Jar's, of
 `{Jar, fits}`) is a claim of the set, proved of the models (`DClaimsProof`), and not one of D's laws.
-A domain whose ABI takes or gives another domain's value has no laws yet (`laws.py` refuses it).
+That a domain's laws may speak of another domain's value, in that domain's ABI words (point 2), was
+agreed on 2026-12-30 and is **not yet held** (queue item 158): until 2026-12-30 this paragraph said
+only "has no laws yet", with no design and no queue item.
 A view of its own bytes lent for one call (Mark's `data()`) is an operation of the ABI
 (`data : S → Vector (BitVec 8) N`), and an invariant that reads only lent arrays is a law (`Inv_is`),
 so Keeper and Opener copy from Mark through its laws, not its model.
@@ -525,7 +588,8 @@ function at a time; one invariant across several is design. A domain has two sid
   reference, `&&`, and a window by `T&` are each refused, saying why; the lint's one-name rule
   covers the written window too. A `T&` and a written window are a value in and a new value out:
   the model gives each back beside the result, and the comparison with the C++ checks what each is
-  left. Not yet, each refused saying so: a `T&` of a value of a proved class, and a call from proved
+  left. Not yet, each refused saying so: a `T&` of a value of a proved class (queue item 45's (l); of
+  another domain's value, also queue item 158), and a call from proved
   code of something lent for writing (the write back at a proved caller). The toy, strong-coffee,
   shows it first (its stage `6-borrow`: the copies across the ABI counted before and after).
 - **The implementation is opaque: a handle only the domain opens.** "domain imp is opaque outside
@@ -592,7 +656,11 @@ reads that what each thread is handed is its alone.
 and the write back at a proved caller (queue item 45's (l): the rest of it held since 2026-12-13);
 calls that may change another domain or come back, the handle
 and its open, and the `volatile` mark (queue item 53). Until 2026-12-13 none of it was queued, so
-this section read as held three weeks after it was agreed.
+this section read as held three weeks after it was agreed. Since 2026-12-30 (*Another domain's
+value*, points 4 and 6; REQ19/DOM-5): a call that changes another domain's value it is lent does not
+wait for the handle, since the value comes back changed only by its own domain's operations (queue
+item 158, not yet held); and domains name each other in one direction only, so a call that comes
+back is refused until the handle is built (queue item 53).
 
 ## How the prover grows
 
@@ -797,8 +865,10 @@ Written after three days of changes, not before any (see below).
    read. One that keeps another as a part is proved, since 2026-11-25 (*A domain of domains*): the
    rule between them lands in the domain that has them, and each part is unchanged. A method
    taking a value of its own class crashes the generator today (queue item 33). The subset is the
-   limit, and the limit is found by trying. A call that may change another domain,
-   or come back, waits for the handle (*Calls, handles and threads*).
+   limit, and the limit is found by trying. One that takes or gives another domain's value sees it
+   through that domain's ABI and laws, as a part is seen (*Another domain's value*; REQ19/DOM-5): its
+   own laws, and a value lent to be changed, are agreed (2026-12-30) and not yet held (queue item
+   158). A call that may come back waits for the handle (*Calls, handles and threads*; queue item 53).
 
 ## Tells
 
