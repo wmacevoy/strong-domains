@@ -1,5 +1,6 @@
 #!/bin/sh
-# The gate: what a merge that changes prover/ is held to (CONTRIBUTING.md, *Check it*; REQ15/CON-2), as one command,
+# The gate: for a batch before a consumer's pin move and before a release (CONTRIBUTING.md, *Check it*;
+# REQ16/CON-2; until 2026-12-30 what each merge that changes prover/ was held to, and "a merge's gate" below is of that), as one command,
 # of the commit checked out, on the machine where it is started (a burst server someone brought up, or
 # make for a few lanes; it starts no server).
 #
@@ -18,7 +19,7 @@
 #     consumers    tools/check.sh --consumers: each consumer's classes at its pin read, no Lean, by the
 #                  prover where this commit left origin/main and by this one (GOSH, GOSHLIB: the checkouts
 #                  of gosh and goshlib, default ../gosh and ../goshlib). It holds the consumers by content
-#                  (REQ15/CON-2): read as it was, a consumer's proofs are as they were, and are not run
+#                  (REQ16/CON-2): read as it was, a consumer's proofs are as they were, and are not run
 #     lite         tools/check.sh --lite, started once every red group is green: it takes every core
 #   and two that no gate starts unless named (until 2026-12-30 every gate did: REQ13/CON-2):
 #     gosh         tools/check.sh --gosh      a consumer's own proofs by this prover: owed when the
@@ -157,7 +158,7 @@ if ! chosen doctor || [ "$(cut -d' ' -f1 "$LOGS/doctor.end")" = 0 ]; then
     done
 fi
 
-# What the consumers lane found owed (REQ15/CON-2): the consumers it names as not read as it was
+# What the consumers lane found owed (REQ16/CON-2): the consumers it names as not read as it was
 # (tools/check.sh, by_content: "check: FAIL: NAME is not read as it was: ..."). Each is paid by its own
 # lane, named and green in this gate. The lane's failure is paid only if every line "check: FAIL" of its
 # log is one of those, or the last, which sums them up: a consumer not read, or the lane not started, is

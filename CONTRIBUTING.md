@@ -89,7 +89,43 @@ change that makes a line here untrue updates it in the same change.
   where a key will be reused: on a fresh clone it is cost alone (`one_walk` ran over 35 min under
   `strace` at a gate on a cpx51). A merge that changes the cache itself (`replay.py`, `testkeys.py`,
   what `prove.sh` keys or keeps) is gated uncached (the principal, 2026-12-19).
-- **What a merge is held to:** `tools/check.sh --narrow NAME...`, NAME each sample, class or lesson
+- **What a merge is held to** (REQ16/CON-2; since 2026-12-30): your own cases, and nothing you wait
+  on. Main is held by prediction, and a consumer's pin by proof (the owner, 2026-12-30: "there is the
+  branch prediction idea: assume they pass, and patch if not."; and 2026-12-29: "what lets coders move
+  on instead of sit on their hands?").
+  - **Branch from `origin/green`,** not `origin/main` (`git fetch origin && git switch -c NAME
+    origin/green`): green is the last commit of main where the checks passed. Between a merge and its
+    check, main may be red.
+  - **Merge on your own cases, by name,** seen red and green: the cases the change is about
+    (`CASE="WORD..."` of `prover/test_prooc.py`, below) and the classes you touched (`prover/prove.sh
+    CLASS...`; a lesson's, `course/prove.sh NAME`). Then merge and push; docs merge as they are.
+  - **Then start `tools/green.sh`, detached, and go on to the next thing**
+    (`setsid tools/green.sh > build/green.log 2>&1 &`). It checks `origin/main` at its commit, in a
+    clone of its own: `./se --doctor`, the narrow check with no NAME, and where `prover/` differs from
+    green's, the consumers by content and the lane of each consumer whose proofs that leaves owed (the
+    next two lines). All pass: it moves origin's branch `green` to that commit, a fast-forward, says
+    `green: COMMIT (S s)`, and looks again, in case main moved. One run at a time in a checkout: a
+    second start says one is running and exits 0. Nobody waits on it; no service, timer or CI runs it.
+    Seen 2026-12-30 on make, in a scratch clone with a scratch origin: nothing under `prover/` changed,
+    green moved in 748 s (the narrow check); a class of the prover's own broken (Gauge), RED in about
+    150 s, by the narrow check's name, and green stayed; a reader change that altered one class of
+    goshlib's, the consumers' reading then goshlib's lane (542 s), and green moved in 1,520 s; green
+    at main already, said at once.
+  - **RED is patched before anything else merges on what it touched.** `green: RED at COMMIT: <the
+    failing check's last line>; commits since green: ...` (exit 1; kept in `build/green.red`) moves
+    nothing and edits nothing. Whoever merged, or the principal, patches forward or reverts on main,
+    and starts it again.
+  - **A pin moves only to green:** a consumer's `tools/prover.commit` to `origin/green` or a commit
+    before it (`git merge-base --is-ancestor COMMIT origin/green`).
+  - **The whole gate (`tools/gate.sh`, below) is for a batch before a consumer's pin move and before
+    a release,** not per merge.
+  - The first run, when origin has no `green`, is told where to start (`GREEN_BASE=COMMIT`, the last
+    commit of main held by the checks before a merge: `tools/green.sh`'s head).
+
+  Until 2026-12-30 a merge waited on its checks: the narrow check, and where it changed `prover/` the
+  consumers by content (REQ15/CON-2). The next two lines are those checks, which `tools/green.sh` now
+  runs behind the merge, and why each rule before this one existed.
+- **The narrow check** (until 2026-12-30, what a merge was held to): `tools/check.sh --narrow NAME...`, NAME each sample, class or lesson
   the change touched: every class of the prover's own read again with no Lean and gen/ as committed
   (so a change to the reader, lint or model is seen on every sample), the suite's cases with no
   Lean, and the proofs and red cases of each NAME (80 s with none, 162 s with `quick`, measured
@@ -102,14 +138,14 @@ change that makes a line here untrue updates it in the same change.
   verdicts of a NAME's cases in `build/store` where the caller names no `PROOF_STORE` (not with
   `PROOF_CACHE=off`): quick's ten red cases alone 95 s with no store, 51 s a second run with one. The owner, 2026-12-13: "yes, narrow check per merge, full at pin moves"; since
   2026-12-16 a merge that changes `prover/` is held to more (next line; by content since 2026-12-30). Why: 160 lands on main since 2026-11-18, about 5 a day since 12-01; the checks before a merge are recorded catching 3 things (627616c, 8f48cff, 9d6463d), each cheap to patch after; main reaches nothing until gosh moves its pin.
-- **A merge that changes `prover/`** (REQ15/CON-2; the owner, 2026-12-29: "yes, amend con-2 by content
+- **Where `prover/` changed** (REQ16/CON-2; held before the merge until 2026-12-30, REQ15/CON-2; the owner, 2026-12-29: "yes, amend con-2 by content
   once the store is in"): the narrow check and `tools/check.sh --consumers`. That lane reads each
   consumer's classes at its pin (`tools/gosh.commit`, `tools/goshlib.commit`), no Lean, by the prover
-  where the branch left `origin/main` (`BASE=COMMIT` names another) and by the branch's, and sets what
+  where the branch left `origin/main` (`BASE=COMMIT` names another: `tools/green.sh` names the last green) and by the branch's, and sets what
   is generated and how each reading ended side by side. The same ("generated text as it was"): that
   consumer's proofs are as they were, and are not run. A difference names the consumer and the classes
-  and fails: then that consumer's lane (`tools/check.sh --gosh`, `--goshlib`, below) passes before the
-  merge. It reads nothing that needs the consumer built, and says each run what that is (gosh's core
+  and fails: then that consumer's lane (`tools/check.sh --gosh`, `--goshlib`, below) is owed, and
+  `tools/green.sh` runs it before it marks the commit green (until 2026-12-30: it passed before the merge). It reads nothing that needs the consumer built, and says each run what that is (gosh's core
   classes); a pin, a checkout or a class missing is a failure, not a pass. Measured 2026-12-30 on make:
   gosh 111 s (20 classes), goshlib 133 s (19, its exchange one), the two provers of each side by side:
   244 s in all, no Lean; lwext4 when it pins (`docs/QUEUE.md` row 67). Why: a verdict is decided by the text it is of; and until 2026-12-30 every such
@@ -134,11 +170,12 @@ change that makes a line here untrue updates it in the same change.
   A change made after the review that loosens a rule (accepts more) needs two things in the merge's
   report: a one-sentence argument that it is sound, and a red case beside it. A change that tightens a
   rule needs neither. (Both rules: the principal, 2026-12-18, after QUEUE 103's restarts.)
-- **The gate is one command:** `tools/gate.sh cached|uncached [LANE...]`, of the commit checked out, on
+- **The gate is one command,** for a batch before a consumer's pin move and before a release (since
+  2026-12-30, REQ16/CON-2; until then for each merge that changes `prover/`, and what follows says "a merge's gate" of that): `tools/gate.sh cached|uncached [LANE...]`, of the commit checked out, on
   the machine where it is started (a burst server whoever runs the gate brought up; it starts none). Each
   lane in a clone of its own (`build/gate/LANE`): `./se --doctor` first; then every red group side by
   side, fail fast (one red stops every lane), with `--narrow` and `--consumers` beside them; then
-  `--lite`, once every red group is green. It holds the consumers by content (REQ15/CON-2; since
+  `--lite`, once every red group is green. It holds the consumers by content (REQ16/CON-2; since
   2026-12-30, until when every gate started `--gosh` and `--goshlib`): those two are lanes still, started
   only when named. A consumer the `consumers` lane says is not read as it was has its proofs owed: the
   table says so, and the gate fails unless that consumer's lane was named and is green in the same gate
@@ -222,15 +259,16 @@ three questions in the two-contributors proposal").
   principal changes no file under `prover/`; a row's status "in progress" is the lock; one prover
   batch merges at a time. Why: two workers must not take one task, and a batch is one change for a
   set of gaps (REQ13/CON-3).
-- **Every consumer read, by content, on a merge that changes `prover/`,** and its lane where its
-  generated text differs (*Check it*). Why: a break is found by the prover's merge, not later by the
-  consumer's pin move (REQ15/CON-2).
+- **Every consumer read, by content, behind a merge that changes `prover/`,** and its lane where its
+  generated text differs, before that commit is marked green (*Check it*, `tools/green.sh`; until
+  2026-12-30, before the merge). Why: a break is found on the prover's side straight after the change,
+  not later by the consumer's pin move (REQ16/CON-2).
 - **A refusal is announced.** A prover change that refuses something a consumer uses gets a line in
   the prover's changelog (`prover/CHANGELOG.md`, once it exists; until then `prover/FINDINGS.md`)
   and a queue item in that consumer's repository. Why: a refusal found at a pin move is found by
-  the wrong person, late (REQ15/CON-2).
+  the wrong person, late (REQ16/CON-2).
 - **A consumer's proof that blocks a prover change is changed by the batch's worker.** When a
-  consumer's proof fails a prover change under REQ15/CON-2, the prover batch's worker makes the
+  consumer's proof fails a prover change under REQ16/CON-2, the prover batch's worker makes the
   consumer's edit (the simplest that keeps its claims), merges it to the consumer first, then moves
   the pin in the batch (the principal, 2026-12-17, for QUEUE item 78). Why: the batch is blocked
   until it does, and the worker already holds the refusal and its fix.
@@ -243,8 +281,9 @@ three questions in the two-contributors proposal").
   consumer's carry (REQ13/CON-1).
 - **Pins both ways.** Each consumer pins the prover (its own `tools/prover.commit`) and moves it on its
   own day; this repository pins each consumer it has a lane for (`tools/<consumer>.commit`, today
-  `tools/gosh.commit` and `tools/goshlib.commit`). Why: each side changes when it is ready, and a lane tests a named commit
-  (REQ15/CON-2).
+  `tools/gosh.commit` and `tools/goshlib.commit`). A consumer's pin of the prover moves only to a commit
+  marked green: `origin/green`, or one before it (since 2026-12-30). Why: each side changes when it is ready, and a lane tests a named commit
+  (REQ16/CON-2).
 - **One rented machine, shared.** One burst server at a time. A worker that did not bring it up uses
   only `burst run --isolated`, and never runs `burst extend` or `burst down` on it; the worker that
   brought it up runs `burst down` before its deadline. Why: a server deleted at its deadline is not
@@ -276,7 +315,7 @@ give the old proof and ask for a fix").
 - **Re-prove from scratch only by a stated judgement** that a better way now exists (a shorter proof,
   a lemma the prelude now has), written in the commit that does it. Why: re-proving costs attention
   and risks nothing gained.
-- **A refusal is announced** under REQ15/CON-2 (*Two or more contributors*): a statement that no longer
+- **A refusal is announced** under REQ16/CON-2 (*Two or more contributors*): a statement that no longer
   holds, or that the prover now refuses, is a line in `prover/FINDINGS.md` and a queue item in the
   consumer it reaches.
 
@@ -289,7 +328,7 @@ give the old proof and ask for a fix").
 | findings | `docs/FINDINGS.md` (and, for the prover until 2026-11-19, `prover/FINDINGS.md`) |
 | the check command | `tools/check.sh`; success prints `check: PASS` |
 | the handoff check | none yet: *After a gap* in AGENTS.md, loaded at every start, and `se --post` |
-| `Non-goals`, `Scope decisions` | sections of the newest `docs/REQUIREMENTS_vN.md` (v13) |
+| `Non-goals`, `Scope decisions` | sections of the newest `docs/REQUIREMENTS_vN.md` (v16) |
 
 ## Done
 
@@ -299,6 +338,6 @@ to fail, and the map says what is and is not shown.
 
 ## Where things are
 
-- **Working set:** `docs/` — `REQUIREMENTS_v15` (v1 to v14 kept; v13 accepted 2026-12-18; v14's words are the agent's, from the three parts the owner accepted on 2026-12-18, and v15's CON-2 the principal's, from the owner's answers of 2026-12-29, for them to accept or correct), `DESIGN_v1`, `QUEUE`, `FINDINGS`
+- **Working set:** `docs/` — `REQUIREMENTS_v16` (v1 to v15 kept; v13 accepted 2026-12-18; v14's words are the agent's, from the three parts the owner accepted on 2026-12-18, v15's CON-2 the principal's, from the owner's answers of 2026-12-29, and v16's CON-2 the principal's, from the owner's answer of 2026-12-30, for them to accept or correct), `DESIGN_v1`, `QUEUE`, `FINDINGS`
 - **How to develop this way:** `docs/STRONG_DOMAINS.md` — the shape, and 41 guidelines (a draft).
 - **Agents:** read `AGENTS.md` (a copy of the guide's, v1.8, unedited) and this file before acting.
