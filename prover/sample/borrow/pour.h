@@ -13,7 +13,7 @@
 
 #include "set/jar.h"
 
-inline uint32_t pour( const Jar& first, const Jar& second, const uint32_t& want ) noexcept
+inline uint32_t pour( const Jars::Jar& first, const Jars::Jar& second, const uint32_t& want ) noexcept
 {
   uint32_t a = first.roomFor( want );
   uint32_t b = second.roomFor( want - a );

@@ -9,25 +9,25 @@ its model does. Trusted with Cxx.lean (docs/QUEUE.md item 63). -/
 namespace Reading.Jar
 
 /-- The fields, as Clang declares them: each its declaration (its offset) and type. -/
-def fields : List (Nat × Cxx.Ty) := [(3217, .u32)]
+def fields : List (Nat × Cxx.Ty) := [(3241, .u32)]
 
 /-- An object of the model, as values of those fields. -/
 def vals (me : _root_.Jar) : List Cxx.Val := [Cxx.Val.u32 me.«beans»]
 
 def tokens_new : List String :=
-  ["Jar", "@2686:void", "(", ")", "noexcept", "{", "beans", "@3217", "=", "0", ";", "}"]
+  ["Jar", "@2710:void", "(", ")", "noexcept", "{", "beans", "@3241", "=", "0", ";", "}"]
 
 def tokens_add : List String :=
-  ["void", "add", "@2779:void", "(", "uint32_t", "n", "@2793:u32", ")", "noexcept", "{", "uint32_t", "room", "@2823:u32", "=", "100", "-", "beans", "@3217", ";", "if", "(", "n", "@2793", ">", "room", "@2823", ")", "{", "n", "@2793", "=", "room", "@2823", ";", "}", "beans", "@3217", "=", "beans", "@3217", "+", "n", "@2793", ";", "}"]
+  ["void", "add", "@2803:void", "(", "uint32_t", "n", "@2817:u32", ")", "noexcept", "{", "uint32_t", "room", "@2847:u32", "=", "100", "-", "beans", "@3241", ";", "if", "(", "n", "@2817", ">", "room", "@2847", ")", "{", "n", "@2817", "=", "room", "@2847", ";", "}", "beans", "@3241", "=", "beans", "@3241", "+", "n", "@2817", ";", "}"]
 
 def tokens_count : List String :=
-  ["uint32_t", "count", "@2926:u32", "(", ")", "const", "noexcept", "{", "return", "beans", "@3217", ";", "}"]
+  ["uint32_t", "count", "@2950:u32", "(", ")", "const", "noexcept", "{", "return", "beans", "@3241", ";", "}"]
 
 def tokens_roomFor : List String :=
-  ["uint32_t", "roomFor", "@3020:u32", "(", "uint32_t", "n", "@3038:u32", ")", "const", "noexcept", "{", "uint32_t", "room", "@3074:u32", "=", "100", "-", "beans", "@3217", ";", "if", "(", "n", "@3038", ">", "room", "@3074", ")", "return", "room", "@3074", ";", "return", "n", "@3038", ";", "}"]
+  ["uint32_t", "roomFor", "@3044:u32", "(", "uint32_t", "n", "@3062:u32", ")", "const", "noexcept", "{", "uint32_t", "room", "@3098:u32", "=", "100", "-", "beans", "@3241", ";", "if", "(", "n", "@3062", ">", "room", "@3098", ")", "return", "room", "@3098", ";", "return", "n", "@3062", ";", "}"]
 
 def tokens_invariant : List String :=
-  ["bool", "invariant", "@3153:bool", "(", ")", "const", "{", "return", "beans", "@3217", "<=", "100", ";", "}"]
+  ["bool", "invariant", "@3177:bool", "(", ")", "const", "{", "return", "beans", "@3241", "<=", "100", ";", "}"]
 
 /-- What is owed: each, a tree of its words that means what the model does. -/
 structure Owed : Prop where

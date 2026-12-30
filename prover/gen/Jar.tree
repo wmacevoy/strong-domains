@@ -4,9 +4,9 @@
  "klass": {
   "~": "Klass",
   "name": "Jar",
-  "qual": "Jar",
-  "place": "Jar.subject.hpp:25:7",
-  "decl": "gen/Jar.subject.hpp:2670",
+  "qual": "Jars::Jar",
+  "place": "Jar.subject.hpp:26:7",
+  "decl": "gen/Jar.subject.hpp:2694",
   "is_function": false,
   "fields": [
    {
@@ -22,7 +22,7 @@
     "count": null,
     "chars": false,
     "buffer": null,
-    "decl": "gen/Jar.subject.hpp:3217"
+    "decl": "gen/Jar.subject.hpp:3241"
    }
   ],
   "field": {
@@ -53,8 +53,8 @@
     "const": false,
     "public": true,
     "result": null,
-    "place": "Jar.subject.hpp:31:8",
-    "decl": "gen/Jar.subject.hpp:2779",
+    "place": "Jar.subject.hpp:32:8",
+    "decl": "gen/Jar.subject.hpp:2803",
     "params": [
      {
       "~": "tuple",
@@ -80,12 +80,12 @@
     "borrowed": [],
     "body": {
      "~": "Block",
-     "place": "Jar.subject.hpp:32:3",
+     "place": "Jar.subject.hpp:33:3",
      "parens": 0,
      "stmts": [
       {
        "~": "Decl",
-       "place": "Jar.subject.hpp:33:14",
+       "place": "Jar.subject.hpp:34:14",
        "parens": 0,
        "x": "room",
        "type": {
@@ -96,12 +96,12 @@
        },
        "value": {
         "~": "Bin",
-        "place": "Jar.subject.hpp:33:21",
+        "place": "Jar.subject.hpp:34:21",
         "parens": 0,
         "op": "-",
         "a": {
          "~": "Lit",
-         "place": "Jar.subject.hpp:33:21",
+         "place": "Jar.subject.hpp:34:21",
          "parens": 0,
          "value": 100,
          "width": 32,
@@ -115,7 +115,7 @@
         },
         "b": {
          "~": "Conv",
-         "place": "Jar.subject.hpp:33:27",
+         "place": "Jar.subject.hpp:34:27",
          "parens": 0,
          "src": {
           "~": "Int",
@@ -131,11 +131,11 @@
          },
          "e": {
           "~": "Name",
-          "place": "Jar.subject.hpp:33:27",
+          "place": "Jar.subject.hpp:34:27",
           "parens": 0,
           "x": "beans",
           "what": "field",
-          "decl": "gen/Jar.subject.hpp:3217"
+          "decl": "gen/Jar.subject.hpp:3241"
          },
          "cast": false,
          "same": true
@@ -147,23 +147,23 @@
         "items": [
          [
           "x",
-          "gen/Jar.subject.hpp:2823"
+          "gen/Jar.subject.hpp:2847"
          ]
         ]
        }
       },
       {
        "~": "Ite",
-       "place": "Jar.subject.hpp:34:5",
+       "place": "Jar.subject.hpp:35:5",
        "parens": 0,
        "c": {
         "~": "Cmp",
-        "place": "Jar.subject.hpp:34:10",
+        "place": "Jar.subject.hpp:35:10",
         "parens": 0,
         "op": ">",
         "a": {
          "~": "Conv",
-         "place": "Jar.subject.hpp:34:10",
+         "place": "Jar.subject.hpp:35:10",
          "parens": 0,
          "src": {
           "~": "Int",
@@ -179,18 +179,18 @@
          },
          "e": {
           "~": "Name",
-          "place": "Jar.subject.hpp:34:10",
+          "place": "Jar.subject.hpp:35:10",
           "parens": 0,
           "x": "n",
           "what": "param",
-          "decl": "gen/Jar.subject.hpp:2793"
+          "decl": "gen/Jar.subject.hpp:2817"
          },
          "cast": false,
          "same": true
         },
         "b": {
          "~": "Conv",
-         "place": "Jar.subject.hpp:34:14",
+         "place": "Jar.subject.hpp:35:14",
          "parens": 0,
          "src": {
           "~": "Int",
@@ -206,11 +206,11 @@
          },
          "e": {
           "~": "Name",
-          "place": "Jar.subject.hpp:34:14",
+          "place": "Jar.subject.hpp:35:14",
           "parens": 0,
           "x": "room",
           "what": "local",
-          "decl": "gen/Jar.subject.hpp:2823"
+          "decl": "gen/Jar.subject.hpp:2847"
          },
          "cast": false,
          "same": true
@@ -219,24 +219,24 @@
        },
        "then": {
         "~": "Block",
-        "place": "Jar.subject.hpp:34:21",
+        "place": "Jar.subject.hpp:35:21",
         "parens": 0,
         "stmts": [
          {
           "~": "Set",
-          "place": "Jar.subject.hpp:35:7",
+          "place": "Jar.subject.hpp:36:7",
           "parens": 0,
           "target": {
            "~": "Name",
-           "place": "Jar.subject.hpp:35:7",
+           "place": "Jar.subject.hpp:36:7",
            "parens": 0,
            "x": "n",
            "what": "param",
-           "decl": "gen/Jar.subject.hpp:2793"
+           "decl": "gen/Jar.subject.hpp:2817"
           },
           "value": {
            "~": "Conv",
-           "place": "Jar.subject.hpp:35:11",
+           "place": "Jar.subject.hpp:36:11",
            "parens": 0,
            "src": {
             "~": "Int",
@@ -252,11 +252,11 @@
            },
            "e": {
             "~": "Name",
-            "place": "Jar.subject.hpp:35:11",
+            "place": "Jar.subject.hpp:36:11",
             "parens": 0,
             "x": "room",
             "what": "local",
-            "decl": "gen/Jar.subject.hpp:2823"
+            "decl": "gen/Jar.subject.hpp:2847"
            },
            "cast": false,
            "same": true
@@ -268,24 +268,24 @@
       },
       {
        "~": "Set",
-       "place": "Jar.subject.hpp:37:5",
+       "place": "Jar.subject.hpp:38:5",
        "parens": 0,
        "target": {
         "~": "Name",
-        "place": "Jar.subject.hpp:37:5",
+        "place": "Jar.subject.hpp:38:5",
         "parens": 0,
         "x": "beans",
         "what": "field",
-        "decl": "gen/Jar.subject.hpp:3217"
+        "decl": "gen/Jar.subject.hpp:3241"
        },
        "value": {
         "~": "Bin",
-        "place": "Jar.subject.hpp:37:13",
+        "place": "Jar.subject.hpp:38:13",
         "parens": 0,
         "op": "+",
         "a": {
          "~": "Conv",
-         "place": "Jar.subject.hpp:37:13",
+         "place": "Jar.subject.hpp:38:13",
          "parens": 0,
          "src": {
           "~": "Int",
@@ -301,18 +301,18 @@
          },
          "e": {
           "~": "Name",
-          "place": "Jar.subject.hpp:37:13",
+          "place": "Jar.subject.hpp:38:13",
           "parens": 0,
           "x": "beans",
           "what": "field",
-          "decl": "gen/Jar.subject.hpp:3217"
+          "decl": "gen/Jar.subject.hpp:3241"
          },
          "cast": false,
          "same": true
         },
         "b": {
          "~": "Conv",
-         "place": "Jar.subject.hpp:37:21",
+         "place": "Jar.subject.hpp:38:21",
          "parens": 0,
          "src": {
           "~": "Int",
@@ -328,11 +328,11 @@
          },
          "e": {
           "~": "Name",
-          "place": "Jar.subject.hpp:37:21",
+          "place": "Jar.subject.hpp:38:21",
           "parens": 0,
           "x": "n",
           "what": "param",
-          "decl": "gen/Jar.subject.hpp:2793"
+          "decl": "gen/Jar.subject.hpp:2817"
          },
          "cast": false,
          "same": true
@@ -380,7 +380,7 @@
     ],
     "inits": [],
     "unread": null,
-    "usr": "c:@S@Jar@F@add#i#",
+    "usr": "c:@N@Jars@S@Jar@F@add#i#",
     "dtor": false,
     "throws_said": null,
     "param_decls": {
@@ -388,7 +388,7 @@
      "items": [
       [
        "n",
-       "gen/Jar.subject.hpp:2793"
+       "gen/Jar.subject.hpp:2817"
       ]
      ]
     }
@@ -405,8 +405,8 @@
      "signed": false,
      "is_bool": false
     },
-    "place": "Jar.subject.hpp:40:12",
-    "decl": "gen/Jar.subject.hpp:2926",
+    "place": "Jar.subject.hpp:41:12",
+    "decl": "gen/Jar.subject.hpp:2950",
     "params": [],
     "declared": [],
     "lengths": {
@@ -417,16 +417,16 @@
     "borrowed": [],
     "body": {
      "~": "Block",
-     "place": "Jar.subject.hpp:40:35",
+     "place": "Jar.subject.hpp:41:35",
      "parens": 0,
      "stmts": [
       {
        "~": "Ret",
-       "place": "Jar.subject.hpp:40:37",
+       "place": "Jar.subject.hpp:41:37",
        "parens": 0,
        "value": {
         "~": "Conv",
-        "place": "Jar.subject.hpp:40:44",
+        "place": "Jar.subject.hpp:41:44",
         "parens": 0,
         "src": {
          "~": "Int",
@@ -442,11 +442,11 @@
         },
         "e": {
          "~": "Name",
-         "place": "Jar.subject.hpp:40:44",
+         "place": "Jar.subject.hpp:41:44",
          "parens": 0,
          "x": "beans",
          "what": "field",
-         "decl": "gen/Jar.subject.hpp:3217"
+         "decl": "gen/Jar.subject.hpp:3241"
         },
         "cast": false,
         "same": false
@@ -471,7 +471,7 @@
     ],
     "inits": [],
     "unread": null,
-    "usr": "c:@S@Jar@F@count#1",
+    "usr": "c:@N@Jars@S@Jar@F@count#1",
     "dtor": false,
     "throws_said": null
    },
@@ -487,8 +487,8 @@
      "signed": false,
      "is_bool": false
     },
-    "place": "Jar.subject.hpp:43:12",
-    "decl": "gen/Jar.subject.hpp:3020",
+    "place": "Jar.subject.hpp:44:12",
+    "decl": "gen/Jar.subject.hpp:3044",
     "params": [
      {
       "~": "tuple",
@@ -514,12 +514,12 @@
     "borrowed": [],
     "body": {
      "~": "Block",
-     "place": "Jar.subject.hpp:44:3",
+     "place": "Jar.subject.hpp:45:3",
      "parens": 0,
      "stmts": [
       {
        "~": "Decl",
-       "place": "Jar.subject.hpp:45:14",
+       "place": "Jar.subject.hpp:46:14",
        "parens": 0,
        "x": "room",
        "type": {
@@ -530,12 +530,12 @@
        },
        "value": {
         "~": "Bin",
-        "place": "Jar.subject.hpp:45:21",
+        "place": "Jar.subject.hpp:46:21",
         "parens": 0,
         "op": "-",
         "a": {
          "~": "Lit",
-         "place": "Jar.subject.hpp:45:21",
+         "place": "Jar.subject.hpp:46:21",
          "parens": 0,
          "value": 100,
          "width": 32,
@@ -549,7 +549,7 @@
         },
         "b": {
          "~": "Conv",
-         "place": "Jar.subject.hpp:45:27",
+         "place": "Jar.subject.hpp:46:27",
          "parens": 0,
          "src": {
           "~": "Int",
@@ -565,11 +565,11 @@
          },
          "e": {
           "~": "Name",
-          "place": "Jar.subject.hpp:45:27",
+          "place": "Jar.subject.hpp:46:27",
           "parens": 0,
           "x": "beans",
           "what": "field",
-          "decl": "gen/Jar.subject.hpp:3217"
+          "decl": "gen/Jar.subject.hpp:3241"
          },
          "cast": false,
          "same": false
@@ -581,23 +581,23 @@
         "items": [
          [
           "x",
-          "gen/Jar.subject.hpp:3074"
+          "gen/Jar.subject.hpp:3098"
          ]
         ]
        }
       },
       {
        "~": "Ite",
-       "place": "Jar.subject.hpp:46:5",
+       "place": "Jar.subject.hpp:47:5",
        "parens": 0,
        "c": {
         "~": "Cmp",
-        "place": "Jar.subject.hpp:46:10",
+        "place": "Jar.subject.hpp:47:10",
         "parens": 0,
         "op": ">",
         "a": {
          "~": "Conv",
-         "place": "Jar.subject.hpp:46:10",
+         "place": "Jar.subject.hpp:47:10",
          "parens": 0,
          "src": {
           "~": "Int",
@@ -613,18 +613,18 @@
          },
          "e": {
           "~": "Name",
-          "place": "Jar.subject.hpp:46:10",
+          "place": "Jar.subject.hpp:47:10",
           "parens": 0,
           "x": "n",
           "what": "param",
-          "decl": "gen/Jar.subject.hpp:3038"
+          "decl": "gen/Jar.subject.hpp:3062"
          },
          "cast": false,
          "same": true
         },
         "b": {
          "~": "Conv",
-         "place": "Jar.subject.hpp:46:14",
+         "place": "Jar.subject.hpp:47:14",
          "parens": 0,
          "src": {
           "~": "Int",
@@ -640,11 +640,11 @@
          },
          "e": {
           "~": "Name",
-          "place": "Jar.subject.hpp:46:14",
+          "place": "Jar.subject.hpp:47:14",
           "parens": 0,
           "x": "room",
           "what": "local",
-          "decl": "gen/Jar.subject.hpp:3074"
+          "decl": "gen/Jar.subject.hpp:3098"
          },
          "cast": false,
          "same": true
@@ -653,11 +653,11 @@
        },
        "then": {
         "~": "Ret",
-        "place": "Jar.subject.hpp:46:21",
+        "place": "Jar.subject.hpp:47:21",
         "parens": 0,
         "value": {
          "~": "Conv",
-         "place": "Jar.subject.hpp:46:28",
+         "place": "Jar.subject.hpp:47:28",
          "parens": 0,
          "src": {
           "~": "Int",
@@ -673,11 +673,11 @@
          },
          "e": {
           "~": "Name",
-          "place": "Jar.subject.hpp:46:28",
+          "place": "Jar.subject.hpp:47:28",
           "parens": 0,
           "x": "room",
           "what": "local",
-          "decl": "gen/Jar.subject.hpp:3074"
+          "decl": "gen/Jar.subject.hpp:3098"
          },
          "cast": false,
          "same": true
@@ -687,11 +687,11 @@
       },
       {
        "~": "Ret",
-       "place": "Jar.subject.hpp:47:5",
+       "place": "Jar.subject.hpp:48:5",
        "parens": 0,
        "value": {
         "~": "Conv",
-        "place": "Jar.subject.hpp:47:12",
+        "place": "Jar.subject.hpp:48:12",
         "parens": 0,
         "src": {
          "~": "Int",
@@ -707,11 +707,11 @@
         },
         "e": {
          "~": "Name",
-         "place": "Jar.subject.hpp:47:12",
+         "place": "Jar.subject.hpp:48:12",
          "parens": 0,
          "x": "n",
          "what": "param",
-         "decl": "gen/Jar.subject.hpp:3038"
+         "decl": "gen/Jar.subject.hpp:3062"
         },
         "cast": false,
         "same": true
@@ -752,7 +752,7 @@
     ],
     "inits": [],
     "unread": null,
-    "usr": "c:@S@Jar@F@roomFor#i#1",
+    "usr": "c:@N@Jars@S@Jar@F@roomFor#i#1",
     "dtor": false,
     "throws_said": null,
     "param_decls": {
@@ -760,7 +760,7 @@
      "items": [
       [
        "n",
-       "gen/Jar.subject.hpp:3038"
+       "gen/Jar.subject.hpp:3062"
       ]
      ]
     }
@@ -795,8 +795,8 @@
     "const": false,
     "public": true,
     "result": null,
-    "place": "Jar.subject.hpp:28:3",
-    "decl": "gen/Jar.subject.hpp:2686",
+    "place": "Jar.subject.hpp:29:3",
+    "decl": "gen/Jar.subject.hpp:2710",
     "params": [],
     "declared": [],
     "lengths": {
@@ -807,24 +807,24 @@
     "borrowed": [],
     "body": {
      "~": "Block",
-     "place": "Jar.subject.hpp:28:18",
+     "place": "Jar.subject.hpp:29:18",
      "parens": 0,
      "stmts": [
       {
        "~": "Set",
-       "place": "Jar.subject.hpp:28:20",
+       "place": "Jar.subject.hpp:29:20",
        "parens": 0,
        "target": {
         "~": "Name",
-        "place": "Jar.subject.hpp:28:20",
+        "place": "Jar.subject.hpp:29:20",
         "parens": 0,
         "x": "beans",
         "what": "field",
-        "decl": "gen/Jar.subject.hpp:3217"
+        "decl": "gen/Jar.subject.hpp:3241"
        },
        "value": {
         "~": "Lit",
-        "place": "Jar.subject.hpp:28:28",
+        "place": "Jar.subject.hpp:29:28",
         "parens": 0,
         "value": 0,
         "width": 32,
@@ -857,7 +857,7 @@
     ],
     "inits": [],
     "unread": null,
-    "usr": "c:@S@Jar@F@Jar#",
+    "usr": "c:@N@Jars@S@Jar@F@Jar#",
     "dtor": false,
     "throws_said": null
    }
@@ -870,12 +870,12 @@
   },
   "inv": {
    "~": "Cmp",
-   "place": "Jar.subject.hpp:50:35",
+   "place": "Jar.subject.hpp:51:35",
    "parens": 0,
    "op": "<=",
    "a": {
     "~": "Conv",
-    "place": "Jar.subject.hpp:50:35",
+    "place": "Jar.subject.hpp:51:35",
     "parens": 0,
     "src": {
      "~": "Int",
@@ -891,18 +891,18 @@
     },
     "e": {
      "~": "Name",
-     "place": "Jar.subject.hpp:50:35",
+     "place": "Jar.subject.hpp:51:35",
      "parens": 0,
      "x": "beans",
      "what": "field",
-     "decl": "gen/Jar.subject.hpp:3217"
+     "decl": "gen/Jar.subject.hpp:3241"
     },
     "cast": false,
     "same": false
    },
    "b": {
     "~": "Lit",
-    "place": "Jar.subject.hpp:50:44",
+    "place": "Jar.subject.hpp:51:44",
     "parens": 0,
     "value": 100,
     "width": 32,
@@ -932,7 +932,7 @@
   },
   "seen_by_laws": [],
   "laws_self": true,
-  "said": "Jar, lines 8 to 37 of jar.h",
+  "said": "Jars::Jar, lines 10 to 39 of jar.h",
   "header": "Jar.subject.hpp"
  }
 }

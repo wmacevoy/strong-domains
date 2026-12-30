@@ -27,8 +27,8 @@ int main() {
     int which; in >> which;
     if (which == 0) {
       try {
-      Jar a0;
-      Jar a1;
+      Jars::Jar a0;
+      Jars::Jar a1;
       unsigned long long n2; in >> n2;
       uint32_t a2 = (uint32_t)n2;
       unsigned long long r = pour(a0, a1, a2);

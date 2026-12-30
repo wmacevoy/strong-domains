@@ -15,13 +15,13 @@
 CLAIM( what_fits_is_what_a_jar_takes )
 {
   for ( uint32_t n : all<uint32_t>() ) {
-    Jar a;
-    Jar b;
-    HOLDS( a.roomFor( n ) == fits( n, 100 ) );
+    Jars::Jar a;
+    Jars::Jar b;
+    HOLDS( a.roomFor( n ) == Jars::fits( n, 100 ) );
     a.add( n );
-    b.add( fits( n, 100 ) );
+    b.add( Jars::fits( n, 100 ) );
     HOLDS( a.count() == b.count() );
-    HOLDS( fits( a.count(), 100 ) == a.count() );
+    HOLDS( Jars::fits( a.count(), 100 ) == a.count() );
   }
 }
 
@@ -30,7 +30,7 @@ CLAIM( what_fits_is_what_a_jar_takes )
 CLAIM( room_for_is_at_most_what_is_asked_and_what_is_left )
 {
   for ( uint32_t n : all<uint32_t>() ) {
-    for ( Jar j : all<Jar>() ) {
+    for ( Jars::Jar j : all<Jars::Jar>() ) {
       HOLDS( j.roomFor( n ) <= n && j.roomFor( n ) <= 100 - j.count() );
     }
   }

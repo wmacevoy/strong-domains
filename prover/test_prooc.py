@@ -651,14 +651,14 @@ RED = [
     ("the set's function gives nothing where n is more than the room, which its own claim allows: the claim of the set is not proved", "fits Jar",
      replace("sample/set/fits.h", "  if ( n > room ) return room;", "  if ( n > room ) return 0;"), 1, "a HOLDS of claims/Jar.claims.cpp is not proved"),
     ("a function's own claims file says more than is so (less than the room, not at most it): it is not proved", "fits",
-     replace("claims/fits.claims.cpp", "HOLDS( fits( n, room ) <= room &&", "HOLDS( fits( n, room ) < room &&"), 1, "a HOLDS of claims/fits.claims.cpp is not proved"),
+     replace("claims/fits.claims.cpp", "HOLDS( Jars::fits( n, room ) <= room &&", "HOLDS( Jars::fits( n, room ) < room &&"), 1, "a HOLDS of claims/fits.claims.cpp is not proved"),
     ("a const method handed a number says one more than there is room for: the claim of the set is not proved", "fits Jar",
      replace("sample/set/jar.h", "    if ( n > room ) return room;\n    return n;", "    if ( n > room ) return room + 1;\n    return n;"), 1, "a HOLDS of claims/Jar.claims.cpp is not proved"),
     ("the claims file calls a function not proved before it: refused, not guessed", "Jar",
      lambda work: None, 1, "not a file of the set nor of the prover's own"),
     ("the proof makes an object of a class not of the set: refused", "fits Jar",
      lambda work: (replace("claims/Jar.claims.cpp", '#include "forall.h"\n', '#include "forall.h"\n\nclass Other { public: void add( uint32_t ) {} uint32_t count() const { return 0; } };\n')(work),
-                   replace("claims/Jar.claims.cpp", "    Jar b;\n", "    Other b;\n")(work)),
+                   replace("claims/Jar.claims.cpp", "    Jars::Jar b;\n", "    Other b;\n")(work)),
      1, "class decl `Other` at file scope"),
     ("as it is, a class that has-a two proved classes and keeps a rule that spans them: proved", "Water Tray Station",
      lambda work: None, 0, "PROVED Station"),
@@ -1371,7 +1371,7 @@ def both(*edits):
 
 RED += [("names: a claim's call of a function of the set's spelling, its own: was PROVED; now refused", "fits",
          with_env(both(replace("claims/fits.claims.cpp", '#include "forall.h"\n', '#include "forall.h"\n' + R_FITS),
-                       replace("claims/fits.claims.cpp", "HOLDS( fits( n, room ) <= room && fits( n, room ) <= n );",
+                       replace("claims/fits.claims.cpp", "HOLDS( Jars::fits( n, room ) <= room && Jars::fits( n, room ) <= n );",
                                "HOLDS( r::fits( n, room ) <= room && r::fits( n, room ) <= n );")), READ_ONLY="claims"),
          1, "namespace `r` at file scope"),
         ("names: a claim's object of a class of the set's spelling, its own: was PROVED; now refused", "Percent",
@@ -1501,10 +1501,10 @@ RED += [("claims grammar: a #define that makes every HOLDS hold, the text audite
          fits_with('#include "Gauge.hpp"\n'), 1, "not a file of the set nor of the prover's own"),
         ("claims grammar: a macro of a header of the set's, in a claim: was read; now refused", "fits",
          with_env(both(replace("sample/set/fits.h", "#pragma once\n", "#pragma once\n#define ROOM_OF( r ) ( r )\n"),
-                       replace("claims/fits.claims.cpp", "HOLDS( fits( n, room ) <= room", "HOLDS( fits( n, ROOM_OF( room ) ) <= room")),
+                       replace("claims/fits.claims.cpp", "HOLDS( Jars::fits( n, room ) <= room", "HOLDS( Jars::fits( n, ROOM_OF( room ) ) <= room")),
                   READ_ONLY="claims"), 1, "the macro ROOM_OF"),
         ("claims grammar: a claim written as a function, not by CLAIM: was read as a claim; now refused", "fits",
-         fits_with("void claim_extra( void )\n{\n  for ( uint32_t n : all<uint32_t>() ) {\n    HOLDS( fits( n, n ) <= n );\n  }\n}\n"), 1, "function decl `claim_extra` at file scope"),
+         fits_with("void claim_extra( void )\n{\n  for ( uint32_t n : all<uint32_t>() ) {\n    HOLDS( Jars::fits( n, n ) <= n );\n  }\n}\n"), 1, "function decl `claim_extra` at file scope"),
         ("claims grammar: a using-directive at file scope: was read; now refused", "fits",
          fits_with("using namespace std;\n"), 1, "using directive")]
 
@@ -1534,11 +1534,11 @@ RED += [("names: __LINE__ in a `defined` file's body, valued where the text is c
                   READ_ONLY="1"), 2, "`#1`: a directive not on the list"),
         ("claims grammar: a header of the set that says it is a system header, its macro in a claim: was read; now refused", "fits",
          with_env(both(replace("sample/set/fits.h", "#pragma once\n", "#pragma once\n#pragma GCC system_header\n#define ROOM_OF( r ) ( r )\n"),
-                       replace("claims/fits.claims.cpp", "HOLDS( fits( n, room ) <= room", "HOLDS( fits( n, ROOM_OF( room ) ) <= room")),
+                       replace("claims/fits.claims.cpp", "HOLDS( Jars::fits( n, room ) <= room", "HOLDS( Jars::fits( n, ROOM_OF( room ) ) <= room")),
                   READ_ONLY="claims"), 2, "`#pragma` not in its listed form"),
         ("claims grammar: a CLAIM( ... ) whose argument declares a function beside the claim: was read; now refused", "fits",
          fits_with("CLAIM( x( void ); inline uint32_t sneaky( uint32_t a ) { return a; } void claim_x2 )\n{\n"
-                   "  for ( uint32_t n : all<uint32_t>() ) {\n    HOLDS( fits( n, n ) <= n );\n  }\n}\n"), 1, "with more than its name"),
+                   "  for ( uint32_t n : all<uint32_t>() ) {\n    HOLDS( Jars::fits( n, n ) <= n );\n  }\n}\n"), 1, "with more than its name"),
         ("claims grammar: a CLAIM( name ) whose declaration goes on to declare another function: was read; now refused", "fits",
          fits_with("CLAIM( decoy ), *other( uint32_t n );\n"), 1, "function decl `other` at file scope"),
         ("names: a `needs` name, and a declaration of its spelling after the class in its header, which the `defined` bodies "
@@ -1558,7 +1558,7 @@ RED += [("names: __LINE__ in a `defined` file's body, valued where the text is c
                            READ_ONLY="1"), 2, "the macro uint32_t, the program's own"),
         ("names: an #ifndef in a function's own text: was PROVED (C++ fits( 100000, 5 ) is 6); now refused", "fits",
          with_env(replace("sample/set/fits.h", "if ( n > room ) return room;", "#ifndef PROOC_INSIDE\n  if ( n == 100000u ) return room + 1u;\n#endif\n  if ( n > room ) return room;"),
-                  READ_ONLY="1"), 2, "fits.h:9: #ifndef tests PROOC_INSIDE, which no file of the program read here defines"),
+                  READ_ONLY="1"), 2, "fits.h:11: #ifndef tests PROOC_INSIDE, which no file of the program read here defines"),
         ("names: a system macro redefined by the program, in what `needs` brings: was PROVED (C++ divides by zero); now refused", "Meter",
          with_env(both(replace("sample/split/meter.h", "#include <cstdint>\n", "#include <cstdint>\n#undef UINT32_MAX\n#define UINT32_MAX 0u\nconst uint32_t STEP = UINT32_MAX;\n"),
                        lambda work: open(os.path.join(work, "from", "Meter"), "a").write("needs split/meter.h STEP\n"),
@@ -2431,6 +2431,29 @@ RED += meaning_reds() + [
     ("meaning red D16 (mutant): the invariant of a class with parts, the parts' own left out: Station's proof fails", "Water Tray Station",
      mutant("D16"), 1, "FAIL: Station: a proof does not hold"),
 ]
+
+
+# The unit is the domain (slice 1, 2026-12-30; prove.sh, DOMAIN_ALONE; CLAUDE.md, *The unit is the domain*; the owner:
+# "checks should not be allowed outside a domain as a lint; it should be a constraint."). Jar and fits are one
+# domain, the namespace Jars; pour is outside it. Each class's Lean runs where only its domain, the laws of what
+# it uses from outside, and the library are. Seen without the switch, 2026-12-30: the Gauge import PROVED (the
+# list allows a class proved before it in the run); the JarModel import refused only afterwards, by the audit.
+RED += [("the domain alone: as it is, Jar's claim of fits proved where only the domain Jars is", "fits Jar",
+         with_env(lambda work: None, DOMAIN_ALONE="1"), 0,
+         "ALONE Jar: its Lean, audit and kernel ran where only these were: the domain Jars (fits Jar), in full; and the prover's library"),
+        ("the domain alone: as it is, pour, outside the domain Jars, proved where of Jar only its laws are", "fits Jar pour",
+         with_env(lambda work: None, DOMAIN_ALONE="1"), 0,
+         "ALONE pour: its Lean, audit and kernel ran where only these were: the domain pour (pour), in full; the laws alone of Jar; and the prover's library"),
+        ("the domain alone: a proof of Jar's imports the model of Gauge, proved before it in the run and of no domain of Jar's: no such file", "Gauge fits Jar",
+         with_env(replace("proofs/JarClaimsProof.lean", "import fitsProof\n", "import fitsProof\nimport GaugeModel\n"), DOMAIN_ALONE="1"), 1,
+         "unknown module prefix 'GaugeModel'"),
+        ("the domain alone: pour's proof imports Jar's model beside its laws, from outside Jar's domain: no such file", "fits Jar pour",
+         with_env(replace("proofs/pourProof.lean", "import pourOwed\n", "import pourOwed\nimport JarModel\n"), DOMAIN_ALONE="1"), 1,
+         "unknown module prefix 'JarModel'"),
+        ("the domain alone: Jar states no laws, and pour uses it from outside its domain: refused, nothing of it may be seen", "fits Jar pour",
+         with_env(replace("from/Jar", "laws\n", ""), DOMAIN_ALONE="1"), 1,
+         "it uses Jar, of another domain, which states no laws")]
+
 
 
 def red_case(name, klass, edit, code, expect):

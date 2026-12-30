@@ -22,6 +22,7 @@ namespace Strong { template <uint64_t N, typename Of = void> class fixed { const
 #endif
 namespace Strong { template <class T> inline void wipe( T& field ) noexcept { volatile unsigned char* p = reinterpret_cast<volatile unsigned char*>( &field ); for ( std::size_t i = 0; i < sizeof( field ); i++ ) p[i] = 0; } }
 /* uses Jar: its text, as it stands */
+namespace Jars {
 class Jar
 {
 public:
@@ -52,10 +53,11 @@ public:
 private:
   uint32_t beans;
 };
+}
 
 /* uses Jar: end */
 #include <cstdint>
-inline uint32_t pour( const Jar& first, const Jar& second, const uint32_t& want ) noexcept
+inline uint32_t pour( const Jars::Jar& first, const Jars::Jar& second, const uint32_t& want ) noexcept
 {
   uint32_t a = first.roomFor( want );
   uint32_t b = second.roomFor( want - a );

@@ -5,6 +5,8 @@
 #pragma once
 #include <cstdint>
 
+namespace Jars {
+
 class Jar
 {
 public:
@@ -35,3 +37,5 @@ public:
 private:
   uint32_t beans;
 };
+
+}

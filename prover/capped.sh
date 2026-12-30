@@ -17,14 +17,21 @@
 # starts one), so it is unshare(1). Where no namespace can be made it refuses to start, unless
 # LEAN_CAP=none, which runs PROGRAM neither capped nor sealed (a CI container, which gives neither a
 # user systemd nor a user namespace). Left (a K4): a socket elsewhere, under $HOME (none today).
+# SEAL_HIDES="DIR ...", with --writes: each DIR is an empty directory to PROGRAM too, as /tmp is, but for
+# DIR given to --writes, the working directory and PROGRAM's own where they lie under it. prove.sh under
+# DOMAIN_ALONE names the whole checkout proved in, and runs PROGRAM in a directory staged with a domain's
+# inputs alone: nothing else of the checkout is there to import, read or find (CLAUDE.md, *The unit is the
+# domain*: a constraint, not a list read afterwards).
 # (the seal, run as root of its own namespace: $0 the directory it may write, $1 the working
 # directory, $2 the program's, each kept where it lies; then the program, without a capability)
 SEAL='set -e; w=$0; cwd=$1; keep="$0 $1 $2"; shift 2
 mount -t tmpfs -o mode=700 none /mnt; i=0
 for k in $keep; do i=$((i + 1)); mkdir /mnt/$i; mount --rbind "$k" /mnt/$i; done
 for h in /run /tmp /var/tmp /dev/shm; do mount -t tmpfs -o mode=755 none "$h"; done
+for h in $SEAL_HIDES; do [ ! -d "$h" ] || mount -t tmpfs -o mode=755 none "$h"; done     # (not there: under one emptied above)
 i=0
-for k in $keep; do i=$((i + 1)); case "$k/" in /run/*|/tmp/*|/var/tmp/*|/dev/shm/*) mkdir -p "$k"; mount --move /mnt/$i "$k" ;; esac; done
+for k in $keep; do i=$((i + 1)); for h in /run /tmp /var/tmp /dev/shm $SEAL_HIDES; do
+    case "$k/" in "$h"/*) mkdir -p "$k"; mount --move /mnt/$i "$k"; break ;; esac; done; done
 umount -l /mnt
 mount -o remount,bind,ro=recursive /
 mount --bind "$w" "$w"; mount -o remount,bind,rw "$w"
