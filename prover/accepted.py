@@ -20,7 +20,7 @@ import sys
 
 import clang.cindex as ci
 
-from clang_edge import NO_ASSERT, Unsupported, directive_marks, in_system, trigraph_at
+from clang_edge import NO_ASSERT, Unsupported, directive_marks, in_system, real, trigraph_at
 
 # -- bytes --------------------------------------------------------------------------------------------
 # UTF-8; a line ends with a newline alone; no control character but the tab; no trigraph (`??=`: a
@@ -224,7 +224,7 @@ def check(tu, path, words):
     # that holds this file, as well as where the class is read, subject.compiler_free and claims.py)
     for c in tu.cursor.get_children():
         if c.kind == ci.CursorKind.MACRO_INSTANTIATION and c.location.file is not None \
-                and os.path.realpath(c.location.file.name) == os.path.realpath(path):
+                and real(c.location.file.name) == real(path):
             d = c.referenced
             if d is not None and d.location.file is not None and in_system(d.location) and c.spelling not in SYSTEM_MACROS:
                 refuse(path, c.location.line, NO_ASSERT if c.spelling in ("assert", "assert_perror") else

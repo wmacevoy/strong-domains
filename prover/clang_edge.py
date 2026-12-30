@@ -107,13 +107,28 @@ def system_roots():
         tu = ci.Index.create().parse("prooc_probe.cpp", args=["-x", "c++", "-std=c++17"] + builtin_args(),
                                      unsaved_files=[("prooc_probe.cpp", text)], options=0x1)
         roots = set()
-        for c in tu.cursor.walk_preorder():
+        # (the unit's own children, not a walk of every declaration under them: an #include, as every
+        # preprocessing cursor, is a child of the unit and of nothing else (subject.macros_in reads a macro's
+        # use so); the walk was 0.7 s of every run of prooc.py and claims.py, 2026-12-30)
+        for c in tu.cursor.get_children():
             if c.kind == ci.CursorKind.INCLUSION_DIRECTIVE and c.get_included_file() is not None:
                 path = os.path.realpath(c.get_included_file().name)
                 if path.endswith(os.sep + c.spelling):
                     roots.add(path[:-len(c.spelling) - 1])
         _ROOTS.extend(sorted(roots) or ["/nonexistent"])
     return _ROOTS
+
+
+_REAL = {}
+
+
+def real(name):
+    """os.path.realpath(name), asked of the file system once a process for each name. Clang names the same
+    few files at every cursor, and a walk that asks where each is asked 80,000 times, ten lstat each
+    (2.5 s of a 7 s reading, 2026-12-30). The prover makes no link, so an answer does not move as it runs."""
+    if name not in _REAL:
+        _REAL[name] = os.path.realpath(name)
+    return _REAL[name]
 
 
 def in_system(location):
@@ -378,7 +393,7 @@ def no_declared(tu, files, names):
     def walk(c):
         for d in c.get_children():
             f = d.location.file
-            if f is None or os.path.realpath(f.name) not in files:
+            if f is None or real(f.name) not in files:
                 continue
             if d.kind.is_declaration() and d.spelling in names:
                 raise Unsupported("%s:%d: a declaration named %s, which the prover reads as its own macro (it erases "

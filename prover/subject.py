@@ -9,7 +9,7 @@ import clang.cindex as ci
 from clang.cindex import CursorKind as CK
 
 import accepted
-from clang_edge import Unsupported, compiler_chosen, directive_marks, in_system, system_roots
+from clang_edge import Unsupported, compiler_chosen, directive_marks, in_system, real, system_roots
 import claims_reader
 from cxxtypes import OPTIONS
 from reader import named_as, named_in, outer_constant, refuse, spaces_of
@@ -240,7 +240,7 @@ def macros_in(tu, path):
     the prover's prelude, and the program's own constant, 1000, where the class stood)."""
     found = {}
     for m in tu.cursor.get_children():
-        if m.kind == CK.MACRO_INSTANTIATION and m.location.file and os.path.realpath(m.location.file.name) == path:
+        if m.kind == CK.MACRO_INSTANTIATION and m.location.file and real(m.location.file.name) == path:
             found.setdefault((m.location.offset, m.kind), []).append(m.referenced)
     return found
 
