@@ -438,7 +438,7 @@ def the_one(tu, files, name, cxx, function):
             if x.kind == ci.CursorKind.NAMESPACE:
                 walk(x, spaces + (x.spelling,))
             elif x.kind in kinds and x.is_definition() and x.spelling == want[-1] and x.location.file \
-                    and os.path.realpath(x.location.file.name) == here and tuple(want[:-1]) == spaces[len(spaces) - len(want) + 1:]:
+                    and os.path.realpath(x.location.file.name) == here and (len(want) == 1 or tuple(want[:-1]) == spaces):     # (every namespace: reader.named_as)
                 found.append(x.get_usr())
     walk(tu.cursor, ())
     if not found:

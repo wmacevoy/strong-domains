@@ -2451,6 +2451,26 @@ def replace_each(rel, old, new):
     return edit
 
 
+def spy_of_another_namespace(work):
+    """The independent review of 2026-12-30, 1: `Jars::Spy` matched a class in `Evil::Jars` by its innermost
+    namespace, so Spy joined the domain Jars and its claim of a Jar was PROVED from Jar's model."""
+    open(os.path.join(work, "sample", "set", "spy.h"), "w").write(
+        "#pragma once\n#include <cstdint>\nnamespace Evil {\nnamespace Jars {\n\nclass Spy {\npublic:\n  Spy() noexcept\n  {\n    n = 0;\n  }\n"
+        "  uint32_t get() const noexcept\n  {\n    return n;\n  }\n  bool invariant() const\n  {\n    return true;\n  }\nprivate:\n  uint32_t n;\n};\n\n}\n}\n")
+    open(os.path.join(work, "from", "Spy"), "w").write("set/spy.h class Jars::Spy\n")
+
+
+def writes_in_the_stage(work):
+    """The independent review of 2026-12-30, 2: what a proof is checked against was hashed in build/, which
+    Lean no longer reads. Here Lean's own wrapper, in the directory Lean runs in, adds a byte to JarOwed's
+    compiled file before the proof is read (a proof cannot under the seal; unsealed only the list stands before it)."""
+    path = os.path.join(work, "lean.sh")
+    lines = open(path).read().split("\n")
+    assert lines[0].startswith("#!"), lines[0]
+    lines.insert(1, 'case "$*" in *proofs/JarProof.lean*) printf x >> build/JarOwed.olean ;; esac')
+    open(path, "w").write("\n".join(lines))
+
+
 RED += [("the domain alone: as it is, Jar's claim of fits proved where only the domain Jars is", "fits Jar",
          lambda work: None, 0,
          "ALONE Jar: its Lean, audit and kernel ran where only these were: the domain Jars (fits Jar), in full; and the prover's library"),
@@ -2481,6 +2501,12 @@ RED += [("the domain alone: as it is, Jar's claim of fits proved where only the 
         ("the domain alone: the proof of spread's claims imports max's proof beside its laws: no such file", "max MinMax spread",
          hello_laws(replace("proofs/spreadClaimsProof.lean", "import spreadProof\n", "import spreadProof\nimport maxProof\n")), 1,
          "unknown module prefix 'maxProof'"),
+        ("the domain alone: a class of another namespace said to be of this one (from/Spy: class Jars::Spy, of a class in Evil::Jars): refused where it is read, a name says every namespace it is in", "fits Jar Spy",
+         spy_of_another_namespace, 2,
+         "0 definitions of a class Jars::Spy"),
+        ("the domain alone: Jar's proof, as Lean reads it, changes a compiled file it is checked against, where it is checked: refused", "fits Jar",
+         writes_in_the_stage, 1,
+         "FAIL: Jar: the proof changed what it is checked against"),
         ("the domain alone: an exchange whose ends are of two domains (the receiver in a namespace of its own): refused, its claims name both", "Head Sender Receiver Sender_Receiver",
          lambda work: (replace("sample/exchange/receiver.h", "namespace Post {", "namespace Other {")(work),
                        replace("from/Receiver", "class Post::Receiver", "class Other::Receiver")(work),
