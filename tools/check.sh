@@ -20,10 +20,10 @@
 #     tools/check.sh --consumers each consumer's classes at its pin (tools/gosh.commit, tools/goshlib.commit) read, no
 #                                Lean, by the prover before the change (BASE, a commit: by default where this
 #                                branch left origin/main) and by this one, and what is generated and how each
-#                                reading ended set side by side: what a merge that changes prover/ is held
-#                                to, with --narrow (REQ15/CON-2). The same: that consumer's proofs are as they
+#                                reading ended set side by side: what main is held to behind a merge that changes
+#                                prover/, with --narrow (REQ16/CON-2; tools/green.sh, BASE the last green). The same: that consumer's proofs are as they
 #                                were, and are not run. A difference: it exits 1, naming the consumer and the
-#                                classes, and that consumer's proofs (--gosh, --goshlib) are owed before the merge
+#                                classes, and that consumer's proofs (--gosh, --goshlib) are owed before the commit is green
 #     tools/check.sh --goshlib   goshlib's proofs by this prover: its tools/proofs.sh, at the commit
 #                                tools/goshlib.commit names, in a copy of its own, with this prover in
 #                                place of the one goshlib pins. goshlib is private: the checkout at
@@ -31,7 +31,8 @@
 #                                and not on GitHub's runners (CONTRIBUTING.md, *Check it*). Not in the
 #                                whole check, which a reader without goshlib must be able to run
 #
-# What a merge is held to (REQ15/CON-2): a merge that changes prover/ passes --consumers with --narrow, and
+# What main is held to behind each merge, by tools/green.sh (REQ16/CON-2; before the merge until 2026-12-30,
+# REQ15/CON-2): a merge that changes prover/ passes --consumers with --narrow, and
 # the lane (--gosh, --goshlib) of each consumer --consumers names; a merge that does not change prover/ is held to --narrow alone
 # (the owner, 2026-12-13: "yes, narrow check per merge, full at pin moves"; for merges that change prover/,
 # every consumer's lane from 2026-12-16, REQ13/CON-2, and by content since 2026-12-30, the owner, 2026-12-29; until 2026-12-13 --lite and --gosh-lint). The full check (--lite, which runs the judge, and --gosh-lint, or gosh's own proofs)
@@ -184,7 +185,7 @@ goshlib_lane() {
 }
 
 consumers_lane() {
-    # 4. Each consumer by content (REQ15/CON-2): its classes at its pin read (READ_ONLY=claims: each class,
+    # 4. Each consumer by content (REQ16/CON-2): its classes at its pin read (READ_ONLY=claims: each class,
     # its claims file, each exchange; no Lean) by the prover at BASE and by this one, each in a copy of the
     # consumer of its own (build/consumers/SIDE/), and the two set side by side: gen/, and what the reading
     # said and how it ended. A verdict is decided by the text it is of, so the same text needs no second
@@ -246,7 +247,7 @@ consumers_lane() {
         [ -z "$differ" ] || echo "$1: generated text differs: $differ"
         [ -z "$lost" ] || echo "$1: no longer read (refused, or after one that is):$lost"
         cmp -s "$C/base/$1.said" "$C/candidate/$1.said" || { echo "$1: its reading said otherwise (< base, > this prover):"; diff "$C/base/$1.said" "$C/candidate/$1.said" | grep '^[<>]' | cut -c1-300 | head -n 12; }
-        echo "check: FAIL: $1 is not read as it was: its proofs at its pin are owed before the merge (tools/check.sh $3; compare build/consumers/base and build/consumers/candidate)"
+        echo "check: FAIL: $1 is not read as it was: its proofs at its pin are owed before this commit is green (tools/check.sh $3; compare build/consumers/base and build/consumers/candidate)"
         consumers_rc=1
     }
     [ -d "$GOSH/.git" ] || { echo "check: cannot start: no checkout of gosh at $GOSH (set GOSH)"; exit 2; }
@@ -257,7 +258,7 @@ consumers_lane() {
     [ "$(git -C "$GOSH" show "$GOSH_COMMIT:tools/proofs.sh" | grep -c "^$gosh_mark")" = 1 ] && [ "$(git -C "$GOSH" show "$GOSH_COMMIT:tools/proofs.sh" | grep -c -F "$gosh_built")" = 1 ] \
         || { echo "check: cannot start: gosh's tools/proofs.sh at $GOSH_COMMIT has not one line '$gosh_mark' to stop at and one '$gosh_built' to leave out"; exit 2; }
     by_content gosh gosh-out/gen --gosh
-    # (said each run, not silently: REQ15/CON-2, *Not held by it, and said*)
+    # (said each run, not silently: REQ16/CON-2, *Not held by it, and said*)
     echo "gosh: not read here: $(git -C "$GOSH" show "$GOSH_COMMIT:tools/proofs.sh" | sed -n 's/^CORE_DOMAINS="\(.*\)"$/\1/p' | grep . || echo "(its tools/proofs.sh has no line CORE_DOMAINS=)"), the core's classes, read only where gosh is built: checked when gosh moves its prover pin, and by the whole check"
     [ -d "$GOSHLIB/.git" ] || [ -f "$GOSHLIB/.git" ] || { echo "check: cannot start: no checkout of goshlib at $GOSHLIB (set GOSHLIB)"; exit 2; }
     GOSHLIB_COMMIT=$(cat tools/goshlib.commit 2>/dev/null) && [ -n "$GOSHLIB_COMMIT" ] || { echo "check: cannot start: no pin of goshlib (tools/goshlib.commit)"; exit 2; }
@@ -370,7 +371,7 @@ if [ "$MODE" = goshlib ]; then
 fi
 if [ "$MODE" = consumers ]; then
     consumers_lane || { echo "check: FAIL: a consumer is not read as it was, or was not read (above)"; exit 1; }
-    echo "check: PASS (consumers: each read as it was, so its proofs are as they were; NOT run: any proof. With --narrow, what a merge that changes prover/ is held to)"
+    echo "check: PASS (consumers: each read as it was, so its proofs are as they were; NOT run: any proof. With --narrow, what main is held to behind a merge that changes prover/)"
     exit 0
 fi
 if [ "$MODE" = gosh-lint ]; then
