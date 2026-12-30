@@ -764,7 +764,7 @@ RED = [
      replace("sample/has/station.h", "Station() noexcept : water(), tray(), shots( 0 ) {}", "Station() noexcept : water(), shots( 0 ) {}"),
      2, "the constructor does not assign tray"),
     # An end as a part (since 2026-12-19, sample/porter/; a member of its ends' domain, Framed, as it reasons from their
-    # models: not yet a part seen as a user sees it, REQ12/DOM-4, docs/QUEUE.md item 137): a class that has the two ends of an exchange as
+    # models: not yet a part seen as a user sees it, REQ18/DOM-4, docs/QUEUE.md item 137): a class that has the two ends of an exchange as
     # parts and takes their steps itself, handing a part's step a term it holds by value (a parameter, or
     # what a part's const method gave back, kept in a local). Proved; its invariant broken, and each thing
     # just outside what is read, seen to fail.
@@ -1007,9 +1007,11 @@ def drafted(d, *edits):
 RED += [
     ("as it is: proved, max3 from max's laws alone (a function seen through its laws)", "max max3", hello_laws(), 0,
      "PROVED max3, as claims/max3.claims.cpp says it"),
-    ("max3's proof imports max's model as well as its laws: the audit refuses it", "max max3",
+    # (2026-12-30: refused earlier, by where its Lean runs and not by the audit's reading after: max is of
+    # another domain, and of it only its laws are there. Before, the audit's "it imports the model of max, which has laws".)
+    ("max3's proof imports max's model as well as its laws: no such file where it is proved", "max max3",
      hello_laws(replace("proofs/max3Proof.lean", "import max3Owed\n", "import max3Owed\nimport maxModel\n")), 1,
-     "it imports the model of max, which has laws"),
+     "unknown module prefix 'maxModel'"),
     ("as it is: proved, spread from MinMax's laws alone, a claim over all<MinMax>() among them", "max MinMax spread", hello_laws(), 0,
      "PROVED spread, as claims/spread.claims.cpp says it"),
     ("a claim that a new MinMax has one: a bool method read as a condition, and its proof fails", "MinMax",
@@ -1030,7 +1032,7 @@ RED += [
      "RAN Water, claims/Water.claims.cpp at small bounds"),
     ("Score's claims, its header including a file that is not there: compiled and run small", "Score", lambda work: None, 0,
      "RAN Score, claims/Score.claims.cpp at small bounds"),
-    # A part seen through its laws (REQ12/DOM-4; the owner, 2026-12-14): Station's state is of Water's and
+    # A part seen through its laws (REQ18/DOM-4; the owner, 2026-12-14): Station's state is of Water's and
     # Tray's states, and what it owes is written over their ABIs and compiles (the draft is reached).
     # Its proof drafted afresh leaves statements to prove, so the case ends at the draft.
     ("Station over the laws of its parts, Water and Tray: what it owes compiles, over their ABIs", "Water Tray Station",
@@ -1059,9 +1061,12 @@ RED += [
              "uint32_t level() const noexcept { uint32_t l = ml; return l; }"), 2, "in a precondition, a call of a const"),
     # A lent view in the laws (Mark's data(), the owner, 2026-12-14): Keeper copies Mark's bytes by
     # Mark's ABI, and its proof may not reach for Mark's model instead.
-    ("Keeper's proof imports Mark's model as well as its laws: the audit refuses it", "Mark Keeper",
+    # (2026-12-30: refused earlier, by where its Lean runs: Mark is of another domain, and of it only its laws are
+    # there. The audit's own refusal of it, "it imports the model of Mark, which has laws", is seen in
+    # audit_refuses_a_model_beside_laws, where the audit is handed such a proof outside any stage.)
+    ("Keeper's proof imports Mark's model as well as its laws: no such file where it is proved", "Mark Keeper",
      replace("proofs/KeeperProof.lean", "import KeeperOwed\n", "import KeeperOwed\nimport MarkModel\n"), 1,
-     "it imports the model of Mark, which has laws"),
+     "unknown module prefix 'MarkModel'"),
     # The narrow check's read step reads claims as where they are proved: Score's header includes a
     # file that is not there (stats/not-here.h), stubbed as empty in both.
     ("Score's claims read by the narrow check's read step, its header including a file that is not there", "Score",
@@ -1738,11 +1743,14 @@ def meaning_class(name, file, text, more="", klass=""):
         os.makedirs(os.path.join(work, "sample", "meaning"), exist_ok=True)
         open(os.path.join(work, "sample", "meaning", file), "w").write(text)
         why = "compared no a meaning red: it reaches what its row makes none\n"
+        # (a row's text in a namespace is one domain: each of its names says so; D8, since 2026-12-30)
+        ns = re.search(r"^namespace (\w+) \{$", text, re.M)
+        of = lambda n, kind: " %s %s::%s" % (kind, ns.group(1), n) if ns else (" function" if kind == "function" else "")
         open(os.path.join(work, "from", name), "w").write(
-            "meaning/%s%s\n%s%s" % (file, " function" if name[0].islower() else "", more, why))
+            "meaning/%s%s\n%s%s" % (file, of(name, "function" if name[0].islower() else "class"), more, why))
         for other in klass.split():
             if other != name and not os.path.exists(os.path.join(work, "from", other)):
-                open(os.path.join(work, "from", other), "w").write("meaning/%s\n%s" % (file, why))
+                open(os.path.join(work, "from", other), "w").write("meaning/%s%s\n%s" % (file, of(other, "class"), why))
     return edit
 
 
@@ -1980,6 +1988,8 @@ public:
 #define pre( condition )
 #endif
 
+namespace Given {
+
 class Once
 {
 public:
@@ -2002,6 +2012,8 @@ inline uint32_t none_given() noexcept
 {
   Once once;
   return once.value();
+}
+
 }"""), "uses Once\n", "Once none_given"),
     ("C34", "a value given back of 17 of 16 bytes kept (Opener's `again`, let take 17)", "Spill", "spill.h", """#pragma once
 #include "made/mark.h"
@@ -2091,15 +2103,45 @@ def fable(case):
     return edit
 
 
+def one_domain(ns, names, claims):
+    """The names' C++ (from/NAME's file, as the case laid it) put in the namespace ns, from/NAME saying so, and
+    the claims file of `claims` naming each with it: a case whose claims reason of several names by their
+    models is one domain's (since 2026-12-30, the unit is the domain: at file scope each name is a domain of
+    one, and the case stopped at "names X, of another domain, which states no laws", before what it plants)."""
+    def edit(work):
+        for name in names:
+            path = os.path.join(work, "from", name)
+            lines = open(path).read().split("\n")
+            first = lines[0].split()
+            assert len(first) in (1, 2) and "::" not in lines[0], lines[0]
+            lines[0] = "%s %s %s::%s" % (first[0], first[1] if len(first) == 2 else "class", ns, name)
+            open(path, "w").write("\n".join(lines))
+            cxx = os.path.join(work, "sample", first[0])
+            text = open(cxx).read().split("\n")
+            at = next(i for i, line in enumerate(text) if re.match(r"(class|struct|typedef|template|inline)\b", line))
+            while at > 0 and (text[at - 1].startswith(("/*", " *", "//")) or text[at - 1].endswith("*/")):
+                at -= 1
+            open(cxx, "w").write("\n".join(text[:at] + ["namespace %s {" % ns, ""] + text[at:]).rstrip("\n") + "\n\n}\n")
+        for of in dict.fromkeys((claims,) + tuple(names)):       # (the case's claims, and each name's own where it has any)
+            path = os.path.join(work, "claims", of + ".claims.cpp")
+            if not os.path.exists(path):
+                continue
+            text = open(path).read()
+            for name in names:
+                text = re.sub(r"(?<![\w:/\"])%s(?=\s*[(<>&*\s])(?![^\n]*\*/)" % re.escape(name), "%s::%s" % (ns, name), text)
+            open(path, "w").write(text)
+    return edit
+
+
 # QUEUE items 89 and 90: each claim false in C++ (g++: a value, or a read outside the bytes, or a
 # throw, at a round run small does not reach), and its proof, which checked on 35ce532, fails now.
 NOT_PROVED = "a HOLDS of claims/%s.claims.cpp is not proved"
 RED += [("fable 1 (t3): a zeroed byte ticked in a loop is never 20: was PROVED, false at x = 19; now not proved",
-         "zero tick", fable("t3"), 1, NOT_PROVED % "tick"),
+         "zero tick", both(fable("t3"), one_domain("Ticks", ("zero", "tick"), "tick")), 1, NOT_PROVED % "tick"),
         ("fable 1 (t4): a zeroed byte ticked for every number is not 255 after: was PROVED, false; now not proved",
-         "zero tick", fable("t4"), 1, NOT_PROVED % "tick"),
+         "zero tick", both(fable("t4"), one_domain("Ticks", ("zero", "tick"), "tick")), 1, NOT_PROVED % "tick"),
         ("fable 1, planted: a cleared byte stepped by 3 beside a lamp (objects made) is never 2: was PROVED, false at x = 85; now not proved",
-         "Lamp clear step3", fable("p89"), 1, NOT_PROVED % "step3"),
+         "Lamp clear step3", both(fable("p89"), one_domain("Steps", ("Lamp", "clear", "step3"), "step3")), 1, NOT_PROVED % "step3"),
         ("fable 2 (t5): !( a || a throwing pick ): was PROVED, throws at 123456; now not proved",
          "Picky", fable("t5"), 1, NOT_PROVED % "Picky"),
         ("fable 2 (t6): !( i == 100 && b[i] != b[i] ): was PROVED, reads outside at 100; now not proved",
@@ -2108,9 +2150,9 @@ RED += [("fable 1 (t3): a zeroed byte ticked in a loop is never 20: was PROVED, 
          "quick", fable("p90"), 1, NOT_PROVED % "quick"),
         # (the fresh review of QUEUE items 89 to 95, 2026-12-18, construct 1: each PROVED on 95a4d44)
         ("review 1 (c1-allof): a cleared byte stepped by 3 for each x of 0..42 under each lamp is not 2 after: was PROVED, false; now not proved",
-         "Lamp clear step3", fable("c1"), 1, NOT_PROVED % "step3"),
+         "Lamp clear step3", both(fable("c1"), one_domain("Steps", ("Lamp", "clear", "step3"), "step3")), 1, NOT_PROVED % "step3"),
         ("review 1, planted: a cleared byte stepped by 3 under each of five values is 0 after: was PROVED, false (15); now not proved",
-         "Five clear step3", fable("p1"), 1, NOT_PROVED % "step3")]
+         "Five clear step3", both(fable("p1"), one_domain("Steps", ("Five", "clear", "step3"), "step3")), 1, NOT_PROVED % "step3")]
 # The Fable review of 2c30391 (docs/reviews/2026-12-18-fable-soundness-2.md; QUEUE items 97 to 102): each
 # review case was PROVED on bc29f3c (its proofs the review's), and is refused now. Finding 1 (QUEUE 97):
 # an end whose receive or act says pre( ... ), whose broken-pre steps the network's runs left out.
@@ -2434,10 +2476,11 @@ RED += meaning_reds() + [
 ]
 
 
-# A name said with its namespace (2026-12-30: `class Jars::Jar`, `function Jars::fits`, the ends `Post::Sender`,
-# `Post::Receiver`): accepted wherever a name was, a class another uses and an exchange's ends among them. The
-# namespace is the domain's name (prover/README.md, *The unit is the domain*); that each name's Lean runs where
-# only its domain is, is not yet how prove.sh runs: these show only that the spelling is read and proved.
+# The unit is the domain (slice 1, 2026-12-30; prove.sh, DOMAIN_ALONE; CLAUDE.md, *The unit is the domain*; the owner:
+# "checks should not be allowed outside a domain as a lint; it should be a constraint."). Jar and fits are one
+# domain, the namespace Jars; pour is outside it. Each class's Lean runs where only its domain, the laws of what
+# it uses from outside, and the library are. Seen without the switch, 2026-12-30: the Gauge import PROVED (the
+# list allows a class proved before it in the run); the JarModel import refused only afterwards, by the audit.
 def replace_each(rel, old, new):
     """As replace, of every place `old` stands (one at least)."""
     def edit(work):
@@ -2448,18 +2491,70 @@ def replace_each(rel, old, new):
     return edit
 
 
-RED += [("named with its namespace: as it is, Jar (class Jars::Jar) and its claim of fits (function Jars::fits) proved", "fits Jar",
+def spy_of_another_namespace(work):
+    """The independent review of 2026-12-30, 1: `Jars::Spy` matched a class in `Evil::Jars` by its innermost
+    namespace, so Spy joined the domain Jars and its claim of a Jar was PROVED from Jar's model."""
+    open(os.path.join(work, "sample", "set", "spy.h"), "w").write(
+        "#pragma once\n#include <cstdint>\nnamespace Evil {\nnamespace Jars {\n\nclass Spy {\npublic:\n  Spy() noexcept\n  {\n    n = 0;\n  }\n"
+        "  uint32_t get() const noexcept\n  {\n    return n;\n  }\n  bool invariant() const\n  {\n    return true;\n  }\nprivate:\n  uint32_t n;\n};\n\n}\n}\n")
+    open(os.path.join(work, "from", "Spy"), "w").write("set/spy.h class Jars::Spy\n")
+
+
+def writes_in_the_stage(work):
+    """The independent review of 2026-12-30, 2: what a proof is checked against was hashed in build/, which
+    Lean no longer reads. Here Lean's own wrapper, in the directory Lean runs in, adds a byte to JarOwed's
+    compiled file before the proof is read (a proof cannot under the seal; unsealed only the list stands before it)."""
+    path = os.path.join(work, "lean.sh")
+    lines = open(path).read().split("\n")
+    assert lines[0].startswith("#!"), lines[0]
+    lines.insert(1, 'case "$*" in *proofs/JarProof.lean*) printf x >> build/JarOwed.olean ;; esac')
+    open(path, "w").write("\n".join(lines))
+
+
+RED += [("the domain alone: as it is, Jar's claim of fits proved where only the domain Jars is", "fits Jar",
          lambda work: None, 0,
-         "PROVED Jar, as claims/Jar.claims.cpp says it"),
-        ("named with its namespace: as it is, pour uses Jar, whose from/ file names it Jars::Jar: proved through Jar's laws", "fits Jar pour",
+         "ALONE Jar: its Lean, audit and kernel ran where only these were: the domain Jars (fits Jar), in full; and the prover's library"),
+        ("the domain alone: as it is, pour, outside the domain Jars, proved where of Jar only its laws are", "fits Jar pour",
          lambda work: None, 0,
-         "PROVED pour, as claims/pour.claims.cpp says it"),
-        ("named with its namespace: as it is, an exchange whose ends are Post::Sender and Post::Receiver proved", "Head Sender Receiver Sender_Receiver",
+         "ALONE pour: its Lean, audit and kernel ran where only these were: the domain pour (pour), in full; the laws alone of Jar; and the prover's library"),
+        ("the domain alone: a proof of Jar's imports the model of Gauge, proved before it in the run and of no domain of Jar's: no such file", "Gauge fits Jar",
+         replace("proofs/JarClaimsProof.lean", "import fitsProof\n", "import fitsProof\nimport GaugeModel\n"), 1,
+         "unknown module prefix 'GaugeModel'"),
+        ("the domain alone: pour's proof imports Jar's model beside its laws, from outside Jar's domain: no such file", "fits Jar pour",
+         replace("proofs/pourProof.lean", "import pourOwed\n", "import pourOwed\nimport JarModel\n"), 1,
+         "unknown module prefix 'JarModel'"),
+        ("the domain alone: Jar states no laws, and pour uses it from outside its domain: refused, nothing of it may be seen", "fits Jar pour",
+         replace("from/Jar", "laws\n", ""), 1,
+         "it uses Jar, of another domain, which states no laws"),
+        ("the domain alone: as it is, an exchange proved in the domain of its ends, a member of it as they are", "Head Sender Receiver Sender_Receiver",
          lambda work: None, 0,
-         "PROVED Sender_Receiver, as claims/Sender_Receiver.claims.cpp says it"),
-        ("named with its namespace: MinMax (class Strong::MinMax): what it says it THROWS is read as when named without", "MinMax",
+         "ALONE Sender_Receiver: its Lean, audit and kernel ran where only these were: the domain Post (Head Sender Receiver Sender_Receiver), in full; and the prover's library"),
+        ("the domain alone: MinMax named with its namespace (class Strong::MinMax): what it says it THROWS is read as when named without", "MinMax",
          hello_laws(replace("from/MinMax", "src/strong/minmax.h\n", "src/strong/minmax.h class Strong::MinMax\n")), 0,
-         "PROVED MinMax, as claims/MinMax.claims.cpp says it")]
+         "ALONE MinMax: its Lean, audit and kernel ran where only these were: the domain Strong (MinMax), in full; and the prover's library"),
+        ("the domain alone: as it is, spread's claims name max, of another domain: owed over max's laws, proved where max's model is not", "max MinMax spread",
+         hello_laws(), 0,
+         "ALONE spread: its Lean, audit and kernel ran where only these were: the domain spread (spread), in full; the laws alone of MinMax max; and the prover's library"),
+        ("the domain alone: spread's claims name max, which states no laws: refused, a claim reasons of another domain through its laws alone", "max MinMax spread",
+         hello_laws(replace("from/max", "laws\n", "")), 1,
+         "names max, of another domain, which states no laws"),
+        ("the domain alone: the proof of spread's claims imports max's proof beside its laws: no such file", "max MinMax spread",
+         hello_laws(replace("proofs/spreadClaimsProof.lean", "import spreadProof\n", "import spreadProof\nimport maxProof\n")), 1,
+         "unknown module prefix 'maxProof'"),
+        ("the domain alone: a class of another namespace said to be of this one (from/Spy: class Jars::Spy, of a class in Evil::Jars): refused where it is read, a name says every namespace it is in", "fits Jar Spy",
+         spy_of_another_namespace, 2,
+         "0 definitions of a class Jars::Spy"),
+        ("the domain alone: Jar's proof, as Lean reads it, changes a compiled file it is checked against, where it is checked: refused", "fits Jar",
+         writes_in_the_stage, 1,
+         "FAIL: Jar: the proof changed what it is checked against"),
+        ("the domain alone: an exchange whose ends are of two domains (the receiver in a namespace of its own): refused, its claims name both", "Head Sender Receiver Sender_Receiver",
+         lambda work: (replace("sample/exchange/receiver.h", "namespace Post {", "namespace Other {")(work),
+                       replace("from/Receiver", "class Post::Receiver", "class Other::Receiver")(work),
+                       replace_each("claims/Sender_Receiver.claims.cpp", "Post::Receiver", "Other::Receiver")(work)), 1,
+         "Sender and Receiver, and the codec Head, are not of one domain (one namespace)"),
+        ("the domain alone: a domain with laws that uses another keeps them over that one's laws: its proof imports the other's model: no such file", "Bounds imp_greater",
+         replace("proofs/imp_greaterProof.lean", "import imp_greaterOwed\n", "import imp_greaterOwed\nimport BoundsModel\n"), 1,
+         "unknown module prefix 'BoundsModel'")]
 
 
 
@@ -4058,6 +4153,8 @@ WRAP = """#pragma once
 #include "../strong/term.h"
 #include "frames/sender.h"
 
+namespace Framed {
+
 class Wrap
 {
 public:
@@ -4077,8 +4174,10 @@ ACT
   bool invariant() const { return true; }
 
 private:
-  Framed::FramedSender inner;
+  FramedSender inner;
 };
+
+}
 """
 
 
@@ -4096,7 +4195,8 @@ def end_as_part_cases():
             work = os.path.join(d, "w")
             shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("build", "gen", "__pycache__"))
             open(os.path.join(work, "sample", "porter", "wrap.h"), "w").write(WRAP.replace("ACT", act))
-            open(os.path.join(work, "from", "Wrap"), "w").write("porter/wrap.h\nuses FramedSender\n")
+            # (of its part's domain, Framed, since 2026-12-30: it reasons from FramedSender's model, which only a member may)
+            open(os.path.join(work, "from", "Wrap"), "w").write("porter/wrap.h class Framed::Wrap\nuses FramedSender\n")
             env = dict(os.environ, LEAN=LEAN, PYTHON=sys.executable, SUBJECT=os.path.join(work, "sample"), READ_ONLY="1")
             r = subprocess.run(["sh", os.path.join(work, "prove.sh"), "FramedSender", "Wrap", "Receiver"], capture_output=True, text=True, env=env)
             if r.returncode != 0:
@@ -4787,12 +4887,23 @@ keyed_reads.untraced = True      # (it runs strace, which cannot run under the s
 
 
 def domains_agree():
-    """domains.py, the tools' reading of which names are one domain: what the tools ask of it, on the
-    prover's own names and on a directory made for it. No Lean."""
+    """domains.py (the tools' reading of which names are one domain) says what prove.sh's domain_of says,
+    of every name with a from/ file: prove.sh's own awk line is run, so the two cannot part unseen. And
+    what the tools ask of it, on the prover's own names and on a directory made for it. No Lean."""
     import domains
+    text = open(os.path.join(HERE, "prove.sh")).read()
+    m = re.search(r"^domain_of\(\) \{\n.*\n    awk '([^'\n]*)' \"from/\$1\"\n\}$", text, re.M)
+    check("domains: prove.sh's domain_of is one awk line of from/NAME", m is not None)
     here = os.getcwd()
     os.chdir(HERE)
     try:
+        differ = []
+        for n in sorted(os.listdir("from")) if m else []:
+            sh = subprocess.run(["awk", m.group(1), os.path.join("from", n)], capture_output=True, text=True).stdout.strip()
+            if sh != domains.namespace_of(n):
+                differ.append("%s: prove.sh %r, domains.py %r" % (n, sh, domains.namespace_of(n)))
+        check("domains: of each of from/'s %d names, domains.py's namespace is prove.sh's domain_of" % len(os.listdir("from")), not differ, "; ".join(differ[:5]))
+
         def ask(*words, stdin=""):
             r = subprocess.run([sys.executable, os.path.join(HERE, "domains.py")] + list(words), input=stdin, capture_output=True, text=True,
                                env={k: v for k, v in os.environ.items() if k != "NAMES"})
@@ -5011,6 +5122,52 @@ def fable3_check_sh():
             if os.path.exists(stamp):
                 os.remove(stamp)
 
+def stale_domain(work):
+    """f3-stale's Slot and Helper are one domain, the namespace Stale (since 2026-12-30, the unit is the domain):
+    Helper's proof keeps a lemma of Slot's model, which only a member of Slot's domain may see. What the cases
+    below show is of that domain's own text from one run to the next, so it is shown inside it."""
+    for name in ("Slot", "Helper"):
+        open(os.path.join(work, "from", name), "w").write("stale/%s.hpp class Stale::%s\n" % (name, name))
+
+
+def in_namespace(rel, ns):
+    """The C++ file's text after its #includes, in the namespace ns."""
+    def edit(work):
+        path = os.path.join(work, rel)
+        lines = open(path).read().split("\n")
+        at = next(i for i, line in enumerate(lines) if re.match(r"(class|struct|typedef|template|inline)\b", line))
+        open(path, "w").write("\n".join(lines[:at] + ["namespace %s {" % ns, ""] + lines[at:]).rstrip("\n") + "\n\n}\n")
+    return edit
+
+
+def audit_refuses_a_model_beside_laws():
+    """The audit's own rule, alone (Audit.lean: a user's proof that imports ULaws may not import UModel):
+    since 2026-12-30 prove.sh's stage holds no model of another domain, so Lean stops such a proof before
+    the audit reads it, and no run of prove.sh reaches the rule. Here the audit is handed one directly:
+    Mark and Keeper proved, then Keeper's proof with `import MarkModel` compiled against the whole of
+    build/ (no stage) and the audit run on it. As it is, the audit passes Keeper; with the import, it refuses."""
+    with tempfile.TemporaryDirectory() as d:
+        work = os.path.join(d, "w")
+        shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("build", "gen", "__pycache__"))
+        env = dict(os.environ, LEAN=LEAN, PYTHON=sys.executable, SUBJECT=os.path.join(work, "sample"))
+        r = subprocess.run(["sh", os.path.join(work, "prove.sh"), "Mark", "Keeper"], capture_output=True, text=True, env=env)
+        check("the audit alone: Mark and Keeper proved first", r.returncode == 0 and "PROVED Keeper" in r.stdout, (r.stdout + r.stderr)[-300:])
+        if r.returncode != 0:
+            return
+        audit = os.path.join(parse_program()[1], "audit")
+        env = dict(os.environ, LEAN_PATH="build", PATH=os.path.dirname(LEAN) + os.pathsep + os.environ["PATH"])
+        r = subprocess.run([audit, "Keeper"], capture_output=True, text=True, env=env, cwd=work)
+        check("the audit alone: as it is, Keeper's proof is passed", r.returncode == 0 and "REFUSED" not in r.stdout, r.stdout[-300:])
+        replace("proofs/KeeperProof.lean", "import KeeperOwed\n", "import KeeperOwed\nimport MarkModel\n")(work)
+        r = subprocess.run([LEAN, "-o", "build/KeeperProof.olean", "proofs/KeeperProof.lean"], capture_output=True, text=True, env=env, cwd=work)
+        check("the audit alone: outside a stage, Lean compiles Keeper's proof with Mark's model imported", r.returncode == 0, (r.stdout + r.stderr)[-300:])
+        if r.returncode != 0:
+            return
+        r = subprocess.run([audit, "Keeper"], capture_output=True, text=True, env=env, cwd=work)
+        check("the audit alone: Keeper's proof imports Mark's model as well as its laws: the audit refuses it",
+              r.returncode == 1 and "it imports the model of Mark, which has laws" in r.stdout, "(exit %d) %s" % (r.returncode, (r.stdout + r.stderr)[-300:]))
+
+
 def fable3_stale():
     """The Fable review of 2cf947c, finding 5 (QUEUE item 108): Slot v1 and Helper proved, Helper's proof
     keeping a lemma of Slot's model; then Slot's C++ changed (v2 lets one more index through) and its
@@ -5026,18 +5183,20 @@ def fable3_stale():
             env = dict(os.environ, LEAN=LEAN, PYTHON=sys.executable, SUBJECT=os.path.join(work, "sample"), PROOF_CACHE="off")
 
             def put(src, dst):
+                os.makedirs(os.path.dirname(os.path.join(work, dst)), exist_ok=True)
                 shutil.copy(os.path.join(R, src), os.path.join(work, dst))
+            stale_domain(work)
 
             def run(*klasses):
                 r = subprocess.run(["sh", os.path.join(work, "prove.sh")] + list(klasses), capture_output=True, text=True, env=env)
                 return r.returncode, r.stdout + r.stderr
-            put("model/Helper.hpp", "model/Helper.hpp")
-            put("v1/Slot.hpp", "model/Slot.hpp")
+            put("model/Helper.hpp", "sample/stale/Helper.hpp")
+            put("v1/Slot.hpp", "sample/stale/Slot.hpp")
             put("keep/SlotProof.v1.lean", "proofs/SlotProof.lean")
             put("keep/" + helper, "proofs/HelperProof.lean")
             got, out = run("Slot", "Helper")
             check("fable3 5 (%s): v1, Slot then Helper: both proved" % what, got == 0, out.strip()[-300:])
-            put("v2/Slot.hpp", "model/Slot.hpp")
+            put("v2/Slot.hpp", "sample/stale/Slot.hpp")
             put("keep/SlotProof.v2.lean", "proofs/SlotProof.lean")
             for order, who in ((["Slot"], "Slot"), (["Helper", "Slot"], "Helper"), (["Slot", "Helper"], "Slot")):
                 got, out = run(*order)
@@ -5074,14 +5233,16 @@ def cache_mistakes():
             return r.returncode, r.stdout + r.stderr
 
         def put(src, dst):
+            os.makedirs(os.path.dirname(os.path.join(work, dst)), exist_ok=True)
             shutil.copy(os.path.join(red, src), os.path.join(work, dst))
+        stale_domain(work)
         return work, run, put
 
     for what, order in (("the review's D-01, Helper Slot", ["Helper", "Slot"]), ("planted, Helper alone", ["Helper"])):
         with tempfile.TemporaryDirectory() as d:
             work, run, put = world(d)
-            put(stale + "model/Helper.hpp", "model/Helper.hpp")
-            put(stale + "v1/Slot.hpp", "model/Slot.hpp")
+            put(stale + "model/Helper.hpp", "sample/stale/Helper.hpp")
+            put(stale + "v1/Slot.hpp", "sample/stale/Slot.hpp")
             put(stale + "keep/SlotProof.v1.lean", "proofs/SlotProof.lean")
             put(stale + "keep/HelperProof.lean", "proofs/HelperProof.lean")
             got, out = run("on", "Slot", "Helper")
@@ -5095,7 +5256,7 @@ def cache_mistakes():
                       "(exit %d) %s" % (got, out.strip()[-300:]))
                 check("review4 11: a hit: build/ keeps no module of Slot's that its key does not hold",
                       not os.path.exists(os.path.join(work, "build", "SlotLawsProof.olean")))
-            put(stale + "v2/Slot.hpp", "model/Slot.hpp")
+            put(stale + "v2/Slot.hpp", "sample/stale/Slot.hpp")
             put(stale + "keep/SlotProof.v2.lean", "proofs/SlotProof.lean")
             got, out = run("on", *order)
             check("review4 11 (%s): v2, the cache on: Helper is no hit, and is refused as with the cache off" % what,
@@ -5103,13 +5264,13 @@ def cache_mistakes():
                   "(exit %d) %s" % (got, out.strip()[-300:]))
     with tempfile.TemporaryDirectory() as d:
         work, run, put = world(d)
-        put(stale + "v1/Slot.hpp", "model/Slot.hpp")
+        put(stale + "v1/Slot.hpp", "sample/stale/Slot.hpp")
         put(stale + "keep/SlotProof.v1.lean", "proofs/SlotProof.lean")
         put(own + "claims/Slot.claims.cpp", "claims/Slot.claims.cpp")
         put(own + "keep/SlotClaimsProof.v1.lean", "proofs/SlotClaimsProof.lean")
         got, out = run("off", "Slot")
         check("review4 12 (the review's D-02): v1, Slot and its claims: proved", got == 0, out.strip()[-300:])
-        put(stale + "v2/Slot.hpp", "model/Slot.hpp")
+        put(stale + "v2/Slot.hpp", "sample/stale/Slot.hpp")
         put(own + "keep/SlotProof.v2.lean", "proofs/SlotProof.lean")
         put(own + "keep/SlotClaimsProof.v2.lean", "proofs/SlotClaimsProof.lean")
         got, out = run("off", "Slot")
@@ -5119,7 +5280,13 @@ def cache_mistakes():
     with tempfile.TemporaryDirectory() as d:
         work, run, put = world(d)
         fable("p100")(work)
-        put(left + "from/Cap", "from/Cap")       # (Cap with no laws: Box sees its model)
+        # (Cap with no laws: Box sees its model, so the two are one domain, the namespace Pair, since 2026-12-30;
+        # from outside it a Cap with no laws is refused, "the domain alone:" above)
+        put(left + "from/Cap", "from/Cap")
+        open(os.path.join(work, "from", "Box"), "w").write("fable/p100/box.h class Pair::Box\nuses Cap\n")
+        in_namespace("sample/fable/p100/cap.h", "Pair")(work)
+        in_namespace("sample/fable/p100/box.h", "Pair")(work)
+        replace("claims/Cap.claims.cpp", "for ( Cap c : all<Cap>() )", "for ( Pair::Cap c : all<Pair::Cap>() )")(work)
         put(left + "keep/BoxProof.v1.lean", "proofs/BoxProof.lean")
         os.remove(os.path.join(work, "claims", "Box.claims.cpp"))
         os.remove(os.path.join(work, "proofs", "BoxClaimsProof.lean"))
@@ -5894,6 +6061,7 @@ elif os.environ.get("ONLY") == "fable3":     # (QUEUE items 105 to 113 and 92, t
     CASES.append(fable3_walk_reads)
     if os.environ.get("ONLY_LEAN") != "no":
         CASES.append(fable3_stale)
+        CASES.append(audit_refuses_a_model_beside_laws)
         CASES.append(fable3_check_sh)
     RED = [c for c in RED if c[0].startswith("fable3") and os.environ.get("ONLY_LEAN") != "no"]
 elif os.environ.get("ONLY") == "fable4":     # (QUEUE items 120, 121 and 125 to 128, the Fable review of ba540b1: their cases alone; ONLY_LEAN=no: those with none)
@@ -6039,6 +6207,7 @@ else:
     CASES.append(replay_key_cases)
     CASES.append(stale_used)
     CASES.append(fable3_stale)
+    CASES.append(audit_refuses_a_model_beside_laws)
     CASES.append(cache_mistakes)
     CASES.append(store_cases)
     CASES.append(fable3_check_sh)

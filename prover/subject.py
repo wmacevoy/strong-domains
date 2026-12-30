@@ -137,9 +137,11 @@ def with_pre(index, here, text, flags):
 
 def named_as(spaces, spelling, name):
     """Whether a thing of these namespaces and this spelling is the one `name` says: its own name,
-    or its name with the namespaces it is in, innermost last (`Stats::imp::max`)."""
+    or its name with the namespaces it is in, every one, outermost first (`Stats::imp::max`). Every one, since
+    2026-12-30: its namespace is its domain (prove.sh, domain_of), and `Jars::Spy` said of a class in
+    `Evil::Jars` joined the domain Jars (the independent review of 2026-12-30, 1; until then the innermost sufficed)."""
     want = name.split("::")
-    return spelling == want[-1] and tuple(want[:-1]) == tuple(spaces)[len(spaces) - len(want) + 1:]
+    return spelling == want[-1] and (len(want) == 1 or tuple(want[:-1]) == tuple(spaces))
 
 
 def spaces_of(c):

@@ -347,6 +347,6 @@ to fail, and the map says what is and is not shown.
 
 ## Where things are
 
-- **Working set:** `docs/` — `REQUIREMENTS_v17` (v1 to v16 kept; v13 accepted 2026-12-18; v14's words are the agent's, from the three parts the owner accepted on 2026-12-18, v15's CON-2 the principal's, from the owner's answers of 2026-12-29, and v16's CON-2 the principal's, from the owner's answer of 2026-12-30, for them to accept or correct; v17 adds the glossary's *green*, the owner's word of 2026-12-30), `DESIGN_v1`, `QUEUE`, `FINDINGS`
+- **Working set:** `docs/` — `REQUIREMENTS_v18` (v1 to v17 kept; v13 accepted 2026-12-18; v14's words are the agent's, from the three parts the owner accepted on 2026-12-18, v15's CON-2 the principal's, from the owner's answers of 2026-12-29, and v16's CON-2 the principal's, from the owner's answer of 2026-12-30, for them to accept or correct; v17 adds the glossary's *green*, the owner's word of 2026-12-30; v18's DOM-4 says what the prover now holds of a domain, from the owner's words of 2026-12-30, not yet read back to him), `DESIGN_v1`, `QUEUE`, `FINDINGS`
 - **How to develop this way:** `docs/STRONG_DOMAINS.md` — the shape, and 41 guidelines (a draft).
 - **Agents:** read `AGENTS.md` (a copy of the guide's, v1.8, unedited) and this file before acting.

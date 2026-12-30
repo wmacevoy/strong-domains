@@ -2,10 +2,11 @@
 """domains.py: the domains of the names a directory of from/, claims/, proofs/ and model/ holds, for the
 tools that take a domain as their unit (judge.sh DOMAIN..., tools/check.sh DOMAIN..., tools/green.sh).
 
-A domain is a namespace: the names (classes, functions, exchanges) of one namespace (README.md, *The unit
-is the domain*). Which domain a name is of is said here: the namespace from/NAME's first line names,
-`::imp` inside; a name in no namespace is a domain of one, called by its own name; an exchange A_B is of
-its ends' domain. (prove.sh does not yet run by it: docs/QUEUE.md item 154.)
+A domain is a namespace: the names (classes, functions, exchanges) proved as one text (prove.sh, *THE
+UNIT IS THE DOMAIN*; README.md, *The unit is the domain*). Which domain a name is of is said in one
+place, prove.sh's domain_of, and read here the same way (test_prooc.py, domains_agree, holds the two
+together): the namespace from/NAME's first line names, `::imp` inside; a name in no namespace is a
+domain of one, called by its own name; an exchange A_B is of its ends' domain.
 
     domains.py list                      each domain and its members: "DOMAIN: NAME NAME"
     domains.py members DOMAIN...         its members, in the order they are proved

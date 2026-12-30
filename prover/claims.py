@@ -438,7 +438,7 @@ def the_one(tu, files, name, cxx, function):
             if x.kind == ci.CursorKind.NAMESPACE:
                 walk(x, spaces + (x.spelling,))
             elif x.kind in kinds and x.is_definition() and x.spelling == want[-1] and x.location.file \
-                    and os.path.realpath(x.location.file.name) == here and tuple(want[:-1]) == spaces[len(spaces) - len(want) + 1:]:
+                    and os.path.realpath(x.location.file.name) == here and (len(want) == 1 or tuple(want[:-1]) == spaces):     # (every namespace: reader.named_as)
                 found.append(x.get_usr())
     walk(tu.cursor, ())
     if not found:
@@ -461,6 +461,8 @@ def main():
     ap.add_argument("--with", dest="also", action="append", default=[], metavar="NAME[:CXXNAME[:function]]",
                     help="a domain proved before this one, which the proof may use: a class it may make objects of, "
                          "or (`:function`) a function it may call; CXXNAME, its name in the C++ if not NAME; its model is OUT/NAMEModel.lean, its tree OUT/NAME.tree")
+    ap.add_argument("--outside", action="append", default=[], metavar="NAME",
+                    help="a NAME of --with that is of another domain than the class's (prove.sh): what the claims say of it is owed over its laws, never its model")
     ap.add_argument("--file", action="append", default=[], metavar="NAME=FILE",
                     help="the file a domain of the set (this one, or one of --with) was read from: the claims bind its "
                          "name to the one definition of it there, by Clang's name for it (its USR), never by its spelling")
@@ -518,19 +520,28 @@ def main():
     if unbound:         # (each name is bound to the declaration C++ binds it to: docs/QUEUE.md item 62)
         sys.exit("proofs: %s: the reader left %s bound to no declaration (claims_reader's fault)" % (args.source, ", ".join(unbound)))
     laws, laws_self = list(trees[args.klass].seen_by_laws), trees[args.klass].laws_self
+    # A claim that names a class or a function of another domain reasons of it as any user does: through its
+    # laws alone (prover/README.md, *The unit is the domain*: the rule from outside, of a claim). One that
+    # states no laws is refused here, saying why; its model is not in the directory Lean runs in.
+    named = names_used(read)
+    for u in args.outside:
+        if u in named and u != args.klass and u not in laws:
+            if not trees[u].laws_self:
+                sys.exit("proofs: REFUSED: %s names %s, of another domain, which states no laws: a claim reasons of another domain "
+                         "through its laws alone (put the two in one namespace if they are one domain)" % (args.source, u))
+            laws.append(u)
     proofs = len(read)
     if laws_self:      # the same claims, of every state that has its operations (`S`): its laws
         with naming(laws={args.klass: "S"}):
             lawful = [o for p in read for o in Owed(p, args.klass, fuelled, thrown).write()]
     # a domain seen through its laws: named by its ABI, of the state U_S
-    with naming(laws={u: "%s_S" % u for u in laws}, seen={args.klass: laws}):
+    with naming(laws={u: "%s_S" % u for u in laws}, seen={args.klass: list(trees[args.klass].seen_by_laws)}):
         owed = [o for p in read for o in Owed(p, args.klass, fuelled, thrown).write()]
         the_file(args, read, owed, laws, laws_self, lawful if laws_self else None, proofs)
 
 
-def the_file(args, read, owed, laws, laws_self, lawful, proofs):
-    """Writes gen/CClaimsOwed.lean and gen/CClaims.uses (and, of a class with laws, gen/CLaws.claims.part)."""
-    # the domains the file uses beside its own, whose models it imports, in the order given
+def names_used(read):
+    """The names (as they are proved) of the classes and functions the claims read make, ask or call."""
     used = set()
     def walk(n):
         if isinstance(n, (Make, Do, Ask, AskInv, LeavesNothing)) and n.klass:
@@ -543,6 +554,13 @@ def the_file(args, read, owed, laws, laws_self, lawful, proofs):
                     walk(x)
     for p in read:
         walk(p)
+    return used
+
+
+def the_file(args, read, owed, laws, laws_self, lawful, proofs):
+    """Writes gen/CClaimsOwed.lean and gen/CClaims.uses (and, of a class with laws, gen/CLaws.claims.part)."""
+    # the domains the file uses beside its own, whose models (or laws, of another domain's) it imports, in the order given
+    used = names_used(read)
     beside = [w.split(":")[0] for w in args.also if w.split(":")[0] in used and w.split(":")[0] != args.klass]
     if not owed:
         sys.exit("claims: %s has no CLAIM( name ) { ... }" % args.source)

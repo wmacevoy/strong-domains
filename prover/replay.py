@@ -17,6 +17,11 @@ else; so that a check whose key is as when it last passed here is not made again
         prove.sh refuses when it makes it (the Fable review of ba540b1, finding 11).
         A file that may read the world at elaboration (include_str, #eval, IO...) makes no key;
         --program: the roots are programs run by `lean --run`, whose IO is theirs to do.
+        --staged: run in a directory staged for one domain (prove.sh, `staged`), which holds the Lean text of
+        that domain, the laws of what it uses, and nothing else, each compiled from the text beside it
+        in this run or under a key of this kind: every module found is under the key by its text, and
+        --made and the stamps are not asked (there is no other run's file there to mistake). The key
+        says it is of a staged check, so none stands for a check made where more could be seen.
         --built: no key either when a file one of the roots imports has no compiled file in build/ (a
         key for the store, below: a Lean run without what it imports would say so, and that is no
         verdict on the text).
@@ -130,8 +135,9 @@ def imports(text, path):
 
 
 class Lean:
-    def __init__(self, home, lib, own, made=(), built=False):
+    def __init__(self, home, lib, own, made=(), built=False, staged=False):
         self.home, self.lib, self.own, self.made, self.built = home, set(lib), dict(own), list(made), built
+        self.staged = staged
         self.cache = {}
 
     def place(self, m, path):
@@ -184,6 +190,8 @@ class Lean:
         lean = os.environ.get("LEAN", "lean")
         h = hashlib.sha256()
         h.update(subprocess.run([lean, "--version"], capture_output=True, check=True).stdout)
+        if self.staged:
+            h.update(b"== staged: in a directory of one domain's inputs alone\n")
         h.update(b"== the audit's rules\n" + read(os.path.join(self.home, "Audit.lean")))
         # what a proof file may say (QUEUE items 78 and 81), and the program that parses it for the list, by this
         # Lean (in the key above) and the library (the closure below holds what the proofs import of it)
@@ -191,7 +199,7 @@ class Lean:
         for n, (path, text, external) in sorted(self.closure(roots).items()):
             if not (program and n in roots) and OUTSIDE.search(text):
                 raise NoKey("%s: it may read what is outside its text and imports at elaboration (%s)" % (path, OUTSIDE.search(text).group(0).decode()))
-            if external:
+            if external and not self.staged:
                 if not any(n == c + s for c in self.made for s in MODULE_OF):
                     raise NoKey("import %s: a module of no class proved before this one in this run (its text in %s may be an earlier run's)" % (n, path))
                 stamp = os.path.join("build", n.replace(".", "/") + ".olean.src")
@@ -314,6 +322,8 @@ def main(argv):
     rest = [a for a in rest if a != "--program"]
     built = "--built" in rest
     rest = [a for a in rest if a != "--built"]
+    staged = "--staged" in rest
+    rest = [a for a in rest if a != "--staged"]
     opts = {"--home": None, "--lib": "", "--made": None, "--own": [], "--input": [], "--out": None, "--err": None, "--olean": None}
     plain, command = [], []
     i = 0
@@ -332,10 +342,10 @@ def main(argv):
             plain.append(a)
             i += 1
     if mode == "lean":
-        if opts["--made"] is None:      # (not left to a default: a key that asked nothing of its imports' classes)
+        if opts["--made"] is None and not staged:      # (not left to a default: a key that asked nothing of its imports' classes)
             raise SystemExit("replay.py lean: --made C,... is required (the classes proved before this one in this run)")
-        made = [c for c in opts["--made"].split(",") if c]
-        return Lean(opts["--home"], opts["--lib"].split(","), pairs(opts["--own"]), made, built).key(plain, program)
+        made = [c for c in (opts["--made"] or "").split(",") if c]
+        return Lean(opts["--home"], opts["--lib"].split(","), pairs(opts["--own"]), made, built, staged).key(plain, program)
     if mode == "stamp":
         own = pairs(plain)
         lean = Lean(opts["--home"], opts["--lib"].split(","), own)
@@ -357,7 +367,7 @@ def main(argv):
         if opts["--home"] is not None:
             n = 1 if mode == "kept" else 3
             made = [c for c in (opts["--made"] or "").split(",") if c]
-            taken = Lean(opts["--home"], opts["--lib"].split(","), pairs(opts["--own"]), made, built).key(plain[n:])
+            taken = Lean(opts["--home"], opts["--lib"].split(","), pairs(opts["--own"]), made, built, staged).key(plain[n:])
             plain = plain[:n] + ([taken] if mode == "kept" else [])
         if len(plain) != (2 if mode == "kept" else 3):
             raise SystemExit("replay.py %s: KIND KEY%s --out FILE --err FILE [--olean FILE]" % (mode, "" if mode == "kept" else " STATUS"))

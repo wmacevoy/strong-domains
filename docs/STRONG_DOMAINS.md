@@ -292,7 +292,7 @@ CounterWindow, at `bounded<0, 2^62 - 1, uint64_t>`, unable to prove `take_ends` 
 `sample/strong/latest.h` is now that user, proved in the narrow check. Of a T it reads only `<=` and
 what follows from it (`>=`, `==`, `!=`), as the template's own proof knows nothing more of T.
 `prover/claims.py`'s docstring says it in full.
-**A part is seen as a user sees it** (REQ12/DOM-4; the owner, 2026-12-14: "a domain should only expose the
+**A part is seen as a user sees it** (REQ18/DOM-4; the owner, 2026-12-14: "a domain should only expose the
 abi to it's container, even if it's contents are another domain. i think this is what you are asking
 and what allows domains to scale inward as well."). A domain held as a part, a field of another, is
 seen by its container through its ABI and laws, never its model, exactly as a used domain is seen by
@@ -505,8 +505,10 @@ on 2026-11-22. Nothing in it is checked yet; where the lint holds part of it, th
 
 **A domain is not a class** (SHAPE-B): it is a set of classes, functions and state, the simplest
 one class or one function. Its invariant is over all of that state, and its parts are read
-together, as one text. Today the prover proves one class at a time; a domain of several, with one
-invariant across them, is design. A domain has two sides, and each has one rule.
+together, as one text. Since 2026-12-30 the prover's unit is the domain, a namespace: each member's
+Lean runs where only the domain, the laws of what it uses and the prover's library are
+(`prover/README.md`, *The unit is the domain*). What each member owes is still stated one class or
+function at a time; one invariant across several is design. A domain has two sides, and each has one rule.
 
 - **The ABI is a borrow.** "the abi callers can pass in references to their state, but that must
   be ephemeral, none is kept" *(owner, 2026-11-22)*. A caller may lend references to its own state

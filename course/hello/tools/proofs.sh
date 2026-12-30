@@ -12,8 +12,9 @@
 # What the proofs rest on and this project does not own is an exact copy of the prover's
 # prover/trusted/ file: src/strong/throws.h, checked byte for byte below.
 #
-# A domain D's files stand beside its code in src/strong: D.from (which file, and "function" if D
-# is a function), D.proof.lean (the proof of what D owes), and, if D claims anything, D.claims.cpp
+# The domain is the namespace Strong; each class or function D of it has its files beside its code in
+# src/strong: D.from (which file, and `class Strong::D` or `function Strong::D`: its name with its namespace,
+# which says the domain it is of), D.proof.lean (the proof of what D owes), and, if D claims anything, D.claims.cpp
 # (the claims) and D.claims-proof.lean (their proof).
 #
 # The prover is the prover/ directory of a checkout of strong-domains, named by STRONG_DOMAINS
@@ -62,7 +63,8 @@ READ_ONLY=1 DOMAIN="$W" "$PROVER/prove.sh" $ALL
 STRONG=src/strong DOMAIN="$W" "$PYTHON" "$PROVER/ingress.py" $ALL
 STRONG=src/strong INCLUDE="$W/subject" "$PYTHON" "$PROVER/lint.py"
 
-# 3. prove: a proof may use the domains proved before it in the same run.
+# 3. prove: each after what it uses, in one run. A proof sees all of its own domain (the names of its
+# namespace proved before it), and of another domain the laws alone.
 ok=""
 for d in $DOMAINS; do
     DOMAIN="$W" "$PROVER/prove.sh" $ok "$d" || { echo "proofs: FAIL: $d"; exit 1; }

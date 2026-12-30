@@ -1,6 +1,8 @@
 #pragma once
 #include <cstdint>
 
+namespace Stale {
+
 class Helper {
 public:
   Helper() noexcept
@@ -21,3 +23,5 @@ public:
 private:
   uint32_t n;
 };
+
+}

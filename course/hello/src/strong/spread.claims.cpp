@@ -2,7 +2,8 @@
   What spread claims, as tests that cannot be run. A claim reads no arithmetic, so the spread is
   said by what it is at most: nothing for a number and itself, and never more than the larger of
   two (which a subtraction that wrapped below 0 would be). Each claim makes a MinMax, gives it
-  numbers, and lends it to spread. It may call max, a domain proved before it. Lean checks a proof
+  numbers, and lends it to spread. It may call max, of its own domain (the namespace Strong, as each
+  .from says). Lean checks a proof
   of them (spread.claims-proof.lean).
 */
 #include <cstdint>
