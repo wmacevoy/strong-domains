@@ -1,2 +1,2 @@
-exchange/head.h
+exchange/head.h class Post::Head
 needs exchange/head.h Eight

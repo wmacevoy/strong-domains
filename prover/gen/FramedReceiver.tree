@@ -4,9 +4,9 @@
  "klass": {
   "~": "Klass",
   "name": "FramedReceiver",
-  "qual": "FramedReceiver",
-  "place": "FramedReceiver.subject.hpp:150:7",
-  "decl": "gen/FramedReceiver.subject.hpp:9970",
+  "qual": "Framed::FramedReceiver",
+  "place": "FramedReceiver.subject.hpp:151:7",
+  "decl": "gen/FramedReceiver.subject.hpp:9997",
   "is_function": false,
   "fields": [
    {
@@ -22,7 +22,7 @@
     "count": null,
     "chars": false,
     "buffer": null,
-    "decl": "gen/FramedReceiver.subject.hpp:11205"
+    "decl": "gen/FramedReceiver.subject.hpp:11232"
    },
    {
     "~": "Field",
@@ -34,7 +34,7 @@
     "count": null,
     "chars": false,
     "buffer": null,
-    "decl": "gen/FramedReceiver.subject.hpp:11226"
+    "decl": "gen/FramedReceiver.subject.hpp:11253"
    },
    {
     "~": "Field",
@@ -49,7 +49,7 @@
     "count": null,
     "chars": false,
     "buffer": null,
-    "decl": "gen/FramedReceiver.subject.hpp:11243"
+    "decl": "gen/FramedReceiver.subject.hpp:11270"
    }
   ],
   "field": {
@@ -96,8 +96,8 @@
     "result": {
      "~": "TermT"
     },
-    "place": "FramedReceiver.subject.hpp:160:16",
-    "decl": "gen/FramedReceiver.subject.hpp:10104",
+    "place": "FramedReceiver.subject.hpp:161:16",
+    "decl": "gen/FramedReceiver.subject.hpp:10131",
     "params": [
      {
       "~": "tuple",
@@ -135,22 +135,22 @@
     ],
     "body": {
      "~": "Block",
-     "place": "FramedReceiver.subject.hpp:161:3",
+     "place": "FramedReceiver.subject.hpp:162:3",
      "parens": 0,
      "stmts": [
       {
        "~": "Ret",
-       "place": "FramedReceiver.subject.hpp:162:5",
+       "place": "FramedReceiver.subject.hpp:163:5",
        "parens": 0,
        "value": {
         "~": "TermOp",
-        "place": "FramedReceiver.subject.hpp:162:12",
+        "place": "FramedReceiver.subject.hpp:163:12",
         "parens": 0,
         "name": "pub",
         "args": [
          {
           "~": "Lit",
-          "place": "FramedReceiver.subject.hpp:162:25",
+          "place": "FramedReceiver.subject.hpp:163:25",
           "parens": 0,
           "value": 0,
           "width": 64,
@@ -169,7 +169,7 @@
          "items": [
           [
            "name",
-           "gen/FramedReceiver.subject.hpp:5008"
+           "gen/FramedReceiver.subject.hpp:5016"
           ]
          ]
         }
@@ -199,7 +199,7 @@
     ],
     "inits": [],
     "unread": null,
-    "usr": "c:@S@FramedReceiver@F@receive_gives#l#&1$@N@Strong@S@Term#1",
+    "usr": "c:@N@Framed@S@FramedReceiver@F@receive_gives#l#&1$@N@Strong@S@Term#1",
     "dtor": false,
     "throws_said": null,
     "param_decls": {
@@ -207,11 +207,11 @@
      "items": [
       [
        "from",
-       "gen/FramedReceiver.subject.hpp:10145"
+       "gen/FramedReceiver.subject.hpp:10172"
       ],
       [
        "got",
-       "gen/FramedReceiver.subject.hpp:10188"
+       "gen/FramedReceiver.subject.hpp:10215"
       ]
      ]
     }
@@ -223,8 +223,8 @@
     "const": false,
     "public": true,
     "result": null,
-    "place": "FramedReceiver.subject.hpp:165:8",
-    "decl": "gen/FramedReceiver.subject.hpp:10254",
+    "place": "FramedReceiver.subject.hpp:166:8",
+    "decl": "gen/FramedReceiver.subject.hpp:10281",
     "params": [
      {
       "~": "tuple",
@@ -262,30 +262,30 @@
     ],
     "body": {
      "~": "Block",
-     "place": "FramedReceiver.subject.hpp:166:3",
+     "place": "FramedReceiver.subject.hpp:167:3",
      "parens": 0,
      "stmts": [
       {
        "~": "Ite",
-       "place": "FramedReceiver.subject.hpp:167:5",
+       "place": "FramedReceiver.subject.hpp:168:5",
        "parens": 0,
        "c": {
         "~": "LNot",
-        "place": "FramedReceiver.subject.hpp:167:10",
+        "place": "FramedReceiver.subject.hpp:168:10",
         "parens": 0,
         "c": {
          "~": "TermOp",
-         "place": "FramedReceiver.subject.hpp:167:11",
+         "place": "FramedReceiver.subject.hpp:168:11",
          "parens": 0,
          "name": "is_pub",
          "args": [
           {
            "~": "Name",
-           "place": "FramedReceiver.subject.hpp:167:27",
+           "place": "FramedReceiver.subject.hpp:168:27",
            "parens": 0,
            "x": "got",
            "what": "param",
-           "decl": "gen/FramedReceiver.subject.hpp:10298"
+           "decl": "gen/FramedReceiver.subject.hpp:10325"
           }
          ],
          "gives": "bool",
@@ -294,7 +294,7 @@
           "items": [
            [
             "name",
-            "gen/FramedReceiver.subject.hpp:5587"
+            "gen/FramedReceiver.subject.hpp:5595"
            ]
           ]
          }
@@ -302,12 +302,12 @@
        },
        "then": {
         "~": "Block",
-        "place": "FramedReceiver.subject.hpp:167:35",
+        "place": "FramedReceiver.subject.hpp:168:35",
         "parens": 0,
         "stmts": [
          {
           "~": "Decl",
-          "place": "FramedReceiver.subject.hpp:168:16",
+          "place": "FramedReceiver.subject.hpp:169:16",
           "parens": 0,
           "x": "n",
           "type": {
@@ -318,7 +318,7 @@
           },
           "value": {
            "~": "Conv",
-           "place": "FramedReceiver.subject.hpp:168:20",
+           "place": "FramedReceiver.subject.hpp:169:20",
            "parens": 0,
            "src": {
             "~": "Int",
@@ -334,23 +334,23 @@
            },
            "e": {
             "~": "TermOp",
-            "place": "FramedReceiver.subject.hpp:168:20",
+            "place": "FramedReceiver.subject.hpp:169:20",
             "parens": 0,
             "name": "number",
             "args": [
              {
               "~": "TermOp",
-              "place": "FramedReceiver.subject.hpp:168:36",
+              "place": "FramedReceiver.subject.hpp:169:36",
               "parens": 0,
               "name": "first",
               "args": [
                {
                 "~": "Name",
-                "place": "FramedReceiver.subject.hpp:168:51",
+                "place": "FramedReceiver.subject.hpp:169:51",
                 "parens": 0,
                 "x": "got",
                 "what": "param",
-                "decl": "gen/FramedReceiver.subject.hpp:10298"
+                "decl": "gen/FramedReceiver.subject.hpp:10325"
                }
               ],
               "gives": "term",
@@ -359,7 +359,7 @@
                "items": [
                 [
                  "name",
-                 "gen/FramedReceiver.subject.hpp:5392"
+                 "gen/FramedReceiver.subject.hpp:5400"
                 ]
                ]
               }
@@ -371,7 +371,7 @@
              "items": [
               [
                "name",
-               "gen/FramedReceiver.subject.hpp:5726"
+               "gen/FramedReceiver.subject.hpp:5734"
               ]
              ]
             }
@@ -385,28 +385,28 @@
            "items": [
             [
              "x",
-             "gen/FramedReceiver.subject.hpp:10368"
+             "gen/FramedReceiver.subject.hpp:10395"
             ]
            ]
           }
          },
          {
           "~": "Ite",
-          "place": "FramedReceiver.subject.hpp:169:7",
+          "place": "FramedReceiver.subject.hpp:170:7",
           "parens": 0,
           "c": {
            "~": "Logic",
-           "place": "FramedReceiver.subject.hpp:169:12",
+           "place": "FramedReceiver.subject.hpp:170:12",
            "parens": 0,
            "op": "&&",
            "a": {
             "~": "Cmp",
-            "place": "FramedReceiver.subject.hpp:169:12",
+            "place": "FramedReceiver.subject.hpp:170:12",
             "parens": 0,
             "op": ">=",
             "a": {
              "~": "Conv",
-             "place": "FramedReceiver.subject.hpp:169:12",
+             "place": "FramedReceiver.subject.hpp:170:12",
              "parens": 0,
              "src": {
               "~": "Int",
@@ -422,18 +422,18 @@
              },
              "e": {
               "~": "Name",
-              "place": "FramedReceiver.subject.hpp:169:12",
+              "place": "FramedReceiver.subject.hpp:170:12",
               "parens": 0,
               "x": "n",
               "what": "local",
-              "decl": "gen/FramedReceiver.subject.hpp:10368"
+              "decl": "gen/FramedReceiver.subject.hpp:10395"
              },
              "cast": false,
              "same": true
             },
             "b": {
              "~": "Conv",
-             "place": "FramedReceiver.subject.hpp:169:17",
+             "place": "FramedReceiver.subject.hpp:170:17",
              "parens": 0,
              "src": {
               "~": "Int",
@@ -449,11 +449,11 @@
              },
              "e": {
               "~": "Name",
-              "place": "FramedReceiver.subject.hpp:169:17",
+              "place": "FramedReceiver.subject.hpp:170:17",
               "parens": 0,
               "x": "next",
               "what": "field",
-              "decl": "gen/FramedReceiver.subject.hpp:11205"
+              "decl": "gen/FramedReceiver.subject.hpp:11232"
              },
              "cast": false,
              "same": true
@@ -462,12 +462,12 @@
            },
            "b": {
             "~": "Cmp",
-            "place": "FramedReceiver.subject.hpp:169:25",
+            "place": "FramedReceiver.subject.hpp:170:25",
             "parens": 0,
             "op": "<",
             "a": {
              "~": "Conv",
-             "place": "FramedReceiver.subject.hpp:169:25",
+             "place": "FramedReceiver.subject.hpp:170:25",
              "parens": 0,
              "src": {
               "~": "Int",
@@ -483,22 +483,22 @@
              },
              "e": {
               "~": "Name",
-              "place": "FramedReceiver.subject.hpp:169:25",
+              "place": "FramedReceiver.subject.hpp:170:25",
               "parens": 0,
               "x": "n",
               "what": "local",
-              "decl": "gen/FramedReceiver.subject.hpp:10368"
+              "decl": "gen/FramedReceiver.subject.hpp:10395"
              },
              "cast": false,
              "same": true
             },
             "b": {
              "~": "Paren",
-             "place": "FramedReceiver.subject.hpp:169:29",
+             "place": "FramedReceiver.subject.hpp:170:29",
              "parens": 0,
              "e": {
               "~": "Lit",
-              "place": "FramedReceiver.subject.hpp:169:29",
+              "place": "FramedReceiver.subject.hpp:170:29",
               "parens": 0,
               "value": -1,
               "width": 64,
@@ -511,46 +511,46 @@
           },
           "then": {
            "~": "Block",
-           "place": "FramedReceiver.subject.hpp:169:42",
+           "place": "FramedReceiver.subject.hpp:170:42",
            "parens": 0,
            "stmts": [
             {
              "~": "Set",
-             "place": "FramedReceiver.subject.hpp:170:9",
+             "place": "FramedReceiver.subject.hpp:171:9",
              "parens": 0,
              "target": {
               "~": "Name",
-              "place": "FramedReceiver.subject.hpp:170:9",
+              "place": "FramedReceiver.subject.hpp:171:9",
               "parens": 0,
               "x": "kept",
               "what": "field",
-              "decl": "gen/FramedReceiver.subject.hpp:11226"
+              "decl": "gen/FramedReceiver.subject.hpp:11253"
              },
              "value": {
               "~": "TermOp",
-              "place": "FramedReceiver.subject.hpp:170:16",
+              "place": "FramedReceiver.subject.hpp:171:16",
               "parens": 0,
               "name": "second",
               "args": [
                {
                 "~": "TermOp",
-                "place": "FramedReceiver.subject.hpp:170:32",
+                "place": "FramedReceiver.subject.hpp:171:32",
                 "parens": 0,
                 "name": "second",
                 "args": [
                  {
                   "~": "TermOp",
-                  "place": "FramedReceiver.subject.hpp:170:48",
+                  "place": "FramedReceiver.subject.hpp:171:48",
                   "parens": 0,
                   "name": "second",
                   "args": [
                    {
                     "~": "Name",
-                    "place": "FramedReceiver.subject.hpp:170:64",
+                    "place": "FramedReceiver.subject.hpp:171:64",
                     "parens": 0,
                     "x": "got",
                     "what": "param",
-                    "decl": "gen/FramedReceiver.subject.hpp:10298"
+                    "decl": "gen/FramedReceiver.subject.hpp:10325"
                    }
                   ],
                   "gives": "term",
@@ -559,7 +559,7 @@
                    "items": [
                     [
                      "name",
-                     "gen/FramedReceiver.subject.hpp:5489"
+                     "gen/FramedReceiver.subject.hpp:5497"
                     ]
                    ]
                   }
@@ -571,7 +571,7 @@
                  "items": [
                   [
                    "name",
-                   "gen/FramedReceiver.subject.hpp:5489"
+                   "gen/FramedReceiver.subject.hpp:5497"
                   ]
                  ]
                 }
@@ -583,7 +583,7 @@
                "items": [
                 [
                  "name",
-                 "gen/FramedReceiver.subject.hpp:5489"
+                 "gen/FramedReceiver.subject.hpp:5497"
                 ]
                ]
               }
@@ -591,24 +591,24 @@
             },
             {
              "~": "Set",
-             "place": "FramedReceiver.subject.hpp:171:9",
+             "place": "FramedReceiver.subject.hpp:172:9",
              "parens": 0,
              "target": {
               "~": "Name",
-              "place": "FramedReceiver.subject.hpp:171:9",
+              "place": "FramedReceiver.subject.hpp:172:9",
               "parens": 0,
               "x": "next",
               "what": "field",
-              "decl": "gen/FramedReceiver.subject.hpp:11205"
+              "decl": "gen/FramedReceiver.subject.hpp:11232"
              },
              "value": {
               "~": "Bin",
-              "place": "FramedReceiver.subject.hpp:171:16",
+              "place": "FramedReceiver.subject.hpp:172:16",
               "parens": 0,
               "op": "+",
               "a": {
                "~": "Conv",
-               "place": "FramedReceiver.subject.hpp:171:16",
+               "place": "FramedReceiver.subject.hpp:172:16",
                "parens": 0,
                "src": {
                 "~": "Int",
@@ -624,18 +624,18 @@
                },
                "e": {
                 "~": "Name",
-                "place": "FramedReceiver.subject.hpp:171:16",
+                "place": "FramedReceiver.subject.hpp:172:16",
                 "parens": 0,
                 "x": "n",
                 "what": "local",
-                "decl": "gen/FramedReceiver.subject.hpp:10368"
+                "decl": "gen/FramedReceiver.subject.hpp:10395"
                },
                "cast": false,
                "same": true
               },
               "b": {
                "~": "Lit",
-               "place": "FramedReceiver.subject.hpp:171:20",
+               "place": "FramedReceiver.subject.hpp:172:20",
                "parens": 0,
                "value": 1,
                "width": 64,
@@ -651,19 +651,19 @@
             },
             {
              "~": "Set",
-             "place": "FramedReceiver.subject.hpp:172:9",
+             "place": "FramedReceiver.subject.hpp:173:9",
              "parens": 0,
              "target": {
               "~": "Name",
-              "place": "FramedReceiver.subject.hpp:172:9",
+              "place": "FramedReceiver.subject.hpp:173:9",
               "parens": 0,
               "x": "peer",
               "what": "field",
-              "decl": "gen/FramedReceiver.subject.hpp:11243"
+              "decl": "gen/FramedReceiver.subject.hpp:11270"
              },
              "value": {
               "~": "Conv",
-              "place": "FramedReceiver.subject.hpp:172:16",
+              "place": "FramedReceiver.subject.hpp:173:16",
               "parens": 0,
               "src": {
                "~": "Int",
@@ -679,11 +679,11 @@
               },
               "e": {
                "~": "Name",
-               "place": "FramedReceiver.subject.hpp:172:16",
+               "place": "FramedReceiver.subject.hpp:173:16",
                "parens": 0,
                "x": "from",
                "what": "param",
-               "decl": "gen/FramedReceiver.subject.hpp:10272"
+               "decl": "gen/FramedReceiver.subject.hpp:10299"
               },
               "cast": false,
               "same": true
@@ -781,7 +781,7 @@
     ],
     "inits": [],
     "unread": null,
-    "usr": "c:@S@FramedReceiver@F@receive#l#&1$@N@Strong@S@Term#",
+    "usr": "c:@N@Framed@S@FramedReceiver@F@receive#l#&1$@N@Strong@S@Term#",
     "dtor": false,
     "throws_said": null,
     "param_decls": {
@@ -789,11 +789,11 @@
      "items": [
       [
        "from",
-       "gen/FramedReceiver.subject.hpp:10272"
+       "gen/FramedReceiver.subject.hpp:10299"
       ],
       [
        "got",
-       "gen/FramedReceiver.subject.hpp:10298"
+       "gen/FramedReceiver.subject.hpp:10325"
       ]
      ]
     }
@@ -807,8 +807,8 @@
     "result": {
      "~": "TermT"
     },
-    "place": "FramedReceiver.subject.hpp:177:16",
-    "decl": "gen/FramedReceiver.subject.hpp:10606",
+    "place": "FramedReceiver.subject.hpp:178:16",
+    "decl": "gen/FramedReceiver.subject.hpp:10633",
     "params": [
      {
       "~": "tuple",
@@ -833,22 +833,22 @@
     ],
     "body": {
      "~": "Block",
-     "place": "FramedReceiver.subject.hpp:178:3",
+     "place": "FramedReceiver.subject.hpp:179:3",
      "parens": 0,
      "stmts": [
       {
        "~": "Ret",
-       "place": "FramedReceiver.subject.hpp:179:5",
+       "place": "FramedReceiver.subject.hpp:180:5",
        "parens": 0,
        "value": {
         "~": "TermOp",
-        "place": "FramedReceiver.subject.hpp:179:12",
+        "place": "FramedReceiver.subject.hpp:180:12",
         "parens": 0,
         "name": "pub",
         "args": [
          {
           "~": "Lit",
-          "place": "FramedReceiver.subject.hpp:179:25",
+          "place": "FramedReceiver.subject.hpp:180:25",
           "parens": 0,
           "value": 0,
           "width": 64,
@@ -867,7 +867,7 @@
          "items": [
           [
            "name",
-           "gen/FramedReceiver.subject.hpp:5008"
+           "gen/FramedReceiver.subject.hpp:5016"
           ]
          ]
         }
@@ -897,7 +897,7 @@
     ],
     "inits": [],
     "unread": null,
-    "usr": "c:@S@FramedReceiver@F@act_gives#&1$@N@Strong@S@Term#1",
+    "usr": "c:@N@Framed@S@FramedReceiver@F@act_gives#&1$@N@Strong@S@Term#1",
     "dtor": false,
     "throws_said": null,
     "param_decls": {
@@ -905,7 +905,7 @@
      "items": [
       [
        "given",
-       "gen/FramedReceiver.subject.hpp:10654"
+       "gen/FramedReceiver.subject.hpp:10681"
       ]
      ]
     }
@@ -917,8 +917,8 @@
     "const": false,
     "public": true,
     "result": null,
-    "place": "FramedReceiver.subject.hpp:182:8",
-    "decl": "gen/FramedReceiver.subject.hpp:10722",
+    "place": "FramedReceiver.subject.hpp:183:8",
+    "decl": "gen/FramedReceiver.subject.hpp:10749",
     "params": [
      {
       "~": "tuple",
@@ -943,7 +943,7 @@
     ],
     "body": {
      "~": "Block",
-     "place": "FramedReceiver.subject.hpp:183:3",
+     "place": "FramedReceiver.subject.hpp:184:3",
      "parens": 0,
      "stmts": []
     },
@@ -961,7 +961,7 @@
     ],
     "inits": [],
     "unread": null,
-    "usr": "c:@S@FramedReceiver@F@act#&1$@N@Strong@S@Term#",
+    "usr": "c:@N@Framed@S@FramedReceiver@F@act#&1$@N@Strong@S@Term#",
     "dtor": false,
     "throws_said": null,
     "param_decls": {
@@ -969,7 +969,7 @@
      "items": [
       [
        "given",
-       "gen/FramedReceiver.subject.hpp:10764"
+       "gen/FramedReceiver.subject.hpp:10791"
       ]
      ]
     }
@@ -983,8 +983,8 @@
     "result": {
      "~": "TermT"
     },
-    "place": "FramedReceiver.subject.hpp:187:16",
-    "decl": "gen/FramedReceiver.subject.hpp:10889",
+    "place": "FramedReceiver.subject.hpp:188:16",
+    "decl": "gen/FramedReceiver.subject.hpp:10916",
     "params": [],
     "declared": [],
     "lengths": {
@@ -995,20 +995,20 @@
     "borrowed": [],
     "body": {
      "~": "Block",
-     "place": "FramedReceiver.subject.hpp:188:3",
+     "place": "FramedReceiver.subject.hpp:189:3",
      "parens": 0,
      "stmts": [
       {
        "~": "Ret",
-       "place": "FramedReceiver.subject.hpp:189:5",
+       "place": "FramedReceiver.subject.hpp:190:5",
        "parens": 0,
        "value": {
         "~": "Name",
-        "place": "FramedReceiver.subject.hpp:189:12",
+        "place": "FramedReceiver.subject.hpp:190:12",
         "parens": 0,
         "x": "kept",
         "what": "field",
-        "decl": "gen/FramedReceiver.subject.hpp:11226"
+        "decl": "gen/FramedReceiver.subject.hpp:11253"
        }
       }
      ]
@@ -1030,7 +1030,7 @@
     ],
     "inits": [],
     "unread": null,
-    "usr": "c:@S@FramedReceiver@F@last#1",
+    "usr": "c:@N@Framed@S@FramedReceiver@F@last#1",
     "dtor": false,
     "throws_said": null
    },
@@ -1046,8 +1046,8 @@
      "signed": false,
      "is_bool": false
     },
-    "place": "FramedReceiver.subject.hpp:192:12",
-    "decl": "gen/FramedReceiver.subject.hpp:10948",
+    "place": "FramedReceiver.subject.hpp:193:12",
+    "decl": "gen/FramedReceiver.subject.hpp:10975",
     "params": [],
     "declared": [],
     "lengths": {
@@ -1058,16 +1058,16 @@
     "borrowed": [],
     "body": {
      "~": "Block",
-     "place": "FramedReceiver.subject.hpp:193:3",
+     "place": "FramedReceiver.subject.hpp:194:3",
      "parens": 0,
      "stmts": [
       {
        "~": "Ret",
-       "place": "FramedReceiver.subject.hpp:194:5",
+       "place": "FramedReceiver.subject.hpp:195:5",
        "parens": 0,
        "value": {
         "~": "Conv",
-        "place": "FramedReceiver.subject.hpp:194:12",
+        "place": "FramedReceiver.subject.hpp:195:12",
         "parens": 0,
         "src": {
          "~": "Int",
@@ -1083,11 +1083,11 @@
         },
         "e": {
          "~": "Name",
-         "place": "FramedReceiver.subject.hpp:194:12",
+         "place": "FramedReceiver.subject.hpp:195:12",
          "parens": 0,
          "x": "next",
          "what": "field",
-         "decl": "gen/FramedReceiver.subject.hpp:11205"
+         "decl": "gen/FramedReceiver.subject.hpp:11232"
         },
         "cast": false,
         "same": false
@@ -1112,7 +1112,7 @@
     ],
     "inits": [],
     "unread": null,
-    "usr": "c:@S@FramedReceiver@F@expects#1",
+    "usr": "c:@N@Framed@S@FramedReceiver@F@expects#1",
     "dtor": false,
     "throws_said": null
    },
@@ -1128,8 +1128,8 @@
      "signed": false,
      "is_bool": false
     },
-    "place": "FramedReceiver.subject.hpp:197:12",
-    "decl": "gen/FramedReceiver.subject.hpp:11010",
+    "place": "FramedReceiver.subject.hpp:198:12",
+    "decl": "gen/FramedReceiver.subject.hpp:11037",
     "params": [],
     "declared": [],
     "lengths": {
@@ -1140,16 +1140,16 @@
     "borrowed": [],
     "body": {
      "~": "Block",
-     "place": "FramedReceiver.subject.hpp:198:3",
+     "place": "FramedReceiver.subject.hpp:199:3",
      "parens": 0,
      "stmts": [
       {
        "~": "Ret",
-       "place": "FramedReceiver.subject.hpp:199:5",
+       "place": "FramedReceiver.subject.hpp:200:5",
        "parens": 0,
        "value": {
         "~": "Conv",
-        "place": "FramedReceiver.subject.hpp:199:12",
+        "place": "FramedReceiver.subject.hpp:200:12",
         "parens": 0,
         "src": {
          "~": "Int",
@@ -1165,11 +1165,11 @@
         },
         "e": {
          "~": "Name",
-         "place": "FramedReceiver.subject.hpp:199:12",
+         "place": "FramedReceiver.subject.hpp:200:12",
          "parens": 0,
          "x": "peer",
          "what": "field",
-         "decl": "gen/FramedReceiver.subject.hpp:11243"
+         "decl": "gen/FramedReceiver.subject.hpp:11270"
         },
         "cast": false,
         "same": false
@@ -1194,7 +1194,7 @@
     ],
     "inits": [],
     "unread": null,
-    "usr": "c:@S@FramedReceiver@F@replies_to#1",
+    "usr": "c:@N@Framed@S@FramedReceiver@F@replies_to#1",
     "dtor": false,
     "throws_said": null
    }
@@ -1244,8 +1244,8 @@
     "const": false,
     "public": true,
     "result": null,
-    "place": "FramedReceiver.subject.hpp:153:3",
-    "decl": "gen/FramedReceiver.subject.hpp:9997",
+    "place": "FramedReceiver.subject.hpp:154:3",
+    "decl": "gen/FramedReceiver.subject.hpp:10024",
     "params": [],
     "declared": [],
     "lengths": {
@@ -1256,24 +1256,24 @@
     "borrowed": [],
     "body": {
      "~": "Block",
-     "place": "FramedReceiver.subject.hpp:154:3",
+     "place": "FramedReceiver.subject.hpp:155:3",
      "parens": 0,
      "stmts": [
       {
        "~": "Set",
-       "place": "FramedReceiver.subject.hpp:155:5",
+       "place": "FramedReceiver.subject.hpp:156:5",
        "parens": 0,
        "target": {
         "~": "Name",
-        "place": "FramedReceiver.subject.hpp:155:5",
+        "place": "FramedReceiver.subject.hpp:156:5",
         "parens": 0,
         "x": "next",
         "what": "field",
-        "decl": "gen/FramedReceiver.subject.hpp:11205"
+        "decl": "gen/FramedReceiver.subject.hpp:11232"
        },
        "value": {
         "~": "Lit",
-        "place": "FramedReceiver.subject.hpp:155:12",
+        "place": "FramedReceiver.subject.hpp:156:12",
         "parens": 0,
         "value": 0,
         "width": 64,
@@ -1288,25 +1288,25 @@
       },
       {
        "~": "Set",
-       "place": "FramedReceiver.subject.hpp:156:5",
+       "place": "FramedReceiver.subject.hpp:157:5",
        "parens": 0,
        "target": {
         "~": "Name",
-        "place": "FramedReceiver.subject.hpp:156:5",
+        "place": "FramedReceiver.subject.hpp:157:5",
         "parens": 0,
         "x": "kept",
         "what": "field",
-        "decl": "gen/FramedReceiver.subject.hpp:11226"
+        "decl": "gen/FramedReceiver.subject.hpp:11253"
        },
        "value": {
         "~": "TermOp",
-        "place": "FramedReceiver.subject.hpp:156:12",
+        "place": "FramedReceiver.subject.hpp:157:12",
         "parens": 0,
         "name": "pub",
         "args": [
          {
           "~": "Lit",
-          "place": "FramedReceiver.subject.hpp:156:25",
+          "place": "FramedReceiver.subject.hpp:157:25",
           "parens": 0,
           "value": 0,
           "width": 64,
@@ -1325,7 +1325,7 @@
          "items": [
           [
            "name",
-           "gen/FramedReceiver.subject.hpp:5008"
+           "gen/FramedReceiver.subject.hpp:5016"
           ]
          ]
         }
@@ -1333,19 +1333,19 @@
       },
       {
        "~": "Set",
-       "place": "FramedReceiver.subject.hpp:157:5",
+       "place": "FramedReceiver.subject.hpp:158:5",
        "parens": 0,
        "target": {
         "~": "Name",
-        "place": "FramedReceiver.subject.hpp:157:5",
+        "place": "FramedReceiver.subject.hpp:158:5",
         "parens": 0,
         "x": "peer",
         "what": "field",
-        "decl": "gen/FramedReceiver.subject.hpp:11243"
+        "decl": "gen/FramedReceiver.subject.hpp:11270"
        },
        "value": {
         "~": "Lit",
-        "place": "FramedReceiver.subject.hpp:157:12",
+        "place": "FramedReceiver.subject.hpp:158:12",
         "parens": 0,
         "value": 0,
         "width": 64,
@@ -1391,7 +1391,7 @@
     ],
     "inits": [],
     "unread": null,
-    "usr": "c:@S@FramedReceiver@F@FramedReceiver#",
+    "usr": "c:@N@Framed@S@FramedReceiver@F@FramedReceiver#",
     "dtor": false,
     "throws_said": null
    }
@@ -1404,7 +1404,7 @@
   },
   "inv": {
    "~": "Truth",
-   "place": "FramedReceiver.subject.hpp:206:12",
+   "place": "FramedReceiver.subject.hpp:207:12",
    "parens": 0,
    "value": true
   },
@@ -1422,7 +1422,7 @@
   },
   "seen_by_laws": [],
   "laws_self": false,
-  "said": "FramedReceiver, lines 14 to 77 of receiver.h",
+  "said": "Framed::FramedReceiver, lines 16 to 79 of receiver.h",
   "header": "FramedReceiver.subject.hpp"
  }
 }

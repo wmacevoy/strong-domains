@@ -53,7 +53,9 @@ gosh's proofs by this prover.
 
 ```sh
 tools/lean.sh && pixi install      # once: Lean 4.36.0 into .tools/, and the Python with libclang into .pixi/
-tools/check.sh                     # the prover's own tests, then gosh's proofs by it (gosh at tools/gosh.commit, in a copy of its own); success prints "check: PASS"
+tools/check.sh --domains           # the domains of the prover's own, and the members of each
+tools/check.sh Jars                # a domain's whole check: its members proved, and its red cases; success prints "check: PASS"
+tools/check.sh --whole             # everything: the prover's own tests, then gosh's proofs by it (gosh at tools/gosh.commit, in a copy of its own)
 ```
 
 ## The map: gosh's boundaries
@@ -92,7 +94,7 @@ standard axioms. Input through the program's interfaces is not assumed: the proo
 | `docs/ALTERNATIVES.md` | ten other ways to hold a design by proof, what each would mean for gosh, and what to take from each (a draft; recalled and searched, nothing run) |
 | `prover/` | the generator, the lint and the audit: `prover/README.md` |
 | `prover/trusted/` | what a program's proofs rest on, owned here: `bounded.h` (proved here), `caller.h` and `subarray.h` (read by a person); a program keeps exact copies, checked against these |
-| `tools/check.sh` | the check |
+| `tools/check.sh` | the check: of a domain (`tools/check.sh DOMAIN...`), or the whole by name (`--whole`) |
 | `tools/lean.sh`, `pixi.toml` | the prover's tools: Lean, and a Python with libclang |
 | `tools/image/` | the same tools as an image, for a program's CI (`.github/workflows/image.yml` publishes it) |
 | `vendor/se1/` | the software-engineering guide this project follows, v1.8 |

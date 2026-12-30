@@ -4,9 +4,9 @@
  "klass": {
   "~": "Klass",
   "name": "Porter",
-  "qual": "Porter",
-  "place": "Porter.subject.hpp:260:7",
-  "decl": "gen/Porter.subject.hpp:12186",
+  "qual": "Framed::Porter",
+  "place": "Porter.subject.hpp:265:7",
+  "decl": "gen/Porter.subject.hpp:12255",
   "is_function": false,
   "fields": [
    {
@@ -20,9 +20,9 @@
       "~": "Klass",
       "#": 2,
       "name": "FramedSender",
-      "qual": "FramedSender",
-      "place": "Porter.subject.hpp:150:7",
-      "decl": "gen/Porter.subject.hpp:9989",
+      "qual": "Framed::FramedSender",
+      "place": "Porter.subject.hpp:151:7",
+      "decl": "gen/Porter.subject.hpp:10016",
       "is_function": false,
       "fields": [
        {
@@ -38,7 +38,7 @@
         "count": null,
         "chars": false,
         "buffer": null,
-        "decl": "gen/Porter.subject.hpp:10751"
+        "decl": "gen/Porter.subject.hpp:10778"
        }
       ],
       "field": {
@@ -71,8 +71,8 @@
         "result": {
          "~": "TermT"
         },
-        "place": "Porter.subject.hpp:158:16",
-        "decl": "gen/Porter.subject.hpp:10077",
+        "place": "Porter.subject.hpp:159:16",
+        "decl": "gen/Porter.subject.hpp:10104",
         "params": [
          {
           "~": "tuple",
@@ -97,21 +97,21 @@
         ],
         "body": {
          "~": "Block",
-         "place": "Porter.subject.hpp:159:3",
+         "place": "Porter.subject.hpp:160:3",
          "parens": 0,
          "stmts": [
           {
            "~": "Ite",
-           "place": "Porter.subject.hpp:160:5",
+           "place": "Porter.subject.hpp:161:5",
            "parens": 0,
            "c": {
             "~": "Cmp",
-            "place": "Porter.subject.hpp:160:10",
+            "place": "Porter.subject.hpp:161:10",
             "parens": 0,
             "op": "==",
             "a": {
              "~": "Conv",
-             "place": "Porter.subject.hpp:160:10",
+             "place": "Porter.subject.hpp:161:10",
              "parens": 0,
              "src": {
               "~": "Int",
@@ -127,22 +127,22 @@
              },
              "e": {
               "~": "Name",
-              "place": "Porter.subject.hpp:160:10",
+              "place": "Porter.subject.hpp:161:10",
               "parens": 0,
               "x": "count",
               "what": "field",
-              "decl": "gen/Porter.subject.hpp:10751"
+              "decl": "gen/Porter.subject.hpp:10778"
              },
              "cast": false,
              "same": false
             },
             "b": {
              "~": "Paren",
-             "place": "Porter.subject.hpp:160:19",
+             "place": "Porter.subject.hpp:161:19",
              "parens": 0,
              "e": {
               "~": "Lit",
-              "place": "Porter.subject.hpp:160:19",
+              "place": "Porter.subject.hpp:161:19",
               "parens": 0,
               "value": -1,
               "width": 64,
@@ -154,22 +154,22 @@
            },
            "then": {
             "~": "Block",
-            "place": "Porter.subject.hpp:160:32",
+            "place": "Porter.subject.hpp:161:32",
             "parens": 0,
             "stmts": [
              {
               "~": "Ret",
-              "place": "Porter.subject.hpp:161:7",
+              "place": "Porter.subject.hpp:162:7",
               "parens": 0,
               "value": {
                "~": "TermOp",
-               "place": "Porter.subject.hpp:161:14",
+               "place": "Porter.subject.hpp:162:14",
                "parens": 0,
                "name": "pub",
                "args": [
                 {
                  "~": "Lit",
-                 "place": "Porter.subject.hpp:161:27",
+                 "place": "Porter.subject.hpp:162:27",
                  "parens": 0,
                  "value": 0,
                  "width": 64,
@@ -188,7 +188,7 @@
                 "items": [
                  [
                   "name",
-                  "gen/Porter.subject.hpp:4998"
+                  "gen/Porter.subject.hpp:5006"
                  ]
                 ]
                }
@@ -200,23 +200,23 @@
           },
           {
            "~": "Ret",
-           "place": "Porter.subject.hpp:163:5",
+           "place": "Porter.subject.hpp:164:5",
            "parens": 0,
            "value": {
             "~": "TermOp",
-            "place": "Porter.subject.hpp:163:12",
+            "place": "Porter.subject.hpp:164:12",
             "parens": 0,
             "name": "pair",
             "args": [
              {
               "~": "TermOp",
-              "place": "Porter.subject.hpp:163:26",
+              "place": "Porter.subject.hpp:164:26",
               "parens": 0,
               "name": "pub",
               "args": [
                {
                 "~": "Conv",
-                "place": "Porter.subject.hpp:163:39",
+                "place": "Porter.subject.hpp:164:39",
                 "parens": 0,
                 "src": {
                  "~": "Int",
@@ -232,11 +232,11 @@
                 },
                 "e": {
                  "~": "Name",
-                 "place": "Porter.subject.hpp:163:39",
+                 "place": "Porter.subject.hpp:164:39",
                  "parens": 0,
                  "x": "count",
                  "what": "field",
-                 "decl": "gen/Porter.subject.hpp:10751"
+                 "decl": "gen/Porter.subject.hpp:10778"
                 },
                 "cast": false,
                 "same": false
@@ -248,26 +248,26 @@
                "items": [
                 [
                  "name",
-                 "gen/Porter.subject.hpp:4998"
+                 "gen/Porter.subject.hpp:5006"
                 ]
                ]
               }
              },
              {
               "~": "TermOp",
-              "place": "Porter.subject.hpp:163:48",
+              "place": "Porter.subject.hpp:164:48",
               "parens": 0,
               "name": "pair",
               "args": [
                {
                 "~": "TermOp",
-                "place": "Porter.subject.hpp:163:62",
+                "place": "Porter.subject.hpp:164:62",
                 "parens": 0,
                 "name": "pub",
                 "args": [
                  {
                   "~": "Conv",
-                  "place": "Porter.subject.hpp:163:75",
+                  "place": "Porter.subject.hpp:164:75",
                   "parens": 0,
                   "src": {
                    "~": "Int",
@@ -283,11 +283,11 @@
                   },
                   "e": {
                    "~": "Name",
-                   "place": "Porter.subject.hpp:163:75",
+                   "place": "Porter.subject.hpp:164:75",
                    "parens": 0,
                    "x": "count",
                    "what": "field",
-                   "decl": "gen/Porter.subject.hpp:10751"
+                   "decl": "gen/Porter.subject.hpp:10778"
                   },
                   "cast": false,
                   "same": false
@@ -299,26 +299,26 @@
                  "items": [
                   [
                    "name",
-                   "gen/Porter.subject.hpp:4998"
+                   "gen/Porter.subject.hpp:5006"
                   ]
                  ]
                 }
                },
                {
                 "~": "TermOp",
-                "place": "Porter.subject.hpp:163:84",
+                "place": "Porter.subject.hpp:164:84",
                 "parens": 0,
                 "name": "pair",
                 "args": [
                  {
                   "~": "TermOp",
-                  "place": "Porter.subject.hpp:163:98",
+                  "place": "Porter.subject.hpp:164:98",
                   "parens": 0,
                   "name": "pub",
                   "args": [
                    {
                     "~": "Lit",
-                    "place": "Porter.subject.hpp:163:111",
+                    "place": "Porter.subject.hpp:164:111",
                     "parens": 0,
                     "value": 1,
                     "width": 64,
@@ -337,18 +337,18 @@
                    "items": [
                     [
                      "name",
-                     "gen/Porter.subject.hpp:4998"
+                     "gen/Porter.subject.hpp:5006"
                     ]
                    ]
                   }
                  },
                  {
                   "~": "Name",
-                  "place": "Porter.subject.hpp:163:116",
+                  "place": "Porter.subject.hpp:164:116",
                   "parens": 0,
                   "x": "given",
                   "what": "param",
-                  "decl": "gen/Porter.subject.hpp:10108"
+                  "decl": "gen/Porter.subject.hpp:10135"
                  }
                 ],
                 "gives": "term",
@@ -357,7 +357,7 @@
                  "items": [
                   [
                    "name",
-                   "gen/Porter.subject.hpp:5220"
+                   "gen/Porter.subject.hpp:5228"
                   ]
                  ]
                 }
@@ -369,7 +369,7 @@
                "items": [
                 [
                  "name",
-                 "gen/Porter.subject.hpp:5220"
+                 "gen/Porter.subject.hpp:5228"
                 ]
                ]
               }
@@ -381,7 +381,7 @@
              "items": [
               [
                "name",
-               "gen/Porter.subject.hpp:5220"
+               "gen/Porter.subject.hpp:5228"
               ]
              ]
             }
@@ -458,7 +458,7 @@
         ],
         "inits": [],
         "unread": null,
-        "usr": "c:@S@FramedSender@F@act_gives#&1$@N@Strong@S@Term#1",
+        "usr": "c:@N@Framed@S@FramedSender@F@act_gives#&1$@N@Strong@S@Term#1",
         "dtor": false,
         "throws_said": null,
         "param_decls": {
@@ -466,7 +466,7 @@
          "items": [
           [
            "given",
-           "gen/Porter.subject.hpp:10108"
+           "gen/Porter.subject.hpp:10135"
           ]
          ]
         }
@@ -478,8 +478,8 @@
         "const": false,
         "public": true,
         "result": null,
-        "place": "Porter.subject.hpp:166:8",
-        "decl": "gen/Porter.subject.hpp:10345",
+        "place": "Porter.subject.hpp:167:8",
+        "decl": "gen/Porter.subject.hpp:10372",
         "params": [
          {
           "~": "tuple",
@@ -504,21 +504,21 @@
         ],
         "body": {
          "~": "Block",
-         "place": "Porter.subject.hpp:167:3",
+         "place": "Porter.subject.hpp:168:3",
          "parens": 0,
          "stmts": [
           {
            "~": "Ite",
-           "place": "Porter.subject.hpp:168:5",
+           "place": "Porter.subject.hpp:169:5",
            "parens": 0,
            "c": {
             "~": "Cmp",
-            "place": "Porter.subject.hpp:168:10",
+            "place": "Porter.subject.hpp:169:10",
             "parens": 0,
             "op": "!=",
             "a": {
              "~": "Conv",
-             "place": "Porter.subject.hpp:168:10",
+             "place": "Porter.subject.hpp:169:10",
              "parens": 0,
              "src": {
               "~": "Int",
@@ -534,22 +534,22 @@
              },
              "e": {
               "~": "Name",
-              "place": "Porter.subject.hpp:168:10",
+              "place": "Porter.subject.hpp:169:10",
               "parens": 0,
               "x": "count",
               "what": "field",
-              "decl": "gen/Porter.subject.hpp:10751"
+              "decl": "gen/Porter.subject.hpp:10778"
              },
              "cast": false,
              "same": true
             },
             "b": {
              "~": "Paren",
-             "place": "Porter.subject.hpp:168:19",
+             "place": "Porter.subject.hpp:169:19",
              "parens": 0,
              "e": {
               "~": "Lit",
-              "place": "Porter.subject.hpp:168:19",
+              "place": "Porter.subject.hpp:169:19",
               "parens": 0,
               "value": -1,
               "width": 64,
@@ -561,29 +561,29 @@
            },
            "then": {
             "~": "Block",
-            "place": "Porter.subject.hpp:168:32",
+            "place": "Porter.subject.hpp:169:32",
             "parens": 0,
             "stmts": [
              {
               "~": "Set",
-              "place": "Porter.subject.hpp:169:7",
+              "place": "Porter.subject.hpp:170:7",
               "parens": 0,
               "target": {
                "~": "Name",
-               "place": "Porter.subject.hpp:169:7",
+               "place": "Porter.subject.hpp:170:7",
                "parens": 0,
                "x": "count",
                "what": "field",
-               "decl": "gen/Porter.subject.hpp:10751"
+               "decl": "gen/Porter.subject.hpp:10778"
               },
               "value": {
                "~": "Bin",
-               "place": "Porter.subject.hpp:169:15",
+               "place": "Porter.subject.hpp:170:15",
                "parens": 0,
                "op": "+",
                "a": {
                 "~": "Conv",
-                "place": "Porter.subject.hpp:169:15",
+                "place": "Porter.subject.hpp:170:15",
                 "parens": 0,
                 "src": {
                  "~": "Int",
@@ -599,18 +599,18 @@
                 },
                 "e": {
                  "~": "Name",
-                 "place": "Porter.subject.hpp:169:15",
+                 "place": "Porter.subject.hpp:170:15",
                  "parens": 0,
                  "x": "count",
                  "what": "field",
-                 "decl": "gen/Porter.subject.hpp:10751"
+                 "decl": "gen/Porter.subject.hpp:10778"
                 },
                 "cast": false,
                 "same": true
                },
                "b": {
                 "~": "Lit",
-                "place": "Porter.subject.hpp:169:23",
+                "place": "Porter.subject.hpp:170:23",
                 "parens": 0,
                 "value": 1,
                 "width": 64,
@@ -658,7 +658,7 @@
         ],
         "inits": [],
         "unread": null,
-        "usr": "c:@S@FramedSender@F@act#&1$@N@Strong@S@Term#",
+        "usr": "c:@N@Framed@S@FramedSender@F@act#&1$@N@Strong@S@Term#",
         "dtor": false,
         "throws_said": null,
         "param_decls": {
@@ -666,7 +666,7 @@
          "items": [
           [
            "given",
-           "gen/Porter.subject.hpp:10387"
+           "gen/Porter.subject.hpp:10414"
           ]
          ]
         }
@@ -680,8 +680,8 @@
         "result": {
          "~": "TermT"
         },
-        "place": "Porter.subject.hpp:173:16",
-        "decl": "gen/Porter.subject.hpp:10492",
+        "place": "Porter.subject.hpp:174:16",
+        "decl": "gen/Porter.subject.hpp:10519",
         "params": [
          {
           "~": "tuple",
@@ -706,22 +706,22 @@
         ],
         "body": {
          "~": "Block",
-         "place": "Porter.subject.hpp:174:3",
+         "place": "Porter.subject.hpp:175:3",
          "parens": 0,
          "stmts": [
           {
            "~": "Ret",
-           "place": "Porter.subject.hpp:175:5",
+           "place": "Porter.subject.hpp:176:5",
            "parens": 0,
            "value": {
             "~": "TermOp",
-            "place": "Porter.subject.hpp:175:12",
+            "place": "Porter.subject.hpp:176:12",
             "parens": 0,
             "name": "pub",
             "args": [
              {
               "~": "Lit",
-              "place": "Porter.subject.hpp:175:25",
+              "place": "Porter.subject.hpp:176:25",
               "parens": 0,
               "value": 0,
               "width": 64,
@@ -740,7 +740,7 @@
              "items": [
               [
                "name",
-               "gen/Porter.subject.hpp:4998"
+               "gen/Porter.subject.hpp:5006"
               ]
              ]
             }
@@ -770,7 +770,7 @@
         ],
         "inits": [],
         "unread": null,
-        "usr": "c:@S@FramedSender@F@receive_gives#&1$@N@Strong@S@Term#1",
+        "usr": "c:@N@Framed@S@FramedSender@F@receive_gives#&1$@N@Strong@S@Term#1",
         "dtor": false,
         "throws_said": null,
         "param_decls": {
@@ -778,7 +778,7 @@
          "items": [
           [
            "got",
-           "gen/Porter.subject.hpp:10544"
+           "gen/Porter.subject.hpp:10571"
           ]
          ]
         }
@@ -790,8 +790,8 @@
         "const": false,
         "public": true,
         "result": null,
-        "place": "Porter.subject.hpp:178:8",
-        "decl": "gen/Porter.subject.hpp:10610",
+        "place": "Porter.subject.hpp:179:8",
+        "decl": "gen/Porter.subject.hpp:10637",
         "params": [
          {
           "~": "tuple",
@@ -816,7 +816,7 @@
         ],
         "body": {
          "~": "Block",
-         "place": "Porter.subject.hpp:179:3",
+         "place": "Porter.subject.hpp:180:3",
          "parens": 0,
          "stmts": []
         },
@@ -834,7 +834,7 @@
         ],
         "inits": [],
         "unread": null,
-        "usr": "c:@S@FramedSender@F@receive#&1$@N@Strong@S@Term#",
+        "usr": "c:@N@Framed@S@FramedSender@F@receive#&1$@N@Strong@S@Term#",
         "dtor": false,
         "throws_said": null,
         "param_decls": {
@@ -842,7 +842,7 @@
          "items": [
           [
            "got",
-           "gen/Porter.subject.hpp:10656"
+           "gen/Porter.subject.hpp:10683"
           ]
          ]
         }
@@ -882,8 +882,8 @@
         "const": false,
         "public": true,
         "result": null,
-        "place": "Porter.subject.hpp:153:3",
-        "decl": "gen/Porter.subject.hpp:10014",
+        "place": "Porter.subject.hpp:154:3",
+        "decl": "gen/Porter.subject.hpp:10041",
         "params": [],
         "declared": [],
         "lengths": {
@@ -894,24 +894,24 @@
         "borrowed": [],
         "body": {
          "~": "Block",
-         "place": "Porter.subject.hpp:154:3",
+         "place": "Porter.subject.hpp:155:3",
          "parens": 0,
          "stmts": [
           {
            "~": "Set",
-           "place": "Porter.subject.hpp:155:5",
+           "place": "Porter.subject.hpp:156:5",
            "parens": 0,
            "target": {
             "~": "Name",
-            "place": "Porter.subject.hpp:155:5",
+            "place": "Porter.subject.hpp:156:5",
             "parens": 0,
             "x": "count",
             "what": "field",
-            "decl": "gen/Porter.subject.hpp:10751"
+            "decl": "gen/Porter.subject.hpp:10778"
            },
            "value": {
             "~": "Lit",
-            "place": "Porter.subject.hpp:155:13",
+            "place": "Porter.subject.hpp:156:13",
             "parens": 0,
             "value": 0,
             "width": 64,
@@ -944,7 +944,7 @@
         ],
         "inits": [],
         "unread": null,
-        "usr": "c:@S@FramedSender@F@FramedSender#",
+        "usr": "c:@N@Framed@S@FramedSender@F@FramedSender#",
         "dtor": false,
         "throws_said": null
        }
@@ -957,7 +957,7 @@
       },
       "inv": {
        "~": "Truth",
-       "place": "Porter.subject.hpp:184:12",
+       "place": "Porter.subject.hpp:185:12",
        "parens": 0,
        "value": true
       },
@@ -968,16 +968,16 @@
        ";",
        "}"
       ],
-      "usr": "c:@S@FramedSender"
+      "usr": "c:@N@Framed@S@FramedSender"
      },
      "at": null,
-     "qual": "FramedSender",
+     "qual": "Framed::FramedSender",
      "ga": ""
     },
     "count": null,
     "chars": false,
     "buffer": null,
-    "decl": "gen/Porter.subject.hpp:13303"
+    "decl": "gen/Porter.subject.hpp:13372"
    },
    {
     "~": "Field",
@@ -990,9 +990,9 @@
       "~": "Klass",
       "#": 11,
       "name": "FramedReceiver",
-      "qual": "FramedReceiver",
-      "place": "Porter.subject.hpp:193:7",
-      "decl": "gen/Porter.subject.hpp:10847",
+      "qual": "Framed::FramedReceiver",
+      "place": "Porter.subject.hpp:196:7",
+      "decl": "gen/Porter.subject.hpp:10895",
       "is_function": false,
       "fields": [
        {
@@ -1008,7 +1008,7 @@
         "count": null,
         "chars": false,
         "buffer": null,
-        "decl": "gen/Porter.subject.hpp:12082"
+        "decl": "gen/Porter.subject.hpp:12130"
        },
        {
         "~": "Field",
@@ -1020,7 +1020,7 @@
         "count": null,
         "chars": false,
         "buffer": null,
-        "decl": "gen/Porter.subject.hpp:12103"
+        "decl": "gen/Porter.subject.hpp:12151"
        },
        {
         "~": "Field",
@@ -1035,7 +1035,7 @@
         "count": null,
         "chars": false,
         "buffer": null,
-        "decl": "gen/Porter.subject.hpp:12120"
+        "decl": "gen/Porter.subject.hpp:12168"
        }
       ],
       "field": {
@@ -1082,8 +1082,8 @@
         "result": {
          "~": "TermT"
         },
-        "place": "Porter.subject.hpp:203:16",
-        "decl": "gen/Porter.subject.hpp:10981",
+        "place": "Porter.subject.hpp:206:16",
+        "decl": "gen/Porter.subject.hpp:11029",
         "params": [
          {
           "~": "tuple",
@@ -1121,22 +1121,22 @@
         ],
         "body": {
          "~": "Block",
-         "place": "Porter.subject.hpp:204:3",
+         "place": "Porter.subject.hpp:207:3",
          "parens": 0,
          "stmts": [
           {
            "~": "Ret",
-           "place": "Porter.subject.hpp:205:5",
+           "place": "Porter.subject.hpp:208:5",
            "parens": 0,
            "value": {
             "~": "TermOp",
-            "place": "Porter.subject.hpp:205:12",
+            "place": "Porter.subject.hpp:208:12",
             "parens": 0,
             "name": "pub",
             "args": [
              {
               "~": "Lit",
-              "place": "Porter.subject.hpp:205:25",
+              "place": "Porter.subject.hpp:208:25",
               "parens": 0,
               "value": 0,
               "width": 64,
@@ -1155,7 +1155,7 @@
              "items": [
               [
                "name",
-               "gen/Porter.subject.hpp:4998"
+               "gen/Porter.subject.hpp:5006"
               ]
              ]
             }
@@ -1185,7 +1185,7 @@
         ],
         "inits": [],
         "unread": null,
-        "usr": "c:@S@FramedReceiver@F@receive_gives#l#&1$@N@Strong@S@Term#1",
+        "usr": "c:@N@Framed@S@FramedReceiver@F@receive_gives#l#&1$@N@Strong@S@Term#1",
         "dtor": false,
         "throws_said": null,
         "param_decls": {
@@ -1193,11 +1193,11 @@
          "items": [
           [
            "from",
-           "gen/Porter.subject.hpp:11022"
+           "gen/Porter.subject.hpp:11070"
           ],
           [
            "got",
-           "gen/Porter.subject.hpp:11065"
+           "gen/Porter.subject.hpp:11113"
           ]
          ]
         }
@@ -1209,8 +1209,8 @@
         "const": false,
         "public": true,
         "result": null,
-        "place": "Porter.subject.hpp:208:8",
-        "decl": "gen/Porter.subject.hpp:11131",
+        "place": "Porter.subject.hpp:211:8",
+        "decl": "gen/Porter.subject.hpp:11179",
         "params": [
          {
           "~": "tuple",
@@ -1248,30 +1248,30 @@
         ],
         "body": {
          "~": "Block",
-         "place": "Porter.subject.hpp:209:3",
+         "place": "Porter.subject.hpp:212:3",
          "parens": 0,
          "stmts": [
           {
            "~": "Ite",
-           "place": "Porter.subject.hpp:210:5",
+           "place": "Porter.subject.hpp:213:5",
            "parens": 0,
            "c": {
             "~": "LNot",
-            "place": "Porter.subject.hpp:210:10",
+            "place": "Porter.subject.hpp:213:10",
             "parens": 0,
             "c": {
              "~": "TermOp",
-             "place": "Porter.subject.hpp:210:11",
+             "place": "Porter.subject.hpp:213:11",
              "parens": 0,
              "name": "is_pub",
              "args": [
               {
                "~": "Name",
-               "place": "Porter.subject.hpp:210:27",
+               "place": "Porter.subject.hpp:213:27",
                "parens": 0,
                "x": "got",
                "what": "param",
-               "decl": "gen/Porter.subject.hpp:11175"
+               "decl": "gen/Porter.subject.hpp:11223"
               }
              ],
              "gives": "bool",
@@ -1280,7 +1280,7 @@
               "items": [
                [
                 "name",
-                "gen/Porter.subject.hpp:5577"
+                "gen/Porter.subject.hpp:5585"
                ]
               ]
              }
@@ -1288,12 +1288,12 @@
            },
            "then": {
             "~": "Block",
-            "place": "Porter.subject.hpp:210:35",
+            "place": "Porter.subject.hpp:213:35",
             "parens": 0,
             "stmts": [
              {
               "~": "Decl",
-              "place": "Porter.subject.hpp:211:16",
+              "place": "Porter.subject.hpp:214:16",
               "parens": 0,
               "x": "n",
               "type": {
@@ -1304,7 +1304,7 @@
               },
               "value": {
                "~": "Conv",
-               "place": "Porter.subject.hpp:211:20",
+               "place": "Porter.subject.hpp:214:20",
                "parens": 0,
                "src": {
                 "~": "Int",
@@ -1320,23 +1320,23 @@
                },
                "e": {
                 "~": "TermOp",
-                "place": "Porter.subject.hpp:211:20",
+                "place": "Porter.subject.hpp:214:20",
                 "parens": 0,
                 "name": "number",
                 "args": [
                  {
                   "~": "TermOp",
-                  "place": "Porter.subject.hpp:211:36",
+                  "place": "Porter.subject.hpp:214:36",
                   "parens": 0,
                   "name": "first",
                   "args": [
                    {
                     "~": "Name",
-                    "place": "Porter.subject.hpp:211:51",
+                    "place": "Porter.subject.hpp:214:51",
                     "parens": 0,
                     "x": "got",
                     "what": "param",
-                    "decl": "gen/Porter.subject.hpp:11175"
+                    "decl": "gen/Porter.subject.hpp:11223"
                    }
                   ],
                   "gives": "term",
@@ -1345,7 +1345,7 @@
                    "items": [
                     [
                      "name",
-                     "gen/Porter.subject.hpp:5382"
+                     "gen/Porter.subject.hpp:5390"
                     ]
                    ]
                   }
@@ -1357,7 +1357,7 @@
                  "items": [
                   [
                    "name",
-                   "gen/Porter.subject.hpp:5716"
+                   "gen/Porter.subject.hpp:5724"
                   ]
                  ]
                 }
@@ -1371,28 +1371,28 @@
                "items": [
                 [
                  "x",
-                 "gen/Porter.subject.hpp:11245"
+                 "gen/Porter.subject.hpp:11293"
                 ]
                ]
               }
              },
              {
               "~": "Ite",
-              "place": "Porter.subject.hpp:212:7",
+              "place": "Porter.subject.hpp:215:7",
               "parens": 0,
               "c": {
                "~": "Logic",
-               "place": "Porter.subject.hpp:212:12",
+               "place": "Porter.subject.hpp:215:12",
                "parens": 0,
                "op": "&&",
                "a": {
                 "~": "Cmp",
-                "place": "Porter.subject.hpp:212:12",
+                "place": "Porter.subject.hpp:215:12",
                 "parens": 0,
                 "op": ">=",
                 "a": {
                  "~": "Conv",
-                 "place": "Porter.subject.hpp:212:12",
+                 "place": "Porter.subject.hpp:215:12",
                  "parens": 0,
                  "src": {
                   "~": "Int",
@@ -1408,18 +1408,18 @@
                  },
                  "e": {
                   "~": "Name",
-                  "place": "Porter.subject.hpp:212:12",
+                  "place": "Porter.subject.hpp:215:12",
                   "parens": 0,
                   "x": "n",
                   "what": "local",
-                  "decl": "gen/Porter.subject.hpp:11245"
+                  "decl": "gen/Porter.subject.hpp:11293"
                  },
                  "cast": false,
                  "same": true
                 },
                 "b": {
                  "~": "Conv",
-                 "place": "Porter.subject.hpp:212:17",
+                 "place": "Porter.subject.hpp:215:17",
                  "parens": 0,
                  "src": {
                   "~": "Int",
@@ -1435,11 +1435,11 @@
                  },
                  "e": {
                   "~": "Name",
-                  "place": "Porter.subject.hpp:212:17",
+                  "place": "Porter.subject.hpp:215:17",
                   "parens": 0,
                   "x": "next",
                   "what": "field",
-                  "decl": "gen/Porter.subject.hpp:12082"
+                  "decl": "gen/Porter.subject.hpp:12130"
                  },
                  "cast": false,
                  "same": true
@@ -1448,12 +1448,12 @@
                },
                "b": {
                 "~": "Cmp",
-                "place": "Porter.subject.hpp:212:25",
+                "place": "Porter.subject.hpp:215:25",
                 "parens": 0,
                 "op": "<",
                 "a": {
                  "~": "Conv",
-                 "place": "Porter.subject.hpp:212:25",
+                 "place": "Porter.subject.hpp:215:25",
                  "parens": 0,
                  "src": {
                   "~": "Int",
@@ -1469,22 +1469,22 @@
                  },
                  "e": {
                   "~": "Name",
-                  "place": "Porter.subject.hpp:212:25",
+                  "place": "Porter.subject.hpp:215:25",
                   "parens": 0,
                   "x": "n",
                   "what": "local",
-                  "decl": "gen/Porter.subject.hpp:11245"
+                  "decl": "gen/Porter.subject.hpp:11293"
                  },
                  "cast": false,
                  "same": true
                 },
                 "b": {
                  "~": "Paren",
-                 "place": "Porter.subject.hpp:212:29",
+                 "place": "Porter.subject.hpp:215:29",
                  "parens": 0,
                  "e": {
                   "~": "Lit",
-                  "place": "Porter.subject.hpp:212:29",
+                  "place": "Porter.subject.hpp:215:29",
                   "parens": 0,
                   "value": -1,
                   "width": 64,
@@ -1497,46 +1497,46 @@
               },
               "then": {
                "~": "Block",
-               "place": "Porter.subject.hpp:212:42",
+               "place": "Porter.subject.hpp:215:42",
                "parens": 0,
                "stmts": [
                 {
                  "~": "Set",
-                 "place": "Porter.subject.hpp:213:9",
+                 "place": "Porter.subject.hpp:216:9",
                  "parens": 0,
                  "target": {
                   "~": "Name",
-                  "place": "Porter.subject.hpp:213:9",
+                  "place": "Porter.subject.hpp:216:9",
                   "parens": 0,
                   "x": "kept",
                   "what": "field",
-                  "decl": "gen/Porter.subject.hpp:12103"
+                  "decl": "gen/Porter.subject.hpp:12151"
                  },
                  "value": {
                   "~": "TermOp",
-                  "place": "Porter.subject.hpp:213:16",
+                  "place": "Porter.subject.hpp:216:16",
                   "parens": 0,
                   "name": "second",
                   "args": [
                    {
                     "~": "TermOp",
-                    "place": "Porter.subject.hpp:213:32",
+                    "place": "Porter.subject.hpp:216:32",
                     "parens": 0,
                     "name": "second",
                     "args": [
                      {
                       "~": "TermOp",
-                      "place": "Porter.subject.hpp:213:48",
+                      "place": "Porter.subject.hpp:216:48",
                       "parens": 0,
                       "name": "second",
                       "args": [
                        {
                         "~": "Name",
-                        "place": "Porter.subject.hpp:213:64",
+                        "place": "Porter.subject.hpp:216:64",
                         "parens": 0,
                         "x": "got",
                         "what": "param",
-                        "decl": "gen/Porter.subject.hpp:11175"
+                        "decl": "gen/Porter.subject.hpp:11223"
                        }
                       ],
                       "gives": "term",
@@ -1545,7 +1545,7 @@
                        "items": [
                         [
                          "name",
-                         "gen/Porter.subject.hpp:5479"
+                         "gen/Porter.subject.hpp:5487"
                         ]
                        ]
                       }
@@ -1557,7 +1557,7 @@
                      "items": [
                       [
                        "name",
-                       "gen/Porter.subject.hpp:5479"
+                       "gen/Porter.subject.hpp:5487"
                       ]
                      ]
                     }
@@ -1569,7 +1569,7 @@
                    "items": [
                     [
                      "name",
-                     "gen/Porter.subject.hpp:5479"
+                     "gen/Porter.subject.hpp:5487"
                     ]
                    ]
                   }
@@ -1577,24 +1577,24 @@
                 },
                 {
                  "~": "Set",
-                 "place": "Porter.subject.hpp:214:9",
+                 "place": "Porter.subject.hpp:217:9",
                  "parens": 0,
                  "target": {
                   "~": "Name",
-                  "place": "Porter.subject.hpp:214:9",
+                  "place": "Porter.subject.hpp:217:9",
                   "parens": 0,
                   "x": "next",
                   "what": "field",
-                  "decl": "gen/Porter.subject.hpp:12082"
+                  "decl": "gen/Porter.subject.hpp:12130"
                  },
                  "value": {
                   "~": "Bin",
-                  "place": "Porter.subject.hpp:214:16",
+                  "place": "Porter.subject.hpp:217:16",
                   "parens": 0,
                   "op": "+",
                   "a": {
                    "~": "Conv",
-                   "place": "Porter.subject.hpp:214:16",
+                   "place": "Porter.subject.hpp:217:16",
                    "parens": 0,
                    "src": {
                     "~": "Int",
@@ -1610,18 +1610,18 @@
                    },
                    "e": {
                     "~": "Name",
-                    "place": "Porter.subject.hpp:214:16",
+                    "place": "Porter.subject.hpp:217:16",
                     "parens": 0,
                     "x": "n",
                     "what": "local",
-                    "decl": "gen/Porter.subject.hpp:11245"
+                    "decl": "gen/Porter.subject.hpp:11293"
                    },
                    "cast": false,
                    "same": true
                   },
                   "b": {
                    "~": "Lit",
-                   "place": "Porter.subject.hpp:214:20",
+                   "place": "Porter.subject.hpp:217:20",
                    "parens": 0,
                    "value": 1,
                    "width": 64,
@@ -1637,19 +1637,19 @@
                 },
                 {
                  "~": "Set",
-                 "place": "Porter.subject.hpp:215:9",
+                 "place": "Porter.subject.hpp:218:9",
                  "parens": 0,
                  "target": {
                   "~": "Name",
-                  "place": "Porter.subject.hpp:215:9",
+                  "place": "Porter.subject.hpp:218:9",
                   "parens": 0,
                   "x": "peer",
                   "what": "field",
-                  "decl": "gen/Porter.subject.hpp:12120"
+                  "decl": "gen/Porter.subject.hpp:12168"
                  },
                  "value": {
                   "~": "Conv",
-                  "place": "Porter.subject.hpp:215:16",
+                  "place": "Porter.subject.hpp:218:16",
                   "parens": 0,
                   "src": {
                    "~": "Int",
@@ -1665,11 +1665,11 @@
                   },
                   "e": {
                    "~": "Name",
-                   "place": "Porter.subject.hpp:215:16",
+                   "place": "Porter.subject.hpp:218:16",
                    "parens": 0,
                    "x": "from",
                    "what": "param",
-                   "decl": "gen/Porter.subject.hpp:11149"
+                   "decl": "gen/Porter.subject.hpp:11197"
                   },
                   "cast": false,
                   "same": true
@@ -1767,7 +1767,7 @@
         ],
         "inits": [],
         "unread": null,
-        "usr": "c:@S@FramedReceiver@F@receive#l#&1$@N@Strong@S@Term#",
+        "usr": "c:@N@Framed@S@FramedReceiver@F@receive#l#&1$@N@Strong@S@Term#",
         "dtor": false,
         "throws_said": null,
         "param_decls": {
@@ -1775,11 +1775,11 @@
          "items": [
           [
            "from",
-           "gen/Porter.subject.hpp:11149"
+           "gen/Porter.subject.hpp:11197"
           ],
           [
            "got",
-           "gen/Porter.subject.hpp:11175"
+           "gen/Porter.subject.hpp:11223"
           ]
          ]
         }
@@ -1793,8 +1793,8 @@
         "result": {
          "~": "TermT"
         },
-        "place": "Porter.subject.hpp:220:16",
-        "decl": "gen/Porter.subject.hpp:11483",
+        "place": "Porter.subject.hpp:223:16",
+        "decl": "gen/Porter.subject.hpp:11531",
         "params": [
          {
           "~": "tuple",
@@ -1819,22 +1819,22 @@
         ],
         "body": {
          "~": "Block",
-         "place": "Porter.subject.hpp:221:3",
+         "place": "Porter.subject.hpp:224:3",
          "parens": 0,
          "stmts": [
           {
            "~": "Ret",
-           "place": "Porter.subject.hpp:222:5",
+           "place": "Porter.subject.hpp:225:5",
            "parens": 0,
            "value": {
             "~": "TermOp",
-            "place": "Porter.subject.hpp:222:12",
+            "place": "Porter.subject.hpp:225:12",
             "parens": 0,
             "name": "pub",
             "args": [
              {
               "~": "Lit",
-              "place": "Porter.subject.hpp:222:25",
+              "place": "Porter.subject.hpp:225:25",
               "parens": 0,
               "value": 0,
               "width": 64,
@@ -1853,7 +1853,7 @@
              "items": [
               [
                "name",
-               "gen/Porter.subject.hpp:4998"
+               "gen/Porter.subject.hpp:5006"
               ]
              ]
             }
@@ -1883,7 +1883,7 @@
         ],
         "inits": [],
         "unread": null,
-        "usr": "c:@S@FramedReceiver@F@act_gives#&1$@N@Strong@S@Term#1",
+        "usr": "c:@N@Framed@S@FramedReceiver@F@act_gives#&1$@N@Strong@S@Term#1",
         "dtor": false,
         "throws_said": null,
         "param_decls": {
@@ -1891,7 +1891,7 @@
          "items": [
           [
            "given",
-           "gen/Porter.subject.hpp:11531"
+           "gen/Porter.subject.hpp:11579"
           ]
          ]
         }
@@ -1903,8 +1903,8 @@
         "const": false,
         "public": true,
         "result": null,
-        "place": "Porter.subject.hpp:225:8",
-        "decl": "gen/Porter.subject.hpp:11599",
+        "place": "Porter.subject.hpp:228:8",
+        "decl": "gen/Porter.subject.hpp:11647",
         "params": [
          {
           "~": "tuple",
@@ -1929,7 +1929,7 @@
         ],
         "body": {
          "~": "Block",
-         "place": "Porter.subject.hpp:226:3",
+         "place": "Porter.subject.hpp:229:3",
          "parens": 0,
          "stmts": []
         },
@@ -1947,7 +1947,7 @@
         ],
         "inits": [],
         "unread": null,
-        "usr": "c:@S@FramedReceiver@F@act#&1$@N@Strong@S@Term#",
+        "usr": "c:@N@Framed@S@FramedReceiver@F@act#&1$@N@Strong@S@Term#",
         "dtor": false,
         "throws_said": null,
         "param_decls": {
@@ -1955,7 +1955,7 @@
          "items": [
           [
            "given",
-           "gen/Porter.subject.hpp:11641"
+           "gen/Porter.subject.hpp:11689"
           ]
          ]
         }
@@ -1969,8 +1969,8 @@
         "result": {
          "~": "TermT"
         },
-        "place": "Porter.subject.hpp:230:16",
-        "decl": "gen/Porter.subject.hpp:11766",
+        "place": "Porter.subject.hpp:233:16",
+        "decl": "gen/Porter.subject.hpp:11814",
         "params": [],
         "declared": [],
         "lengths": {
@@ -1981,20 +1981,20 @@
         "borrowed": [],
         "body": {
          "~": "Block",
-         "place": "Porter.subject.hpp:231:3",
+         "place": "Porter.subject.hpp:234:3",
          "parens": 0,
          "stmts": [
           {
            "~": "Ret",
-           "place": "Porter.subject.hpp:232:5",
+           "place": "Porter.subject.hpp:235:5",
            "parens": 0,
            "value": {
             "~": "Name",
-            "place": "Porter.subject.hpp:232:12",
+            "place": "Porter.subject.hpp:235:12",
             "parens": 0,
             "x": "kept",
             "what": "field",
-            "decl": "gen/Porter.subject.hpp:12103"
+            "decl": "gen/Porter.subject.hpp:12151"
            }
           }
          ]
@@ -2016,7 +2016,7 @@
         ],
         "inits": [],
         "unread": null,
-        "usr": "c:@S@FramedReceiver@F@last#1",
+        "usr": "c:@N@Framed@S@FramedReceiver@F@last#1",
         "dtor": false,
         "throws_said": null
        },
@@ -2032,8 +2032,8 @@
          "signed": false,
          "is_bool": false
         },
-        "place": "Porter.subject.hpp:235:12",
-        "decl": "gen/Porter.subject.hpp:11825",
+        "place": "Porter.subject.hpp:238:12",
+        "decl": "gen/Porter.subject.hpp:11873",
         "params": [],
         "declared": [],
         "lengths": {
@@ -2044,16 +2044,16 @@
         "borrowed": [],
         "body": {
          "~": "Block",
-         "place": "Porter.subject.hpp:236:3",
+         "place": "Porter.subject.hpp:239:3",
          "parens": 0,
          "stmts": [
           {
            "~": "Ret",
-           "place": "Porter.subject.hpp:237:5",
+           "place": "Porter.subject.hpp:240:5",
            "parens": 0,
            "value": {
             "~": "Conv",
-            "place": "Porter.subject.hpp:237:12",
+            "place": "Porter.subject.hpp:240:12",
             "parens": 0,
             "src": {
              "~": "Int",
@@ -2069,11 +2069,11 @@
             },
             "e": {
              "~": "Name",
-             "place": "Porter.subject.hpp:237:12",
+             "place": "Porter.subject.hpp:240:12",
              "parens": 0,
              "x": "next",
              "what": "field",
-             "decl": "gen/Porter.subject.hpp:12082"
+             "decl": "gen/Porter.subject.hpp:12130"
             },
             "cast": false,
             "same": false
@@ -2098,7 +2098,7 @@
         ],
         "inits": [],
         "unread": null,
-        "usr": "c:@S@FramedReceiver@F@expects#1",
+        "usr": "c:@N@Framed@S@FramedReceiver@F@expects#1",
         "dtor": false,
         "throws_said": null
        },
@@ -2114,8 +2114,8 @@
          "signed": false,
          "is_bool": false
         },
-        "place": "Porter.subject.hpp:240:12",
-        "decl": "gen/Porter.subject.hpp:11887",
+        "place": "Porter.subject.hpp:243:12",
+        "decl": "gen/Porter.subject.hpp:11935",
         "params": [],
         "declared": [],
         "lengths": {
@@ -2126,16 +2126,16 @@
         "borrowed": [],
         "body": {
          "~": "Block",
-         "place": "Porter.subject.hpp:241:3",
+         "place": "Porter.subject.hpp:244:3",
          "parens": 0,
          "stmts": [
           {
            "~": "Ret",
-           "place": "Porter.subject.hpp:242:5",
+           "place": "Porter.subject.hpp:245:5",
            "parens": 0,
            "value": {
             "~": "Conv",
-            "place": "Porter.subject.hpp:242:12",
+            "place": "Porter.subject.hpp:245:12",
             "parens": 0,
             "src": {
              "~": "Int",
@@ -2151,11 +2151,11 @@
             },
             "e": {
              "~": "Name",
-             "place": "Porter.subject.hpp:242:12",
+             "place": "Porter.subject.hpp:245:12",
              "parens": 0,
              "x": "peer",
              "what": "field",
-             "decl": "gen/Porter.subject.hpp:12120"
+             "decl": "gen/Porter.subject.hpp:12168"
             },
             "cast": false,
             "same": false
@@ -2180,7 +2180,7 @@
         ],
         "inits": [],
         "unread": null,
-        "usr": "c:@S@FramedReceiver@F@replies_to#1",
+        "usr": "c:@N@Framed@S@FramedReceiver@F@replies_to#1",
         "dtor": false,
         "throws_said": null
        }
@@ -2231,8 +2231,8 @@
         "const": false,
         "public": true,
         "result": null,
-        "place": "Porter.subject.hpp:196:3",
-        "decl": "gen/Porter.subject.hpp:10874",
+        "place": "Porter.subject.hpp:199:3",
+        "decl": "gen/Porter.subject.hpp:10922",
         "params": [],
         "declared": [],
         "lengths": {
@@ -2243,24 +2243,24 @@
         "borrowed": [],
         "body": {
          "~": "Block",
-         "place": "Porter.subject.hpp:197:3",
+         "place": "Porter.subject.hpp:200:3",
          "parens": 0,
          "stmts": [
           {
            "~": "Set",
-           "place": "Porter.subject.hpp:198:5",
+           "place": "Porter.subject.hpp:201:5",
            "parens": 0,
            "target": {
             "~": "Name",
-            "place": "Porter.subject.hpp:198:5",
+            "place": "Porter.subject.hpp:201:5",
             "parens": 0,
             "x": "next",
             "what": "field",
-            "decl": "gen/Porter.subject.hpp:12082"
+            "decl": "gen/Porter.subject.hpp:12130"
            },
            "value": {
             "~": "Lit",
-            "place": "Porter.subject.hpp:198:12",
+            "place": "Porter.subject.hpp:201:12",
             "parens": 0,
             "value": 0,
             "width": 64,
@@ -2275,25 +2275,25 @@
           },
           {
            "~": "Set",
-           "place": "Porter.subject.hpp:199:5",
+           "place": "Porter.subject.hpp:202:5",
            "parens": 0,
            "target": {
             "~": "Name",
-            "place": "Porter.subject.hpp:199:5",
+            "place": "Porter.subject.hpp:202:5",
             "parens": 0,
             "x": "kept",
             "what": "field",
-            "decl": "gen/Porter.subject.hpp:12103"
+            "decl": "gen/Porter.subject.hpp:12151"
            },
            "value": {
             "~": "TermOp",
-            "place": "Porter.subject.hpp:199:12",
+            "place": "Porter.subject.hpp:202:12",
             "parens": 0,
             "name": "pub",
             "args": [
              {
               "~": "Lit",
-              "place": "Porter.subject.hpp:199:25",
+              "place": "Porter.subject.hpp:202:25",
               "parens": 0,
               "value": 0,
               "width": 64,
@@ -2312,7 +2312,7 @@
              "items": [
               [
                "name",
-               "gen/Porter.subject.hpp:4998"
+               "gen/Porter.subject.hpp:5006"
               ]
              ]
             }
@@ -2320,19 +2320,19 @@
           },
           {
            "~": "Set",
-           "place": "Porter.subject.hpp:200:5",
+           "place": "Porter.subject.hpp:203:5",
            "parens": 0,
            "target": {
             "~": "Name",
-            "place": "Porter.subject.hpp:200:5",
+            "place": "Porter.subject.hpp:203:5",
             "parens": 0,
             "x": "peer",
             "what": "field",
-            "decl": "gen/Porter.subject.hpp:12120"
+            "decl": "gen/Porter.subject.hpp:12168"
            },
            "value": {
             "~": "Lit",
-            "place": "Porter.subject.hpp:200:12",
+            "place": "Porter.subject.hpp:203:12",
             "parens": 0,
             "value": 0,
             "width": 64,
@@ -2378,7 +2378,7 @@
         ],
         "inits": [],
         "unread": null,
-        "usr": "c:@S@FramedReceiver@F@FramedReceiver#",
+        "usr": "c:@N@Framed@S@FramedReceiver@F@FramedReceiver#",
         "dtor": false,
         "throws_said": null
        }
@@ -2391,7 +2391,7 @@
       },
       "inv": {
        "~": "Truth",
-       "place": "Porter.subject.hpp:249:12",
+       "place": "Porter.subject.hpp:252:12",
        "parens": 0,
        "value": true
       },
@@ -2402,16 +2402,16 @@
        ";",
        "}"
       ],
-      "usr": "c:@S@FramedReceiver"
+      "usr": "c:@N@Framed@S@FramedReceiver"
      },
      "at": null,
-     "qual": "FramedReceiver",
+     "qual": "Framed::FramedReceiver",
      "ga": ""
     },
     "count": null,
     "chars": false,
     "buffer": null,
-    "decl": "gen/Porter.subject.hpp:13328"
+    "decl": "gen/Porter.subject.hpp:13397"
    },
    {
     "~": "Field",
@@ -2426,7 +2426,7 @@
     "count": null,
     "chars": false,
     "buffer": null,
-    "decl": "gen/Porter.subject.hpp:13349"
+    "decl": "gen/Porter.subject.hpp:13418"
    }
   ],
   "field": {
@@ -2468,7 +2468,7 @@
    "~": "dict",
    "items": [
     [
-     "c:@S@Porter@HERE",
+     "c:@N@Framed@S@Porter@HERE",
      "HERE"
     ]
    ]
@@ -2481,8 +2481,8 @@
     "const": false,
     "public": true,
     "result": null,
-    "place": "Porter.subject.hpp:269:8",
-    "decl": "gen/Porter.subject.hpp:12546",
+    "place": "Porter.subject.hpp:274:8",
+    "decl": "gen/Porter.subject.hpp:12615",
     "params": [
      {
       "~": "tuple",
@@ -2507,12 +2507,12 @@
     ],
     "body": {
      "~": "Block",
-     "place": "Porter.subject.hpp:270:3",
+     "place": "Porter.subject.hpp:275:3",
      "parens": 0,
      "stmts": [
       {
        "~": "Decl",
-       "place": "Porter.subject.hpp:271:18",
+       "place": "Porter.subject.hpp:276:18",
        "parens": 0,
        "x": "sent",
        "type": {
@@ -2520,7 +2520,7 @@
        },
        "value": {
         "~": "OtherCall",
-        "place": "Porter.subject.hpp:271:25",
+        "place": "Porter.subject.hpp:276:25",
         "parens": 0,
         "obj": "sender",
         "klass": {
@@ -2534,11 +2534,11 @@
         "args": [
          {
           "~": "Name",
-          "place": "Porter.subject.hpp:271:43",
+          "place": "Porter.subject.hpp:276:43",
           "parens": 0,
           "x": "given",
           "what": "param",
-          "decl": "gen/Porter.subject.hpp:12573"
+          "decl": "gen/Porter.subject.hpp:12642"
          }
         ],
         "fn": false,
@@ -2548,7 +2548,7 @@
          "items": [
           [
            "obj",
-           "gen/Porter.subject.hpp:13303"
+           "gen/Porter.subject.hpp:13372"
           ]
          ]
         }
@@ -2559,14 +2559,14 @@
         "items": [
          [
           "x",
-          "gen/Porter.subject.hpp:12611"
+          "gen/Porter.subject.hpp:12680"
          ]
         ]
        }
       },
       {
        "~": "FieldDo",
-       "place": "Porter.subject.hpp:272:5",
+       "place": "Porter.subject.hpp:277:5",
        "parens": 0,
        "field": "sender",
        "klass": {
@@ -2580,11 +2580,11 @@
        "args": [
         {
          "~": "Name",
-         "place": "Porter.subject.hpp:272:17",
+         "place": "Porter.subject.hpp:277:17",
          "parens": 0,
          "x": "given",
          "what": "param",
-         "decl": "gen/Porter.subject.hpp:12573"
+         "decl": "gen/Porter.subject.hpp:12642"
         }
        ],
        "decls": {
@@ -2592,14 +2592,14 @@
         "items": [
          [
           "field",
-          "gen/Porter.subject.hpp:13303"
+          "gen/Porter.subject.hpp:13372"
          ]
         ]
        }
       },
       {
        "~": "FieldDo",
-       "place": "Porter.subject.hpp:273:5",
+       "place": "Porter.subject.hpp:278:5",
        "parens": 0,
        "field": "receiver",
        "klass": {
@@ -2613,7 +2613,7 @@
        "args": [
         {
          "~": "Lit",
-         "place": "Porter.subject.hpp:273:23",
+         "place": "Porter.subject.hpp:278:23",
          "parens": 0,
          "value": 7,
          "width": 64,
@@ -2622,11 +2622,11 @@
         },
         {
          "~": "Name",
-         "place": "Porter.subject.hpp:273:29",
+         "place": "Porter.subject.hpp:278:29",
          "parens": 0,
          "x": "sent",
          "what": "local",
-         "decl": "gen/Porter.subject.hpp:12611"
+         "decl": "gen/Porter.subject.hpp:12680"
         }
        ],
        "decls": {
@@ -2634,23 +2634,23 @@
         "items": [
          [
           "field",
-          "gen/Porter.subject.hpp:13328"
+          "gen/Porter.subject.hpp:13397"
          ]
         ]
        }
       },
       {
        "~": "Ite",
-       "place": "Porter.subject.hpp:274:5",
+       "place": "Porter.subject.hpp:279:5",
        "parens": 0,
        "c": {
         "~": "Cmp",
-        "place": "Porter.subject.hpp:274:10",
+        "place": "Porter.subject.hpp:279:10",
         "parens": 0,
         "op": "<",
         "a": {
          "~": "Conv",
-         "place": "Porter.subject.hpp:274:10",
+         "place": "Porter.subject.hpp:279:10",
          "parens": 0,
          "src": {
           "~": "Int",
@@ -2666,22 +2666,22 @@
          },
          "e": {
           "~": "Name",
-          "place": "Porter.subject.hpp:274:10",
+          "place": "Porter.subject.hpp:279:10",
           "parens": 0,
           "x": "carried",
           "what": "field",
-          "decl": "gen/Porter.subject.hpp:13349"
+          "decl": "gen/Porter.subject.hpp:13418"
          },
          "cast": false,
          "same": true
         },
         "b": {
          "~": "Paren",
-         "place": "Porter.subject.hpp:274:20",
+         "place": "Porter.subject.hpp:279:20",
          "parens": 0,
          "e": {
           "~": "Lit",
-          "place": "Porter.subject.hpp:274:20",
+          "place": "Porter.subject.hpp:279:20",
           "parens": 0,
           "value": -1,
           "width": 64,
@@ -2693,29 +2693,29 @@
        },
        "then": {
         "~": "Block",
-        "place": "Porter.subject.hpp:274:33",
+        "place": "Porter.subject.hpp:279:33",
         "parens": 0,
         "stmts": [
          {
           "~": "Set",
-          "place": "Porter.subject.hpp:275:7",
+          "place": "Porter.subject.hpp:280:7",
           "parens": 0,
           "target": {
            "~": "Name",
-           "place": "Porter.subject.hpp:275:7",
+           "place": "Porter.subject.hpp:280:7",
            "parens": 0,
            "x": "carried",
            "what": "field",
-           "decl": "gen/Porter.subject.hpp:13349"
+           "decl": "gen/Porter.subject.hpp:13418"
           },
           "value": {
            "~": "Bin",
-           "place": "Porter.subject.hpp:275:17",
+           "place": "Porter.subject.hpp:280:17",
            "parens": 0,
            "op": "+",
            "a": {
             "~": "Conv",
-            "place": "Porter.subject.hpp:275:17",
+            "place": "Porter.subject.hpp:280:17",
             "parens": 0,
             "src": {
              "~": "Int",
@@ -2731,18 +2731,18 @@
             },
             "e": {
              "~": "Name",
-             "place": "Porter.subject.hpp:275:17",
+             "place": "Porter.subject.hpp:280:17",
              "parens": 0,
              "x": "carried",
              "what": "field",
-             "decl": "gen/Porter.subject.hpp:13349"
+             "decl": "gen/Porter.subject.hpp:13418"
             },
             "cast": false,
             "same": true
            },
            "b": {
             "~": "Lit",
-            "place": "Porter.subject.hpp:275:27",
+            "place": "Porter.subject.hpp:280:27",
             "parens": 0,
             "value": 1,
             "width": 64,
@@ -2818,7 +2818,7 @@
     ],
     "inits": [],
     "unread": null,
-    "usr": "c:@S@Porter@F@carry#&1$@N@Strong@S@Term#",
+    "usr": "c:@N@Framed@S@Porter@F@carry#&1$@N@Strong@S@Term#",
     "dtor": false,
     "throws_said": null,
     "param_decls": {
@@ -2826,7 +2826,7 @@
      "items": [
       [
        "given",
-       "gen/Porter.subject.hpp:12573"
+       "gen/Porter.subject.hpp:12642"
       ]
      ]
     }
@@ -2843,8 +2843,8 @@
      "signed": false,
      "is_bool": false
     },
-    "place": "Porter.subject.hpp:281:12",
-    "decl": "gen/Porter.subject.hpp:12965",
+    "place": "Porter.subject.hpp:286:12",
+    "decl": "gen/Porter.subject.hpp:13034",
     "params": [],
     "declared": [],
     "lengths": {
@@ -2855,16 +2855,16 @@
     "borrowed": [],
     "body": {
      "~": "Block",
-     "place": "Porter.subject.hpp:281:35",
+     "place": "Porter.subject.hpp:286:35",
      "parens": 0,
      "stmts": [
       {
        "~": "Ret",
-       "place": "Porter.subject.hpp:281:37",
+       "place": "Porter.subject.hpp:286:37",
        "parens": 0,
        "value": {
         "~": "Conv",
-        "place": "Porter.subject.hpp:281:44",
+        "place": "Porter.subject.hpp:286:44",
         "parens": 0,
         "src": {
          "~": "Int",
@@ -2880,11 +2880,11 @@
         },
         "e": {
          "~": "Name",
-         "place": "Porter.subject.hpp:281:44",
+         "place": "Porter.subject.hpp:286:44",
          "parens": 0,
          "x": "carried",
          "what": "field",
-         "decl": "gen/Porter.subject.hpp:13349"
+         "decl": "gen/Porter.subject.hpp:13418"
         },
         "cast": false,
         "same": false
@@ -2909,7 +2909,7 @@
     ],
     "inits": [],
     "unread": null,
-    "usr": "c:@S@Porter@F@count#1",
+    "usr": "c:@N@Framed@S@Porter@F@count#1",
     "dtor": false,
     "throws_said": null
    },
@@ -2925,8 +2925,8 @@
      "signed": false,
      "is_bool": false
     },
-    "place": "Porter.subject.hpp:283:12",
-    "decl": "gen/Porter.subject.hpp:13020",
+    "place": "Porter.subject.hpp:288:12",
+    "decl": "gen/Porter.subject.hpp:13089",
     "params": [],
     "declared": [],
     "lengths": {
@@ -2937,16 +2937,16 @@
     "borrowed": [],
     "body": {
      "~": "Block",
-     "place": "Porter.subject.hpp:283:37",
+     "place": "Porter.subject.hpp:288:37",
      "parens": 0,
      "stmts": [
       {
        "~": "Ret",
-       "place": "Porter.subject.hpp:283:39",
+       "place": "Porter.subject.hpp:288:39",
        "parens": 0,
        "value": {
         "~": "OtherCall",
-        "place": "Porter.subject.hpp:283:46",
+        "place": "Porter.subject.hpp:288:46",
         "parens": 0,
         "obj": "receiver",
         "klass": {
@@ -2965,7 +2965,7 @@
          "items": [
           [
            "obj",
-           "gen/Porter.subject.hpp:13328"
+           "gen/Porter.subject.hpp:13397"
           ]
          ]
         }
@@ -2994,7 +2994,7 @@
     ],
     "inits": [],
     "unread": null,
-    "usr": "c:@S@Porter@F@expects#1",
+    "usr": "c:@N@Framed@S@Porter@F@expects#1",
     "dtor": false,
     "throws_said": null
    },
@@ -3007,8 +3007,8 @@
     "result": {
      "~": "TermT"
     },
-    "place": "Porter.subject.hpp:285:16",
-    "decl": "gen/Porter.subject.hpp:13092",
+    "place": "Porter.subject.hpp:290:16",
+    "decl": "gen/Porter.subject.hpp:13161",
     "params": [],
     "declared": [],
     "lengths": {
@@ -3019,12 +3019,12 @@
     "borrowed": [],
     "body": {
      "~": "Block",
-     "place": "Porter.subject.hpp:286:3",
+     "place": "Porter.subject.hpp:291:3",
      "parens": 0,
      "stmts": [
       {
        "~": "Decl",
-       "place": "Porter.subject.hpp:287:18",
+       "place": "Porter.subject.hpp:292:18",
        "parens": 0,
        "x": "kept",
        "type": {
@@ -3032,7 +3032,7 @@
        },
        "value": {
         "~": "OtherCall",
-        "place": "Porter.subject.hpp:287:25",
+        "place": "Porter.subject.hpp:292:25",
         "parens": 0,
         "obj": "receiver",
         "klass": {
@@ -3051,7 +3051,7 @@
          "items": [
           [
            "obj",
-           "gen/Porter.subject.hpp:13328"
+           "gen/Porter.subject.hpp:13397"
           ]
          ]
         }
@@ -3062,22 +3062,22 @@
         "items": [
          [
           "x",
-          "gen/Porter.subject.hpp:13135"
+          "gen/Porter.subject.hpp:13204"
          ]
         ]
        }
       },
       {
        "~": "Ret",
-       "place": "Porter.subject.hpp:288:5",
+       "place": "Porter.subject.hpp:293:5",
        "parens": 0,
        "value": {
         "~": "Name",
-        "place": "Porter.subject.hpp:288:12",
+        "place": "Porter.subject.hpp:293:12",
         "parens": 0,
         "x": "kept",
         "what": "local",
-        "decl": "gen/Porter.subject.hpp:13135"
+        "decl": "gen/Porter.subject.hpp:13204"
        }
       }
      ]
@@ -3110,7 +3110,7 @@
     ],
     "inits": [],
     "unread": null,
-    "usr": "c:@S@Porter@F@last#1",
+    "usr": "c:@N@Framed@S@Porter@F@last#1",
     "dtor": false,
     "throws_said": null
    }
@@ -3163,8 +3163,8 @@
     "const": false,
     "public": true,
     "result": null,
-    "place": "Porter.subject.hpp:265:3",
-    "decl": "gen/Porter.subject.hpp:12313",
+    "place": "Porter.subject.hpp:270:3",
+    "decl": "gen/Porter.subject.hpp:12382",
     "params": [],
     "declared": [],
     "lengths": {
@@ -3175,7 +3175,7 @@
     "borrowed": [],
     "body": {
      "~": "Block",
-     "place": "Porter.subject.hpp:265:58",
+     "place": "Porter.subject.hpp:270:58",
      "parens": 0,
      "stmts": []
     },
@@ -3194,12 +3194,12 @@
     "inits": [
      {
       "~": "Init",
-      "place": "Porter.subject.hpp:265:23",
+      "place": "Porter.subject.hpp:270:23",
       "parens": 0,
       "field": "sender",
       "value": {
        "~": "Made",
-       "place": "Porter.subject.hpp:265:23",
+       "place": "Porter.subject.hpp:270:23",
        "parens": 0,
        "klass": {
         "~": "ref",
@@ -3216,19 +3216,19 @@
        "items": [
         [
          "field",
-         "gen/Porter.subject.hpp:13303"
+         "gen/Porter.subject.hpp:13372"
         ]
        ]
       }
      },
      {
       "~": "Init",
-      "place": "Porter.subject.hpp:265:33",
+      "place": "Porter.subject.hpp:270:33",
       "parens": 0,
       "field": "receiver",
       "value": {
        "~": "Made",
-       "place": "Porter.subject.hpp:265:33",
+       "place": "Porter.subject.hpp:270:33",
        "parens": 0,
        "klass": {
         "~": "ref",
@@ -3245,19 +3245,19 @@
        "items": [
         [
          "field",
-         "gen/Porter.subject.hpp:13328"
+         "gen/Porter.subject.hpp:13397"
         ]
        ]
       }
      },
      {
       "~": "Init",
-      "place": "Porter.subject.hpp:265:45",
+      "place": "Porter.subject.hpp:270:45",
       "parens": 0,
       "field": "carried",
       "value": {
        "~": "Lit",
-       "place": "Porter.subject.hpp:265:54",
+       "place": "Porter.subject.hpp:270:54",
        "parens": 0,
        "value": 0,
        "width": 64,
@@ -3274,14 +3274,14 @@
        "items": [
         [
          "field",
-         "gen/Porter.subject.hpp:13349"
+         "gen/Porter.subject.hpp:13418"
         ]
        ]
       }
      }
     ],
     "unread": null,
-    "usr": "c:@S@Porter@F@Porter#",
+    "usr": "c:@N@Framed@S@Porter@F@Porter#",
     "dtor": false,
     "throws_said": null
    }
@@ -3294,17 +3294,17 @@
   },
   "inv": {
    "~": "Logic",
-   "place": "Porter.subject.hpp:291:35",
+   "place": "Porter.subject.hpp:296:35",
    "parens": 0,
    "op": "||",
    "a": {
     "~": "Cmp",
-    "place": "Porter.subject.hpp:291:35",
+    "place": "Porter.subject.hpp:296:35",
     "parens": 0,
     "op": "==",
     "a": {
      "~": "OtherCall",
-     "place": "Porter.subject.hpp:291:35",
+     "place": "Porter.subject.hpp:296:35",
      "parens": 0,
      "obj": "receiver",
      "klass": {
@@ -3323,14 +3323,14 @@
       "items": [
        [
         "obj",
-        "gen/Porter.subject.hpp:13328"
+        "gen/Porter.subject.hpp:13397"
        ]
       ]
      }
     },
     "b": {
      "~": "Lit",
-     "place": "Porter.subject.hpp:291:60",
+     "place": "Porter.subject.hpp:296:60",
      "parens": 0,
      "value": 0,
      "width": 64,
@@ -3346,12 +3346,12 @@
    },
    "b": {
     "~": "Cmp",
-    "place": "Porter.subject.hpp:291:65",
+    "place": "Porter.subject.hpp:296:65",
     "parens": 0,
     "op": "==",
     "a": {
      "~": "OtherCall",
-     "place": "Porter.subject.hpp:291:65",
+     "place": "Porter.subject.hpp:296:65",
      "parens": 0,
      "obj": "receiver",
      "klass": {
@@ -3370,14 +3370,14 @@
       "items": [
        [
         "obj",
-        "gen/Porter.subject.hpp:13328"
+        "gen/Porter.subject.hpp:13397"
        ]
       ]
      }
     },
     "b": {
      "~": "Lit",
-     "place": "Porter.subject.hpp:291:90",
+     "place": "Porter.subject.hpp:296:90",
      "parens": 0,
      "value": 7,
      "width": 64,
@@ -3415,7 +3415,7 @@
   },
   "seen_by_laws": [],
   "laws_self": false,
-  "said": "Porter, lines 20 to 57 of porter.h",
+  "said": "Framed::Porter, lines 22 to 59 of porter.h",
   "header": "Porter.subject.hpp"
  }
 }

@@ -377,8 +377,8 @@ int main( int argc, char** )
   }
   {
     F f{ fc };
-    FramedSender s;
-    FramedReceiver v;
+    Framed::FramedSender s;
+    Framed::FramedReceiver v;
     uint64_t l = 0;
     bool sent = f.act( s, secret( 5 ), subarray<unsigned char*>( frame, sizeof frame ), l );
     expect( sent && f.take( v, 3, subarray<const unsigned char*>( frame, l ), subarray<unsigned char*>( out, sizeof out ), n )

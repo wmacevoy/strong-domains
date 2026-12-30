@@ -31,7 +31,7 @@ int main() {
       uint32_t a0 = (uint32_t)n0;
       unsigned long long n1; in >> n1;
       uint32_t a1 = (uint32_t)n1;
-      unsigned long long r = fits(a0, a1);
+      unsigned long long r = Jars::fits(a0, a1);
       std::printf("call %llu inv=%d\n", r, 1);
       } catch (int) { std::printf("call pre\n"); }
     }

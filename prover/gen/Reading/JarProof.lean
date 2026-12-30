@@ -13,11 +13,11 @@ open Reading.Jar
 def tree_new : Cxx.Method where
   result := []
   name := "Jar"
-  d := 2686
+  d := 2710
   rt := none
   params := []
   quals := ["noexcept"]
-  body := (.block (.set "beans" 3217 (.lit 0)))
+  body := (.block (.set "beans" 3241 (.lit 0)))
 
 theorem «new_text» : tree_new.tokens = tokens_new := by rfl
 
@@ -27,11 +27,11 @@ theorem «new_agrees» : Cxx.construct fields tree_new = _root_.Jar.new.map vals
 def tree_add : Cxx.Method where
   result := ["void"]
   name := "add"
-  d := 2779
+  d := 2803
   rt := none
-  params := [{ type := ["uint32_t"], word := "n", d := 2793, t := .u32 }]
+  params := [{ type := ["uint32_t"], word := "n", d := 2817, t := .u32 }]
   quals := ["noexcept"]
-  body := (.block (.seq (.decl ["uint32_t"] "room" 2823 .u32 (.bin .sub (.lit 100) (.name "beans" 3217))) (.seq (.ite (.bin .gt (.name "n" 2793) (.name "room" 2823)) (.block (.set "n" 2793 (.name "room" 2823))) false Cxx.Stmt.skip) (.set "beans" 3217 (.bin .add (.name "beans" 3217) (.name "n" 2793))))))
+  body := (.block (.seq (.decl ["uint32_t"] "room" 2847 .u32 (.bin .sub (.lit 100) (.name "beans" 3241))) (.seq (.ite (.bin .gt (.name "n" 2817) (.name "room" 2847)) (.block (.set "n" 2817 (.name "room" 2847))) false Cxx.Stmt.skip) (.set "beans" 3241 (.bin .add (.name "beans" 3241) (.name "n" 2817))))))
 
 theorem «add_text» : tree_add.tokens = tokens_add := by rfl
 
@@ -43,11 +43,11 @@ theorem «add_agrees» : ∀ (me : _root_.Jar) (p0 : BitVec 32), Cxx.call fields
 def tree_count : Cxx.Method where
   result := ["uint32_t"]
   name := "count"
-  d := 2926
+  d := 2950
   rt := some .u32
   params := []
   quals := ["const", "noexcept"]
-  body := (.block (.ret (some (.name "beans" 3217))))
+  body := (.block (.ret (some (.name "beans" 3241))))
 
 theorem «count_text» : tree_count.tokens = tokens_count := by rfl
 
@@ -59,11 +59,11 @@ theorem «count_agrees» : ∀ (me : _root_.Jar), Cxx.call fields tree_count (va
 def tree_roomFor : Cxx.Method where
   result := ["uint32_t"]
   name := "roomFor"
-  d := 3020
+  d := 3044
   rt := some .u32
-  params := [{ type := ["uint32_t"], word := "n", d := 3038, t := .u32 }]
+  params := [{ type := ["uint32_t"], word := "n", d := 3062, t := .u32 }]
   quals := ["const", "noexcept"]
-  body := (.block (.seq (.decl ["uint32_t"] "room" 3074 .u32 (.bin .sub (.lit 100) (.name "beans" 3217))) (.seq (.ite (.bin .gt (.name "n" 3038) (.name "room" 3074)) (.ret (some (.name "room" 3074))) false Cxx.Stmt.skip) (.ret (some (.name "n" 3038))))))
+  body := (.block (.seq (.decl ["uint32_t"] "room" 3098 .u32 (.bin .sub (.lit 100) (.name "beans" 3241))) (.seq (.ite (.bin .gt (.name "n" 3062) (.name "room" 3098)) (.ret (some (.name "room" 3098))) false Cxx.Stmt.skip) (.ret (some (.name "n" 3062))))))
 
 theorem «roomFor_text» : tree_roomFor.tokens = tokens_roomFor := by rfl
 
@@ -75,11 +75,11 @@ theorem «roomFor_agrees» : ∀ (me : _root_.Jar) (p0 : BitVec 32), Cxx.call fi
 def tree_invariant : Cxx.Method where
   result := ["bool"]
   name := "invariant"
-  d := 3153
+  d := 3177
   rt := some .bool
   params := []
   quals := ["const"]
-  body := (.block (.ret (some (.bin .le (.name "beans" 3217) (.lit 100)))))
+  body := (.block (.ret (some (.bin .le (.name "beans" 3241) (.lit 100)))))
 
 theorem «invariant_text» : tree_invariant.tokens = tokens_invariant := by rfl
 

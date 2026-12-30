@@ -20,6 +20,8 @@
 #include "../../strong/subarray.h"
 #include "../../strong/term.h"
 
+namespace Post {
+
 class Receiver
 {
 public:
@@ -130,3 +132,5 @@ private:
   Strong::Term kept;
   uint64_t peer;
 };
+
+}

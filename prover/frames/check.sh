@@ -22,7 +22,7 @@ cd "$D"
 # statement of it (FieldsPayloadOwed.lean: some lawful pe and pd, `Frames.Codes`), proved by
 # FieldsPayloadProof.lean: the sample's own, not owed by prove.sh (round 7: the codec is the adopter's).
 (cd "$home" && for c in Fields:frames/fields.h FramedSender:frames/sender.h FramedReceiver:frames/receiver.h FramedLeak:frames/red/leak.h FramedEq:frames/red/eqleak.h; do
-    "$PYTHON" prooc.py "sample/${c#*:}" --class "${c%%:*}" --as "${c%%:*}" --invariant-may-be-absent -o "$D/fgen" || exit 1; done \
+    "$PYTHON" prooc.py "sample/${c#*:}" --class "$(case ${c%%:*} in FramedSender|FramedReceiver) echo Framed:: ;; esac)${c%%:*}" --as "${c%%:*}" --invariant-may-be-absent -o "$D/fgen" || exit 1; done \
     && "$PYTHON" exchange.py FramedSender FramedReceiver --frames -o "$D/fgen" && "$PYTHON" exchange.py FramedEq FramedReceiver --frames -o "$D/fgen") > "$D/fgen.out" 2>&1 \
     || { cat "$D/fgen.out"; echo "frames: FAIL: fields.h or an end is not read, or an exchange not written"; exit 1; }
 cp "$D/fgen/FieldsModel.lean" "$D/fgen/FramedSenderModel.lean" "$D/fgen/FramedReceiverModel.lean" "$D/fgen/FramedLeakModel.lean" "$D/fgen/FramedEqModel.lean" "$D/fgen/FramedSender_FramedReceiverExchange.lean" "$D/fgen/FramedEq_FramedReceiverExchange.lean" .
@@ -80,7 +80,7 @@ cat > "$D/silent.claims.cpp" <<'CPP'
 #include "runs.h"
 CLAIM( nothing_unsent_is_seen )
 {
-  for ( const Run<FramedSender, FramedReceiver>& w : runs<FramedSender, FramedReceiver>() ) {
+  for ( const Run<Framed::FramedSender, Framed::FramedReceiver>& w : runs<Framed::FramedSender, Framed::FramedReceiver>() ) {
     HOLDS( !has( w.seen(), Strong::pub( 0 ) ) );
   }
 }
@@ -113,11 +113,11 @@ cd "$home"
 # A sender over the wrapper whose count is never moved on (sample/frames/red/forgetful.h): read by the
 # generator, made an end over the wrapper, and the sample's claims said of it are false run small.
 "$PYTHON" prooc.py sample/frames/red/forgetful.h --class FramedForgetful --as FramedForgetful --invariant-may-be-absent -o "$D/gen" > "$D/f.read" 2>&1 \
-    && "$PYTHON" prooc.py sample/frames/receiver.h --class FramedReceiver --as FramedReceiver --invariant-may-be-absent -o "$D/gen" >> "$D/f.read" 2>&1 \
+    && "$PYTHON" prooc.py sample/frames/receiver.h --class Framed::FramedReceiver --as FramedReceiver --invariant-may-be-absent -o "$D/gen" >> "$D/f.read" 2>&1 \
     && "$PYTHON" prooc.py sample/frames/fields.h --class Fields --as Fields -o "$D/gen" >> "$D/f.read" 2>&1 \
     && "$PYTHON" exchange.py FramedForgetful FramedReceiver --frames -o "$D/gen" >> "$D/f.read" 2>&1 \
     || { cat "$D/f.read"; echo "frames: FAIL: the faulty sender is not read as an end over the wrapper"; exit 1; }
-sed 's|#include "frames/sender.h"|#include "frames/red/forgetful.h"|; s/\bFramedSender\b/FramedForgetful/g' claims/FramedSender_FramedReceiver.claims.cpp > "$D/forgetful.claims.cpp"
+sed 's|#include "frames/sender.h"|#include "frames/red/forgetful.h"|; s/\bFramed::FramedSender\b/FramedForgetful/g' claims/FramedSender_FramedReceiver.claims.cpp > "$D/forgetful.claims.cpp"
 "$CXX" -std=c++20 -O1 -DPROOC_RUN -DPROOC_FRAMED -Imodel -Isample "$D/forgetful.claims.cpp" -o "$D/forgetful_run"
 if "$D/forgetful_run" > "$D/forgetful.ran" 2>&1; then cat "$D/forgetful.ran"; echo "frames: FAIL: the claims, of a sender that never moves its count on, all hold run small"; exit 1; fi
 grep -q "false when run" "$D/forgetful.ran" || { cat "$D/forgetful.ran"; echo "frames: FAIL: the faulty sender's claims end other than by a false HOLDS"; exit 1; }

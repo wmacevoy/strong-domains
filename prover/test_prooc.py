@@ -651,14 +651,14 @@ RED = [
     ("the set's function gives nothing where n is more than the room, which its own claim allows: the claim of the set is not proved", "fits Jar",
      replace("sample/set/fits.h", "  if ( n > room ) return room;", "  if ( n > room ) return 0;"), 1, "a HOLDS of claims/Jar.claims.cpp is not proved"),
     ("a function's own claims file says more than is so (less than the room, not at most it): it is not proved", "fits",
-     replace("claims/fits.claims.cpp", "HOLDS( fits( n, room ) <= room &&", "HOLDS( fits( n, room ) < room &&"), 1, "a HOLDS of claims/fits.claims.cpp is not proved"),
+     replace("claims/fits.claims.cpp", "HOLDS( Jars::fits( n, room ) <= room &&", "HOLDS( Jars::fits( n, room ) < room &&"), 1, "a HOLDS of claims/fits.claims.cpp is not proved"),
     ("a const method handed a number says one more than there is room for: the claim of the set is not proved", "fits Jar",
      replace("sample/set/jar.h", "    if ( n > room ) return room;\n    return n;", "    if ( n > room ) return room + 1;\n    return n;"), 1, "a HOLDS of claims/Jar.claims.cpp is not proved"),
     ("the claims file calls a function not proved before it: refused, not guessed", "Jar",
      lambda work: None, 1, "not a file of the set nor of the prover's own"),
     ("the proof makes an object of a class not of the set: refused", "fits Jar",
      lambda work: (replace("claims/Jar.claims.cpp", '#include "forall.h"\n', '#include "forall.h"\n\nclass Other { public: void add( uint32_t ) {} uint32_t count() const { return 0; } };\n')(work),
-                   replace("claims/Jar.claims.cpp", "    Jar b;\n", "    Other b;\n")(work)),
+                   replace("claims/Jar.claims.cpp", "    Jars::Jar b;\n", "    Other b;\n")(work)),
      1, "class decl `Other` at file scope"),
     ("as it is, a class that has-a two proved classes and keeps a rule that spans them: proved", "Water Tray Station",
      lambda work: None, 0, "PROVED Station"),
@@ -763,7 +763,8 @@ RED = [
     ("a part left out of the constructor's list (C++ would make it anyway): refused, it is made where it is written", "Water Tray Station",
      replace("sample/has/station.h", "Station() noexcept : water(), tray(), shots( 0 ) {}", "Station() noexcept : water(), shots( 0 ) {}"),
      2, "the constructor does not assign tray"),
-    # An end as a part (REQ12/DOM-4; since 2026-12-19, sample/porter/): a class that has the two ends of an exchange as
+    # An end as a part (since 2026-12-19, sample/porter/; a member of its ends' domain, Framed, as it reasons from their
+    # models: not yet a part seen as a user sees it, REQ12/DOM-4, docs/QUEUE.md item 137): a class that has the two ends of an exchange as
     # parts and takes their steps itself, handing a part's step a term it holds by value (a parameter, or
     # what a part's const method gave back, kept in a local). Proved; its invariant broken, and each thing
     # just outside what is read, seen to fail.
@@ -796,7 +797,7 @@ RED = [
      with_env(lambda work: (replace("from/Porter", "uses FramedSender\n", "uses Sender\nuses FramedSender\n")(work),
                             replace("sample/porter/porter.h", '#include "frames/sender.h"\n', '#include "frames/sender.h"\n#include "exchange/sender.h"\n')(work),
                             replace("sample/porter/porter.h", "sender(), receiver(), carried( 0 )", "sender(), receiver(), carried( 0 ), plain()")(work),
-                            replace("sample/porter/porter.h", "  uint64_t carried;\n", "  uint64_t carried;\n  Sender plain;\n")(work),
+                            replace("sample/porter/porter.h", "  uint64_t carried;\n", "  uint64_t carried;\n  Post::Sender plain;\n")(work),
                             replace("sample/porter/porter.h", "    sender.act( given );", "    sender.act( given );\n    Strong::Term sealed = plain.act( given );")(work)),
               READ_ONLY="1"),
      2, "a call on a part that is not to a public const method of its class"),
@@ -817,7 +818,7 @@ RED = [
      with_env(lambda work: (replace("from/Porter", "uses FramedSender\n", "uses Sender\nuses FramedSender\n")(work),
                             replace("sample/porter/porter.h", '#include "frames/sender.h"\n', '#include "frames/sender.h"\n#include "exchange/sender.h"\n')(work),
                             replace("sample/porter/porter.h", "sender(), receiver(), carried( 0 )", "sender(), receiver(), carried( 0 ), plain()")(work),
-                            replace("sample/porter/porter.h", "  uint64_t carried;\n", "  uint64_t carried;\n  Sender plain;\n")(work),
+                            replace("sample/porter/porter.h", "  uint64_t carried;\n", "  uint64_t carried;\n  Post::Sender plain;\n")(work),
                             replace("sample/porter/porter.h", "  /* How many were carried",
                                     "  Strong::Term mine() const noexcept { Strong::Term made = Strong::key(); return made; }\n\n  /* How many were carried")(work)),
               READ_ONLY="1"),
@@ -1371,7 +1372,7 @@ def both(*edits):
 
 RED += [("names: a claim's call of a function of the set's spelling, its own: was PROVED; now refused", "fits",
          with_env(both(replace("claims/fits.claims.cpp", '#include "forall.h"\n', '#include "forall.h"\n' + R_FITS),
-                       replace("claims/fits.claims.cpp", "HOLDS( fits( n, room ) <= room && fits( n, room ) <= n );",
+                       replace("claims/fits.claims.cpp", "HOLDS( Jars::fits( n, room ) <= room && Jars::fits( n, room ) <= n );",
                                "HOLDS( r::fits( n, room ) <= room && r::fits( n, room ) <= n );")), READ_ONLY="claims"),
          1, "namespace `r` at file scope"),
         ("names: a claim's object of a class of the set's spelling, its own: was PROVED; now refused", "Percent",
@@ -1501,10 +1502,10 @@ RED += [("claims grammar: a #define that makes every HOLDS hold, the text audite
          fits_with('#include "Gauge.hpp"\n'), 1, "not a file of the set nor of the prover's own"),
         ("claims grammar: a macro of a header of the set's, in a claim: was read; now refused", "fits",
          with_env(both(replace("sample/set/fits.h", "#pragma once\n", "#pragma once\n#define ROOM_OF( r ) ( r )\n"),
-                       replace("claims/fits.claims.cpp", "HOLDS( fits( n, room ) <= room", "HOLDS( fits( n, ROOM_OF( room ) ) <= room")),
+                       replace("claims/fits.claims.cpp", "HOLDS( Jars::fits( n, room ) <= room", "HOLDS( Jars::fits( n, ROOM_OF( room ) ) <= room")),
                   READ_ONLY="claims"), 1, "the macro ROOM_OF"),
         ("claims grammar: a claim written as a function, not by CLAIM: was read as a claim; now refused", "fits",
-         fits_with("void claim_extra( void )\n{\n  for ( uint32_t n : all<uint32_t>() ) {\n    HOLDS( fits( n, n ) <= n );\n  }\n}\n"), 1, "function decl `claim_extra` at file scope"),
+         fits_with("void claim_extra( void )\n{\n  for ( uint32_t n : all<uint32_t>() ) {\n    HOLDS( Jars::fits( n, n ) <= n );\n  }\n}\n"), 1, "function decl `claim_extra` at file scope"),
         ("claims grammar: a using-directive at file scope: was read; now refused", "fits",
          fits_with("using namespace std;\n"), 1, "using directive")]
 
@@ -1534,11 +1535,11 @@ RED += [("names: __LINE__ in a `defined` file's body, valued where the text is c
                   READ_ONLY="1"), 2, "`#1`: a directive not on the list"),
         ("claims grammar: a header of the set that says it is a system header, its macro in a claim: was read; now refused", "fits",
          with_env(both(replace("sample/set/fits.h", "#pragma once\n", "#pragma once\n#pragma GCC system_header\n#define ROOM_OF( r ) ( r )\n"),
-                       replace("claims/fits.claims.cpp", "HOLDS( fits( n, room ) <= room", "HOLDS( fits( n, ROOM_OF( room ) ) <= room")),
+                       replace("claims/fits.claims.cpp", "HOLDS( Jars::fits( n, room ) <= room", "HOLDS( Jars::fits( n, ROOM_OF( room ) ) <= room")),
                   READ_ONLY="claims"), 2, "`#pragma` not in its listed form"),
         ("claims grammar: a CLAIM( ... ) whose argument declares a function beside the claim: was read; now refused", "fits",
          fits_with("CLAIM( x( void ); inline uint32_t sneaky( uint32_t a ) { return a; } void claim_x2 )\n{\n"
-                   "  for ( uint32_t n : all<uint32_t>() ) {\n    HOLDS( fits( n, n ) <= n );\n  }\n}\n"), 1, "with more than its name"),
+                   "  for ( uint32_t n : all<uint32_t>() ) {\n    HOLDS( Jars::fits( n, n ) <= n );\n  }\n}\n"), 1, "with more than its name"),
         ("claims grammar: a CLAIM( name ) whose declaration goes on to declare another function: was read; now refused", "fits",
          fits_with("CLAIM( decoy ), *other( uint32_t n );\n"), 1, "function decl `other` at file scope"),
         ("names: a `needs` name, and a declaration of its spelling after the class in its header, which the `defined` bodies "
@@ -1558,7 +1559,7 @@ RED += [("names: __LINE__ in a `defined` file's body, valued where the text is c
                            READ_ONLY="1"), 2, "the macro uint32_t, the program's own"),
         ("names: an #ifndef in a function's own text: was PROVED (C++ fits( 100000, 5 ) is 6); now refused", "fits",
          with_env(replace("sample/set/fits.h", "if ( n > room ) return room;", "#ifndef PROOC_INSIDE\n  if ( n == 100000u ) return room + 1u;\n#endif\n  if ( n > room ) return room;"),
-                  READ_ONLY="1"), 2, "fits.h:9: #ifndef tests PROOC_INSIDE, which no file of the program read here defines"),
+                  READ_ONLY="1"), 2, "fits.h:11: #ifndef tests PROOC_INSIDE, which no file of the program read here defines"),
         ("names: a system macro redefined by the program, in what `needs` brings: was PROVED (C++ divides by zero); now refused", "Meter",
          with_env(both(replace("sample/split/meter.h", "#include <cstdint>\n", "#include <cstdint>\n#undef UINT32_MAX\n#define UINT32_MAX 0u\nconst uint32_t STEP = UINT32_MAX;\n"),
                        lambda work: open(os.path.join(work, "from", "Meter"), "a").write("needs split/meter.h STEP\n"),
@@ -2152,7 +2153,7 @@ RED += [("fable3 q92 (reader-5): ask gives 0 to most, uint64_t, its top 4 bits i
 # and 111): the walk. Each review case was PROVED on 2cf947c (its proofs the review's, read: draft tactics
 # and the sample's own), and is refused now; each planted one beside it was read or PROVED there.
 RED += [("fable3 1 (C/alias): a reference to an end in an exchange's claim, read as a copy: was PROVED, false at from = 1000; now refused",
-         "Head Sender Receiver Sender_Receiver", fable("f3-alias"), 1, "a reference (`Receiver &`)"),
+         "Head Sender Receiver Sender_Receiver", fable("f3-alias"), 1, "a reference (`Post::Receiver &`)"),
         ("fable3 2 (C/static): a static end in an exchange's claim, read as made each round: was PROVED, false at the 21st; now refused",
          "Head Sender Receiver Sender_Receiver", fable("f3-static"), 1, "a static, extern or thread_local declaration"),
         ("fable3 9 (C/trip): fwrite( \"x\", 1, 4000, stderr ) before an end, of literals alone: was PROVED, reads 4000 bytes of 2; now refused",
@@ -2173,16 +2174,16 @@ def fable3_walk_reads():
     real = open(os.path.join(HERE, "claims", "Sender_Receiver.claims.cpp")).read()
     for name, claim, expect in [
             ("a const reference to an end (read as the old end)",
-             "Receiver r;\n  const Receiver& q = r;\n  const Strong::Term m = Strong::pub( 1 );\n  r.receive( 1000, m );\n  HOLDS( q.replies_to() == 0 );",
-             "a reference (`const Receiver &`)"),
+             "Post::Receiver r;\n  const Post::Receiver& q = r;\n  const Strong::Term m = Strong::pub( 1 );\n  r.receive( 1000, m );\n  HOLDS( q.replies_to() == 0 );",
+             "a reference (`const Post::Receiver &`)"),
             ("a reference to an end made outside the loop, changed in it (passed the rule for loops)",
-             "Sender s;\n  for ( uint64_t i : all<uint64_t>() ) {\n    Sender& z = s;\n    const Strong::Term m = z.act( Strong::pub( i ) );\n    HOLDS( Strong::number( Strong::first( m ) ) != 20 );\n  }",
-             "a reference (`Sender &`)"),
+             "Post::Sender s;\n  for ( uint64_t i : all<uint64_t>() ) {\n    Post::Sender& z = s;\n    const Strong::Term m = z.act( Strong::pub( i ) );\n    HOLDS( Strong::number( Strong::first( m ) ) != 20 );\n  }",
+             "a reference (`Post::Sender &`)"),
             ("a thread_local end (made once)",
-             "for ( uint64_t i : all<uint64_t>() ) {\n    thread_local Sender s;\n    const Strong::Term m = s.act( Strong::pub( i ) );\n    HOLDS( Strong::number( Strong::first( m ) ) != 20 );\n  }",
+             "for ( uint64_t i : all<uint64_t>() ) {\n    thread_local Post::Sender s;\n    const Strong::Term m = s.act( Strong::pub( i ) );\n    HOLDS( Strong::number( Strong::first( m ) ) != 20 );\n  }",
              "a static, extern or thread_local declaration"),
             ("a static term (made once, read as made each round)",
-             "for ( uint64_t i : all<uint64_t>() ) {\n    Sender s;\n    static const Strong::Term m = s.act( Strong::pub( i ) );\n    HOLDS( Strong::number( Strong::first( m ) ) == 0 );\n  }",
+             "for ( uint64_t i : all<uint64_t>() ) {\n    Post::Sender s;\n    static const Strong::Term m = s.act( Strong::pub( i ) );\n    HOLDS( Strong::number( Strong::first( m ) ) == 0 );\n  }",
              "a static, extern or thread_local declaration"),
 ]:
         with tempfile.TemporaryDirectory() as d:
@@ -2431,6 +2432,35 @@ RED += meaning_reds() + [
     ("meaning red D16 (mutant): the invariant of a class with parts, the parts' own left out: Station's proof fails", "Water Tray Station",
      mutant("D16"), 1, "FAIL: Station: a proof does not hold"),
 ]
+
+
+# A name said with its namespace (2026-12-30: `class Jars::Jar`, `function Jars::fits`, the ends `Post::Sender`,
+# `Post::Receiver`): accepted wherever a name was, a class another uses and an exchange's ends among them. The
+# namespace is the domain's name (prover/README.md, *The unit is the domain*); that each name's Lean runs where
+# only its domain is, is not yet how prove.sh runs: these show only that the spelling is read and proved.
+def replace_each(rel, old, new):
+    """As replace, of every place `old` stands (one at least)."""
+    def edit(work):
+        path = os.path.join(work, rel)
+        text = open(path).read()
+        assert old in text, (rel, old)
+        open(path, "w").write(text.replace(old, new))
+    return edit
+
+
+RED += [("named with its namespace: as it is, Jar (class Jars::Jar) and its claim of fits (function Jars::fits) proved", "fits Jar",
+         lambda work: None, 0,
+         "PROVED Jar, as claims/Jar.claims.cpp says it"),
+        ("named with its namespace: as it is, pour uses Jar, whose from/ file names it Jars::Jar: proved through Jar's laws", "fits Jar pour",
+         lambda work: None, 0,
+         "PROVED pour, as claims/pour.claims.cpp says it"),
+        ("named with its namespace: as it is, an exchange whose ends are Post::Sender and Post::Receiver proved", "Head Sender Receiver Sender_Receiver",
+         lambda work: None, 0,
+         "PROVED Sender_Receiver, as claims/Sender_Receiver.claims.cpp says it"),
+        ("named with its namespace: MinMax (class Strong::MinMax): what it says it THROWS is read as when named without", "MinMax",
+         hello_laws(replace("from/MinMax", "src/strong/minmax.h\n", "src/strong/minmax.h class Strong::MinMax\n")), 0,
+         "PROVED MinMax, as claims/MinMax.claims.cpp says it")]
+
 
 
 def red_case(name, klass, edit, code, expect):
@@ -3616,7 +3646,16 @@ def ciphers():
 
 # where the sample's two ends were read from (from/Sender, from/Receiver): exchange_claims.py binds them there
 ENDS_FILES = ["--file", "Sender=" + os.path.join(HERE, "sample", "exchange", "sender.h"),
-              "--file", "Receiver=" + os.path.join(HERE, "sample", "exchange", "receiver.h")]
+              "--file", "Receiver=" + os.path.join(HERE, "sample", "exchange", "receiver.h"),
+              "--named", "Sender=Post::Sender", "--named", "Receiver=Post::Receiver"]     # (the sample's ends are of its domain, Post)
+
+
+def at_file_scope(text):
+    """A sample's text with its namespace (its domain) taken off: for a case that makes a class or a program
+    of its own from that text, where the class stands at file scope as it did."""
+    m = re.search(r"^namespace \w+ \{\n\n", text, re.M)
+    assert m and text.endswith("\n}\n"), "a sample in no namespace"
+    return text[:m.start()] + text[m.end():-3]
 
 
 def exchange_claims_cases():
@@ -3625,15 +3664,15 @@ def exchange_claims_cases():
     (claims/Sender_Receiver.claims.cpp) with one thing changed. And the file as it stands is read."""
     real = open(os.path.join(HERE, "claims", "Sender_Receiver.claims.cpp")).read()
     span = real[real.index('#include "runs.h"'):real.index("HOLDS( w.sealed_once( Strong::key() ) );") + 41]
-    again = """        Receiver r = w.b();
+    again = """        Post::Receiver r = w.b();
         r.receive( from, t );"""
     for name, old, new, expect in [
             ("an end changed in a loop, made outside it", "      for ( uint64_t from : all<uint64_t>() ) {\n" + again,
-             "      Receiver r = w.b();\n      for ( uint64_t from : all<uint64_t>() ) {\n        r.receive( from, t );",
+             "      Post::Receiver r = w.b();\n      for ( uint64_t from : all<uint64_t>() ) {\n        r.receive( from, t );",
              "changes an end made outside the loop"),
             ("a method that changes an end, in an expression", "        r.receive( from, t );\n        HOLDS(",
              "        HOLDS( r.receive( from, t ) == Strong::pub( 0 ) );\n        HOLDS(", "a method that is not const"),
-            ("runs of other ends than the file's", "HOLDS( w.sealed_once( Strong::key() ) );", "HOLDS( true );\n  }\n  for ( const Run<Receiver, Sender>& v : runs<Receiver, Sender>() ) {\n    HOLDS( true );",
+            ("runs of other ends than the file's", "HOLDS( w.sealed_once( Strong::key() ) );", "HOLDS( true );\n  }\n  for ( const Run<Post::Receiver, Post::Sender>& v : runs<Post::Receiver, Post::Sender>() ) {\n    HOLDS( true );",
              "runs of other ends"),
             ("a literal whose width nothing says", "HOLDS( w.sealed_once( Strong::key() ) );", "HOLDS( 1 );", "a literal whose width"),
             ("a term made other than by term.h's functions", "HOLDS( w.sealed_once( Strong::key() ) );",
@@ -3651,14 +3690,14 @@ def exchange_claims_cases():
              span, span.replace("#include \"runs.h\"\n", "#include \"runs.h\"\nnamespace q { inline void HOLDS( bool holds ) { (void)holds; } }\n")
              .replace("HOLDS( w.sealed_once( Strong::key() ) );", "q::HOLDS( w.sealed_once( Strong::key() ) );"), "REFUSED"),
             ("a cast in an exchange's claim (was read as nothing: docs/QUEUE.md item 69)",
-             "      for ( uint64_t from : all<uint64_t>() ) {\n        Receiver r = w.b();\n        r.receive( from, t );\n        HOLDS( r == w.b() );",
-             "      for ( uint64_t from : all<uint64_t>() ) {\n        Receiver r = w.b();\n        r.receive( from, t );\n        HOLDS( static_cast<uint8_t>( from ) != 7 || from < 1000 );",
+             "      for ( uint64_t from : all<uint64_t>() ) {\n        Post::Receiver r = w.b();\n        r.receive( from, t );\n        HOLDS( r == w.b() );",
+             "      for ( uint64_t from : all<uint64_t>() ) {\n        Post::Receiver r = w.b();\n        r.receive( from, t );\n        HOLDS( static_cast<uint8_t>( from ) != 7 || from < 1000 );",
              "a conversion of"),
             ("a literal made a bool, compared with a number (was read as the literal: item 69's review)",
              "HOLDS( r.last() == Strong::pub( 7 ) && r.replies_to() == 5 );",
              "HOLDS( r.last() == Strong::pub( 7 ) && r.replies_to() == (bool)5 );", "a conversion of"),
-            ("a loop over all<bool>() in an exchange's claims (not yet)", "      for ( uint64_t from : all<uint64_t>() ) {\n        Receiver r = w.b();\n        r.receive( from, t );\n        HOLDS( r == w.b() );",
-             "      for ( bool from : all<bool>() ) {\n        Receiver r = w.b();\n        r.receive( 1, t );\n        HOLDS( from || r == w.b() );", "not yet: a bool")]:
+            ("a loop over all<bool>() in an exchange's claims (not yet)", "      for ( uint64_t from : all<uint64_t>() ) {\n        Post::Receiver r = w.b();\n        r.receive( from, t );\n        HOLDS( r == w.b() );",
+             "      for ( bool from : all<bool>() ) {\n        Post::Receiver r = w.b();\n        r.receive( 1, t );\n        HOLDS( from || r == w.b() );", "not yet: a bool")]:
         assert real.count(old) == 1, name
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "Sender_Receiver.claims.cpp")
@@ -3879,13 +3918,13 @@ def frames_cases():
     with tempfile.TemporaryDirectory() as d:
         gen = os.path.join(d, "gen")
         peek = os.path.join(d, "peeking.h")
-        open(peek, "w").write(open(os.path.join(sample, "frames", "sender.h")).read()
+        open(peek, "w").write(at_file_scope(open(os.path.join(sample, "frames", "sender.h")).read())
                               .replace('#include "../strong/term.h"', '#include "%s/strong/term.h"\n#include "%s/strong/subarray.h"' % (sample, sample))
                               .replace("class FramedSender", "class Peeking").replace("FramedSender()", "Peeking()")
                               .replace("  bool invariant() const", "  void peek( [[maybe_unused]] Strong::subarray<const unsigned char*> in ) noexcept {}\n\n  bool invariant() const"))
         # (planted beside the Fable review of 2c30391, finding 1: an end over Strong::Frames whose act says pre)
         expecting = os.path.join(d, "expecting.h")
-        open(expecting, "w").write(open(os.path.join(sample, "frames", "sender.h")).read()
+        open(expecting, "w").write(at_file_scope(open(os.path.join(sample, "frames", "sender.h")).read())
                                    .replace('#include "../strong/term.h"', '#include "%s/strong/term.h"' % sample)
                                    .replace("class FramedSender", "class Expecting").replace("FramedSender()", "Expecting()")
                                    .replace("void act( [[maybe_unused]] const Strong::Term& given ) noexcept",
@@ -3893,7 +3932,8 @@ def frames_cases():
         for f, c in (("frames/sender.h", "FramedSender"), ("frames/receiver.h", "FramedReceiver"), ("exchange/sender.h", "Sender"), (peek, "Peeking"),
                      (expecting, "Expecting"),
                      ("frames/red/leak.h", "FramedLeak"), ("frames/fields.h", "Fields")):
-            r = subprocess.run([sys.executable, os.path.join(HERE, "prooc.py"), os.path.join(sample, f), "--class", c, "--as", c,
+            cxx = {"FramedSender": "Framed::FramedSender", "FramedReceiver": "Framed::FramedReceiver", "Sender": "Post::Sender"}.get(c, c)
+            r = subprocess.run([sys.executable, os.path.join(HERE, "prooc.py"), os.path.join(sample, f), "--class", cxx, "--as", c,
                                 "--invariant-may-be-absent", "-o", gen], capture_output=True, text=True, cwd=HERE)
             check("frames: the generator reads %s" % c, r.returncode == 0, (r.stdout + r.stderr)[-300:])
         for a, expect, code in (("FramedSender", "exchange: wrote", 0),
@@ -3939,7 +3979,7 @@ def frames_cases():
         os.makedirs(os.path.join(d, "inc"))
         for f in ("frames.h", "term.h", "subarray.h"):     # (the trusted files, as the system's: INCLUDE)
             shutil.copy(os.path.join(HERE, "trusted", f), os.path.join(d, "inc", f))
-        open(os.path.join(p, "strong", "sender.h"), "w").write(open(os.path.join(sample, "frames", "sender.h")).read()
+        open(os.path.join(p, "strong", "sender.h"), "w").write(at_file_scope(open(os.path.join(sample, "frames", "sender.h")).read())
                                                                .replace('#include "../strong/term.h"', '#include "term.h"'))
         for name, bypass, code, expect in (("through the wrapper alone: accepted", "", 0, "lint: ok"),
                                            ("the end's act called beside the wrapper: refused", "(void)s.act( Strong::pub( 2 ) );", 1,
@@ -4037,7 +4077,7 @@ ACT
   bool invariant() const { return true; }
 
 private:
-  FramedSender inner;
+  Framed::FramedSender inner;
 };
 """
 
@@ -4097,7 +4137,7 @@ def one_end_cases():
         os.makedirs(os.path.join(d, "inc"))
         for f in ("term.h", "subarray.h"):     # (the trusted files, as the system's: INCLUDE)
             shutil.copy(os.path.join(HERE, "trusted", f), os.path.join(d, "inc", f))
-        open(os.path.join(p, "strong", "sender.h"), "w").write(open(os.path.join(HERE, "sample", "exchange", "sender.h")).read()
+        open(os.path.join(p, "strong", "sender.h"), "w").write(at_file_scope(open(os.path.join(HERE, "sample", "exchange", "sender.h")).read())
                                                                .replace('#include "../strong/', '#include "'))
         copy = "Sender c = s; (void)c.act( Strong::pub( 2 ) );"
         for name, decls, bypass, where, code, expect in (
@@ -4746,6 +4786,75 @@ def keyed_reads():
 keyed_reads.untraced = True      # (it runs strace, which cannot run under the strace a keyed case runs under: never keyed)
 
 
+def domains_agree():
+    """domains.py, the tools' reading of which names are one domain: what the tools ask of it, on the
+    prover's own names and on a directory made for it. No Lean."""
+    import domains
+    here = os.getcwd()
+    os.chdir(HERE)
+    try:
+        def ask(*words, stdin=""):
+            r = subprocess.run([sys.executable, os.path.join(HERE, "domains.py")] + list(words), input=stdin, capture_output=True, text=True,
+                               env={k: v for k, v in os.environ.items() if k != "NAMES"})
+            return r.returncode, r.stdout.strip()
+        for what, words, stdin, want in (
+                ("an exchange is of its ends' domain", ["members", "Post"], "", (0, "Head Sender Receiver Sender_Receiver")),
+                ("`::imp` is inside its domain", ["members", "Measure"], "", (0, "imp_greater greater")),
+                ("a name in no namespace is a domain of one, by its own name", ["members", "Gauge"], "", (0, "Gauge")),
+                ("to prove a domain: its members, and before them what they use", ["run", "Measure"], "", (0, "Bounds imp_greater greater")),
+                ("who uses a domain", ["users", "Jars"], "", (0, "pour")),
+                ("the domains a change touched: a from/ file, a sample's header, a proof; what is no domain's is not named",
+                 ["touched"], "prover/from/Jar\nprover/sample/exchange/head.h\nprover/proofs/GaugeProof.lean\ndocs/QUEUE.md\n", (0, "Gauge Jars Post")),
+                ("a change to the prover's own text reaches every domain: said by a line `*`", ["touched"], "prover/reader.py\n", (0, "*"))):
+            got = ask(*words, stdin=stdin)
+            check("domains: %s (%s)" % (what, " ".join(words)), got == want, repr(got))
+        got = ask("members", "Jar")
+        check("domains: a member's name is no domain: refused, saying which are (members Jar)", got[0] == 2 and "Jar: no domain: the domains are:" in got[1], repr(got))
+        # (a directory of its own: what the prover's own names do not show; the independent review of 2026-12-30, 3)
+        with tempfile.TemporaryDirectory() as d:
+            for sub in ("from", "claims", "gen"):
+                os.mkdir(os.path.join(d, sub))
+            for name, text in (("from/A", "a.h\n"), ("from/B", "b.h\n"), ("claims/B.claims.cpp", ""), ("gen/BClaims.uses", "AModel\n"),
+                               ("from/C", "c.h\nuses A B\n"), ("from/Jars", "j.h\n"), ("from/Jar", "j.h class Jars::Jar\n")):
+                open(os.path.join(d, name), "w").write(text)
+
+            def there(names, *words):
+                r = subprocess.run([sys.executable, os.path.join(HERE, "domains.py")] + list(words), capture_output=True, text=True, cwd=d, env=dict(os.environ, NAMES=names))
+                return r.returncode, r.stdout.strip()
+            got = there("A B C", "users", "A")
+            check("domains: a claims file is a user too (gen/BClaims.uses names A), and `uses A B` is two uses (users A)", got == (0, "B C"), repr(got))
+            got = there("Jars Jar", "list")
+            check("domains: a name in no namespace called as a namespace of other names is: refused, two domains with one word",
+                  got[0] == 2 and "Jars: a name in no namespace, and a namespace of other names" in got[1], repr(got))
+    finally:
+        os.chdir(here)
+
+
+def check_names_a_unit():
+    """tools/check.sh takes a domain as its unit: with no word it refuses to start (until 2026-12-30 it was the
+    whole check, and a second repository's proofs), the whole is asked for by name, and a word that is no
+    domain is refused with the list. No Lean: each is refused before anything runs."""
+    sh = os.path.join(HERE, "..", "tools", "check.sh")
+    if not os.path.isfile(sh):      # (a copy of prover/ alone, as a consumer keeps: the tool is not there to hold)
+        check("check.sh: not beside this prover (a copy of prover/ alone): nothing to hold", True)
+        return
+
+    def ask(*words):
+        r = subprocess.run(["sh", sh] + list(words), capture_output=True, text=True, env=dict(os.environ, PYTHON=sys.executable, LEAN=LEAN))
+        return r.returncode, (r.stdout + r.stderr).strip()
+    got = ask()
+    check("check.sh: with no word: refused, a domain or the whole is named",
+          got == (2, "check: cannot start: name a domain (tools/check.sh DOMAIN...; tools/check.sh --domains lists them), or ask for the whole by name (tools/check.sh --whole)"), repr(got))
+    got = ask("--whole", "Jars")
+    check("check.sh: --whole with a domain: refused", got[0] == 2 and "--whole takes no domain" in got[1], repr(got))
+    got = ask("Jar")
+    check("check.sh: a member's name is no domain: refused, with the domains", got[0] == 2 and "Jar: no domain: the domains are:" in got[1] and " Jars " in got[1], repr(got))
+    got = ask("--lite", "Jars")
+    check("check.sh: a domain after another mode's word: refused", got[0] == 2 and "a domain is named alone" in got[1], repr(got))
+    got = ask("--domains")
+    check("check.sh --domains: each domain and its members", got[0] == 0 and "Jars: fits Jar" in got[1].split("\n") and "Gauge: Gauge" in got[1].split("\n"), repr(got)[:300])
+
+
 def judge_order():
     """prove_many.py (the judge, side by side): a class waits for each class whose Lean it imports or
     that it uses, and for every class before it where an import is of none it knows."""
@@ -5241,7 +5350,8 @@ def one_walk():
             src = {"Sender": "exchange/sender.h", "Receiver": "exchange/receiver.h",
                    "FramedSender": "frames/sender.h", "FramedReceiver": "frames/receiver.h"}
             r = subprocess.run([sys.executable, os.path.join(work, "exchange_claims.py"), os.path.join(work, "claims", x + ".claims.cpp"),
-                                "--ends", ea, eb, *more, "--file", "%s=%s" % (ea, os.path.join(work, "sample", src[ea])),
+                                "--ends", ea, eb, *more, "--named", "%s=%s::%s" % (ea, "Post" if ea == "Sender" else "Framed", ea),
+                                "--named", "%s=%s::%s" % (eb, "Post" if ea == "Sender" else "Framed", eb), "--file", "%s=%s" % (ea, os.path.join(work, "sample", src[ea])),
                                 "--file", "%s=%s" % (eb, os.path.join(work, "sample", src[eb])),
                                 "-I" + os.path.join(work, "model"), "-I" + os.path.join(work, "sample"), "-o", g],
                                capture_output=True, text=True, env=env)
@@ -5862,7 +5972,15 @@ elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every c
     CASES.append(domain_cases)
     CASES.append(keyed_reads)
     CASES.append(judge_order)
+    CASES.append(domains_agree)
+    CASES.append(check_names_a_unit)
     RED = [c for c in RED if names & set(c[1].split())]
+elif sys.argv[1:2] == ["--domain"]:   # tools/check.sh DOMAIN...: the red cases of its members (NAME...), and no other case
+    names = set(sys.argv[2:])
+    RED = [c for c in RED if names & set(c[1].split())]
+    if not RED:     # (said, not passed over: a domain may have none yet)
+        print("test_prooc: no red case names %s" % " ".join(sorted(names)))
+        sys.exit(0)
 elif "ONLY" in os.environ:      # (no group above: refused, as CASE is below; it ran every case, silently, and a group mistyped passed as the suite)
     print("test_prooc: cannot start: ONLY: no group is named %r (the groups: each ONLY == \"...\" at the end of prover/test_prooc.py)" % os.environ["ONLY"])
     sys.exit(2)
@@ -5926,6 +6044,8 @@ else:
     CASES.append(fable3_check_sh)
     CASES.append(keyed_reads)
     CASES.append(judge_order)
+    CASES.append(domains_agree)
+    CASES.append(check_names_a_unit)
 cases = [(f.__name__, f) for f in CASES] + red_cases()
 # CASE="WORD...": of the cases chosen above, only those whose name (as the last lines print it) has one
 # of the words; a word in no name is refused, so a name mistyped never passes over nothing. Taken out of

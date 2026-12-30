@@ -3,7 +3,9 @@
 # what they said? It proves every class of the prover's own (model/, sample/), and then nothing
 # under gen/ may differ from what is committed. Quick (about two minutes); the full judgment of a
 # change is this, then test_prooc.py, then the project's tools/check.sh.
-#     LEAN=... PYTHON=... sh prover/judge.sh [--interpreted]
+#     LEAN=... PYTHON=... sh prover/judge.sh [--interpreted] [DOMAIN...]
+# DOMAIN...: those domains alone (prover/domains.py list names them): their members, and what they use
+# before them. With none, every class: said in the last line, which was it.
 # --interpreted: the compiled audit is held as well to the audit as Lean interprets its text, on every
 # proof audited (a run of Lean each, 99 of them, that no key covers). The whole
 # check gives it (tools/check.sh with no word: a pre-release's; the owner, 2026-12-29: "can that be done
@@ -21,15 +23,20 @@ if [ "$1" = --audit ]; then     # --audit build/C.audit: the interpreted audit o
     [ "$r" = 0 ] || { echo "judge: FAIL: the compiled audit and the interpreted one differ on $c ($2)"; exit 1; }
     exit 0
 fi
+interp=""; [ "$1" != --interpreted ] || { interp=--interpreted; shift; }
 case "$1" in
-    ""|--interpreted) ;;
-    *) echo "judge: cannot start: $1 is not --interpreted"; exit 2 ;;
+    -*) echo "judge: cannot start: $1 is not --interpreted, nor a domain (prover/domains.py list)"; exit 2 ;;
 esac
 # (each class after what it uses, in one run: a class it uses is proved in the run that proves it, prove.sh)
 fail() { tail -n 5 build/judge.log; echo "judge: FAIL: a class of the prover's own is no longer proved"; exit 1; }
 CLASSES="Gauge Tally Bits Zeros Ration Fuse Frame Stamp Mark Keeper Label Opener Score Board Shelf Percent Dial Histogram Checksum frame_begins bounded_of Tank Latest Inbox Latch fits Jar Water Tray Station Bounds larger Pile Lowest smaller least_or_throw imp_greater greater Holder Gather Clerk Meter Seats Line Digits Envelope Kept Courier Twice Head Fields Sender Receiver Sender_Receiver FramedSender FramedReceiver FramedSender_FramedReceiver Porter Lamp Key append decimal_digits append_number pour Piece quick Tags Mix"
 # Each class in a process of its own, side by side, after what it imports (prove_many.py: what it
 # prints and where it stops are one run's); JUDGE_JOBS=1: one run of prove.sh, one class after another.
+of="every class"
+if [ $# -gt 0 ]; then     # (the domains named: their members, and what they use, in the order above)
+    of="the domains $*"
+    CLASSES=$("$PYTHON" domains.py run "$@") || { echo "$CLASSES"; exit 2; }
+fi
 if [ "${JUDGE_JOBS:-0}" = 1 ]; then
     sh prove.sh $CLASSES > build/judge.log 2>&1 || fail
 else
@@ -39,7 +46,7 @@ fi
 # the audit as Lean interprets its text, on every proof audited above: the two say the same, word for word.
 # Each proof's at once, as many at a time as the machine has cores (JUDGE_JOBS says otherwise), each
 # by this script run again for it alone (--audit, above).
-if [ "$1" = --interpreted ]; then
+if [ -n "$interp" ]; then
     jobs=${JUDGE_JOBS:-0}; [ "$jobs" != 0 ] || jobs=$(getconf _NPROCESSORS_ONLN)
     n=$(ls build/*.audit | wc -l)
     ls build/*.audit | xargs -P "$jobs" -n 1 sh "$PWD/judge.sh" --audit || { echo "judge: FAIL: the compiled audit and the interpreted one differ (above)"; exit 1; }
@@ -49,4 +56,4 @@ else
 fi
 changed=$(git status --porcelain -- gen)
 [ -z "$changed" ] || { echo "$changed" | head -n 10; echo "judge: FAIL: what is generated differs from what is committed (git diff -- prover/gen)"; exit 1; }
-echo "judge: ok: $(grep -c '^PROVED' build/judge.log) proved ($(grep -c '^READING .*: reading checked' build/judge.log) readings checked by the kernel, the rest trusted: prover/build/judge.log, READING), gen/ is as committed; $interpreted"
+echo "judge: ok: $(grep -c '^PROVED' build/judge.log) proved ($(grep -c '^READING .*: reading checked' build/judge.log) readings checked by the kernel, the rest trusted: prover/build/judge.log, READING), gen/ is as committed; $interpreted; of $of"

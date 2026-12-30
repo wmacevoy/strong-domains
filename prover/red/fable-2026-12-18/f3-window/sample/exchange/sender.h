@@ -19,6 +19,8 @@
 #include "../strong/subarray.h"
 #include "../strong/term.h"
 
+namespace Post {
+
 class Sender
 {
 public:
@@ -96,3 +98,5 @@ private:
   uint64_t count;
   unsigned char low[1];
 };
+
+}
