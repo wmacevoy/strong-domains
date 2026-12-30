@@ -4815,6 +4815,70 @@ def keyed_reads():
 keyed_reads.untraced = True      # (it runs strace, which cannot run under the strace a keyed case runs under: never keyed)
 
 
+def domains_agree():
+    """domains.py (the tools' reading of which names are one domain) says what prove.sh's domain_of says,
+    of every name with a from/ file: prove.sh's own awk line is run, so the two cannot part unseen. And
+    what the tools ask of it, on the prover's own names. No Lean."""
+    import domains
+    text = open(os.path.join(HERE, "prove.sh")).read()
+    m = re.search(r"^domain_of\(\) \{\n.*\n    awk '([^'\n]*)' \"from/\$1\"\n\}$", text, re.M)
+    check("domains: prove.sh's domain_of is one awk line of from/NAME", m is not None)
+    here = os.getcwd()
+    os.chdir(HERE)
+    try:
+        differ = []
+        for n in sorted(os.listdir("from")) if m else []:
+            sh = subprocess.run(["awk", m.group(1), os.path.join("from", n)], capture_output=True, text=True).stdout.strip()
+            if sh != domains.namespace_of(n):
+                differ.append("%s: prove.sh %r, domains.py %r" % (n, sh, domains.namespace_of(n)))
+        check("domains: of each of from/'s %d names, domains.py's namespace is prove.sh's domain_of" % len(os.listdir("from")), not differ, "; ".join(differ[:5]))
+
+        def ask(*words, stdin=""):
+            r = subprocess.run([sys.executable, os.path.join(HERE, "domains.py")] + list(words), input=stdin, capture_output=True, text=True,
+                               env={k: v for k, v in os.environ.items() if k != "NAMES"})
+            return r.returncode, r.stdout.strip()
+        for what, words, stdin, want in (
+                ("an exchange is of its ends' domain", ["members", "Post"], "", (0, "Head Sender Receiver Sender_Receiver")),
+                ("`::imp` is inside its domain", ["members", "Measure"], "", (0, "imp_greater greater")),
+                ("a name in no namespace is a domain of one, by its own name", ["members", "Gauge"], "", (0, "Gauge")),
+                ("to prove a domain: its members, and before them what they use", ["run", "Measure"], "", (0, "Bounds imp_greater greater")),
+                ("who uses a domain", ["users", "Jars"], "", (0, "pour")),
+                ("the domains a change touched: a from/ file, a sample's header, a proof; what is no domain's is not named",
+                 ["touched"], "prover/from/Jar\nprover/sample/exchange/head.h\nprover/proofs/GaugeProof.lean\ndocs/QUEUE.md\n", (0, "Gauge Jars Post")),
+                ("a change to the prover's own text reaches every domain: said by a line `*`", ["touched"], "prover/reader.py\n", (0, "*"))):
+            got = ask(*words, stdin=stdin)
+            check("domains: %s (%s)" % (what, " ".join(words)), got == want, repr(got))
+        got = ask("members", "Jar")
+        check("domains: a member's name is no domain: refused, saying which are (members Jar)", got[0] == 2 and "Jar: no domain: the domains are:" in got[1], repr(got))
+    finally:
+        os.chdir(here)
+
+
+def check_names_a_unit():
+    """tools/check.sh takes a domain as its unit: with no word it refuses to start (until 2026-12-30 it was the
+    whole check, and a second repository's proofs), the whole is asked for by name, and a word that is no
+    domain is refused with the list. No Lean: each is refused before anything runs."""
+    sh = os.path.join(HERE, "..", "tools", "check.sh")
+    if not os.path.isfile(sh):      # (a copy of prover/ alone, as a consumer keeps: the tool is not there to hold)
+        check("check.sh: not beside this prover (a copy of prover/ alone): nothing to hold", True)
+        return
+
+    def ask(*words):
+        r = subprocess.run(["sh", sh] + list(words), capture_output=True, text=True, env=dict(os.environ, PYTHON=sys.executable, LEAN=LEAN))
+        return r.returncode, (r.stdout + r.stderr).strip()
+    got = ask()
+    check("check.sh: with no word: refused, a domain or the whole is named",
+          got == (2, "check: cannot start: name a domain (tools/check.sh DOMAIN...; tools/check.sh --domains lists them), or ask for the whole by name (tools/check.sh --whole)"), repr(got))
+    got = ask("--whole", "Jars")
+    check("check.sh: --whole with a domain: refused", got[0] == 2 and "--whole takes no domain" in got[1], repr(got))
+    got = ask("Jar")
+    check("check.sh: a member's name is no domain: refused, with the domains", got[0] == 2 and "Jar: no domain: the domains are:" in got[1] and " Jars " in got[1], repr(got))
+    got = ask("--lite", "Jars")
+    check("check.sh: a domain after another mode's word: refused", got[0] == 2 and "a domain is named alone" in got[1], repr(got))
+    got = ask("--domains")
+    check("check.sh --domains: each domain and its members", got[0] == 0 and "Jars: fits Jar" in got[1].split("\n") and "Gauge: Gauge" in got[1].split("\n"), repr(got)[:300])
+
+
 def judge_order():
     """prove_many.py (the judge, side by side): a class waits for each class whose Lean it imports or
     that it uses, and for every class before it where an import is of none it knows."""
@@ -5960,7 +6024,15 @@ elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every c
     CASES.append(domain_cases)
     CASES.append(keyed_reads)
     CASES.append(judge_order)
+    CASES.append(domains_agree)
+    CASES.append(check_names_a_unit)
     RED = [c for c in RED if names & set(c[1].split())]
+elif sys.argv[1:2] == ["--domain"]:   # tools/check.sh DOMAIN...: the red cases of its members (NAME...), and no other case
+    names = set(sys.argv[2:])
+    RED = [c for c in RED if names & set(c[1].split())]
+    if not RED:     # (said, not passed over: a domain may have none yet)
+        print("test_prooc: no red case names %s" % " ".join(sorted(names)))
+        sys.exit(0)
 elif "ONLY" in os.environ:      # (no group above: refused, as CASE is below; it ran every case, silently, and a group mistyped passed as the suite)
     print("test_prooc: cannot start: ONLY: no group is named %r (the groups: each ONLY == \"...\" at the end of prover/test_prooc.py)" % os.environ["ONLY"])
     sys.exit(2)
@@ -6024,6 +6096,8 @@ else:
     CASES.append(fable3_check_sh)
     CASES.append(keyed_reads)
     CASES.append(judge_order)
+    CASES.append(domains_agree)
+    CASES.append(check_names_a_unit)
 cases = [(f.__name__, f) for f in CASES] + red_cases()
 # CASE="WORD...": of the cases chosen above, only those whose name (as the last lines print it) has one
 # of the words; a word in no name is refused, so a name mistyped never passes over nothing. Taken out of

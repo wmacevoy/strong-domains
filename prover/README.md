@@ -1662,6 +1662,9 @@ No word declares the set: the namespace is the declaration.
   every member's model.
 - **From outside**, a user (`uses U` in `from/C`, U of another domain) reasons from U's laws alone
   (`gen/ULaws.lean`), never from its model or a proof. A U that states no laws is refused there.
+  A claim is a user too: what a claims file says of a class or function of another domain is owed over
+  that one's laws (`claims.py --outside`; `sample/hello-laws`: spread's claims call `max`, and their
+  proof rests on `max_is_the_larger` alone), and refused if it states none.
 - **A constraint, not a list read afterwards.** For each name `prove.sh` stages a directory
   (`build/.domain.*`, removed after) holding: the domain's members reached so far in the run (their
   generated Lean and proofs, compiled), the law file alone of each outside domain it uses, and the
@@ -1683,7 +1686,11 @@ The prover's own samples: `Jars` (`fits`, `Jar`; `pour` uses `Jar` from outside,
 `Receiver` and their exchange, `sample/exchange/`), `Framed` (`FramedSender`, `FramedReceiver`, their
 exchange and `Porter`, `sample/frames/` and `sample/porter/`); every other sample is a domain of one.
 Red cases: `test_prooc.py`, "the domain alone:" (a proof importing a model of another domain, a user
-importing a model beside the laws, a used class of another domain with no laws, an exchange across two domains).
+importing a model beside the laws, a used class of another domain with no laws, an exchange across two domains,
+a claim that names another domain's function with and without laws).
+The tools take the domain as their unit by the same reading (`domains.py`: `list`, `members`, `run`,
+`users`, `touched`; held to `prove.sh`'s by `domains_agree`): `judge.sh DOMAIN...`, `tools/check.sh DOMAIN...`,
+`test_prooc.py --domain NAME...` (the red cases that name a member), and `tools/touched.sh` for what a diff touched.
 Not held by the constraint, and said (docs/QUEUE.md item 154): `draft.py`'s tries run in `build/`,
 where every name's compiled Lean is (what it writes is then checked in the stage); the readers are
 handed every class before in the run; the seal hides the checkout, not other files of the machine.

@@ -10,9 +10,11 @@
 # exits 0. Each turn: git fetch; if origin/green is origin/main, it says so and exits 0. Else, in a clone
 # of its own (build/green/work, kept with its build/ from one run to the next) at origin/main's commit:
 #     ./se --doctor
-#     tools/check.sh --narrow         with no NAME: tools/check.sh has no way to derive, from the commits
-#                                     since green, the samples, classes and lessons they touched, so no
-#                                     proof is run here; the merger ran those of the change (CONTRIBUTING.md)
+#     tools/check.sh --narrow NAME... the NAMEs: every member of each domain whose own text the commits
+#                                     since green touched (tools/touched.sh, by prover/domains.py), so that
+#                                     their proofs and red cases are run here, behind the merge; none where
+#                                     no domain's text changed. (Until 2026-12-30 always with no NAME: no proof
+#                                     was run here.) A lesson's class is not derived: the merger ran it (CONTRIBUTING.md)
 #     tools/check.sh --consumers      where prover/ differs from green's, with BASE = green: each consumer's
 #                                     classes at its pin read by the prover at green and at this commit
 #     tools/check.sh --gosh, --goshlib    each consumer the consumers lane says is not read as it was: its
@@ -79,7 +81,10 @@ while :; do
     # (the narrow check runs the ingress cases where ingress.py or a sample differs from origin/main, which
     # in the clone is this commit: said here, of what changed since green)
     ingress=""; git diff --quiet "$base" "$main" -- prover/ingress.py prover/sample || ingress=1
-    run narrow env ${ingress:+NARROW_INGRESS=1} tools/check.sh --narrow || red "$short" "$base" "tools/check.sh --narrow: $(tail -n 1 "$LOGS/narrow.log")"
+    # (the names of the domains touched since green, by the commit's own tools: what is proved here, not only read)
+    names=$(cd "$WORK" && PYTHON=$PYTHON sh tools/touched.sh "$base" "$main" 2> "$LOGS/touched.log") || red "$short" "$base" "tools/touched.sh: $(tail -n 1 "$LOGS/touched.log")"
+    cat "$LOGS/touched.log" | sed 's/^/green: /'
+    run narrow env ${ingress:+NARROW_INGRESS=1} tools/check.sh --narrow $names || red "$short" "$base" "tools/check.sh --narrow $names: $(tail -n 1 "$LOGS/narrow.log")"
     if ! git diff --quiet "$base" "$main" -- prover; then
         if ! run consumers env BASE="$base" tools/check.sh --consumers; then
             # What is owed, as tools/gate.sh reads it: a consumer named as not read as it was is paid by

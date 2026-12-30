@@ -4,7 +4,17 @@
 # at the commit tools/gosh.commit names, from the checkout beside this project. Success prints "check: PASS". It refuses to start without what it
 # needs (SE1/T2).
 #
-#     tools/check.sh             everything: the prover's own tests, and gosh's proofs by this prover
+# The unit of work is the domain (a namespace: prover/README.md, *The unit is the domain*), and so is the
+# unit of this check: say which. With no word it refuses to start, saying how to list them.
+#
+#     tools/check.sh DOMAIN...   those domains' whole check, and nothing else: each member read and proved
+#                                (after what it uses, whose laws are all it sees), what is generated of
+#                                them as committed, and the red cases that name a member. It says which
+#                                domains use these and were not run: theirs is owed where a boundary or
+#                                a claim changed (the neighbours' check). The domains: tools/check.sh --domains
+#     tools/check.sh --domains   each domain of the prover's own and its members (prover/domains.py list)
+#     tools/check.sh --whole     everything: the prover's own tests, and gosh's proofs by this prover (a
+#                                pre-release's check, and a pin move's; the plain command until 2026-12-30)
 #     tools/check.sh --narrow [NAME...]  what a merge is held to: every class of the prover's own read
 #                                again (no Lean) and gen/ as committed; the suite's cases with no Lean;
 #                                and the proofs and red cases of each NAME changed (a sample, a class of
@@ -58,7 +68,7 @@
 set -e
 cd "$(dirname "$0")/.."
 MODE=heavy
-NAMES=""
+NAMES=""; DOMAINS=""; WHOLE=""
 for a in "$@"; do
     case "$a" in
         --lite) MODE=lite ;;
@@ -67,11 +77,19 @@ for a in "$@"; do
         --goshlib) MODE=goshlib ;;
         --consumers) MODE=consumers ;;
         --narrow) MODE=narrow ;;
-        -*) echo "check: cannot start: $a is not --narrow, --lite, --gosh, --gosh-lint, --goshlib or --consumers"; exit 2 ;;
-        *) [ "$MODE" = narrow ] || { echo "check: cannot start: $a: a name is given only after --narrow"; exit 2; }
-           NAMES="$NAMES $a" ;;
+        --whole) MODE=heavy; WHOLE=1 ;;
+        --domains) MODE=domains ;;
+        -*) echo "check: cannot start: $a is not a domain (tools/check.sh --domains lists them), --whole, --narrow, --lite, --gosh, --gosh-lint, --goshlib or --consumers"; exit 2 ;;
+        *) case "$MODE" in
+               narrow) NAMES="$NAMES $a" ;;
+               heavy|domain) [ -z "$WHOLE" ] || { echo "check: cannot start: $a: --whole takes no domain: it is every one"; exit 2; }
+                             MODE=domain; DOMAINS="$DOMAINS $a" ;;
+               *) echo "check: cannot start: $a: a domain is named alone (tools/check.sh DOMAIN...), a NAME after --narrow"; exit 2 ;;
+           esac ;;
     esac
 done
+# (the plain command was the whole check, and gosh's proofs, until 2026-12-30: the default taught the widest unit)
+[ "$MODE" != heavy ] || [ -n "$WHOLE" ] || { echo "check: cannot start: name a domain (tools/check.sh DOMAIN...; tools/check.sh --domains lists them), or ask for the whole by name (tools/check.sh --whole)"; exit 2; }
 LEAN_VERSION=4.36.0
 : "${LEAN:=$PWD/.tools/lean-$LEAN_VERSION-linux/bin/lean}" "${PYTHON:=$PWD/.pixi/envs/default/bin/python}" "${GOSH:=$PWD/../gosh}" "${GOSHLIB:=$PWD/../goshlib}"
 export LEAN PYTHON
@@ -273,6 +291,35 @@ consumers_lane() {
     return $consumers_rc
 }
 
+if [ "$MODE" = domains ]; then
+    (cd prover && "$PYTHON" domains.py list)
+    exit 0
+fi
+if [ "$MODE" = domain ]; then
+    # A domain's whole check, and nothing wider (the inner ring: it can only refuse; SE1/D15): its
+    # members read and proved in one run of prove.sh, each after what it uses; what that writes under
+    # gen/ as committed; the red cases that name a member. Verdicts kept as --narrow keeps them (the store).
+    start=$(date +%s)
+    mkdir -p build
+    members=$(cd prover && "$PYTHON" domains.py members $DOMAINS) || { echo "$members"; exit 2; }
+    run=$(cd prover && "$PYTHON" domains.py run $DOMAINS)
+    users=$(cd prover && "$PYTHON" domains.py users $DOMAINS)
+    notrun="none"; [ -z "$users" ] || notrun="$users (tools/check.sh $users: owed where its boundary or a claim changed)"
+    [ -n "$PROOF_STORE" ] || [ "${PROOF_CACHE:-on}" = off ] || { PROOF_STORE=$PWD/build/store; mkdir -p "$PROOF_STORE"; export PROOF_STORE; }
+    (cd prover && PATH="$(dirname "$LEAN"):$PATH" SUBJECT=$PWD/sample sh prove.sh $run) > build/domain-prove.log 2>&1 \
+        || { tail -n 8 build/domain-prove.log; echo "check: FAIL:$DOMAINS: not proved (log: build/domain-prove.log)"; exit 1; }
+    for n in $members; do
+        grep -q "^PROVED $n[:,]" build/domain-prove.log || { echo "check: FAIL:$DOMAINS: no line PROVED $n (log: build/domain-prove.log)"; exit 1; }
+    done
+    changed=$(git status --porcelain -- prover/gen)
+    [ -z "$changed" ] || { echo "$changed" | head -n 10; echo "check: FAIL:$DOMAINS: what is generated differs from what is committed (git diff -- prover/gen)"; exit 1; }
+    echo "domain:$DOMAINS: proved ($(echo $members | wc -w) members: $members; with what they use, $(echo $run | wc -w) names in the run), gen/ as committed ($(( $(date +%s) - start )) s)"
+    PATH="$(dirname "$LEAN"):$PATH" "$PYTHON" prover/test_prooc.py --domain $members > build/domain-tests.log 2>&1 \
+        || { grep FAIL build/domain-tests.log | tail -n 10; echo "check: FAIL:$DOMAINS: its red cases (log: build/domain-tests.log)"; exit 1; }
+    echo "domain:$DOMAINS: its red cases: $(tail -n 1 build/domain-tests.log) ($(grep -c -E '^(ok|hit) ' build/domain-tests.log) cases: build/domain-tests.log)"
+    echo "check: PASS (the domain$DOMAINS, $(( $(date +%s) - start )) s; NOT run: the domains that use it: $notrun; the prover's own check, which a change to the prover owes (--narrow); the whole (--whole))"
+    exit 0
+fi
 if [ "$MODE" = narrow ]; then
     # What a merge is held to (the owner, 2026-12-13: "yes, narrow check per merge, full at pin moves"):
     # (1) every class, claims file and exchange (since 2026-12-30) of the prover's own read again, no Lean, and what is generated
@@ -354,7 +401,7 @@ if [ "$MODE" = narrow ]; then
 fi
 if [ "$MODE" = lite ]; then
     prover_lane
-    echo "check: PASS (lite: the prover's own tests; NOT run: gosh's proofs by this prover. The whole check is tools/check.sh)"
+    echo "check: PASS (lite: the prover's own tests; NOT run: gosh's proofs by this prover. The whole check is tools/check.sh --whole)"
     exit 0
 fi
 mkdir -p build
