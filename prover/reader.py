@@ -25,7 +25,7 @@ from claims_reader import bare as bare_type, held, key as cursor_key, only_child
 import statement
 from cxxtypes import ABI_V4, OPTIONS, OWN, READ, USED, BytesT, CipherT, ClassT, ClosedT, GenT, Int, TermT, TextT
 from cxx import (Byte, Call, Getter, Cmp, Compl, Conv, Count, Div, Elem, Lit, LNot, Logic, Name, NonZero,
-                 OtherCall, Made, FieldDo, LocalDo, Paren, Bin, SignedBin, Shift, Size, TermOp, Truth, Value,
+                 OtherCall, Made, FieldDo, FnDo, LocalDo, Paren, Bin, SignedBin, Shift, Size, TermOp, Truth, Value,
                  Block, Break, CallStmt, Compound, Continue, Decl, ForLoop, Ite, Fill, Memcpy, Memset, ObjDecl, OutCall, OutDo, Ret,
                  Seq, Set, Skip, Sorted, Step, Sub, Bswap, Gives, Throw, End, ViewDecl, WhileLoop, WinSet, WinPut, WinSwap,
                  Every, MakeShared, TextAt, TextClear, TextElem, TextFrom, TextPush, TextSize, Virtual)
@@ -1418,9 +1418,43 @@ class BodyReader:
             inner = list(c.get_children()) if c.kind in (CK.UNEXPOSED_EXPR, CK.CALL_EXPR) else []
             c = inner[0] if c.kind == CK.UNEXPOSED_EXPR and len(inner) == 1 else None
 
-    def fn_call(self, c):
+    def fn_do(self, c):
+        """FnDo, if a CALL_EXPR calls a function of the set that is lent a value of another class for
+        writing (`U&`), as a statement of its own (REQ19/DOM-5: the write back at a proved caller); else
+        None. Each such value is handed by the caller's own name of it, one it may itself change: a
+        parameter it is lent for writing, or a local it made."""
+        ref = c.referenced
+        u = used_function(ref) if ref is not None and ref.kind == CK.FUNCTION_DECL else None
+        if u is None or not u.methods[0].lent:
+            return None
+        m = u.methods[0]
+        if any(not isinstance(t, ClassT) for p, t in m.params if p in m.lent):
+            return None         # (a number or a window lent for writing: not yet, refused where the call is read)
+        if self.in_ctor or self.plain or self.loops or self.in_block or self.m is None:
+            refuse(c, "a call of a function lent a value for writing, in a loop, a branch of more than one statement, "
+                      "the constructor, the invariant or a precondition: what it gives back is written back only in the body's own statements")
+        if m.throws:
+            refuse(c, "a call of '%s', which is lent a value for writing and may throw (not yet)" % ref.spelling)
+        call = self.fn_call(c, stmt=True)
+        names = [a.x for (p, _), a in zip(m.params, call.args) if p in m.lent]
+        every = [a.x for (_, t), a in zip(m.params, call.args) if isinstance(t, ClassT)]
+        if any(every.count(n) > 1 for n in names):
+            refuse(c, "a call of '%s' handed one name twice, once lent for writing: the two would be one memory in the C++, and two in the model" % ref.spelling)
+        for a, (p, _) in zip(list(c.get_children())[1:], m.params):
+            if p not in m.lent:
+                continue
+            d = self.decl_of(unparen(a))
+            if d in self.made:
+                self.made[d].changed = True
+            elif self.param_of(unparen(a)) not in self.m.lent:
+                refuse(a, "a value lent on for writing that this method may not change: it is a parameter this method is lent "
+                          "for writing (`U&`), or a local it made")
+        return FnDo(call, names, place=where(c))
+
+    def fn_call(self, c, stmt=False):
         """OtherCall, for a call of a function of the set (`uses U`): the call of its model, on its
-        one state, with what it expects of its caller, or may throw, owed here as at a method's."""
+        one state, with what it expects of its caller, or may throw, owed here as at a method's.
+        `stmt`: as a statement of its own, lent values for writing (fn_do)."""
         ref = c.referenced
         if ref is None or ref.kind != CK.FUNCTION_DECL:
             return None
@@ -1436,7 +1470,8 @@ class BodyReader:
             refuse(c, "a call with a default argument")
         if m.ends:
             refuse(c, "a call of '%s', which may end the process: what its caller does then is not read yet" % ref.spelling)
-        self.lent_call(c, m)
+        if not stmt:
+            self.lent_call(c, m)
         if m.throws:
             self.may_throw(c, m)
         given = []
@@ -2150,6 +2185,10 @@ class BodyReader:
             return self.part_do(c)
         if k == CK.CALL_EXPR and self.local_do(c) is not None:
             return self.local_do(c)
+        if k == CK.CALL_EXPR and c.referenced is not None and c.referenced.kind == CK.FUNCTION_DECL:
+            done = self.fn_do(c)
+            if done is not None:
+                return done
         if k == CK.NULL_STMT:
             return Skip(place=at)
         if k == CK.DECL_STMT:
@@ -2336,6 +2375,16 @@ class BodyReader:
                 refuse(c, "an expression as a statement that is not an assignment")
             value = self.expr(rhs)
             return Set(self.assign(lhs), value, place=at)
+        # A value of another class assigned whole (`tank = Water::Tank();`): changed, and not by its own class's
+        # methods. Said as that (REQ19/DOM-5, point 4), not as a statement outside the subset.
+        for y in c.walk_preorder():
+            if y.kind == CK.CALL_EXPR and y.spelling == "operator=":
+                for z in y.get_children():
+                    z = unparen(z)
+                    if z.kind == CK.DECL_REF_EXPR and self.decl_of(z) in self.objects:
+                        refuse(c, "a value of another class ('%s') assigned whole: it is changed only by its own class's public "
+                                  "methods, each a statement of its own, so that it comes back changed only by its own "
+                                  "domain's operations (REQ19/DOM-5)" % z.spelling)
         refuse(c, "%s (not in the spike's subset: no do-while, calls, switch, goto, try, new or delete)"
                % k.name.lower().replace("_", " "))
 

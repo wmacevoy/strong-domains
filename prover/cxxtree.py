@@ -37,7 +37,7 @@ PRIMS = "Prooc.shl, Prooc.shr, Prooc.div, Prooc.mod, Prooc.sadd, Prooc.ssub"
 ROWS = {"SignedBin": "A17", "Elem": "A13", "Count": "A31", "Size": "A11, A14", "Byte": "A12, A14", "Bswap": "A28",
         "Call": "B1", "Getter": "B1", "OtherCall": "B2", "OutCall": "B4", "TermOp": "B5", "Virtual": "B6",
         "MakeShared": "B7", "TextSize": "B8", "TextAt": "B8", "Made": "B10", "Every": "D7", "Sorted": "D6",
-        "Compound": "C3", "Step": "C2", "ViewDecl": "C35", "ObjDecl": "C21", "LocalDo": "C21", "FieldDo": "C20",
+        "Compound": "C3", "Step": "C2", "ViewDecl": "C35", "ObjDecl": "C21", "LocalDo": "C21", "FnDo": "C21", "FieldDo": "C20",
         "WhileLoop": "C9", "ForLoop": "C10", "Break": "C11", "Continue": "C12", "Throw": "C13", "End": "C14, C15",
         "Skip": "C36", "CallStmt": "C17", "Memset": "C22, C23", "Memcpy": "C24, C25", "OutDo": "C29", "Fill": "C23",
         "Sub": "C34", "WinSet": "C27", "WinSwap": "C27", "WinPut": "C27", "Gives": "C34", "TextPush": "C33",

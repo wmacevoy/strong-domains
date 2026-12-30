@@ -395,6 +395,16 @@ class LocalDo(Node):
 
 
 @dataclass
+class FnDo(Node):
+    """`f( args );`: a function of the set (`call`, an OtherCall with `fn`) called as a statement of its own,
+    lent values of other classes for writing (`U&`; REQ19/DOM-5). Each name in `lent`, a parameter of this
+    method lent for writing or a local made here, becomes what the call gives back of it; what the
+    function gives is kept nowhere."""
+    call: Node
+    lent: list
+
+
+@dataclass
 class FieldDo(Node):
     """`field.method( args );`: a public method of a field that is a value of another class
     (`klass`, a ClassT), one that is not const, as a statement. The field becomes what the method

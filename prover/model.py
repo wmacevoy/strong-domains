@@ -5,7 +5,7 @@ of Clang and refuses nothing: what it is given was read, and checked, by reader.
 import re
 
 from cxx import (Byte, Call, Getter, Cmp, Compl, Conv, Count, Div, Elem, Lit, LNot, Logic, Name, NonZero,  # noqa: F401
-                 OtherCall, Made, FieldDo, LocalDo, Paren, Bin, SignedBin, Shift, Size, TermOp, Truth, Value,
+                 OtherCall, Made, FieldDo, FnDo, LocalDo, Paren, Bin, SignedBin, Shift, Size, TermOp, Truth, Value,
                  Block, Break, CallStmt, Compound, Continue, Decl, ForLoop, Ite, Fill, Memcpy, Memset, ObjDecl, OutCall, OutDo, Ret, walk,
                  Seq, Set, Skip, Sorted, Step, Sub, Bswap, Gives, Throw, End, ViewDecl, WhileLoop, WinSet, WinPut, WinSwap, walk,
                  Every, MakeShared, TextAt, TextClear, TextElem, TextFrom, TextPush, TextSize, Virtual)
@@ -23,6 +23,8 @@ def changed_in(nodes, but=()):
         for x in walk(top):
             if isinstance(x, LocalDo):
                 names.add(x.x)
+            elif isinstance(x, FnDo):
+                names.update(x.lent)
             elif isinstance(x, (WinSet, WinPut, WinSwap)):
                 names.add(x.view)
             elif isinstance(x, (Set, Compound, Step)):
@@ -521,6 +523,11 @@ class Writer:
             out.append("%sme := { me with %s := (← %s%s%s me.%s%s).1 }"
                        % (pad, lean_name(s.field), dom_op(s.klass.k.name, lean_name(s.method.name)), s.klass.ga,
                           " ‹FUEL›" if s.method.fuel else "", lean_name(s.field), "".join(" " + self.expr(a) for a in s.args)))
+        elif isinstance(s, FnDo):           # each value lent becomes what the function gives back of it
+            fresh = ["«'lent%d»" % i for i in range(len(s.lent))]
+            out.append("%slet (_, %s) := %s" % (pad, ", ".join(fresh), self.expr(s.call)))
+            for x, f in zip(s.lent, fresh):
+                out.append("%s%s := %s" % (pad, lean_name(x), f))
         elif isinstance(s, LocalDo) and s.method.throws:
             out.append("%slet «'called» ← %s%s%s %s%s" % (pad, dom_op(s.klass.k.name, lean_name(s.method.name)), s.klass.ga,
                        " ‹FUEL›" if s.method.fuel else "", lean_name(s.x), "".join(" " + self.expr(a) for a in s.args)))

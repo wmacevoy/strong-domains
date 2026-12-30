@@ -446,6 +446,10 @@ for c in "$@"; do
             # U proved in this run, before C, as an exchange's ends are: its model, laws and keys are then of
             # U's text today. A build/UProof.olean of an earlier run may be of a text since changed (the Fable
             # review of 2c30391, finding 4: C was PROVED on U's stale model, with the cache off as well).
+            # Two domains that name each other (each `uses` the other): there is no order to prove them in, and
+            # a call from one could come back into it while it runs. Said as that (REQ19/DOM-5, point 6), read or proved.
+            ! { [ -f "from/$u" ] && grep -q -x "uses $c" "from/$u"; } \
+                || { echo "FAIL: $c and $u name each other (from/$c says \`uses $u\`, from/$u says \`uses $c\`): domains name each other in one direction only (REQ19/DOM-5)"; exit 1; }
             [ -n "$READ_ONLY" ] || case " $before " in *" $u:"*) ;; *) echo "FAIL: $c: it uses $u, which is not proved yet in this run: name $u before it"; exit 1 ;; esac
             read -r urel ukind ucname < "from/$u"
             # U the domain is the class named U: one that says `class NAME` is read by its spelling U where C stands,
