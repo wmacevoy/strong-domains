@@ -1,2 +1,2 @@
-fable/f3-p-only/receiver.h
+fable/f3-p-only/receiver.h class Post::Receiver
 only Receiver write_head receive take act send last expects replies_to

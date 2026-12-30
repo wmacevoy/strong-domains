@@ -38,7 +38,15 @@ change that makes a line here untrue updates it in the same change.
 
 ## Check it
 
-- **While working:** `tools/check.sh --lite`: the prover's own tests alone. Their cases run at once,
+- **While working: your domain's check,** `tools/check.sh DOMAIN...` (`tools/check.sh --domains` lists
+  them; a domain is a namespace, `prover/README.md`, *The unit is the domain*): its members read and
+  proved, each after what it uses, what is generated of them as committed, and the red cases that name a
+  member; nothing else. It ends by naming the domains that use it, which it did not run: theirs is owed
+  where a boundary or a claim changed. Measured 2026-12-30 on make (2 cores): `tools/check.sh Jars`, 220 s
+  (18 s the proofs, from a warm cache; the rest its 26 red cases). The plain `tools/check.sh` names no unit and
+  refuses to start (until 2026-12-30 it was the whole check, with gosh's proofs).
+- **The prover's whole check:** `tools/check.sh --lite`: the prover's own tests alone, every domain's
+  (not the working command: until 2026-12-30 this line said "While working"). Their cases run at once,
   as many at a time as the machine has cores (`TEST_JOBS=1`: one at a time; QUEUE item 80). Measured
   2026-12-18, on a cpx51 (16 cores), each alone on the server: before, at `56e7963`, 6,004 s (the
   judge 869 s, `test_prooc.py` 4,957 s one case at a time); after, 1,460 s (the judge 863 s,
@@ -97,8 +105,8 @@ change that makes a line here untrue updates it in the same change.
     origin/green`): green is the last commit of main where the checks passed. Between a merge and its
     check, main may be red.
   - **Merge on your own cases, by name,** seen red and green: the cases the change is about
-    (`CASE="WORD..."` of `prover/test_prooc.py`, below) and the classes you touched (`prover/prove.sh
-    CLASS...`; a lesson's, `course/prove.sh NAME`). Then merge and push; docs merge as they are.
+    (`CASE="WORD..."` of `prover/test_prooc.py`, below) and the check of each domain you touched
+    (`tools/check.sh DOMAIN...`, above; a lesson's class, `course/prove.sh NAME`). Then merge and push; docs merge as they are.
   - **Then start `tools/green.sh`, detached, and go on to the next thing**
     (`setsid tools/green.sh > build/green.log 2>&1 &`). It checks `origin/main` at its commit, in a
     clone of its own: `./se --doctor`, the narrow check with no NAME, and where `prover/` differs from
@@ -126,7 +134,8 @@ change that makes a line here untrue updates it in the same change.
   consumers by content (REQ15/CON-2). The next two lines are those checks, which `tools/green.sh` now
   runs behind the merge, and why each rule before this one existed.
 - **The narrow check** (until 2026-12-30, what a merge was held to): `tools/check.sh --narrow NAME...`, NAME each sample, class or lesson
-  the change touched: every class of the prover's own read again with no Lean and gen/ as committed
+  the change touched (`tools/green.sh` and CI hand it every member of each domain the commits touched, by
+  `tools/touched.sh`, since 2026-12-30; before, no NAME, and no proof was run behind a merge): every class of the prover's own read again with no Lean and gen/ as committed
   (so a change to the reader, lint or model is seen on every sample), the suite's cases with no
   Lean, and the proofs and red cases of each NAME (80 s with none, 162 s with `quick`, measured
   2026-12-13; with none, on make on 2026-12-30: 779 s before and 739 s after the classes were read side by
@@ -216,11 +225,11 @@ change that makes a line here untrue updates it in the same change.
 - **When gosh moves its prover pin:** the full check: `tools/check.sh --lite` (above) and
   `tools/check.sh --gosh-lint` (gosh read and linted by this prover, nothing proved: 210 s cold,
   710 MB), or gosh's own proofs by it, in gosh's own check.
-- **The full check:** `tools/check.sh`: the prover's own tests, then gosh's proofs by this prover
+- **The full check:** `tools/check.sh` with the word --whole (asked for by name: the plain command refuses): the prover's own tests, then gosh's proofs by this prover
   (gosh's `tools/proofs.sh` in its copy at `tools/gosh.commit`, with `PROVER` set to `prover/`
   here and what it writes in `build/gosh`): every domain of gosh proved, the lint of all of gosh, each domain and rule broken.
   Its two lanes run side by side, and together passed a 4 GB cap (2026-12-13); `--gosh` runs the
-  second alone. CI runs `tools/check.sh --narrow` (no NAME) on each push to main and each pull
+  second alone. CI runs `tools/check.sh --narrow NAME...` (the members of the domains the push touched, `tools/touched.sh`; none where it has no commit before) on each push to main and each pull
   request, in the image (`.github/workflows/check.yml`); the full check has no CI.
 - **Success prints:** `check: PASS`
 - **Instruments, and how to see each fire:**
@@ -326,7 +335,7 @@ give the old proof and ask for a fix").
 | the repository guide | `CONTRIBUTING.md` |
 | the queue | `docs/QUEUE.md` |
 | findings | `docs/FINDINGS.md` (and, for the prover until 2026-11-19, `prover/FINDINGS.md`) |
-| the check command | `tools/check.sh`; success prints `check: PASS` |
+| the check command | `tools/check.sh` DOMAIN..., the domain in hand (--domains lists them; with no word it refuses); the whole by name, --whole; behind a merge and in CI, --narrow NAME...; success prints `check: PASS` |
 | the handoff check | none yet: *After a gap* in AGENTS.md, loaded at every start, and `se --post` |
 | `Non-goals`, `Scope decisions` | sections of the newest `docs/REQUIREMENTS_vN.md` (v16) |
 

@@ -1634,6 +1634,28 @@ A method may be handed what a const method of the same object gives (`gauge.set(
 and a loop inside another knows the bounds of the one around it (both since 2026-11-19: the
 second had been left out, which made a statement ask more than the file said, never less).
 
+**The unit is the domain** (named by its namespace, since 2026-12-30; the owner: "the point of a strong domain is isolation of
+reasoning"). A domain is a namespace: the classes and functions `from/` names in it (`FILE class Jars::Jar`,
+`FILE function Jars::fits`), an exchange of two of them, and what stands under its `imp`
+(`Measure::imp::greater` is inside `Measure`); a name in no namespace is a domain of one. No word declares
+the set: the namespace is the declaration. What is read and proved of it today: a name said with its
+namespace wherever a name was (a class another uses, an exchange's ends, which the claims' reader finds by
+Clang's own name of each and not by spelling: `exchange_claims.py --named`); a domain with laws that uses
+another keeps them over every state of that one that keeps its laws (`gen/DLawsOwed.lean`: `∀ U_S [U.ABI U_S]
+[U.Laws U_S], ...`), never over its model; and the tools take a domain as their unit (`domains.py`: `list`,
+`members`, `run`, `users`, `touched`; `judge.sh DOMAIN...`; `tools/check.sh DOMAIN...`; `test_prooc.py --domain
+NAME...`; `tools/touched.sh`). The prover's own samples: `Jars` (`fits`, `Jar`; `pour` uses `Jar` from outside,
+through its laws), `Measure` (`imp::greater` and `greater`), `Post` (`Head`, `Sender`, `Receiver` and their
+exchange, `sample/exchange/`), `Framed` (`FramedSender`, `FramedReceiver`, their exchange and `Porter`,
+`sample/frames/`, `sample/porter/`: the porter's proof is of its ends' models, so it is named a member of
+their domain, and is not yet a part seen as a user sees it, REQ12/DOM-4; docs/QUEUE.md item 137); every
+other sample is a domain of one.
+**Not yet, 2026-12-30: the domain is not how `prove.sh` runs.** A name's Lean still runs where every name
+proved before it in the run is, and what it may import is held by a list read afterwards (`allowlist.py --of`):
+a lint, where the owner asks a constraint ("checks should not be allowed outside a domain as a lint; it should be
+a constraint"). The constraint (each name's Lean where only its domain, the laws of what it uses and the library
+are) is built on branch `domain-is-namespace` and merges once each consumer is proved under it (docs/QUEUE.md item 154).
+
 **Claims of a set** (since 2026-11-22). A domain is a set of classes and functions, the simplest
 one of either: "make the prover bend, not the world" (the owner). So a claims file is of the class
 whose file it is and of every domain proved before it in the run: it may make objects of any of

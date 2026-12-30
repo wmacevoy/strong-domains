@@ -13,7 +13,7 @@ CLAIM( what_fits_is_at_most_the_room_and_what_there_is )
 {
   for ( uint32_t n : all<uint32_t>() ) {
     for ( uint32_t room : all<uint32_t>() ) {
-      HOLDS( fits( n, room ) <= room && fits( n, room ) <= n );
+      HOLDS( Jars::fits( n, room ) <= room && Jars::fits( n, room ) <= n );
     }
   }
 }

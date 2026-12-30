@@ -10,6 +10,8 @@
 
 #include "../../trusted/subarray.h"
 
+namespace Post {
+
 typedef Strong::fixed<8> Eight;
 
 class Head
@@ -79,3 +81,5 @@ public:
 private:
   uint8_t b0, b1, b2, b3, b4, b5, b6, b7;
 };
+
+}

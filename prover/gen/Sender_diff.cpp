@@ -40,7 +40,7 @@
 
 int main() {
   std::string line;
-  Sender me;
+  Post::Sender me;
   std::printf("new inv=%d\n", (int)me.invariant());
   while (std::getline(std::cin, line)) {
     std::istringstream in(line);

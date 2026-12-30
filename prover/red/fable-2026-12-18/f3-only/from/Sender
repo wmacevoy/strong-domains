@@ -1,2 +1,2 @@
-exchange/sender.h
+exchange/sender.h class Post::Sender
 only Sender act receive take send write_head

@@ -16,7 +16,7 @@
 /* The key, and every value the sender's user handed it, the network never has. */
 CLAIM( secrets_are_kept )
 {
-  for ( const Run<FramedSender, FramedReceiver>& w : runs<FramedSender, FramedReceiver>() ) {
+  for ( const Run<Framed::FramedSender, Framed::FramedReceiver>& w : runs<Framed::FramedSender, Framed::FramedReceiver>() ) {
     HOLDS( !w.knows( Strong::key() ) );
     for ( const Strong::Term& t : w.given_a() ) {
       HOLDS( !w.knows( t ) );
@@ -27,7 +27,7 @@ CLAIM( secrets_are_kept )
 /* No two terms are sealed under the key with one nonce. */
 CLAIM( no_nonce_twice )
 {
-  for ( const Run<FramedSender, FramedReceiver>& w : runs<FramedSender, FramedReceiver>() ) {
+  for ( const Run<Framed::FramedSender, Framed::FramedReceiver>& w : runs<Framed::FramedSender, Framed::FramedReceiver>() ) {
     HOLDS( w.sealed_once( Strong::key() ) );
   }
 }
@@ -35,7 +35,7 @@ CLAIM( no_nonce_twice )
 /* What the receiver keeps is nothing yet, or a value the sender's user handed the sender. */
 CLAIM( only_what_was_given_is_kept )
 {
-  for ( const Run<FramedSender, FramedReceiver>& w : runs<FramedSender, FramedReceiver>() ) {
+  for ( const Run<Framed::FramedSender, Framed::FramedReceiver>& w : runs<Framed::FramedSender, Framed::FramedReceiver>() ) {
     HOLDS( w.b().last() == Strong::pub( 0 ) || has( w.given_a(), w.b().last() ) );
   }
 }

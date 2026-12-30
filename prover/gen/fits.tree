@@ -4,9 +4,9 @@
  "klass": {
   "~": "Klass",
   "name": "fits",
-  "qual": "fits",
-  "place": "fits.subject.hpp:25:17",
-  "decl": "gen/fits.subject.hpp:2685",
+  "qual": "Jars::fits",
+  "place": "fits.subject.hpp:26:17",
+  "decl": "gen/fits.subject.hpp:2708",
   "is_function": true,
   "fields": [],
   "field": {
@@ -34,8 +34,8 @@
      "signed": false,
      "is_bool": false
     },
-    "place": "fits.subject.hpp:25:17",
-    "decl": "gen/fits.subject.hpp:2685",
+    "place": "fits.subject.hpp:26:17",
+    "decl": "gen/fits.subject.hpp:2708",
     "params": [
      {
       "~": "tuple",
@@ -74,21 +74,21 @@
     "borrowed": [],
     "body": {
      "~": "Block",
-     "place": "fits.subject.hpp:26:1",
+     "place": "fits.subject.hpp:27:1",
      "parens": 0,
      "stmts": [
       {
        "~": "Ite",
-       "place": "fits.subject.hpp:27:3",
+       "place": "fits.subject.hpp:28:3",
        "parens": 0,
        "c": {
         "~": "Cmp",
-        "place": "fits.subject.hpp:27:8",
+        "place": "fits.subject.hpp:28:8",
         "parens": 0,
         "op": ">",
         "a": {
          "~": "Conv",
-         "place": "fits.subject.hpp:27:8",
+         "place": "fits.subject.hpp:28:8",
          "parens": 0,
          "src": {
           "~": "Int",
@@ -104,18 +104,18 @@
          },
          "e": {
           "~": "Name",
-          "place": "fits.subject.hpp:27:8",
+          "place": "fits.subject.hpp:28:8",
           "parens": 0,
           "x": "n",
           "what": "param",
-          "decl": "gen/fits.subject.hpp:2700"
+          "decl": "gen/fits.subject.hpp:2723"
          },
          "cast": false,
          "same": true
         },
         "b": {
          "~": "Conv",
-         "place": "fits.subject.hpp:27:12",
+         "place": "fits.subject.hpp:28:12",
          "parens": 0,
          "src": {
           "~": "Int",
@@ -131,11 +131,11 @@
          },
          "e": {
           "~": "Name",
-          "place": "fits.subject.hpp:27:12",
+          "place": "fits.subject.hpp:28:12",
           "parens": 0,
           "x": "room",
           "what": "param",
-          "decl": "gen/fits.subject.hpp:2712"
+          "decl": "gen/fits.subject.hpp:2735"
          },
          "cast": false,
          "same": true
@@ -144,11 +144,11 @@
        },
        "then": {
         "~": "Ret",
-        "place": "fits.subject.hpp:27:19",
+        "place": "fits.subject.hpp:28:19",
         "parens": 0,
         "value": {
          "~": "Conv",
-         "place": "fits.subject.hpp:27:26",
+         "place": "fits.subject.hpp:28:26",
          "parens": 0,
          "src": {
           "~": "Int",
@@ -164,11 +164,11 @@
          },
          "e": {
           "~": "Name",
-          "place": "fits.subject.hpp:27:26",
+          "place": "fits.subject.hpp:28:26",
           "parens": 0,
           "x": "room",
           "what": "param",
-          "decl": "gen/fits.subject.hpp:2712"
+          "decl": "gen/fits.subject.hpp:2735"
          },
          "cast": false,
          "same": true
@@ -178,11 +178,11 @@
       },
       {
        "~": "Ret",
-       "place": "fits.subject.hpp:28:3",
+       "place": "fits.subject.hpp:29:3",
        "parens": 0,
        "value": {
         "~": "Conv",
-        "place": "fits.subject.hpp:28:10",
+        "place": "fits.subject.hpp:29:10",
         "parens": 0,
         "src": {
          "~": "Int",
@@ -198,11 +198,11 @@
         },
         "e": {
          "~": "Name",
-         "place": "fits.subject.hpp:28:10",
+         "place": "fits.subject.hpp:29:10",
          "parens": 0,
          "x": "n",
          "what": "param",
-         "decl": "gen/fits.subject.hpp:2700"
+         "decl": "gen/fits.subject.hpp:2723"
         },
         "cast": false,
         "same": true
@@ -236,7 +236,7 @@
     ],
     "inits": [],
     "unread": null,
-    "usr": "c:@F@fits#i#i#",
+    "usr": "c:@N@Jars@F@fits#i#i#",
     "dtor": false,
     "throws_said": null,
     "param_decls": {
@@ -244,11 +244,11 @@
      "items": [
       [
        "n",
-       "gen/fits.subject.hpp:2700"
+       "gen/fits.subject.hpp:2723"
       ],
       [
        "room",
-       "gen/fits.subject.hpp:2712"
+       "gen/fits.subject.hpp:2735"
       ]
      ]
     }
@@ -284,7 +284,7 @@
   },
   "seen_by_laws": [],
   "laws_self": false,
-  "said": "fits, lines 7 to 11 of fits.h",
+  "said": "Jars::fits, lines 9 to 13 of fits.h",
   "header": "fits.subject.hpp"
  }
 }

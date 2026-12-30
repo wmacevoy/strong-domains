@@ -27,7 +27,10 @@ git -C "$at" checkout -q --detach "$c"
 ln -s "$HERE/.tools" "$at/.tools"
 ln -s "$HERE/.pixi" "$at/.pixi"
 log=$HERE/build/at/$c.log
-if GOSH=${GOSH:-$HERE/../gosh} "$at/tools/check.sh" $lite > "$log" 2>&1; then
+# The whole is asked for by name (tools/check.sh --whole, since 2026-12-30: the plain command names a
+# domain or refuses); a commit from before knows no such word, and its plain command is the whole.
+whole=""; [ -n "$lite" ] || ! grep -q -e '--whole) MODE=heavy' "$at/tools/check.sh" || whole=--whole
+if GOSH=${GOSH:-$HERE/../gosh} "$at/tools/check.sh" $lite $whole > "$log" 2>&1; then
     echo "check-at $c: PASS${lite:+ (lite: gosh not proved)} (log: $log)"
 else
     tail -n 20 "$log"

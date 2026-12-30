@@ -7,7 +7,7 @@
 set -e
 here=$(cd "$(dirname "$0")" && pwd); home=$(dirname "$here")
 : "${LEAN:=lean}" "${PYTHON:=python3}" "${CXX:=c++}"
-files=""
+files="--named Sender=Post::Sender --named Receiver=Post::Receiver"     # (handed to each reading of the claims: the sample's ends by their C++ names)
 D=$(mktemp -d); trap 'rm -rf "$D"' EXIT
 cd "$home"
 for e in "sample/exchange/sender.h Sender" "sample/exchange/receiver.h Receiver" \
@@ -16,17 +16,18 @@ for e in "sample/exchange/sender.h Sender" "sample/exchange/receiver.h Receiver"
          "sample/exchange/red/nonced.h Nonced" "sample/exchange/red/echoing.h Echoing" \
          "sample/exchange/head.h Head --needs sample/exchange/head.h:Eight"; do
     set -- $e; f=$1; c=$2; shift 2
+    q=$c; case $c in Sender|Receiver|Head) q=Post::$c ;; esac      # (the sample's own are of its domain, Post; a faulty end stands at file scope)
     files="$files --file $c=$f"     # (exchange_claims.py binds each end to its one class there)
-    "$PYTHON" prooc.py "$f" --class "$c" --as "$c" "$@" --invariant-may-be-absent -o "$D" > "$D/$c.read" 2>&1 \
+    "$PYTHON" prooc.py "$f" --class "$q" --as "$c" "$@" --invariant-may-be-absent -o "$D" > "$D/$c.read" 2>&1 \
         || { cat "$D/$c.read"; echo "exchange: FAIL: the generator refuses $c"; exit 1; }
 done
 # The claims, of a faulty end: its header in place of the sample's, its name in place of the class's.
 mkdir -p "$D/claims"
-sed 's|#include "exchange/sender.h"|#include "exchange/red/forgetful.h"|; s/\bSender\b/Forgetful/g' claims/Sender_Receiver.claims.cpp > "$D/claims/Forgetful_Receiver.claims.cpp"
-sed 's|#include "exchange/receiver.h"|#include "exchange/red/forgetting.h"|; s/\bReceiver\b/Forgetting/g' claims/Sender_Receiver.claims.cpp > "$D/claims/Sender_Forgetting.claims.cpp"
-sed 's|#include "exchange/receiver.h"|#include "exchange/red/deaf.h"|; s/\bReceiver\b/Deaf/g' claims/Sender_Receiver.claims.cpp > "$D/claims/Sender_Deaf.claims.cpp"
-sed 's|#include "exchange/receiver.h"|#include "exchange/red/roaming.h"|; s/\bReceiver\b/Roaming/g' claims/Sender_Receiver.claims.cpp > "$D/claims/Sender_Roaming.claims.cpp"
-sed 's|#include "exchange/receiver.h"|#include "exchange/red/noting.h"|; s/\bReceiver\b/Noting/g' claims/Sender_Receiver.claims.cpp > "$D/claims/Sender_Noting.claims.cpp"
+sed 's|#include "exchange/sender.h"|#include "exchange/red/forgetful.h"|; s/\bPost::Sender\b/Forgetful/g' claims/Sender_Receiver.claims.cpp > "$D/claims/Forgetful_Receiver.claims.cpp"
+sed 's|#include "exchange/receiver.h"|#include "exchange/red/forgetting.h"|; s/\bPost::Receiver\b/Forgetting/g' claims/Sender_Receiver.claims.cpp > "$D/claims/Sender_Forgetting.claims.cpp"
+sed 's|#include "exchange/receiver.h"|#include "exchange/red/deaf.h"|; s/\bPost::Receiver\b/Deaf/g' claims/Sender_Receiver.claims.cpp > "$D/claims/Sender_Deaf.claims.cpp"
+sed 's|#include "exchange/receiver.h"|#include "exchange/red/roaming.h"|; s/\bPost::Receiver\b/Roaming/g' claims/Sender_Receiver.claims.cpp > "$D/claims/Sender_Roaming.claims.cpp"
+sed 's|#include "exchange/receiver.h"|#include "exchange/red/noting.h"|; s/\bPost::Receiver\b/Noting/g' claims/Sender_Receiver.claims.cpp > "$D/claims/Sender_Noting.claims.cpp"
 for p in "Forgetful Receiver" "Sender Forgetting" "Sender Deaf" "Sender Roaming" "Sender Noting"; do
     set -- $p; x="$1_$2"
     "$PYTHON" exchange.py "$1" "$2" -o "$D" > /dev/null || { echo "exchange: FAIL: $1 and $2 are not ends"; exit 1; }
@@ -47,19 +48,19 @@ grep -q "seals with (as key or nonce) what its user hands it" "$D/nonced.out" ||
 "$PYTHON" exchange.py Echoing Deaf -o "$D" > /dev/null || { echo "exchange: FAIL: Echoing and Deaf are not ends"; exit 1; }
 # A receiver of datagrams that reads the head wrong (sample/exchange/red/misread.h): handed terms, it
 # does as the receiver does; what is owed of its datagrams is proved false.
-sed 's|#include "exchange/receiver.h"|#include "exchange/red/misread.h"|; s/\bReceiver\b/Misread/g' claims/Sender_Receiver.claims.cpp > "$D/claims/Sender_Misread.claims.cpp"
+sed 's|#include "exchange/receiver.h"|#include "exchange/red/misread.h"|; s/\bPost::Receiver\b/Misread/g' claims/Sender_Receiver.claims.cpp > "$D/claims/Sender_Misread.claims.cpp"
 "$PYTHON" exchange.py Sender Misread --codec Head -o "$D" > /dev/null || { echo "exchange: FAIL: Sender and Misread are not wire ends"; exit 1; }
 "$PYTHON" exchange_claims.py "$D/claims/Sender_Misread.claims.cpp" --ends Sender Misread --codec Head $files -Imodel -Isample -o "$D" > /dev/null \
     || { echo "exchange: FAIL: the claims, of Sender_Misread, are not read"; exit 1; }
 # A sender of datagrams that writes the head it sends wrong (sample/exchange/red/miswrite.h, G1): handed
 # terms, it does as the sender does; what is owed of its datagrams is proved false.
-sed 's|#include "exchange/sender.h"|#include "exchange/red/miswrite.h"|; s/\bSender\b/Miswrite/g' claims/Sender_Receiver.claims.cpp > "$D/claims/Miswrite_Receiver.claims.cpp"
+sed 's|#include "exchange/sender.h"|#include "exchange/red/miswrite.h"|; s/\bPost::Sender\b/Miswrite/g' claims/Sender_Receiver.claims.cpp > "$D/claims/Miswrite_Receiver.claims.cpp"
 "$PYTHON" exchange.py Miswrite Receiver --codec Head -o "$D" > /dev/null || { echo "exchange: FAIL: Miswrite and Receiver are not wire ends"; exit 1; }
 "$PYTHON" exchange_claims.py "$D/claims/Miswrite_Receiver.claims.cpp" --ends Miswrite Receiver --codec Head $files -Imodel -Isample -o "$D" > /dev/null \
     || { echo "exchange: FAIL: the claims, of Miswrite_Receiver, are not read"; exit 1; }
 # A receiver that keeps what its cipher was lent whether or not it opened (sample/exchange/red/
 # credulous.h, G4): run small, the network makes no term it would keep, so what is owed is proved false only.
-sed 's|#include "exchange/receiver.h"|#include "exchange/red/credulous.h"|; s/\bReceiver\b/Credulous/g' claims/Sender_Receiver.claims.cpp > "$D/claims/Sender_Credulous.claims.cpp"
+sed 's|#include "exchange/receiver.h"|#include "exchange/red/credulous.h"|; s/\bPost::Receiver\b/Credulous/g' claims/Sender_Receiver.claims.cpp > "$D/claims/Sender_Credulous.claims.cpp"
 "$PYTHON" exchange.py Sender Credulous -o "$D" > /dev/null || { echo "exchange: FAIL: Sender and Credulous are not ends"; exit 1; }
 "$PYTHON" exchange_claims.py "$D/claims/Sender_Credulous.claims.cpp" --ends Sender Credulous $files -Imodel -Isample -o "$D" > /dev/null \
     || { echo "exchange: FAIL: the claims, of Sender_Credulous, are not read"; exit 1; }

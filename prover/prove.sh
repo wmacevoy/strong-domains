@@ -48,6 +48,10 @@ proved_before() { for n in $before; do printf '%s,' "${n%%:*}"; done; }
 # LEAN_CAP=none), and never by what is under check: the seal leaves it one directory to write, and the
 # store is not it.
 store=""; [ -z "$PROOF_STORE" ] || [ "${PROOF_CACHE:-on}" = off ] || store=$PROOF_STORE
+# cxx_of NAME: its C++ name as from/NAME spells it (`Post::Sender`), or NAME
+cxx_of() {
+    { [ -f "from/$1" ] && awk -v n="$1" 'NR == 1 && ($2 == "class" || $2 == "function") { print $3; f = 1 } END { if (!f) print n }' "from/$1"; } || echo "$1"
+}
 [ -z "$store" ] || [ -d "$store" ] || { echo "FAIL: PROOF_STORE ($store) is not a directory"; exit 1; }
 exec 3>&1       # (where KEPT is said, also from a check whose output goes to a file)
 # kept KIND WHAT OLEAN MODULE...: the verdict kept of the check KIND on MODULE..., if any: its status in
@@ -218,7 +222,7 @@ prove_exchange() {
     fi
     "$CXX" -std=c++20 -fsyntax-only -Wall -Wextra -Werror $inc "claims/$x.claims.cpp" || { echo "FAIL: $x: claims/$x.claims.cpp does not compile"; exit 1; }
     "$PYTHON" "$home/exchange.py" "$ea" "$eb" $withcodec -o gen >/dev/null || { echo "FAIL: $x: $ea and $eb are not the two ends of an exchange"; exit 1; }
-    "$PYTHON" "$home/exchange_claims.py" "claims/$x.claims.cpp" --ends "$ea" "$eb" $files $withcodec $inc -o gen >/dev/null || { echo "FAIL: $x: claims/$x.claims.cpp is not read"; exit 1; }
+    "$PYTHON" "$home/exchange_claims.py" "claims/$x.claims.cpp" --ends "$ea" "$eb" --named "$ea=$(cxx_of "$ea")" --named "$eb=$(cxx_of "$eb")" $files $withcodec $inc -o gen >/dev/null || { echo "FAIL: $x: claims/$x.claims.cpp is not read"; exit 1; }
     # READ_ONLY=claims: read, as a class's claims file is, and no more (until 2026-12-30 no exchange was read
     # without proving it, so its text was in no reading pass: the narrow check's, or a consumer's by content)
     [ "$READ_ONLY" != claims ] || { echo "READ $x"; return 0; }
@@ -349,7 +353,8 @@ for c in "$@"; do
             read -r urel ukind ucname < "from/$u"
             # U the domain is the class named U: one that says `class NAME` is read by its spelling U where C stands,
             # not as NAME, whose model it was proved of (the fresh review of QUEUE 97 to 102, F7)
-            [ "$ukind" != class ] || [ "${ucname:-$u}" = "$u" ] || { echo "FAIL: $c: it uses $u, whose from/ file names the class $ucname: a class used is named by its own name"; exit 1; }
+            # (or by that name with its namespaces, `class Jars::Jar` of Jar: since 2026-12-30)
+            [ "$ukind" != class ] || [ "${ucname:-$u}" = "$u" ] || [ "${ucname##*::}" = "$u" ] || { echo "FAIL: $c: it uses $u, whose from/ file names the class $ucname: a class used is named by its own name"; exit 1; }
             uses="$uses --uses $SUBJECT/$urel:$u"
             [ "$ukind" != function ] || uses="$uses --uses-option $u:function:${ucname:-$u}"     # a function of the set it calls
             # and what it is read with, as its own from/ file says: its `only`, and where its methods are defined

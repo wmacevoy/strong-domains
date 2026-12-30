@@ -15,6 +15,8 @@
 
 #include "../strong/term.h"
 
+namespace Framed {
+
 class FramedSender
 {
 public:
@@ -55,3 +57,5 @@ public:
 private:
   uint64_t count;
 };
+
+}

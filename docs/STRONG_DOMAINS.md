@@ -689,7 +689,7 @@ does not hold, say so.
 22. Watch every instrument refuse once: each proof, each lint rule, the audit, the check's start.
 23. Keep a fuzzer until every claim it makes is proved, then say which claims are left to it.
 
-24. While working, check only the domain in hand (`tools/check.sh --lite DOMAIN` here; `--lite PART`
+24. While working, check only the domain in hand (`tools/check.sh DOMAIN` here; `--lite PART`
     in gosh), and leave out a test of what is proved, marked as such where it stands. A merge and
     CI are held to the whole check, which runs those tests too: a proof rests on the prover's
     reading, and that is only tested. (Here, since 2026-12-13, a merge of the prover is held to
