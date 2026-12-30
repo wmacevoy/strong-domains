@@ -4818,7 +4818,7 @@ keyed_reads.untraced = True      # (it runs strace, which cannot run under the s
 def domains_agree():
     """domains.py (the tools' reading of which names are one domain) says what prove.sh's domain_of says,
     of every name with a from/ file: prove.sh's own awk line is run, so the two cannot part unseen. And
-    what the tools ask of it, on the prover's own names. No Lean."""
+    what the tools ask of it, on the prover's own names and on a directory made for it. No Lean."""
     import domains
     text = open(os.path.join(HERE, "prove.sh")).read()
     m = re.search(r"^domain_of\(\) \{\n.*\n    awk '([^'\n]*)' \"from/\$1\"\n\}$", text, re.M)
@@ -4850,6 +4850,22 @@ def domains_agree():
             check("domains: %s (%s)" % (what, " ".join(words)), got == want, repr(got))
         got = ask("members", "Jar")
         check("domains: a member's name is no domain: refused, saying which are (members Jar)", got[0] == 2 and "Jar: no domain: the domains are:" in got[1], repr(got))
+        # (a directory of its own: what the prover's own names do not show; the independent review of 2026-12-30, 3)
+        with tempfile.TemporaryDirectory() as d:
+            for sub in ("from", "claims", "gen"):
+                os.mkdir(os.path.join(d, sub))
+            for name, text in (("from/A", "a.h\n"), ("from/B", "b.h\n"), ("claims/B.claims.cpp", ""), ("gen/BClaims.uses", "AModel\n"),
+                               ("from/C", "c.h\nuses A B\n"), ("from/Jars", "j.h\n"), ("from/Jar", "j.h class Jars::Jar\n")):
+                open(os.path.join(d, name), "w").write(text)
+
+            def there(names, *words):
+                r = subprocess.run([sys.executable, os.path.join(HERE, "domains.py")] + list(words), capture_output=True, text=True, cwd=d, env=dict(os.environ, NAMES=names))
+                return r.returncode, r.stdout.strip()
+            got = there("A B C", "users", "A")
+            check("domains: a claims file is a user too (gen/BClaims.uses names A), and `uses A B` is two uses (users A)", got == (0, "B C"), repr(got))
+            got = there("Jars Jar", "list")
+            check("domains: a name in no namespace called as a namespace of other names is: refused, two domains with one word",
+                  got[0] == 2 and "Jars: a name in no namespace, and a namespace of other names" in got[1], repr(got))
     finally:
         os.chdir(here)
 

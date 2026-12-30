@@ -60,11 +60,12 @@ def ends_of(name, names):
             or (lines and not lines[0].startswith(("codec ", "frames"))):
         return None
     before = names[:names.index(name)] if name in names else names
+    found = None
     for a in before:
         for b in before:
             if a + "_" + b == name:
-                return a, b
-    return None
+                found = a, b        # (the last such pair, as prove.sh's loop leaves it)
+    return found
 
 
 def domain_of(name, names):
@@ -73,8 +74,13 @@ def domain_of(name, names):
 
 
 def uses_of(name, names):
-    """The names NAME uses: from/NAME's uses and codec, and an exchange's ends."""
-    out = [w.split()[1] for w in from_lines(name) if len(w.split()) == 2 and w.split()[0] in ("uses", "codec")]
+    """The names NAME uses: from/NAME's uses and codec (each word of the line, as prove.sh reads it), an
+    exchange's ends, and what its claims file names beside it (gen/NAMEClaims.uses, as claims.py wrote it:
+    a claim is a user too)."""
+    out = [u for w in from_lines(name) if w.split()[:1] in (["uses"], ["codec"]) for u in w.split()[1:]]
+    said = os.path.join("gen", name + "Claims.uses")
+    if os.path.isfile(said) and os.path.isfile(os.path.join("claims", name + ".claims.cpp")):
+        out += [re.sub(r"(Model|Laws)$", "", m) for m in open(said).read().split()]
     return out + list(ends_of(name, names) or ())
 
 
@@ -97,6 +103,11 @@ def main(argv):
     names = names_given()
     of = {n: domain_of(n, names) for n in names}
     domains = list(dict.fromkeys(of[n] for n in names))
+    # (a name in no namespace, called as a namespace of other names is: two domains to prove.sh, one word here)
+    same = [n for n in names if of[n] == n and not namespace_of(n) and ends_of(n, names) is None and any(namespace_of(m) == n for m in names)]
+    if same:
+        print("domains: cannot start: %s: a name in no namespace, and a namespace of other names: two domains with one word (rename one)" % ", ".join(same))
+        return 2
     what, asked = argv[0], argv[1:]
     unknown = [d for d in asked if d not in domains]
     if unknown or (what in ("members", "run", "users") and not asked):
