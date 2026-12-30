@@ -764,7 +764,7 @@ RED = [
      replace("sample/has/station.h", "Station() noexcept : water(), tray(), shots( 0 ) {}", "Station() noexcept : water(), shots( 0 ) {}"),
      2, "the constructor does not assign tray"),
     # An end as a part (since 2026-12-19, sample/porter/; a member of its ends' domain, Framed, as it reasons from their
-    # models: not yet a part seen as a user sees it, REQ12/DOM-4, docs/QUEUE.md item 137): a class that has the two ends of an exchange as
+    # models: not yet a part seen as a user sees it, REQ18/DOM-4, docs/QUEUE.md item 137): a class that has the two ends of an exchange as
     # parts and takes their steps itself, handing a part's step a term it holds by value (a parameter, or
     # what a part's const method gave back, kept in a local). Proved; its invariant broken, and each thing
     # just outside what is read, seen to fail.
@@ -1032,7 +1032,7 @@ RED += [
      "RAN Water, claims/Water.claims.cpp at small bounds"),
     ("Score's claims, its header including a file that is not there: compiled and run small", "Score", lambda work: None, 0,
      "RAN Score, claims/Score.claims.cpp at small bounds"),
-    # A part seen through its laws (REQ12/DOM-4; the owner, 2026-12-14): Station's state is of Water's and
+    # A part seen through its laws (REQ18/DOM-4; the owner, 2026-12-14): Station's state is of Water's and
     # Tray's states, and what it owes is written over their ABIs and compiles (the draft is reached).
     # Its proof drafted afresh leaves statements to prove, so the case ends at the draft.
     ("Station over the laws of its parts, Water and Tray: what it owes compiles, over their ABIs", "Water Tray Station",

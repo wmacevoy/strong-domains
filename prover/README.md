@@ -503,7 +503,7 @@ that value. The class that has the part reads only the part's ABI (which methods
 each takes and gives) where it reads the call; the term adds nothing to what it reads. What it
 *reasons from* is more, today: the porter's proof is of its ends' models, so the porter is a member of its
 ends' domain (`Framed`: the two ends, their exchange, the porter; *The unit is the domain*, below), and is
-not yet a part seen as a user sees it (REQ12/DOM-4). When an end of terms can state the law the porter needs
+not yet a part seen as a user sees it (REQ18/DOM-4). When an end of terms can state the law the porter needs
 (docs/QUEUE.md item 137), the porter moves out of that domain and becomes the sample of that. So what is true of an end only because of who takes its steps can be the
 invariant of the class that has it, proved of that class's own methods: the porter's is that its
 receiver replies to no one or to HERE, which the receiver alone cannot say and which no longer proves
