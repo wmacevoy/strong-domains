@@ -335,8 +335,10 @@ translation unit read, a macro expanded in a file of the program's is defined in
 includes, in a system header, by the prover's own headers or on its command line. One defined by whatever
 includes the file, before the `#include`, is refused, `#ifdef` of it too: a domain is proved from its file read
 alone, and a user's file that says `#define draw( n ) ...` before `#include "pull.h"` compiled another pull
-than the one proved, and was PROVED (a hole as old as `uses`; the third review of 2026-12-31). Not held: an
-`#undef`, before the `#include`, of a macro the file's own includes define. The lists
+than the one proved, and was PROVED (a hole as old as `uses`; the third review of 2026-12-31). And a file ends
+only a macro of its own: an `#undef` of a name its file does not itself `#define` on an earlier line is refused
+(`clang_edge.compiler_chosen`, since 2026-12-31; but in the contracts' shim, under `__cpp_contracts`), so no
+`#undef`, before the `#include`, of a macro the included file's own includes define. The lists
 are made from every file it reads of its samples and of its consumers at their pins (2026-12-18): what none
 of them writes is refused.
 

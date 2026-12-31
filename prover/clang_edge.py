@@ -220,7 +220,8 @@ def compiler_chosen(tu, files, allowed=()):
       Clang's own, not written here), anywhere;
     - a conditional (`#if`, `#ifdef`, `#elif`, ...) tests only names its own file #defines, outside any
       conditional, on an earlier line, and no file #undefs (but pre, post and the contracts' flags); an
-      #undef is of a name a file of the program's #defines (or pre, post), never a system header's;
+      #undef is of a name a file of the program's #defines (or pre, post), never a system header's, and,
+      outside the contracts' shim, of one its own file #defines on an earlier line (a file ends only its own);
       in a conditional on __cpp_contracts, an #undef only of those; `allowed` (the macros the prover gives on the command
       line, pre and post) only in the shim `#ifndef pre` / `#define pre( condition )` / `#endif`: `#ifndef X / #define X 1 / #endif` is a default a
       build's -DX=0 overrides (the fresh review of QUEUE 97 to 102, F4), but for the file's include guard
@@ -348,6 +349,14 @@ def compiler_chosen(tu, files, allowed=()):
                                   "the text, where the compiler's own names (__cpp_contracts) may choose" % (os.path.basename(f), line, words[0]))
     for f, (word, words, line), inside in groups({CONTRACTS} | flags):
         at = "%s:%d" % (os.path.basename(f), line)
+        # A file ends only a macro of its own: one it #defines itself, on an earlier line. An #undef of another
+        # file's macro, before an #include of a file whose own includes define it, made that file mean there what
+        # it does not mean read alone, as it is proved (subject.same_wherever_included holds the #define the same
+        # way; this was its gap, prover/README.md until 2026-12-31). Not in the contracts' shim, whose rule is its own.
+        if word == "undef" and words and not inside and not any(w == "define" and ws[:1] == words[:1] and l < line for w, ws, l in items[f]):
+            raise Unsupported("%s: #undef %s, a macro this file does not itself #define before it: another file's, which a "
+                              "file included after it, whose own includes define it, would then not have: that file would "
+                              "mean here what it does not mean read alone, as it is proved" % (at, words[0]))
         if word in ("", "define", "undef") or word not in CONDITIONALS:
             for w in (words if word in ("", "include", "include_next") else words[1:] if word == "define" else []):
                 if w in builtin:
