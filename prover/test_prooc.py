@@ -2584,6 +2584,38 @@ RED += [("REQ19/DOM-5: as it is, serves, a user of holds, which is lent a keg to
         ]
 
 
+# A part of another domain, and a class of the same domain that has such a class as a part (REQ19/DOM-5, *A part*;
+# docs/QUEUE.md item 159): Stock::Bay has a keg, of the domain Kegs, so its model is over a keg's state (`Bay Keg_S`);
+# Stock::Aisle has a bay, of its own domain, so its model is over a keg's state too. That state is carried wherever
+# either's type is named: what is owed, a claim of every one (all<D>()), the container's model, its laws.
+def state_dropped(work):
+    """The generator made to name a model that is over its parts' states by its name alone, as it did
+    wherever another file named one until 2026-12-31."""
+    replace("cxxtypes.py", '    return laws_var(name) or ("(%s %s)" % (name, " ".join(dom_type(u) for u in states)) if states else name)',
+            '    return laws_var(name) or name')(work)
+
+
+RED += [("REQ19/DOM-5: as it is, Aisle, which has a bay of its own domain, which has a keg of another: proved, with its claim of every aisle, where of Keg only its laws are", "Keg Bay Aisle",
+         lambda work: None, 0,
+         "ALONE Aisle: its Lean, audit and kernel ran where only these were: the domain Stock (Bay Aisle), in full; the laws alone of Keg; and the prover's library"),
+        ("REQ19/DOM-5: the proof of Bay, which has a keg as a part, imports Keg's model: no such file", "Keg Bay",
+         replace("proofs/BayProof.lean", "import BayOwed\n", "import BayOwed\nimport KegModel\n"), 1,
+         "unknown module prefix 'KegModel'"),
+        ("REQ19/DOM-5: the proof of Aisle uses of its bay's keg a fact Kegs's laws do not state (a new keg is full)", "Keg Bay Aisle",
+         replace("proofs/AisleProof.lean", "  simp [Aisle.new, hb]\n", "  have full := laws_Keg.new_is_full\n  simp [Aisle.new, hb]\n"), 1,
+         "FAIL: Aisle: a proof does not hold"),
+        ("REQ19/DOM-5: Bay claims of every bay that it is full, not refilled: Kegs's laws do not give it, and the run finds one that is not", "Keg Bay",
+         replace("claims/Bay.claims.cpp", "    s.refill();\n", ""), 1,
+         "FAIL: Bay: a HOLDS of claims/Bay.claims.cpp is not proved"),
+        ("REQ19/DOM-5: Aisle has a bay, whose state is over a keg's, and does not say `uses Keg`: refused where it is read (its text names Kegs)", "Keg Bay Aisle",
+         replace("from/Aisle", "uses Keg\n", ""), 2,
+         "use of undeclared identifier 'Kegs'"),
+        ("REQ19/DOM-5: the generator names a model over its parts' states by its name alone: what it writes of Bay does not compile", "Keg Bay",
+         state_dropped, 1,
+         "(Bay : Type → Type)"),
+        ]
+
+
 # What the reviews did not try, tried (2026-12-31): one name lent twice where proved code calls; a method of a class,
 # not a function, lent a `U&`.
 def wrote(rel, text):

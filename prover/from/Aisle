@@ -1,0 +1,4 @@
+lent/aisle.h class Stock::Aisle
+uses Keg
+uses Bay
+laws

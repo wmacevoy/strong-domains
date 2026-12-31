@@ -1,0 +1,12 @@
+[
+ {
+  "name": "refilled_is_full",
+  "what": "CLAIM( refilled_is_full ), up to and between its loops",
+  "text": "((∀ (a'1 : S), (Aisle.ABI.Inv (S := S)) a'1 → (∃ a'2, (Aisle.ABI.refill (S := S)) a'1 = some (a'2, ()) ∧ ((∃ r'3, (Aisle.ABI.level (S := S)) a'2 = some (a'2, r'3) ∧ (r'3 = 2000#32)) ∧ True))) ∧ True)"
+ },
+ {
+  "name": "new_refilled_is_full",
+  "what": "CLAIM( new_refilled_is_full ), up to and between its loops",
+  "text": "(∃ a'1, (Aisle.ABI.new (S := S)) = some a'1 ∧ (∃ a'2, (Aisle.ABI.refill (S := S)) a'1 = some (a'2, ()) ∧ ((∃ r'3, (Aisle.ABI.level (S := S)) a'2 = some (a'2, r'3) ∧ (r'3 = 2000#32)) ∧ True)))"
+ }
+]

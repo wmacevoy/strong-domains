@@ -740,8 +740,7 @@ class Klass:
         `(Station Water_S Tray_S)` (the owner, 2026-12-14, REQ18/DOM-4: a part shows its container its ABI)."""
         if self.generic:
             return "%s %s" % (self.name, self.generic[0])
-        states = part_states(self.name)
-        return "(%s %s)" % (self.name, " ".join(dom_type(u) for u in states)) if states else self.name
+        return dom_type(self.name) if part_states(self.name) else self.name
 
     @property
     def me_t(self):

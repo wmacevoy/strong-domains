@@ -1,0 +1,1454 @@
+{
+ "tree": 2,
+ "class": "Aisle",
+ "klass": {
+  "~": "Klass",
+  "name": "Aisle",
+  "qual": "Stock::Aisle",
+  "place": "Aisle.subject.hpp:71:7",
+  "decl": "gen/Aisle.read.hpp:3589",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "bay",
+    "type": {
+     "~": "ClassT",
+     "#": 1,
+     "k": {
+      "~": "Klass",
+      "#": 2,
+      "name": "Bay",
+      "qual": "Stock::Bay",
+      "place": "Aisle.subject.hpp:51:7",
+      "decl": "gen/Aisle.read.hpp:3229",
+      "is_function": false,
+      "fields": [
+       {
+        "~": "Field",
+        "#": 3,
+        "name": "keg",
+        "type": {
+         "~": "ClassT",
+         "#": 4,
+         "k": {
+          "~": "Klass",
+          "#": 5,
+          "name": "Keg",
+          "qual": "Kegs::Keg",
+          "place": "Aisle.subject.hpp:26:7",
+          "decl": "gen/Aisle.read.hpp:2719",
+          "is_function": false,
+          "fields": [
+           {
+            "~": "Field",
+            "#": 6,
+            "name": "ml",
+            "type": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "count": null,
+            "chars": false,
+            "buffer": null,
+            "decl": "gen/Aisle.read.hpp:3136"
+           }
+          ],
+          "field": {
+           "~": "dict",
+           "items": [
+            [
+             "ml",
+             {
+              "~": "ref",
+              "to": 6
+             }
+            ]
+           ]
+          },
+          "constants": {
+           "~": "dict",
+           "items": [
+            [
+             "FULL",
+             2000
+            ]
+           ]
+          },
+          "constant_usrs": {
+           "~": "dict",
+           "items": [
+            [
+             "c:@N@Kegs@S@Keg@FULL",
+             "FULL"
+            ]
+           ]
+          },
+          "methods": [
+           {
+            "~": "Method",
+            "#": 7,
+            "name": "level",
+            "const": true,
+            "public": true,
+            "result": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "place": "Aisle.subject.hpp:33:12",
+            "decl": "gen/Aisle.read.hpp:2816",
+            "params": [],
+            "declared": [],
+            "lengths": {
+             "~": "dict",
+             "items": []
+            },
+            "lent": [],
+            "borrowed": [],
+            "body": {
+             "~": "Block",
+             "place": "Aisle.subject.hpp:33:35",
+             "parens": 0,
+             "stmts": [
+              {
+               "~": "Ret",
+               "place": "Aisle.subject.hpp:33:37",
+               "parens": 0,
+               "value": {
+                "~": "Conv",
+                "#": 8,
+                "place": "Aisle.subject.hpp:33:44",
+                "parens": 0,
+                "src": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "dst": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "e": {
+                 "~": "Name",
+                 "place": "Aisle.subject.hpp:33:44",
+                 "parens": 0,
+                 "x": "ml",
+                 "what": "field",
+                 "decl": "gen/Aisle.read.hpp:3136"
+                },
+                "cast": false,
+                "same": false
+               }
+              }
+             ]
+            },
+            "pre": [],
+            "tested": false,
+            "fuel": false,
+            "post": [],
+            "rec": false,
+            "throws": false,
+            "world": false,
+            "ends": false,
+            "words": [
+             "{",
+             "return",
+             "ml",
+             ";",
+             "}"
+            ],
+            "inits": [],
+            "unread": null,
+            "usr": "c:@N@Kegs@S@Keg@F@level#1",
+            "dtor": false,
+            "throws_said": null
+           },
+           {
+            "~": "Method",
+            "#": 9,
+            "name": "draw",
+            "const": false,
+            "public": true,
+            "result": null,
+            "place": "Aisle.subject.hpp:36:8",
+            "decl": "gen/Aisle.read.hpp:2902",
+            "params": [
+             {
+              "~": "tuple",
+              "items": [
+               "n",
+               {
+                "~": "Int",
+                "width": 32,
+                "signed": false,
+                "is_bool": false
+               }
+              ]
+             }
+            ],
+            "declared": [
+             "n"
+            ],
+            "lengths": {
+             "~": "dict",
+             "items": []
+            },
+            "lent": [],
+            "borrowed": [],
+            "body": {
+             "~": "Block",
+             "place": "Aisle.subject.hpp:36:47",
+             "parens": 0,
+             "stmts": [
+              {
+               "~": "Skip",
+               "place": "Aisle.subject.hpp:36:49",
+               "parens": 0
+              },
+              {
+               "~": "Set",
+               "place": "Aisle.subject.hpp:36:76",
+               "parens": 0,
+               "target": {
+                "~": "Name",
+                "place": "Aisle.subject.hpp:36:76",
+                "parens": 0,
+                "x": "ml",
+                "what": "field",
+                "decl": "gen/Aisle.read.hpp:3136"
+               },
+               "value": {
+                "~": "Bin",
+                "place": "Aisle.subject.hpp:36:81",
+                "parens": 0,
+                "op": "-",
+                "a": {
+                 "~": "Conv",
+                 "place": "Aisle.subject.hpp:36:81",
+                 "parens": 0,
+                 "src": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "dst": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "e": {
+                  "~": "Name",
+                  "place": "Aisle.subject.hpp:36:81",
+                  "parens": 0,
+                  "x": "ml",
+                  "what": "field",
+                  "decl": "gen/Aisle.read.hpp:3136"
+                 },
+                 "cast": false,
+                 "same": true
+                },
+                "b": {
+                 "~": "Conv",
+                 "place": "Aisle.subject.hpp:36:86",
+                 "parens": 0,
+                 "src": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "dst": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "e": {
+                  "~": "Name",
+                  "place": "Aisle.subject.hpp:36:86",
+                  "parens": 0,
+                  "x": "n",
+                  "what": "param",
+                  "decl": "gen/Aisle.read.hpp:2917"
+                 },
+                 "cast": false,
+                 "same": true
+                }
+               }
+              }
+             ]
+            },
+            "pre": [
+             {
+              "~": "Cmp",
+              "place": "Aisle.subject.hpp:36:60",
+              "parens": 0,
+              "op": "<=",
+              "a": {
+               "~": "Conv",
+               "place": "Aisle.subject.hpp:36:60",
+               "parens": 0,
+               "src": {
+                "~": "Int",
+                "width": 32,
+                "signed": false,
+                "is_bool": false
+               },
+               "dst": {
+                "~": "Int",
+                "width": 32,
+                "signed": false,
+                "is_bool": false
+               },
+               "e": {
+                "~": "Name",
+                "place": "Aisle.subject.hpp:36:60",
+                "parens": 0,
+                "x": "n",
+                "what": "param",
+                "decl": "gen/Aisle.read.hpp:2917"
+               },
+               "cast": false,
+               "same": true
+              },
+              "b": {
+               "~": "Getter",
+               "place": "Aisle.subject.hpp:36:65",
+               "parens": 0,
+               "method": "level",
+               "value": {
+                "~": "ref",
+                "to": 8
+               },
+               "decls": {
+                "~": "dict",
+                "items": [
+                 [
+                  "method",
+                  "gen/Aisle.read.hpp:2816"
+                 ]
+                ]
+               }
+              },
+              "signed": false
+             }
+            ],
+            "tested": false,
+            "fuel": false,
+            "post": [],
+            "rec": false,
+            "throws": false,
+            "world": false,
+            "ends": false,
+            "words": [
+             "{",
+             "prooc_pre",
+             "(",
+             "n",
+             "<=",
+             "level",
+             "(",
+             ")",
+             ")",
+             ";",
+             "ml",
+             "=",
+             "ml",
+             "-",
+             "n",
+             ";",
+             "}"
+            ],
+            "inits": [],
+            "unread": null,
+            "usr": "c:@N@Kegs@S@Keg@F@draw#i#",
+            "dtor": false,
+            "throws_said": null,
+            "param_decls": {
+             "~": "dict",
+             "items": [
+              [
+               "n",
+               "gen/Aisle.read.hpp:2917"
+              ]
+             ]
+            }
+           },
+           {
+            "~": "Method",
+            "#": 10,
+            "name": "fill",
+            "const": false,
+            "public": true,
+            "result": null,
+            "place": "Aisle.subject.hpp:38:8",
+            "decl": "gen/Aisle.read.hpp:2993",
+            "params": [],
+            "declared": [],
+            "lengths": {
+             "~": "dict",
+             "items": []
+            },
+            "lent": [],
+            "borrowed": [],
+            "body": {
+             "~": "Block",
+             "place": "Aisle.subject.hpp:38:24",
+             "parens": 0,
+             "stmts": [
+              {
+               "~": "Set",
+               "place": "Aisle.subject.hpp:38:26",
+               "parens": 0,
+               "target": {
+                "~": "Name",
+                "place": "Aisle.subject.hpp:38:26",
+                "parens": 0,
+                "x": "ml",
+                "what": "field",
+                "decl": "gen/Aisle.read.hpp:3136"
+               },
+               "value": {
+                "~": "Lit",
+                "place": "Aisle.subject.hpp:38:31",
+                "parens": 0,
+                "value": 2000,
+                "width": 32,
+                "written": null,
+                "converted": null
+               }
+              }
+             ]
+            },
+            "pre": [],
+            "tested": false,
+            "fuel": false,
+            "post": [],
+            "rec": false,
+            "throws": false,
+            "world": false,
+            "ends": false,
+            "words": [
+             "{",
+             "ml",
+             "=",
+             "FULL",
+             ";",
+             "}"
+            ],
+            "inits": [],
+            "unread": null,
+            "usr": "c:@N@Kegs@S@Keg@F@fill#",
+            "dtor": false,
+            "throws_said": null
+           }
+          ],
+          "public": [
+           {
+            "~": "ref",
+            "to": 7
+           },
+           {
+            "~": "ref",
+            "to": 9
+           },
+           {
+            "~": "ref",
+            "to": 10
+           }
+          ],
+          "gives": {
+           "~": "dict",
+           "items": []
+          },
+          "uses": {
+           "~": "dict",
+           "items": []
+          },
+          "ctors": [
+           {
+            "~": "Method",
+            "#": 11,
+            "name": "new",
+            "const": false,
+            "public": true,
+            "result": null,
+            "place": "Aisle.subject.hpp:31:3",
+            "decl": "gen/Aisle.read.hpp:2773",
+            "params": [],
+            "declared": [],
+            "lengths": {
+             "~": "dict",
+             "items": []
+            },
+            "lent": [],
+            "borrowed": [],
+            "body": {
+             "~": "Block",
+             "place": "Aisle.subject.hpp:31:31",
+             "parens": 0,
+             "stmts": []
+            },
+            "pre": [],
+            "tested": false,
+            "fuel": false,
+            "post": [],
+            "rec": false,
+            "throws": false,
+            "world": false,
+            "ends": false,
+            "words": [
+             "{",
+             "}"
+            ],
+            "inits": [
+             {
+              "~": "Init",
+              "place": "Aisle.subject.hpp:31:20",
+              "parens": 0,
+              "field": "ml",
+              "value": {
+               "~": "Lit",
+               "place": "Aisle.subject.hpp:31:24",
+               "parens": 0,
+               "value": 2000,
+               "width": 32,
+               "written": null,
+               "converted": null
+              },
+              "decls": {
+               "~": "dict",
+               "items": [
+                [
+                 "field",
+                 "gen/Aisle.read.hpp:3136"
+                ]
+               ]
+              }
+             }
+            ],
+            "unread": null,
+            "usr": "c:@N@Kegs@S@Keg@F@Keg#",
+            "dtor": false,
+            "throws_said": null
+           }
+          ],
+          "factories": [],
+          "only": false,
+          "handles": {
+           "~": "set",
+           "items": []
+          },
+          "inv": {
+           "~": "Cmp",
+           "place": "Aisle.subject.hpp:41:35",
+           "parens": 0,
+           "op": "<=",
+           "a": {
+            "~": "Conv",
+            "place": "Aisle.subject.hpp:41:35",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Name",
+             "place": "Aisle.subject.hpp:41:35",
+             "parens": 0,
+             "x": "ml",
+             "what": "field",
+             "decl": "gen/Aisle.read.hpp:3136"
+            },
+            "cast": false,
+            "same": false
+           },
+           "b": {
+            "~": "Lit",
+            "place": "Aisle.subject.hpp:41:41",
+            "parens": 0,
+            "value": 2000,
+            "width": 32,
+            "written": null,
+            "converted": null
+           },
+           "signed": false
+          },
+          "inv_words": [
+           "{",
+           "return",
+           "ml",
+           "<=",
+           "FULL",
+           ";",
+           "}"
+          ],
+          "usr": "c:@N@Kegs@S@Keg"
+         },
+         "at": null,
+         "qual": "Kegs::Keg",
+         "ga": ""
+        },
+        "count": null,
+        "chars": false,
+        "buffer": null,
+        "decl": "gen/Aisle.read.hpp:3497"
+       },
+       {
+        "~": "Field",
+        "#": 12,
+        "name": "taken",
+        "type": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "count": null,
+        "chars": false,
+        "buffer": null,
+        "decl": "gen/Aisle.read.hpp:3513"
+       }
+      ],
+      "field": {
+       "~": "dict",
+       "items": [
+        [
+         "keg",
+         {
+          "~": "ref",
+          "to": 3
+         }
+        ],
+        [
+         "taken",
+         {
+          "~": "ref",
+          "to": 12
+         }
+        ]
+       ]
+      },
+      "constants": {
+       "~": "dict",
+       "items": []
+      },
+      "constant_usrs": {
+       "~": "dict",
+       "items": []
+      },
+      "methods": [
+       {
+        "~": "Method",
+        "#": 13,
+        "name": "level",
+        "const": true,
+        "public": true,
+        "result": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "place": "Aisle.subject.hpp:56:12",
+        "decl": "gen/Aisle.read.hpp:3295",
+        "params": [],
+        "declared": [],
+        "lengths": {
+         "~": "dict",
+         "items": []
+        },
+        "lent": [],
+        "borrowed": [],
+        "body": {
+         "~": "Block",
+         "place": "Aisle.subject.hpp:56:35",
+         "parens": 0,
+         "stmts": [
+          {
+           "~": "Ret",
+           "place": "Aisle.subject.hpp:56:37",
+           "parens": 0,
+           "value": {
+            "~": "OtherCall",
+            "place": "Aisle.subject.hpp:56:44",
+            "parens": 0,
+            "obj": "keg",
+            "klass": {
+             "~": "ref",
+             "to": 4
+            },
+            "method": {
+             "~": "ref",
+             "to": 7
+            },
+            "args": [],
+            "fn": false,
+            "field": true,
+            "decls": {
+             "~": "dict",
+             "items": [
+              [
+               "obj",
+               "gen/Aisle.read.hpp:3497"
+              ]
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "pre": [],
+        "tested": false,
+        "fuel": false,
+        "post": [],
+        "rec": false,
+        "throws": false,
+        "world": false,
+        "ends": false,
+        "words": [
+         "{",
+         "return",
+         "keg",
+         ".",
+         "level",
+         "(",
+         ")",
+         ";",
+         "}"
+        ],
+        "inits": [],
+        "unread": null,
+        "usr": "c:@N@Stock@S@Bay@F@level#1",
+        "dtor": false,
+        "throws_said": null
+       },
+       {
+        "~": "Method",
+        "#": 14,
+        "name": "refill",
+        "const": false,
+        "public": true,
+        "result": null,
+        "place": "Aisle.subject.hpp:58:8",
+        "decl": "gen/Aisle.read.hpp:3350",
+        "params": [],
+        "declared": [],
+        "lengths": {
+         "~": "dict",
+         "items": []
+        },
+        "lent": [],
+        "borrowed": [],
+        "body": {
+         "~": "Block",
+         "place": "Aisle.subject.hpp:58:26",
+         "parens": 0,
+         "stmts": [
+          {
+           "~": "FieldDo",
+           "place": "Aisle.subject.hpp:58:28",
+           "parens": 0,
+           "field": "keg",
+           "klass": {
+            "~": "ref",
+            "to": 4
+           },
+           "method": {
+            "~": "ref",
+            "to": 10
+           },
+           "args": [],
+           "decls": {
+            "~": "dict",
+            "items": [
+             [
+              "field",
+              "gen/Aisle.read.hpp:3497"
+             ]
+            ]
+           }
+          },
+          {
+           "~": "Ite",
+           "place": "Aisle.subject.hpp:58:40",
+           "parens": 0,
+           "c": {
+            "~": "Cmp",
+            "place": "Aisle.subject.hpp:58:45",
+            "parens": 0,
+            "op": "<",
+            "a": {
+             "~": "Conv",
+             "place": "Aisle.subject.hpp:58:45",
+             "parens": 0,
+             "src": {
+              "~": "Int",
+              "width": 32,
+              "signed": false,
+              "is_bool": false
+             },
+             "dst": {
+              "~": "Int",
+              "width": 32,
+              "signed": false,
+              "is_bool": false
+             },
+             "e": {
+              "~": "Name",
+              "place": "Aisle.subject.hpp:58:45",
+              "parens": 0,
+              "x": "taken",
+              "what": "field",
+              "decl": "gen/Aisle.read.hpp:3513"
+             },
+             "cast": false,
+             "same": true
+            },
+            "b": {
+             "~": "Lit",
+             "place": "Aisle.subject.hpp:58:53",
+             "parens": 0,
+             "value": 1000,
+             "width": 32,
+             "written": "1000",
+             "converted": {
+              "~": "Int",
+              "width": 32,
+              "signed": false,
+              "is_bool": false
+             }
+            },
+            "signed": false
+           },
+           "then": {
+            "~": "Set",
+            "place": "Aisle.subject.hpp:58:60",
+            "parens": 0,
+            "target": {
+             "~": "Name",
+             "place": "Aisle.subject.hpp:58:60",
+             "parens": 0,
+             "x": "taken",
+             "what": "field",
+             "decl": "gen/Aisle.read.hpp:3513"
+            },
+            "value": {
+             "~": "Bin",
+             "place": "Aisle.subject.hpp:58:68",
+             "parens": 0,
+             "op": "+",
+             "a": {
+              "~": "Conv",
+              "place": "Aisle.subject.hpp:58:68",
+              "parens": 0,
+              "src": {
+               "~": "Int",
+               "width": 32,
+               "signed": false,
+               "is_bool": false
+              },
+              "dst": {
+               "~": "Int",
+               "width": 32,
+               "signed": false,
+               "is_bool": false
+              },
+              "e": {
+               "~": "Name",
+               "place": "Aisle.subject.hpp:58:68",
+               "parens": 0,
+               "x": "taken",
+               "what": "field",
+               "decl": "gen/Aisle.read.hpp:3513"
+              },
+              "cast": false,
+              "same": true
+             },
+             "b": {
+              "~": "Lit",
+              "place": "Aisle.subject.hpp:58:76",
+              "parens": 0,
+              "value": 1,
+              "width": 32,
+              "written": "1",
+              "converted": {
+               "~": "Int",
+               "width": 32,
+               "signed": false,
+               "is_bool": false
+              }
+             }
+            }
+           },
+           "other": null
+          }
+         ]
+        },
+        "pre": [],
+        "tested": false,
+        "fuel": false,
+        "post": [],
+        "rec": false,
+        "throws": false,
+        "world": false,
+        "ends": false,
+        "words": [
+         "{",
+         "keg",
+         ".",
+         "fill",
+         "(",
+         ")",
+         ";",
+         "if",
+         "(",
+         "taken",
+         "<",
+         "1000",
+         ")",
+         "taken",
+         "=",
+         "taken",
+         "+",
+         "1",
+         ";",
+         "}"
+        ],
+        "inits": [],
+        "unread": null,
+        "usr": "c:@N@Stock@S@Bay@F@refill#",
+        "dtor": false,
+        "throws_said": null
+       }
+      ],
+      "public": [
+       {
+        "~": "ref",
+        "to": 13
+       },
+       {
+        "~": "ref",
+        "to": 14
+       }
+      ],
+      "gives": {
+       "~": "dict",
+       "items": []
+      },
+      "uses": {
+       "~": "dict",
+       "items": [
+        [
+         "Keg",
+         {
+          "~": "ref",
+          "to": 5
+         }
+        ]
+       ]
+      },
+      "ctors": [
+       {
+        "~": "Method",
+        "#": 15,
+        "name": "new",
+        "const": false,
+        "public": true,
+        "result": null,
+        "place": "Aisle.subject.hpp:54:3",
+        "decl": "gen/Aisle.read.hpp:3245",
+        "params": [],
+        "declared": [],
+        "lengths": {
+         "~": "dict",
+         "items": []
+        },
+        "lent": [],
+        "borrowed": [],
+        "body": {
+         "~": "Block",
+         "place": "Aisle.subject.hpp:54:38",
+         "parens": 0,
+         "stmts": []
+        },
+        "pre": [],
+        "tested": false,
+        "fuel": false,
+        "post": [],
+        "rec": false,
+        "throws": false,
+        "world": false,
+        "ends": false,
+        "words": [
+         "{",
+         "}"
+        ],
+        "inits": [
+         {
+          "~": "Init",
+          "place": "Aisle.subject.hpp:54:20",
+          "parens": 0,
+          "field": "keg",
+          "value": {
+           "~": "Made",
+           "place": "Aisle.subject.hpp:54:20",
+           "parens": 0,
+           "klass": {
+            "~": "ref",
+            "to": 4
+           },
+           "args": [],
+           "ctor": {
+            "~": "ref",
+            "to": 11
+           }
+          },
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "field",
+             "gen/Aisle.read.hpp:3497"
+            ]
+           ]
+          }
+         },
+         {
+          "~": "Init",
+          "place": "Aisle.subject.hpp:54:27",
+          "parens": 0,
+          "field": "taken",
+          "value": {
+           "~": "Lit",
+           "place": "Aisle.subject.hpp:54:34",
+           "parens": 0,
+           "value": 0,
+           "width": 32,
+           "written": "0",
+           "converted": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           }
+          },
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "field",
+             "gen/Aisle.read.hpp:3513"
+            ]
+           ]
+          }
+         }
+        ],
+        "unread": null,
+        "usr": "c:@N@Stock@S@Bay@F@Bay#",
+        "dtor": false,
+        "throws_said": null
+       }
+      ],
+      "factories": [],
+      "only": false,
+      "handles": {
+       "~": "set",
+       "items": []
+      },
+      "inv": {
+       "~": "Cmp",
+       "place": "Aisle.subject.hpp:60:35",
+       "parens": 0,
+       "op": "<=",
+       "a": {
+        "~": "Conv",
+        "place": "Aisle.subject.hpp:60:35",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Aisle.subject.hpp:60:35",
+         "parens": 0,
+         "x": "taken",
+         "what": "field",
+         "decl": "gen/Aisle.read.hpp:3513"
+        },
+        "cast": false,
+        "same": false
+       },
+       "b": {
+        "~": "Lit",
+        "place": "Aisle.subject.hpp:60:44",
+        "parens": 0,
+        "value": 1000,
+        "width": 32,
+        "written": "1000",
+        "converted": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        }
+       },
+       "signed": false
+      },
+      "inv_words": [
+       "{",
+       "return",
+       "taken",
+       "<=",
+       "1000",
+       ";",
+       "}"
+      ],
+      "usr": "c:@N@Stock@S@Bay"
+     },
+     "at": null,
+     "qual": "Stock::Bay",
+     "ga": ""
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Aisle.read.hpp:3797"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "bay",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 16,
+    "name": "level",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Aisle.subject.hpp:76:12",
+    "decl": "gen/Aisle.read.hpp:3647",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Aisle.subject.hpp:76:35",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Aisle.subject.hpp:76:37",
+       "parens": 0,
+       "value": {
+        "~": "OtherCall",
+        "place": "Aisle.subject.hpp:76:44",
+        "parens": 0,
+        "obj": "bay",
+        "klass": {
+         "~": "ref",
+         "to": 1
+        },
+        "method": {
+         "~": "ref",
+         "to": 13
+        },
+        "args": [],
+        "fn": false,
+        "field": true,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "obj",
+           "gen/Aisle.read.hpp:3797"
+          ]
+         ]
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "bay",
+     ".",
+     "level",
+     "(",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Stock@S@Aisle@F@level#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 17,
+    "name": "refill",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Aisle.subject.hpp:78:8",
+    "decl": "gen/Aisle.read.hpp:3702",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Aisle.subject.hpp:78:26",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "FieldDo",
+       "place": "Aisle.subject.hpp:78:28",
+       "parens": 0,
+       "field": "bay",
+       "klass": {
+        "~": "ref",
+        "to": 1
+       },
+       "method": {
+        "~": "ref",
+        "to": 14
+       },
+       "args": [],
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "field",
+          "gen/Aisle.read.hpp:3797"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "bay",
+     ".",
+     "refill",
+     "(",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Stock@S@Aisle@F@refill#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 16
+   },
+   {
+    "~": "ref",
+    "to": 17
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": [
+    [
+     "Bay",
+     {
+      "~": "ref",
+      "to": 2
+     }
+    ]
+   ]
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Aisle.subject.hpp:74:3",
+    "decl": "gen/Aisle.read.hpp:3607",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Aisle.subject.hpp:74:28",
+     "parens": 0,
+     "stmts": []
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "}"
+    ],
+    "inits": [
+     {
+      "~": "Init",
+      "place": "Aisle.subject.hpp:74:22",
+      "parens": 0,
+      "field": "bay",
+      "value": {
+       "~": "Made",
+       "place": "Aisle.subject.hpp:74:22",
+       "parens": 0,
+       "klass": {
+        "~": "ref",
+        "to": 1
+       },
+       "args": [],
+       "ctor": {
+        "~": "ref",
+        "to": 15
+       }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Aisle.read.hpp:3797"
+        ]
+       ]
+      }
+     }
+    ],
+    "unread": null,
+    "usr": "c:@N@Stock@S@Aisle@F@Aisle#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Truth",
+   "place": "Aisle.subject.hpp:80:35",
+   "parens": 0,
+   "value": true
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "true",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  },
+  "seen_by_laws": [
+   "Keg"
+  ],
+  "laws_self": true,
+  "said": "Stock::Aisle, lines 12 to 25 of aisle.h",
+  "header": "Aisle.read.hpp"
+ }
+}

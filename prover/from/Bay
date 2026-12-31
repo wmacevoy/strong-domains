@@ -1,0 +1,2 @@
+lent/bay.h class Stock::Bay
+uses Keg

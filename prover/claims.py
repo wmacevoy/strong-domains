@@ -69,7 +69,7 @@ import clang.cindex as ci
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from clang_edge import configure_libclang, probe   # noqa: E402
-from cxxtypes import LEAN_WORDS, abi_names, convert, dom_op, dom_type, given_args, lent_first, naming, owed_over_laws, seen_by_laws   # noqa: E402
+from cxxtypes import LEAN_WORDS, abi_names, convert, dom_op, dom_type, given_args, lent_first, naming, owed_over_laws, parts_naming, seen_by_laws   # noqa: E402
 import treefile   # noqa: E402
 
 
@@ -553,7 +553,9 @@ def main():
         with naming(laws=dict({u: "%s_S" % u for u in lent}, **{args.klass: "S"})):
             lawful = [o for p in read for o in Owed(p, args.klass, fuelled, thrown).write()]
     # a domain seen through its laws: named by its ABI, of the state U_S
-    with naming(laws={u: "%s_S" % u for u in laws}, seen={args.klass: lent_first(list(trees[args.klass].seen_by_laws), over)}, over=over):
+    # (and each class named whose model is over its parts' states is named of them: a claim of every one, all<D>())
+    seen = lent_first(list(trees[args.klass].seen_by_laws), over)
+    with naming(laws={u: "%s_S" % u for u in laws}, seen={args.klass: seen}, over=over, parts=parts_naming(trees[args.klass], trees, seen)):
         owed = [o for p in read for o in Owed(p, args.klass, fuelled, thrown).write()]
         the_file(args, read, owed, laws, laws_self, lawful if laws_self else None, proofs, lent)
 

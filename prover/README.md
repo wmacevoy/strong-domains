@@ -493,6 +493,20 @@ shot only where the tank has the water and the tray the room, and the tray holds
 shots since it was emptied). The comparison's C++ says only the class's own `invariant()`, since a
 part's fields are private: the parts' invariants are compared in their own runs.
 
+**A part seen through its laws: the model is over its state** (REQ19/DOM-5; said in full since 2026-12-31,
+docs/QUEUE.md item 159). The rule: a class's model takes one state `U_S` for each domain U that it sees through U's laws and has as a part (a field of U's class), and for each such U that a part it sees by its model (a member of its own domain) takes, however deep; each once, however many parts are of it, in the order of its `uses`. A domain it sees through its laws only as a local or a parameter gives its type no state (its definitions are given `U_S` all the same). (U is seen through its laws where `from/U` says `laws`; one of
+another domain that states none is refused.) The state is carried wherever the class's type or an operation
+of it is named (`cxxtypes.dom_type`, `dom_op`; `states_of` is the rule): its own model and what it owes
+(`Station Water_S Tray_S`, `sample/has`), a claim of every one or of one made (`for ( Stock::Bay s :
+all<Stock::Bay>() )` owes `∀ (s : (Bay Keg_S)), ...`), its laws (`AisleLaws.over Keg_S : Aisle.ABI (Aisle
+Keg_S)`), and the model of a class of its domain that has it as a part (`sample/lent`: `Stock::Aisle` has a
+`Stock::Bay`, which has a `Kegs::Keg`: `structure Aisle (Keg_S : Type) where bay : (Bay Keg_S)`, and
+`from/Aisle` says `uses Keg` before `uses Bay`, as its text names both). In the comparison with the C++
+the state is the part's model (`Aisle Keg`), which runs. Until 2026-12-31 a claim over `all<D>()`, the laws
+of such a class and a container of its own domain named the model alone, and Lean refused each (`type
+expected`). Not yet: such a class as an end of an exchange (`exchange.plain`: an end sees no domain through
+its laws), and a part seen through its laws whose own model is over a state, in the comparison.
+
 **A part's method handed a term: an end as a part** (since 2026-12-19, `sample/porter/`: a `Porter`
 has the two ends of `sample/frames/` as parts and takes their steps itself; the owner, 2026-12-19, of an
 end held where nothing outside reaches it: "domains restrict work to the the domain"). A part's public

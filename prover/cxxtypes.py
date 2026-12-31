@@ -99,7 +99,8 @@ class CipherT:
 # the command line:
 #   laws       {domain: the state it is seen by}: `U_S` in a user, `S` in its own laws
 #   seen       {class: [U, ...]}, the domains each class sees through their laws
-#   parts      {class: [U, ...]}, of those, the ones it has as fields: its structure is of their states
+#   parts      {class: [U, ...]}, of those, the ones it has as parts: its structure is of their states (states_of);
+#              of the class the file is of, and of each class it sees by its model that has such parts
 #   templates  the names of the class templates among what the class uses
 #   over       {domain: [D, ...]}, of a domain seen through its laws, the domains whose values its ABI is
 #              lent (abi_names): its ABI and laws are over its own state and a state of each
@@ -131,8 +132,35 @@ def tree_naming(k, by_laws):
                                  "laws: say `uses %s` too (of a domain that states laws)" % (k.name, u, d, d, d))
     seen = lent_first(seen, over)
     return {"laws": {u: "%s_S" % u for u in seen} if by_laws else {}, "seen": {k.name: seen}, "over": over,
-            "parts": {k.name: [u for u in seen if any(isinstance(f.type, ClassT) and f.type.k.name == u for f in k.fields)]},
+            "parts": parts_naming(k, k.uses, seen),
             "templates": {u for u, uk in k.uses.items() if uk.generic}}
+
+
+def states_of(k, seen):
+    """The states k's model is over (the rule, docs/STRONG_DOMAINS.md, *A part*): one for each domain of
+    `seen` (those seen through their laws) that k has as a part, a field of that class; and for each that
+    a part of k seen by its model has so, however deep, since that part's state is over it. In the order
+    of `seen`, each once, however many parts are of it."""
+    reached = set()
+    def walk(c):
+        for f in c.fields:
+            if isinstance(f.type, ClassT):
+                if f.type.k.name in seen:
+                    reached.add(f.type.k.name)
+                elif f.type.k is not c:
+                    walk(f.type.k)
+    walk(k)
+    return [u for u in seen if u in reached]
+
+
+def parts_naming(k, others, seen):
+    """NAMING's parts for a file of k that names the classes `others` ({name: class}): k's states, and
+    those of each other class seen by its model, where it has any (a class template's are not read: Klass.lt)."""
+    parts = {k.name: states_of(k, seen)}
+    for u, uk in others.items():
+        if u != k.name and u not in seen and not uk.generic and states_of(uk, seen):
+            parts[u] = states_of(uk, seen)
+    return parts
 
 
 def laws_var(name):
@@ -142,15 +170,23 @@ def laws_var(name):
 
 
 def dom_type(name):
-    """A domain's type as a statement names it: its model's, or the state its laws are over."""
-    return laws_var(name) or name
+    """A domain's type as a statement names it: the state its laws are over, or its model's; and a
+    model that is over its parts' states (part_states) is named of them, wherever it is named:
+    `(Bay Keg_S)`, by its own file, by a claim, and by a class of its domain that has it as a part."""
+    states = part_states(name)
+    return laws_var(name) or ("(%s %s)" % (name, " ".join(dom_type(u) for u in states)) if states else name)
 
 
 def dom_op(name, op):
     """One of a domain's operations (or `Inv`, or `raw`) as a statement names it: its model's
     function, or its ABI's, of the state its laws are over."""
     v = laws_var(name)
-    return "(%s.ABI.%s (S := %s))" % (name, op, v) if v else "%s.%s" % (name, op)
+    if v:
+        return "(%s.ABI.%s (S := %s))" % (name, op, v)
+    # (another class's model that is over its parts' states: handed them by name, as the class's own
+    # writer hands its own, Klass.ga and claims.op; those are the names in NAMING's seen)
+    states = part_states(name) if name not in NAMING["seen"] else []
+    return "(%s.%s%s)" % (name, op, "".join(" (%s_S := %s)" % (u, dom_type(u)) for u in states)) if states else "%s.%s" % (name, op)
 
 
 def abi_names(k):
