@@ -654,9 +654,10 @@ for c in "$@"; do
             source="$PWD/gen/$c.over.hpp"
         fi
         swept "$c" "$filed"
-        [ ! -f "claims/$c.claims.cpp" ] || swept "$c" "claims/$c.claims.cpp" --plain $(claims_flags "$c") -Imodel -I"$home/model"
         lawflags=$(for u in $lawsused; do printf ' --laws %s' "$u"; done; ! grep -q '^laws$' "from/$c" || printf ' --laws-self')
         with_stands "$PYTHON" "$home/prooc.py" "$source" "--${kind:-class}" "$cname" --as "$c" $uses $needs $decl $lawflags $fitflags --invariant-may-be-absent -o gen >/dev/null
+        # (its claims file, after its own text is read: what it includes is seen by a call it makes of the template)
+        [ ! -f "claims/$c.claims.cpp" ] || swept "$c" "claims/$c.claims.cpp" --plain $(claims_flags "$c") -Imodel -I"$home/model"
     else
         source="model/$c.hpp"
         decl=$(declares "declares/$c")
