@@ -483,11 +483,13 @@ for c in "$@"; do
                 lawsused="$lawsused $u"; used="$used build/${u}Laws.olean"      # its laws, never its model (laws.py)
             else
                 used="$used build/${u}Model.olean build/${u}Owed.olean build/${u}Proof.olean"
-                # seen by its model (a member of C's own domain): what it sees through their laws, its definitions
-                # are given a state of, and C hands them each by name (cxxtypes.dom_op), so C says `uses` of each too
-                usees=$(for x in $(sed -n 's/^uses //p' "from/$u"); do [ ! -f "gen/${x}Laws.lean" ] || ! grep -q '^laws$' "from/$x" || printf '%s,' "$x"; done)
-                [ -z "$usees" ] || uses="$uses --uses-option $u:sees:${usees%,}"
             fi
+            # What it sees through their laws, in its own order (its from/ file's): where it is seen by its model (a member
+            # of C's own domain), its definitions are given a state of each, and C hands them each by name
+            # (cxxtypes.dom_op), so C says `uses` of each too; and its model's type is of its parts' states in that
+            # order, whatever C's own is (cxxtypes.parts_naming; the review of a81a8a1, O1)
+            usees=$(for x in $(sed -n 's/^uses //p' "from/$u"); do [ ! -f "gen/${x}Laws.lean" ] || ! grep -q '^laws$' "from/$x" || printf '%s,' "$x"; done)
+            [ -z "$usees" ] || uses="$uses --uses-option $u:sees:${usees%,}"
         done
         rm -f "gen/$c.read.hpp"
         # and "needs REL NAME": a name for a type or a number that it is written with, from the file REL

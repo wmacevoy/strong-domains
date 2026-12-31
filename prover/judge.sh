@@ -29,7 +29,7 @@ case "$1" in
 esac
 # (each class after what it uses, in one run: a class it uses is proved in the run that proves it, prove.sh)
 fail() { tail -n 5 build/judge.log; echo "judge: FAIL: a class of the prover's own is no longer proved"; exit 1; }
-CLASSES="Gauge Tally Bits Zeros Ration Fuse Frame Stamp Mark Keeper Label Opener Score Board Shelf Percent Dial Histogram Checksum frame_begins bounded_of Tank Latest Inbox Latch fits Jar Water Tray Station Bounds larger Pile Lowest smaller least_or_throw imp_greater greater Holder Gather Clerk Meter Seats Line Digits Envelope Kept Courier Twice Head Fields Sender Receiver Sender_Receiver FramedSender FramedReceiver FramedSender_FramedReceiver Porter Lamp Key append decimal_digits append_number pour Keg holds serves pull pair Bay Aisle Rack Depot imp_spare spare Asker Teller Asker_Teller Jug Tab Piece quick Tags Mix"
+CLASSES="Gauge Tally Bits Zeros Ration Fuse Frame Stamp Mark Keeper Label Opener Score Board Shelf Percent Dial Histogram Checksum frame_begins bounded_of Tank Latest Inbox Latch fits Jar Water Tray Station Bounds larger Pile Lowest smaller least_or_throw imp_greater greater Holder Gather Clerk Meter Seats Line Digits Envelope Kept Courier Twice Head Fields Sender Receiver Sender_Receiver FramedSender FramedReceiver FramedSender_FramedReceiver Porter Lamp Key append decimal_digits append_number pour Keg holds serves pull pair Bay Aisle Rack Depot Cellar Vault imp_spare spare Asker Teller Asker_Teller Jug Tab Piece quick Tags Mix"
 # Each class in a process of its own, side by side, after what it imports (prove_many.py: what it
 # prints and where it stops are one run's); JUDGE_JOBS=1: one run of prove.sh, one class after another.
 of="every class"

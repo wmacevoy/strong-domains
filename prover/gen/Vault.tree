@@ -1,0 +1,2007 @@
+{
+ "tree": 2,
+ "class": "Vault",
+ "klass": {
+  "~": "Klass",
+  "name": "Vault",
+  "qual": "Stock::Vault",
+  "place": "Vault.subject.hpp:95:7",
+  "decl": "gen/Vault.read.hpp:4080",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "cellar",
+    "type": {
+     "~": "ClassT",
+     "#": 1,
+     "k": {
+      "~": "Klass",
+      "#": 2,
+      "name": "Cellar",
+      "qual": "Stock::Cellar",
+      "place": "Vault.subject.hpp:73:7",
+      "decl": "gen/Vault.read.hpp:3692",
+      "is_function": false,
+      "fields": [
+       {
+        "~": "Field",
+        "#": 3,
+        "name": "keg",
+        "type": {
+         "~": "ClassT",
+         "#": 4,
+         "k": {
+          "~": "Klass",
+          "#": 5,
+          "name": "Keg",
+          "qual": "Kegs::Keg",
+          "place": "Vault.subject.hpp:48:7",
+          "decl": "gen/Vault.read.hpp:3179",
+          "is_function": false,
+          "fields": [
+           {
+            "~": "Field",
+            "#": 6,
+            "name": "ml",
+            "type": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "count": null,
+            "chars": false,
+            "buffer": null,
+            "decl": "gen/Vault.read.hpp:3596"
+           }
+          ],
+          "field": {
+           "~": "dict",
+           "items": [
+            [
+             "ml",
+             {
+              "~": "ref",
+              "to": 6
+             }
+            ]
+           ]
+          },
+          "constants": {
+           "~": "dict",
+           "items": [
+            [
+             "FULL",
+             2000
+            ]
+           ]
+          },
+          "constant_usrs": {
+           "~": "dict",
+           "items": [
+            [
+             "c:@N@Kegs@S@Keg@FULL",
+             "FULL"
+            ]
+           ]
+          },
+          "methods": [
+           {
+            "~": "Method",
+            "#": 7,
+            "name": "level",
+            "const": true,
+            "public": true,
+            "result": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "place": "Vault.subject.hpp:55:12",
+            "decl": "gen/Vault.read.hpp:3276",
+            "params": [],
+            "declared": [],
+            "lengths": {
+             "~": "dict",
+             "items": []
+            },
+            "lent": [],
+            "borrowed": [],
+            "body": {
+             "~": "Block",
+             "place": "Vault.subject.hpp:55:35",
+             "parens": 0,
+             "stmts": [
+              {
+               "~": "Ret",
+               "place": "Vault.subject.hpp:55:37",
+               "parens": 0,
+               "value": {
+                "~": "Conv",
+                "#": 8,
+                "place": "Vault.subject.hpp:55:44",
+                "parens": 0,
+                "src": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "dst": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "e": {
+                 "~": "Name",
+                 "place": "Vault.subject.hpp:55:44",
+                 "parens": 0,
+                 "x": "ml",
+                 "what": "field",
+                 "decl": "gen/Vault.read.hpp:3596"
+                },
+                "cast": false,
+                "same": false
+               }
+              }
+             ]
+            },
+            "pre": [],
+            "tested": false,
+            "fuel": false,
+            "post": [],
+            "rec": false,
+            "throws": false,
+            "world": false,
+            "ends": false,
+            "words": [
+             "{",
+             "return",
+             "ml",
+             ";",
+             "}"
+            ],
+            "inits": [],
+            "unread": null,
+            "usr": "c:@N@Kegs@S@Keg@F@level#1",
+            "dtor": false,
+            "throws_said": null
+           },
+           {
+            "~": "Method",
+            "#": 9,
+            "name": "draw",
+            "const": false,
+            "public": true,
+            "result": null,
+            "place": "Vault.subject.hpp:58:8",
+            "decl": "gen/Vault.read.hpp:3362",
+            "params": [
+             {
+              "~": "tuple",
+              "items": [
+               "n",
+               {
+                "~": "Int",
+                "width": 32,
+                "signed": false,
+                "is_bool": false
+               }
+              ]
+             }
+            ],
+            "declared": [
+             "n"
+            ],
+            "lengths": {
+             "~": "dict",
+             "items": []
+            },
+            "lent": [],
+            "borrowed": [],
+            "body": {
+             "~": "Block",
+             "place": "Vault.subject.hpp:58:47",
+             "parens": 0,
+             "stmts": [
+              {
+               "~": "Skip",
+               "place": "Vault.subject.hpp:58:49",
+               "parens": 0
+              },
+              {
+               "~": "Set",
+               "place": "Vault.subject.hpp:58:76",
+               "parens": 0,
+               "target": {
+                "~": "Name",
+                "place": "Vault.subject.hpp:58:76",
+                "parens": 0,
+                "x": "ml",
+                "what": "field",
+                "decl": "gen/Vault.read.hpp:3596"
+               },
+               "value": {
+                "~": "Bin",
+                "place": "Vault.subject.hpp:58:81",
+                "parens": 0,
+                "op": "-",
+                "a": {
+                 "~": "Conv",
+                 "place": "Vault.subject.hpp:58:81",
+                 "parens": 0,
+                 "src": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "dst": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "e": {
+                  "~": "Name",
+                  "place": "Vault.subject.hpp:58:81",
+                  "parens": 0,
+                  "x": "ml",
+                  "what": "field",
+                  "decl": "gen/Vault.read.hpp:3596"
+                 },
+                 "cast": false,
+                 "same": true
+                },
+                "b": {
+                 "~": "Conv",
+                 "place": "Vault.subject.hpp:58:86",
+                 "parens": 0,
+                 "src": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "dst": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "e": {
+                  "~": "Name",
+                  "place": "Vault.subject.hpp:58:86",
+                  "parens": 0,
+                  "x": "n",
+                  "what": "param",
+                  "decl": "gen/Vault.read.hpp:3377"
+                 },
+                 "cast": false,
+                 "same": true
+                }
+               }
+              }
+             ]
+            },
+            "pre": [
+             {
+              "~": "Cmp",
+              "place": "Vault.subject.hpp:58:60",
+              "parens": 0,
+              "op": "<=",
+              "a": {
+               "~": "Conv",
+               "place": "Vault.subject.hpp:58:60",
+               "parens": 0,
+               "src": {
+                "~": "Int",
+                "width": 32,
+                "signed": false,
+                "is_bool": false
+               },
+               "dst": {
+                "~": "Int",
+                "width": 32,
+                "signed": false,
+                "is_bool": false
+               },
+               "e": {
+                "~": "Name",
+                "place": "Vault.subject.hpp:58:60",
+                "parens": 0,
+                "x": "n",
+                "what": "param",
+                "decl": "gen/Vault.read.hpp:3377"
+               },
+               "cast": false,
+               "same": true
+              },
+              "b": {
+               "~": "Getter",
+               "place": "Vault.subject.hpp:58:65",
+               "parens": 0,
+               "method": "level",
+               "value": {
+                "~": "ref",
+                "to": 8
+               },
+               "decls": {
+                "~": "dict",
+                "items": [
+                 [
+                  "method",
+                  "gen/Vault.read.hpp:3276"
+                 ]
+                ]
+               }
+              },
+              "signed": false
+             }
+            ],
+            "tested": false,
+            "fuel": false,
+            "post": [],
+            "rec": false,
+            "throws": false,
+            "world": false,
+            "ends": false,
+            "words": [
+             "{",
+             "prooc_pre",
+             "(",
+             "n",
+             "<=",
+             "level",
+             "(",
+             ")",
+             ")",
+             ";",
+             "ml",
+             "=",
+             "ml",
+             "-",
+             "n",
+             ";",
+             "}"
+            ],
+            "inits": [],
+            "unread": null,
+            "usr": "c:@N@Kegs@S@Keg@F@draw#i#",
+            "dtor": false,
+            "throws_said": null,
+            "param_decls": {
+             "~": "dict",
+             "items": [
+              [
+               "n",
+               "gen/Vault.read.hpp:3377"
+              ]
+             ]
+            }
+           },
+           {
+            "~": "Method",
+            "#": 10,
+            "name": "fill",
+            "const": false,
+            "public": true,
+            "result": null,
+            "place": "Vault.subject.hpp:60:8",
+            "decl": "gen/Vault.read.hpp:3453",
+            "params": [],
+            "declared": [],
+            "lengths": {
+             "~": "dict",
+             "items": []
+            },
+            "lent": [],
+            "borrowed": [],
+            "body": {
+             "~": "Block",
+             "place": "Vault.subject.hpp:60:24",
+             "parens": 0,
+             "stmts": [
+              {
+               "~": "Set",
+               "place": "Vault.subject.hpp:60:26",
+               "parens": 0,
+               "target": {
+                "~": "Name",
+                "place": "Vault.subject.hpp:60:26",
+                "parens": 0,
+                "x": "ml",
+                "what": "field",
+                "decl": "gen/Vault.read.hpp:3596"
+               },
+               "value": {
+                "~": "Lit",
+                "place": "Vault.subject.hpp:60:31",
+                "parens": 0,
+                "value": 2000,
+                "width": 32,
+                "written": null,
+                "converted": null
+               }
+              }
+             ]
+            },
+            "pre": [],
+            "tested": false,
+            "fuel": false,
+            "post": [],
+            "rec": false,
+            "throws": false,
+            "world": false,
+            "ends": false,
+            "words": [
+             "{",
+             "ml",
+             "=",
+             "FULL",
+             ";",
+             "}"
+            ],
+            "inits": [],
+            "unread": null,
+            "usr": "c:@N@Kegs@S@Keg@F@fill#",
+            "dtor": false,
+            "throws_said": null
+           }
+          ],
+          "public": [
+           {
+            "~": "ref",
+            "to": 7
+           },
+           {
+            "~": "ref",
+            "to": 9
+           },
+           {
+            "~": "ref",
+            "to": 10
+           }
+          ],
+          "gives": {
+           "~": "dict",
+           "items": []
+          },
+          "uses": {
+           "~": "dict",
+           "items": []
+          },
+          "ctors": [
+           {
+            "~": "Method",
+            "#": 11,
+            "name": "new",
+            "const": false,
+            "public": true,
+            "result": null,
+            "place": "Vault.subject.hpp:53:3",
+            "decl": "gen/Vault.read.hpp:3233",
+            "params": [],
+            "declared": [],
+            "lengths": {
+             "~": "dict",
+             "items": []
+            },
+            "lent": [],
+            "borrowed": [],
+            "body": {
+             "~": "Block",
+             "place": "Vault.subject.hpp:53:31",
+             "parens": 0,
+             "stmts": []
+            },
+            "pre": [],
+            "tested": false,
+            "fuel": false,
+            "post": [],
+            "rec": false,
+            "throws": false,
+            "world": false,
+            "ends": false,
+            "words": [
+             "{",
+             "}"
+            ],
+            "inits": [
+             {
+              "~": "Init",
+              "place": "Vault.subject.hpp:53:20",
+              "parens": 0,
+              "field": "ml",
+              "value": {
+               "~": "Lit",
+               "place": "Vault.subject.hpp:53:24",
+               "parens": 0,
+               "value": 2000,
+               "width": 32,
+               "written": null,
+               "converted": null
+              },
+              "decls": {
+               "~": "dict",
+               "items": [
+                [
+                 "field",
+                 "gen/Vault.read.hpp:3596"
+                ]
+               ]
+              }
+             }
+            ],
+            "unread": null,
+            "usr": "c:@N@Kegs@S@Keg@F@Keg#",
+            "dtor": false,
+            "throws_said": null
+           }
+          ],
+          "factories": [],
+          "only": false,
+          "handles": {
+           "~": "set",
+           "items": []
+          },
+          "inv": {
+           "~": "Cmp",
+           "place": "Vault.subject.hpp:63:35",
+           "parens": 0,
+           "op": "<=",
+           "a": {
+            "~": "Conv",
+            "place": "Vault.subject.hpp:63:35",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Name",
+             "place": "Vault.subject.hpp:63:35",
+             "parens": 0,
+             "x": "ml",
+             "what": "field",
+             "decl": "gen/Vault.read.hpp:3596"
+            },
+            "cast": false,
+            "same": false
+           },
+           "b": {
+            "~": "Lit",
+            "place": "Vault.subject.hpp:63:41",
+            "parens": 0,
+            "value": 2000,
+            "width": 32,
+            "written": null,
+            "converted": null
+           },
+           "signed": false
+          },
+          "inv_words": [
+           "{",
+           "return",
+           "ml",
+           "<=",
+           "FULL",
+           ";",
+           "}"
+          ],
+          "usr": "c:@N@Kegs@S@Keg"
+         },
+         "at": null,
+         "qual": "Kegs::Keg",
+         "ga": ""
+        },
+        "count": null,
+        "chars": false,
+        "buffer": null,
+        "decl": "gen/Vault.read.hpp:3988"
+       },
+       {
+        "~": "Field",
+        "#": 12,
+        "name": "water",
+        "type": {
+         "~": "ClassT",
+         "#": 13,
+         "k": {
+          "~": "Klass",
+          "#": 14,
+          "name": "Water",
+          "qual": "Water",
+          "place": "Vault.subject.hpp:25:7",
+          "decl": "gen/Vault.read.hpp:2704",
+          "is_function": false,
+          "fields": [
+           {
+            "~": "Field",
+            "#": 15,
+            "name": "ml",
+            "type": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "count": null,
+            "chars": false,
+            "buffer": null,
+            "decl": "gen/Vault.read.hpp:3087"
+           }
+          ],
+          "field": {
+           "~": "dict",
+           "items": [
+            [
+             "ml",
+             {
+              "~": "ref",
+              "to": 15
+             }
+            ]
+           ]
+          },
+          "constants": {
+           "~": "dict",
+           "items": [
+            [
+             "FULL",
+             1000
+            ]
+           ]
+          },
+          "constant_usrs": {
+           "~": "dict",
+           "items": [
+            [
+             "c:@S@Water@FULL",
+             "FULL"
+            ]
+           ]
+          },
+          "methods": [
+           {
+            "~": "Method",
+            "#": 16,
+            "name": "level",
+            "const": true,
+            "public": true,
+            "result": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "place": "Vault.subject.hpp:32:12",
+            "decl": "gen/Vault.read.hpp:2805",
+            "params": [],
+            "declared": [],
+            "lengths": {
+             "~": "dict",
+             "items": []
+            },
+            "lent": [],
+            "borrowed": [],
+            "body": {
+             "~": "Block",
+             "place": "Vault.subject.hpp:32:35",
+             "parens": 0,
+             "stmts": [
+              {
+               "~": "Ret",
+               "place": "Vault.subject.hpp:32:37",
+               "parens": 0,
+               "value": {
+                "~": "Conv",
+                "#": 17,
+                "place": "Vault.subject.hpp:32:44",
+                "parens": 0,
+                "src": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "dst": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "e": {
+                 "~": "Name",
+                 "place": "Vault.subject.hpp:32:44",
+                 "parens": 0,
+                 "x": "ml",
+                 "what": "field",
+                 "decl": "gen/Vault.read.hpp:3087"
+                },
+                "cast": false,
+                "same": false
+               }
+              }
+             ]
+            },
+            "pre": [],
+            "tested": false,
+            "fuel": false,
+            "post": [],
+            "rec": false,
+            "throws": false,
+            "world": false,
+            "ends": false,
+            "words": [
+             "{",
+             "return",
+             "ml",
+             ";",
+             "}"
+            ],
+            "inits": [],
+            "unread": null,
+            "usr": "c:@S@Water@F@level#1",
+            "dtor": false,
+            "throws_said": null
+           },
+           {
+            "~": "Method",
+            "#": 18,
+            "name": "take",
+            "const": false,
+            "public": true,
+            "result": null,
+            "place": "Vault.subject.hpp:35:8",
+            "decl": "gen/Vault.read.hpp:2895",
+            "params": [
+             {
+              "~": "tuple",
+              "items": [
+               "n",
+               {
+                "~": "Int",
+                "width": 32,
+                "signed": false,
+                "is_bool": false
+               }
+              ]
+             }
+            ],
+            "declared": [
+             "n"
+            ],
+            "lengths": {
+             "~": "dict",
+             "items": []
+            },
+            "lent": [],
+            "borrowed": [],
+            "body": {
+             "~": "Block",
+             "place": "Vault.subject.hpp:35:47",
+             "parens": 0,
+             "stmts": [
+              {
+               "~": "Skip",
+               "place": "Vault.subject.hpp:35:49",
+               "parens": 0
+              },
+              {
+               "~": "Set",
+               "place": "Vault.subject.hpp:35:76",
+               "parens": 0,
+               "target": {
+                "~": "Name",
+                "place": "Vault.subject.hpp:35:76",
+                "parens": 0,
+                "x": "ml",
+                "what": "field",
+                "decl": "gen/Vault.read.hpp:3087"
+               },
+               "value": {
+                "~": "Bin",
+                "place": "Vault.subject.hpp:35:81",
+                "parens": 0,
+                "op": "-",
+                "a": {
+                 "~": "Conv",
+                 "place": "Vault.subject.hpp:35:81",
+                 "parens": 0,
+                 "src": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "dst": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "e": {
+                  "~": "Name",
+                  "place": "Vault.subject.hpp:35:81",
+                  "parens": 0,
+                  "x": "ml",
+                  "what": "field",
+                  "decl": "gen/Vault.read.hpp:3087"
+                 },
+                 "cast": false,
+                 "same": true
+                },
+                "b": {
+                 "~": "Conv",
+                 "place": "Vault.subject.hpp:35:86",
+                 "parens": 0,
+                 "src": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "dst": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "e": {
+                  "~": "Name",
+                  "place": "Vault.subject.hpp:35:86",
+                  "parens": 0,
+                  "x": "n",
+                  "what": "param",
+                  "decl": "gen/Vault.read.hpp:2910"
+                 },
+                 "cast": false,
+                 "same": true
+                }
+               }
+              }
+             ]
+            },
+            "pre": [
+             {
+              "~": "Cmp",
+              "place": "Vault.subject.hpp:35:60",
+              "parens": 0,
+              "op": "<=",
+              "a": {
+               "~": "Conv",
+               "place": "Vault.subject.hpp:35:60",
+               "parens": 0,
+               "src": {
+                "~": "Int",
+                "width": 32,
+                "signed": false,
+                "is_bool": false
+               },
+               "dst": {
+                "~": "Int",
+                "width": 32,
+                "signed": false,
+                "is_bool": false
+               },
+               "e": {
+                "~": "Name",
+                "place": "Vault.subject.hpp:35:60",
+                "parens": 0,
+                "x": "n",
+                "what": "param",
+                "decl": "gen/Vault.read.hpp:2910"
+               },
+               "cast": false,
+               "same": true
+              },
+              "b": {
+               "~": "Getter",
+               "place": "Vault.subject.hpp:35:65",
+               "parens": 0,
+               "method": "level",
+               "value": {
+                "~": "ref",
+                "to": 17
+               },
+               "decls": {
+                "~": "dict",
+                "items": [
+                 [
+                  "method",
+                  "gen/Vault.read.hpp:2805"
+                 ]
+                ]
+               }
+              },
+              "signed": false
+             }
+            ],
+            "tested": false,
+            "fuel": false,
+            "post": [],
+            "rec": false,
+            "throws": false,
+            "world": false,
+            "ends": false,
+            "words": [
+             "{",
+             "prooc_pre",
+             "(",
+             "n",
+             "<=",
+             "level",
+             "(",
+             ")",
+             ")",
+             ";",
+             "ml",
+             "=",
+             "ml",
+             "-",
+             "n",
+             ";",
+             "}"
+            ],
+            "inits": [],
+            "unread": null,
+            "usr": "c:@S@Water@F@take#i#",
+            "dtor": false,
+            "throws_said": null,
+            "param_decls": {
+             "~": "dict",
+             "items": [
+              [
+               "n",
+               "gen/Vault.read.hpp:2910"
+              ]
+             ]
+            }
+           },
+           {
+            "~": "Method",
+            "#": 19,
+            "name": "fill",
+            "const": false,
+            "public": true,
+            "result": null,
+            "place": "Vault.subject.hpp:37:8",
+            "decl": "gen/Vault.read.hpp:2986",
+            "params": [],
+            "declared": [],
+            "lengths": {
+             "~": "dict",
+             "items": []
+            },
+            "lent": [],
+            "borrowed": [],
+            "body": {
+             "~": "Block",
+             "place": "Vault.subject.hpp:37:24",
+             "parens": 0,
+             "stmts": [
+              {
+               "~": "Set",
+               "place": "Vault.subject.hpp:37:26",
+               "parens": 0,
+               "target": {
+                "~": "Name",
+                "place": "Vault.subject.hpp:37:26",
+                "parens": 0,
+                "x": "ml",
+                "what": "field",
+                "decl": "gen/Vault.read.hpp:3087"
+               },
+               "value": {
+                "~": "Lit",
+                "place": "Vault.subject.hpp:37:31",
+                "parens": 0,
+                "value": 1000,
+                "width": 32,
+                "written": null,
+                "converted": null
+               }
+              }
+             ]
+            },
+            "pre": [],
+            "tested": false,
+            "fuel": false,
+            "post": [],
+            "rec": false,
+            "throws": false,
+            "world": false,
+            "ends": false,
+            "words": [
+             "{",
+             "ml",
+             "=",
+             "FULL",
+             ";",
+             "}"
+            ],
+            "inits": [],
+            "unread": null,
+            "usr": "c:@S@Water@F@fill#",
+            "dtor": false,
+            "throws_said": null
+           }
+          ],
+          "public": [
+           {
+            "~": "ref",
+            "to": 16
+           },
+           {
+            "~": "ref",
+            "to": 18
+           },
+           {
+            "~": "ref",
+            "to": 19
+           }
+          ],
+          "gives": {
+           "~": "dict",
+           "items": []
+          },
+          "uses": {
+           "~": "dict",
+           "items": []
+          },
+          "ctors": [
+           {
+            "~": "Method",
+            "#": 20,
+            "name": "new",
+            "const": false,
+            "public": true,
+            "result": null,
+            "place": "Vault.subject.hpp:30:3",
+            "decl": "gen/Vault.read.hpp:2760",
+            "params": [],
+            "declared": [],
+            "lengths": {
+             "~": "dict",
+             "items": []
+            },
+            "lent": [],
+            "borrowed": [],
+            "body": {
+             "~": "Block",
+             "place": "Vault.subject.hpp:30:33",
+             "parens": 0,
+             "stmts": []
+            },
+            "pre": [],
+            "tested": false,
+            "fuel": false,
+            "post": [],
+            "rec": false,
+            "throws": false,
+            "world": false,
+            "ends": false,
+            "words": [
+             "{",
+             "}"
+            ],
+            "inits": [
+             {
+              "~": "Init",
+              "place": "Vault.subject.hpp:30:22",
+              "parens": 0,
+              "field": "ml",
+              "value": {
+               "~": "Lit",
+               "place": "Vault.subject.hpp:30:26",
+               "parens": 0,
+               "value": 1000,
+               "width": 32,
+               "written": null,
+               "converted": null
+              },
+              "decls": {
+               "~": "dict",
+               "items": [
+                [
+                 "field",
+                 "gen/Vault.read.hpp:3087"
+                ]
+               ]
+              }
+             }
+            ],
+            "unread": null,
+            "usr": "c:@S@Water@F@Water#",
+            "dtor": false,
+            "throws_said": null
+           }
+          ],
+          "factories": [],
+          "only": false,
+          "handles": {
+           "~": "set",
+           "items": []
+          },
+          "inv": {
+           "~": "Cmp",
+           "place": "Vault.subject.hpp:39:35",
+           "parens": 0,
+           "op": "<=",
+           "a": {
+            "~": "Conv",
+            "place": "Vault.subject.hpp:39:35",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Name",
+             "place": "Vault.subject.hpp:39:35",
+             "parens": 0,
+             "x": "ml",
+             "what": "field",
+             "decl": "gen/Vault.read.hpp:3087"
+            },
+            "cast": false,
+            "same": false
+           },
+           "b": {
+            "~": "Lit",
+            "place": "Vault.subject.hpp:39:41",
+            "parens": 0,
+            "value": 1000,
+            "width": 32,
+            "written": null,
+            "converted": null
+           },
+           "signed": false
+          },
+          "inv_words": [
+           "{",
+           "return",
+           "ml",
+           "<=",
+           "FULL",
+           ";",
+           "}"
+          ],
+          "usr": "c:@S@Water"
+         },
+         "at": null,
+         "qual": "Water",
+         "ga": ""
+        },
+        "count": null,
+        "chars": false,
+        "buffer": null,
+        "decl": "gen/Vault.read.hpp:4001"
+       }
+      ],
+      "field": {
+       "~": "dict",
+       "items": [
+        [
+         "keg",
+         {
+          "~": "ref",
+          "to": 3
+         }
+        ],
+        [
+         "water",
+         {
+          "~": "ref",
+          "to": 12
+         }
+        ]
+       ]
+      },
+      "constants": {
+       "~": "dict",
+       "items": []
+      },
+      "constant_usrs": {
+       "~": "dict",
+       "items": []
+      },
+      "methods": [
+       {
+        "~": "Method",
+        "#": 21,
+        "name": "beer",
+        "const": true,
+        "public": true,
+        "result": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "place": "Vault.subject.hpp:78:12",
+        "decl": "gen/Vault.read.hpp:3761",
+        "params": [],
+        "declared": [],
+        "lengths": {
+         "~": "dict",
+         "items": []
+        },
+        "lent": [],
+        "borrowed": [],
+        "body": {
+         "~": "Block",
+         "place": "Vault.subject.hpp:78:34",
+         "parens": 0,
+         "stmts": [
+          {
+           "~": "Ret",
+           "place": "Vault.subject.hpp:78:36",
+           "parens": 0,
+           "value": {
+            "~": "OtherCall",
+            "place": "Vault.subject.hpp:78:43",
+            "parens": 0,
+            "obj": "keg",
+            "klass": {
+             "~": "ref",
+             "to": 4
+            },
+            "method": {
+             "~": "ref",
+             "to": 7
+            },
+            "args": [],
+            "fn": false,
+            "field": true,
+            "decls": {
+             "~": "dict",
+             "items": [
+              [
+               "obj",
+               "gen/Vault.read.hpp:3988"
+              ]
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "pre": [],
+        "tested": false,
+        "fuel": false,
+        "post": [],
+        "rec": false,
+        "throws": false,
+        "world": false,
+        "ends": false,
+        "words": [
+         "{",
+         "return",
+         "keg",
+         ".",
+         "level",
+         "(",
+         ")",
+         ";",
+         "}"
+        ],
+        "inits": [],
+        "unread": null,
+        "usr": "c:@N@Stock@S@Cellar@F@beer#1",
+        "dtor": false,
+        "throws_said": null
+       },
+       {
+        "~": "Method",
+        "#": 22,
+        "name": "wet",
+        "const": true,
+        "public": true,
+        "result": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "place": "Vault.subject.hpp:80:12",
+        "decl": "gen/Vault.read.hpp:3819",
+        "params": [],
+        "declared": [],
+        "lengths": {
+         "~": "dict",
+         "items": []
+        },
+        "lent": [],
+        "borrowed": [],
+        "body": {
+         "~": "Block",
+         "place": "Vault.subject.hpp:80:33",
+         "parens": 0,
+         "stmts": [
+          {
+           "~": "Ret",
+           "place": "Vault.subject.hpp:80:35",
+           "parens": 0,
+           "value": {
+            "~": "OtherCall",
+            "place": "Vault.subject.hpp:80:42",
+            "parens": 0,
+            "obj": "water",
+            "klass": {
+             "~": "ref",
+             "to": 13
+            },
+            "method": {
+             "~": "ref",
+             "to": 16
+            },
+            "args": [],
+            "fn": false,
+            "field": true,
+            "decls": {
+             "~": "dict",
+             "items": [
+              [
+               "obj",
+               "gen/Vault.read.hpp:4001"
+              ]
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "pre": [],
+        "tested": false,
+        "fuel": false,
+        "post": [],
+        "rec": false,
+        "throws": false,
+        "world": false,
+        "ends": false,
+        "words": [
+         "{",
+         "return",
+         "water",
+         ".",
+         "level",
+         "(",
+         ")",
+         ";",
+         "}"
+        ],
+        "inits": [],
+        "unread": null,
+        "usr": "c:@N@Stock@S@Cellar@F@wet#1",
+        "dtor": false,
+        "throws_said": null
+       },
+       {
+        "~": "Method",
+        "#": 23,
+        "name": "restock",
+        "const": false,
+        "public": true,
+        "result": null,
+        "place": "Vault.subject.hpp:82:8",
+        "decl": "gen/Vault.read.hpp:3874",
+        "params": [],
+        "declared": [],
+        "lengths": {
+         "~": "dict",
+         "items": []
+        },
+        "lent": [],
+        "borrowed": [],
+        "body": {
+         "~": "Block",
+         "place": "Vault.subject.hpp:82:27",
+         "parens": 0,
+         "stmts": [
+          {
+           "~": "FieldDo",
+           "place": "Vault.subject.hpp:82:29",
+           "parens": 0,
+           "field": "keg",
+           "klass": {
+            "~": "ref",
+            "to": 4
+           },
+           "method": {
+            "~": "ref",
+            "to": 10
+           },
+           "args": [],
+           "decls": {
+            "~": "dict",
+            "items": [
+             [
+              "field",
+              "gen/Vault.read.hpp:3988"
+             ]
+            ]
+           }
+          },
+          {
+           "~": "FieldDo",
+           "place": "Vault.subject.hpp:82:41",
+           "parens": 0,
+           "field": "water",
+           "klass": {
+            "~": "ref",
+            "to": 13
+           },
+           "method": {
+            "~": "ref",
+            "to": 19
+           },
+           "args": [],
+           "decls": {
+            "~": "dict",
+            "items": [
+             [
+              "field",
+              "gen/Vault.read.hpp:4001"
+             ]
+            ]
+           }
+          }
+         ]
+        },
+        "pre": [],
+        "tested": false,
+        "fuel": false,
+        "post": [],
+        "rec": false,
+        "throws": false,
+        "world": false,
+        "ends": false,
+        "words": [
+         "{",
+         "keg",
+         ".",
+         "fill",
+         "(",
+         ")",
+         ";",
+         "water",
+         ".",
+         "fill",
+         "(",
+         ")",
+         ";",
+         "}"
+        ],
+        "inits": [],
+        "unread": null,
+        "usr": "c:@N@Stock@S@Cellar@F@restock#",
+        "dtor": false,
+        "throws_said": null
+       }
+      ],
+      "public": [
+       {
+        "~": "ref",
+        "to": 21
+       },
+       {
+        "~": "ref",
+        "to": 22
+       },
+       {
+        "~": "ref",
+        "to": 23
+       }
+      ],
+      "gives": {
+       "~": "dict",
+       "items": []
+      },
+      "uses": {
+       "~": "dict",
+       "items": [
+        [
+         "Keg",
+         {
+          "~": "ref",
+          "to": 5
+         }
+        ],
+        [
+         "Water",
+         {
+          "~": "ref",
+          "to": 14
+         }
+        ]
+       ]
+      },
+      "ctors": [
+       {
+        "~": "Method",
+        "#": 24,
+        "name": "new",
+        "const": false,
+        "public": true,
+        "result": null,
+        "place": "Vault.subject.hpp:76:3",
+        "decl": "gen/Vault.read.hpp:3711",
+        "params": [],
+        "declared": [],
+        "lengths": {
+         "~": "dict",
+         "items": []
+        },
+        "lent": [],
+        "borrowed": [],
+        "body": {
+         "~": "Block",
+         "place": "Vault.subject.hpp:76:38",
+         "parens": 0,
+         "stmts": []
+        },
+        "pre": [],
+        "tested": false,
+        "fuel": false,
+        "post": [],
+        "rec": false,
+        "throws": false,
+        "world": false,
+        "ends": false,
+        "words": [
+         "{",
+         "}"
+        ],
+        "inits": [
+         {
+          "~": "Init",
+          "place": "Vault.subject.hpp:76:23",
+          "parens": 0,
+          "field": "keg",
+          "value": {
+           "~": "Made",
+           "place": "Vault.subject.hpp:76:23",
+           "parens": 0,
+           "klass": {
+            "~": "ref",
+            "to": 4
+           },
+           "args": [],
+           "ctor": {
+            "~": "ref",
+            "to": 11
+           }
+          },
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "field",
+             "gen/Vault.read.hpp:3988"
+            ]
+           ]
+          }
+         },
+         {
+          "~": "Init",
+          "place": "Vault.subject.hpp:76:30",
+          "parens": 0,
+          "field": "water",
+          "value": {
+           "~": "Made",
+           "place": "Vault.subject.hpp:76:30",
+           "parens": 0,
+           "klass": {
+            "~": "ref",
+            "to": 13
+           },
+           "args": [],
+           "ctor": {
+            "~": "ref",
+            "to": 20
+           }
+          },
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "field",
+             "gen/Vault.read.hpp:4001"
+            ]
+           ]
+          }
+         }
+        ],
+        "unread": null,
+        "usr": "c:@N@Stock@S@Cellar@F@Cellar#",
+        "dtor": false,
+        "throws_said": null
+       }
+      ],
+      "factories": [],
+      "only": false,
+      "handles": {
+       "~": "set",
+       "items": []
+      },
+      "inv": {
+       "~": "Truth",
+       "place": "Vault.subject.hpp:84:35",
+       "parens": 0,
+       "value": true
+      },
+      "inv_words": [
+       "{",
+       "return",
+       "true",
+       ";",
+       "}"
+      ],
+      "usr": "c:@N@Stock@S@Cellar"
+     },
+     "at": null,
+     "qual": "Stock::Cellar",
+     "ga": ""
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Vault.read.hpp:4300"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "cellar",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 25,
+    "name": "beer",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Vault.subject.hpp:100:12",
+    "decl": "gen/Vault.read.hpp:4141",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Vault.subject.hpp:100:34",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Vault.subject.hpp:100:36",
+       "parens": 0,
+       "value": {
+        "~": "OtherCall",
+        "place": "Vault.subject.hpp:100:43",
+        "parens": 0,
+        "obj": "cellar",
+        "klass": {
+         "~": "ref",
+         "to": 1
+        },
+        "method": {
+         "~": "ref",
+         "to": 21
+        },
+        "args": [],
+        "fn": false,
+        "field": true,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "obj",
+           "gen/Vault.read.hpp:4300"
+          ]
+         ]
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "cellar",
+     ".",
+     "beer",
+     "(",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Stock@S@Vault@F@beer#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 26,
+    "name": "restock",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Vault.subject.hpp:102:8",
+    "decl": "gen/Vault.read.hpp:4197",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Vault.subject.hpp:102:27",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "FieldDo",
+       "place": "Vault.subject.hpp:102:29",
+       "parens": 0,
+       "field": "cellar",
+       "klass": {
+        "~": "ref",
+        "to": 1
+       },
+       "method": {
+        "~": "ref",
+        "to": 23
+       },
+       "args": [],
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "field",
+          "gen/Vault.read.hpp:4300"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "cellar",
+     ".",
+     "restock",
+     "(",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Stock@S@Vault@F@restock#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 25
+   },
+   {
+    "~": "ref",
+    "to": 26
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": [
+    [
+     "Cellar",
+     {
+      "~": "ref",
+      "to": 2
+     }
+    ]
+   ]
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Vault.subject.hpp:98:3",
+    "decl": "gen/Vault.read.hpp:4098",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Vault.subject.hpp:98:31",
+     "parens": 0,
+     "stmts": []
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "}"
+    ],
+    "inits": [
+     {
+      "~": "Init",
+      "place": "Vault.subject.hpp:98:22",
+      "parens": 0,
+      "field": "cellar",
+      "value": {
+       "~": "Made",
+       "place": "Vault.subject.hpp:98:22",
+       "parens": 0,
+       "klass": {
+        "~": "ref",
+        "to": 1
+       },
+       "args": [],
+       "ctor": {
+        "~": "ref",
+        "to": 24
+       }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Vault.read.hpp:4300"
+        ]
+       ]
+      }
+     }
+    ],
+    "unread": null,
+    "usr": "c:@N@Stock@S@Vault@F@Vault#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Truth",
+   "place": "Vault.subject.hpp:104:35",
+   "parens": 0,
+   "value": true
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "true",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  },
+  "seen_by_laws": [
+   "Water",
+   "Keg"
+  ],
+  "given": {
+   "~": "dict",
+   "items": [
+    [
+     "Cellar",
+     [
+      "Keg",
+      "Water"
+     ]
+    ]
+   ]
+  },
+  "part_orders": {
+   "~": "dict",
+   "items": [
+    [
+     "Cellar",
+     [
+      "Keg",
+      "Water"
+     ]
+    ]
+   ]
+  },
+  "laws_self": false,
+  "said": "Stock::Vault, lines 14 to 27 of vault.h",
+  "header": "Vault.read.hpp"
+ }
+}

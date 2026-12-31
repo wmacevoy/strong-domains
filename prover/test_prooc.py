@@ -2689,6 +2689,23 @@ RED += [("a needed constant declared with a literal in its type, `extern const d
         ]
 
 
+# A part's states in the part's own order (the review of a81a8a1, 2026-12-31, O1): Stock::Vault has a Stock::Cellar, which
+# has a keg and a water tank, of two other domains; from/Vault says `uses Water` before `uses Keg`, from/Cellar the other way.
+def part_order_dropped(work):
+    """The generator made to apply a part's states in the container's order."""
+    replace("cxxtypes.py", '            parts[u] = [x for x in orders.get(u, []) if x in states] + [x for x in states if x not in orders.get(u, [])]',
+            '            parts[u] = states')(work)
+
+
+RED += [("REQ19/DOM-5: as it is, Vault, with a cellar over a keg's state and a water tank's, which Vault's file says in the other order: proved", "Keg Water Cellar Vault",
+         lambda work: None, 0,
+         "ALONE Vault: its Lean, audit and kernel ran where only these were: the domain Stock (Cellar Vault), in full; the laws alone of Water Keg; and the prover's library"),
+        ("REQ19/DOM-5: the generator applies the cellar's states in the vault's order, `(Cellar Water_S Keg_S)`: the vault's model does not compile", "Keg Water Cellar Vault",
+         part_order_dropped, 1,
+         "Cellar Water_S Keg_S"),
+        ]
+
+
 # A member seen by its model that sees another domain only as a local (REQ19/DOM-5; docs/QUEUE.md item 159): Stock::imp::spare
 # makes a keg, so each definition of its model is given a state of a keg, and no state of its own is over one. Stock::spare
 # calls it: its model hands that state on by name (prove.sh says what a use seen by its model sees, Klass.given).

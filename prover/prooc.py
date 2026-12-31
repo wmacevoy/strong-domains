@@ -186,6 +186,16 @@ def main():
                                           "say `uses %s` too, before `uses %s` (its model hands %s's a state of %s)" % (k.name, u, x, x, x, u, u, x))
             if given:
                 k.given = given
+            # and of each class it uses, the order of the states its model's type is of, where that is not k's own
+            # order of them (the review of a81a8a1, O1: `(Cellar Water_S Keg_S)` against `structure Cellar (Keg_S) (Water_S)`).
+            # Written only where they differ, so a tree of before is as it was.
+            orders = {}
+            for u in k.uses:
+                xs = [x for x in OPTIONS["of"].get(u, {}).get("sees", "").split(",") if x in args.laws]
+                if xs != [x for x in args.laws if x in xs]:
+                    orders[u] = xs
+            if orders:
+                k.part_orders = orders
             k.laws_self = args.laws_self
             k.said, k.header = said, header         # what it was read from, as the model says it; what the comparison's C++ includes
             tree = treefile.write(k)

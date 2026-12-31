@@ -162,9 +162,12 @@ def parts_naming(k, others, seen):
     laws is named by the state its laws are over wherever that is said (dom_type), and by its model, of its
     parts' states, where the real thing runs: the comparison's `(Depot (Rack Keg))`."""
     parts = {k.name: states_of(k, seen)}
+    orders = getattr(k, "part_orders", {})
     for u, uk in others.items():     # (one seen through its laws too: where the real thing runs, the comparison, it is named by its model)
         if u != k.name and not uk.generic and states_of(uk, seen):
-            parts[u] = states_of(uk, seen)
+            # in the part's own order, as its structure takes them (Klass.part_orders, where it is not k's)
+            states = states_of(uk, seen)
+            parts[u] = [x for x in orders.get(u, []) if x in states] + [x for x in states if x not in orders.get(u, [])]
     return parts
 
 

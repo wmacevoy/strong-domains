@@ -1,0 +1,4 @@
+lent/vault.h class Stock::Vault
+uses Water
+uses Keg
+uses Cellar
