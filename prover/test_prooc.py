@@ -2815,10 +2815,10 @@ MACRO_RED = [("the third review's P_macro_plain: pair.h defines draw( n ) before
 
 # A file ends only a macro of its own (clang_edge.compiler_chosen, since 2026-12-31; the gap same_wherever_included
 # left): an #undef, before an #include, of a macro the included file's own includes define.
-def undef_before(rel, include, name, define=None):
+def undef_before(rel, include, name, define=None, first=""):
     def edit(work):
         shutil.copytree(os.path.join(HERE, "gen"), os.path.join(work, "gen"))
-        replace(rel, include, "#undef " + name + "\n" + include)(work)
+        replace(rel, include, first + "#undef " + name + "\n" + include)(work)
         if define:
             replace(*define)(work)
     return edit
@@ -2830,6 +2830,13 @@ MACRO_RED += [("an #undef, before an #include, of a macro the included file's ow
         ("the same of a macro that is not the contracts' shim: keg.h defines SPARE, and pair.h ends it before it includes pull.h: refused", "Keg pull pair",
          with_env(undef_before("sample/lent/pair.h", '#include "lent/pull.h"\n', "SPARE", ("sample/lent/keg.h", "#ifndef pre\n", "#define SPARE 1\n#ifndef pre\n")), READ_ONLY="1"), 2,
          "pair.h:10: #undef SPARE, a macro this file does not itself #define before it"),
+        # (the review of a81a8a1, U2 and U1: the letter kept, a #define of its own first, and another file's macro ended all the same)
+        ("an #undef of a macro the file defines itself, the same as another file's: keg.h and pair.h each say `#define SPARE 1`, and pair.h ends it before it includes pull.h: refused", "Keg pull pair",
+         with_env(undef_before("sample/lent/pair.h", '#include "lent/pull.h"\n', "SPARE", ("sample/lent/keg.h", "#ifndef pre\n", "#define SPARE 1\n#ifndef pre\n"), "#define SPARE 1\n"), READ_ONLY="1"), 2,
+         "pair.h:11: #undef SPARE, a macro another file read here #defines too (keg.h)"),
+        ("the same of the contracts' shim, outside its conditional: pair.h says `#ifndef pre`, `#define pre( condition )`, `#endif`, then `#undef pre`, before it includes pull.h: refused", "Keg pull pair",
+         with_env(undef_before("sample/lent/pair.h", '#include "lent/pull.h"\n', "pre", None, "#ifndef pre\n#define pre( condition )\n#endif\n"), READ_ONLY="1"), 2,
+         "pair.h:13: #undef pre, a macro another file read here #defines too (keg.h)"),
         ]
 RED += MACRO_RED
 

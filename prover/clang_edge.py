@@ -357,6 +357,15 @@ def compiler_chosen(tu, files, allowed=()):
             raise Unsupported("%s: #undef %s, a macro this file does not itself #define before it: another file's, which a "
                               "file included after it, whose own includes define it, would then not have: that file would "
                               "mean here what it does not mean read alone, as it is proved" % (at, words[0]))
+        # And no other file read defines that name: `#define SPARE 1`, the same as another file's, then `#undef SPARE`
+        # before an #include, kept the letter above and ended the other file's macro all the same (the review of
+        # a81a8a1, U2; U1, the same of `pre`, outside the shim's conditional).
+        if word == "undef" and words and not inside:
+            for g in items:
+                if g != f and any(w == "define" and ws[:1] == words[:1] for w, ws, _ in items[g]):
+                    raise Unsupported("%s: #undef %s, a macro another file read here #defines too (%s): ending it here ends "
+                                      "that file's, for a file included after: that file would mean here what it does not "
+                                      "mean read alone, as it is proved" % (at, words[0], os.path.basename(g)))
         if word in ("", "define", "undef") or word not in CONDITIONALS:
             for w in (words if word in ("", "include", "include_next") else words[1:] if word == "define" else []):
                 if w in builtin:
