@@ -349,8 +349,9 @@ The one rule, in each position, and what the prover holds of it today:
   own domain with none (Aisle, its Bay) is not usable from outside, as its text names that part. An
   exchange whose ends are such classes is an exchange of every such state, and what is claimed of it
   is owed of every one that keeps U's laws (`Stock::Asker` and `Stock::Teller`, each with a bay,
-  `def asker {Keg_S : Type} [Keg.ABI Keg_S] : Network.End (Asker Keg_S)`). Not yet: such ends
-  through a codec, or over Strong::Frames (each refused, saying so).
+  `def asker {Keg_S : Type} [Keg.ABI Keg_S] : Network.End (Asker Keg_S)`). So too through
+  a codec of the ends' own domain (`Stock::Slip`: each wire end reads datagrams through it, of every
+  such state). Not yet: such ends over Strong::Frames (refused, saying so).
 - **A local, or a call of another domain's function** (held; a constraint since 2026-12-30). A user
   reasons from the used domain's laws alone, and one that states no laws is refused
   (`prover/README.md`, *The unit is the domain*). A domain with laws keeps them over every state of

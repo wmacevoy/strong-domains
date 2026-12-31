@@ -517,8 +517,13 @@ by name and says `uses` of that domain too (`Klass.given`; refused otherwise). A
 an exchange (`exchange.given`): the end is an end of every state, `def asker {Keg_S : Type} [Keg.ABI Keg_S] :
 Network.End (Asker Keg_S)`, what is claimed is owed of every state that keeps the laws
 (`Asker_TellerClaims.Owed.Given`), and the exchange is proved where of the other domain only its laws are
-(`ALONE Asker_Teller: ... the laws alone of Keg`). Not yet: such ends through a codec or over Strong::Frames
-(each refused, saying so; no sample has run one).
+(`ALONE Asker_Teller: ... the laws alone of Keg`). So too through a codec, a class of the ends' own domain
+that sees no other (`Stock::Slip`, `from/Asker_Teller`: `codec Slip`): each wire end is one of every state,
+`def wireAsker {Keg_S : Type} [Keg.ABI Keg_S] : Network.Wire (Asker Keg_S)`, and that it reads datagrams
+through the codec, and that an honest run of datagrams accepts, are owed of every state that keeps the laws.
+Not yet: such ends over Strong::Frames (refused, saying so; no sample has run one). A reading alone
+(`READ_ONLY`) writes no laws, and reads a class through another's laws by that one's `from/` file saying
+`laws`: the text its proofs are of, with or without a gen/ of before.
 
 **A part's method handed a term: an end as a part** (since 2026-12-19, `sample/porter/`: a `Porter`
 has the two ends of `sample/frames/` as parts and takes their steps itself; the owner, 2026-12-19, of an
