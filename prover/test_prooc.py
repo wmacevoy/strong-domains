@@ -2595,6 +2595,11 @@ def state_dropped(work):
             '    return laws_var(name) or name')(work)
 
 
+def exchange_over_states(work):
+    """A claims file of an exchange of Bay and Aisle: neither is an end, and what is said first is why not."""
+    open(os.path.join(work, "claims", "Bay_Aisle.claims.cpp"), "w").write('#include "lent/bay.h"\n#include "lent/aisle.h"\n\n#include "runs.h"\n')
+
+
 RED += [("REQ19/DOM-5: as it is, Aisle, which has a bay of its own domain, which has a keg of another: proved, with its claim of every aisle, where of Keg only its laws are", "Keg Bay Aisle",
          lambda work: None, 0,
          "ALONE Aisle: its Lean, audit and kernel ran where only these were: the domain Stock (Bay Aisle), in full; the laws alone of Keg; and the prover's library"),
@@ -2613,6 +2618,9 @@ RED += [("REQ19/DOM-5: as it is, Aisle, which has a bay of its own domain, which
         ("REQ19/DOM-5: the generator names a model over its parts' states by its name alone: what it writes of Bay does not compile", "Keg Bay",
          state_dropped, 1,
          "(Bay : Type → Type)"),
+        ("REQ19/DOM-5: an exchange whose ends are classes over a part's state (not yet): refused, saying that, not that an end has no receive", "Keg Bay Aisle Bay_Aisle",
+         exchange_over_states, 1,
+         "exchange: refused: Bay sees Keg through its laws"),
         ]
 
 

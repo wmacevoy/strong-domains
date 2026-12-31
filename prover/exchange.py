@@ -392,6 +392,10 @@ def carries(k, wire=False):
 
 def end(k):
     cls = k.name
+    if k.seen_by_laws:      # (said as what it is: until 2026-12-31 as "has no receive", which one_call makes of it)
+        sys.exit("exchange: refused: %s sees %s through its laws: its model is given a state of each, and is over the "
+                 "state of each it has as a part, and an end of an exchange is read by its name alone (not yet)"
+                 % (cls, ", ".join(k.seen_by_laws)))
     carries(k)
     for name in ("receive", "act"):
         if not method(k, name) and not (name == "receive" and method(k, name, True)):
