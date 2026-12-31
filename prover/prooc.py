@@ -175,6 +175,17 @@ def main():
             if wanted and args.as_name:
                 k.name = args.as_name       # the Lean names and the files; the C++ is written with k.qual
             k.seen_by_laws = list(args.laws)        # what it sees through their laws alone, and whether it has laws: in the tree
+            # and of each class it sees by its model, what that one sees through their laws (prove.sh, from its from/
+            # file): its definitions are given a state of each, which k's model hands them by name (cxxtypes.dom_op).
+            # Written only where there is one, so a tree of before is as it was.
+            given = {u: OPTIONS["of"][u]["sees"].split(",") for u in k.uses if u not in args.laws and OPTIONS["of"].get(u, {}).get("sees")}
+            for u, xs in given.items():
+                for x in xs:
+                    if x not in args.laws:
+                        raise Unsupported("%s uses %s, of its own domain, which sees %s through its laws, and does not see %s so itself: "
+                                          "say `uses %s` too, before `uses %s` (its model hands %s's a state of %s)" % (k.name, u, x, x, x, u, u, x))
+            if given:
+                k.given = given
             k.laws_self = args.laws_self
             k.said, k.header = said, header         # what it was read from, as the model says it; what the comparison's C++ includes
             tree = treefile.write(k)

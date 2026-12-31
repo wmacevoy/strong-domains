@@ -1,0 +1,2374 @@
+{
+ "tree": 2,
+ "class": "Teller",
+ "klass": {
+  "~": "Klass",
+  "name": "Teller",
+  "qual": "Stock::Teller",
+  "place": "Teller.subject.hpp:196:7",
+  "decl": "gen/Teller.read.hpp:10874",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "bay",
+    "type": {
+     "~": "ClassT",
+     "#": 1,
+     "k": {
+      "~": "Klass",
+      "#": 2,
+      "name": "Bay",
+      "qual": "Stock::Bay",
+      "place": "Teller.subject.hpp:176:7",
+      "decl": "gen/Teller.read.hpp:10514",
+      "is_function": false,
+      "fields": [
+       {
+        "~": "Field",
+        "#": 3,
+        "name": "keg",
+        "type": {
+         "~": "ClassT",
+         "#": 4,
+         "k": {
+          "~": "Klass",
+          "#": 5,
+          "name": "Keg",
+          "qual": "Kegs::Keg",
+          "place": "Teller.subject.hpp:151:7",
+          "decl": "gen/Teller.read.hpp:10004",
+          "is_function": false,
+          "fields": [
+           {
+            "~": "Field",
+            "#": 6,
+            "name": "ml",
+            "type": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "count": null,
+            "chars": false,
+            "buffer": null,
+            "decl": "gen/Teller.read.hpp:10421"
+           }
+          ],
+          "field": {
+           "~": "dict",
+           "items": [
+            [
+             "ml",
+             {
+              "~": "ref",
+              "to": 6
+             }
+            ]
+           ]
+          },
+          "constants": {
+           "~": "dict",
+           "items": [
+            [
+             "FULL",
+             2000
+            ]
+           ]
+          },
+          "constant_usrs": {
+           "~": "dict",
+           "items": [
+            [
+             "c:@N@Kegs@S@Keg@FULL",
+             "FULL"
+            ]
+           ]
+          },
+          "methods": [
+           {
+            "~": "Method",
+            "#": 7,
+            "name": "level",
+            "const": true,
+            "public": true,
+            "result": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "place": "Teller.subject.hpp:158:12",
+            "decl": "gen/Teller.read.hpp:10101",
+            "params": [],
+            "declared": [],
+            "lengths": {
+             "~": "dict",
+             "items": []
+            },
+            "lent": [],
+            "borrowed": [],
+            "body": {
+             "~": "Block",
+             "place": "Teller.subject.hpp:158:35",
+             "parens": 0,
+             "stmts": [
+              {
+               "~": "Ret",
+               "place": "Teller.subject.hpp:158:37",
+               "parens": 0,
+               "value": {
+                "~": "Conv",
+                "#": 8,
+                "place": "Teller.subject.hpp:158:44",
+                "parens": 0,
+                "src": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "dst": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "e": {
+                 "~": "Name",
+                 "place": "Teller.subject.hpp:158:44",
+                 "parens": 0,
+                 "x": "ml",
+                 "what": "field",
+                 "decl": "gen/Teller.read.hpp:10421"
+                },
+                "cast": false,
+                "same": false
+               }
+              }
+             ]
+            },
+            "pre": [],
+            "tested": false,
+            "fuel": false,
+            "post": [],
+            "rec": false,
+            "throws": false,
+            "world": false,
+            "ends": false,
+            "words": [
+             "{",
+             "return",
+             "ml",
+             ";",
+             "}"
+            ],
+            "inits": [],
+            "unread": null,
+            "usr": "c:@N@Kegs@S@Keg@F@level#1",
+            "dtor": false,
+            "throws_said": null
+           },
+           {
+            "~": "Method",
+            "#": 9,
+            "name": "draw",
+            "const": false,
+            "public": true,
+            "result": null,
+            "place": "Teller.subject.hpp:161:8",
+            "decl": "gen/Teller.read.hpp:10187",
+            "params": [
+             {
+              "~": "tuple",
+              "items": [
+               "n",
+               {
+                "~": "Int",
+                "width": 32,
+                "signed": false,
+                "is_bool": false
+               }
+              ]
+             }
+            ],
+            "declared": [
+             "n"
+            ],
+            "lengths": {
+             "~": "dict",
+             "items": []
+            },
+            "lent": [],
+            "borrowed": [],
+            "body": {
+             "~": "Block",
+             "place": "Teller.subject.hpp:161:47",
+             "parens": 0,
+             "stmts": [
+              {
+               "~": "Skip",
+               "place": "Teller.subject.hpp:161:49",
+               "parens": 0
+              },
+              {
+               "~": "Set",
+               "place": "Teller.subject.hpp:161:76",
+               "parens": 0,
+               "target": {
+                "~": "Name",
+                "place": "Teller.subject.hpp:161:76",
+                "parens": 0,
+                "x": "ml",
+                "what": "field",
+                "decl": "gen/Teller.read.hpp:10421"
+               },
+               "value": {
+                "~": "Bin",
+                "place": "Teller.subject.hpp:161:81",
+                "parens": 0,
+                "op": "-",
+                "a": {
+                 "~": "Conv",
+                 "place": "Teller.subject.hpp:161:81",
+                 "parens": 0,
+                 "src": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "dst": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "e": {
+                  "~": "Name",
+                  "place": "Teller.subject.hpp:161:81",
+                  "parens": 0,
+                  "x": "ml",
+                  "what": "field",
+                  "decl": "gen/Teller.read.hpp:10421"
+                 },
+                 "cast": false,
+                 "same": true
+                },
+                "b": {
+                 "~": "Conv",
+                 "place": "Teller.subject.hpp:161:86",
+                 "parens": 0,
+                 "src": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "dst": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "e": {
+                  "~": "Name",
+                  "place": "Teller.subject.hpp:161:86",
+                  "parens": 0,
+                  "x": "n",
+                  "what": "param",
+                  "decl": "gen/Teller.read.hpp:10202"
+                 },
+                 "cast": false,
+                 "same": true
+                }
+               }
+              }
+             ]
+            },
+            "pre": [
+             {
+              "~": "Cmp",
+              "place": "Teller.subject.hpp:161:60",
+              "parens": 0,
+              "op": "<=",
+              "a": {
+               "~": "Conv",
+               "place": "Teller.subject.hpp:161:60",
+               "parens": 0,
+               "src": {
+                "~": "Int",
+                "width": 32,
+                "signed": false,
+                "is_bool": false
+               },
+               "dst": {
+                "~": "Int",
+                "width": 32,
+                "signed": false,
+                "is_bool": false
+               },
+               "e": {
+                "~": "Name",
+                "place": "Teller.subject.hpp:161:60",
+                "parens": 0,
+                "x": "n",
+                "what": "param",
+                "decl": "gen/Teller.read.hpp:10202"
+               },
+               "cast": false,
+               "same": true
+              },
+              "b": {
+               "~": "Getter",
+               "place": "Teller.subject.hpp:161:65",
+               "parens": 0,
+               "method": "level",
+               "value": {
+                "~": "ref",
+                "to": 8
+               },
+               "decls": {
+                "~": "dict",
+                "items": [
+                 [
+                  "method",
+                  "gen/Teller.read.hpp:10101"
+                 ]
+                ]
+               }
+              },
+              "signed": false
+             }
+            ],
+            "tested": false,
+            "fuel": false,
+            "post": [],
+            "rec": false,
+            "throws": false,
+            "world": false,
+            "ends": false,
+            "words": [
+             "{",
+             "prooc_pre",
+             "(",
+             "n",
+             "<=",
+             "level",
+             "(",
+             ")",
+             ")",
+             ";",
+             "ml",
+             "=",
+             "ml",
+             "-",
+             "n",
+             ";",
+             "}"
+            ],
+            "inits": [],
+            "unread": null,
+            "usr": "c:@N@Kegs@S@Keg@F@draw#i#",
+            "dtor": false,
+            "throws_said": null,
+            "param_decls": {
+             "~": "dict",
+             "items": [
+              [
+               "n",
+               "gen/Teller.read.hpp:10202"
+              ]
+             ]
+            }
+           },
+           {
+            "~": "Method",
+            "#": 10,
+            "name": "fill",
+            "const": false,
+            "public": true,
+            "result": null,
+            "place": "Teller.subject.hpp:163:8",
+            "decl": "gen/Teller.read.hpp:10278",
+            "params": [],
+            "declared": [],
+            "lengths": {
+             "~": "dict",
+             "items": []
+            },
+            "lent": [],
+            "borrowed": [],
+            "body": {
+             "~": "Block",
+             "place": "Teller.subject.hpp:163:24",
+             "parens": 0,
+             "stmts": [
+              {
+               "~": "Set",
+               "place": "Teller.subject.hpp:163:26",
+               "parens": 0,
+               "target": {
+                "~": "Name",
+                "place": "Teller.subject.hpp:163:26",
+                "parens": 0,
+                "x": "ml",
+                "what": "field",
+                "decl": "gen/Teller.read.hpp:10421"
+               },
+               "value": {
+                "~": "Lit",
+                "place": "Teller.subject.hpp:163:31",
+                "parens": 0,
+                "value": 2000,
+                "width": 32,
+                "written": null,
+                "converted": null
+               }
+              }
+             ]
+            },
+            "pre": [],
+            "tested": false,
+            "fuel": false,
+            "post": [],
+            "rec": false,
+            "throws": false,
+            "world": false,
+            "ends": false,
+            "words": [
+             "{",
+             "ml",
+             "=",
+             "FULL",
+             ";",
+             "}"
+            ],
+            "inits": [],
+            "unread": null,
+            "usr": "c:@N@Kegs@S@Keg@F@fill#",
+            "dtor": false,
+            "throws_said": null
+           }
+          ],
+          "public": [
+           {
+            "~": "ref",
+            "to": 7
+           },
+           {
+            "~": "ref",
+            "to": 9
+           },
+           {
+            "~": "ref",
+            "to": 10
+           }
+          ],
+          "gives": {
+           "~": "dict",
+           "items": []
+          },
+          "uses": {
+           "~": "dict",
+           "items": []
+          },
+          "ctors": [
+           {
+            "~": "Method",
+            "#": 11,
+            "name": "new",
+            "const": false,
+            "public": true,
+            "result": null,
+            "place": "Teller.subject.hpp:156:3",
+            "decl": "gen/Teller.read.hpp:10058",
+            "params": [],
+            "declared": [],
+            "lengths": {
+             "~": "dict",
+             "items": []
+            },
+            "lent": [],
+            "borrowed": [],
+            "body": {
+             "~": "Block",
+             "place": "Teller.subject.hpp:156:31",
+             "parens": 0,
+             "stmts": []
+            },
+            "pre": [],
+            "tested": false,
+            "fuel": false,
+            "post": [],
+            "rec": false,
+            "throws": false,
+            "world": false,
+            "ends": false,
+            "words": [
+             "{",
+             "}"
+            ],
+            "inits": [
+             {
+              "~": "Init",
+              "place": "Teller.subject.hpp:156:20",
+              "parens": 0,
+              "field": "ml",
+              "value": {
+               "~": "Lit",
+               "place": "Teller.subject.hpp:156:24",
+               "parens": 0,
+               "value": 2000,
+               "width": 32,
+               "written": null,
+               "converted": null
+              },
+              "decls": {
+               "~": "dict",
+               "items": [
+                [
+                 "field",
+                 "gen/Teller.read.hpp:10421"
+                ]
+               ]
+              }
+             }
+            ],
+            "unread": null,
+            "usr": "c:@N@Kegs@S@Keg@F@Keg#",
+            "dtor": false,
+            "throws_said": null
+           }
+          ],
+          "factories": [],
+          "only": false,
+          "handles": {
+           "~": "set",
+           "items": []
+          },
+          "inv": {
+           "~": "Cmp",
+           "place": "Teller.subject.hpp:166:35",
+           "parens": 0,
+           "op": "<=",
+           "a": {
+            "~": "Conv",
+            "place": "Teller.subject.hpp:166:35",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Name",
+             "place": "Teller.subject.hpp:166:35",
+             "parens": 0,
+             "x": "ml",
+             "what": "field",
+             "decl": "gen/Teller.read.hpp:10421"
+            },
+            "cast": false,
+            "same": false
+           },
+           "b": {
+            "~": "Lit",
+            "place": "Teller.subject.hpp:166:41",
+            "parens": 0,
+            "value": 2000,
+            "width": 32,
+            "written": null,
+            "converted": null
+           },
+           "signed": false
+          },
+          "inv_words": [
+           "{",
+           "return",
+           "ml",
+           "<=",
+           "FULL",
+           ";",
+           "}"
+          ],
+          "usr": "c:@N@Kegs@S@Keg"
+         },
+         "at": null,
+         "qual": "Kegs::Keg",
+         "ga": ""
+        },
+        "count": null,
+        "chars": false,
+        "buffer": null,
+        "decl": "gen/Teller.read.hpp:10782"
+       },
+       {
+        "~": "Field",
+        "#": 12,
+        "name": "taken",
+        "type": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "count": null,
+        "chars": false,
+        "buffer": null,
+        "decl": "gen/Teller.read.hpp:10798"
+       }
+      ],
+      "field": {
+       "~": "dict",
+       "items": [
+        [
+         "keg",
+         {
+          "~": "ref",
+          "to": 3
+         }
+        ],
+        [
+         "taken",
+         {
+          "~": "ref",
+          "to": 12
+         }
+        ]
+       ]
+      },
+      "constants": {
+       "~": "dict",
+       "items": []
+      },
+      "constant_usrs": {
+       "~": "dict",
+       "items": []
+      },
+      "methods": [
+       {
+        "~": "Method",
+        "#": 13,
+        "name": "level",
+        "const": true,
+        "public": true,
+        "result": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "place": "Teller.subject.hpp:181:12",
+        "decl": "gen/Teller.read.hpp:10580",
+        "params": [],
+        "declared": [],
+        "lengths": {
+         "~": "dict",
+         "items": []
+        },
+        "lent": [],
+        "borrowed": [],
+        "body": {
+         "~": "Block",
+         "place": "Teller.subject.hpp:181:35",
+         "parens": 0,
+         "stmts": [
+          {
+           "~": "Ret",
+           "place": "Teller.subject.hpp:181:37",
+           "parens": 0,
+           "value": {
+            "~": "OtherCall",
+            "place": "Teller.subject.hpp:181:44",
+            "parens": 0,
+            "obj": "keg",
+            "klass": {
+             "~": "ref",
+             "to": 4
+            },
+            "method": {
+             "~": "ref",
+             "to": 7
+            },
+            "args": [],
+            "fn": false,
+            "field": true,
+            "decls": {
+             "~": "dict",
+             "items": [
+              [
+               "obj",
+               "gen/Teller.read.hpp:10782"
+              ]
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "pre": [],
+        "tested": false,
+        "fuel": false,
+        "post": [],
+        "rec": false,
+        "throws": false,
+        "world": false,
+        "ends": false,
+        "words": [
+         "{",
+         "return",
+         "keg",
+         ".",
+         "level",
+         "(",
+         ")",
+         ";",
+         "}"
+        ],
+        "inits": [],
+        "unread": null,
+        "usr": "c:@N@Stock@S@Bay@F@level#1",
+        "dtor": false,
+        "throws_said": null
+       },
+       {
+        "~": "Method",
+        "#": 14,
+        "name": "refill",
+        "const": false,
+        "public": true,
+        "result": null,
+        "place": "Teller.subject.hpp:183:8",
+        "decl": "gen/Teller.read.hpp:10635",
+        "params": [],
+        "declared": [],
+        "lengths": {
+         "~": "dict",
+         "items": []
+        },
+        "lent": [],
+        "borrowed": [],
+        "body": {
+         "~": "Block",
+         "place": "Teller.subject.hpp:183:26",
+         "parens": 0,
+         "stmts": [
+          {
+           "~": "FieldDo",
+           "place": "Teller.subject.hpp:183:28",
+           "parens": 0,
+           "field": "keg",
+           "klass": {
+            "~": "ref",
+            "to": 4
+           },
+           "method": {
+            "~": "ref",
+            "to": 10
+           },
+           "args": [],
+           "decls": {
+            "~": "dict",
+            "items": [
+             [
+              "field",
+              "gen/Teller.read.hpp:10782"
+             ]
+            ]
+           }
+          },
+          {
+           "~": "Ite",
+           "place": "Teller.subject.hpp:183:40",
+           "parens": 0,
+           "c": {
+            "~": "Cmp",
+            "place": "Teller.subject.hpp:183:45",
+            "parens": 0,
+            "op": "<",
+            "a": {
+             "~": "Conv",
+             "place": "Teller.subject.hpp:183:45",
+             "parens": 0,
+             "src": {
+              "~": "Int",
+              "width": 32,
+              "signed": false,
+              "is_bool": false
+             },
+             "dst": {
+              "~": "Int",
+              "width": 32,
+              "signed": false,
+              "is_bool": false
+             },
+             "e": {
+              "~": "Name",
+              "place": "Teller.subject.hpp:183:45",
+              "parens": 0,
+              "x": "taken",
+              "what": "field",
+              "decl": "gen/Teller.read.hpp:10798"
+             },
+             "cast": false,
+             "same": true
+            },
+            "b": {
+             "~": "Lit",
+             "place": "Teller.subject.hpp:183:53",
+             "parens": 0,
+             "value": 1000,
+             "width": 32,
+             "written": "1000",
+             "converted": {
+              "~": "Int",
+              "width": 32,
+              "signed": false,
+              "is_bool": false
+             }
+            },
+            "signed": false
+           },
+           "then": {
+            "~": "Set",
+            "place": "Teller.subject.hpp:183:60",
+            "parens": 0,
+            "target": {
+             "~": "Name",
+             "place": "Teller.subject.hpp:183:60",
+             "parens": 0,
+             "x": "taken",
+             "what": "field",
+             "decl": "gen/Teller.read.hpp:10798"
+            },
+            "value": {
+             "~": "Bin",
+             "place": "Teller.subject.hpp:183:68",
+             "parens": 0,
+             "op": "+",
+             "a": {
+              "~": "Conv",
+              "place": "Teller.subject.hpp:183:68",
+              "parens": 0,
+              "src": {
+               "~": "Int",
+               "width": 32,
+               "signed": false,
+               "is_bool": false
+              },
+              "dst": {
+               "~": "Int",
+               "width": 32,
+               "signed": false,
+               "is_bool": false
+              },
+              "e": {
+               "~": "Name",
+               "place": "Teller.subject.hpp:183:68",
+               "parens": 0,
+               "x": "taken",
+               "what": "field",
+               "decl": "gen/Teller.read.hpp:10798"
+              },
+              "cast": false,
+              "same": true
+             },
+             "b": {
+              "~": "Lit",
+              "place": "Teller.subject.hpp:183:76",
+              "parens": 0,
+              "value": 1,
+              "width": 32,
+              "written": "1",
+              "converted": {
+               "~": "Int",
+               "width": 32,
+               "signed": false,
+               "is_bool": false
+              }
+             }
+            }
+           },
+           "other": null
+          }
+         ]
+        },
+        "pre": [],
+        "tested": false,
+        "fuel": false,
+        "post": [],
+        "rec": false,
+        "throws": false,
+        "world": false,
+        "ends": false,
+        "words": [
+         "{",
+         "keg",
+         ".",
+         "fill",
+         "(",
+         ")",
+         ";",
+         "if",
+         "(",
+         "taken",
+         "<",
+         "1000",
+         ")",
+         "taken",
+         "=",
+         "taken",
+         "+",
+         "1",
+         ";",
+         "}"
+        ],
+        "inits": [],
+        "unread": null,
+        "usr": "c:@N@Stock@S@Bay@F@refill#",
+        "dtor": false,
+        "throws_said": null
+       }
+      ],
+      "public": [
+       {
+        "~": "ref",
+        "to": 13
+       },
+       {
+        "~": "ref",
+        "to": 14
+       }
+      ],
+      "gives": {
+       "~": "dict",
+       "items": []
+      },
+      "uses": {
+       "~": "dict",
+       "items": [
+        [
+         "Keg",
+         {
+          "~": "ref",
+          "to": 5
+         }
+        ]
+       ]
+      },
+      "ctors": [
+       {
+        "~": "Method",
+        "#": 15,
+        "name": "new",
+        "const": false,
+        "public": true,
+        "result": null,
+        "place": "Teller.subject.hpp:179:3",
+        "decl": "gen/Teller.read.hpp:10530",
+        "params": [],
+        "declared": [],
+        "lengths": {
+         "~": "dict",
+         "items": []
+        },
+        "lent": [],
+        "borrowed": [],
+        "body": {
+         "~": "Block",
+         "place": "Teller.subject.hpp:179:38",
+         "parens": 0,
+         "stmts": []
+        },
+        "pre": [],
+        "tested": false,
+        "fuel": false,
+        "post": [],
+        "rec": false,
+        "throws": false,
+        "world": false,
+        "ends": false,
+        "words": [
+         "{",
+         "}"
+        ],
+        "inits": [
+         {
+          "~": "Init",
+          "place": "Teller.subject.hpp:179:20",
+          "parens": 0,
+          "field": "keg",
+          "value": {
+           "~": "Made",
+           "place": "Teller.subject.hpp:179:20",
+           "parens": 0,
+           "klass": {
+            "~": "ref",
+            "to": 4
+           },
+           "args": [],
+           "ctor": {
+            "~": "ref",
+            "to": 11
+           }
+          },
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "field",
+             "gen/Teller.read.hpp:10782"
+            ]
+           ]
+          }
+         },
+         {
+          "~": "Init",
+          "place": "Teller.subject.hpp:179:27",
+          "parens": 0,
+          "field": "taken",
+          "value": {
+           "~": "Lit",
+           "place": "Teller.subject.hpp:179:34",
+           "parens": 0,
+           "value": 0,
+           "width": 32,
+           "written": "0",
+           "converted": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           }
+          },
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "field",
+             "gen/Teller.read.hpp:10798"
+            ]
+           ]
+          }
+         }
+        ],
+        "unread": null,
+        "usr": "c:@N@Stock@S@Bay@F@Bay#",
+        "dtor": false,
+        "throws_said": null
+       }
+      ],
+      "factories": [],
+      "only": false,
+      "handles": {
+       "~": "set",
+       "items": []
+      },
+      "inv": {
+       "~": "Cmp",
+       "place": "Teller.subject.hpp:185:35",
+       "parens": 0,
+       "op": "<=",
+       "a": {
+        "~": "Conv",
+        "place": "Teller.subject.hpp:185:35",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Teller.subject.hpp:185:35",
+         "parens": 0,
+         "x": "taken",
+         "what": "field",
+         "decl": "gen/Teller.read.hpp:10798"
+        },
+        "cast": false,
+        "same": false
+       },
+       "b": {
+        "~": "Lit",
+        "place": "Teller.subject.hpp:185:44",
+        "parens": 0,
+        "value": 1000,
+        "width": 32,
+        "written": "1000",
+        "converted": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        }
+       },
+       "signed": false
+      },
+      "inv_words": [
+       "{",
+       "return",
+       "taken",
+       "<=",
+       "1000",
+       ";",
+       "}"
+      ],
+      "usr": "c:@N@Stock@S@Bay"
+     },
+     "at": null,
+     "qual": "Stock::Bay",
+     "ga": ""
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Teller.read.hpp:11780"
+   },
+   {
+    "~": "Field",
+    "#": 16,
+    "name": "told_",
+    "type": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Teller.read.hpp:11796"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "bay",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ],
+    [
+     "told_",
+     {
+      "~": "ref",
+      "to": 16
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 17,
+    "name": "receive",
+    "const": false,
+    "public": true,
+    "result": {
+     "~": "TermT"
+    },
+    "place": "Teller.subject.hpp:201:16",
+    "decl": "gen/Teller.read.hpp:10950",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "got",
+       {
+        "~": "TermT"
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "got"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [
+     "got"
+    ],
+    "body": {
+     "~": "Block",
+     "place": "Teller.subject.hpp:202:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Decl",
+       "place": "Teller.subject.hpp:203:18",
+       "parens": 0,
+       "x": "kind",
+       "type": {
+        "~": "TermT"
+       },
+       "value": {
+        "~": "TermOp",
+        "place": "Teller.subject.hpp:203:25",
+        "parens": 0,
+        "name": "first",
+        "args": [
+         {
+          "~": "Name",
+          "place": "Teller.subject.hpp:203:40",
+          "parens": 0,
+          "x": "got",
+          "what": "param",
+          "decl": "gen/Teller.read.hpp:10979"
+         }
+        ],
+        "gives": "term",
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "name",
+           "gen/Teller.read.hpp:5389"
+          ]
+         ]
+        }
+       },
+       "word": "Strong",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/Teller.read.hpp:11015"
+         ]
+        ]
+       }
+      },
+      {
+       "~": "Decl",
+       "place": "Teller.subject.hpp:204:18",
+       "parens": 0,
+       "x": "said",
+       "type": {
+        "~": "TermT"
+       },
+       "value": {
+        "~": "TermOp",
+        "place": "Teller.subject.hpp:204:25",
+        "parens": 0,
+        "name": "second",
+        "args": [
+         {
+          "~": "Name",
+          "place": "Teller.subject.hpp:204:41",
+          "parens": 0,
+          "x": "got",
+          "what": "param",
+          "decl": "gen/Teller.read.hpp:10979"
+         }
+        ],
+        "gives": "term",
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "name",
+           "gen/Teller.read.hpp:5486"
+          ]
+         ]
+        }
+       },
+       "word": "Strong",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/Teller.read.hpp:11061"
+         ]
+        ]
+       }
+      },
+      {
+       "~": "Ite",
+       "place": "Teller.subject.hpp:205:5",
+       "parens": 0,
+       "c": {
+        "~": "Logic",
+        "place": "Teller.subject.hpp:205:10",
+        "parens": 0,
+        "op": "&&",
+        "a": {
+         "~": "TermOp",
+         "place": "Teller.subject.hpp:205:10",
+         "parens": 0,
+         "name": "is_pub",
+         "args": [
+          {
+           "~": "Name",
+           "place": "Teller.subject.hpp:205:26",
+           "parens": 0,
+           "x": "kind",
+           "what": "local",
+           "decl": "gen/Teller.read.hpp:11015"
+          }
+         ],
+         "gives": "bool",
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "name",
+            "gen/Teller.read.hpp:5584"
+           ]
+          ]
+         }
+        },
+        "b": {
+         "~": "TermOp",
+         "place": "Teller.subject.hpp:205:36",
+         "parens": 0,
+         "name": "is_pub",
+         "args": [
+          {
+           "~": "Name",
+           "place": "Teller.subject.hpp:205:52",
+           "parens": 0,
+           "x": "said",
+           "what": "local",
+           "decl": "gen/Teller.read.hpp:11061"
+          }
+         ],
+         "gives": "bool",
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "name",
+            "gen/Teller.read.hpp:5584"
+           ]
+          ]
+         }
+        }
+       },
+       "then": {
+        "~": "Block",
+        "place": "Teller.subject.hpp:205:61",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Ite",
+          "place": "Teller.subject.hpp:206:7",
+          "parens": 0,
+          "c": {
+           "~": "Cmp",
+           "place": "Teller.subject.hpp:206:12",
+           "parens": 0,
+           "op": "==",
+           "a": {
+            "~": "TermOp",
+            "place": "Teller.subject.hpp:206:12",
+            "parens": 0,
+            "name": "number",
+            "args": [
+             {
+              "~": "Name",
+              "place": "Teller.subject.hpp:206:28",
+              "parens": 0,
+              "x": "kind",
+              "what": "local",
+              "decl": "gen/Teller.read.hpp:11015"
+             }
+            ],
+            "gives": "u64",
+            "decls": {
+             "~": "dict",
+             "items": [
+              [
+               "name",
+               "gen/Teller.read.hpp:5723"
+              ]
+             ]
+            }
+           },
+           "b": {
+            "~": "Lit",
+            "place": "Teller.subject.hpp:206:38",
+            "parens": 0,
+            "value": 1,
+            "width": 64,
+            "written": "1",
+            "converted": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            }
+           },
+           "signed": false
+          },
+          "then": {
+           "~": "Block",
+           "place": "Teller.subject.hpp:206:42",
+           "parens": 0,
+           "stmts": [
+            {
+             "~": "FieldDo",
+             "place": "Teller.subject.hpp:207:9",
+             "parens": 0,
+             "field": "bay",
+             "klass": {
+              "~": "ref",
+              "to": 1
+             },
+             "method": {
+              "~": "ref",
+              "to": 14
+             },
+             "args": [],
+             "decls": {
+              "~": "dict",
+              "items": [
+               [
+                "field",
+                "gen/Teller.read.hpp:11780"
+               ]
+              ]
+             }
+            },
+            {
+             "~": "Set",
+             "place": "Teller.subject.hpp:208:9",
+             "parens": 0,
+             "target": {
+              "~": "Name",
+              "place": "Teller.subject.hpp:208:9",
+              "parens": 0,
+              "x": "told_",
+              "what": "field",
+              "decl": "gen/Teller.read.hpp:11796"
+             },
+             "value": {
+              "~": "Conv",
+              "place": "Teller.subject.hpp:208:17",
+              "parens": 0,
+              "src": {
+               "~": "Int",
+               "width": 32,
+               "signed": false,
+               "is_bool": false
+              },
+              "dst": {
+               "~": "Int",
+               "width": 64,
+               "signed": false,
+               "is_bool": false
+              },
+              "e": {
+               "~": "OtherCall",
+               "place": "Teller.subject.hpp:208:17",
+               "parens": 0,
+               "obj": "bay",
+               "klass": {
+                "~": "ref",
+                "to": 1
+               },
+               "method": {
+                "~": "ref",
+                "to": 13
+               },
+               "args": [],
+               "fn": false,
+               "field": true,
+               "decls": {
+                "~": "dict",
+                "items": [
+                 [
+                  "obj",
+                  "gen/Teller.read.hpp:11780"
+                 ]
+                ]
+               }
+              },
+              "cast": false,
+              "same": false
+             }
+            },
+            {
+             "~": "Ret",
+             "place": "Teller.subject.hpp:209:9",
+             "parens": 0,
+             "value": {
+              "~": "TermOp",
+              "place": "Teller.subject.hpp:209:16",
+              "parens": 0,
+              "name": "pair",
+              "args": [
+               {
+                "~": "TermOp",
+                "place": "Teller.subject.hpp:209:30",
+                "parens": 0,
+                "name": "pub",
+                "args": [
+                 {
+                  "~": "Lit",
+                  "place": "Teller.subject.hpp:209:43",
+                  "parens": 0,
+                  "value": 2,
+                  "width": 64,
+                  "written": "2",
+                  "converted": {
+                   "~": "Int",
+                   "width": 64,
+                   "signed": false,
+                   "is_bool": false
+                  }
+                 }
+                ],
+                "gives": "term",
+                "decls": {
+                 "~": "dict",
+                 "items": [
+                  [
+                   "name",
+                   "gen/Teller.read.hpp:5005"
+                  ]
+                 ]
+                }
+               },
+               {
+                "~": "TermOp",
+                "place": "Teller.subject.hpp:209:48",
+                "parens": 0,
+                "name": "pub",
+                "args": [
+                 {
+                  "~": "Conv",
+                  "place": "Teller.subject.hpp:209:61",
+                  "parens": 0,
+                  "src": {
+                   "~": "Int",
+                   "width": 64,
+                   "signed": false,
+                   "is_bool": false
+                  },
+                  "dst": {
+                   "~": "Int",
+                   "width": 64,
+                   "signed": false,
+                   "is_bool": false
+                  },
+                  "e": {
+                   "~": "Name",
+                   "place": "Teller.subject.hpp:209:61",
+                   "parens": 0,
+                   "x": "told_",
+                   "what": "field",
+                   "decl": "gen/Teller.read.hpp:11796"
+                  },
+                  "cast": false,
+                  "same": true
+                 }
+                ],
+                "gives": "term",
+                "decls": {
+                 "~": "dict",
+                 "items": [
+                  [
+                   "name",
+                   "gen/Teller.read.hpp:5005"
+                  ]
+                 ]
+                }
+               }
+              ],
+              "gives": "term",
+              "decls": {
+               "~": "dict",
+               "items": [
+                [
+                 "name",
+                 "gen/Teller.read.hpp:5227"
+                ]
+               ]
+              }
+             }
+            }
+           ]
+          },
+          "other": null
+         }
+        ]
+       },
+       "other": null
+      },
+      {
+       "~": "Ret",
+       "place": "Teller.subject.hpp:212:5",
+       "parens": 0,
+       "value": {
+        "~": "TermOp",
+        "place": "Teller.subject.hpp:212:12",
+        "parens": 0,
+        "name": "pair",
+        "args": [
+         {
+          "~": "TermOp",
+          "place": "Teller.subject.hpp:212:26",
+          "parens": 0,
+          "name": "pub",
+          "args": [
+           {
+            "~": "Lit",
+            "place": "Teller.subject.hpp:212:39",
+            "parens": 0,
+            "value": 0,
+            "width": 64,
+            "written": "0",
+            "converted": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            }
+           }
+          ],
+          "gives": "term",
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "name",
+             "gen/Teller.read.hpp:5005"
+            ]
+           ]
+          }
+         },
+         {
+          "~": "TermOp",
+          "place": "Teller.subject.hpp:212:44",
+          "parens": 0,
+          "name": "pub",
+          "args": [
+           {
+            "~": "Lit",
+            "place": "Teller.subject.hpp:212:57",
+            "parens": 0,
+            "value": 0,
+            "width": 64,
+            "written": "0",
+            "converted": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            }
+           }
+          ],
+          "gives": "term",
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "name",
+             "gen/Teller.read.hpp:5005"
+            ]
+           ]
+          }
+         }
+        ],
+        "gives": "term",
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "name",
+           "gen/Teller.read.hpp:5227"
+          ]
+         ]
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "Strong",
+     "::",
+     "Term",
+     "kind",
+     "=",
+     "Strong",
+     "::",
+     "first",
+     "(",
+     "got",
+     ")",
+     ";",
+     "Strong",
+     "::",
+     "Term",
+     "said",
+     "=",
+     "Strong",
+     "::",
+     "second",
+     "(",
+     "got",
+     ")",
+     ";",
+     "if",
+     "(",
+     "Strong",
+     "::",
+     "is_pub",
+     "(",
+     "kind",
+     ")",
+     "&&",
+     "Strong",
+     "::",
+     "is_pub",
+     "(",
+     "said",
+     ")",
+     ")",
+     "{",
+     "if",
+     "(",
+     "Strong",
+     "::",
+     "number",
+     "(",
+     "kind",
+     ")",
+     "==",
+     "1",
+     ")",
+     "{",
+     "bay",
+     ".",
+     "refill",
+     "(",
+     ")",
+     ";",
+     "told_",
+     "=",
+     "bay",
+     ".",
+     "level",
+     "(",
+     ")",
+     ";",
+     "return",
+     "Strong",
+     "::",
+     "pair",
+     "(",
+     "Strong",
+     "::",
+     "pub",
+     "(",
+     "2",
+     ")",
+     ",",
+     "Strong",
+     "::",
+     "pub",
+     "(",
+     "told_",
+     ")",
+     ")",
+     ";",
+     "}",
+     "}",
+     "return",
+     "Strong",
+     "::",
+     "pair",
+     "(",
+     "Strong",
+     "::",
+     "pub",
+     "(",
+     "0",
+     ")",
+     ",",
+     "Strong",
+     "::",
+     "pub",
+     "(",
+     "0",
+     ")",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Stock@S@Teller@F@receive#&1$@N@Strong@S@Term#",
+    "dtor": false,
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "got",
+       "gen/Teller.read.hpp:10979"
+      ]
+     ]
+    }
+   },
+   {
+    "~": "Method",
+    "#": 18,
+    "name": "act",
+    "const": false,
+    "public": true,
+    "result": {
+     "~": "TermT"
+    },
+    "place": "Teller.subject.hpp:215:16",
+    "decl": "gen/Teller.read.hpp:11415",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "given",
+       {
+        "~": "TermT"
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "given"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [
+     "given"
+    ],
+    "body": {
+     "~": "Block",
+     "place": "Teller.subject.hpp:216:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Teller.subject.hpp:217:5",
+       "parens": 0,
+       "value": {
+        "~": "TermOp",
+        "place": "Teller.subject.hpp:217:12",
+        "parens": 0,
+        "name": "pair",
+        "args": [
+         {
+          "~": "TermOp",
+          "place": "Teller.subject.hpp:217:26",
+          "parens": 0,
+          "name": "pub",
+          "args": [
+           {
+            "~": "Lit",
+            "place": "Teller.subject.hpp:217:39",
+            "parens": 0,
+            "value": 0,
+            "width": 64,
+            "written": "0",
+            "converted": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            }
+           }
+          ],
+          "gives": "term",
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "name",
+             "gen/Teller.read.hpp:5005"
+            ]
+           ]
+          }
+         },
+         {
+          "~": "TermOp",
+          "place": "Teller.subject.hpp:217:44",
+          "parens": 0,
+          "name": "pub",
+          "args": [
+           {
+            "~": "Lit",
+            "place": "Teller.subject.hpp:217:57",
+            "parens": 0,
+            "value": 0,
+            "width": 64,
+            "written": "0",
+            "converted": {
+             "~": "Int",
+             "width": 64,
+             "signed": false,
+             "is_bool": false
+            }
+           }
+          ],
+          "gives": "term",
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "name",
+             "gen/Teller.read.hpp:5005"
+            ]
+           ]
+          }
+         }
+        ],
+        "gives": "term",
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "name",
+           "gen/Teller.read.hpp:5227"
+          ]
+         ]
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "Strong",
+     "::",
+     "pair",
+     "(",
+     "Strong",
+     "::",
+     "pub",
+     "(",
+     "0",
+     ")",
+     ",",
+     "Strong",
+     "::",
+     "pub",
+     "(",
+     "0",
+     ")",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Stock@S@Teller@F@act#&1$@N@Strong@S@Term#",
+    "dtor": false,
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "given",
+       "gen/Teller.read.hpp:11457"
+      ]
+     ]
+    }
+   },
+   {
+    "~": "Method",
+    "#": 19,
+    "name": "told",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Teller.subject.hpp:221:12",
+    "decl": "gen/Teller.read.hpp:11622",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Teller.subject.hpp:221:34",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Teller.subject.hpp:221:36",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Teller.subject.hpp:221:43",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Teller.subject.hpp:221:43",
+         "parens": 0,
+         "x": "told_",
+         "what": "field",
+         "decl": "gen/Teller.read.hpp:11796"
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "told_",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Stock@S@Teller@F@told#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 20,
+    "name": "level",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Teller.subject.hpp:223:12",
+    "decl": "gen/Teller.read.hpp:11674",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Teller.subject.hpp:223:35",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Teller.subject.hpp:223:37",
+       "parens": 0,
+       "value": {
+        "~": "OtherCall",
+        "place": "Teller.subject.hpp:223:44",
+        "parens": 0,
+        "obj": "bay",
+        "klass": {
+         "~": "ref",
+         "to": 1
+        },
+        "method": {
+         "~": "ref",
+         "to": 13
+        },
+        "args": [],
+        "fn": false,
+        "field": true,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "obj",
+           "gen/Teller.read.hpp:11780"
+          ]
+         ]
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "bay",
+     ".",
+     "level",
+     "(",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Stock@S@Teller@F@level#1",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 17
+   },
+   {
+    "~": "ref",
+    "to": 18
+   },
+   {
+    "~": "ref",
+    "to": 19
+   },
+   {
+    "~": "ref",
+    "to": 20
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": [
+    [
+     "Bay",
+     {
+      "~": "ref",
+      "to": 2
+     }
+    ]
+   ]
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Teller.subject.hpp:199:3",
+    "decl": "gen/Teller.read.hpp:10893",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Teller.subject.hpp:199:41",
+     "parens": 0,
+     "stmts": []
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "}"
+    ],
+    "inits": [
+     {
+      "~": "Init",
+      "place": "Teller.subject.hpp:199:23",
+      "parens": 0,
+      "field": "bay",
+      "value": {
+       "~": "Made",
+       "place": "Teller.subject.hpp:199:23",
+       "parens": 0,
+       "klass": {
+        "~": "ref",
+        "to": 1
+       },
+       "args": [],
+       "ctor": {
+        "~": "ref",
+        "to": 15
+       }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Teller.read.hpp:11780"
+        ]
+       ]
+      }
+     },
+     {
+      "~": "Init",
+      "place": "Teller.subject.hpp:199:30",
+      "parens": 0,
+      "field": "told_",
+      "value": {
+       "~": "Lit",
+       "place": "Teller.subject.hpp:199:37",
+       "parens": 0,
+       "value": 0,
+       "width": 64,
+       "written": "0",
+       "converted": {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Teller.read.hpp:11796"
+        ]
+       ]
+      }
+     }
+    ],
+    "unread": null,
+    "usr": "c:@N@Stock@S@Teller@F@Teller#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Truth",
+   "place": "Teller.subject.hpp:225:35",
+   "parens": 0,
+   "value": true
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "true",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  },
+  "seen_by_laws": [
+   "Keg"
+  ],
+  "given": {
+   "~": "dict",
+   "items": [
+    [
+     "Bay",
+     [
+      "Keg"
+     ]
+    ]
+   ]
+  },
+  "laws_self": false,
+  "said": "Stock::Teller, lines 17 to 51 of teller.h",
+  "header": "Teller.read.hpp"
+ }
+}

@@ -1,0 +1,1676 @@
+{
+ "tree": 2,
+ "class": "Depot",
+ "klass": {
+  "~": "Klass",
+  "name": "Depot",
+  "qual": "Yard::Depot",
+  "place": "Depot.subject.hpp:71:7",
+  "decl": "gen/Depot.read.hpp:3591",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "rack",
+    "type": {
+     "~": "ClassT",
+     "#": 1,
+     "k": {
+      "~": "Klass",
+      "#": 2,
+      "name": "Rack",
+      "qual": "Stock::Rack",
+      "place": "Depot.subject.hpp:51:7",
+      "decl": "gen/Depot.read.hpp:3229",
+      "is_function": false,
+      "fields": [
+       {
+        "~": "Field",
+        "#": 3,
+        "name": "keg",
+        "type": {
+         "~": "ClassT",
+         "#": 4,
+         "k": {
+          "~": "Klass",
+          "#": 5,
+          "name": "Keg",
+          "qual": "Kegs::Keg",
+          "place": "Depot.subject.hpp:26:7",
+          "decl": "gen/Depot.read.hpp:2718",
+          "is_function": false,
+          "fields": [
+           {
+            "~": "Field",
+            "#": 6,
+            "name": "ml",
+            "type": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "count": null,
+            "chars": false,
+            "buffer": null,
+            "decl": "gen/Depot.read.hpp:3135"
+           }
+          ],
+          "field": {
+           "~": "dict",
+           "items": [
+            [
+             "ml",
+             {
+              "~": "ref",
+              "to": 6
+             }
+            ]
+           ]
+          },
+          "constants": {
+           "~": "dict",
+           "items": [
+            [
+             "FULL",
+             2000
+            ]
+           ]
+          },
+          "constant_usrs": {
+           "~": "dict",
+           "items": [
+            [
+             "c:@N@Kegs@S@Keg@FULL",
+             "FULL"
+            ]
+           ]
+          },
+          "methods": [
+           {
+            "~": "Method",
+            "#": 7,
+            "name": "level",
+            "const": true,
+            "public": true,
+            "result": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "place": "Depot.subject.hpp:33:12",
+            "decl": "gen/Depot.read.hpp:2815",
+            "params": [],
+            "declared": [],
+            "lengths": {
+             "~": "dict",
+             "items": []
+            },
+            "lent": [],
+            "borrowed": [],
+            "body": {
+             "~": "Block",
+             "place": "Depot.subject.hpp:33:35",
+             "parens": 0,
+             "stmts": [
+              {
+               "~": "Ret",
+               "place": "Depot.subject.hpp:33:37",
+               "parens": 0,
+               "value": {
+                "~": "Conv",
+                "#": 8,
+                "place": "Depot.subject.hpp:33:44",
+                "parens": 0,
+                "src": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "dst": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "e": {
+                 "~": "Name",
+                 "place": "Depot.subject.hpp:33:44",
+                 "parens": 0,
+                 "x": "ml",
+                 "what": "field",
+                 "decl": "gen/Depot.read.hpp:3135"
+                },
+                "cast": false,
+                "same": false
+               }
+              }
+             ]
+            },
+            "pre": [],
+            "tested": false,
+            "fuel": false,
+            "post": [],
+            "rec": false,
+            "throws": false,
+            "world": false,
+            "ends": false,
+            "words": [
+             "{",
+             "return",
+             "ml",
+             ";",
+             "}"
+            ],
+            "inits": [],
+            "unread": null,
+            "usr": "c:@N@Kegs@S@Keg@F@level#1",
+            "dtor": false,
+            "throws_said": null
+           },
+           {
+            "~": "Method",
+            "#": 9,
+            "name": "draw",
+            "const": false,
+            "public": true,
+            "result": null,
+            "place": "Depot.subject.hpp:36:8",
+            "decl": "gen/Depot.read.hpp:2901",
+            "params": [
+             {
+              "~": "tuple",
+              "items": [
+               "n",
+               {
+                "~": "Int",
+                "width": 32,
+                "signed": false,
+                "is_bool": false
+               }
+              ]
+             }
+            ],
+            "declared": [
+             "n"
+            ],
+            "lengths": {
+             "~": "dict",
+             "items": []
+            },
+            "lent": [],
+            "borrowed": [],
+            "body": {
+             "~": "Block",
+             "place": "Depot.subject.hpp:36:47",
+             "parens": 0,
+             "stmts": [
+              {
+               "~": "Skip",
+               "place": "Depot.subject.hpp:36:49",
+               "parens": 0
+              },
+              {
+               "~": "Set",
+               "place": "Depot.subject.hpp:36:76",
+               "parens": 0,
+               "target": {
+                "~": "Name",
+                "place": "Depot.subject.hpp:36:76",
+                "parens": 0,
+                "x": "ml",
+                "what": "field",
+                "decl": "gen/Depot.read.hpp:3135"
+               },
+               "value": {
+                "~": "Bin",
+                "place": "Depot.subject.hpp:36:81",
+                "parens": 0,
+                "op": "-",
+                "a": {
+                 "~": "Conv",
+                 "place": "Depot.subject.hpp:36:81",
+                 "parens": 0,
+                 "src": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "dst": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "e": {
+                  "~": "Name",
+                  "place": "Depot.subject.hpp:36:81",
+                  "parens": 0,
+                  "x": "ml",
+                  "what": "field",
+                  "decl": "gen/Depot.read.hpp:3135"
+                 },
+                 "cast": false,
+                 "same": true
+                },
+                "b": {
+                 "~": "Conv",
+                 "place": "Depot.subject.hpp:36:86",
+                 "parens": 0,
+                 "src": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "dst": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "e": {
+                  "~": "Name",
+                  "place": "Depot.subject.hpp:36:86",
+                  "parens": 0,
+                  "x": "n",
+                  "what": "param",
+                  "decl": "gen/Depot.read.hpp:2916"
+                 },
+                 "cast": false,
+                 "same": true
+                }
+               }
+              }
+             ]
+            },
+            "pre": [
+             {
+              "~": "Cmp",
+              "place": "Depot.subject.hpp:36:60",
+              "parens": 0,
+              "op": "<=",
+              "a": {
+               "~": "Conv",
+               "place": "Depot.subject.hpp:36:60",
+               "parens": 0,
+               "src": {
+                "~": "Int",
+                "width": 32,
+                "signed": false,
+                "is_bool": false
+               },
+               "dst": {
+                "~": "Int",
+                "width": 32,
+                "signed": false,
+                "is_bool": false
+               },
+               "e": {
+                "~": "Name",
+                "place": "Depot.subject.hpp:36:60",
+                "parens": 0,
+                "x": "n",
+                "what": "param",
+                "decl": "gen/Depot.read.hpp:2916"
+               },
+               "cast": false,
+               "same": true
+              },
+              "b": {
+               "~": "Getter",
+               "place": "Depot.subject.hpp:36:65",
+               "parens": 0,
+               "method": "level",
+               "value": {
+                "~": "ref",
+                "to": 8
+               },
+               "decls": {
+                "~": "dict",
+                "items": [
+                 [
+                  "method",
+                  "gen/Depot.read.hpp:2815"
+                 ]
+                ]
+               }
+              },
+              "signed": false
+             }
+            ],
+            "tested": false,
+            "fuel": false,
+            "post": [],
+            "rec": false,
+            "throws": false,
+            "world": false,
+            "ends": false,
+            "words": [
+             "{",
+             "prooc_pre",
+             "(",
+             "n",
+             "<=",
+             "level",
+             "(",
+             ")",
+             ")",
+             ";",
+             "ml",
+             "=",
+             "ml",
+             "-",
+             "n",
+             ";",
+             "}"
+            ],
+            "inits": [],
+            "unread": null,
+            "usr": "c:@N@Kegs@S@Keg@F@draw#i#",
+            "dtor": false,
+            "throws_said": null,
+            "param_decls": {
+             "~": "dict",
+             "items": [
+              [
+               "n",
+               "gen/Depot.read.hpp:2916"
+              ]
+             ]
+            }
+           },
+           {
+            "~": "Method",
+            "#": 10,
+            "name": "fill",
+            "const": false,
+            "public": true,
+            "result": null,
+            "place": "Depot.subject.hpp:38:8",
+            "decl": "gen/Depot.read.hpp:2992",
+            "params": [],
+            "declared": [],
+            "lengths": {
+             "~": "dict",
+             "items": []
+            },
+            "lent": [],
+            "borrowed": [],
+            "body": {
+             "~": "Block",
+             "place": "Depot.subject.hpp:38:24",
+             "parens": 0,
+             "stmts": [
+              {
+               "~": "Set",
+               "place": "Depot.subject.hpp:38:26",
+               "parens": 0,
+               "target": {
+                "~": "Name",
+                "place": "Depot.subject.hpp:38:26",
+                "parens": 0,
+                "x": "ml",
+                "what": "field",
+                "decl": "gen/Depot.read.hpp:3135"
+               },
+               "value": {
+                "~": "Lit",
+                "place": "Depot.subject.hpp:38:31",
+                "parens": 0,
+                "value": 2000,
+                "width": 32,
+                "written": null,
+                "converted": null
+               }
+              }
+             ]
+            },
+            "pre": [],
+            "tested": false,
+            "fuel": false,
+            "post": [],
+            "rec": false,
+            "throws": false,
+            "world": false,
+            "ends": false,
+            "words": [
+             "{",
+             "ml",
+             "=",
+             "FULL",
+             ";",
+             "}"
+            ],
+            "inits": [],
+            "unread": null,
+            "usr": "c:@N@Kegs@S@Keg@F@fill#",
+            "dtor": false,
+            "throws_said": null
+           }
+          ],
+          "public": [
+           {
+            "~": "ref",
+            "to": 7
+           },
+           {
+            "~": "ref",
+            "to": 9
+           },
+           {
+            "~": "ref",
+            "to": 10
+           }
+          ],
+          "gives": {
+           "~": "dict",
+           "items": []
+          },
+          "uses": {
+           "~": "dict",
+           "items": []
+          },
+          "ctors": [
+           {
+            "~": "Method",
+            "#": 11,
+            "name": "new",
+            "const": false,
+            "public": true,
+            "result": null,
+            "place": "Depot.subject.hpp:31:3",
+            "decl": "gen/Depot.read.hpp:2772",
+            "params": [],
+            "declared": [],
+            "lengths": {
+             "~": "dict",
+             "items": []
+            },
+            "lent": [],
+            "borrowed": [],
+            "body": {
+             "~": "Block",
+             "place": "Depot.subject.hpp:31:31",
+             "parens": 0,
+             "stmts": []
+            },
+            "pre": [],
+            "tested": false,
+            "fuel": false,
+            "post": [],
+            "rec": false,
+            "throws": false,
+            "world": false,
+            "ends": false,
+            "words": [
+             "{",
+             "}"
+            ],
+            "inits": [
+             {
+              "~": "Init",
+              "place": "Depot.subject.hpp:31:20",
+              "parens": 0,
+              "field": "ml",
+              "value": {
+               "~": "Lit",
+               "place": "Depot.subject.hpp:31:24",
+               "parens": 0,
+               "value": 2000,
+               "width": 32,
+               "written": null,
+               "converted": null
+              },
+              "decls": {
+               "~": "dict",
+               "items": [
+                [
+                 "field",
+                 "gen/Depot.read.hpp:3135"
+                ]
+               ]
+              }
+             }
+            ],
+            "unread": null,
+            "usr": "c:@N@Kegs@S@Keg@F@Keg#",
+            "dtor": false,
+            "throws_said": null
+           }
+          ],
+          "factories": [],
+          "only": false,
+          "handles": {
+           "~": "set",
+           "items": []
+          },
+          "inv": {
+           "~": "Cmp",
+           "place": "Depot.subject.hpp:41:35",
+           "parens": 0,
+           "op": "<=",
+           "a": {
+            "~": "Conv",
+            "place": "Depot.subject.hpp:41:35",
+            "parens": 0,
+            "src": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "dst": {
+             "~": "Int",
+             "width": 32,
+             "signed": false,
+             "is_bool": false
+            },
+            "e": {
+             "~": "Name",
+             "place": "Depot.subject.hpp:41:35",
+             "parens": 0,
+             "x": "ml",
+             "what": "field",
+             "decl": "gen/Depot.read.hpp:3135"
+            },
+            "cast": false,
+            "same": false
+           },
+           "b": {
+            "~": "Lit",
+            "place": "Depot.subject.hpp:41:41",
+            "parens": 0,
+            "value": 2000,
+            "width": 32,
+            "written": null,
+            "converted": null
+           },
+           "signed": false
+          },
+          "inv_words": [
+           "{",
+           "return",
+           "ml",
+           "<=",
+           "FULL",
+           ";",
+           "}"
+          ],
+          "usr": "c:@N@Kegs@S@Keg"
+         },
+         "at": null,
+         "qual": "Kegs::Keg",
+         "ga": ""
+        },
+        "count": null,
+        "chars": false,
+        "buffer": null,
+        "decl": "gen/Depot.read.hpp:3499"
+       },
+       {
+        "~": "Field",
+        "#": 12,
+        "name": "taken",
+        "type": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "count": null,
+        "chars": false,
+        "buffer": null,
+        "decl": "gen/Depot.read.hpp:3515"
+       }
+      ],
+      "field": {
+       "~": "dict",
+       "items": [
+        [
+         "keg",
+         {
+          "~": "ref",
+          "to": 3
+         }
+        ],
+        [
+         "taken",
+         {
+          "~": "ref",
+          "to": 12
+         }
+        ]
+       ]
+      },
+      "constants": {
+       "~": "dict",
+       "items": []
+      },
+      "constant_usrs": {
+       "~": "dict",
+       "items": []
+      },
+      "methods": [
+       {
+        "~": "Method",
+        "#": 13,
+        "name": "level",
+        "const": true,
+        "public": true,
+        "result": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "place": "Depot.subject.hpp:56:12",
+        "decl": "gen/Depot.read.hpp:3297",
+        "params": [],
+        "declared": [],
+        "lengths": {
+         "~": "dict",
+         "items": []
+        },
+        "lent": [],
+        "borrowed": [],
+        "body": {
+         "~": "Block",
+         "place": "Depot.subject.hpp:56:35",
+         "parens": 0,
+         "stmts": [
+          {
+           "~": "Ret",
+           "place": "Depot.subject.hpp:56:37",
+           "parens": 0,
+           "value": {
+            "~": "OtherCall",
+            "place": "Depot.subject.hpp:56:44",
+            "parens": 0,
+            "obj": "keg",
+            "klass": {
+             "~": "ref",
+             "to": 4
+            },
+            "method": {
+             "~": "ref",
+             "to": 7
+            },
+            "args": [],
+            "fn": false,
+            "field": true,
+            "decls": {
+             "~": "dict",
+             "items": [
+              [
+               "obj",
+               "gen/Depot.read.hpp:3499"
+              ]
+             ]
+            }
+           }
+          }
+         ]
+        },
+        "pre": [],
+        "tested": false,
+        "fuel": false,
+        "post": [],
+        "rec": false,
+        "throws": false,
+        "world": false,
+        "ends": false,
+        "words": [
+         "{",
+         "return",
+         "keg",
+         ".",
+         "level",
+         "(",
+         ")",
+         ";",
+         "}"
+        ],
+        "inits": [],
+        "unread": null,
+        "usr": "c:@N@Stock@S@Rack@F@level#1",
+        "dtor": false,
+        "throws_said": null
+       },
+       {
+        "~": "Method",
+        "#": 14,
+        "name": "refill",
+        "const": false,
+        "public": true,
+        "result": null,
+        "place": "Depot.subject.hpp:58:8",
+        "decl": "gen/Depot.read.hpp:3352",
+        "params": [],
+        "declared": [],
+        "lengths": {
+         "~": "dict",
+         "items": []
+        },
+        "lent": [],
+        "borrowed": [],
+        "body": {
+         "~": "Block",
+         "place": "Depot.subject.hpp:58:26",
+         "parens": 0,
+         "stmts": [
+          {
+           "~": "FieldDo",
+           "place": "Depot.subject.hpp:58:28",
+           "parens": 0,
+           "field": "keg",
+           "klass": {
+            "~": "ref",
+            "to": 4
+           },
+           "method": {
+            "~": "ref",
+            "to": 10
+           },
+           "args": [],
+           "decls": {
+            "~": "dict",
+            "items": [
+             [
+              "field",
+              "gen/Depot.read.hpp:3499"
+             ]
+            ]
+           }
+          },
+          {
+           "~": "Ite",
+           "place": "Depot.subject.hpp:58:40",
+           "parens": 0,
+           "c": {
+            "~": "Cmp",
+            "place": "Depot.subject.hpp:58:45",
+            "parens": 0,
+            "op": "<",
+            "a": {
+             "~": "Conv",
+             "place": "Depot.subject.hpp:58:45",
+             "parens": 0,
+             "src": {
+              "~": "Int",
+              "width": 32,
+              "signed": false,
+              "is_bool": false
+             },
+             "dst": {
+              "~": "Int",
+              "width": 32,
+              "signed": false,
+              "is_bool": false
+             },
+             "e": {
+              "~": "Name",
+              "place": "Depot.subject.hpp:58:45",
+              "parens": 0,
+              "x": "taken",
+              "what": "field",
+              "decl": "gen/Depot.read.hpp:3515"
+             },
+             "cast": false,
+             "same": true
+            },
+            "b": {
+             "~": "Lit",
+             "place": "Depot.subject.hpp:58:53",
+             "parens": 0,
+             "value": 1000,
+             "width": 32,
+             "written": "1000",
+             "converted": {
+              "~": "Int",
+              "width": 32,
+              "signed": false,
+              "is_bool": false
+             }
+            },
+            "signed": false
+           },
+           "then": {
+            "~": "Set",
+            "place": "Depot.subject.hpp:58:60",
+            "parens": 0,
+            "target": {
+             "~": "Name",
+             "place": "Depot.subject.hpp:58:60",
+             "parens": 0,
+             "x": "taken",
+             "what": "field",
+             "decl": "gen/Depot.read.hpp:3515"
+            },
+            "value": {
+             "~": "Bin",
+             "place": "Depot.subject.hpp:58:68",
+             "parens": 0,
+             "op": "+",
+             "a": {
+              "~": "Conv",
+              "place": "Depot.subject.hpp:58:68",
+              "parens": 0,
+              "src": {
+               "~": "Int",
+               "width": 32,
+               "signed": false,
+               "is_bool": false
+              },
+              "dst": {
+               "~": "Int",
+               "width": 32,
+               "signed": false,
+               "is_bool": false
+              },
+              "e": {
+               "~": "Name",
+               "place": "Depot.subject.hpp:58:68",
+               "parens": 0,
+               "x": "taken",
+               "what": "field",
+               "decl": "gen/Depot.read.hpp:3515"
+              },
+              "cast": false,
+              "same": true
+             },
+             "b": {
+              "~": "Lit",
+              "place": "Depot.subject.hpp:58:76",
+              "parens": 0,
+              "value": 1,
+              "width": 32,
+              "written": "1",
+              "converted": {
+               "~": "Int",
+               "width": 32,
+               "signed": false,
+               "is_bool": false
+              }
+             }
+            }
+           },
+           "other": null
+          }
+         ]
+        },
+        "pre": [],
+        "tested": false,
+        "fuel": false,
+        "post": [],
+        "rec": false,
+        "throws": false,
+        "world": false,
+        "ends": false,
+        "words": [
+         "{",
+         "keg",
+         ".",
+         "fill",
+         "(",
+         ")",
+         ";",
+         "if",
+         "(",
+         "taken",
+         "<",
+         "1000",
+         ")",
+         "taken",
+         "=",
+         "taken",
+         "+",
+         "1",
+         ";",
+         "}"
+        ],
+        "inits": [],
+        "unread": null,
+        "usr": "c:@N@Stock@S@Rack@F@refill#",
+        "dtor": false,
+        "throws_said": null
+       }
+      ],
+      "public": [
+       {
+        "~": "ref",
+        "to": 13
+       },
+       {
+        "~": "ref",
+        "to": 14
+       }
+      ],
+      "gives": {
+       "~": "dict",
+       "items": []
+      },
+      "uses": {
+       "~": "dict",
+       "items": [
+        [
+         "Keg",
+         {
+          "~": "ref",
+          "to": 5
+         }
+        ]
+       ]
+      },
+      "ctors": [
+       {
+        "~": "Method",
+        "#": 15,
+        "name": "new",
+        "const": false,
+        "public": true,
+        "result": null,
+        "place": "Depot.subject.hpp:54:3",
+        "decl": "gen/Depot.read.hpp:3246",
+        "params": [],
+        "declared": [],
+        "lengths": {
+         "~": "dict",
+         "items": []
+        },
+        "lent": [],
+        "borrowed": [],
+        "body": {
+         "~": "Block",
+         "place": "Depot.subject.hpp:54:39",
+         "parens": 0,
+         "stmts": []
+        },
+        "pre": [],
+        "tested": false,
+        "fuel": false,
+        "post": [],
+        "rec": false,
+        "throws": false,
+        "world": false,
+        "ends": false,
+        "words": [
+         "{",
+         "}"
+        ],
+        "inits": [
+         {
+          "~": "Init",
+          "place": "Depot.subject.hpp:54:21",
+          "parens": 0,
+          "field": "keg",
+          "value": {
+           "~": "Made",
+           "place": "Depot.subject.hpp:54:21",
+           "parens": 0,
+           "klass": {
+            "~": "ref",
+            "to": 4
+           },
+           "args": [],
+           "ctor": {
+            "~": "ref",
+            "to": 11
+           }
+          },
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "field",
+             "gen/Depot.read.hpp:3499"
+            ]
+           ]
+          }
+         },
+         {
+          "~": "Init",
+          "place": "Depot.subject.hpp:54:28",
+          "parens": 0,
+          "field": "taken",
+          "value": {
+           "~": "Lit",
+           "place": "Depot.subject.hpp:54:35",
+           "parens": 0,
+           "value": 0,
+           "width": 32,
+           "written": "0",
+           "converted": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           }
+          },
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "field",
+             "gen/Depot.read.hpp:3515"
+            ]
+           ]
+          }
+         }
+        ],
+        "unread": null,
+        "usr": "c:@N@Stock@S@Rack@F@Rack#",
+        "dtor": false,
+        "throws_said": null
+       }
+      ],
+      "factories": [],
+      "only": false,
+      "handles": {
+       "~": "set",
+       "items": []
+      },
+      "inv": {
+       "~": "Cmp",
+       "place": "Depot.subject.hpp:60:35",
+       "parens": 0,
+       "op": "<=",
+       "a": {
+        "~": "Conv",
+        "place": "Depot.subject.hpp:60:35",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Depot.subject.hpp:60:35",
+         "parens": 0,
+         "x": "taken",
+         "what": "field",
+         "decl": "gen/Depot.read.hpp:3515"
+        },
+        "cast": false,
+        "same": false
+       },
+       "b": {
+        "~": "Lit",
+        "place": "Depot.subject.hpp:60:44",
+        "parens": 0,
+        "value": 1000,
+        "width": 32,
+        "written": "1000",
+        "converted": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        }
+       },
+       "signed": false
+      },
+      "inv_words": [
+       "{",
+       "return",
+       "taken",
+       "<=",
+       "1000",
+       ";",
+       "}"
+      ],
+      "usr": "c:@N@Stock@S@Rack"
+     },
+     "at": null,
+     "qual": "Stock::Rack",
+     "ga": ""
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Depot.read.hpp:3874"
+   },
+   {
+    "~": "Field",
+    "#": 16,
+    "name": "visits",
+    "type": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Depot.read.hpp:3891"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "rack",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ],
+    [
+     "visits",
+     {
+      "~": "ref",
+      "to": 16
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 17,
+    "name": "level",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Depot.subject.hpp:76:12",
+    "decl": "gen/Depot.read.hpp:3663",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Depot.subject.hpp:76:35",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Depot.subject.hpp:76:37",
+       "parens": 0,
+       "value": {
+        "~": "OtherCall",
+        "place": "Depot.subject.hpp:76:44",
+        "parens": 0,
+        "obj": "rack",
+        "klass": {
+         "~": "ref",
+         "to": 1
+        },
+        "method": {
+         "~": "ref",
+         "to": 13
+        },
+        "args": [],
+        "fn": false,
+        "field": true,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "obj",
+           "gen/Depot.read.hpp:3874"
+          ]
+         ]
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "rack",
+     ".",
+     "level",
+     "(",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Yard@S@Depot@F@level#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 18,
+    "name": "visit",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Depot.subject.hpp:78:8",
+    "decl": "gen/Depot.read.hpp:3719",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Depot.subject.hpp:78:25",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "FieldDo",
+       "place": "Depot.subject.hpp:78:27",
+       "parens": 0,
+       "field": "rack",
+       "klass": {
+        "~": "ref",
+        "to": 1
+       },
+       "method": {
+        "~": "ref",
+        "to": 14
+       },
+       "args": [],
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "field",
+          "gen/Depot.read.hpp:3874"
+         ]
+        ]
+       }
+      },
+      {
+       "~": "Ite",
+       "place": "Depot.subject.hpp:78:42",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Depot.subject.hpp:78:47",
+        "parens": 0,
+        "op": "<",
+        "a": {
+         "~": "Conv",
+         "place": "Depot.subject.hpp:78:47",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Depot.subject.hpp:78:47",
+          "parens": 0,
+          "x": "visits",
+          "what": "field",
+          "decl": "gen/Depot.read.hpp:3891"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Depot.subject.hpp:78:56",
+         "parens": 0,
+         "value": 1000,
+         "width": 32,
+         "written": "1000",
+         "converted": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Set",
+        "place": "Depot.subject.hpp:78:63",
+        "parens": 0,
+        "target": {
+         "~": "Name",
+         "place": "Depot.subject.hpp:78:63",
+         "parens": 0,
+         "x": "visits",
+         "what": "field",
+         "decl": "gen/Depot.read.hpp:3891"
+        },
+        "value": {
+         "~": "Bin",
+         "place": "Depot.subject.hpp:78:72",
+         "parens": 0,
+         "op": "+",
+         "a": {
+          "~": "Conv",
+          "place": "Depot.subject.hpp:78:72",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Depot.subject.hpp:78:72",
+           "parens": 0,
+           "x": "visits",
+           "what": "field",
+           "decl": "gen/Depot.read.hpp:3891"
+          },
+          "cast": false,
+          "same": true
+         },
+         "b": {
+          "~": "Lit",
+          "place": "Depot.subject.hpp:78:81",
+          "parens": 0,
+          "value": 1,
+          "width": 32,
+          "written": "1",
+          "converted": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          }
+         }
+        }
+       },
+       "other": null
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "rack",
+     ".",
+     "refill",
+     "(",
+     ")",
+     ";",
+     "if",
+     "(",
+     "visits",
+     "<",
+     "1000",
+     ")",
+     "visits",
+     "=",
+     "visits",
+     "+",
+     "1",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Yard@S@Depot@F@visit#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 17
+   },
+   {
+    "~": "ref",
+    "to": 18
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": [
+    [
+     "Rack",
+     {
+      "~": "ref",
+      "to": 2
+     }
+    ]
+   ]
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Depot.subject.hpp:74:3",
+    "decl": "gen/Depot.read.hpp:3609",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Depot.subject.hpp:74:42",
+     "parens": 0,
+     "stmts": []
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "}"
+    ],
+    "inits": [
+     {
+      "~": "Init",
+      "place": "Depot.subject.hpp:74:22",
+      "parens": 0,
+      "field": "rack",
+      "value": {
+       "~": "Made",
+       "place": "Depot.subject.hpp:74:22",
+       "parens": 0,
+       "klass": {
+        "~": "ref",
+        "to": 1
+       },
+       "args": [],
+       "ctor": {
+        "~": "ref",
+        "to": 15
+       }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Depot.read.hpp:3874"
+        ]
+       ]
+      }
+     },
+     {
+      "~": "Init",
+      "place": "Depot.subject.hpp:74:30",
+      "parens": 0,
+      "field": "visits",
+      "value": {
+       "~": "Lit",
+       "place": "Depot.subject.hpp:74:38",
+       "parens": 0,
+       "value": 0,
+       "width": 32,
+       "written": "0",
+       "converted": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Depot.read.hpp:3891"
+        ]
+       ]
+      }
+     }
+    ],
+    "unread": null,
+    "usr": "c:@N@Yard@S@Depot@F@Depot#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Cmp",
+   "place": "Depot.subject.hpp:80:35",
+   "parens": 0,
+   "op": "<=",
+   "a": {
+    "~": "Conv",
+    "place": "Depot.subject.hpp:80:35",
+    "parens": 0,
+    "src": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "dst": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "e": {
+     "~": "Name",
+     "place": "Depot.subject.hpp:80:35",
+     "parens": 0,
+     "x": "visits",
+     "what": "field",
+     "decl": "gen/Depot.read.hpp:3891"
+    },
+    "cast": false,
+    "same": false
+   },
+   "b": {
+    "~": "Lit",
+    "place": "Depot.subject.hpp:80:45",
+    "parens": 0,
+    "value": 1000,
+    "width": 32,
+    "written": "1000",
+    "converted": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    }
+   },
+   "signed": false
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "visits",
+   "<=",
+   "1000",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  },
+  "seen_by_laws": [
+   "Keg",
+   "Rack"
+  ],
+  "laws_self": false,
+  "said": "Yard::Depot, lines 13 to 27 of depot.h",
+  "header": "Depot.read.hpp"
+ }
+}

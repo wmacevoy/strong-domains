@@ -2276,7 +2276,7 @@ class BodyReader:
                     # A value of another class, made by its constructor: `U name( arguments );`. What that
                     # constructor expects of its caller is owed here: its model is `none` where it is not so.
                     u = used_class(v, vt)
-                    init = [x for x in init if x.kind != CK.TEMPLATE_REF]
+                    init = [x for x in init if x.kind not in (CK.TEMPLATE_REF, CK.NAMESPACE_REF)]     # (`Kegs::Keg keg;`: the namespace it is named by)
                     made = unparen(init[0]) if len(init) == 1 else None
                     given = list(made.get_children()) if made is not None and made.kind == CK.CALL_EXPR else None
                     by = chosen(u, made, v) if given is not None else None

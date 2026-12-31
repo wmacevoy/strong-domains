@@ -1,0 +1,3 @@
+lent/depot.h class Yard::Depot
+uses Keg
+uses Rack

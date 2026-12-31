@@ -74,10 +74,18 @@ def lean(name):
     return "«%s»" % name
 
 
+def end_of(x, name, args):
+    """An end of the exchange x (exchange.py's `def name`), handed the states it is given, if any."""
+    return "(%s.%s%s)" % (x, name, args) if args else "%s.%s" % (x, name)
+
+
 class Claim:
     """One CLAIM, read and written at once: the statement, as Lean text."""
 
-    def __init__(self, fn, ends, trees, named, usrs):
+    def __init__(self, fn, ends, trees, named, usrs, given=None):
+        # given: {end: (its model's type, what its definitions are handed by name)}, where it sees domains through
+        # their laws (exchange.given: `(A U_S)`, ` (U_S := U_S)`); its name and nothing, where it sees none
+        self.given = given or {e: (e, "") for e in ends}
         self.fn, self.ends, self.trees = fn, ends, trees     # ends: {C++ class name: lowercase end name}; trees: {that name: its cxx.Klass, read from gen/C.tree}
         # An end is the class it was read as, by what it is (Clang's name for its one definition, `usrs`:
         # {that name: the end}) and, in a type's spelling, by its whole C++ name (`named`: {Post::Sender: Sender}),
@@ -105,6 +113,10 @@ class Claim:
                 c = list(c.get_children())[0]
             if c.kind in (K.DECL_REF_EXPR, K.MEMBER_REF_EXPR) and same(c.referenced, r):
                 self.took(c)
+
+    def of(self, klass, name):
+        """The model's function `name` of the end `klass`, handed the states it is given, if any."""
+        return "%s.%s%s" % (klass, name, self.given[klass][1])
 
     def end(self, klass):
         """The end that the class at cursor `klass` is, or None."""
@@ -341,8 +353,8 @@ class Claim:
             self.no_fuel(e, klass, r.spelling)
             args = self.args(e, r)
             gives = self.type_of(r.result_type, e)
-            tx, opt = self.bind([o] + args, lambda v: "((%s.%s%s).map (·.2))" % (
-                klass, lean(r.spelling), "".join(" " + x for x in v)), gives_option=True)
+            tx, opt = self.bind([o] + args, lambda v: "((%s%s).map (·.2))" % (
+                self.of(klass, lean(r.spelling)), "".join(" " + x for x in v)), gives_option=True)
             return tx, gives, opt
         refuse(e, "a call this does not read: of `%s`" % r.spelling)
 
@@ -406,7 +418,8 @@ class Claim:
                         refuse(c, "an end made with arguments")
                     self.took(made)
                     self.vars[v.get_usr()] = (name, ty)
-                    return "Network.After %s.new fun %s =>\n  %s" % (klass, name, self.stmts(rest, outer))
+                    new = self.of(klass, "new")
+                    return "Network.After %s fun %s =>\n  %s" % ("(%s)" % new if " " in new else new, name, self.stmts(rest, outer))
                 x = self.expr(init[0]) if init else (None, None, True)
                 if x[1] != ty or x[2]:
                     refuse(c, "an end that is not made (`%s x;`) nor a run's (`%s x = w.a();`)" % (klass, klass))
@@ -448,8 +461,8 @@ class Claim:
         self.no_fuel(c, klass, r.spelling)
         name = self.vars[o.referenced.get_usr()][0]
         args = self.args(c, r)
-        text, _ = self.bind([(name, "obj", False)] + args, lambda v: "(%s.%s%s)" % (
-            klass, lean(r.spelling), "".join(" " + x for x in v)), gives_option=True)
+        text, _ = self.bind([(name, "obj", False)] + args, lambda v: "(%s%s)" % (
+            self.of(klass, lean(r.spelling)), "".join(" " + x for x in v)), gives_option=True)
         return text, name
 
     def loop(self, s, outer):
@@ -475,8 +488,9 @@ class Claim:
             self.runs.add(var.get_usr())
             a, b = self.ends.items()
             ns = "%s_%s" % (a[0], b[0])
-            return "∀ %s : Network.World %s %s, Network.Reach %s.%s %s.%s %s →\n  %s" % (
-                name, a[0], b[0], ns, a[1], ns, b[1], name, self.stmts(body, inside))
+            return "∀ %s : Network.World %s %s, Network.Reach %s %s %s →\n  %s" % (
+                name, self.given[a[0]][0], self.given[b[0]][0], end_of(ns, a[1], self.given[a[0]][1]), end_of(ns, b[1], self.given[b[0]][1]),
+                name, self.stmts(body, inside))
         if over.kind == K.CALL_EXPR and over.referenced is not None and over.referenced.spelling == "known" and in_file(over, "runs.h"):
             # every term the network can make of what it has seen (docs/QUEUE.md item 56, G12)
             if self.type_of(var.type, var) != "term":
@@ -582,6 +596,15 @@ def main():
                      % (e, args.source, files.get(e, "no --file %s=FILE said" % e)))
     ends = {a: a[0].lower() + a[1:], b: b[0].lower() + b[1:]}
     trees = {k: treefile.read(open(os.path.join(args.out, "%s.tree" % k), encoding="utf-8").read()) for k in ends}
+    # An end that sees domains through their laws (REQ19/DOM-5): its model is of a state of each it has as a part, and
+    # its definitions are given a state of each; what is claimed is then owed of every state of each that keeps its laws
+    import exchange
+    from cxxtypes import naming, owed_over_laws, tree_naming
+    given = {e: exchange.given(trees[e])[::2] for e in ends}
+    us = list(dict.fromkeys(u for e in ends for u in trees[e].seen_by_laws))
+    if us and args.frames:
+        sys.exit("exchange claims: REFUSED: an end over Strong::Frames that sees %s through its laws (not yet)" % ", ".join(us))
+    namings = [tree_naming(trees[e], by_laws=True) for e in ends]
     here = os.path.realpath(args.source)
     claims = []
     try:
@@ -589,7 +612,7 @@ def main():
         for c in tu.cursor.get_children():
             if (c.kind == K.FUNCTION_DECL and c.is_definition() and c.spelling.startswith("claim_")
                     and c.location.file and os.path.realpath(c.location.file.name) == here):
-                claims.append((c.spelling[len("claim_"):], c.location.line, Claim(c, ends, trees, {cxxname.get(e, e): e for e in ends}, usrs).read()))
+                claims.append((c.spelling[len("claim_"):], c.location.line, Claim(c, ends, trees, {cxxname.get(e, e): e for e in ends}, usrs, given).read()))
     except (Refused, claims_reader.Refused) as e:
         sys.exit("exchange claims: REFUSED: %s" % e)
     if not claims:
@@ -601,18 +624,19 @@ def main():
          "%s and %s as the generator read them (%sExchange.lean): this file imports those ends and" % (a, b, X),
          "Network.lean, and nothing written by hand. A value is an Option, `none` where the C++ would",
          "commit a memory error; Network.After and Network.Holds owe that it is not. -/", "",
-         "set_option linter.unusedVariables false", "",
-         "structure %sClaims.Owed : Prop where" % X]
+         "set_option linter.unusedVariables false", ""]
+    ea, eb = end_of(X, ends[a], given[a][1]), end_of(X, ends[b], given[b][1])
+    head, L = L, []
     L += ["  /-- And with them (REQ8/PRO-2): an honest run reaches a step where an end accepts what it is",
           "  handed. Of ends that never do, every claim holds and says nothing; this refuses them. -/",
-          "  «an honest run accepts» : Network.Accepts %s.%s %s.%s" % (X, ends[a], X, ends[b])]
+          "  «an honest run accepts» : Network.Accepts %s %s" % (ea, eb)]
     if args.codec:
-        wa, wb = "%s.wire%s" % (X, a), "%s.wire%s" % (X, b)
+        wa, wb = end_of(X, "wire" + a, given[a][1]), end_of(X, "wire" + b, given[b][1])
         L += ["  /-- And of the datagrams (Network.Codec.reach): each end, handed a datagram, does what it does",
               "  handed its term, and the datagrams it writes are, read through the codec (%s), what it sends; so" % args.codec,
               "  every claim below, of every run of the terms, holds of every run of the datagrams; -/",
-              "  «%s reads datagrams through the codec» : Network.Codec.Is %s.codec %s.%s %s" % (a, X, X, ends[a], wa),
-              "  «%s reads datagrams through the codec» : Network.Codec.Is %s.codec %s.%s %s" % (b, X, X, ends[b], wb),
+              "  «%s reads datagrams through the codec» : Network.Codec.Is %s.codec %s %s" % (a, X, ea, wa),
+              "  «%s reads datagrams through the codec» : Network.Codec.Is %s.codec %s %s" % (b, X, eb, wb),
               "  /-- and an honest run of the datagrams reaches a step where an end accepts one (REQ8/PRO-2). -/",
               "  «an honest run of datagrams accepts» : Network.Codec.Accepts %s.codec %s %s" % (X, wa, wb)]
     if args.frames:
@@ -624,6 +648,8 @@ def main():
     for name, line, text in claims:
         L += ["  /-- CLAIM( %s ), line %d. -/" % (name, line), "  %s :" % lean(name)]
         L += ["    " + x for x in text.split("\n")]
+    with naming(over={u: ds for n in namings for u, ds in n["over"].items()}, templates={t for n in namings for t in n["templates"]}):
+        L = head + owed_over_laws("%sClaims.Owed" % X, us, L)
     os.makedirs(args.out, exist_ok=True)
     with open(os.path.join(args.out, "%sClaimsOwed.lean" % X), "w", encoding="utf-8") as f:
         f.write("\n".join(L) + "\n")

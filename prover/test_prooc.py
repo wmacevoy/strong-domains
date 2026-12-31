@@ -2595,11 +2595,6 @@ def state_dropped(work):
             '    return laws_var(name) or name')(work)
 
 
-def exchange_over_states(work):
-    """A claims file of an exchange of Bay and Aisle: neither is an end, and what is said first is why not."""
-    open(os.path.join(work, "claims", "Bay_Aisle.claims.cpp"), "w").write('#include "lent/bay.h"\n#include "lent/aisle.h"\n\n#include "runs.h"\n')
-
-
 RED += [("REQ19/DOM-5: as it is, Aisle, which has a bay of its own domain, which has a keg of another: proved, with its claim of every aisle, where of Keg only its laws are", "Keg Bay Aisle",
          lambda work: None, 0,
          "ALONE Aisle: its Lean, audit and kernel ran where only these were: the domain Stock (Bay Aisle), in full; the laws alone of Keg; and the prover's library"),
@@ -2618,9 +2613,39 @@ RED += [("REQ19/DOM-5: as it is, Aisle, which has a bay of its own domain, which
         ("REQ19/DOM-5: the generator names a model over its parts' states by its name alone: what it writes of Bay does not compile", "Keg Bay",
          state_dropped, 1,
          "(Bay : Type → Type)"),
-        ("REQ19/DOM-5: an exchange whose ends are classes over a part's state (not yet): refused, saying that, not that an end has no receive", "Keg Bay Aisle Bay_Aisle",
-         exchange_over_states, 1,
-         "exchange: refused: Bay sees Keg through its laws"),
+        ]
+
+
+# An exchange whose ends are over another domain's state (REQ19/DOM-5; docs/QUEUE.md item 159): Stock::Asker and
+# Stock::Teller each have a bay, of their own domain, which has a keg, of the domain Kegs. Each end is an end of every
+# state of a keg (exchange.given), and what is claimed of the exchange is owed of every one that keeps Kegs's laws
+# (exchange_claims.py), and proved where of a keg only those laws are.
+def end_bare(work):
+    """The generator made to name an end's state by its name alone, where it is over a part's state."""
+    replace("exchange.py", "        return k.lt, given_binders(k.name), k.ga", "        return k.name, given_binders(k.name), k.ga")(work)
+
+
+def new_teller_full(work):
+    """A claim that a teller made has a full bay: true of the C++ (a keg made is full, keg.h), and no law of Kegs
+    says it; its proof takes it as a law."""
+    replace("claims/Asker_Teller.claims.cpp", "/* And it works:", "CLAIM( a_teller_made_is_full )\n{\n  Stock::Teller t;\n  HOLDS( t.level() == 2000 );\n}\n\n/* And it works:")(work)
+    replace("proofs/Asker_TellerClaimsProof.lean", "«what_is_asked_is_answered» := what_is_asked_is_answered (Keg_S := Keg_S) }",
+            "«what_is_asked_is_answered» := what_is_asked_is_answered (Keg_S := Keg_S), "
+            "«a_teller_made_is_full» := by have full := Keg.Laws.new_is_full (S := Keg_S); simp_all [Network.After, Network.Holds, Teller.new, Teller.level, Bay.new, Bay.level] }")(work)
+
+
+RED += [("REQ19/DOM-5: as it is, the exchange of Asker and Teller, each over a keg's state: proved of every run, where of Keg only its laws are", "Keg Bay Asker Teller Asker_Teller",
+         lambda work: None, 0,
+         "ALONE Asker_Teller: its Lean, audit and kernel ran where only these were: the domain Stock (Bay Asker Teller Asker_Teller), in full; the laws alone of Keg; and the prover's library"),
+        ("REQ19/DOM-5: the proof of the exchange imports Keg's model: no such file, where the exchange is proved", "Keg Bay Asker Teller Asker_Teller",
+         replace("proofs/Asker_TellerClaimsProof.lean", "import NetworkFacts\n", "import NetworkFacts\nimport KegModel\n"), 1,
+         "unknown module prefix 'KegModel'"),
+        ("REQ19/DOM-5: a claim of the exchange that needs a fact Kegs's laws do not state (a keg made is full: true run small): not proved", "Keg Bay Asker Teller Asker_Teller",
+         new_teller_full, 1,
+         "FAIL: Asker_Teller: a HOLDS of claims/Asker_Teller.claims.cpp is not proved (proofs/Asker_TellerClaimsProof.lean)"),
+        ("REQ19/DOM-5: the generator names an end's state by its name alone: the exchange does not compile", "Keg Bay Asker Teller Asker_Teller",
+         end_bare, 1,
+         "Asker_TellerExchange.lean"),
         ]
 
 
@@ -2640,6 +2665,50 @@ RED += [("REQ19/DOM-5: as it is, Tab's claims include jug.h, which Tab's `needs`
         ("REQ19/DOM-5: Tab's claims include a header no `needs` line of its set names (keg.h): refused", "Tab",
          with_env(replace("claims/Tab.claims.cpp", '#include "lent/tab.h"\n', '#include "lent/tab.h"\n#include "lent/keg.h"\n'), READ_ONLY="claims"), 1,
          "not a file of the set nor of the prover's own, nor one a `needs` line of a member of the set names"),
+        ]
+
+
+# A member seen by its model that sees another domain only as a local (REQ19/DOM-5; docs/QUEUE.md item 159): Stock::imp::spare
+# makes a keg, so each definition of its model is given a state of a keg, and no state of its own is over one. Stock::spare
+# calls it: its model hands that state on by name (prove.sh says what a use seen by its model sees, Klass.given).
+def given_dropped(work):
+    """The generator made to hand a member seen by its model only the states its own state is over."""
+    replace("cxxtypes.py", '    states = list(dict.fromkeys(states + list(NAMING["given"].get(name, []))))\n', '')(work)
+
+
+RED += [("REQ19/DOM-5: as it is, spare, which calls imp_spare of its own domain, which makes a keg of another: proved where of Keg only its laws are", "Keg imp_spare spare",
+         lambda work: None, 0,
+         "ALONE spare: its Lean, audit and kernel ran where only these were: the domain Stock (imp_spare spare), in full; the laws alone of Keg; and the prover's library"),
+        ("REQ19/DOM-5: spare calls imp_spare, which sees Keg through its laws, and does not say `uses Keg`: refused where it is read (its text names Kegs)", "Keg imp_spare spare",
+         with_env(replace("from/spare", "uses Keg\n", ""), READ_ONLY="1"), 2,
+         "use of undeclared identifier 'Kegs'"),
+        ("REQ19/DOM-5: the generator hands imp_spare no state of a keg where spare calls it: spare's model does not compile", "Keg imp_spare spare",
+         given_dropped, 1,
+         "Keg.ABI"),
+        ]
+
+
+# A class of another domain with, as a part, a class with laws whose own model is over a state (REQ19/DOM-5; docs/QUEUE.md
+# item 159): Yard::Depot has a Stock::Rack, which has a keg. Depot's state is over a rack's state alone; where the real
+# thing runs, the comparison, a rack is its model over a keg's, `(Depot (Rack Keg))`.
+def laws_part_bare(work):
+    """The generator made to name a part seen through its laws, in the comparison, by its model with no state."""
+    replace("cxxtypes.py", "        if u != k.name and not uk.generic and states_of(uk, seen):",
+            "        if u != k.name and u not in seen and not uk.generic and states_of(uk, seen):")(work)
+
+
+RED += [("REQ19/DOM-5: as it is, Depot, of the domain Yard, with a rack of Stock's that has a keg: proved where of Rack and Keg only their laws are, and compared", "Keg Rack Depot",
+         lambda work: None, 0,
+         "ALONE Depot: its Lean, audit and kernel ran where only these were: the domain Yard (Depot), in full; the laws alone of Keg Rack; and the prover's library"),
+        ("REQ19/DOM-5: Depot's proof imports the model of the rack it has (RackModel): not there, where Depot is proved", "Keg Rack Depot",
+         replace("proofs/DepotProof.lean", "import DepotOwed\n", "import DepotOwed\nimport RackModel\n"), 1,
+         "unknown module prefix 'RackModel'"),
+        ("REQ19/DOM-5: Depot's proof takes a fact of a rack that Stock's laws do not state (a rack made is full): no such law", "Keg Rack Depot",
+         replace("proofs/DepotProof.lean", "  simp [Depot.level, hv]\n", "  have := laws_Rack.new_is_full\n  simp [Depot.level, hv]\n"), 1,
+         "FAIL: Depot: a proof does not hold"),
+        ("REQ19/DOM-5: the generator names the rack, in the comparison, by its model with no state: the comparison does not compile", "Keg Rack Depot",
+         laws_part_bare, 1,
+         "Rack"),
         ]
 
 
@@ -2692,7 +2761,9 @@ def macro_before(rel, include, define, name):
     return edit
 
 
-RED += [("the third review's P_macro_plain: pair.h defines draw( n ) before it includes pull.h, so the pull it compiles is not the pull proved: refused", "Keg pull pair",
+# (MACRO_RED: these are of the prover's own text, which reaches every domain, and run no Lean: the narrow check runs
+# them whatever NAME it is given, not only where Keg, pull or pair was touched)
+MACRO_RED = [("the third review's P_macro_plain: pair.h defines draw( n ) before it includes pull.h, so the pull it compiles is not the pull proved: refused", "Keg pull pair",
          with_env(macro_before("sample/lent/pair.h", '#include "lent/pull.h"\n', "draw( n ) draw( ( n ) * ( keg.level() == 2000 ) )", "draw"), READ_ONLY="1"), 2,
          "pull.h:17: the macro draw is expanded here and defined in pair.h:10, which this file does not include"),
         ("the third review's M_macro_user, of a plain lent domain: serves.h defines level() before it includes holds.h: refused", "Keg holds serves",
@@ -2715,13 +2786,14 @@ def undef_before(rel, include, name, define=None):
     return edit
 
 
-RED += [("an #undef, before an #include, of a macro the included file's own includes define: pair.h ends pre, which keg.h defines, before it includes pull.h: refused", "Keg pull pair",
+MACRO_RED += [("an #undef, before an #include, of a macro the included file's own includes define: pair.h ends pre, which keg.h defines, before it includes pull.h: refused", "Keg pull pair",
          with_env(undef_before("sample/lent/pair.h", '#include "lent/pull.h"\n', "pre"), READ_ONLY="1"), 2,
          "pair.h:10: #undef pre, a macro this file does not itself #define before it"),
         ("the same of a macro that is not the contracts' shim: keg.h defines SPARE, and pair.h ends it before it includes pull.h: refused", "Keg pull pair",
          with_env(undef_before("sample/lent/pair.h", '#include "lent/pull.h"\n', "SPARE", ("sample/lent/keg.h", "#ifndef pre\n", "#define SPARE 1\n#ifndef pre\n")), READ_ONLY="1"), 2,
          "pair.h:10: #undef SPARE, a macro this file does not itself #define before it"),
         ]
+RED += MACRO_RED
 
 
 
@@ -6359,7 +6431,7 @@ elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every c
     CASES.append(judge_order)
     CASES.append(domains_agree)
     CASES.append(check_names_a_unit)
-    RED = [c for c in RED if names & set(c[1].split())]
+    RED = [c for c in RED if names & set(c[1].split()) or c in MACRO_RED]
 elif sys.argv[1:2] == ["--domain"]:   # tools/check.sh DOMAIN...: the red cases of its members (NAME...), and no other case
     names = set(sys.argv[2:])
     RED = [c for c in RED if names & set(c[1].split())]

@@ -57,7 +57,7 @@ import os
 import sys
 from dataclasses import fields
 
-from cxxtypes import BytesT, CipherT, Int, TermT
+from cxxtypes import BytesT, CipherT, Int, TermT, given_binders, naming, tree_naming
 import treefile
 from cxx import (Block, Call, CallStmt, Conv, Decl, FieldDo, ForLoop, Ite, LocalDo, Name, Node, OtherCall, OutCall, Paren, Ret,
                  Seq, Set, Sub, TermOp, Virtual, WhileLoop, walk)
@@ -76,13 +76,24 @@ def is_u64(t):
     return isinstance(t, Int) and t.width == 64 and not t.is_bool
 
 
-def plain(k):
+def plain(k, laws=False):
     """Whether k's model names it by its name alone and gives its functions nothing before their own
-    arguments: not a class template, and seeing no domain through its laws."""
-    return not k.generic and not k.seen_by_laws
+    arguments: not a class template, and seeing no domain through its laws. With `laws` (an end of terms
+    or a wire end, written by `given`), it may see domains through their laws."""
+    return not k.generic and (laws or not k.seen_by_laws)
 
 
-def one_call(k, name):
+def given(k):
+    """How an end's model is named where it sees domains through their laws (REQ19/DOM-5): (its type, of
+    the state of each it has as a part, `(A U_S)`; what each of its definitions is given, ` {U_S : Type}
+    [U.ABI U_S]`; the same handed on by name, ` (U_S := U_S)`). Its name and nothing else, where it sees none.
+    The end is then an end of every such state, and what is claimed of the exchange is owed of every one
+    that keeps U's laws (exchange_claims.py)."""
+    with naming(**tree_naming(k, by_laws=True)):
+        return k.lt, given_binders(k.name), k.ga
+
+
+def one_call(k, name, laws=False):
     """k's method `name`, if its model is one call of it: no fuel, no world, no throw, not ending, not
     calling itself; else None. One that says pre( ... ) is refused: its model is `none` where the pre is
     broken, which Network.Reach reads as a step not taken, while its callers here are the network and
@@ -93,7 +104,7 @@ def one_call(k, name):
             sys.exit("exchange: refused: %s's %s says pre( ... ): its callers in an exchange are the network and the "
                      "end's user, who keep no precondition; a step that breaks it would be left out of the runs, "
                      "and the C++ takes it" % (k.name, name))
-        if m.name == name and plain(k) and not (m.fuel or m.world or m.throws or m.ends or m.rec):
+        if m.name == name and plain(k, laws) and not (m.fuel or m.world or m.throws or m.ends or m.rec):
             return m
     return None
 
@@ -101,7 +112,7 @@ def one_call(k, name):
 def method(k, name, addressed=False, gives=TermT, const=False):
     """Whether k has `name` taking a term (after a 64-bit address, if `addressed`), lent nothing, and
     giving back `gives` (TermT, a term; None, nothing); `const`, a const method."""
-    m = one_call(k, name)
+    m = one_call(k, name, laws=True)
     if m is None or m.lent or (const and not m.const):
         return False
     types = [t for _, t in m.params]
@@ -115,9 +126,9 @@ def addressed(k):
     return method(k, "receive", True)
 
 
-def has_new(k):
+def has_new(k, laws=False):
     """Whether k is made by a constructor of no arguments that does not throw (its model's `new`)."""
-    return plain(k) and any((c.name if c else "new") == "new" and not (c and (c.params or c.throws))
+    return plain(k, laws) and any((c.name if c else "new") == "new" and not (c and (c.params or c.throws))
                             for c in (k.ctors or ([] if k.only else [None])))
 
 
@@ -392,22 +403,20 @@ def carries(k, wire=False):
 
 def end(k):
     cls = k.name
-    if k.seen_by_laws:      # (said as what it is: until 2026-12-31 as "has no receive", which one_call makes of it)
-        sys.exit("exchange: refused: %s sees %s through its laws: its model is given a state of each, and is over the "
-                 "state of each it has as a part, and an end of an exchange is read by its name alone (not yet)"
-                 % (cls, ", ".join(k.seen_by_laws)))
     carries(k)
     for name in ("receive", "act"):
         if not method(k, name) and not (name == "receive" and method(k, name, True)):
             sys.exit("exchange: refused: %s has no `Strong::Term %s( const Strong::Term& )`%s (as gen/%s.tree reads it)"
                      % (cls, name, " nor `receive( uint64_t, const Strong::Term& )`" if name == "receive" else "", cls))
-    if not has_new(k):
+    if not has_new(k, laws=True):
         sys.exit("exchange: refused: %s has no constructor of no arguments" % cls)
-    return ("""def %(lc)s : Network.End %(c)s where
-  start := %(c)s.new
-  receive s %(xn)s t := (%(c)s.receive s %(x)st).map fun r => (r.1, [r.2])
-  act s i := (%(c)s.act s (Network.given i)).map fun r => (r.1, [r.2])
-""" % {"c": cls, "lc": cls[0].lower() + cls[1:], "x": "(BitVec.ofNat 64 x) " if addressed(k) else "", "xn": "x" if addressed(k) else "_"})
+    t, gb, ga = given(k)
+    return ("""def %(lc)s%(gb)s : Network.End %(t)s where
+  start := %(c)s.new%(ga)s
+  receive s %(xn)s t := (%(c)s.receive%(ga)s s %(x)st).map fun r => (r.1, [r.2])
+  act s i := (%(c)s.act%(ga)s s (Network.given i)).map fun r => (r.1, [r.2])
+""" % {"c": cls, "lc": cls[0].lower() + cls[1:], "x": "(BitVec.ofNat 64 x) " if addressed(k) else "", "xn": "x" if addressed(k) else "_",
+       "t": t, "gb": gb, "ga": ga})
 
 
 def framed(k):
@@ -415,6 +424,10 @@ def framed(k):
     refused if it holds a key or a handle, or has a byte window (the rule: an end's bytes only through
     Strong::Frames)."""
     cls = k.name
+    if k.seen_by_laws:      # (said as what it is, not as "has no receive_gives")
+        sys.exit("exchange: refused: %s, an end over Strong::Frames, sees %s through its laws: its model is given a state "
+                 "of each, and an end over the wrapper is read by its name alone (not yet; a plain end and a wire end are "
+                 "read so)" % (cls, ", ".join(k.seen_by_laws)))
     # The key, in the end or in any class it uses, a part's (docs/reviews/2026-12-15-codex-frames.md, 7).
     x = key_in(k)
     if x is not None:
@@ -463,12 +476,12 @@ def take_width(k):
         return (m is not None and isinstance(m.result, TermT) and len(m.params) == len(types)
                 and all(want(t) for want, (_, t) in zip(types, m.params)) and list(m.lent) == [m.params[-1][0]])
     window = lambda t: isinstance(t, BytesT) and t.written
-    take = one_call(k, "take")
+    take = one_call(k, "take", laws=True)
     if not wired(take, ([is_u64] if x else []) + [lambda t: isinstance(t, BytesT) and t.fixed is not None and not t.written,
                                                     lambda t: isinstance(t, TermT), window]):
         sys.exit("exchange: refused: %s has no `Strong::Term take( %sStrong::fixed<N>, const Strong::Term&, "
                  "Strong::subarray<unsigned char*> )`" % (cls, "uint64_t, " if x else ""))
-    if not wired(one_call(k, "send"), [lambda t: isinstance(t, TermT), window]):
+    if not wired(one_call(k, "send", laws=True), [lambda t: isinstance(t, TermT), window]):
         sys.exit("exchange: refused: %s has no `Strong::Term send( const Strong::Term&, Strong::subarray<unsigned char*> )`" % cls)
     return take.params[-3][1].fixed
 
@@ -498,12 +511,14 @@ def blank : Prooc.Bytes := ⟨Array.replicate %(n)d 0#8, by decide⟩
 def wire(k, n):
     cls = k.name
     carries(k, wire=True)
-    return ("""def wire%(C)s : Network.Wire %(c)s where
-  start := %(c)s.new
+    t, gb, ga = given(k)
+    return ("""def wire%(C)s%(gb)s : Network.Wire %(t)s where
+  start := %(c)s.new%(ga)s
   receive s %(xn)s d := if h : d.1.length = %(n)d then
-    (%(c)s.take s %(x)s⟨d.1.toArray, by simp [h]⟩ d.2 blank).map fun r => (r.1, [(r.2.2.bytes.toList, r.2.1)]) else none
-  act s i := (%(c)s.send s (Network.given i) blank).map fun r => (r.1, [(r.2.2.bytes.toList, r.2.1)])
-""" % {"c": cls, "C": cls, "n": n, "x": "(BitVec.ofNat 64 x) " if addressed(k) else "", "xn": "x" if addressed(k) else "_"})
+    (%(c)s.take%(ga)s s %(x)s⟨d.1.toArray, by simp [h]⟩ d.2 blank).map fun r => (r.1, [(r.2.2.bytes.toList, r.2.1)]) else none
+  act s i := (%(c)s.send%(ga)s s (Network.given i) blank).map fun r => (r.1, [(r.2.2.bytes.toList, r.2.1)])
+""" % {"c": cls, "C": cls, "n": n, "x": "(BitVec.ofNat 64 x) " if addressed(k) else "", "xn": "x" if addressed(k) else "_",
+       "t": t, "gb": gb, "ga": ga})
 
 
 def main():

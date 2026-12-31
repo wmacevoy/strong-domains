@@ -1,0 +1,3 @@
+lent/asker.h class Stock::Asker
+uses Keg
+uses Bay

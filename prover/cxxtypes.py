@@ -104,14 +104,17 @@ class CipherT:
 #   templates  the names of the class templates among what the class uses
 #   over       {domain: [D, ...]}, of a domain seen through its laws, the domains whose values its ABI is
 #              lent (abi_names): its ABI and laws are over its own state and a state of each
-NAMING = {"laws": {}, "seen": {}, "parts": {}, "templates": set(), "over": {}}
+#   given      {class: [U, ...]}, of each other class named by its model, the domains its definitions are given a
+#              state of (those it sees through their laws, as its own file says: Klass.given)
+NAMING = {"laws": {}, "seen": {}, "parts": {}, "templates": set(), "over": {}, "given": {}}
 
 
 @contextmanager
-def naming(laws=None, seen=None, parts=None, templates=(), over=None):
+def naming(laws=None, seen=None, parts=None, templates=(), over=None, given=None):
     """NAMING, for what is written inside the `with`; as it was, after."""
     saved = dict(NAMING)
-    NAMING.update(laws=dict(laws or {}), seen=dict(seen or {}), parts=dict(parts or {}), templates=set(templates), over=dict(over or {}))
+    NAMING.update(laws=dict(laws or {}), seen=dict(seen or {}), parts=dict(parts or {}), templates=set(templates), over=dict(over or {}),
+                  given=dict(given or {}))
     try:
         yield
     finally:
@@ -132,7 +135,7 @@ def tree_naming(k, by_laws):
                                  "laws: say `uses %s` too (of a domain that states laws)" % (k.name, u, d, d, d))
     seen = lent_first(seen, over)
     return {"laws": {u: "%s_S" % u for u in seen} if by_laws else {}, "seen": {k.name: seen}, "over": over,
-            "parts": parts_naming(k, k.uses, seen),
+            "parts": parts_naming(k, k.uses, seen), "given": dict(getattr(k, "given", {})),
             "templates": {u for u, uk in k.uses.items() if uk.generic}}
 
 
@@ -155,10 +158,12 @@ def states_of(k, seen):
 
 def parts_naming(k, others, seen):
     """NAMING's parts for a file of k that names the classes `others` ({name: class}): k's states, and
-    those of each other class seen by its model, where it has any (a class template's are not read: Klass.lt)."""
+    those of each other class, where it has any (a class template's are not read: Klass.lt). One seen through its
+    laws is named by the state its laws are over wherever that is said (dom_type), and by its model, of its
+    parts' states, where the real thing runs: the comparison's `(Depot (Rack Keg))`."""
     parts = {k.name: states_of(k, seen)}
-    for u, uk in others.items():
-        if u != k.name and u not in seen and not uk.generic and states_of(uk, seen):
+    for u, uk in others.items():     # (one seen through its laws too: where the real thing runs, the comparison, it is named by its model)
+        if u != k.name and not uk.generic and states_of(uk, seen):
             parts[u] = states_of(uk, seen)
     return parts
 
@@ -185,7 +190,9 @@ def dom_op(name, op):
         return "(%s.ABI.%s (S := %s))" % (name, op, v)
     # (another class's model that is over its parts' states: handed them by name, as the class's own
     # writer hands its own, Klass.ga and claims.op; those are the names in NAMING's seen)
+    # and each domain its definitions are given a state of, though no part of it is of that domain (NAMING's given)
     states = part_states(name) if name not in NAMING["seen"] else []
+    states = list(dict.fromkeys(states + list(NAMING["given"].get(name, []))))
     return "(%s.%s%s)" % (name, op, "".join(" (%s_S := %s)" % (u, dom_type(u)) for u in states)) if states else "%s.%s" % (name, op)
 
 

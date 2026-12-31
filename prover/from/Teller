@@ -1,0 +1,3 @@
+lent/teller.h class Stock::Teller
+uses Keg
+uses Bay

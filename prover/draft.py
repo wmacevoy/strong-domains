@@ -553,10 +553,15 @@ IS_FIELDS = [
 ]
 
 
+# An end as what is owed names it: `A_B.a`, or handed the states it is given, `(A_B.a (U_S := U_S))`.
+END = r"(\S+|\(\S+(?: \(\w+ := [^()]*(?:\([^()]*\))?[^()]*\))+\))"
+
+
 def exchange_fields(x):
     """(field, statement) of each field of X_Claims.Owed, as gen/XClaimsOwed.lean says them."""
     lines = open("gen/%sClaimsOwed.lean" % x).read().split("\n")
-    i = next(k for k, l in enumerate(lines) if l.startswith("structure %sClaims.Owed : Prop where" % x)) + 1
+    # (`.Given (U_S : Type) ...`, where an end sees U through its laws: owed of every state that keeps them, REQ19/DOM-5)
+    i = next(k for k, l in enumerate(lines) if re.match(r"^structure %sClaims\.Owed(\.Given [^\n]*)? : Prop where$" % re.escape(x), l)) + 1
     out, doc = [], False
     for l in lines[i:]:
         if doc:
@@ -586,16 +591,16 @@ def exchange_plan(x):
     secret = any("Network.Knows" in st or "Network.SealedOnce" in st for _, st in fields)
     thms, build, start_left = [], [], set()
     if secret:
-        m = re.search(r"Network\.Accepts (\S+) (\S+)", "\n".join(st for _, st in fields))
+        m = re.search(r"Network\.Accepts %s %s" % (END, END), "\n".join(st for _, st in fields))
         thms.append(("sent", "Network.Sent %s %s 0" % (m.group(1), m.group(2)), None))
         start_left.add("sent")
     short = ", ".join(OPS + defs + PRIMITIVES + ["Prooc.Bytes.byte"])     # (a state, after a step: its head's bytes read)
     for f, st in fields:
-        is_ = re.match(r"^Network\.Codec\.Is (\S+) (\S+) (\S+)$", st)
-        if re.match(r"^Network\.Accepts \S+ \S+$", st):
+        is_ = re.match(r"^Network\.Codec\.Is (\S+) %s %s$" % (END, END), st)
+        if re.match(r"^Network\.Accepts %s %s$" % (END, END), st):
             thms.append(("accepts", st, ACCEPT % ("", short, "", short)))
             build.append((f, "accepts"))
-        elif re.match(r"^Network\.Codec\.Accepts \S+ \S+ \S+$", st):
+        elif re.match(r"^Network\.Codec\.Accepts \S+ %s %s$" % (END, END), st):
             thms.append(("datagrams_accept", st, ACCEPT % ("Codec.", short, "Codec.", short)))
             build.append((f, "datagrams_accept"))
         elif "Network.Frames.Reach" in st:
@@ -606,7 +611,7 @@ def exchange_plan(x):
             C, e, E = is_.groups()
             parts = []
             for k, form in IS_FIELDS:
-                n = "%s_%s" % (E.split(".")[-1], k)
+                n = "%s_%s" % (E.split(" ")[0].split(".")[-1], k)
                 thms.append((n, form.format(C=C, e=e, E=E), "rfl" if k == "start" else plain))
                 parts.append(n)
             build.append((f, "⟨%s⟩" % ", ".join(parts)))
@@ -626,6 +631,11 @@ def write_exchange(x, thms, build, left, path):
          "by the automatic proofs; a statement they did not close is `sorry`, marked LEFT, which the audit refuses. -/", "",
          "set_option maxHeartbeats 400000", "set_option linter.unusedSimpArgs false", "set_option linter.unusedVariables false", "",
          "namespace %s" % c, "namespace Proof", ""]
+    us = laws_used(c)
+    if us:      # of every state of each domain the ends use that keeps that domain's laws, and those known (as of a class)
+        L += ["section"] + ["variable {%s_S : %s} [%s.ABI %s] [laws_%s : %s.Laws %s]" % (u, laws_kind(c, u), u, laws_over(c, u), u, u, laws_over(c, u)) for u in us] + \
+             ["include %s" % " ".join("laws_%s" % u for u in us), ""]
+    args = "".join(" (%s_S := %s_S)" % (u, u) for u in us)
     for name, st, t in thms:
         if name == "sent":
             L.append("/-- What every run sends: each term covered (no secret but under the key), and no nonce twice under\n"
@@ -635,8 +645,13 @@ def write_exchange(x, thms, build, left, path):
         L.append("theorem %s : %s := by" % (name, st))
         L.append(LEFT if name in left else "  " + t)
         L.append("")
-    L += ["/-- Everything owed. -/", "theorem owed : %s.Owed where" % c] + ["  %s := %s" % b for b in build] + \
-         ["", "end Proof", "end %s" % c, ""]
+    if us:
+        owed = ", ".join("%s := %s" % (f, re.sub(r"(\w+)", lambda m: m.group(1) + args, v) if v.startswith("⟨") else v + args) for f, v in build)
+        L += ["end", "", "/-- Everything owed, of every implementation of what the ends use that keeps its laws. -/",
+              "theorem owed : %s.Owed :=" % c, "  fun %s => { %s }" % (" ".join("%s_S _ _" % u for u in us), owed)]
+    else:
+        L += ["/-- Everything owed. -/", "theorem owed : %s.Owed where" % c] + ["  %s := %s" % b for b in build]
+    L += ["", "end Proof", "end %s" % c, ""]
     open(path, "w").write("\n".join(L))
 
 

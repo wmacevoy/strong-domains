@@ -1,0 +1,2 @@
+lent/spare.h function Stock::imp::spare
+uses Keg

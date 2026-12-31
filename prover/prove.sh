@@ -117,6 +117,7 @@ fixed_of() { (cd "$stage" && find build -name '*.olean' ! -path "$1" -type f | L
 # U's laws alone (gen/ULaws.lean), never its model or a proof. Lean runs there (sealed_lean, sealed), with the
 # checkout itself hidden (capped.sh, SEAL_HIDES), so an import of anything else does not resolve: there is no
 # such file. It refuses a U outside that states no laws: nothing of it may be seen.
+stage_uses=""  # an exchange's: what its two ends use (prove_exchange), as from/ says of a class
 staged() {
     sc=$1; sd=${2:-$(domain_of "$sc")}; members=""; outside=""     # (an exchange: of its ends' domain, which the caller says)
     stage=$(mktemp -d "$PWD/build/.domain.XXXXXX"); mkdir -p "$stage/build/Reading" "$stage/gen/Reading" "$stage/proofs"
@@ -131,7 +132,7 @@ staged() {
         [ "$n" = "$sc" ] || stage_compiled "$n"     # (a member proved before it in this run; its own are made there, or are a hit's)
     done
     # (what it uses, from/'s; and what its claims name of another domain, as claims.py wrote: gen/CClaims.uses)
-    for u in $( [ ! -f "from/$sc" ] || sed -n 's/^uses //p' "from/$sc" ) $( [ ! -f "claims/$sc.claims.cpp" ] || [ ! -f "gen/${sc}Claims.uses" ] || sed -n 's/Laws$//p' "gen/${sc}Claims.uses" ); do
+    for u in $stage_uses $( [ ! -f "from/$sc" ] || sed -n 's/^uses //p' "from/$sc" ) $( [ ! -f "claims/$sc.claims.cpp" ] || [ ! -f "gen/${sc}Claims.uses" ] || sed -n 's/Laws$//p' "gen/${sc}Claims.uses" ); do
         case " $outside " in *" $u "*) continue ;; esac
         case " $members " in *" $u "*) continue ;; esac
         { [ -f "build/${u}Laws.olean" ] && grep -q '^laws$' "from/$u"; } \
@@ -322,7 +323,10 @@ prove_exchange() {
     # its proof, and all they import, the two ends' and the codec's models among them), and the run
     # small by the C++ it compiles. Each check whose key is as when it last passed is not made again.
     own="--own ${x}Exchange=gen/${x}Exchange.lean --own ${x}ClaimsOwed=gen/${x}ClaimsOwed.lean --own ${x}ClaimsProof=proofs/${x}ClaimsProof.lean"
+    # (what its ends use from outside their domain, they see through its laws, and so does the exchange: REQ19/DOM-5)
+    stage_uses=$(for e in "$ea" "$eb"; do [ ! -f "from/$e" ] || sed -n 's/^uses //p' "from/$e"; done)
     staged "$x" "$xd"
+    stage_uses=""
     xkey() { (cd "$stage" && replay lean --staged --home "$home" --lib "$LIB" $own "${x}ClaimsProof"); }
     lkey=$(xkey) || lkey=""
     runflags="-std=c++20 -O1 -g -DPROOC_RUN -DPROOC_CHECKED ${withcodec:+$( [ "$withcodec" != --frames ] || echo -DPROOC_FRAMED )} -fsanitize=address,undefined -fno-sanitize-recover=all $inc"
@@ -368,7 +372,7 @@ prove_exchange() {
     echo "PROVED $x, as claims/$x.claims.cpp says it: $(grep -c -E 'HOLDS\(' "claims/$x.claims.cpp") HOLDS in $(grep -c -E '^CLAIM\(' "claims/$x.claims.cpp") claims, in every run the network can make of $ea and $eb"
     [ -n "$lean_hit" ] || [ -z "$lkey" ] || [ "$lkey" != "$(xkey || true)" ] || echo "$lkey" > "build/$x.lean.key"
     [ -z "$rkey" ] || echo "$rkey" > "build/$x.run.key"
-    echo "ALONE $x: its Lean, audit and kernel ran where only these were: the domain $sd (${members# }), in full; and the prover's library"
+    echo "ALONE $x: its Lean, audit and kernel ran where only these were: the domain $sd (${members# }), in full${outside:+; the laws alone of$outside}; and the prover's library"
     unstage
 }
 files=""       # --file NAME=FILE of each domain read so far in this run (claims.py)
@@ -479,6 +483,10 @@ for c in "$@"; do
                 lawsused="$lawsused $u"; used="$used build/${u}Laws.olean"      # its laws, never its model (laws.py)
             else
                 used="$used build/${u}Model.olean build/${u}Owed.olean build/${u}Proof.olean"
+                # seen by its model (a member of C's own domain): what it sees through their laws, its definitions
+                # are given a state of, and C hands them each by name (cxxtypes.dom_op), so C says `uses` of each too
+                usees=$(for x in $(sed -n 's/^uses //p' "from/$u"); do [ ! -f "gen/${x}Laws.lean" ] || ! grep -q '^laws$' "from/$x" || printf '%s,' "$x"; done)
+                [ -z "$usees" ] || uses="$uses --uses-option $u:sees:${usees%,}"
             fi
         done
         rm -f "gen/$c.read.hpp"
