@@ -1,0 +1,135 @@
+{
+ "tree": 2,
+ "class": "Source",
+ "klass": {
+  "~": "Klass",
+  "name": "Source",
+  "qual": "Flow::Source",
+  "place": "Source.subject.hpp:26:7",
+  "decl": "gen/Source.subject.hpp:2700",
+  "is_function": false,
+  "fields": [],
+  "field": {
+   "~": "dict",
+   "items": []
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 0,
+    "name": "level",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Source.subject.hpp:29:12",
+    "decl": "gen/Source.subject.hpp:2759",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": null,
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Flow@S@Source@F@level#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 1,
+    "name": "fill",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Source.subject.hpp:31:8",
+    "decl": "gen/Source.subject.hpp:2823",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": null,
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Flow@S@Source@F@fill#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 0
+   },
+   {
+    "~": "ref",
+    "to": 1
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [],
+  "factories": [],
+  "only": true,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": null,
+  "inv_words": [],
+  "vocabulary": true,
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  },
+  "seen_by_laws": [],
+  "laws_self": true,
+  "said": "Flow::Source, lines 13 to 23 of source.h",
+  "header": "Source.subject.hpp"
+ }
+}

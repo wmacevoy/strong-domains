@@ -1,0 +1,963 @@
+{
+ "tree": 2,
+ "class": "prep",
+ "klass": {
+  "~": "Klass",
+  "name": "prep",
+  "qual": "Cook::prep",
+  "place": "prep.subject.hpp:59:13",
+  "decl": "gen/prep.subject.hpp:3371",
+  "is_function": true,
+  "fields": [],
+  "field": {
+   "~": "dict",
+   "items": []
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 0,
+    "name": "call",
+    "const": true,
+    "public": true,
+    "result": null,
+    "place": "prep.subject.hpp:59:13",
+    "decl": "gen/prep.subject.hpp:3371",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "vat",
+       {
+        "~": "ClassT",
+        "k": {
+         "~": "Klass",
+         "#": 1,
+         "name": "Vat",
+         "qual": "Vats::Vat",
+         "place": "prep.subject.hpp:26:7",
+         "decl": "gen/prep.subject.hpp:2719",
+         "is_function": false,
+         "fields": [
+          {
+           "~": "Field",
+           "#": 2,
+           "name": "ml",
+           "type": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "count": null,
+           "chars": false,
+           "buffer": null,
+           "decl": "gen/prep.subject.hpp:3112"
+          }
+         ],
+         "field": {
+          "~": "dict",
+          "items": [
+           [
+            "ml",
+            {
+             "~": "ref",
+             "to": 2
+            }
+           ]
+          ]
+         },
+         "constants": {
+          "~": "dict",
+          "items": [
+           [
+            "FULL",
+            5000
+           ]
+          ]
+         },
+         "constant_usrs": {
+          "~": "dict",
+          "items": [
+           [
+            "c:@N@Vats@S@Vat@FULL",
+            "FULL"
+           ]
+          ]
+         },
+         "methods": [
+          {
+           "~": "Method",
+           "#": 3,
+           "name": "level",
+           "const": true,
+           "public": true,
+           "result": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "place": "prep.subject.hpp:32:12",
+           "decl": "gen/prep.subject.hpp:2813",
+           "params": [],
+           "declared": [],
+           "lengths": {
+            "~": "dict",
+            "items": []
+           },
+           "lent": [],
+           "borrowed": [],
+           "body": {
+            "~": "Block",
+            "place": "prep.subject.hpp:32:35",
+            "parens": 0,
+            "stmts": [
+             {
+              "~": "Ret",
+              "place": "prep.subject.hpp:32:37",
+              "parens": 0,
+              "value": {
+               "~": "Conv",
+               "place": "prep.subject.hpp:32:44",
+               "parens": 0,
+               "src": {
+                "~": "Int",
+                "width": 32,
+                "signed": false,
+                "is_bool": false
+               },
+               "dst": {
+                "~": "Int",
+                "width": 32,
+                "signed": false,
+                "is_bool": false
+               },
+               "e": {
+                "~": "Name",
+                "place": "prep.subject.hpp:32:44",
+                "parens": 0,
+                "x": "ml",
+                "what": "field",
+                "decl": "gen/prep.subject.hpp:3112"
+               },
+               "cast": false,
+               "same": false
+              }
+             }
+            ]
+           },
+           "pre": [],
+           "tested": false,
+           "fuel": false,
+           "post": [],
+           "rec": false,
+           "throws": false,
+           "world": false,
+           "ends": false,
+           "words": [
+            "{",
+            "return",
+            "ml",
+            ";",
+            "}"
+           ],
+           "inits": [],
+           "unread": null,
+           "usr": "c:@N@Vats@S@Vat@F@level#1",
+           "dtor": false,
+           "throws_said": null
+          },
+          {
+           "~": "Method",
+           "#": 4,
+           "name": "fill",
+           "const": false,
+           "public": true,
+           "result": null,
+           "place": "prep.subject.hpp:34:8",
+           "decl": "gen/prep.subject.hpp:2859",
+           "params": [],
+           "declared": [],
+           "lengths": {
+            "~": "dict",
+            "items": []
+           },
+           "lent": [],
+           "borrowed": [],
+           "body": {
+            "~": "Block",
+            "place": "prep.subject.hpp:34:24",
+            "parens": 0,
+            "stmts": [
+             {
+              "~": "Set",
+              "place": "prep.subject.hpp:34:26",
+              "parens": 0,
+              "target": {
+               "~": "Name",
+               "place": "prep.subject.hpp:34:26",
+               "parens": 0,
+               "x": "ml",
+               "what": "field",
+               "decl": "gen/prep.subject.hpp:3112"
+              },
+              "value": {
+               "~": "Lit",
+               "place": "prep.subject.hpp:34:31",
+               "parens": 0,
+               "value": 5000,
+               "width": 32,
+               "written": null,
+               "converted": null
+              }
+             }
+            ]
+           },
+           "pre": [],
+           "tested": false,
+           "fuel": false,
+           "post": [],
+           "rec": false,
+           "throws": false,
+           "world": false,
+           "ends": false,
+           "words": [
+            "{",
+            "ml",
+            "=",
+            "FULL",
+            ";",
+            "}"
+           ],
+           "inits": [],
+           "unread": null,
+           "usr": "c:@N@Vats@S@Vat@F@fill#",
+           "dtor": false,
+           "throws_said": null
+          },
+          {
+           "~": "Method",
+           "#": 5,
+           "name": "glass",
+           "const": false,
+           "public": true,
+           "result": null,
+           "place": "prep.subject.hpp:37:8",
+           "decl": "gen/prep.subject.hpp:2947",
+           "params": [],
+           "declared": [],
+           "lengths": {
+            "~": "dict",
+            "items": []
+           },
+           "lent": [],
+           "borrowed": [],
+           "body": {
+            "~": "Block",
+            "place": "prep.subject.hpp:37:25",
+            "parens": 0,
+            "stmts": [
+             {
+              "~": "Ite",
+              "place": "prep.subject.hpp:37:27",
+              "parens": 0,
+              "c": {
+               "~": "Cmp",
+               "place": "prep.subject.hpp:37:32",
+               "parens": 0,
+               "op": ">=",
+               "a": {
+                "~": "Conv",
+                "place": "prep.subject.hpp:37:32",
+                "parens": 0,
+                "src": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "dst": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                },
+                "e": {
+                 "~": "Name",
+                 "place": "prep.subject.hpp:37:32",
+                 "parens": 0,
+                 "x": "ml",
+                 "what": "field",
+                 "decl": "gen/prep.subject.hpp:3112"
+                },
+                "cast": false,
+                "same": true
+               },
+               "b": {
+                "~": "Lit",
+                "place": "prep.subject.hpp:37:38",
+                "parens": 0,
+                "value": 200,
+                "width": 32,
+                "written": "200",
+                "converted": {
+                 "~": "Int",
+                 "width": 32,
+                 "signed": false,
+                 "is_bool": false
+                }
+               },
+               "signed": false
+              },
+              "then": {
+               "~": "Set",
+               "place": "prep.subject.hpp:37:44",
+               "parens": 0,
+               "target": {
+                "~": "Name",
+                "place": "prep.subject.hpp:37:44",
+                "parens": 0,
+                "x": "ml",
+                "what": "field",
+                "decl": "gen/prep.subject.hpp:3112"
+               },
+               "value": {
+                "~": "Bin",
+                "place": "prep.subject.hpp:37:49",
+                "parens": 0,
+                "op": "-",
+                "a": {
+                 "~": "Conv",
+                 "place": "prep.subject.hpp:37:49",
+                 "parens": 0,
+                 "src": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "dst": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 },
+                 "e": {
+                  "~": "Name",
+                  "place": "prep.subject.hpp:37:49",
+                  "parens": 0,
+                  "x": "ml",
+                  "what": "field",
+                  "decl": "gen/prep.subject.hpp:3112"
+                 },
+                 "cast": false,
+                 "same": true
+                },
+                "b": {
+                 "~": "Lit",
+                 "place": "prep.subject.hpp:37:54",
+                 "parens": 0,
+                 "value": 200,
+                 "width": 32,
+                 "written": "200",
+                 "converted": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 }
+                }
+               }
+              },
+              "other": null
+             }
+            ]
+           },
+           "pre": [],
+           "tested": false,
+           "fuel": false,
+           "post": [],
+           "rec": false,
+           "throws": false,
+           "world": false,
+           "ends": false,
+           "words": [
+            "{",
+            "if",
+            "(",
+            "ml",
+            ">=",
+            "200",
+            ")",
+            "ml",
+            "=",
+            "ml",
+            "-",
+            "200",
+            ";",
+            "}"
+           ],
+           "inits": [],
+           "unread": null,
+           "usr": "c:@N@Vats@S@Vat@F@glass#",
+           "dtor": false,
+           "throws_said": null
+          }
+         ],
+         "public": [
+          {
+           "~": "ref",
+           "to": 3
+          },
+          {
+           "~": "ref",
+           "to": 4
+          },
+          {
+           "~": "ref",
+           "to": 5
+          }
+         ],
+         "gives": {
+          "~": "dict",
+          "items": []
+         },
+         "uses": {
+          "~": "dict",
+          "items": []
+         },
+         "ctors": [
+          {
+           "~": "Method",
+           "name": "new",
+           "const": false,
+           "public": true,
+           "result": null,
+           "place": "prep.subject.hpp:30:3",
+           "decl": "gen/prep.subject.hpp:2773",
+           "params": [],
+           "declared": [],
+           "lengths": {
+            "~": "dict",
+            "items": []
+           },
+           "lent": [],
+           "borrowed": [],
+           "body": {
+            "~": "Block",
+            "place": "prep.subject.hpp:30:28",
+            "parens": 0,
+            "stmts": []
+           },
+           "pre": [],
+           "tested": false,
+           "fuel": false,
+           "post": [],
+           "rec": false,
+           "throws": false,
+           "world": false,
+           "ends": false,
+           "words": [
+            "{",
+            "}"
+           ],
+           "inits": [
+            {
+             "~": "Init",
+             "place": "prep.subject.hpp:30:20",
+             "parens": 0,
+             "field": "ml",
+             "value": {
+              "~": "Lit",
+              "place": "prep.subject.hpp:30:24",
+              "parens": 0,
+              "value": 0,
+              "width": 32,
+              "written": "0",
+              "converted": {
+               "~": "Int",
+               "width": 32,
+               "signed": false,
+               "is_bool": false
+              }
+             },
+             "decls": {
+              "~": "dict",
+              "items": [
+               [
+                "field",
+                "gen/prep.subject.hpp:3112"
+               ]
+              ]
+             }
+            }
+           ],
+           "unread": null,
+           "usr": "c:@N@Vats@S@Vat@F@Vat#",
+           "dtor": false,
+           "throws_said": null
+          }
+         ],
+         "factories": [],
+         "only": false,
+         "handles": {
+          "~": "set",
+          "items": []
+         },
+         "inv": {
+          "~": "Cmp",
+          "place": "prep.subject.hpp:40:35",
+          "parens": 0,
+          "op": "<=",
+          "a": {
+           "~": "Conv",
+           "place": "prep.subject.hpp:40:35",
+           "parens": 0,
+           "src": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "dst": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "e": {
+            "~": "Name",
+            "place": "prep.subject.hpp:40:35",
+            "parens": 0,
+            "x": "ml",
+            "what": "field",
+            "decl": "gen/prep.subject.hpp:3112"
+           },
+           "cast": false,
+           "same": false
+          },
+          "b": {
+           "~": "Lit",
+           "place": "prep.subject.hpp:40:41",
+           "parens": 0,
+           "value": 5000,
+           "width": 32,
+           "written": null,
+           "converted": null
+          },
+          "signed": false
+         },
+         "inv_words": [
+          "{",
+          "return",
+          "ml",
+          "<=",
+          "FULL",
+          ";",
+          "}"
+         ],
+         "usr": "c:@N@Vats@S@Vat"
+        },
+        "at": null,
+        "qual": "Vats::Vat",
+        "ga": ""
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "vat"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [
+     "vat"
+    ],
+    "borrowed": [
+     "vat"
+    ],
+    "body": {
+     "~": "Block",
+     "place": "prep.subject.hpp:60:1",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "FnDo",
+       "place": "prep.subject.hpp:61:3",
+       "parens": 0,
+       "call": {
+        "~": "OtherCall",
+        "place": "prep.subject.hpp:61:3",
+        "parens": 0,
+        "obj": "ready",
+        "klass": {
+         "~": "ClassT",
+         "k": {
+          "~": "Klass",
+          "#": 6,
+          "name": "ready",
+          "qual": "Prime::ready",
+          "place": "prep.subject.hpp:50:13",
+          "decl": "gen/prep.subject.hpp:3213",
+          "is_function": true,
+          "fields": [],
+          "field": {
+           "~": "dict",
+           "items": []
+          },
+          "constants": {
+           "~": "dict",
+           "items": []
+          },
+          "constant_usrs": {
+           "~": "dict",
+           "items": []
+          },
+          "methods": [
+           {
+            "~": "Method",
+            "#": 7,
+            "name": "call",
+            "const": true,
+            "public": true,
+            "result": null,
+            "place": "prep.subject.hpp:50:13",
+            "decl": "gen/prep.subject.hpp:3213",
+            "params": [
+             {
+              "~": "tuple",
+              "items": [
+               "source",
+               {
+                "~": "ClassT",
+                "#": 8,
+                "k": {
+                 "~": "ref",
+                 "to": 1
+                },
+                "at": null,
+                "qual": "Vats::Vat",
+                "ga": ""
+               }
+              ]
+             }
+            ],
+            "declared": [
+             "source"
+            ],
+            "lengths": {
+             "~": "dict",
+             "items": []
+            },
+            "lent": [
+             "source"
+            ],
+            "borrowed": [
+             "source"
+            ],
+            "body": {
+             "~": "Block",
+             "place": "prep.subject.hpp:51:1",
+             "parens": 0,
+             "stmts": [
+              {
+               "~": "Ite",
+               "place": "prep.subject.hpp:52:3",
+               "parens": 0,
+               "c": {
+                "~": "Cmp",
+                "place": "prep.subject.hpp:52:8",
+                "parens": 0,
+                "op": "<",
+                "a": {
+                 "~": "OtherCall",
+                 "place": "prep.subject.hpp:52:8",
+                 "parens": 0,
+                 "obj": "source",
+                 "klass": {
+                  "~": "ref",
+                  "to": 8
+                 },
+                 "method": {
+                  "~": "ref",
+                  "to": 3
+                 },
+                 "args": [],
+                 "fn": false,
+                 "field": false,
+                 "decls": {
+                  "~": "dict",
+                  "items": [
+                   [
+                    "obj",
+                    "gen/prep.subject.hpp:3231"
+                   ]
+                  ]
+                 }
+                },
+                "b": {
+                 "~": "Lit",
+                 "place": "prep.subject.hpp:52:25",
+                 "parens": 0,
+                 "value": 250,
+                 "width": 32,
+                 "written": "250",
+                 "converted": {
+                  "~": "Int",
+                  "width": 32,
+                  "signed": false,
+                  "is_bool": false
+                 }
+                },
+                "signed": false
+               },
+               "then": {
+                "~": "LocalDo",
+                "place": "prep.subject.hpp:52:31",
+                "parens": 0,
+                "x": "source",
+                "klass": {
+                 "~": "ref",
+                 "to": 8
+                },
+                "method": {
+                 "~": "ref",
+                 "to": 4
+                },
+                "args": [],
+                "decls": {
+                 "~": "dict",
+                 "items": [
+                  [
+                   "x",
+                   "gen/prep.subject.hpp:3231"
+                  ]
+                 ]
+                }
+               },
+               "other": null
+              }
+             ]
+            },
+            "pre": [],
+            "tested": false,
+            "fuel": false,
+            "post": [],
+            "rec": false,
+            "throws": false,
+            "world": false,
+            "ends": false,
+            "words": [
+             "{",
+             "if",
+             "(",
+             "source",
+             ".",
+             "level",
+             "(",
+             ")",
+             "<",
+             "250",
+             ")",
+             "source",
+             ".",
+             "fill",
+             "(",
+             ")",
+             ";",
+             "}"
+            ],
+            "inits": [],
+            "unread": null,
+            "usr": "c:@N@Prime@F@ready#&$@N@Vats@S@Vat#",
+            "dtor": false,
+            "throws_said": null,
+            "param_decls": {
+             "~": "dict",
+             "items": [
+              [
+               "source",
+               "gen/prep.subject.hpp:3231"
+              ]
+             ]
+            }
+           }
+          ],
+          "public": [
+           {
+            "~": "ref",
+            "to": 7
+           }
+          ],
+          "gives": {
+           "~": "dict",
+           "items": []
+          },
+          "uses": {
+           "~": "dict",
+           "items": [
+            [
+             "Vat",
+             {
+              "~": "ref",
+              "to": 1
+             }
+            ]
+           ]
+          },
+          "ctors": [],
+          "factories": [],
+          "only": false,
+          "handles": {
+           "~": "set",
+           "items": []
+          },
+          "inv": null,
+          "inv_words": []
+         },
+         "at": null,
+         "qual": "Prime::ready",
+         "ga": ""
+        },
+        "method": {
+         "~": "ref",
+         "to": 7
+        },
+        "args": [
+         {
+          "~": "Name",
+          "place": "prep.subject.hpp:61:17",
+          "parens": 0,
+          "x": "vat",
+          "what": "param",
+          "decl": "gen/prep.subject.hpp:3388"
+         }
+        ],
+        "fn": true,
+        "field": false,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "obj",
+           "gen/prep.subject.hpp:3213"
+          ]
+         ]
+        }
+       },
+       "lent": [
+        "vat"
+       ]
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "Prime",
+     "::",
+     "ready",
+     "(",
+     "vat",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Cook@F@prep#&$@N@Vats@S@Vat#",
+    "dtor": false,
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "vat",
+       "gen/prep.subject.hpp:3388"
+      ]
+     ]
+    }
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 0
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": [
+    [
+     "Vat",
+     {
+      "~": "ref",
+      "to": 1
+     }
+    ],
+    [
+     "ready",
+     {
+      "~": "ref",
+      "to": 6
+     }
+    ]
+   ]
+  },
+  "ctors": [],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": null,
+  "inv_words": [],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  },
+  "seen_by_laws": [
+   "Vat",
+   "ready"
+  ],
+  "fits": [
+   "Vat_fits_Source"
+  ],
+  "fit_at": {
+   "~": "dict",
+   "items": [
+    [
+     "Source",
+     "Vat"
+    ]
+   ]
+  },
+  "laws_self": true,
+  "said": "Cook::prep, lines 15 to 18 of prep.h",
+  "header": "prep.subject.hpp"
+ }
+}

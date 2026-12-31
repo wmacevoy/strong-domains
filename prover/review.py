@@ -17,6 +17,8 @@ def main():
     model = open("gen/%sModel.lean" % c).read()
     inv = re.search(r"^def Inv .*?: Prop := (.*)$", model, re.M)
     text = inv.group(1).strip() if inv else None
+    if len(sys.argv) > 2:       # (what is written over a vocabulary: proved on a condition, which the line says)
+        print("REVIEW %s: a condition, not a fact: all that is proved of it is %s" % (c, sys.argv[2]))
     if text is None or "the class says none" in model or text == "True":
         print("REVIEW %s: no invariant: each method is proved safe from any state" % c)
     else:

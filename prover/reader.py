@@ -1476,6 +1476,11 @@ class BodyReader:
             self.may_throw(c, m)
         given = []
         for a, (_, t) in zip(args, m.params):
+            if isinstance(t, ClassT) and getattr(t.k, "vocabulary", False):
+                # (REQ19/DOM-5, point 5) what is written over a vocabulary is read where S is the vocabulary; at a class
+                # that fits, C++ binds a call handed the value by that class's type, which may be another function
+                refuse(a, "a value of a vocabulary handed on to a function (not yet: at a class that fits, C++ binds the "
+                          "call by that class, and what was read is the call at the vocabulary)")
             if isinstance(t, ClassT):
                 # A value of another domain lent on, to read (`const U&`): by the caller's own name of it, a
                 # parameter or a local of that class. The function reads it as its own parameter is read, and
@@ -3349,13 +3354,14 @@ def used_class(cursor, t):
     if decl.spelling not in USED:
         # whole, bodies too: what its methods are, and that it is in the subset; or what its own `only` says
         theirs = OPTIONS.get("of", {}).get(decl.spelling, {})
-        mine = OPTIONS["only"], OPTIONS["no_invariant"], OPTIONS.get("used")
+        mine = OPTIONS["only"], OPTIONS["no_invariant"], OPTIONS.get("used"), OPTIONS.get("vocabulary")
         OPTIONS["only"], OPTIONS["used"] = theirs.get("only"), True
+        OPTIONS["vocabulary"] = bool(theirs.get("vocabulary"))      # (a vocabulary used: read as one, its words with no body)
         try:
             USED[decl.spelling] = read_class(decl)
             USED[decl.spelling].usr = decl.get_usr()
         finally:
-            OPTIONS["only"], OPTIONS["no_invariant"], OPTIONS["used"] = mine
+            OPTIONS["only"], OPTIONS["no_invariant"], OPTIONS["used"], OPTIONS["vocabulary"] = mine
     k = USED[decl.spelling]
     if bool(k.generic) != bool(at) or (at and len(at[1]) != len(k.generic[1])):
         refuse(cursor, "a class template used in a way the generator does not know")
@@ -3935,6 +3941,25 @@ def read_method(cursor, klass):
     for c in cursor.get_children():
         if c.kind == CK.COMPOUND_STMT:
             body = c
+    if body is None and OPTIONS.get("vocabulary") and cursor.get_definition() is None:
+        # A word of a vocabulary: what it takes and gives, and no body. What it does is what the vocabulary's
+        # laws say of it, and nothing else is known (REQ19/DOM-5, point 5).
+        if cursor.exception_specification_kind != ci.ExceptionSpecificationKind.BASIC_NOEXCEPT or throws_said(cursor) is not None:
+            refuse(cursor, "a word of a vocabulary that is not `noexcept` (not yet: one that may throw, or expects something of its caller)")
+        said = []       # (its words to its `;`: Clang's extent of it ends before a macro that is nothing)
+        for t in cursor.translation_unit.get_tokens(extent=ci.SourceRange.from_locations(cursor.extent.start, cursor.semantic_parent.extent.end)):
+            if t.spelling == ";":
+                break
+            said.append(t.spelling)
+        if {"pre", "post"} & set(said):
+            # (C++26's pre( ... ), read as nothing where the class is compiled: it is not dropped unsaid)
+            refuse(cursor, "a word of a vocabulary that says `pre` or `post` (not yet: what a word expects of its caller is not in a vocabulary's laws)")
+        if m.lent or m.unread or any(not isinstance(t, Int) for _, t in m.params) or not (m.result is None or isinstance(m.result, Int)):
+            refuse(cursor, "a word of a vocabulary that takes or gives other than numbers (not yet: a window, or a value of a class)")
+        abi_entry(cursor)
+        m.throws_said = None
+        m.usr = cursor.get_usr()
+        return m, MethodText(cursor, None, [])
     if body is None:
         refuse(cursor, "a method with no body here: the model is the body")
     term_uses(body, cursor.semantic_parent)
@@ -4314,6 +4339,32 @@ def read_whole(cursor, closed=None):
     ctors = []          # each constructor's cursor (where it is defined) and its pre( conditions ), as k.ctors
     factories = []      # `static C checked( ... )`: each (Method, the cursor of its body's tests), as k.factories
     only = OPTIONS["only"]
+    vocabulary = bool(OPTIONS.get("vocabulary"))
+    if vocabulary:
+        # A vocabulary (REQ19/DOM-5, point 5; from/V: `FILE vocabulary NAME`): a set of laws with no code. Its
+        # class declares its words, each a public method with no body anywhere, and nothing else: no field, no
+        # constructor, no invariant (what a state of it keeps is each fitting class's own). It is read as a
+        # class read for its methods only is, every one of them.
+        if cursor.kind == CK.CLASS_TEMPLATE:
+            refuse(cursor, "a vocabulary that is a class template (not yet)")
+        # And one constructor, private, of nothing, declared and never written: so no code anywhere can make a value
+        # of it, however its words are defined elsewhere (it has no member with a body, no static and no friend to call
+        # one from). A vocabulary is never a real object: what is proved over it is of the classes shown to fit.
+        makers = [c for c in cursor.get_children() if c.kind == CK.CONSTRUCTOR]
+        if len(makers) != 1 or makers[0].access_specifier != ci.AccessSpecifier.PRIVATE or list(makers[0].get_arguments()) \
+                or makers[0].get_definition() is not None or "=" in [t.spelling for t in makers[0].get_tokens()]:
+            refuse(makers[0] if makers else cursor,
+                   "a vocabulary that could be made: it declares one constructor, private, of nothing, with no body "
+                   "(`private: %s();`), so that no code can make a value of it: it is a set of laws, never a real object" % cursor.spelling)
+        for c in cursor.get_children():
+            if c.kind == CK.CXX_ACCESS_SPEC_DECL or c == makers[0]:
+                continue
+            if c.kind != CK.CXX_METHOD or c.access_specifier != ci.AccessSpecifier.PUBLIC or c.get_definition() is not None \
+                    or c.is_static_method() or c.is_virtual_method() or c.spelling == "invariant" or c.spelling.startswith("operator"):
+                refuse(c, "in a vocabulary, other than a public method declared with no body: a vocabulary is a set of "
+                          "laws with no code (its words, and what its claims file says of them)")
+        only = {c.spelling for c in cursor.get_children() if c.kind == CK.CXX_METHOD}
+        k.vocabulary = True
     fields = []
     for c in cursor.get_children():
         kind = c.kind
@@ -4466,7 +4517,7 @@ def read_whole(cursor, closed=None):
         missing = {o for o in only if o.split(":")[0] not in {m.name for m in k.methods} | set(k.gives)} - ({cursor.spelling} if k.ctors else set())
         if missing:
             refuse(cursor, "`only` names what is not a method of the class with a body: %s" % ", ".join(sorted(missing)))
-        bodies = [t.body for t in texts] + [d for d, _ in ctors]
+        bodies = [t.body for t in texts if t.body is not None] + [d for d, _ in ctors]
         used = {x.spelling for b in bodies for x in b.walk_preorder()
                 if x.kind == CK.MEMBER_REF_EXPR and x.referenced is not None and x.referenced.kind == CK.FIELD_DECL
                 and x.referenced.semantic_parent == cursor} | set(k.gives.values())
@@ -4502,7 +4553,7 @@ def read_whole(cursor, closed=None):
         names = [m.name for m in k.ctors]
         if len(set(names)) != len(names):
             refuse(cursor, "two constructors whose parameters have the same names: name them apart")
-    if inv is None and not OPTIONS["no_invariant"]:
+    if inv is None and not OPTIONS["no_invariant"] and not vocabulary:
         refuse(cursor, "no `bool invariant() const`: what is owed is derived from it, so the class "
                        "must say it (one that claims nothing is `return true;`)")
     k.field = {f.name: f for f in k.fields}
@@ -4672,6 +4723,12 @@ def read_bodies(k, kc, ctors, inv, texts, buffer_ctor=None):
     for m, (ctor, ctor_pre) in zip(k.ctors, ctors):
         read_ctor(k, kc, ready, m, ctor, ctor_pre)
     for m, text in zip(k.methods, texts):
+        if text.body is None:       # a word of a vocabulary: no body to read
+            ready[m.name] = m
+            named(m.name)
+            for n, _ in m.params:
+                named(n)
+            continue
         body = BodyReader(k, kc, ready, method=m, fn=text.cursor)
         m.body = body.stmt(text.body)
         no_drop(text.body, m.body, "the body of %s" % m.name)

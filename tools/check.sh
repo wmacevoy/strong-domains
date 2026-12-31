@@ -309,7 +309,8 @@ if [ "$MODE" = domain ]; then
     (cd prover && PATH="$(dirname "$LEAN"):$PATH" SUBJECT=$PWD/sample sh prove.sh $run) > build/domain-prove.log 2>&1 \
         || { tail -n 8 build/domain-prove.log; echo "check: FAIL:$DOMAINS: not proved (log: build/domain-prove.log)"; exit 1; }
     for n in $members; do
-        grep -q "^PROVED $n[:,]" build/domain-prove.log || { echo "check: FAIL:$DOMAINS: no line PROVED $n (log: build/domain-prove.log)"; exit 1; }
+        # (a vocabulary has no code, so nothing of it is proved: VOCABULARY; a class's fit to one is proved: FITS; REQ19/DOM-5)
+        grep -q -E "^(PROVED|FITS|VOCABULARY) $n[:,]" build/domain-prove.log || { echo "check: FAIL:$DOMAINS: no line PROVED $n (log: build/domain-prove.log)"; exit 1; }
     done
     changed=$(git status --porcelain -- prover/gen)
     [ -z "$changed" ] || { echo "$changed" | head -n 10; echo "check: FAIL:$DOMAINS: what is generated differs from what is committed (git diff -- prover/gen)"; exit 1; }

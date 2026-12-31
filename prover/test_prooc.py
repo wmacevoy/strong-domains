@@ -2571,12 +2571,165 @@ RED += [("REQ19/DOM-5: as it is, serves, a user of holds, which is lent a keg to
         ]
 
 
-# What the reviews did not try, tried (2026-12-31): one name lent twice where proved code calls; a method of a class,
-# not a function, lent a `U&`.
+# A domain over a set of laws with no code (REQ19/DOM-5, point 5; sample/lent). Source is a vocabulary: its words
+# declared, its laws claimed, nothing proved of it. ready (Prime) is a template written over any S that keeps it,
+# read where S is Source and proved once, of Source's laws alone. Keg and Vat each fit, by a proof from their own
+# laws (Keg_fits_Source, Vat_fits_Source). Each red case was seen red, 2026-12-30.
+def removed(rel, then):
+    """`then`, after the file rel is taken away (a proof, so that prove.sh drafts it again of the changed class)."""
+    def edit(work):
+        os.remove(os.path.join(work, rel))
+        then(work)
+    return edit
+
+
+def source_handed_on(work):
+    """A function of the set that is lent a source to change (Prime::top, plain: lent a Flow::Source& and not
+    written over it), for the review's P_plain."""
+    open(os.path.join(work, "sample", "lent", "top.h"), "w").write(
+        '#pragma once\n#include <cstdint>\n\n#include "lent/source.h"\n\nnamespace Prime {\n\ninline void top( Flow::Source& source ) noexcept\n{\n  source.fill();\n}\n\n}\n')
+    open(os.path.join(work, "from", "top"), "w").write("lent/top.h function Prime::top\nuses Source\nlaws\n")
+
+
+def source_handed_over(work):
+    """Prime::top, written over Source as ready is, for ready to hand its own source on to."""
+    open(os.path.join(work, "sample", "lent", "top.h"), "w").write(
+        '#pragma once\n#include <cstdint>\n\n#include "lent/source.h"\n\nnamespace Prime {\n\ntemplate <class S>\ninline void top( S& source ) noexcept\n{\n  source.fill();\n}\n\n}\n')
+    open(os.path.join(work, "from", "top"), "w").write("lent/top.h function Prime::top\nuses Source\nover S Source\n")
+
+
+RED += [("REQ19/DOM-5: as it is, ready, written over the vocabulary Source: proved once, where of Source only its laws are, and no class", "Source ready",
+         lambda work: None, 0,
+         "ALONE ready: its Lean, audit and kernel ran where only these were: the domain Prime (ready), in full; the laws alone of Source; and the prover's library"),
+        ("REQ19/DOM-5: as it is, Vat fits the vocabulary Source, by its own laws alone", "Source Vat Vat_fits_Source",
+         lambda work: None, 0,
+         "FITS Vat_fits_Source: Vat, a class with code, keeps the laws of the vocabulary Source, by its own laws alone: what is proved for every S that keeps Source's laws holds of Vat, for a user that names this fit"),
+        ("REQ19/DOM-5: as it is, Keg fits the vocabulary Source too", "Keg Source Keg_fits_Source",
+         lambda work: None, 0,
+         "FITS Keg_fits_Source: Keg, a class with code, keeps the laws of the vocabulary Source, by its own laws alone"),
+        ("REQ19/DOM-5: a vat that fills to 200 ml is a vat, and does not keep Source's law that a filled source holds a pull: refused at its fits", "Source Vat Vat_fits_Source",
+         replace("sample/lent/vat.h", "static const uint32_t FULL = 5000;", "static const uint32_t FULL = 200;"), 1,
+         "FAIL: Vat_fits_Source: Vat does not keep a law of Source, by its own laws"),
+        ("REQ19/DOM-5: a vat whose level is of 64 bits: its word is not Source's, type for type: refused at its fits", "Source Vat Vat_fits_Source",
+         removed("proofs/VatProof.lean", replace("sample/lent/vat.h", "  uint32_t level() const noexcept { return ml; }", "  uint64_t level() const noexcept { return ml; }")), 1,
+         "of Vat is not as Source has it"),
+        ("REQ19/DOM-5: a vat with no `fill`: it lacks a word of Source: refused at its fits", "Source Vat Vat_fits_Source",
+         removed("proofs/VatProof.lean", replace("sample/lent/vat.h", "  void fill() noexcept { ml = FULL; }", "  void refill() noexcept { ml = FULL; }")), 1,
+         "Vat has no word `fill`, which Source has"),
+        ("REQ19/DOM-5: the proof of ready, written over Source, imports the model of Keg, which fits: no such file", "Keg Source ready",
+         replace("proofs/readyProof.lean", "import readyOwed\n", "import readyOwed\nimport KegModel\n"), 1,
+         "unknown module prefix 'KegModel'"),
+        ("REQ19/DOM-5: the proof of ready imports the laws of Keg, which fits: no such file (it names Source alone)", "Keg Source ready",
+         replace("proofs/readyProof.lean", "import readyOwed\n", "import readyOwed\nimport KegLaws\n"), 1,
+         "unknown module prefix 'KegLaws'"),
+        ("REQ19/DOM-5: ready uses a word Source does not have (a vat's glass): refused where it is read, at the vocabulary", "Source ready",
+         replace("sample/lent/ready.h", "  if ( source.level() < 250 ) source.fill();", "  source.glass();"), 1,
+         "ready.over.hpp does not compile where it stands (ready.over.hpp:17: no member named 'glass' in 'Flow::Source')"),
+        ("REQ19/DOM-5: a vocabulary with code in it (a word with a body): refused", "Source",
+         replace("sample/lent/source.h", "  void fill() noexcept;", "  void fill() noexcept {}"), 2,
+         "a vocabulary is a set of laws with no code"),
+        ("REQ19/DOM-5: ready is a template of two parameters: refused, it is over the one S", "Source ready",
+         replace("sample/lent/ready.h", "template <class S>", "template <class S, class T = int>"), 1,
+         "over: REFUSED: Prime::ready is not a template of the one type parameter S"),
+        ("REQ19/DOM-5: ready hands its source on to a function written over Source too: refused, not yet (at a class that fits, C++ would bind that call by the class)", "Source top ready",
+         with_env(both(source_handed_over,
+                       replace("sample/lent/ready.h", '#include "lent/source.h"\n', '#include "lent/source.h"\n#include "lent/top.h"\n'),
+                       replace("sample/lent/ready.h", "  if ( source.level() < 250 ) source.fill();", "  Prime::top( source );"),
+                       replace("from/ready", "uses Source\n", "uses Source\nuses top\n")), READ_ONLY="claims"), 1,
+         "FAIL: ready: it is written over the vocabulary Source and uses top, written over it too (not yet: its S handed on to another function"),
+        ("REQ19/DOM-5: ready says it is over Keg, which is no vocabulary: refused", "Keg Source ready",
+         replace("from/ready", "uses Source\nover S Source\n", "uses Keg\nover S Keg\n"), 1,
+         "is not `over S V`, of a function that says `uses V`, V a vocabulary"),
+        ]
+
+
+# The independent review of 6c93636 (2026-12-30), each closed with its case, seen red first: an overload or a
+# specialization of what is written over a vocabulary, anywhere its file or a user's sees; the text read held to
+# compile; a vocabulary's laws a condition, said in each verdict, and reaching a user only by a fit proved in the run
+# (Cook::prep, a proved user of Prime::ready at a vat by Vat_fits_Source); a vocabulary never an object; and what was
+# refused by accident refused saying why.
 def wrote(rel, text):
     def edit(work):
         open(os.path.join(work, rel), "w").write(text)
     return edit
+
+
+READY_AT_VAT = '#pragma once\n#include "lent/vat.h"\n\nnamespace Prime {\n\ninline void ready( Vats::Vat& vat ) noexcept\n{\n  vat.glass();\n}\n\n}\n'
+READY_OF_VAT = '#pragma once\n#include "lent/vat.h"\nnamespace Prime {\ntemplate <>\ninline void ready<Vats::Vat>( Vats::Vat& vat ) noexcept\n{\n  vat.glass();\n}\n}\n'
+PREP = "Source ready Vat Vat_fits_Source prep"
+
+RED += [("REQ19/DOM-5: as it is, the verdicts of a vocabulary and of what is written over it say the condition", "Source ready",
+         lambda work: None, 0,
+         "PROVED ready, for every S that keeps Source's laws (no S is shown here to keep them), as claims/ready.claims.cpp says it"),
+        ("REQ19/DOM-5: as it is, a vocabulary's line says its laws are conditions, and that no class is shown to keep them", "Source",
+         lambda work: None, 0,
+         "VOCABULARY Source: 10 laws and words over its ABI (gen/Source.abi): conditions, not facts. It has no code; nothing is proved of it, nor of any value, until a class is shown to keep its laws (a `fits`)"),
+        ("REQ19/DOM-5: as it is, prep, a proved user of ready at a vat: by the vat's fit, where of ready and Vat only their laws are", PREP,
+         lambda work: None, 0,
+         "ALONE prep: its Lean, audit and kernel ran where only these were: the domain Cook (prep), in full; the laws alone of Vat ready Source; what is owed of the fit Vat_fits_Source; and the prover's library"),
+        ("REQ19/DOM-5: prep names no fit: what is over a vocabulary reaches a user only at a class shown to fit", PREP,
+         replace("from/prep", "uses Vat_fits_Source\n", ""), 1,
+         "FAIL: prep: it uses ready, written over the vocabulary Source, and names no fit for it"),
+        ("REQ19/DOM-5: prep names a fit that is not proved in the run", "Source ready Vat prep",
+         lambda work: None, 1,
+         "FAIL: prep: it uses the fit Vat_fits_Source, which is not proved in this run, of the texts as they are"),
+        ("REQ19/DOM-5: prep at a vat whose fit fails (it fills to 200 ml): the run ends at the fit, and prep is not proved", PREP,
+         replace("sample/lent/vat.h", "static const uint32_t FULL = 5000;", "static const uint32_t FULL = 200;"), 1,
+         "FAIL: Vat_fits_Source: Vat does not keep a law of Source, by its own laws"),
+        ("REQ19/DOM-5: prep's proof imports the proof of the fit, or the model of Vat: no such file (what is owed of the fit alone)", PREP,
+         replace("proofs/prepProof.lean", "import prepOwed\n", "import prepOwed\nimport VatModel\n"), 1,
+         "unknown module prefix 'VatModel'"),
+        ("REQ19/DOM-5: prep calls ready at a keg, and the fit it names is the vat's: refused where it is read", "Keg " + PREP,
+         with_env(both(replace("sample/lent/prep.h", '#include "lent/vat.h"\n', '#include "lent/vat.h"\n#include "lent/keg.h"\n'),
+                       replace("sample/lent/prep.h", "inline void prep( Vats::Vat& vat ) noexcept\n{\n  Prime::ready( vat );", "inline void prep( Kegs::Keg& vat ) noexcept\n{\n  Prime::ready( vat );"),
+                       replace("from/prep", "uses Vat\n", "uses Vat\nuses Keg\n")), READ_ONLY="1"), 2,
+         "prooc: refused"),
+        ("REQ19/DOM-5: the review's F2: an overload of ready in a header ready.h includes: refused (C++ would bind a call at a vat to it)", "Source ready",
+         both(wrote("sample/lent/ready_vat.h", READY_AT_VAT), replace("sample/lent/ready.h", '#include "lent/source.h"\n', '#include "lent/source.h"\n#include "lent/ready_vat.h"\n')), 1,
+         "over: REFUSED: ready_vat.h:6: another function named Prime::ready"),
+        ("REQ19/DOM-5: the review's K4: a specialization of ready in a header ready.h includes after it, with no claims file to refuse it", "Source ready",
+         both(wrote("sample/lent/ready_vat2.h", READY_OF_VAT), lambda work: os.remove(os.path.join(work, "claims", "ready.claims.cpp")),
+              replace("from/ready", "laws\n", ""),
+              lambda work: open(os.path.join(work, "sample/lent/ready.h"), "a").write('#include "lent/ready_vat2.h"\n')), 1,
+         "over: REFUSED: ready_vat2.h:5: another function named Prime::ready"),
+        ("REQ19/DOM-5: an overload of ready that only prep's file sees: refused where prep is read", PREP,
+         both(wrote("sample/lent/ready_vat.h", READY_AT_VAT), replace("sample/lent/prep.h", '#include "lent/ready.h"\n', '#include "lent/ready.h"\n#include "lent/ready_vat.h"\n')), 1,
+         "FAIL: prep: where it stands, ready is not the one function of its name"),
+        ("REQ19/DOM-5: the review's K4, 2: ready's text at the vocabulary does not compile (a type of S's that Source has not): refused, the text read is held to compile", "Source ready",
+         replace("sample/lent/ready.h", "  if ( source.level() < 250 ) source.fill();", "  typename S::Much much = 0;\n  if ( source.level() < 250 + much ) source.fill();"), 1,
+         "ready.over.hpp does not compile where it stands"),
+        ("REQ19/DOM-5: the review's base: a vocabulary with no private constructor could be made where its words are defined elsewhere: refused", "Source",
+         replace("sample/lent/source.h", "  Source();\n", ""), 2,
+         "a vocabulary that could be made"),
+        ("REQ19/DOM-5: a vocabulary whose constructor is deleted, not private (C++17 still makes one, `Source s{}`): refused", "Source",
+         both(replace("sample/lent/source.h", "private:\n", ""), replace("sample/lent/source.h", "  Source();\n", "  Source() = delete;\n")), 2,
+         "a vocabulary that could be made"),
+        ("REQ19/DOM-5: the review's C_claim_at_vat: a claim of ready calls it at a vat: refused by the reader, saying why", "Source Vat ready",
+         both(replace("claims/ready.claims.cpp", '#include "lent/ready.h"\n', '#include "lent/ready.h"\n#include "lent/vat.h"\n'),
+              lambda work: open(os.path.join(work, "claims/ready.claims.cpp"), "a").write(
+                  "\nCLAIM( at_a_vat )\n{\n  Vats::Vat v;\n  Prime::ready( v );\n  HOLDS( v.level() >= 250 );\n}\n")), 1,
+         "a call of `ready`, written over the vocabulary Source, at the class Vat"),
+        ("REQ19/DOM-5: the review's P_plain: a plain function lent a Flow::Source&, not written over it: refused, saying why", "Source top",
+         source_handed_on, 1,
+         "FAIL: top: it uses the vocabulary Source and is not written over it"),
+        ("REQ19/DOM-5: the review's P_pre: a word of a vocabulary that says pre( ... ): refused, not dropped", "Source",
+         replace("sample/lent/source.h", "  void fill() noexcept;\n", "  void fill() noexcept;\n  void draw( uint32_t n ) noexcept pre( n <= level() );\n"), 2,
+         "a word of a vocabulary that says `pre` or `post` (not yet"),
+        ]
+
+
+# What the review did not try, tried (2026-12-31): a fit against a kept build/ and store after the class's laws change;
+# one name lent twice where proved code calls; a method of a class, not a function, lent a `U&`.
+def stale_fit(work):
+    """Vat's fit proved once with a store and the build/ kept, then the vat changed so that it is still a vat and
+    no longer keeps Source's law: the run that follows (prove's, with that store) must not say FITS again."""
+    store = os.path.join(os.path.dirname(work), "store")
+    os.makedirs(store)
+    env = dict(os.environ, LEAN=LEAN, PYTHON=sys.executable, SUBJECT=os.path.join(work, "sample"), PROOF_STORE=store, PROOF_CACHE="on")
+    r = subprocess.run(["sh", os.path.join(work, "prove.sh"), "Source", "Vat", "Vat_fits_Source"], capture_output=True, text=True, env=env)
+    assert r.returncode == 0 and "FITS Vat_fits_Source" in r.stdout, (r.stdout + r.stderr)[-400:]
+    replace("sample/lent/vat.h", "static const uint32_t FULL = 5000;", "static const uint32_t FULL = 200;")(work)
+    stale_fit.env = {"PROOF_STORE": store, "PROOF_CACHE": "on"}
 
 
 def lent_twice(work):
@@ -2600,7 +2753,99 @@ def method_lent(work):
     wrote("from/Bar", "lent/bar.h class Bars::Bar\nuses Keg\nlaws\n")(work)
 
 
-RED += [
+# The second review (2026-12-31), each of its cases, and what the rule that answers them refuses (prover/README.md,
+# *Why the text means at S what it means at V*): a word's type is C++'s, not its width; the template names its S only to
+# call words; no unit read holds another function of the template's name or a definition of a vocabulary's member; a fit
+# proved by another run of prove.sh is taken by its mark alone.
+def with_gen(*edits):
+    """The edits, beside gen/ as committed (a reading alone writes no laws, as lent_twice)."""
+    def edit(work):
+        shutil.copytree(os.path.join(HERE, "gen"), os.path.join(work, "gen"))
+        for e in edits:
+            e(work)
+    return edit
+
+
+READY_BODY = "  if ( source.level() < 250 ) source.fill();"
+EXTRA = ('#pragma once\n#include <cstdint>\n#include "lent/vat.h"\nnamespace Prime {\ninline void ready( Vats::Vat& v ) noexcept\n'
+         '{\n  if ( v.level() != 400 ) v.fill(); else v.glass();\n}\n}\n')
+WRITTEN = ("inline Flow::Source::Source() {}\ninline uint32_t Flow::Source::level() const noexcept { return 0; }\n"
+           "inline void Flow::Source::fill() noexcept {}\n")
+
+
+def fit_then_sorry(work):
+    """The review's P_after: the fit proved (its compiled proof left in build/), then its proof made a sorry; the
+    run that follows is prep's alone, told the fit came before it (PROVE_AFTER, as judge.sh's runs side by side)."""
+    env = dict(os.environ, LEAN=LEAN, PYTHON=sys.executable, SUBJECT=os.path.join(work, "sample"))
+    r = subprocess.run(["sh", os.path.join(work, "prove.sh"), "Source", "Vat", "Vat_fits_Source"], capture_output=True, text=True, env=env)
+    assert r.returncode == 0 and "FITS Vat_fits_Source" in r.stdout, (r.stdout + r.stderr)[-400:]
+    assert os.path.exists(os.path.join(work, "build", "Vat_fits_SourceProof.olean"))
+    p = os.path.join(work, "proofs", "Vat_fits_SourceProof.lean")
+    open(p, "a").write("\ntheorem review_p_after : False := by sorry\n")
+    fit_then_sorry.env = {"PROVE_AFTER": "Source ready Vat Vat_fits_Source"}
+
+
+RED += [("REQ19/DOM-5: the second review's X_type_for_type: a source's level a uint64_t and a vat's an unsigned long long, of one width and two types in C++: refused at its fits", "Source Vat Vat_fits_Source",
+         with_env(with_gen(replace("sample/lent/source.h", "  uint32_t level() const noexcept;", "  uint64_t level() const noexcept;"),
+                           replace("sample/lent/vat.h", "  uint32_t level() const noexcept { return ml; }", "  unsigned long long level() const noexcept { return ml; }")), READ_ONLY="1"), 1,
+         "fits: REFUSED: Vat_fits_Source: `level` of Vat is not as Source has it, type for type in C++ (its result: Source has unsigned long, Vat has unsigned long long)"),
+        ("REQ19/DOM-5: a vat with a second `level`, an overload: a word is the one member of its name: refused already where the vat is read (and at its fits, were it read)", "Source Vat Vat_fits_Source",
+         with_env(with_gen(replace("sample/lent/vat.h", "  uint32_t level() const noexcept { return ml; }", "  uint32_t level() const noexcept { return ml; }\n  uint32_t level( uint32_t k ) noexcept { return ml + k; }")), READ_ONLY="1"), 2,
+         "two methods named 'level' read (an overload)"),
+        ("REQ19/DOM-5: a vat whose `level` is not const, as Source's is: refused at its fits", "Source Vat Vat_fits_Source",
+         with_env(with_gen(replace("sample/lent/vat.h", "  uint32_t level() const noexcept { return ml; }", "  uint32_t level() noexcept { return ml; }")), READ_ONLY="1"), 1,
+         "of Vat is not as Source has it, type for type in C++ (its const"),
+        ("REQ19/DOM-5: ready makes a local of its S: refused, S is named only as its parameter's type", "Source ready",
+         with_env(with_gen(replace("sample/lent/ready.h", READY_BODY, "  S other = source;\n" + READY_BODY)), READ_ONLY="1"), 1,
+         "ready.h:17: `S` named other than as a parameter's type"),
+        ("REQ19/DOM-5: ready measures the source it is lent (sizeof): refused, it is named only to call a word on it", "Source ready",
+         with_env(with_gen(replace("sample/lent/ready.h", READY_BODY, "  if ( sizeof( source ) > 4 ) return;\n" + READY_BODY)), READ_ONLY="1"), 1,
+         "named other than to call a word of Flow::Source on it"),
+        ("REQ19/DOM-5: ready measures the type of the source it is lent (sizeof( decltype( source ) ), no expression of it): refused", "Source ready",
+         with_env(with_gen(replace("sample/lent/ready.h", READY_BODY, "  if ( sizeof( decltype( source ) ) > 4 ) return;\n" + READY_BODY)), READ_ONLY="1"), 1,
+         "named other than to call a word of Flow::Source on it"),
+        ("REQ19/DOM-5: ready names the source by a macro: refused, not yet", "Source ready",
+         with_env(with_gen(replace("sample/lent/ready.h", "namespace Prime {", "#define THE_SOURCE source\nnamespace Prime {"),
+                           replace("sample/lent/ready.h", READY_BODY, "  if ( sizeof( decltype( THE_SOURCE ) ) > 4 ) return;\n" + READY_BODY)), READ_ONLY="1"), 1,
+         "a macro (`THE_SOURCE`) in what is written over a vocabulary (not yet)"),
+        ("REQ19/DOM-5: ready hands what a word gives to a call beside a value of a class (C++ looks that call up again at each S, by the class): refused", "Source ready",
+         with_env(with_gen(replace("sample/lent/ready.h", "template <class S>", "struct Tag {};\ninline bool low( uint32_t x, Tag ) noexcept { return x < 250; }\n\ntemplate <class S>"),
+                           replace("sample/lent/ready.h", READY_BODY, "  if ( low( source.level(), Tag{} ) ) source.fill();")), READ_ONLY="1"), 1,
+         "beside an argument that is not a number (Tag)"),
+        ("REQ19/DOM-5: the second review's A1_claims_overload: an overload of ready in a header only prep's claims file includes: refused where prep is read", PREP,
+         with_env(with_gen(wrote("sample/lent/extra.h", EXTRA),
+                           replace("claims/prep.claims.cpp", '#include "lent/prep.h"\n', '#include "lent/prep.h"\n#include "lent/extra.h"\n')), READ_ONLY="1"), 1,
+         "over: REFUSED: extra.h:5: another function named Prime::ready (an overload, a specialization, an instantiation or a using-declaration of it) in what prep.claims.cpp sees"),
+        ("REQ19/DOM-5: the same, and the overload a name of from/ too (the review's ready2): no two names of the set are one function written over a vocabulary", PREP,
+         with_env(with_gen(wrote("sample/lent/extra.h", EXTRA), wrote("from/ready2", "lent/extra.h function Prime::ready\nuses Vat\n")), READ_ONLY="1"), 1,
+         "FAIL: ready: more than one name of from/ is the function Prime::ready"),
+        ("REQ19/DOM-5: the second review's V_written: the vocabulary's constructor and words defined after the class, in its own file: refused", "Source",
+         with_env(lambda work: open(os.path.join(work, "sample/lent/source.h"), "a").write(WRITTEN), READ_ONLY="1"), 1,
+         "a definition of `Source` of the vocabulary Flow::Source, in what source.h sees"),
+        ("REQ19/DOM-5: the same definitions in a header only prep's file includes: refused where prep is read", PREP,
+         with_env(with_gen(wrote("sample/lent/written.h", '#pragma once\n#include "lent/source.h"\n' + WRITTEN),
+                           replace("sample/lent/prep.h", '#include "lent/ready.h"\n', '#include "lent/ready.h"\n#include "lent/written.h"\n')), READ_ONLY="1"), 1,
+         "of the vocabulary Flow::Source, in what prep.h sees"),
+        ("REQ19/DOM-5: prep calls ready and does not say it uses it (so its files would not be swept): refused where it is read", PREP,
+         with_env(with_gen(wrote("from/prep", "lent/prep.h function Cook::prep\nuses Vat\nlaws\n")), READ_ONLY="1"), 2,
+         "use of undeclared identifier 'Prime'"),
+        ("REQ19/DOM-5: a claim of prep calls ready at a vat, and prep does not say it uses it: refused where its claims are read", PREP,
+         with_env(with_gen(wrote("from/prep", "lent/prep.h function Cook::prep\nuses Vat\nlaws\n"),
+                           replace("sample/lent/prep.h", "  Prime::ready( vat );", "  if ( vat.level() < 250 ) vat.fill();"),
+                           replace_first("claims/prep.claims.cpp", "Cook::prep( ", "Prime::ready( v ); Cook::prep( ")), READ_ONLY="claims"), 1,
+         "a call of `ready`, written over the vocabulary Source, at the class Vat"),
+        ("REQ19/DOM-5: the second review's P_after: prep's run told the fit came before it (PROVE_AFTER), and no run proved it: refused", "prep",
+         with_env(lambda work: None, PROVE_AFTER="Source ready Vat Vat_fits_Source"), 1,
+         "FAIL: prep: it uses the fit Vat_fits_Source, which is not proved in this run, of the texts as they are"),
+        ("REQ19/DOM-5: the second review's P_after, as it ran: the fit proved, then its proof a sorry, its compiled proof left: prep's run does not take it", "prep",
+         fit_then_sorry, 1,
+         "FAIL: prep: it uses the fit Vat_fits_Source, which is not proved in this run, of the texts as they are"),
+        ]
+
+
+RED += [("REQ19/DOM-5: a fit proved, its build/ and the store kept, then the vat's laws changed (it fills to 200 ml): FITS is not said again", "Source Vat Vat_fits_Source",
+         stale_fit, 1,
+         "FAIL: Vat_fits_Source: Vat does not keep a law of Source, by its own laws"),
         ("REQ19/DOM-5: proved code hands one keg twice to a function lent two to change: refused where it is read", "Keg two twice",
          with_env(lent_twice, READ_ONLY="1"), 2,
          "a call of 'two' handed one name twice, once lent for writing: the two would be one memory in the C++, and two in the model"),
@@ -2608,7 +2853,6 @@ RED += [
          with_env(method_lent, READ_ONLY="1"), 0,
          "READ Bar"),
         ]
-
 
 
 RED += [("the domain alone: as it is, Jar's claim of fits proved where only the domain Jars is", "fits Jar",
@@ -5783,7 +6027,9 @@ def stages_alone(gen=os.path.join(HERE, "gen")):
                 shutil.copy(os.path.join(gen, c + "Laws.claims.part"), out)
             r = subprocess.run([sys.executable, os.path.join(HERE, "laws.py"), "--domain", c, "-o", out]
                                + (["--claims", claims] if os.path.exists(claims) else []), capture_output=True, text=True)
-            for m in ("Laws.lean", "LawsOwed.lean", "LawsProof.lean"):
+            # (a vocabulary has no model, so nothing is owed of its laws: its laws file alone; REQ19/DOM-5, point 5)
+            vocabulary = getattr(treefile.read(open(os.path.join(gen, c + ".tree"), encoding="utf-8").read()), "vocabulary", False)
+            for m in ("Laws.lean",) if vocabulary else ("Laws.lean", "LawsOwed.lean", "LawsProof.lean"):
                 if r.returncode != 0 or open(os.path.join(out, c + m), "rb").read() != open(os.path.join(gen, c + m), "rb").read():
                     bad.append(c + m + (" " + (r.stdout + r.stderr)[-200:] if r.returncode else ""))
         check("laws.py --domain alone, from the tree and the claims part, of %d classes: as gen/ has it" % len(lawful),

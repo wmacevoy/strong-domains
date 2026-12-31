@@ -1,0 +1,540 @@
+{
+ "tree": 2,
+ "class": "Vat",
+ "klass": {
+  "~": "Klass",
+  "name": "Vat",
+  "qual": "Vats::Vat",
+  "place": "Vat.subject.hpp:26:7",
+  "decl": "gen/Vat.subject.hpp:2694",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "ml",
+    "type": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Vat.subject.hpp:3087"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "ml",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": [
+    [
+     "FULL",
+     5000
+    ]
+   ]
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": [
+    [
+     "c:@N@Vats@S@Vat@FULL",
+     "FULL"
+    ]
+   ]
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 1,
+    "name": "level",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Vat.subject.hpp:32:12",
+    "decl": "gen/Vat.subject.hpp:2788",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Vat.subject.hpp:32:35",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Vat.subject.hpp:32:37",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Vat.subject.hpp:32:44",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Vat.subject.hpp:32:44",
+         "parens": 0,
+         "x": "ml",
+         "what": "field",
+         "decl": "gen/Vat.subject.hpp:3087"
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "ml",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Vats@S@Vat@F@level#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 2,
+    "name": "fill",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Vat.subject.hpp:34:8",
+    "decl": "gen/Vat.subject.hpp:2834",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Vat.subject.hpp:34:24",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Set",
+       "place": "Vat.subject.hpp:34:26",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Vat.subject.hpp:34:26",
+        "parens": 0,
+        "x": "ml",
+        "what": "field",
+        "decl": "gen/Vat.subject.hpp:3087"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Vat.subject.hpp:34:31",
+        "parens": 0,
+        "value": 5000,
+        "width": 32,
+        "written": null,
+        "converted": null
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "ml",
+     "=",
+     "FULL",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Vats@S@Vat@F@fill#",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 3,
+    "name": "glass",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Vat.subject.hpp:37:8",
+    "decl": "gen/Vat.subject.hpp:2922",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Vat.subject.hpp:37:25",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "Vat.subject.hpp:37:27",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Vat.subject.hpp:37:32",
+        "parens": 0,
+        "op": ">=",
+        "a": {
+         "~": "Conv",
+         "place": "Vat.subject.hpp:37:32",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Vat.subject.hpp:37:32",
+          "parens": 0,
+          "x": "ml",
+          "what": "field",
+          "decl": "gen/Vat.subject.hpp:3087"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Vat.subject.hpp:37:38",
+         "parens": 0,
+         "value": 200,
+         "width": 32,
+         "written": "200",
+         "converted": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Set",
+        "place": "Vat.subject.hpp:37:44",
+        "parens": 0,
+        "target": {
+         "~": "Name",
+         "place": "Vat.subject.hpp:37:44",
+         "parens": 0,
+         "x": "ml",
+         "what": "field",
+         "decl": "gen/Vat.subject.hpp:3087"
+        },
+        "value": {
+         "~": "Bin",
+         "place": "Vat.subject.hpp:37:49",
+         "parens": 0,
+         "op": "-",
+         "a": {
+          "~": "Conv",
+          "place": "Vat.subject.hpp:37:49",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Vat.subject.hpp:37:49",
+           "parens": 0,
+           "x": "ml",
+           "what": "field",
+           "decl": "gen/Vat.subject.hpp:3087"
+          },
+          "cast": false,
+          "same": true
+         },
+         "b": {
+          "~": "Lit",
+          "place": "Vat.subject.hpp:37:54",
+          "parens": 0,
+          "value": 200,
+          "width": 32,
+          "written": "200",
+          "converted": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          }
+         }
+        }
+       },
+       "other": null
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "ml",
+     ">=",
+     "200",
+     ")",
+     "ml",
+     "=",
+     "ml",
+     "-",
+     "200",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Vats@S@Vat@F@glass#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 1
+   },
+   {
+    "~": "ref",
+    "to": 2
+   },
+   {
+    "~": "ref",
+    "to": 3
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Vat.subject.hpp:30:3",
+    "decl": "gen/Vat.subject.hpp:2748",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Vat.subject.hpp:30:28",
+     "parens": 0,
+     "stmts": []
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "}"
+    ],
+    "inits": [
+     {
+      "~": "Init",
+      "place": "Vat.subject.hpp:30:20",
+      "parens": 0,
+      "field": "ml",
+      "value": {
+       "~": "Lit",
+       "place": "Vat.subject.hpp:30:24",
+       "parens": 0,
+       "value": 0,
+       "width": 32,
+       "written": "0",
+       "converted": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Vat.subject.hpp:3087"
+        ]
+       ]
+      }
+     }
+    ],
+    "unread": null,
+    "usr": "c:@N@Vats@S@Vat@F@Vat#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Cmp",
+   "place": "Vat.subject.hpp:40:35",
+   "parens": 0,
+   "op": "<=",
+   "a": {
+    "~": "Conv",
+    "place": "Vat.subject.hpp:40:35",
+    "parens": 0,
+    "src": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "dst": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "e": {
+     "~": "Name",
+     "place": "Vat.subject.hpp:40:35",
+     "parens": 0,
+     "x": "ml",
+     "what": "field",
+     "decl": "gen/Vat.subject.hpp:3087"
+    },
+    "cast": false,
+    "same": false
+   },
+   "b": {
+    "~": "Lit",
+    "place": "Vat.subject.hpp:40:41",
+    "parens": 0,
+    "value": 5000,
+    "width": 32,
+    "written": null,
+    "converted": null
+   },
+   "signed": false
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "ml",
+   "<=",
+   "FULL",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  },
+  "seen_by_laws": [],
+  "laws_self": true,
+  "said": "Vats::Vat, lines 10 to 28 of vat.h",
+  "header": "Vat.subject.hpp"
+ }
+}

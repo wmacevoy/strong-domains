@@ -1,0 +1,7 @@
+[
+ {
+  "name": "after_ready_a_pull_is_there",
+  "what": "CLAIM( after_ready_a_pull_is_there ), up to and between its loops",
+  "text": "((∀ (s'1 : Source_S), (Source.ABI.Inv (S := Source_S)) s'1 → (∃ s'2, (ready.ABI.call (S := S)) (ready.ABI.raw (S := S)) (s'1) = some ((ready.ABI.raw (S := S)), ((), s'2)) ∧ ((∃ r'3, (Source.ABI.level (S := Source_S)) s'2 = some (s'2, r'3) ∧ (r'3 ≥ 250#32)) ∧ True))) ∧ True)"
+ }
+]

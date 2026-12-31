@@ -367,15 +367,27 @@ The one rule, in each position, and what the prover holds of it today:
     model. **Not yet held**: such a value lent on inside a loop or a branch of more than one
     statement, or to a method of another class; one whose function may throw (also queue item 45's
     (l));
-  - **not yet held** (queue item 158): a domain written over a set of laws with no code (point 5).
-    Its seed is held: a claim of every instance of a template (`CLAIM_OF_EVERY`, above) reads of a
-    `T` only `<=`, and a user's proof is already made for every state that keeps the used domain's
-    laws. No C++ says "any `S` that keeps these laws" yet. A first build (a class of words with no
-    body, a function template read where `S` is that class, a class fitting by a proof from its own
-    laws) was broken twice in independent review (2026-12-31) and is not on main: both times C++
-    bound a call in the template, or the call of the template, at the fitting class to something
-    other than what was read at the laws' class (an overload, a specialization, a word's type equal
-    in width and not in C++), so a false claim was PROVED;
+  - **held in part, on a branch and not on main** (queue item 158; `prover/sample/lent`: Source, ready, Vat,
+    the two fits and prep): a domain written over a set of laws with no code (point 5). A vocabulary is a class
+    that declares its words with no body, and its claims (`from/V`: `vocabulary`); the prover writes `V.ABI`
+    and `V.Laws` of it and proves nothing, there being no code. A function template over any `S` that keeps
+    them (`over S V`) is read once, where `S` is the vocabulary, and proved once, of its laws alone. A class
+    fits (`fits S V`) by a proof that its own laws give the vocabulary's, and a user calls the function at a
+    class by naming its fit. **A vocabulary's laws are a condition, not a fact**: nothing is proved to hold of
+    any value until a class is shown to fit, and each verdict, judge.sh's count, the REVIEW line and the bundle
+    say so. A first build was broken twice in independent review (2026-12-30, 2026-12-31): both times C++
+    bound a call at the fitting class to something other than what was read at the vocabulary (an overload or
+    a specialization of the function's name, seen from some file; a word's type equal in width and not in
+    C++), and a false claim was PROVED. The second build (2026-12-31) stops refusing cases one by one and holds
+    a rule under which a different binding cannot be written, with its argument in `prover/README.md` (*Why
+    the text means at S what it means at V*): a word has exactly the vocabulary's C++ type and is the one
+    member of its name; the template does nothing with an `S` but call words on the one it is lent; so every
+    expression has one type at both; and the call of the template is the template in every file read. It is
+    held when a third independent review has attacked that argument. **Not yet held**: a user of the function
+    at two classes; a function that hands its `S` on; a word that expects something of its caller; a class
+    template over laws; a comparison of a model with the C++ at a vocabulary (there is none to compare). The
+    seed, a claim of every instance of a template (`CLAIM_OF_EVERY`, above) reading of a `T` only `<=`, is as
+    it was;
   - **held since 2026-12-30**: a refusal that says so of two domains that name each other (point 6;
     `prove.sh`: "Keg and holds name each other", in either order). An exchange across two domains
     is refused. A call that comes back into a domain is refused by point 6 until the handle is
@@ -892,8 +904,8 @@ Written after three days of changes, not before any (see below).
    limit, and the limit is found by trying. One that takes or gives another domain's value sees it
    through that domain's ABI and laws, as a part is seen (*Another domain's value*; REQ19/DOM-5): its
    own laws, and a value lent to be changed, are held since 2026-12-30 for a value lent as a
-   parameter (`prover/sample/lent`); a value given, and a domain over a set of laws with no code,
-   are not yet held (queue item 158). A call that may come back waits for the handle (*Calls, handles and threads*; queue item 53).
+   parameter (`prover/sample/lent`); a value given is not yet held, and a domain over a set of laws
+   with no code is built on a branch and waits for its review (queue item 158). A call that may come back waits for the handle (*Calls, handles and threads*; queue item 53).
 
 ## Tells
 

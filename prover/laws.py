@@ -337,9 +337,20 @@ def domain(d, out, claims=None):
     if set(names) & {c["name"] for c in claimed or []}:
         sys.exit("laws: REFUSED: %s: a claim and an owed statement of one name" % d)
     claims = "" if claimed is None else "\n".join(x for c in claimed for x in ("  /-- claimed: %s. -/" % c["what"], "  %s : %s" % (c["name"], c["text"]))) + "\n"
+    vocabulary = getattr(k, "vocabulary", False)
+    if vocabulary:      # (it has no model: said so where the text above says its model keeps these)
+        part = part.replace("A user's proof imports this, and never %s's model; that the model keeps these\nis proved once (%sLawsProof)." % (d, d),
+                            "%s is a VOCABULARY: it has no code and no model. A domain written over it is proved of these alone,\n"
+                            "and each class that fits proves them of itself (prover/fits.py)." % d)
     open(g("%sLaws.lean" % d), "w").write(part + claims + "\nend %s\n" % d)
     # (said for prove.sh, which reads no Lean: the ABI's two, each operation, each law, each claim)
     print("laws: %s: %d laws and operations" % (d, 2 + len(ops) + len(laws) + len(claimed or [])))
+    if vocabulary:
+        # A vocabulary (REQ19/DOM-5, point 5): nothing is owed of it, there being no model to keep its laws. Its
+        # ABI in neutral words is written here, as prooc.py writes a class's.
+        with naming(**tree_naming(k, by_laws=False)):
+            open(g("%s.abi" % d), "w").write(emit(k, owed_fields)[0][0][1])
+        return
     # What D sees through their laws (its Owed is of every state of each that keeps them, owed.emit_owed).
     with naming(**tree_naming(k, by_laws=True)):
         us = seen_by_laws(k.uses, k.name)

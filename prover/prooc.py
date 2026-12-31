@@ -69,6 +69,10 @@ def main():
                     help="a class with no `bool invariant() const` claims nothing of its state (for a class that cannot be changed)")
     ap.add_argument("--laws", action="append", default=[], metavar="CLASS",
                     help="a class it uses that is seen through its laws alone (gen/CLASSLaws.lean), never its model")
+    ap.add_argument("--fit", action="append", default=[], metavar="NAME:S:V",
+                    help="a fit (from/NAME: `fits S V`) by which it uses, at the class S, what is written over the vocabulary V: its model imports gen/NAMEOwed.lean, S's ABI as V's")
+    ap.add_argument("--vocabulary", action="store_true",
+                    help="the class is a vocabulary: a set of laws with no code (its words declared, no body); its tree alone is written")
     ap.add_argument("--laws-self", action="store_true",
                     help="the class has laws: write its ABI and what it owes said of that ABI too (laws.py)")
     ap.add_argument("-o", "--out", default="prover/gen")
@@ -80,6 +84,7 @@ def main():
 
     OPTIONS["no_invariant"] = args.invariant_may_be_absent
     OPTIONS["only"] = set(args.only.split(",")) if args.only else None
+    OPTIONS["vocabulary"] = args.vocabulary
     OPTIONS["defined"] = args.defined
     OPTIONS["stands"] = args.stands
     OPTIONS["includes"] = args.includes
@@ -175,6 +180,9 @@ def main():
             if wanted and args.as_name:
                 k.name = args.as_name       # the Lean names and the files; the C++ is written with k.qual
             k.seen_by_laws = list(args.laws)        # what it sees through their laws alone, and whether it has laws: in the tree
+            if args.fit and (not wanted or named_as(spaces_of(c), c.spelling, wanted)):
+                k.fits = [f.split(":")[0] for f in args.fit]             # (REQ19/DOM-5, point 5) the fits its model imports: in the tree
+                k.fit_at = {f.split(":")[2]: f.split(":")[1] for f in args.fit}     # and, of each vocabulary, the class it uses what is over it at
             k.laws_self = args.laws_self
             k.said, k.header = said, header         # what it was read from, as the model says it; what the comparison's C++ includes
             tree = treefile.write(k)

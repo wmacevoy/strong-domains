@@ -562,6 +562,29 @@ def made_from(c):
     return (t if t is not None else c).get_usr()
 
 
+# (REQ19/DOM-5, point 5) Of each function of the set written over a vocabulary V, by the name it is proved under: (V,
+# the class the domain whose claims these are uses it at, by a fit it names; None where it names none). claims.py sets it.
+OVER = {}
+
+
+def over_at(s, f, classes):
+    """Refused: a call of a function written over a vocabulary V that is lent an object of a class other than V, or
+    than the class S whose fit the domain names. At V it is the claim of every source; at S it is had by S's fit; at
+    any other class nothing shown here says its laws hold."""
+    if f not in OVER:
+        return
+    v, at = OVER[f]
+    for p in s.referenced.get_arguments():
+        t = p.type.get_canonical()
+        t = t.get_pointee().get_canonical() if t.kind == TK.LVALUEREFERENCE else t
+        named = classes.get(t.get_declaration().get_usr()) if t.kind == TK.RECORD else None
+        if t.kind == TK.RECORD and named not in (v, at):
+            refuse(s, "a call of `%s`, written over the vocabulary %s, at the class %s: what is proved of it is of every S "
+                      "that keeps %s's laws, and a claim has it at a class only by that class's fit, which the domain "
+                      "whose claims these are names (its from/ file: `uses N`, N a `fits %s %s`)"
+                      % (f, v, named or t.spelling, v, named or t.spelling, v))
+
+
 def read(tu, source, klass, classes=None, functions=None):
     """Each CLAIM( name ) of the file `source` (not of what it includes), read: a list of Proof.
     `klass` is the name the domain whose file this is is proved under. The proof is of a set of
@@ -754,6 +777,7 @@ class ProofReader:
                 refuse(e, "a call of `%s`, which is not a function of the set proved before this file (%s), as C++ "
                           "binds it" % (e.referenced.spelling, self.set_names()))
             params = list(e.referenced.get_arguments())
+            over_at(e, self.functions[f], self.classes)
             return self.made(CallFn(self.functions[f], [self.lent(a, p, made) for a, p in zip(e.get_arguments(), params)]), e, *self.callee(e)), t
         if e.kind == K.CALL_EXPR:
             m, obj = self.method(e)
@@ -973,6 +997,7 @@ class ProofReader:
         if f not in self.functions:
             refuse(s, "a call of `%s`, which is not a function of the set proved before this file (%s), as C++ binds it"
                       % (s.referenced.spelling, self.set_names()))
+        over_at(s, self.functions[f], self.classes)
         return self.made(CallDo(self.functions[f], args, lent, objects=lent_objs, void=s.referenced.result_type.get_canonical().kind == TK.VOID), s, *self.callee(s))
 
     # conditions ---------------------------------------------------------------------------------

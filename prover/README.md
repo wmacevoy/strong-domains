@@ -1704,9 +1704,90 @@ No word declares the set: the namespace is the declaration.
   that name each other** (each `uses` the other) are refused by prove.sh, saying so (REQ19/DOM-5, point 6).
   The samples are `sample/lent` (Keg; holds and its user serves; pull and its user pair), and their red cases
   say REQ19/DOM-5 (`test_prooc.py`).
-- **A domain over a set of laws with no code** (REQ19/DOM-5, point 5) is **not yet held** (queue item 158). A
-  first build was broken twice in independent review (2026-12-31) and is not here: C++ bound a call at the
-  fitting class to something other than what was read at the laws' class.
+- **A domain over a set of laws with no code** (since 2026-12-30; REQ19/DOM-5, point 5; `sample/lent`: Source, ready,
+  Vat, Keg_fits_Source, Vat_fits_Source, prep). Three words of `from/NAME`:
+  - `FILE vocabulary NS::V`, and `laws`: **a vocabulary**. Its class declares its words, each a public `noexcept`
+    method with no body, one constructor, private, of nothing and never written (`private: V();`; `= delete` is
+    refused, since C++17 still makes one by `V v{}`), and nothing else (no field, invariant, static or friend; a word that says
+    `pre` or `post` is refused, not yet). Its claims file
+    says what is claimed of them. `gen/VLaws.lean` is written as a class's is (`V.ABI`, with no constructor, and
+    `V.Laws`: what each word's declaration owes, and each claim), and compiled where only it is. It has no model:
+    nothing is proved of it, compared or run (`VOCABULARY V: ... conditions, not facts ...`). The text is C++17 (no concept).
+    A definition of its constructor, destructor or a word, in any file read for it or for a domain that reaches
+    it, is refused (`over.py --sweep`). That does not say no value of V can be made: C++ makes one from bytes
+    (`std::bit_cast`) in code that is not read. What is true: its laws are conditions, and nothing is proved to
+    hold of any value until a class is shown to fit.
+  - `over S V`, of a function that says `uses V`: **a domain written over V**, `template <class S> R f( ... S& s ... )`.
+    It is proved once, of V's laws alone, so it is read once, where S is V: `over.py` writes its file again with
+    the template's head taken out and each `S` the name of V's class (`gen/NAME.over.hpp`), and that is read as a
+    function lent a value of V is. Its model, what it owes, its claims and its laws are over every state that keeps
+    V's laws (`∀ (V_S : Type) [V.ABI V_S] [V.Laws V_S]`), in a stage where no class is, and each of its verdicts
+    says so: `PROVED NAME, for every S that keeps V's laws (no S is shown here to keep them): ...`. Refused
+    (`over.py`): another function of its name anywhere in the translation unit its file makes (an overload, a
+    specialization, an explicit instantiation, a using-declaration), and a text at V that does not compile.
+    That the function means at each S that fits what its text means at V is argued below (*Why the text means at
+    S what it means at V*), and what the argument needs is refused where it fails. There
+    is no code at V, so its model is NOT COMPARED with the C++ and its claims are NOT RUN, and both are said.
+  - `fits S V`, `uses S`, `uses V`, a name of its own (`S_fits_V`): **that the class S fits V**. `fits.py` writes what is
+    owed from the two trees (`gen/NAMEOwed.lean`): S's ABI as V's, each word of V bound to S's own of that name
+    (refused where S lacks one), and V's laws of it, over every state of S that keeps S's laws.
+    Before that, Clang is asked of the C++ itself (`fits.py`, `exactly`): each word of V is, in S, the one member of
+    its name, a public method of S's own, not static, virtual or a template, of exactly V's C++ type (the canonical
+    type of each parameter and of the result, so `unsigned long` is not `unsigned long long`; const; the reference
+    qualifier; `noexcept`; no default argument), and S has no base class.
+    Its proof (`proofs/NAMEProof.lean`) is checked where only the laws of S and of V are, and audited (`FITS NAME`).
+    When it is proved, what it was proved of is written by content (`build/NAME.fitted`, taken away when the proof
+    starts): a user in another run of prove.sh (`PROVE_AFTER`, judge.sh's runs side by side) takes the fit only
+    by that mark, and is refused where the fit failed, was not run, or was proved of other texts.
+  - **A user at a class** (since 2026-12-31; `sample/lent/prep.h`, `from/prep`: `uses Vat`, `uses ready`,
+    `uses Vat_fits_Source`; no new word). A domain that calls a function written over V with a value of a class
+    S names S's fit (`uses N`, from/N: `fits S V`), which must be proved earlier in the same run. The function
+    is then read for that user as the same text with S that class (`over.py --at`, under build/), the call is
+    held to bind, where the user's file stands, to the template at its own place and to no other function of
+    its name (`subject.py`, `over.py --seen-from`), and the user's model imports what is owed of the fit
+    (`gen/NOwed.lean`: S's ABI as V's), so the function's laws, said over V, are had at S's state. Its stage
+    holds the laws of S, of the function and of V, and what is owed of the fit; never a model or the fit's
+    proof. Its model is NOT COMPARED (the function has no model at a class to plug in; not yet); its claims
+    do run small, on the real C++. Every file read for the user, its claims file too, is swept (`over.py --sweep`, below).
+    Refused: no fit named for V; a fit not proved in the run; more than one fit
+    for V (not yet); a call at another class; a claim that calls the function at a class the domain names no
+    fit for.
+  **Why the text means at S what it means at V** (2026-12-31, after two reviews that each PROVED a false claim by
+  making C++ bind a call differently at S; an argument to attack, each step held by a refusal). The function is
+  proved of its text read where S is V. It runs where S is a class that fits. The two mean the same because:
+  (1) *A word has one type.* `fits` holds, by Clang's canonical types and not by widths, that each word of V is
+  in S the one member of its name, with exactly V's type (above). So `s.word( args )` has the same type and the
+  same value category at S as at V, when its arguments do.
+  (2) *The template does nothing with an S but call words on the one it is lent* (`over.py`, `only_words`). `S` is
+  spelled only as a parameter's type, `S&` or `const S&`. A lent parameter is named only as the object of a call
+  of a word (`s.word( ... )`): not handed on, copied, measured, its address taken, in a type (`decltype`), in a
+  lambda, or by a macro (no macro is used in the function at all).
+  (3) *So every expression has the same type at V and at S,* by induction on the text: an expression that names
+  no lent value does not depend on S, and C++ binds it where the template is written, as it binds the text read;
+  one that does is a word call (1), or is built from such by an operator or a call. Every expression that holds a
+  word call is held to be of an arithmetic type or void, and every argument of a call that holds one to be
+  arithmetic too. So an operator on them is the language's own, and a call's candidates are those found where
+  the template is written: lookup by an argument's type, which C++ does again where the template is used, adds
+  nothing for arithmetic types. The same candidates and the same argument types choose the same function.
+  (4) *The call of the template is the template.* In every file read for a domain that reaches the function (its
+  own file and its claims file; the function's; the vocabulary's; a fit's two classes), each declaration named as
+  the function is the template at its own place, and each call of that name is bound to it, by Clang's own name
+  of the declaration (its USR): an overload, a specialization, an explicit instantiation or a using-declaration
+  of the name is refused, and no two names of `from/` may be that function.
+  **Not covered by the argument, and said:** code that is not read (it can make a V from bytes, or specialize
+  the template in a file no proved domain includes); a function the template calls with arithmetic arguments is
+  bound alike at V and at S, and what that function is, is the prover's ordinary question of a call (two names
+  of `from/` that are overloads of one name, not over a vocabulary, are not refused by this rule).
+  **The trust base of a vocabulary.** A vocabulary's claims file is a set of conditions, witnessed only by a
+  fit. Nothing checks that they can be kept at all: a vocabulary whose laws contradict each other proves
+  anything written over it, and the lines say PROVED, for every S that keeps them. What makes that harmless is
+  that nothing of it reaches a real object except through a `fits` proved in the run, and a fit is a proof,
+  from the laws of a class whose model keeps them, that the conditions hold of that class: no class fits a
+  contradiction. judge.sh's count says how many of its PROVED are on such a condition, and the REVIEW line and
+  the bundle of each say it.
+  **Not yet:** a user of such a function at two classes; a function over a vocabulary that hands its S on;
+  a vocabulary's word that expects something (`pre`), may throw, or takes or gives another domain's value; a
+  class template or a function over more than one vocabulary; a fit of a class whose ABI is lent another's value.
 - **An exchange** is a member of its ends' domain, since its claims name both: two ends (and their
   codec) of two namespaces, or of none, are refused.
 - **The comparison is a test, not a proof.** It runs the model beside the C++, so it needs each used

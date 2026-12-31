@@ -1,0 +1,357 @@
+{
+ "tree": 2,
+ "class": "ready",
+ "klass": {
+  "~": "Klass",
+  "name": "ready",
+  "qual": "Prime::ready",
+  "place": "ready.subject.hpp:42:13",
+  "decl": "gen/ready.subject.hpp:3080",
+  "is_function": true,
+  "fields": [],
+  "field": {
+   "~": "dict",
+   "items": []
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 0,
+    "name": "call",
+    "const": true,
+    "public": true,
+    "result": null,
+    "place": "ready.subject.hpp:42:13",
+    "decl": "gen/ready.subject.hpp:3080",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "source",
+       {
+        "~": "ClassT",
+        "#": 1,
+        "k": {
+         "~": "Klass",
+         "#": 2,
+         "name": "Source",
+         "qual": "Flow::Source",
+         "place": "ready.subject.hpp:26:7",
+         "decl": "gen/ready.subject.hpp:2732",
+         "is_function": false,
+         "fields": [],
+         "field": {
+          "~": "dict",
+          "items": []
+         },
+         "constants": {
+          "~": "dict",
+          "items": []
+         },
+         "constant_usrs": {
+          "~": "dict",
+          "items": []
+         },
+         "methods": [
+          {
+           "~": "Method",
+           "#": 3,
+           "name": "level",
+           "const": true,
+           "public": true,
+           "result": {
+            "~": "Int",
+            "width": 32,
+            "signed": false,
+            "is_bool": false
+           },
+           "place": "ready.subject.hpp:29:12",
+           "decl": "gen/ready.subject.hpp:2791",
+           "params": [],
+           "declared": [],
+           "lengths": {
+            "~": "dict",
+            "items": []
+           },
+           "lent": [],
+           "borrowed": [],
+           "body": null,
+           "pre": [],
+           "tested": false,
+           "fuel": false,
+           "post": [],
+           "rec": false,
+           "throws": false,
+           "world": false,
+           "ends": false,
+           "words": [],
+           "inits": [],
+           "unread": null,
+           "usr": "c:@N@Flow@S@Source@F@level#1",
+           "dtor": false,
+           "throws_said": null
+          },
+          {
+           "~": "Method",
+           "#": 4,
+           "name": "fill",
+           "const": false,
+           "public": true,
+           "result": null,
+           "place": "ready.subject.hpp:31:8",
+           "decl": "gen/ready.subject.hpp:2855",
+           "params": [],
+           "declared": [],
+           "lengths": {
+            "~": "dict",
+            "items": []
+           },
+           "lent": [],
+           "borrowed": [],
+           "body": null,
+           "pre": [],
+           "tested": false,
+           "fuel": false,
+           "post": [],
+           "rec": false,
+           "throws": false,
+           "world": false,
+           "ends": false,
+           "words": [],
+           "inits": [],
+           "unread": null,
+           "usr": "c:@N@Flow@S@Source@F@fill#",
+           "dtor": false,
+           "throws_said": null
+          }
+         ],
+         "public": [
+          {
+           "~": "ref",
+           "to": 3
+          },
+          {
+           "~": "ref",
+           "to": 4
+          }
+         ],
+         "gives": {
+          "~": "dict",
+          "items": []
+         },
+         "uses": {
+          "~": "dict",
+          "items": []
+         },
+         "ctors": [],
+         "factories": [],
+         "only": true,
+         "handles": {
+          "~": "set",
+          "items": []
+         },
+         "inv": null,
+         "inv_words": [],
+         "vocabulary": true,
+         "usr": "c:@N@Flow@S@Source"
+        },
+        "at": null,
+        "qual": "Flow::Source",
+        "ga": ""
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "source"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [
+     "source"
+    ],
+    "borrowed": [
+     "source"
+    ],
+    "body": {
+     "~": "Block",
+     "place": "ready.subject.hpp:43:1",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "ready.subject.hpp:44:3",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "ready.subject.hpp:44:8",
+        "parens": 0,
+        "op": "<",
+        "a": {
+         "~": "OtherCall",
+         "place": "ready.subject.hpp:44:8",
+         "parens": 0,
+         "obj": "source",
+         "klass": {
+          "~": "ref",
+          "to": 1
+         },
+         "method": {
+          "~": "ref",
+          "to": 3
+         },
+         "args": [],
+         "fn": false,
+         "field": false,
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "obj",
+            "gen/ready.subject.hpp:3101"
+           ]
+          ]
+         }
+        },
+        "b": {
+         "~": "Lit",
+         "place": "ready.subject.hpp:44:25",
+         "parens": 0,
+         "value": 250,
+         "width": 32,
+         "written": "250",
+         "converted": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "LocalDo",
+        "place": "ready.subject.hpp:44:31",
+        "parens": 0,
+        "x": "source",
+        "klass": {
+         "~": "ref",
+         "to": 1
+        },
+        "method": {
+         "~": "ref",
+         "to": 4
+        },
+        "args": [],
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "x",
+           "gen/ready.subject.hpp:3101"
+          ]
+         ]
+        }
+       },
+       "other": null
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "source",
+     ".",
+     "level",
+     "(",
+     ")",
+     "<",
+     "250",
+     ")",
+     "source",
+     ".",
+     "fill",
+     "(",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Prime@F@ready#&$@N@Flow@S@Source#",
+    "dtor": false,
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "source",
+       "gen/ready.subject.hpp:3101"
+      ]
+     ]
+    }
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 0
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": [
+    [
+     "Source",
+     {
+      "~": "ref",
+      "to": 2
+     }
+    ]
+   ]
+  },
+  "ctors": [],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": null,
+  "inv_words": [],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  },
+  "seen_by_laws": [
+   "Source"
+  ],
+  "laws_self": true,
+  "said": "Prime::ready, lines 15 to 18 of ready.over.hpp",
+  "header": "ready.subject.hpp"
+ }
+}

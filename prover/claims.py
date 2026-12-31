@@ -524,6 +524,10 @@ def main():
             if usr is not None:
                 (functions if kind == "function" else classes)[usr] = name
         claims_reader.no_specializations(tu, set(classes) | set(functions))
+        # (REQ19/DOM-5, point 5) each function written over a vocabulary, and the class this domain uses it at, by a fit
+        for name, k in trees.items():
+            for v in (u for u in abi_names(k) if u in trees and getattr(trees[u], "vocabulary", False)) if k.is_function else ():
+                claims_reader.OVER[name] = (v, getattr(trees[args.klass], "fit_at", {}).get(v))
         read = claims_reader.read(tu, args.source, args.klass, classes, functions)
     except claims_reader.Refused as e:
         sys.exit("proofs: REFUSED: %s" % e)
@@ -543,7 +547,9 @@ def main():
             laws.append(u)
     proofs = len(read)
     # (a domain whose ABI is lent another's values: its ABI and laws are over a state of that one too, cxxtypes.abi_names)
-    over = {u: abi_names(trees[u]) for u in laws if u in trees and abi_names(trees[u])}
+    # (REQ19/DOM-5, point 5: of what is written over a vocabulary V, which the class uses at a class S by S's fit: of S)
+    at = getattr(trees[args.klass], "fit_at", {})
+    over = {u: [at.get(d, d) for d in abi_names(trees[u])] for u in laws if u in trees and abi_names(trees[u])}
     for u, ds in over.items():
         for d in ds:
             if d not in laws:

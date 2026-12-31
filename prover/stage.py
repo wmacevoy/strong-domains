@@ -32,13 +32,21 @@ STAGES = ("model", "owed", "laws", "compare")
 def written(k, stage, steps=2000):
     """What the stage writes of the tree k: [(file name, text)]. `said`, what the model says it was read
     from, and `header`, what the comparison's C++ includes, are the tree's (prooc.py puts them there)."""
+    if getattr(k, "vocabulary", False):
+        return []       # (REQ19/DOM-5, point 5) a vocabulary has no code: no model, nothing owed of one, nothing to compare (its laws: laws.py --domain)
     if stage in ("model", "owed"):
         with naming(**tree_naming(k, by_laws=True)):       # the model and what is owed: each such domain by its laws
             return [(k.name + "Model.lean", emit_model(k, k.said))] if stage == "model" else \
                    [(k.name + "Owed.lean", emit_owed(k, k.said))]
+    # (REQ19/DOM-5, point 5) what is written over a vocabulary, which has no code and no model: there is no real
+    # thing to plug in or to run, so no CInstance and no comparison is written of it (prove.sh says NOT COMPARED)
+    # (and what uses, at a class by its fit, what is written over one: that one has no model to plug in)
+    no_model = any(getattr(u, "vocabulary", False) for u in k.uses.values()) or bool(getattr(k, "fits", ()))
     with naming(**tree_naming(k, by_laws=False)):      # the comparison runs the real thing: each such domain's model, as its ABI
         if stage == "laws":
-            return laws.emit(k, owed_fields)[0] if k.laws_self else []
+            return [f for f in laws.emit(k, owed_fields)[0] if not (no_model and f[0].endswith("Instance.lean"))] if k.laws_self else []
+        if stage == "compare" and no_model:
+            return []
         if stage == "compare":
             return [(k.name + "Diff.lean", "".join("import %sInstance\n" % u for u in k.seen_by_laws) +
                      (emit_diff_lean_generic(k) if k.generic else emit_diff_lean(k))),

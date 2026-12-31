@@ -321,6 +321,9 @@ def bound_as_it_stands(index, out, chunks, flags, what, own, compiled=True):
                 usr = rr.canonical.get_usr()
                 return usr.startswith("c:@") and usr == rs.canonical.get_usr()
             mapped = source(rr.location.offset)
+            # (REQ19/DOM-5, point 5) a function written over a vocabulary, carried as its text at a class that fits
+            # (over.py): where the user stands, the call binds to the template, at its own place in its own file
+            mapped = over_at().get(mapped, mapped)
             return mapped is not None and placed(rs, mapped)
         if in_system(rr.location):
             usr = rr.canonical.get_usr()
@@ -375,6 +378,18 @@ def bound_as_it_stands(index, out, chunks, flags, what, own, compiled=True):
                                   "bound there to %s)" % (what, rr.spelling if rr is not None else x.spelling, who,
                                   os.path.basename(path), line, "%s:%d" % (os.path.basename(rs.location.file.name), rs.location.line)
                                   if rs is not None and rs.location.file else "nothing"))
+
+
+def over_at():
+    """Of each function used that is written over a vocabulary (`--uses-option U:over:FILE`, over.py's note of
+    where the function's name stands): its place in the text carried, to its place in the template's file."""
+    import json
+    out = {}
+    for theirs in OPTIONS.get("of", {}).values():
+        if theirs.get("over"):
+            note = json.load(open(theirs["over"]))
+            out[tuple(note["at"])] = tuple(note["real"])
+    return out
 
 
 def declaration_in(cursor, path, offset, kind, name):

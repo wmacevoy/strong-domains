@@ -47,7 +47,7 @@ def from_lines(name):
 def namespace_of(name):
     """As prove.sh's domain_of: the namespace from/NAME's first line names, `::imp` inside; "" if none."""
     w = (from_lines(name) or [""])[0].split()
-    if len(w) < 3 or w[1] not in ("class", "function") or "::" not in w[2]:
+    if len(w) < 3 or w[1] not in ("class", "function", "vocabulary") or "::" not in w[2]:
         return ""
     q = re.sub(r"::imp(::.*)?$", "", w[2].rsplit("::", 1)[0])
     return "" if q == "imp" else q

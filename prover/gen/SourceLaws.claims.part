@@ -1,0 +1,7 @@
+[
+ {
+  "name": "a_filled_source_holds_a_pull",
+  "what": "CLAIM( a_filled_source_holds_a_pull ), up to and between its loops",
+  "text": "((∀ (s'1 : S), (Source.ABI.Inv (S := S)) s'1 → (∃ s'2, (Source.ABI.fill (S := S)) s'1 = some (s'2, ()) ∧ ((∃ r'3, (Source.ABI.level (S := S)) s'2 = some (s'2, r'3) ∧ (r'3 ≥ 250#32)) ∧ True))) ∧ True)"
+ }
+]

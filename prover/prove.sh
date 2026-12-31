@@ -63,11 +63,11 @@ stage=""; tstage=""; hides=""; trap 'rm -rf $stage $tstage' EXIT
 # (the principal, 2026-12-30: "G is the drift with a new name").
 domain_of() {
     [ -f "from/$1" ] || return 0
-    awk 'NR == 1 && ($2 == "class" || $2 == "function") && $3 ~ /::/ { q = $3; sub(/::[^:]*$/, "", q); sub(/::imp(::.*)?$/, "", q); if (q != "imp") print q }' "from/$1"
+    awk 'NR == 1 && ($2 == "class" || $2 == "function" || $2 == "vocabulary") && $3 ~ /::/ { q = $3; sub(/::[^:]*$/, "", q); sub(/::imp(::.*)?$/, "", q); if (q != "imp") print q }' "from/$1"
 }
 # cxx_of NAME: its C++ name as from/NAME spells it (`Post::Sender`), or NAME
 cxx_of() {
-    { [ -f "from/$1" ] && awk -v n="$1" 'NR == 1 && ($2 == "class" || $2 == "function") { print $3; f = 1 } END { if (!f) print n }' "from/$1"; } || echo "$1"
+    { [ -f "from/$1" ] && awk -v n="$1" 'NR == 1 && ($2 == "class" || $2 == "function" || $2 == "vocabulary") { print $3; f = 1 } END { if (!f) print n }' "from/$1"; } || echo "$1"
 }
 MODULES="Model Owed Proof ClaimsOwed ClaimsProof Laws Instance LawsOwed LawsProof Exchange"
 # stage_compiled N: what build/ holds compiled of N, into the stage (of a member proved before in this run, or of
@@ -131,7 +131,17 @@ staged() {
         [ "$n" = "$sc" ] || stage_compiled "$n"     # (a member proved before it in this run; its own are made there, or are a hit's)
     done
     # (what it uses, from/'s; and what its claims name of another domain, as claims.py wrote: gen/CClaims.uses)
-    for u in $( [ ! -f "from/$sc" ] || sed -n 's/^uses //p' "from/$sc" ) $( [ ! -f "claims/$sc.claims.cpp" ] || [ ! -f "gen/${sc}Claims.uses" ] || sed -n 's/Laws$//p' "gen/${sc}Claims.uses" ); do
+    # (REQ19/DOM-5, point 5) and of a fit it names (`uses N`, N a `fits S V`), what is owed of it (gen/NOwed.lean: S's ABI
+    # as V's), never its proof; and of what it uses that is written over a vocabulary V, V's laws, which that one's are said in
+    fitsin=""; sover=""
+    for u in $( [ ! -f "from/$sc" ] || sed -n 's/^uses //p' "from/$sc" ); do
+        [ ! -f "from/$u" ] || sover="$sover $(sed -n 's/^over [^ ]* //p' "from/$u")"
+    done
+    for u in $( [ ! -f "from/$sc" ] || sed -n 's/^uses //p' "from/$sc" ) $sover $( [ ! -f "claims/$sc.claims.cpp" ] || [ ! -f "gen/${sc}Claims.uses" ] || sed -n 's/Laws$//p' "gen/${sc}Claims.uses" ); do
+        if [ -f "from/$u" ] && [ "$(awk 'NR == 1 { print $1 }' "from/$u")" = fits ] && [ "$u" != "$sc" ]; then
+            [ -f "build/${u}Owed.olean" ] || { echo "FAIL: $sc: it uses the fit $u, which is not proved in this run"; exit 1; }
+            cp "gen/${u}Owed.lean" "$stage/gen/"; cp "build/${u}Owed.olean" "$stage/build/"; fitsin="$fitsin $u"; continue
+        fi
         case " $outside " in *" $u "*) continue ;; esac
         case " $members " in *" $u "*) continue ;; esac
         { [ -f "build/${u}Laws.olean" ] && grep -q '^laws$' "from/$u"; } \
@@ -372,6 +382,7 @@ prove_exchange() {
     unstage
 }
 files=""       # --file NAME=FILE of each domain read so far in this run (claims.py)
+fitted=""      # each fit (from/N: `fits S V`) proved so far in this run (REQ19/DOM-5, point 5): a later domain may name it
 before=""      # each domain proved so far in this run, NAME:CXXNAME:KIND: a proof file of a later one may use it
 # PROVE_AFTER="A B ...": the classes proved before these in this run, in that order, by other runs of this
 # script (judge.sh's, side by side): their entries in files and before, as the loop below makes them,
@@ -382,6 +393,13 @@ for c in $PROVE_AFTER; do
     kind=""; cname=""
     if [ -f "from/$c" ]; then
         read -r rel kind cname < "from/$c"
+        # (`fits S V`: no class of the set; a user of what is over V names it. Proved by another run of this script: taken
+        # only by its mark, which says of what texts, and is not there when it failed)
+        if [ "$rel" = fits ]; then
+            { [ -f "build/$c.fitted" ] && [ "$(fit_mark "$c" "$kind" "$cname")" = "$(cat "build/$c.fitted")" ]; } && fitted="$fitted $c"
+            continue
+        fi
+        [ "$kind" != vocabulary ] || kind=class     # (a vocabulary: to what comes after, a class with laws)
         [ "$kind" = class ] || { [ "$kind" = function ] && [ -n "$cname" ]; } || cname="$c"
         source="$SUBJECT/$rel"
     else
@@ -390,6 +408,97 @@ for c in $PROVE_AFTER; do
     files="$files --file $c=$source"
     before="$before $c:${cname:-$c}:${kind:-class}"
 done
+# over_reach NAME (REQ19/DOM-5, point 5): of NAME and all it uses, and they use, each function written over a
+# vocabulary (`--no-other NS::f@FILE`) and each vocabulary (`--no-definition NS::V`): what no unit read for NAME may
+# hold another function of that name, or a definition of a member, of (swept, below). And no two names of from/ are
+# one such function.
+over_reach() {
+    o_seen=""; o_todo=$1; o_flags=""
+    while [ -n "$o_todo" ]; do
+        o_n=${o_todo%% *}; case "$o_todo" in *" "*) o_todo=${o_todo#* } ;; *) o_todo="" ;; esac
+        case " $o_seen " in *" $o_n "*) continue ;; esac
+        o_seen="$o_seen $o_n"; [ -f "from/$o_n" ] || continue
+        read -r o_rel o_kind o_cn < "from/$o_n"
+        if [ "$o_rel" = fits ]; then o_todo="$o_todo $o_kind $o_cn"; continue; fi
+        o_todo="$o_todo $(sed -n 's/^uses //p' "from/$o_n" | tr '\n' ' ')"
+        [ "$o_kind" != vocabulary ] || o_flags="$o_flags --no-definition $o_cn"
+        if grep -q '^over ' "from/$o_n"; then
+            [ "$(awk -v n="$o_cn" 'FNR == 1 && $2 == "function" && $3 == n' from/* | wc -l)" = 1 ] \
+                || { echo "FAIL: $1: more than one name of from/ is the function $o_cn, which is written over a vocabulary: no other function of its name may be in the run's set" >&2; return 1; }
+            o_flags="$o_flags --no-other $o_cn@$SUBJECT/$o_rel"
+        fi
+    done
+    echo "$o_flags"
+}
+# swept NAME UNIT [--plain FLAGS...]: UNIT, a file read for NAME, holds nothing over_reach forbids (over.py --sweep, by
+# Clang's own name of each declaration and of what each call is bound to).
+swept() {
+    s_n=$1; s_unit=$2; shift 2
+    s_flags=$(over_reach "$s_n") || exit 1
+    [ -n "$s_flags" ] || return 0
+    "$PYTHON" "$home/over.py" --sweep "$s_unit" $s_flags -I"$SUBJECT" "$@" >/dev/null \
+        || { echo "FAIL: $s_n: $s_unit holds what no file read beside a vocabulary may (over.py, above)"; exit 1; }
+}
+# fit_mark NAME S V: what a fit was proved of, by content: the mark build/NAME.fitted is this, written when the fit
+# is proved and taken away when its proof starts, so a user in another run of this script (PROVE_AFTER) takes no
+# fit that failed, or was proved of other texts.
+fit_mark() {
+    sha256sum "from/$1" "gen/${1}Owed.lean" "proofs/${1}Proof.lean" "build/${1}Owed.olean" "build/${1}Proof.olean" "gen/$2.abi" "gen/${2}Laws.lean" "gen/$3.abi" "gen/${3}Laws.lean" 2>&1
+}
+
+# prove_vocabulary V FILE NAME (REQ19/DOM-5, point 5; from/V: `FILE vocabulary NAME`, and `laws`): a vocabulary is a set
+# of laws with no code. Its class declares its words (no body anywhere: reader.py), and its claims file says what
+# is claimed of them. Its ABI and laws are written as a class's are (gen/VLaws.lean), and compiled where only they
+# are; there is no model, so nothing is proved of it, compared or run: a domain written over it (`over S V`) is
+# proved of its laws alone, and each class that fits (`fits S V`) proves them of itself.
+prove_vocabulary() {
+    v=$1; vsrc=$2; vname=$3
+    [ "$(grep -c . "from/$v")" -eq 2 ] && grep -q '^laws$' "from/$v" || { echo "FAIL: $v: from/$v says other than \`FILE vocabulary NAME\` and \`laws\`: a vocabulary is its laws"; exit 1; }
+    [ -f "claims/$v.claims.cpp" ] || { echo "FAIL: $v: a vocabulary with no claims file (claims/$v.claims.cpp): its laws are what it is"; exit 1; }
+    swept "$v" "$vsrc"
+    "$PYTHON" "$home/prooc.py" "$vsrc" --class "$vname" --as "$v" --vocabulary --laws-self --invariant-may-be-absent -o gen >/dev/null
+    vflags=$(claims_flags "$v")
+    "$CXX" -std=c++17 -fsyntax-only -Wall -Wextra -Werror $vflags -Imodel -I"$home/model" ${SUBJECT:+-I"$SUBJECT"} "claims/$v.claims.cpp" || { echo "FAIL: $v: claims/$v.claims.cpp does not compile"; exit 1; }
+    swept "$v" "claims/$v.claims.cpp" --plain $vflags -Imodel -I"$home/model"
+    # (its claims name its own words alone: no other domain is handed to the reader)
+    "$PYTHON" "$home/claims.py" "claims/$v.claims.cpp" --class "$v" --named "$vname" --file "$v=$vsrc" $vflags -Imodel -I"$home/model" ${SUBJECT:+-I"$SUBJECT"} -o gen >/dev/null || { echo "FAIL: $v: claims/$v.claims.cpp is not read"; exit 1; }
+    vlawn=$("$PYTHON" "$home/laws.py" --domain "$v" --claims "claims/$v.claims.cpp" -o gen) || { echo "FAIL: $v: its laws are not written"; exit 1; }
+    vlawn=$(echo "$vlawn" | sed -n 's/^laws: .*: \([0-9]*\) laws and operations$/\1/p')
+    [ -z "$READ_ONLY" ] || { echo "READ $v"; return 0; }
+    staged "$v"
+    sealed_lean "build/${v}Laws.olean" "gen/${v}Laws.lean" || { echo "FAIL: $v: gen/${v}Laws.lean does not compile"; exit 1; }
+    echo "VOCABULARY $v: $vlawn laws and words over its ABI (gen/$v.abi): conditions, not facts. It has no code; nothing is proved of it, nor of any value, until a class is shown to keep its laws (a \`fits\`)"
+    echo "ALONE $v: its Lean ran where only these were: the domain ${sd:-$v} (${members# }), in full${outside:+; the laws alone of$outside}; and the prover's library"
+    unstage
+}
+# prove_fits NAME S V (REQ19/DOM-5, point 5; from/NAME: `fits S V`, `uses S`, `uses V`): that the class S keeps the laws
+# of the vocabulary V. What is owed is generated (fits.py: gen/NAMEOwed.lean, S's ABI as V's and V's laws of it, over
+# every state of S that keeps S's laws); its proof (proofs/NAMEProof.lean) is checked where only the laws of S and of
+# V are, and audited as any other. What is proved once over V is then proved of S.
+prove_fits() {
+    n=$1; fs=$2; fv=$3
+    [ "$(cat "from/$n")" = "$(printf 'fits %s %s\nuses %s\nuses %s' "$fs" "$fv" "$fs" "$fv")" ] \
+        || { echo "FAIL: $n: from/$n says other than \`fits S V\`, \`uses S\`, \`uses V\`"; exit 1; }
+    [ -n "$READ_ONLY" ] || for u in $fs $fv; do case " $before " in *" $u:"*) ;; *) echo "FAIL: $n: it uses $u, which is not proved yet in this run: name $u before it"; exit 1 ;; esac; done
+    read -r fsrel _ < "from/$fs"; read -r fvrel _ < "from/$fv"
+    "$PYTHON" "$home/fits.py" "$n" "$fs" "$fv" --s-file "$SUBJECT/$fsrel" --v-file "$SUBJECT/$fvrel" --s-cxx "$(cxx_of "$fs")" --v-cxx "$(cxx_of "$fv")" -I"$SUBJECT" -o gen >/dev/null || { echo "FAIL: $n: $fs does not fit $fv as it is declared (fits.py, above)"; exit 1; }
+    swept "$n" "$SUBJECT/$fsrel"; swept "$n" "$SUBJECT/$fvrel"
+    [ -z "$READ_ONLY" ] || { echo "READ $n"; return 0; }
+    rm -f "build/$n.fitted"
+    staged "$n"
+    sealed_lean "build/${n}Owed.olean" "gen/${n}Owed.lean" || { echo "FAIL: $n: $fs does not fit $fv: a word of $fv is not $fs's of that name, type for type (gen/${n}Owed.lean)"; exit 1; }
+    [ -f "proofs/${n}Proof.lean" ] || { echo "FAIL: $n: no proof that $fs's laws give $fv's (proofs/${n}Proof.lean)"; exit 1; }
+    fixed=$(fixed_of "build/${n}Proof.olean")
+    allowed "proofs/${n}Proof.lean" "$n"
+    sealed_lean "build/${n}Proof.olean" "proofs/${n}Proof.lean" || { echo "FAIL: $n: $fs does not keep a law of $fv, by its own laws (proofs/${n}Proof.lean)"; exit 1; }
+    [ "$fixed" = "$(fixed_of "build/${n}Proof.olean")" ] || { echo "FAIL: $n: the proof changed what it is checked against"; exit 1; }
+    sealed "$audit" "$n" > "build/$n.audit" || { cat "build/$n.audit"; echo "FAIL: $n: the audit refused the proof (proofs/${n}Proof.lean)"; exit 1; }
+    sealed "$bin/leanchecker" "${n}Proof" || { echo "FAIL: $n: Lean's kernel, asked again, does not accept the proof"; exit 1; }
+    fitted="$fitted $n"; fit_mark "$n" "$fs" "$fv" > "build/$n.fitted"
+    echo "FITS $n: $fs, a class with code, keeps the laws of the vocabulary $fv, by its own laws alone: what is proved for every S that keeps $fv's laws holds of $fs, for a user that names this fit"
+    echo "ALONE $n: its Lean, audit and kernel ran where only these were: the domain ${sd:-$n} (${members# }), in full${outside:+; the laws alone of$outside}; and the prover's library"
+    unstage
+}
 # The flags a class's claims are compiled and read with (both where they are proved and in the read
 # step of the narrow check), stubbing as empty each file its header includes that is not there.
 claims_flags() {
@@ -434,15 +543,32 @@ for c in "$@"; do
         { [ -n "$READ_ONLY" ] && [ "$READ_ONLY" != claims ]; } || prove_exchange "$c" $ends
         continue
     fi
-    kind=""; cname=""; used=""     # used: the compiled files of each class it uses, which its proof may import
+    kind=""; cname=""; used=""; over=""; filed=""; cond=""; fitflags=""     # used: the compiled files of each class it uses, which its proof may import
     lawsused=""; lawflags=""        # of those, each that has laws (a line "laws" in its from/ file): seen through them alone
     if [ -f "from/$c" ]; then
         : "${SUBJECT:?prove.sh: from/$c names a file of another program: set SUBJECT to its directory}"
         read -r rel kind cname < "from/$c"  # the file; "function" if C is one, not a class; or "class NAME"; or "function NAME", its C++ name (Stats::imp::max)
+        # (REQ19/DOM-5, point 5) "fits S V": that the class S keeps the laws of the vocabulary V; "FILE vocabulary NAME": a vocabulary
+        if [ "$rel" = fits ]; then prove_fits "$c" "$kind" "$cname"; continue; fi
+        if [ "$kind" = vocabulary ]; then
+            files="$files --file $c=$SUBJECT/$rel"; prove_vocabulary "$c" "$SUBJECT/$rel" "$cname"
+            before="$before $c:$cname:class"; continue
+        fi
         [ "$kind" = class ] || { [ "$kind" = function ] && [ -n "$cname" ]; } || cname="$c"
         source="$SUBJECT/$rel"
         uses=""                             # further lines, "uses U": a class its methods take as a parameter, or it has as a part
+        # (REQ19/DOM-5, point 5) the fits it names (`uses N`, from/N: `fits S V`), each N:S:V: by one it uses, at the class S,
+        # what is written over the vocabulary V. Nothing of that reaches it but through a fit proved in this run.
+        fitsof=""
         for u in $(sed -n 's/^uses //p' "from/$c"); do
+            [ -f "from/$u" ] || continue
+            read -r urel ukind ucname < "from/$u"
+            [ "$urel" = fits ] || continue
+            [ -n "$READ_ONLY" ] || case " $fitted " in *" $u "*) ;; *) echo "FAIL: $c: it uses the fit $u, which is not proved in this run, of the texts as they are (it failed, was not run, or was proved of other texts: build/$u.fitted): name $u before it"; exit 1 ;; esac
+            fitsof="$fitsof $u:$ukind:$ucname"; used="$used build/${u}Owed.olean"; fitflags="$fitflags --fit $u:$ukind:$ucname"
+        done
+        for u in $(sed -n 's/^uses //p' "from/$c"); do
+            case " $fitsof " in *" $u:"*) continue ;; esac
             # U proved in this run, before C, as an exchange's ends are: its model, laws and keys are then of
             # U's text today. A build/UProof.olean of an earlier run may be of a text since changed (the Fable
             # review of 2c30391, finding 4: C was PROVED on U's stale model, with the cache off as well).
@@ -455,8 +581,33 @@ for c in "$@"; do
             # U the domain is the class named U: one that says `class NAME` is read by its spelling U where C stands,
             # not as NAME, whose model it was proved of (the fresh review of QUEUE 97 to 102, F7)
             [ "$ukind" != class ] || [ "${ucname:-$u}" = "$u" ] || [ "${ucname##*::}" = "$u" ] || { echo "FAIL: $c: it uses $u, whose from/ file names the class $ucname: a class used is named by its own name"; exit 1; }
-            uses="$uses --uses $SUBJECT/$urel:$u"
+            # A vocabulary is used by what is written over it, and by nothing else: a plain function or a class lent
+            # a value of one would be proved of a thing that is never made.
+            [ "$ukind" != vocabulary ] || grep -q -x "over [^ ]* $u" "from/$c" \
+                || { echo "FAIL: $c: it uses the vocabulary $u and is not written over it (\`over S $u\`, a template of the one type S): a vocabulary is a set of laws, and no value of it is ever made to lend"; exit 1; }
+            # What is written over a vocabulary V (from/U: `over S V`), used: at the class of the one fit for V that C names,
+            # read there as the same text, S that class (over.py), with the fit's laws for V's (model.py imports the fit).
+            uover=$(sed -n 's/^over //p' "from/$u"); ufile="$SUBJECT/$urel"
+            if [ -n "$uover" ]; then
+                ! grep -q -x "over [^ ]* ${uover##* }" "from/$c" \
+                    || { echo "FAIL: $c: it is written over the vocabulary ${uover##* } and uses $u, written over it too (not yet: its S handed on to another function; at a class that fits, C++ binds that call by the class)"; exit 1; }
+                ufit=""; for f in $fitsof; do [ "${f##*:}" != "${uover##* }" ] || ufit="$ufit $f"; done; ufit=${ufit# }
+                [ -n "$ufit" ] || { echo "FAIL: $c: it uses $u, written over the vocabulary ${uover##* }, and names no fit for it (\`uses N\`, from/N: \`fits S ${uover##* }\`): what is proved for every S that keeps ${uover##* }'s laws reaches a user only at a class shown to fit"; exit 1; }
+                [ "$ufit" = "${ufit%% *}" ] || { echo "FAIL: $c: it names more than one fit for the vocabulary ${uover##* } ($ufit): $u is used at one class (not yet: at two)"; exit 1; }
+                ufs=${ufit#*:}; ufs=${ufs%%:*}
+                grep -q -x "uses $ufs" "from/$c" || { echo "FAIL: $c: it uses $u at $ufs by the fit ${ufit%%:*}, and does not say \`uses $ufs\`"; exit 1; }
+                read -r ufsrel _ < "from/$ufs"
+                "$PYTHON" "$home/over.py" "$ufile" --function "$ucname" --seen-from "$source" -I"$SUBJECT" >/dev/null \
+                    || { echo "FAIL: $c: where it stands, $u is not the one function of its name (over.py, above)"; exit 1; }
+                # (written under build/, not gen/: it names the class's file by where this checkout is)
+                "$PYTHON" "$home/over.py" "$ufile" --function "$ucname" --over "${uover%% *}" --at "$(cxx_of "$ufs")" --with "$SUBJECT/$ufsrel" -I"$SUBJECT" -o "build/$c.$u.at.hpp" >/dev/null \
+                    || { echo "FAIL: $c: $u is not read at the class $ufs (over.py, above)"; exit 1; }
+                ufile="$PWD/build/$c.$u.at.hpp"
+                uses="$uses --uses-option $u:over:$ufile.of"
+            fi
+            uses="$uses --uses $ufile:$u"
             [ "$ukind" != function ] || uses="$uses --uses-option $u:function:${ucname:-$u}"     # a function of the set it calls
+            [ "$ukind" != vocabulary ] || uses="$uses --uses-option $u:vocabulary:1"     # a vocabulary: its words have no body (reader.py)
             # and what it is read with, as its own from/ file says: its `only`, and where its methods are defined
             uonly=$(sed -n 's/^only //p' "from/$u" | tr ' ' ',')
             [ -z "$uonly" ] || uses="$uses --uses-option $u:only:$uonly"
@@ -489,15 +640,30 @@ for c in "$@"; do
         needs="$needs $(sed -n 's|^buffer \([^ ]*\) \([^ ]*\) \([^ ]*\) \([^ ]*\)$|--buffer '"$SUBJECT"'/\1:\2:\3:\4|p' "from/$c")"
         decl=$(declares "from/$c")
         stands=$(sed -n 's/^stands //p' "from/$c")
+        # and "over S V" (REQ19/DOM-5, point 5): a function template of the one type parameter S, written over any S
+        # that keeps the laws of the vocabulary V (which it says it uses). It is proved once, of V's laws alone, so it
+        # is read once, where S is V (over.py writes that text: the template's head taken out, each S the name of V's
+        # class). Its claims name the function where the program has it.
+        over=$(sed -n 's/^over //p' "from/$c"); filed=$source
+        if [ -n "$over" ]; then
+            ovs=${over%% *}; ovv=${over##* }
+            { [ "$kind" = function ] && [ "$over" = "$ovs $ovv" ] && grep -q -x "uses $ovv" "from/$c" && [ -f "from/$ovv" ] && [ "$(awk 'NR == 1 { print $2 }' "from/$ovv")" = vocabulary ]; } \
+                || { echo "FAIL: $c: \`over $over\` is not \`over S V\`, of a function that says \`uses V\`, V a vocabulary"; exit 1; }
+            "$PYTHON" "$home/over.py" "$source" --function "$cname" --over "$ovs" --at "$(cxx_of "$ovv")" -I"$SUBJECT" -o "gen/$c.over.hpp" >/dev/null \
+                || { echo "FAIL: $c: it is not read at the vocabulary $ovv (over.py, above)"; exit 1; }
+            source="$PWD/gen/$c.over.hpp"
+        fi
+        swept "$c" "$filed"
+        [ ! -f "claims/$c.claims.cpp" ] || swept "$c" "claims/$c.claims.cpp" --plain $(claims_flags "$c") -Imodel -I"$home/model"
         lawflags=$(for u in $lawsused; do printf ' --laws %s' "$u"; done; ! grep -q '^laws$' "from/$c" || printf ' --laws-self')
-        with_stands "$PYTHON" "$home/prooc.py" "$source" "--${kind:-class}" "$cname" --as "$c" $uses $needs $decl $lawflags --invariant-may-be-absent -o gen >/dev/null
+        with_stands "$PYTHON" "$home/prooc.py" "$source" "--${kind:-class}" "$cname" --as "$c" $uses $needs $decl $lawflags $fitflags --invariant-may-be-absent -o gen >/dev/null
     else
         source="model/$c.hpp"
         decl=$(declares "declares/$c")
         stands=$( [ -f "declares/$c" ] && sed -n 's/^stands //p' "declares/$c" || true)
         with_stands "$PYTHON" "$home/prooc.py" "$source" $decl -o gen >/dev/null
     fi
-    files="$files --file $c=$source"     # where each domain was read from: a claims file binds its name to the one definition there (claims.py)
+    files="$files --file $c=${filed:-$source}"; filed=""     # where each domain was read from: a claims file binds its name to the one definition there (claims.py)
     # (the text the class was read from, as the tree's declarations are offsets in it)
     readfrom=$source; [ ! -f "from/$c" ] || readfrom="gen/$c.subject.hpp"; [ ! -f "gen/$c.read.hpp" ] || readfrom="gen/$c.read.hpp"
     reading=$(reading_of "$c" "$readfrom" "$(echo "${cname:-$c}" | sed 's/.*:://')")
@@ -506,6 +672,7 @@ for c in "$@"; do
     # (staged), which has that one's laws alone.
     cdom=$(domain_of "$c")
     for u in $( [ ! -f "from/$c" ] || sed -n 's/^uses //p' "from/$c" ); do
+        case " $fitsof " in *" $u:"*) continue ;; esac      # (a fit: what is owed of it is seen, and it is proved in this run)
         { [ -n "$cdom" ] && [ "$(domain_of "$u")" = "$cdom" ]; } || ! [ -f "from/$u" ] || grep -q '^laws$' "from/$u" \
             || { echo "FAIL: $c: it uses $u, of another domain, which states no laws: nothing of $u may be seen from outside it"; exit 1; }
     done
@@ -545,6 +712,12 @@ for c in "$@"; do
     # "compared no REASON": a class that cannot be made here as the C++ makes it (its constructor is
     # not read): the model is not set beside the C++, and what is proved says so, and why.
     uncompared=$( [ -f "from/$c" ] && sed -n 's/^compared no //p' "from/$c" || true)
+    # (a function over a vocabulary is read at the vocabulary, which has no code: there is no C++ to set its model beside)
+    [ -z "$over" ] || uncompared=${uncompared:-"it is read at the vocabulary $ovv, which has no code to run"}
+    # (a vocabulary's laws are a condition, not a fact: each verdict of what is written over one says so)
+    # (and what uses one at a class, by its fit: the one over the vocabulary has no model to plug in beside the C++)
+    [ -z "$fitflags" ] || uncompared=${uncompared:-"it uses, at a class by its fit, what is written over a vocabulary, which has no model to set beside the C++ (not yet)"}
+    [ -z "$over" ] || cond=", for every S that keeps $ovv's laws (no S is shown here to keep them)"
     if [ -z "$uncompared" ]; then
         cp "gen/$c.script" "build/$c.script"       # seeded calls; and a class's own, if it has them
         if [ -f "scripts/$c.py" ]; then "$PYTHON" "scripts/$c.py" >> "build/$c.script"; fi
@@ -584,7 +757,7 @@ for c in "$@"; do
         ! cached "$c.compare.key" "$ckey" || [ ! -f "build/$c.cpp.out" ] || compare_hit=1
     fi
     run_hit=1; rkey=""
-    if [ -f "claims/$c.claims.cpp" ]; then
+    if [ -f "claims/$c.claims.cpp" ] && [ -z "$over" ]; then
         run_hit=""
         runflags="-std=c++17 -O1 -g -DPROOC_RUN -DPROOC_CHECKED -fsanitize=address,undefined -fno-sanitize-recover=all $cflags -Imodel -I$home/model ${SUBJECT:+-I$SUBJECT}"
         rkey=$(replay cxx -- "$CXX" $runflags "claims/$c.claims.cpp") || rkey=""
@@ -593,7 +766,7 @@ for c in "$@"; do
     [ -z "$lean_hit" ] || forget "$c" $mods      # (what the key holds stays; a module of C's it does not hold goes)
     [ -z "$lean_hit" ] || stage_compiled "$c"
     if [ -n "$lean_hit" ] && [ -n "$compare_hit" ] && [ -n "$run_hit" ] && [ -f "build/$c.bundle" ]; then
-        echo "PROVED $c: as when it was last proved here, every check's key the same (the cache: build/$c.lean.key)"
+        echo "PROVED $c$cond: as when it was last proved here, every check's key the same (the cache: build/$c.lean.key)"
         [ ! -f "build/$c.reading" ] || cat "build/$c.reading"
         before="$before $c:${cname:-$c}:${kind:-class}"
         unstage
@@ -653,10 +826,11 @@ for c in "$@"; do
     facts=$("$PYTHON" "$home/stage.py" facts "gen/$c.tree") || { echo "FAIL: $c: its tree (gen/$c.tree) is not read"; exit 1; }
     owed=$(echo "$facts" | sed -n 's/^owed //p')
     if echo "$facts" | grep -qx "invariant none"; then inv="; the class says no invariant"; else inv=", the invariant among them"; fi
+    [ -z "$cond" ] || echo "on a condition${cond#,}" >> "build/$c.bundle"
     [ -z "$stands" ] || { inv="$inv; read where it stands, its ABI as written: $stands"; echo "read where it stands, its ABI as written: $stands" >> "build/$c.bundle"; }
-    if [ -n "$uncompared" ]; then echo "PROVED $c: $owed statements$inv; NOT COMPARED with the C++: $uncompared"; echo "not compared with the C++: $uncompared" >> "build/$c.bundle"
+    if [ -n "$uncompared" ]; then echo "PROVED $c$cond: $owed statements$inv; NOT COMPARED with the C++: $uncompared"; echo "not compared with the C++: $uncompared" >> "build/$c.bundle"
     else echo "PROVED $c: $owed statements; model and C++ agree on $(wc -l < "build/$c.cpp.out") lines$inv"; fi
-    "$PYTHON" "$home/review.py" "$c" || echo "REVIEW $c: not made (review.py failed): read the invariant by hand"
+    "$PYTHON" "$home/review.py" "$c" ${cond:+"${cond#, }"} || echo "REVIEW $c: not made (review.py failed): read the invariant by hand"
     # Its reading (QUEUE item 63): checked, by the kernel, that the tree the model was written from prints
     # as the class's tokens and means by Cxx.lean what the model does; or trusted, and why.
     if [ "$reading" = checked ]; then
@@ -685,7 +859,8 @@ for c in "$@"; do
         # refused first, not run): the same file as a test that runs, at its loops' edges and a seeded
         # sample, with the byte view checked and under the sanitizers. A claim that is false fails here
         # in a second, before Lean; and what claims.py made of the file is set against a run of it.
-        if [ -n "$run_hit" ]; then echo "RAN $c: as when it last ran here, the C++ it compiles the same (build/$c.run.key)"
+        if [ -n "$over" ]; then echo "NOT RUN $c: its claims are of the vocabulary $ovv, which has no code to run"
+        elif [ -n "$run_hit" ]; then echo "RAN $c: as when it last ran here, the C++ it compiles the same (build/$c.run.key)"
         else
         "$CXX" $runflags "claims/$c.claims.cpp" -o "build/${c}_run" || { echo "FAIL: $c: claims/$c.claims.cpp does not compile to run"; exit 1; }
         ran=$(ASAN_OPTIONS=detect_leaks=0 "build/${c}_run" 2>&1) || { echo "$ran" | tail -n 8; echo "FAIL: $c: a HOLDS of claims/$c.claims.cpp is not proved: run at small bounds, it is false, a claim held none, or the run committed a memory error"; exit 1; }
@@ -706,7 +881,7 @@ for c in "$@"; do
             sha256sum "claims/$c.claims.cpp" "gen/${c}ClaimsOwed.lean" "proofs/${c}ClaimsProof.lean"; (cd "$home" && sha256sum claims.py claims_reader.py model/forall.h)
             cat "build/${c}Claims.audit"
         } >> "build/$c.bundle"
-        echo "PROVED $c, as claims/$c.claims.cpp says it: $(grep -c -E '(HOLDS|PROVE)\(' "claims/$c.claims.cpp") HOLDS in $(grep -c -E '^(CLAIM|CLAIM_OF_EVERY|PROOF)\(' "claims/$c.claims.cpp") claims, every round of every loop"
+        echo "PROVED $c$cond, as claims/$c.claims.cpp says it: $(grep -c -E '(HOLDS|PROVE)\(' "claims/$c.claims.cpp") HOLDS in $(grep -c -E '^(CLAIM|CLAIM_OF_EVERY|PROOF)\(' "claims/$c.claims.cpp") claims, every round of every loop"
     fi
     if [ -n "$laws" ]; then
         if [ -z "$lean_hit" ]; then
@@ -716,7 +891,7 @@ for c in "$@"; do
             sealed "$bin/leanchecker" "${c}LawsProof" || { echo "FAIL: $c: Lean's kernel, asked again, does not accept its laws' proof"; exit 1; }
         fi
         { echo "and its laws, which a user sees and nothing else of it"; sha256sum "gen/$c.abi" "gen/${c}Laws.lean" "gen/${c}LawsProof.lean"; cat "build/${c}Laws.audit"; } >> "build/$c.bundle"
-        echo "LAWS $c: $lawn laws and operations over its ABI (gen/$c.abi), kept by its model"
+        echo "LAWS $c$cond: $lawn laws and operations over its ABI (gen/$c.abi), kept by its model"
     fi
     # Each check made has passed: its key, and the stamps of the Lean it made (replay.py), which the key
     # of a later check that imports any of it reads.
@@ -724,7 +899,7 @@ for c in "$@"; do
     [ -n "$lean_hit" ] || [ -z "$lkey" ] || [ "$lkey" != "$(lean_key || true)" ] || echo "$lkey" > "build/$c.lean.key"
     [ -z "$ckey" ] || echo "$ckey" > "build/$c.compare.key"
     [ -z "$rkey" ] || echo "$rkey" > "build/$c.run.key"
-    echo "ALONE $c: its Lean, audit and kernel ran where only these were: the domain ${sd:-$c} (${members# }), in full${outside:+; the laws alone of$outside}; and the prover's library"
+    echo "ALONE $c: its Lean, audit and kernel ran where only these were: the domain ${sd:-$c} (${members# }), in full${outside:+; the laws alone of$outside}${fitsin:+; what is owed of the fit$fitsin}; and the prover's library"
     unstage
     before="$before $c:${cname:-$c}:${kind:-class}"
 done
