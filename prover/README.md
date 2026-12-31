@@ -508,8 +508,17 @@ Keg_S)`), and the model of a class of its domain that has it as a part (`sample/
 `from/Aisle` says `uses Keg` before `uses Bay`, as its text names both). In the comparison with the C++
 the state is the part's model (`Aisle Keg`), which runs. Until 2026-12-31 a claim over `all<D>()`, the laws
 of such a class and a container of its own domain named the model alone, and Lean refused each (`type
-expected`). Not yet: such a class as an end of an exchange (`exchange.plain`: an end sees no domain through
-its laws), and a part seen through its laws whose own model is over a state, in the comparison.
+expected`). A part's type is of its states in the part's own order (`Klass.part_orders`, from the part's `from/`
+file: `Stock::Vault` and its `Stock::Cellar` say Keg and Water in opposite orders). A part seen through its
+laws whose own model is over a state is, in the comparison, its model over its parts' models (`Yard::Depot`
+has a `Stock::Rack`: `Depot (Rack Keg)`). A member seen by its model that sees a domain only as a local
+(`Stock::imp::spare` makes a keg) has no state of it, and its definitions are given one: its caller hands it on
+by name and says `uses` of that domain too (`Klass.given`; refused otherwise). And such a class is an end of
+an exchange (`exchange.given`): the end is an end of every state, `def asker {Keg_S : Type} [Keg.ABI Keg_S] :
+Network.End (Asker Keg_S)`, what is claimed is owed of every state that keeps the laws
+(`Asker_TellerClaims.Owed.Given`), and the exchange is proved where of the other domain only its laws are
+(`ALONE Asker_Teller: ... the laws alone of Keg`). Not yet: such ends through a codec or over Strong::Frames
+(each refused, saying so; no sample has run one).
 
 **A part's method handed a term: an end as a part** (since 2026-12-19, `sample/porter/`: a `Porter`
 has the two ends of `sample/frames/` as parts and takes their steps itself; the owner, 2026-12-19, of an
@@ -1698,7 +1707,10 @@ No word declares the set: the namespace is the declaration.
   `Round::Tab` is written with `Jugs::PINT`, `needs lent/jug.h PINT`, and uses nothing else of Jugs). A public
   constant's value is its meaning, and no law is owed of it. A claims file may include a header that a `needs`
   line of a member of its set names (`prove.sh`'s `claims_needed`, `claims.py --needed`), and a claim may name a
-  constant so needed, read as its value (a const number made of one literal). Of such a header that it includes
+  constant so needed, read as its value (a const number made of one literal: read only from its own definition's
+initializer, the one declaration of the name in what is compiled, and the literal must be the value Clang gives
+the constant in its declared type; `clang_edge.sole_initializer`, which the class's reader holds too, since
+`extern const decltype( 568u ) PINT;` beside a definition of 0 was read as 568). Of such a header that it includes
   and that is no file of the set, the claims file names those constants and nothing else: another constant, a class or a function
   of it is refused, saying so (`claims_reader.grammar`). The other domain's model is not where the proof runs
   (`ALONE Tab: ... the domain Round (Tab), in full; and the prover's library`). Until then the include was

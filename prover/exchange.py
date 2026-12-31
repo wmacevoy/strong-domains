@@ -78,8 +78,8 @@ def is_u64(t):
 
 def plain(k, laws=False):
     """Whether k's model names it by its name alone and gives its functions nothing before their own
-    arguments: not a class template, and seeing no domain through its laws. With `laws` (an end of terms
-    or a wire end, written by `given`), it may see domains through their laws."""
+    arguments: not a class template, and seeing no domain through its laws. With `laws` (an end of terms,
+    written by `given`), it may see domains through their laws."""
     return not k.generic and (laws or not k.seen_by_laws)
 
 
@@ -476,12 +476,12 @@ def take_width(k):
         return (m is not None and isinstance(m.result, TermT) and len(m.params) == len(types)
                 and all(want(t) for want, (_, t) in zip(types, m.params)) and list(m.lent) == [m.params[-1][0]])
     window = lambda t: isinstance(t, BytesT) and t.written
-    take = one_call(k, "take", laws=True)
+    take = one_call(k, "take")
     if not wired(take, ([is_u64] if x else []) + [lambda t: isinstance(t, BytesT) and t.fixed is not None and not t.written,
                                                     lambda t: isinstance(t, TermT), window]):
         sys.exit("exchange: refused: %s has no `Strong::Term take( %sStrong::fixed<N>, const Strong::Term&, "
                  "Strong::subarray<unsigned char*> )`" % (cls, "uint64_t, " if x else ""))
-    if not wired(one_call(k, "send", laws=True), [lambda t: isinstance(t, TermT), window]):
+    if not wired(one_call(k, "send"), [lambda t: isinstance(t, TermT), window]):
         sys.exit("exchange: refused: %s has no `Strong::Term send( const Strong::Term&, Strong::subarray<unsigned char*> )`" % cls)
     return take.params[-3][1].fixed
 
@@ -511,14 +511,12 @@ def blank : Prooc.Bytes := ⟨Array.replicate %(n)d 0#8, by decide⟩
 def wire(k, n):
     cls = k.name
     carries(k, wire=True)
-    t, gb, ga = given(k)
-    return ("""def wire%(C)s%(gb)s : Network.Wire %(t)s where
-  start := %(c)s.new%(ga)s
+    return ("""def wire%(C)s : Network.Wire %(c)s where
+  start := %(c)s.new
   receive s %(xn)s d := if h : d.1.length = %(n)d then
-    (%(c)s.take%(ga)s s %(x)s⟨d.1.toArray, by simp [h]⟩ d.2 blank).map fun r => (r.1, [(r.2.2.bytes.toList, r.2.1)]) else none
-  act s i := (%(c)s.send%(ga)s s (Network.given i) blank).map fun r => (r.1, [(r.2.2.bytes.toList, r.2.1)])
-""" % {"c": cls, "C": cls, "n": n, "x": "(BitVec.ofNat 64 x) " if addressed(k) else "", "xn": "x" if addressed(k) else "_",
-       "t": t, "gb": gb, "ga": ga})
+    (%(c)s.take s %(x)s⟨d.1.toArray, by simp [h]⟩ d.2 blank).map fun r => (r.1, [(r.2.2.bytes.toList, r.2.1)]) else none
+  act s i := (%(c)s.send s (Network.given i) blank).map fun r => (r.1, [(r.2.2.bytes.toList, r.2.1)])
+""" % {"c": cls, "C": cls, "n": n, "x": "(BitVec.ofNat 64 x) " if addressed(k) else "", "xn": "x" if addressed(k) else "_"})
 
 
 def main():
@@ -539,6 +537,10 @@ def main():
     if frames and c is not None:
         sys.exit("exchange: refused: an end over Strong::Frames and a codec: the wrapper writes the head")
     wires = ""
+    if c is not None and (ka.seen_by_laws or kb.seen_by_laws):
+        # (not yet: no sample has run a wire end over a part's state, and what has not run is not offered; QUEUE 159)
+        sys.exit("exchange: refused: a codec (%s), and an end that sees %s through its laws: a wire end over such a state "
+                 "is not read yet (an end of terms is)" % (c, ", ".join(dict.fromkeys(ka.seen_by_laws + kb.seen_by_laws))))
     if c is not None:
         n = take_width(ka)
         if take_width(kb) != n:

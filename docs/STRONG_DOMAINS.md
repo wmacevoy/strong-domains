@@ -339,11 +339,18 @@ The one rule, in each position, and what the prover holds of it today:
   may ask a part only what the part's ABI answers. So a domain is reasoned about the same way whether it
   is used or contained, and a domain of domains is proved one boundary at a time, inward as well as
   outward. **Which states** (the rule the prover held for a class's own file, said and held everywhere
-  since 2026-12-31; queue item 159): a class's model takes one state `U_S` for each domain U that it sees through U's laws and has as a part (a field of U's class), and for each such U that a part it sees by its model (a member of its own domain) takes, however deep; each once, however many parts are of it, in the order of its `uses`. A domain it sees through its laws only as a local or a parameter gives its type no state (its definitions are given `U_S` all the same). That state is carried wherever the class's type or an
+  since 2026-12-31; queue item 159): a class's model takes one state `U_S` for each domain U that it sees through U's laws and has as a part (a field of U's class), and for each such U that a part it sees by its model (a member of its own domain) takes, however deep; each once, however many parts are of it, in the order of its `uses`; a part's type is of its states in the part's own order, whatever its container's is (`Stock::Vault` has a `Stock::Cellar`, over a keg's state and a water tank's, the two files in opposite orders). A domain it sees through its laws only as a local or a parameter gives its type no state (its definitions are given `U_S` all the same; a member of its domain that calls it hands that state on, and says `uses U` too: `Stock::spare`). That state is carried wherever the class's type or an
   operation of it is named: what it owes, a claim of every one (`all<D>()`) or of one made, its laws,
   and the model of a class of its own domain that has it as a part (`prover/sample/lent`: `Stock::Bay`
-  has a `Kegs::Keg`, `Bay Keg_S`; `Stock::Aisle` has a bay, `Aisle Keg_S`, and states laws). Not yet:
-  an exchange whose ends are such classes (an end that sees a domain through its laws is refused).
+  has a `Kegs::Keg`, `Bay Keg_S`; `Stock::Aisle` has a bay, `Aisle Keg_S`, and states laws). A class of another domain that has, as a
+  part, a class with laws whose own model is over a state is over that part's state alone, and says
+  `uses` of what the text it is read with names (`Yard::Depot` has a `Stock::Rack`, which has a keg:
+  `Depot Rack_S`, and in the comparison `Depot (Rack Keg)`); a class with laws that has a part of its
+  own domain with none (Aisle, its Bay) is not usable from outside, as its text names that part. An
+  exchange whose ends are such classes is an exchange of every such state, and what is claimed of it
+  is owed of every one that keeps U's laws (`Stock::Asker` and `Stock::Teller`, each with a bay,
+  `def asker {Keg_S : Type} [Keg.ABI Keg_S] : Network.End (Asker Keg_S)`). Not yet: such ends
+  through a codec, or over Strong::Frames (each refused, saying so).
 - **A local, or a call of another domain's function** (held; a constraint since 2026-12-30). A user
   reasons from the used domain's laws alone, and one that states no laws is refused
   (`prover/README.md`, *The unit is the domain*). A domain with laws keeps them over every state of

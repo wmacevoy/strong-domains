@@ -2625,6 +2625,11 @@ def end_bare(work):
     replace("exchange.py", "        return k.lt, given_binders(k.name), k.ga", "        return k.name, given_binders(k.name), k.ga")(work)
 
 
+def through_codec(work):
+    """from/Asker_Teller says a codec (any class proved before it: the refusal comes first)."""
+    open(os.path.join(work, "from", "Asker_Teller"), "w").write("codec Bay\n")
+
+
 def new_teller_full(work):
     """A claim that a teller made has a full bay: true of the C++ (a keg made is full, keg.h), and no law of Kegs
     says it; its proof takes it as a law."""
@@ -2646,6 +2651,9 @@ RED += [("REQ19/DOM-5: as it is, the exchange of Asker and Teller, each over a k
         ("REQ19/DOM-5: the generator names an end's state by its name alone: the exchange does not compile", "Keg Bay Asker Teller Asker_Teller",
          end_bare, 1,
          "Asker_TellerExchange.lean"),
+        ("REQ19/DOM-5: the same exchange through a codec (not yet: no wire end over a part's state has run): refused, saying so", "Keg Bay Asker Teller Asker_Teller",
+         through_codec, 1,
+         "exchange: refused: a codec (Bay), and an end that sees Keg through its laws"),
         ]
 
 
