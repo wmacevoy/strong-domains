@@ -28,7 +28,7 @@ from clang.cindex import CursorKind as K, TypeKind as TK
 
 import accepted
 import statement
-from clang_edge import ASSERT_FAILS, NO_ASSERT, Unsupported, declared_at, directive_marks, in_system, operator_of, real
+from clang_edge import ASSERT_FAILS, NO_ASSERT, Unsupported, declared_at, directive_marks, in_system, operator_of, real, sole_initializer
 from cxxtypes import Int
 from cxx import walk
 from cxx import (Bin, Cmp, Conv, Lit, LNot, Logic, Name,
@@ -1273,12 +1273,25 @@ class ProofReader:
                 and d.semantic_parent.kind in (K.NAMESPACE, K.TRANSLATION_UNIT))
 
     def constant(self, e):
-        """The value of the needed constant e names: a const number made of one literal (not yet: any other)."""
+        """The value of the needed constant e names: a const number made of one literal (not yet: any other).
+        Read only from its own definition's initializer, in the header named, the one declaration of the name
+        in what is compiled (clang_edge.sole_initializer: until 2026-12-31 the whole declaration was walked,
+        and a literal of its TYPE, `extern const decltype( 568u ) PINT;`, was read as its value, 0 in the
+        C++); and the literal is the value Clang gives the constant, in its declared type, or it is refused."""
         d = e.referenced
-        made = [x for x in d.walk_preorder() if x.kind.is_expression() and x.kind not in (K.UNEXPOSED_EXPR, K.PAREN_EXPR)]
-        if not d.type.is_const_qualified() or len(made) != 1 or made[0].kind != K.INTEGER_LITERAL:
+        init, value = sole_initializer(d)
+        if init is None:
+            refuse(e, "`%s`, a needed constant: %s (a constant is read from its own definition's initializer, one literal, "
+                      "in the header the `needs` line names): write its value" % (e.spelling, value))
+        made = [x for x in init.walk_preorder() if x.kind.is_expression() and x.kind not in (K.UNEXPOSED_EXPR, K.PAREN_EXPR)]
+        words = "".join(t.spelling for t in made[0].get_tokens()) if len(made) == 1 else ""
+        if not d.type.is_const_qualified() or len(made) != 1 or made[0].kind != K.INTEGER_LITERAL or not words:
             refuse(e, "`%s`, a needed constant that is not a const number made of one literal (not yet): write its value" % e.spelling)
-        return int("".join(t.spelling for t in made[0].get_tokens()).lower().rstrip("ul"), 0)
+        lit = int(words.lower().rstrip("ul"), 0)
+        if lit != value:
+            refuse(e, "`%s`, a needed constant made of the literal %d, which is %d in its declared type: write the value it has"
+                      % (e.spelling, lit, value))
+        return lit
 
     def read(self):
         body = [c for c in self.fn.get_children() if c.kind == K.COMPOUND_STMT]

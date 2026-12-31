@@ -571,11 +571,21 @@ def evaluated(c):
 
 
 def outer_constant(v):
-    """The number a const declared outside any class is, if a literal gives it; else None."""
-    value = [x for x in v.get_children() if x.kind != CK.TYPE_REF]
-    lit = plain_literal(value[0]) if len(value) == 1 else None
+    """The number a const declared outside any class is, if a literal gives it; else None. Read only from
+    its own definition's initializer, the one declaration of the name in what is compiled
+    (clang_edge.sole_initializer: until 2026-12-31 any one child of the declaration that is not a type's
+    name, and a literal of its type, `extern const decltype( 568u ) PINT;`, was read as its value); and
+    the literal is the value Clang gives the constant, in its declared type, or it is refused."""
+    init, value = clang_edge.sole_initializer(v)
+    if init is None:
+        return None
+    lit = plain_literal(init)
     it = int_of(v.type, v)
-    return None if lit is None or it.signed else lit % (1 << it.width)
+    if lit is None or it.signed:
+        return None
+    if lit != value:
+        refuse(v, "the constant `%s` is made of the literal %d, and is %d in its declared type: write the value it has" % (v.spelling, lit, value))
+    return lit
 
 
 def unparen(c):

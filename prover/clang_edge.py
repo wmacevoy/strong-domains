@@ -395,6 +395,53 @@ def compiler_chosen(tu, files, allowed=()):
     no_declared(tu, files, allowed)
 
 
+def sole_initializer(v):
+    """Of a variable declared outside any class, (the expression its definition is made of, the number Clang
+    evaluates it to, converted to the declared type); or (None, why not). THE RULE for a constant read as its
+    value (reader.outer_constant, claims_reader's needed constant; the review of a81a8a1, 2026-12-31): it is
+    read only from its own definition's initializer. The declaration read is the definition, and the one
+    declaration of that name in all that is compiled: `extern const decltype( 568u ) PINT;` beside
+    `extern const uint32_t PINT = 0;` in an included file was read as 568, a literal of its TYPE, and what
+    was claimed of it PROVED, false of the C++. The expression is Clang's own answer
+    (clang_Cursor_getVarDeclInitializer), never a walk of the declaration's children."""
+    lib = ci.conf.lib
+    if not getattr(lib, "_prooc_init", False):
+        lib.clang_Cursor_getVarDeclInitializer.argtypes, lib.clang_Cursor_getVarDeclInitializer.restype = [ci.Cursor], ci.Cursor
+        lib.clang_Cursor_Evaluate.argtypes, lib.clang_Cursor_Evaluate.restype = [ci.Cursor], ctypes.c_void_p
+        lib.clang_EvalResult_getKind.argtypes, lib.clang_EvalResult_getKind.restype = [ctypes.c_void_p], ctypes.c_int
+        lib.clang_EvalResult_isUnsignedInt.argtypes, lib.clang_EvalResult_isUnsignedInt.restype = [ctypes.c_void_p], ctypes.c_uint
+        lib.clang_EvalResult_getAsUnsigned.argtypes, lib.clang_EvalResult_getAsUnsigned.restype = [ctypes.c_void_p], ctypes.c_ulonglong
+        lib.clang_EvalResult_getAsLongLong.argtypes, lib.clang_EvalResult_getAsLongLong.restype = [ctypes.c_void_p], ctypes.c_longlong
+        lib.clang_EvalResult_dispose.argtypes, lib.clang_EvalResult_dispose.restype = [ctypes.c_void_p], None
+        lib._prooc_init = True
+    tu = v.translation_unit
+    counts = getattr(tu, "_prooc_var_counts", None)
+    if counts is None:      # (each variable's declarations in all that is compiled, counted once a unit)
+        counts = {}
+        for c in tu.cursor.walk_preorder():
+            if c.kind == ci.CursorKind.VAR_DECL:
+                counts[c.get_usr()] = counts.get(c.get_usr(), 0) + 1
+        tu._prooc_var_counts = counts
+    n = counts.get(v.get_usr(), 0)
+    if n != 1:
+        return None, "it is declared %d times in what is compiled, and a constant is read from its one declaration, its definition" % n
+    if not v.is_definition():
+        return None, "what declares it is not its definition"
+    init = lib.clang_Cursor_getVarDeclInitializer(v)
+    if init == lib.clang_getNullCursor():
+        return None, "its definition gives it no value"
+    init._tu = tu
+    r = lib.clang_Cursor_Evaluate(v)
+    if not r:
+        return None, "Clang gives no value of it"
+    try:
+        if lib.clang_EvalResult_getKind(r) != 1:        # CXEval_Int
+            return None, "it is not an integer"
+        return init, (lib.clang_EvalResult_getAsUnsigned(r) if lib.clang_EvalResult_isUnsignedInt(r) else lib.clang_EvalResult_getAsLongLong(r))
+    finally:
+        lib.clang_EvalResult_dispose(r)
+
+
 def no_declared(tu, files, names):
     """Refused: a declaration in `files` whose name is one of `names`, the macros the prover gives on the
     command line (`-Dpre(x)=`): the prover reads every `pre( x )` as nothing, and a build without that flag

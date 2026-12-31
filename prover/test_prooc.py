@@ -2668,6 +2668,27 @@ RED += [("REQ19/DOM-5: as it is, Tab's claims include jug.h, which Tab's `needs`
         ]
 
 
+# A constant is read only from its own definition's initializer (the review of a81a8a1, 2026-12-31, T3b and T3c;
+# clang_edge.sole_initializer): the declaration read is the definition, the one declaration of the name in what is
+# compiled, and its literal is the value Clang gives it in its declared type.
+def const_by_type(work):
+    """jug.h declares PINT with a literal in its TYPE, and a file it includes defines it 0."""
+    open(os.path.join(work, "sample", "lent", "jugdef.h"), "w").write(
+        "#pragma once\n#include <cstdint>\n\nnamespace Jugs {\n\nextern const uint32_t PINT = 0;\n\n}\n")
+    replace("sample/lent/jug.h", "namespace Jugs {\n", '#include "lent/jugdef.h"\n\nnamespace Jugs {\n')(work)
+    replace("sample/lent/jug.h", "static const uint32_t PINT = 568;", "extern const decltype( 568u ) PINT;")(work)
+
+
+RED += [("a needed constant declared with a literal in its type, `extern const decltype( 568u ) PINT;`, and defined 0 by an included file: "
+         "not read as 568 (was PROVED of `owed() <= 4500 + PINT`, false of the C++): refused", "Tab",
+         with_env(const_by_type, READ_ONLY="1"), 2,
+         "var decl at file scope"),
+        ("a needed constant whose literal is not its value in its declared type (`static const uint8_t PINT = 568;`): refused, saying both", "Tab",
+         with_env(replace("sample/lent/jug.h", "static const uint32_t PINT = 568;", "static const uint8_t PINT = 568;"), READ_ONLY="1"), 2,
+         "is made of the literal 568, and is 56 in its declared type"),
+        ]
+
+
 # A member seen by its model that sees another domain only as a local (REQ19/DOM-5; docs/QUEUE.md item 159): Stock::imp::spare
 # makes a keg, so each definition of its model is given a state of a keg, and no state of its own is over one. Stock::spare
 # calls it: its model hands that state on by name (prove.sh says what a use seen by its model sees, Klass.given).
