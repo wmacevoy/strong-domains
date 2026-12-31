@@ -634,7 +634,9 @@ what it builds, and a check whose key is as when it last passed here is not made
 
 - `build/C.lean.key`, **the kernel's verdict** (and the audit's, and leanchecker's) on all of C's
   Lean: Lean's version, the audit's rules (`Audit.lean`), what a proof file may say
-  (`allowlist.py`, `Parse.lean`), and the text of every Lean file that C's
+  (`allowlist.py`, `Parse.lean`), the script every run of Lean goes through and its seal (`lean.sh`,
+  `capped.sh`: since 2026-12-31, so no key of before is met again; until then a verdict kept under one text of
+  them was taken under another), and the text of every Lean file that C's
   modules import, followed to the end: its generated Lean (`gen/`), its proofs (`proofs/`), the
   prover's library (`ProocCore`, `Prooc`, `Network`, `NetworkFacts`, `Frames`, `Cxx`), and the
   Lean of the classes it uses. Said `KERNEL C: ... not checked again`.

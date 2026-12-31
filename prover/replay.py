@@ -196,6 +196,12 @@ class Lean:
         # what a proof file may say (QUEUE items 78 and 81), and the program that parses it for the list, by this
         # Lean (in the key above) and the library (the closure below holds what the proofs import of it)
         h.update(b"== the allow-list\n" + read(os.path.join(self.home, "allowlist.py")) + read(os.path.join(self.home, "Parse.lean")))
+        # and what makes the check: the one script every run of Lean goes through (it applies the list, then the
+        # seal) and the seal. A verdict kept is of a run they made: one made by another text of them is not this
+        # check's (2026-12-31: with lean.sh changed to write into what a proof is checked against, a hit said
+        # "accepted already" where the run refuses). So every key of before that day is of another kind, and none
+        # of them is met again.
+        h.update(b"== what runs it, and seals it (keys of 2026-12-31 on)\n" + read(os.path.join(self.home, "lean.sh")) + read(os.path.join(self.home, "capped.sh")))
         for n, (path, text, external) in sorted(self.closure(roots).items()):
             if not (program and n in roots) and OUTSIDE.search(text):
                 raise NoKey("%s: it may read what is outside its text and imports at elaboration (%s)" % (path, OUTSIDE.search(text).group(0).decode()))

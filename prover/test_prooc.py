@@ -2512,6 +2512,19 @@ def writes_in_the_stage(work):
     open(path, "w").write("\n".join(lines))
 
 
+def writes_in_the_stage_after_a_hit(work):
+    """The same, where the store (PROOF_STORE) already keeps Jar's verdicts, of a run before lean.sh was changed:
+    the key holds lean.sh, so that verdict is not this run's (2026-12-31: it was taken, and the run said PROVED)."""
+    store = os.path.join(os.path.dirname(work), "store")
+    os.makedirs(store)
+    env = dict(os.environ, LEAN=LEAN, PYTHON=sys.executable, SUBJECT=os.path.join(work, "sample"), PROOF_STORE=store, PROOF_CACHE="on")
+    r = subprocess.run(["sh", os.path.join(work, "prove.sh"), "fits", "Jar"], capture_output=True, text=True, env=env)
+    assert r.returncode == 0 and "ALONE Jar" in r.stdout, (r.stdout + r.stderr)[-400:]
+    shutil.rmtree(os.path.join(work, "build"))
+    writes_in_the_stage(work)
+    writes_in_the_stage_after_a_hit.env = {"PROOF_STORE": store, "PROOF_CACHE": "on"}
+
+
 def replace_first(rel, old, new):
     """As replace, of the first place `old` stands (one at least)."""
     def edit(work):
@@ -2646,6 +2659,9 @@ RED += [("the domain alone: as it is, Jar's claim of fits proved where only the 
          "0 definitions of a class Jars::Spy"),
         ("the domain alone: Jar's proof, as Lean reads it, changes a compiled file it is checked against, where it is checked: refused", "fits Jar",
          writes_in_the_stage, 1,
+         "FAIL: Jar: the proof changed what it is checked against"),
+        ("the domain alone: the same, the store already keeping Jar's verdicts of a run before lean.sh was changed: no hit, refused the same", "fits Jar",
+         writes_in_the_stage_after_a_hit, 1,
          "FAIL: Jar: the proof changed what it is checked against"),
         ("the domain alone: an exchange whose ends are of two domains (the receiver in a namespace of its own): refused, its claims name both", "Head Sender Receiver Sender_Receiver",
          lambda work: (replace("sample/exchange/receiver.h", "namespace Post {", "namespace Other {")(work),
