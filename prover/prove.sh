@@ -117,6 +117,14 @@ fixed_of() { (cd "$stage" && find build -name '*.olean' ! -path "$1" -type f | L
 # U's laws alone (gen/ULaws.lean), never its model or a proof. Lean runs there (sealed_lean, sealed), with the
 # checkout itself hidden (capped.sh, SEAL_HIDES), so an import of anything else does not resolve: there is no
 # such file. It refuses a U outside that states no laws: nothing of it may be seen.
+# by_laws U: whether a class that uses U sees it through its laws: U's from/ file says `laws`, and nothing else
+# says it. Until 2026-12-31 it was also the file gen/ULaws.lean, which only a proving run writes: a reading with no
+# gen/ of before (READ_ONLY; tools/check.sh --consumers removes gen/, and so a consumer's read-only script) read such
+# a class as if it saw U by its model, another text than the one its proofs are of, said READ, and "read as it
+# was": the lane could not see a change to how a domain seen through its laws is read (the second review, R6).
+# Where proofs are made the laws must be there, U proved before in this run: else refused (laws_there).
+by_laws() { [ -f "from/$1" ] && grep -q '^laws$' "from/$1"; }
+laws_there() { [ -n "$READ_ONLY" ] || [ -f "gen/$1Laws.lean" ] || { echo "FAIL: $2: $1 states laws (from/$1), and gen/$1Laws.lean is not there: $1 is proved before a class that uses it, in the same run"; exit 1; }; }
 stage_uses=""  # an exchange's: what its two ends use (prove_exchange), as from/ says of a class
 staged() {
     sc=$1; sd=${2:-$(domain_of "$sc")}; members=""; outside=""     # (an exchange: of its ends' domain, which the caller says)
@@ -479,7 +487,8 @@ for c in "$@"; do
             udef=$(sed -n 's/^defined //p' "from/$u")
             [ -z "$udef" ] || uses="$uses --uses-option $u:defined:$SUBJECT/$udef"
             uses="$uses $(sed -n 's|^needs \([^ ]*\) \([^ ]*\)$|--uses-option '"$u"':needs:'"$SUBJECT"'/\1:\2|p' "from/$u")"     # and the names it is written with
-            if [ -f "gen/${u}Laws.lean" ] && grep -q '^laws$' "from/$u"; then
+            if by_laws "$u"; then
+                laws_there "$u" "$c"
                 lawsused="$lawsused $u"; used="$used build/${u}Laws.olean"      # its laws, never its model (laws.py)
             else
                 used="$used build/${u}Model.olean build/${u}Owed.olean build/${u}Proof.olean"
@@ -488,7 +497,7 @@ for c in "$@"; do
             # of C's own domain), its definitions are given a state of each, and C hands them each by name
             # (cxxtypes.dom_op), so C says `uses` of each too; and its model's type is of its parts' states in that
             # order, whatever C's own is (cxxtypes.parts_naming; the review of a81a8a1, O1)
-            usees=$(for x in $(sed -n 's/^uses //p' "from/$u"); do [ ! -f "gen/${x}Laws.lean" ] || ! grep -q '^laws$' "from/$x" || printf '%s,' "$x"; done)
+            usees=$(for x in $(sed -n 's/^uses //p' "from/$u"); do ! by_laws "$x" || printf '%s,' "$x"; done)
             [ -z "$usees" ] || uses="$uses --uses-option $u:sees:${usees%,}"
         done
         rm -f "gen/$c.read.hpp"

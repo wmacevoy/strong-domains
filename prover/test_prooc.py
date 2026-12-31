@@ -5283,6 +5283,36 @@ def domains_agree():
         os.chdir(here)
 
 
+def read_alone_by_laws():
+    """A reading alone (READ_ONLY), with no gen/ of before, reads a class that uses another domain as its proofs
+    do: through that domain's laws, as its from/ file says and nothing else does (prove.sh's by_laws). Until
+    2026-12-31 that was decided by the file gen/ULaws.lean too, which a reading never writes: with gen/ gone
+    (tools/check.sh --consumers removes it, and so a consumer's read-only script) Bay was read as if it saw Keg by
+    its model, `structure Bay where keg : Keg`, said READ, and a consumer "read as it was" by that text. So a
+    change to how a class seen through laws is read could not show there (the second review, R6): the generator
+    made to apply a part's states in the container's order (the first review's O1) now does, in Vault's text.
+    (Seen red, 2026-12-31: by_laws made to ask for the file; both checks fail.) No Lean."""
+    names = ["Keg", "Water", "Bay", "Aisle", "Cellar", "Vault"]
+    texts = ("Bay.tree", "BayModel.lean", "BayClaimsOwed.lean", "Aisle.tree", "AisleModel.lean", "CellarModel.lean", "VaultModel.lean")
+
+    def read(edit):
+        with tempfile.TemporaryDirectory() as d:
+            work = os.path.join(d, "w")
+            shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("build", "gen", "__pycache__"))
+            edit(work)
+            r = subprocess.run(["sh", os.path.join(work, "prove.sh")] + names, capture_output=True, text=True,
+                               env=dict(os.environ, LEAN=LEAN, PYTHON=sys.executable, SUBJECT=os.path.join(work, "sample"), READ_ONLY="claims"))
+            differ = [f for f in texts if not os.path.exists(os.path.join(work, "gen", f))
+                      or open(os.path.join(work, "gen", f)).read() != open(os.path.join(HERE, "gen", f)).read()]
+            return r.returncode, differ, (r.stdout + r.stderr).strip()[-300:]
+    code, differ, said = read(lambda work: None)
+    check("a reading alone, with no gen/ of before, reads Bay, Aisle, Cellar and Vault through the laws of what they use: the text their proofs are of (gen/, as committed)",
+          code == 0 and differ == [], "(exit %d, differ: %s) %s" % (code, differ, said))
+    code, differ, said = read(part_order_dropped)
+    check("a reading alone, with no gen/ of before, of a prover that applies a part's states in the container's order: Vault's text differs (the lane of consumers sees it)",
+          code == 0 and differ == ["VaultModel.lean"], "(exit %d, differ: %s) %s" % (code, differ, said))
+
+
 def check_names_a_unit():
     """tools/check.sh takes a domain as its unit: with no word it refuses to start (until 2026-12-30 it was the
     whole check, and a second repository's proofs), the whole is asked for by name, and a word that is no
@@ -6483,6 +6513,7 @@ elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every c
     CASES.append(keyed_reads)
     CASES.append(judge_order)
     CASES.append(domains_agree)
+    CASES.append(read_alone_by_laws)
     CASES.append(check_names_a_unit)
     RED = [c for c in RED if names & set(c[1].split()) or c in MACRO_RED]
 elif sys.argv[1:2] == ["--domain"]:   # tools/check.sh DOMAIN...: the red cases of its members (NAME...), and no other case
@@ -6556,6 +6587,7 @@ else:
     CASES.append(keyed_reads)
     CASES.append(judge_order)
     CASES.append(domains_agree)
+    CASES.append(read_alone_by_laws)
     CASES.append(check_names_a_unit)
 cases = [(f.__name__, f) for f in CASES] + red_cases()
 # CASE="WORD...": of the cases chosen above, only those whose name (as the last lines print it) has one
