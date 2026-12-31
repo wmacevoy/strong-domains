@@ -588,6 +588,29 @@ def outer_constant(v):
     return lit
 
 
+def no_constant(v, member=False):
+    """Why a const is not read as a number (said where it is refused), by the rule of every constant; or None."""
+    init, why = clang_edge.sole_initializer(v, member=member)
+    if init is None:
+        return "the constant `%s` is not read: %s (a constant is read from its own initializer alone, one literal)" % (v.spelling, why)
+    return None
+
+
+def member_constant(v):
+    """The number a const declared inside a class is, if a literal gives it; else None. As outer_constant: from
+    its own initializer alone, in its one declaration (clang_edge.sole_initializer), and the literal is the
+    value Clang gives it in its declared type, or it is refused."""
+    init, value = clang_edge.sole_initializer(v, member=True)
+    if init is None:
+        return None
+    lit = plain_literal(init)
+    if lit is None:
+        return None
+    if lit != value:
+        refuse(v, "the constant `%s` is made of the literal %d, and is %d in its declared type: write the value it has" % (v.spelling, lit, value))
+    return lit
+
+
 def unparen(c):
     while c.kind in (CK.UNEXPOSED_EXPR, CK.PAREN_EXPR) and len(list(c.get_children())) == 1:
         c = list(c.get_children())[0]
@@ -3590,11 +3613,8 @@ def buffer_lengths(k, ctor):
             n = plain_literal(made[0])
         elif len(made) == 1 and made[0].referenced is not None and made[0].referenced.kind == CK.VAR_DECL \
                 and made[0].referenced.type.is_const_qualified():
-            value = [x for x in made[0].referenced.get_children() if x.kind != CK.TYPE_REF]
-            n = plain_literal(value[0]) if len(value) == 1 else None
-            t = made[0].referenced.type.get_canonical()
-            if n is not None and n >= 1 << (t.get_size() * 8 - (t.kind in SIGNED)):
-                n = None        # a constant whose literal C++ converts to its type (`const uint8_t R = 300;` is 44)
+            v = made[0].referenced      # (its value by the rule of every constant: its own initializer, as Clang has it)
+            n = outer_constant(v) if v.semantic_parent.kind in (CK.NAMESPACE, CK.TRANSLATION_UNIT) else member_constant(v)
         if n is None or n < 0:
             refuse(c, "a buffer made of a number of bytes that is not a literal or a constant")
         k.field[c.spelling].count = n
@@ -4345,12 +4365,11 @@ def read_whole(cursor, closed=None):
                 fields.append(c)
                 continue
             if kind == CK.VAR_DECL and c.type.is_const_qualified():
-                value = [x for x in c.get_children() if x.kind != CK.TYPE_REF]
-                lit = plain_literal(value[0]) if len(value) == 1 else None
                 try:
                     it = int_of(c.type, c)
                 except Unsupported:
                     it = None       # (not a number the model knows: not one a method may read)
+                lit = member_constant(c) if it is not None else None
                 if lit is not None and lit >= 0 and it is not None and (not it.signed or lit < (1 << (it.width - 1))):
                     k.constants[c.spelling] = lit % (1 << it.width)      # as C++ has it in its type (fresh review, 2026-12-16)
                     k.constant_usrs[c.get_usr()] = c.spelling
@@ -4459,10 +4478,9 @@ def read_whole(cursor, closed=None):
             if not c.type.is_const_qualified():
                 refuse(c, "a static member that is not const: it is state outside the object")
             it = int_of(c.type, c)
-            value = [x for x in c.get_children() if x.kind != CK.TYPE_REF]
-            lit = plain_literal(value[0]) if len(value) == 1 else None
+            lit = member_constant(c)
             if lit is None or it.signed:
-                refuse(c, "a constant that is not an unsigned number given by a literal")
+                refuse(c, no_constant(c, member=True) or "a constant that is not an unsigned number given by a literal")
             k.constants[c.spelling] = lit % (1 << it.width)
             k.constant_usrs[c.get_usr()] = c.spelling
         else:

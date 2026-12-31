@@ -874,7 +874,7 @@ RED = [
      2, "not a literal or a constant"),
     ("a buffer made of a constant its type narrows (300 as a uint8_t, 44): refused", "Holder",
      with_env(replace("sample/held/holder.h", "static const uint64_t ROOM = 64;", "static const uint8_t ROOM = 300;"), READ_ONLY="1"),
-     2, "not a literal or a constant"),
+     2, "the constant `ROOM` is made of the literal 300, and is 44 in its declared type"),
     # docs/QUEUE.md item 69: `return (const char*)(uint8_t)(uintptr_t)bytes;` was read as where bytes begin,
     # through a number that drops the address's high bytes (read so on b56a470)
     ("a pointer given back through a number, read as the array it was made of: refused", "Label",
@@ -2690,10 +2690,24 @@ def const_by_type(work):
 RED += [("a needed constant declared with a literal in its type, `extern const decltype( 568u ) PINT;`, and defined 0 by an included file: "
          "not read as 568 (was PROVED of `owed() <= 4500 + PINT`, false of the C++): refused", "Tab",
          with_env(const_by_type, READ_ONLY="1"), 2,
-         "var decl at file scope"),
+         "the constant `PINT` is not read: what declares it is not its definition"),
         ("a needed constant whose literal is not its value in its declared type (`static const uint8_t PINT = 568;`): refused, saying both", "Tab",
          with_env(replace("sample/lent/jug.h", "static const uint32_t PINT = 568;", "static const uint8_t PINT = 568;"), READ_ONLY="1"), 2,
          "is made of the literal 568, and is 56 in its declared type"),
+        # the second review, 2026-12-31 (K3, K1, K4, T5): a constant INSIDE a class is held to the same
+        ("a constant in a class whose literal is not its value in its type (`static const bool ON = 2;`, 1 in the C++; was read as 2, and PROVED): refused, saying both", "Keg",
+         with_env(lambda work: (replace("sample/lent/keg.h", "  void draw( uint32_t n ) pre( n <= level() ) { ml = ml - n; }",
+                                        "  static const bool ON = 2;\n  void draw( uint32_t n ) pre( n <= level() ) { ml = ml - n; if ( ml == 1337 ) ml = ml + 665 - ON; }")(work)), READ_ONLY="1"), 2,
+         "the constant `ON` is made of the literal 2, and is 1 in its declared type"),
+        ("a constant in a class declared with a literal in its TYPE and no value (`static const decltype( 1337u ) TOP;`, defined elsewhere; was read as 1337): refused", "Keg",
+         with_env(lambda work: (replace("sample/lent/keg.h", "  void draw( uint32_t n ) pre( n <= level() ) { ml = ml - n; }",
+                                        "  static const decltype( 1337u ) TOP;\n  void draw( uint32_t n ) pre( n <= level() ) { ml = ml - n; if ( ml == 1337 ) ml = TOP; }")(work)), READ_ONLY="1"), 2,
+         "the constant `TOP` is not read: its definition gives it no value"),
+        ("a constant in a class, used from a class of another domain (`Kegs::Keg::ON`, a bool made of 2): refused where the class is read", "Keg Bay",
+         with_env(lambda work: (replace("sample/lent/keg.h", "  void draw( uint32_t n ) pre( n <= level() ) { ml = ml - n; }",
+                                        "  static const bool ON = 2;\n  void draw( uint32_t n ) pre( n <= level() ) { ml = ml - n; }")(work),
+                                replace("sample/lent/bay.h", "taken = taken + 1;", "taken = taken + Kegs::Keg::ON;")(work)), READ_ONLY="1"), 2,
+         "the constant `ON` is made of the literal 2, and is 1 in its declared type"),
         ]
 
 

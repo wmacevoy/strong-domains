@@ -12,7 +12,7 @@ import accepted
 from clang_edge import Unsupported, compiler_chosen, directive_marks, in_system, real, system_roots
 import claims_reader
 from cxxtypes import OPTIONS
-from reader import named_as, named_in, outer_constant, refuse, spaces_of
+from reader import named_as, named_in, no_constant, outer_constant, refuse, spaces_of
 
 
 PRE_FLAGS = ["-Dpre(x)=", "-Dpost(x)=", "-Dprooc_pre=__builtin_assume"]
@@ -906,6 +906,8 @@ def file_scope(cursor, here, spaces_allowed):
         elif c.kind == CK.NAMESPACE and spaces_allowed:
             classes += file_scope(c, here, spaces_allowed)
         else:
+            if c.kind == CK.VAR_DECL and c.type.is_const_qualified() and no_constant(c):
+                refuse(c, no_constant(c))
             refuse(c, "%s at file scope: a model is one class and nothing beside it (a global is "
                       "state outside the class)" % c.kind.name.lower().replace("_", " "))
     return classes

@@ -404,7 +404,7 @@ def compiler_chosen(tu, files, allowed=()):
     no_declared(tu, files, allowed)
 
 
-def sole_initializer(v):
+def sole_initializer(v, member=False):
     """Of a variable declared outside any class, (the expression its definition is made of, the number Clang
     evaluates it to, converted to the declared type); or (None, why not). THE RULE for a constant read as its
     value (reader.outer_constant, claims_reader's needed constant; the review of a81a8a1, 2026-12-31): it is
@@ -412,7 +412,11 @@ def sole_initializer(v):
     declaration of that name in all that is compiled: `extern const decltype( 568u ) PINT;` beside
     `extern const uint32_t PINT = 0;` in an included file was read as 568, a literal of its TYPE, and what
     was claimed of it PROVED, false of the C++. The expression is Clang's own answer
-    (clang_Cursor_getVarDeclInitializer), never a walk of the declaration's children."""
+    (clang_Cursor_getVarDeclInitializer), never a walk of the declaration's children.
+    A constant INSIDE a class is held to the same (`member`; the second review, 2026-12-31: `static const bool ON =
+    2;` was read as 2, and is 1; `static const decltype( 1337u ) TOP;`, defined elsewhere as 4000000000u, as
+    1337): its one declaration is the one in the class, which gives it its value there (C++ calls that a
+    declaration, so it need not be a definition); one defined outside the class too is declared twice."""
     lib = ci.conf.lib
     if not getattr(lib, "_prooc_init", False):
         lib.clang_Cursor_getVarDeclInitializer.argtypes, lib.clang_Cursor_getVarDeclInitializer.restype = [ci.Cursor], ci.Cursor
@@ -434,7 +438,7 @@ def sole_initializer(v):
     n = counts.get(v.get_usr(), 0)
     if n != 1:
         return None, "it is declared %d times in what is compiled, and a constant is read from its one declaration, its definition" % n
-    if not v.is_definition():
+    if not member and not v.is_definition():
         return None, "what declares it is not its definition"
     init = lib.clang_Cursor_getVarDeclInitializer(v)
     if init == lib.clang_getNullCursor():
