@@ -1447,6 +1447,17 @@
   "seen_by_laws": [
    "Keg"
   ],
+  "given": {
+   "~": "dict",
+   "items": [
+    [
+     "Bay",
+     [
+      "Keg"
+     ]
+    ]
+   ]
+  },
   "laws_self": true,
   "said": "Stock::Aisle, lines 12 to 25 of aisle.h",
   "header": "Aisle.read.hpp"
