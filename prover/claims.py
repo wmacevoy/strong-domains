@@ -474,6 +474,9 @@ def main():
                          "or (`:function`) a function it may call; CXXNAME, its name in the C++ if not NAME; its model is OUT/NAMEModel.lean, its tree OUT/NAME.tree")
     ap.add_argument("--outside", action="append", default=[], metavar="NAME",
                     help="a NAME of --with that is of another domain than the class's (prove.sh): what the claims say of it is owed over its laws, never its model")
+    ap.add_argument("--needed", action="append", default=[], metavar="FILE:NAME",
+                    help="a constant a `needs` line of a member of the set names, and its header: the claims file may include "
+                         "that header, and of it (where it is no file of the set) names those constants alone")
     ap.add_argument("--file", action="append", default=[], metavar="NAME=FILE",
                     help="the file a domain of the set (this one, or one of --with) was read from: the claims bind its "
                          "name to the one definition of it there, by Clang's name for it (its USR), never by its spelling")
@@ -518,13 +521,16 @@ def main():
             fuelled[name] = [m.name for m in k.public if m.fuel]
             # (and a constructor that may throw: an object made is owed to be given, as a call's result is: QUEUE 126)
             thrown[name] = [m.name for m in k.public if m.throws or m.ends] + [c.name for c in k.ctors if c.throws]
-        claims_reader.grammar(tu, args.source, files.values())
+        needed = {}         # each header a `needs` line of a member of the set names: the names so needed (prove.sh)
+        for n in args.needed:
+            needed.setdefault(n.rsplit(":", 1)[0], set()).add(n.rsplit(":", 1)[1])
+        claims_reader.grammar(tu, args.source, files.values(), needed)
         for name, cxx, kind in own:
             usr = the_one(tu, files, name, cxx, kind == "function")
             if usr is not None:
                 (functions if kind == "function" else classes)[usr] = name
         claims_reader.no_specializations(tu, set(classes) | set(functions))
-        read = claims_reader.read(tu, args.source, args.klass, classes, functions)
+        read = claims_reader.read(tu, args.source, args.klass, classes, functions, needed)
     except claims_reader.Refused as e:
         sys.exit("proofs: REFUSED: %s" % e)
     unbound = [x.x for p in read for x in walk(p) if isinstance(x, Name) and not x.decl]

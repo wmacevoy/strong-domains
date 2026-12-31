@@ -437,11 +437,15 @@ def of_trusted(decl, name, file):
 CLAIMS = ("CLAIM", "CLAIM_OF_EVERY", "PROOF")      # (PROOF: CLAIM's word before REQUIREMENTS_v4)
 
 
-def grammar(tu, source, files):
+def grammar(tu, source, files, needed=None):
     """Refused: a claims file that is not, at file scope, only these (docs/PROPOSAL_allow-list.md):
         #include <H>         H a system header (not a file of the program's of that name)
         #include "F"         F the file a domain of the set was read from (`files`), or a header of the
-                             prover's own, known by its bytes (model/forall.h, model/runs.h, trusted/*.h)
+                             prover's own, known by its bytes (model/forall.h, model/runs.h, trusted/*.h),
+                             or a header a `needs` line of a member of the set names (`needed`, {file:
+                             the names so needed}): of that one, where it is no file of the set, the
+                             claims file names those constants and nothing else (ProofReader.number
+                             reads one as its value)
         CLAIM( name ) { ... } and CLAIM_OF_EVERY( name, ( params ), ( at ) ) { ... }, forall.h's (or PROOF)
     Anything else is refused without being named: any other preprocessor line (`#define`, `#if`, ...),
     and whatever the lists of accepted.py do not hold (`_Pragma`, a trigraph); any declaration at file scope (a namespace, a using-declaration, a class, a function
@@ -451,6 +455,7 @@ def grammar(tu, source, files):
     `tu` must be parsed with the detailed preprocessing record (claims.py, exchange_claims.py)."""
     here = os.path.realpath(source)
     allowed = {os.path.realpath(f) for f in files}
+    needed = {os.path.realpath(f): set(names) for f, names in (needed or {}).items()}
 
     def mine(c):
         return c.location.file is not None and real(c.location.file.name) == here
@@ -470,6 +475,7 @@ def grammar(tu, source, files):
     angled = {}
     for i, t in directive_marks(toks):
         angled[t.location.line] = toks[i + 2].spelling == "<"
+    by_needs = set()    # the headers this file includes only because a `needs` line names them (no file of the set)
     claims = {}         # where each CLAIM begins, the one place a function may be declared at file scope: its name
     for c in tu.cursor.get_children():
         if not mine(c):
@@ -490,8 +496,23 @@ def grammar(tu, source, files):
             if angled[c.location.line]:
                 if not in_system(ci.SourceLocation.from_position(tu, f, 1, 1)):
                     no(c.location.line, "#include <%s> of %s, not a system header" % (c.spelling, f.name))
+            elif os.path.realpath(f.name) in needed and os.path.realpath(f.name) not in allowed:
+                by_needs.add(os.path.realpath(f.name))
             elif os.path.realpath(f.name) not in allowed and not own_header(f.name):
-                no(c.location.line, "#include \"%s\" of %s, not a file of the set nor of the prover's own" % (c.spelling, f.name))
+                no(c.location.line, "#include \"%s\" of %s, not a file of the set nor of the prover's own, nor one a `needs` "
+                                    "line of a member of the set names" % (c.spelling, f.name))
+    # Of a header it includes only because a `needs` line names it (another domain's, and no file of the set), a
+    # claims file names the constants so needed and nothing else: not its classes, its functions, another constant.
+    # (A header it does not itself include, reached through a file of the set, is as it was: what a claim may
+    # name of it is the reader's to say, and a consumer's claims name a needed type so.)
+    for c in tu.cursor.get_children():
+        for x in (c.walk_preorder() if mine(c) and c.kind not in (K.MACRO_INSTANTIATION, K.INCLUSION_DIRECTIVE) else ()):
+            r = x.referenced if mine(x) and x.kind not in (K.NAMESPACE_REF, K.COMPOUND_STMT) else None
+            f = os.path.realpath(r.location.file.name) if r is not None and r.location.file is not None else None
+            if f in by_needs and not (r.kind == K.VAR_DECL and r.spelling in needed[f]):
+                no(x.location.line, "`%s`, of %s, a header this file includes only because a `needs` line names it, for %s: "
+                                    "of that header a claims file names the constants so needed and nothing else"
+                   % (r.spelling, os.path.basename(f), ", ".join(sorted(needed[f]))))
     for c in tu.cursor.get_children():
         if not mine(c) or c.kind in (K.MACRO_INSTANTIATION, K.INCLUSION_DIRECTIVE):
             continue
@@ -562,7 +583,7 @@ def made_from(c):
     return (t if t is not None else c).get_usr()
 
 
-def read(tu, source, klass, classes=None, functions=None):
+def read(tu, source, klass, classes=None, functions=None, needed=None):
     """Each CLAIM( name ) of the file `source` (not of what it includes), read: a list of Proof.
     `klass` is the name the domain whose file this is is proved under. The proof is of a set of
     domains: that one, and those proved before it, `classes` and `functions`, each {Clang's name for
@@ -576,7 +597,7 @@ def read(tu, source, klass, classes=None, functions=None):
     for c in tu.cursor.get_children():
         if (c.kind in (K.FUNCTION_DECL, K.FUNCTION_TEMPLATE) and c.is_definition() and c.spelling.startswith("claim_")
                 and c.location.file and os.path.realpath(c.location.file.name) == here):
-            out.append(ProofReader(c, klass, classes, functions or {}).read())
+            out.append(ProofReader(c, klass, classes, functions or {}, needed).read())
     return out
 
 
@@ -585,8 +606,9 @@ class ProofReader:
     (their declarations' USRs); one made in a loop is not, after it, as no round of that loop is
     known to have run."""
 
-    def __init__(self, fn, klass, classes, functions):
+    def __init__(self, fn, klass, classes, functions, needed=None):
         self.fn, self.C = fn, klass
+        self.needed = {os.path.realpath(f): set(names) for f, names in (needed or {}).items()}     # {a header: the constants `needs` lines name of it}
         self.classes = classes          # {a class's USR: the name it is proved under}
         self.functions = functions      # the same, of functions
         self.bytes = set()              # the loop variables that are sequences of bytes
@@ -734,6 +756,8 @@ class ProofReader:
         if e.kind == K.DECL_REF_EXPR and e.referenced.kind == K.VAR_DECL and e.referenced.get_usr() not in self.objs:
             # a name is written by its spelling, so it must be one the claim declares: `q::x` or a global
             # `x` would be read as the claim's own `x` (fresh review of the name hygiene, 2026-12-15, 1)
+            if self.needs(e.referenced):       # a constant a `needs` line of a member of the set names: its value
+                return self.made(Lit(self.constant(e) % (1 << t.width), t.width), e), t
             if e.referenced.get_usr() not in self.own:
                 refuse(e, "`%s`, a number not declared in the claim where it is read (a loop's variable or a kept result, declared "
                           "before; what a loop's body ends by saying is read at the loop, before the body): write its value" % e.spelling)
@@ -1241,6 +1265,20 @@ class ProofReader:
         args = [self.argument(a, p, made) for a, p in zip(c.get_arguments(), list(m.get_arguments()))]
         name, klass = self.objs[obj]
         return self.made(Do(m.spelling, False, args, name, klass, keep=v.spelling), v, c, *self.member(c))
+
+    def needs(self, d):
+        """Whether the declaration d is a constant a `needs` line of a member of the set names: that name, at
+        namespace scope, in that file."""
+        return (d.location.file is not None and d.spelling in self.needed.get(os.path.realpath(d.location.file.name), ())
+                and d.semantic_parent.kind in (K.NAMESPACE, K.TRANSLATION_UNIT))
+
+    def constant(self, e):
+        """The value of the needed constant e names: a const number made of one literal (not yet: any other)."""
+        d = e.referenced
+        made = [x for x in d.walk_preorder() if x.kind.is_expression() and x.kind not in (K.UNEXPOSED_EXPR, K.PAREN_EXPR)]
+        if not d.type.is_const_qualified() or len(made) != 1 or made[0].kind != K.INTEGER_LITERAL:
+            refuse(e, "`%s`, a needed constant that is not a const number made of one literal (not yet): write its value" % e.spelling)
+        return int("".join(t.spelling for t in made[0].get_tokens()).lower().rstrip("ul"), 0)
 
     def read(self):
         body = [c for c in self.fn.get_children() if c.kind == K.COMPOUND_STMT]

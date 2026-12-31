@@ -2624,6 +2624,25 @@ RED += [("REQ19/DOM-5: as it is, Aisle, which has a bay of its own domain, which
         ]
 
 
+# A constant of another domain's header (REQ19/DOM-5; docs/QUEUE.md item 160): Round::Tab is written with Jugs's PINT
+# (`needs lent/jug.h PINT`) and uses nothing else of Jugs. Its claims file may include that header, since a `needs`
+# line of a member of its set names it, and of it names that constant alone, read as its value. Tab is proved with
+# Jug not in the run: the header is no file of the set there, which is where the include was refused until 2026-12-31.
+RED += [("REQ19/DOM-5: as it is, Tab's claims include jug.h, which Tab's `needs` line names, and name its PINT: proved, Jug not in the run", "Tab",
+         lambda work: None, 0,
+         "PROVED Tab, as claims/Tab.claims.cpp says it: 1 HOLDS in 1 claims"),
+        ("REQ19/DOM-5: Tab's claims name another constant of the needed header, which no `needs` line names: refused, saying so", "Tab",
+         with_env(replace("claims/Tab.claims.cpp", "5000 + Jugs::PINT", "5000 + Jugs::PINT + Jugs::SPILL"), READ_ONLY="claims"), 1,
+         "Tab.claims.cpp:15: `SPILL`, of jug.h, a header this file includes only because a `needs` line names it, for PINT"),
+        ("REQ19/DOM-5: Tab's claims make a jug, a class of the needed header: refused, saying so", "Tab",
+         with_env(replace("claims/Tab.claims.cpp", "    HOLDS( t.owed()", "    Jugs::Jug j;\n    HOLDS( t.owed()"), READ_ONLY="claims"), 1,
+         "Tab.claims.cpp:15: `Jug`, of jug.h, a header this file includes only because a `needs` line names it, for PINT"),
+        ("REQ19/DOM-5: Tab's claims include a header no `needs` line of its set names (keg.h): refused", "Tab",
+         with_env(replace("claims/Tab.claims.cpp", '#include "lent/tab.h"\n', '#include "lent/tab.h"\n#include "lent/keg.h"\n'), READ_ONLY="claims"), 1,
+         "not a file of the set nor of the prover's own, nor one a `needs` line of a member of the set names"),
+        ]
+
+
 # What the reviews did not try, tried (2026-12-31): one name lent twice where proved code calls; a method of a class,
 # not a function, lent a `U&`.
 def wrote(rel, text):

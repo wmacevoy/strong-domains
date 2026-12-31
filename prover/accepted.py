@@ -46,7 +46,7 @@ END = r"[ \t]*(?://.*|/\*(?:(?!\*/).)*\*/[ \t]*)?$"
 DIRECTIVES = {
     "include": (r"#[ \t]*include[ \t]*(?:<%s>|\"%s\")" % (HEADER, HEADER) + END,
                 "a header by its name as written, `<H>` or `\"F\"` (no macro for it); read too, or refused, where it is "
-                "the program's; in a claims file, a system header, a file of the set, or a header of the prover's own"),
+                "the program's; in a claims file, a system header, a file of the set, a header a `needs` line of a member of the set names, or a header of the prover's own"),
     "pragma": (r"#[ \t]*pragma[ \t]+once" + END, "`#pragma once` alone: an include guard"),
     "define": (r"#[ \t]*define[ \t]+%s(?:\([ \t]*(?:%s(?:[ \t]*,[ \t]*%s)*(?:[ \t]*,[ \t]*\.\.\.)?|\.\.\.)?[ \t]*\))?(?:[ \t].*)?$" % (NAME, NAME, NAME),
                "a macro of the program's, its body held to these lists, with no `#` or `##` in it (what it makes "

@@ -1,0 +1,479 @@
+{
+ "tree": 2,
+ "class": "Tab",
+ "klass": {
+  "~": "Klass",
+  "name": "Tab",
+  "qual": "Round::Tab",
+  "place": "Tab.subject.hpp:29:7",
+  "decl": "gen/Tab.subject.hpp:2749",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "ml",
+    "type": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Tab.subject.hpp:2993"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "ml",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 1,
+    "name": "owed",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Tab.subject.hpp:34:12",
+    "decl": "gen/Tab.subject.hpp:2805",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Tab.subject.hpp:34:34",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Tab.subject.hpp:34:36",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Tab.subject.hpp:34:43",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 32,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Name",
+         "place": "Tab.subject.hpp:34:43",
+         "parens": 0,
+         "x": "ml",
+         "what": "field",
+         "decl": "gen/Tab.subject.hpp:2993"
+        },
+        "cast": false,
+        "same": false
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "ml",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Round@S@Tab@F@owed#1",
+    "dtor": false,
+    "throws_said": null
+   },
+   {
+    "~": "Method",
+    "#": 2,
+    "name": "pint",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Tab.subject.hpp:36:8",
+    "decl": "gen/Tab.subject.hpp:2850",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Tab.subject.hpp:36:24",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "Tab.subject.hpp:36:26",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Tab.subject.hpp:36:31",
+        "parens": 0,
+        "op": "<=",
+        "a": {
+         "~": "Conv",
+         "place": "Tab.subject.hpp:36:31",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Name",
+          "place": "Tab.subject.hpp:36:31",
+          "parens": 0,
+          "x": "ml",
+          "what": "field",
+          "decl": "gen/Tab.subject.hpp:2993"
+         },
+         "cast": false,
+         "same": true
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Tab.subject.hpp:36:37",
+         "parens": 0,
+         "value": 5000,
+         "width": 32,
+         "written": "5000",
+         "converted": {
+          "~": "Int",
+          "width": 32,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Set",
+        "place": "Tab.subject.hpp:36:44",
+        "parens": 0,
+        "target": {
+         "~": "Name",
+         "place": "Tab.subject.hpp:36:44",
+         "parens": 0,
+         "x": "ml",
+         "what": "field",
+         "decl": "gen/Tab.subject.hpp:2993"
+        },
+        "value": {
+         "~": "Bin",
+         "place": "Tab.subject.hpp:36:49",
+         "parens": 0,
+         "op": "+",
+         "a": {
+          "~": "Conv",
+          "place": "Tab.subject.hpp:36:49",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 32,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Tab.subject.hpp:36:49",
+           "parens": 0,
+           "x": "ml",
+           "what": "field",
+           "decl": "gen/Tab.subject.hpp:2993"
+          },
+          "cast": false,
+          "same": true
+         },
+         "b": {
+          "~": "Lit",
+          "place": "Tab.subject.hpp:36:60",
+          "parens": 0,
+          "value": 568,
+          "width": 32,
+          "written": null,
+          "converted": null
+         }
+        }
+       },
+       "other": null
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "ml",
+     "<=",
+     "5000",
+     ")",
+     "ml",
+     "=",
+     "ml",
+     "+",
+     "Jugs",
+     "::",
+     "PINT",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Round@S@Tab@F@pint#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 1
+   },
+   {
+    "~": "ref",
+    "to": 2
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Tab.subject.hpp:32:3",
+    "decl": "gen/Tab.subject.hpp:2765",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Tab.subject.hpp:32:28",
+     "parens": 0,
+     "stmts": []
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "}"
+    ],
+    "inits": [
+     {
+      "~": "Init",
+      "place": "Tab.subject.hpp:32:20",
+      "parens": 0,
+      "field": "ml",
+      "value": {
+       "~": "Lit",
+       "place": "Tab.subject.hpp:32:24",
+       "parens": 0,
+       "value": 0,
+       "width": 32,
+       "written": "0",
+       "converted": {
+        "~": "Int",
+        "width": 32,
+        "signed": false,
+        "is_bool": false
+       }
+      },
+      "decls": {
+       "~": "dict",
+       "items": [
+        [
+         "field",
+         "gen/Tab.subject.hpp:2993"
+        ]
+       ]
+      }
+     }
+    ],
+    "unread": null,
+    "usr": "c:@N@Round@S@Tab@F@Tab#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Cmp",
+   "place": "Tab.subject.hpp:38:35",
+   "parens": 0,
+   "op": "<=",
+   "a": {
+    "~": "Conv",
+    "place": "Tab.subject.hpp:38:35",
+    "parens": 0,
+    "src": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "dst": {
+     "~": "Int",
+     "width": 32,
+     "signed": false,
+     "is_bool": false
+    },
+    "e": {
+     "~": "Name",
+     "place": "Tab.subject.hpp:38:35",
+     "parens": 0,
+     "x": "ml",
+     "what": "field",
+     "decl": "gen/Tab.subject.hpp:2993"
+    },
+    "cast": false,
+    "same": false
+   },
+   "b": {
+    "~": "Bin",
+    "place": "Tab.subject.hpp:38:41",
+    "parens": 0,
+    "op": "+",
+    "a": {
+     "~": "Lit",
+     "place": "Tab.subject.hpp:38:41",
+     "parens": 0,
+     "value": 5000,
+     "width": 32,
+     "written": "5000",
+     "converted": {
+      "~": "Int",
+      "width": 32,
+      "signed": false,
+      "is_bool": false
+     }
+    },
+    "b": {
+     "~": "Lit",
+     "place": "Tab.subject.hpp:38:54",
+     "parens": 0,
+     "value": 568,
+     "width": 32,
+     "written": null,
+     "converted": null
+    }
+   },
+   "signed": false
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "ml",
+   "<=",
+   "5000",
+   "+",
+   "Jugs",
+   "::",
+   "PINT",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  },
+  "seen_by_laws": [],
+  "laws_self": false,
+  "said": "Round::Tab, lines 13 to 26 of tab.h",
+  "header": "Tab.subject.hpp"
+ }
+}

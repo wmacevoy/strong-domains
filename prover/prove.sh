@@ -392,6 +392,18 @@ for c in $PROVE_AFTER; do
 done
 # The flags a class's claims are compiled and read with (both where they are proved and in the read
 # step of the narrow check), stubbing as empty each file its header includes that is not there.
+# --needed FILE:NAME for claims.py, of each `needs FILE NAME` line of $1 and of each name read before it that is of
+# its domain: a claims file may include such a header, and of another domain's it names those constants alone
+# (claims_reader.grammar; REQ19/DOM-5: a public constant's value is its meaning, and no law is owed of it).
+claims_needed() {
+    nd=$(domain_of "$1")
+    for nw in "$1" $before; do
+        nn=${nw%%:*}
+        [ "$nn" = "$1" ] || { [ -n "$nd" ] && [ "$(domain_of "$nn")" = "$nd" ]; } || continue
+        [ ! -f "from/$nn" ] || sed -n 's|^needs \([^ ]*\) \([^ ]*\)$|--needed '"$SUBJECT"'/\1:\2|p' "from/$nn"
+    done
+}
+
 claims_flags() {
     stubs="build/claims-stubs/$1"; rm -rf "$stubs"; mkdir -p "$stubs"
     hdr=$( [ ! -f "from/$1" ] || awk 'NR == 1 { print $1 }' "from/$1" )     # (a class of model/ has no from/ file)
@@ -515,7 +527,7 @@ for c in "$@"; do
             withs=""; cdom=$(domain_of "$c"); for w in $before; do withs="$withs --with $w"; { [ -n "$cdom" ] && [ "$(domain_of "${w%%:*}")" = "$cdom" ]; } || withs="$withs --outside ${w%%:*}"; done     # (what is of another domain: owed over its laws, claims.py)
             [ "$kind" != function ] || withs="$withs --with $c:${cname:-$c}:function"
             cflags=$(claims_flags "$c")      # (read as where it is proved: a missing include stubbed, its laws named)
-            "$PYTHON" "$home/claims.py" "claims/$c.claims.cpp" --class "$c" --named "${cname:-$c}" $withs $files $cflags -Imodel -I"$home/model" ${SUBJECT:+-I"$SUBJECT"} -o gen >/dev/null || { echo "FAIL: $c: claims/$c.claims.cpp is not read"; exit 1; }
+            "$PYTHON" "$home/claims.py" "claims/$c.claims.cpp" --class "$c" --named "${cname:-$c}" $withs $files $(claims_needed "$c") $cflags -Imodel -I"$home/model" ${SUBJECT:+-I"$SUBJECT"} -o gen >/dev/null || { echo "FAIL: $c: claims/$c.claims.cpp is not read"; exit 1; }
         fi
         echo "READ $c"; before="$before $c:${cname:-$c}:${kind:-class}"; continue
     fi
@@ -531,7 +543,7 @@ for c in "$@"; do
         "$CXX" -std=c++17 -fsyntax-only -Wall -Wextra -Werror $cflags -Imodel -I"$home/model" ${SUBJECT:+-I"$SUBJECT"} "claims/$c.claims.cpp" || { echo "FAIL: $c: claims/$c.claims.cpp does not compile"; exit 1; }
         withs=""; cdom=$(domain_of "$c"); for w in $before; do withs="$withs --with $w"; { [ -n "$cdom" ] && [ "$(domain_of "${w%%:*}")" = "$cdom" ]; } || withs="$withs --outside ${w%%:*}"; done     # (what is of another domain: owed over its laws, claims.py)
         [ "$kind" != function ] || withs="$withs --with $c:${cname:-$c}:function"    # a function's own file calls it
-        "$PYTHON" "$home/claims.py" "claims/$c.claims.cpp" --class "$c" --named "${cname:-$c}" $withs $files $cflags -Imodel -I"$home/model" ${SUBJECT:+-I"$SUBJECT"} -o gen >/dev/null || { echo "FAIL: $c: claims/$c.claims.cpp is not read"; exit 1; }
+        "$PYTHON" "$home/claims.py" "claims/$c.claims.cpp" --class "$c" --named "${cname:-$c}" $withs $files $(claims_needed "$c") $cflags -Imodel -I"$home/model" ${SUBJECT:+-I"$SUBJECT"} -o gen >/dev/null || { echo "FAIL: $c: claims/$c.claims.cpp is not read"; exit 1; }
         # the models of the domains beside it that the file uses, which the proof may not change either
         beside=$(sed 's|.*|build/&.olean|' "gen/${c}Claims.uses")
     fi

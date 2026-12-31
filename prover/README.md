@@ -2,7 +2,7 @@
 > carried into the text read is checked; three things are open.** The prover's translation of names
 > could prove false claims (2026-12-15). Every name in a body is now bound by the declaration Clang gives
 > it (`docs/PROPOSAL_names-by-declaration.md`); a claims file may hold, at file scope, only `#include` of
-> a system header, of a file of the set or of the prover's own headers, and CLAIM (`docs/PROPOSAL_allow-list.md`);
+> a system header, of a file of the set (or a header a `needs` line of a member of it names) or of the prover's own headers, and CLAIM (`docs/PROPOSAL_allow-list.md`);
 > a `defined` file is read as it stands, a body bound to what that file declares refused; and every text
 > carried into the text read is refused if it holds a program's macro, a compiler's macro such as
 > `__LINE__`, or a preprocessor line (found as the preprocessor finds one, a `#` or `%:` with nothing but
@@ -346,7 +346,7 @@ of them writes is refused.
 | --- | --- |
 | bytes | UTF-8; a line ends with a newline alone; no control character but the tab; no trigraph; a character beyond ASCII only in a comment, and none of U+00AD, U+034F, U+180E, U+200B, U+200C, U+200D, U+200E, U+200F, U+2028, U+2029, U+202A, U+202B, U+202C, U+202D, U+202E, U+2060, U+2061, U+2062, U+2063, U+2064, U+2066, U+2067, U+2068, U+2069, U+FEFF, nor of U+FE00 to U+FE0F, U+E0000 to U+E007F, U+E0100 to U+E01EF |
 | a line spliced to the next (`\` at its end, spaces after it or not) | on a `#define`'s lines; in a `/* */` comment where it makes no `*/` |
-| `#include` | a header by its name as written, `<H>` or `"F"` (no macro for it); read too, or refused, where it is the program's; in a claims file, a system header, a file of the set, or a header of the prover's own |
+| `#include` | a header by its name as written, `<H>` or `"F"` (no macro for it); read too, or refused, where it is the program's; in a claims file, a system header, a file of the set, a header a `needs` line of a member of the set names, or a header of the prover's own |
 | `#pragma` | `#pragma once` alone: an include guard (not in a claims file) |
 | `#define` | a macro of the program's, its body held to these lists, with no `#` or `##` in it (what it makes is then only tokens a list has held); where a class is read where it stands, its uses in the text read refused but for the contracts' shim (subject.no_program_macros); a name tested by a conditional (clang_edge.compiler_chosen) (not in a claims file) |
 | `#undef` | a macro of the program's ended (not in a claims file) |
@@ -1692,6 +1692,16 @@ No word declares the set: the namespace is the declaration.
   A claim is a user too: what a claims file says of a class or function of another domain is owed over
   that one's laws (`claims.py --outside`; `sample/hello-laws`: spread's claims call `max`, and their
   proof rests on `max_is_the_larger` alone), and refused if it states none.
+  **A constant of another domain's header** (since 2026-12-31, docs/QUEUE.md item 160; `sample/lent/tab.h`:
+  `Round::Tab` is written with `Jugs::PINT`, `needs lent/jug.h PINT`, and uses nothing else of Jugs). A public
+  constant's value is its meaning, and no law is owed of it. A claims file may include a header that a `needs`
+  line of a member of its set names (`prove.sh`'s `claims_needed`, `claims.py --needed`), and a claim may name a
+  constant so needed, read as its value (a const number made of one literal). Of such a header that it includes
+  and that is no file of the set, the claims file names those constants and nothing else: another constant, a class or a function
+  of it is refused, saying so (`claims_reader.grammar`). The other domain's model is not where the proof runs
+  (`ALONE Tab: ... the domain Round (Tab), in full; and the prover's library`). Until then the include was
+  refused (`not a file of the set nor of the prover's own`) wherever that domain's class was not read in the
+  same run, and a claim could name no constant at all.
 - **A constraint, not a list read afterwards.** For each name `prove.sh` stages a directory
   (`build/.domain.*`, removed after) holding: the domain's members reached so far in the run (their
   generated Lean and proofs, compiled), the law file alone of each outside domain it uses, and the
