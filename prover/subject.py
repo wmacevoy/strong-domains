@@ -585,7 +585,40 @@ def compiler_free(tu):
     for f in files:
         accepted.program_file(tu, f)
     compiler_chosen(tu, files, COMMAND_LINE)
+    same_wherever_included(tu, files)
     HELD.update(files)
+
+
+def same_wherever_included(tu, files):
+    """Refused: a macro expanded in a file of the program's (`files`, of this unit) that is defined by another
+    file of the program's which that file does not itself include: by whatever includes it, before the #include
+    (`#define draw( n ) ...` and then `#include "pull.h"`: the third review of 2026-12-31, P_macro_plain). A
+    domain is proved from its file read alone, and its user's file compiles it; so a file of the program's
+    means, wherever it is included, what it means alone. A macro defined in the file itself, in a file it
+    includes, in a system header, by the prover's own headers or on its command line is as it is alone.
+    (`#ifdef X` of a macro so defined is an expansion to Clang, and refused the same.)"""
+    held = set(files)
+    includes = {}       # each file of the unit: the files it includes, itself
+    for i in tu.get_includes():
+        if i.source is not None:
+            includes.setdefault(os.path.realpath(i.source.name), set()).add(os.path.realpath(i.include.name))
+
+    def reaches(h, f, seen):
+        return any(g == f or (g not in seen and not seen.add(g) and reaches(g, f, seen)) for g in includes.get(h, ()))
+    for m in tu.cursor.get_children():
+        if m.kind != CK.MACRO_INSTANTIATION or m.location.file is None:
+            continue
+        h = os.path.realpath(m.location.file.name)
+        d = m.referenced
+        if h not in held or d is None or d.location.file is None:
+            continue        # (not the program's text; or a macro of the command line, or the compiler's)
+        f = os.path.realpath(d.location.file.name)
+        if f == h or f not in held or reaches(h, f, set()):
+            continue        # (its own, a system header's or the prover's, or of a file it includes)
+        raise Unsupported("%s:%d: the macro %s is expanded here and defined in %s:%d, which this file does not include: a file "
+                          "that includes this one defines it before the #include, so this file would mean there what it does "
+                          "not mean read alone, as it is proved" % (os.path.basename(h), m.location.line, m.spelling,
+                                                                    os.path.basename(f), d.location.line))
 
 
 # The one way a file is read (the Fable review of 2cf947c, findings 12 and 13: a header `includes FILE`

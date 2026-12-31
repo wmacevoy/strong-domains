@@ -2623,6 +2623,28 @@ RED += [
         ]
 
 
+# A file means wherever it is included what it means alone (subject.same_wherever_included; the third review of
+# 2026-12-31, P_macro_plain and M_macro_user; a hole as old as `uses`): a user's file that defines a macro before it
+# includes a used domain's header compiles another text of that domain than the one proved.
+def macro_before(rel, include, define, name):
+    def edit(work):
+        shutil.copytree(os.path.join(HERE, "gen"), os.path.join(work, "gen"))
+        replace(rel, include, "#define " + define + "\n" + include + "#undef " + name + "\n")(work)
+    return edit
+
+
+RED += [("the third review's P_macro_plain: pair.h defines draw( n ) before it includes pull.h, so the pull it compiles is not the pull proved: refused", "Keg pull pair",
+         with_env(macro_before("sample/lent/pair.h", '#include "lent/pull.h"\n', "draw( n ) draw( ( n ) * ( keg.level() == 2000 ) )", "draw"), READ_ONLY="1"), 2,
+         "pull.h:17: the macro draw is expanded here and defined in pair.h:10, which this file does not include"),
+        ("the third review's M_macro_user, of a plain lent domain: serves.h defines level() before it includes holds.h: refused", "Keg holds serves",
+         with_env(macro_before("sample/lent/serves.h", '#include "lent/holds.h"\n', "level() level() * 3", "level"), READ_ONLY="1"), 2,
+         "holds.h:16: the macro level is expanded here and defined in serves.h:10, which this file does not include"),
+        ("the same with an ordinary `uses` (a hole as old as it): pour.h defines return before it includes jar.h, so the Jar it compiles answers 0: refused", "fits Jar pour",
+         with_env(macro_before("sample/borrow/pour.h", '#include "set/jar.h"\n', "return return 0 *", "return"), READ_ONLY="1"), 2,
+         "the macro return is expanded here and defined in pour.h:14, which this file does not include"),
+        ]
+
+
 
 RED += [("the domain alone: as it is, Jar's claim of fits proved where only the domain Jars is", "fits Jar",
          lambda work: None, 0,

@@ -329,7 +329,14 @@ with why (the lint, which reads the program around; `reading.py` and `cxxtree.py
 `prooc.py` held, after it; Clang's probes). What each accepted directive and macro then means is checked where it is read: the names a
 conditional tests (`clang_edge.compiler_chosen`: a name some file read defines, not as a default, or
 the contracts' shim), the macros the text read uses (`subject.no_program_macros`: the prover's own,
-and the system's below), what a claims file includes and declares (`claims_reader.grammar`). The lists
+and the system's below), what a claims file includes and declares (`claims_reader.grammar`). **A file means
+wherever it is included what it means alone** (`subject.same_wherever_included`, since 2026-12-31): in every
+translation unit read, a macro expanded in a file of the program's is defined in that file, in a file it
+includes, in a system header, by the prover's own headers or on its command line. One defined by whatever
+includes the file, before the `#include`, is refused, `#ifdef` of it too: a domain is proved from its file read
+alone, and a user's file that says `#define draw( n ) ...` before `#include "pull.h"` compiled another pull
+than the one proved, and was PROVED (a hole as old as `uses`; the third review of 2026-12-31). Not held: an
+`#undef`, before the `#include`, of a macro the file's own includes define. The lists
 are made from every file it reads of its samples and of its consumers at their pins (2026-12-18): what none
 of them writes is refused.
 
