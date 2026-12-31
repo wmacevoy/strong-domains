@@ -1688,14 +1688,25 @@ No word declares the set: the namespace is the declaration.
   A function of the set may be handed such a value by the caller's own name of it (a parameter or a local of
   that class), lent on. Refused, each saying so: a value of another domain given back or taken by a constructor;
   one of a member of its own domain (its laws would name that one's model); a class template so lent.
-  **Lent for writing** (`U&`, the same day; not in a sample here yet: the toy's `Brew::cup( Water::Tank& )`): the
+  **Lent for writing** (`U&`, the same day; REQ19/DOM-5; `sample/lent/pull.h`, `Tap::pull( Kegs::Keg& )`): the
   value is changed only by U's own public methods, each a statement of its own, and the model gives it back after
   the result (`R × U_S`). Owed once, `NAME_lent_P`: what comes back keeps U's invariant, shown from U's `_inv`
   laws and never from its model. The comparison asks the value's getters after each call, of the C++ and of the
-  model. **A claim may lend an object to a function for writing**, as a statement of its own (`cup( t );`: an
-  addition to what a claims file may say, cxx.CallDo's `objects`): after it the object is what the call gave
-  back, and what the function gives is dropped. Not yet: a call from proved code of what is lent a value for
-  writing (the write back at a proved caller), so such a domain has no proved user yet, only claims.
+  model. **A claim may lend an object to a function for writing**, as a statement of its own (`pull( t );`). This is
+  the claims reader reading one more form of C++, not a new word of the claims language (cxx.CallDo's
+  `objects`): after it the object is what the call gave back, and what the function gives is dropped.
+  **Proved code may call such a function**, a statement of its own, lending on by its own name a value it is itself
+  lent for writing, or a local it made (cxx.FnDo; `sample/lent/pair.h`, proved from Tap's laws of what the keg
+  answers after): the name is then what the call gave back. Not yet, each refused saying so: such a call in a
+  loop, in a branch of more than one statement, or of a function that may throw; a number or a window so
+  written back; a method of another class lent one. A value of another class assigned whole
+  (`keg = Kegs::Keg();`) is refused, saying that it is changed only by its own class's methods. **Two domains
+  that name each other** (each `uses` the other) are refused by prove.sh, saying so (REQ19/DOM-5, point 6).
+  The samples are `sample/lent` (Keg; holds and its user serves; pull and its user pair), and their red cases
+  say REQ19/DOM-5 (`test_prooc.py`).
+- **A domain over a set of laws with no code** (REQ19/DOM-5, point 5) is **not yet held** (queue item 158). A
+  first build was broken twice in independent review (2026-12-31) and is not here: C++ bound a call at the
+  fitting class to something other than what was read at the laws' class.
 - **An exchange** is a member of its ends' domain, since its claims name both: two ends (and their
   codec) of two namespaces, or of none, are refused.
 - **The comparison is a test, not a proof.** It runs the model beside the C++, so it needs each used

@@ -346,21 +346,40 @@ The one rule, in each position, and what the prover holds of it today:
 - **A parameter or a result.** Held: a `const T&` of a value of a proved class, lent for one call
   and read as the value (since 2026-12-13, *The ABI is a borrow*); a value handed in by value, the
   method owed only for values that keep that class's invariant; and, of another domain's class, a
-  proof that sees its laws alone, as for a local. **Agreed 2026-12-30 and not yet held** (queue item
-  158; the toy, strong-coffee, started 2026-12-30):
-  - the laws of a domain whose ABI takes or gives another domain's value (points 2 and 3): it has
-    no laws today (`laws.py` refuses it: "its laws would name that one's state (not yet)"), so no
-    user of it can be proved from outside;
-  - a `T&` of a value of a proved class, lent to be changed (point 4): refused, saying so (also
-    queue item 45's (l));
-  - a domain written over a set of laws with no code (point 5). Its seed is held: a claim of every
-    instance of a template (`CLAIM_OF_EVERY`, above) reads of a `T` only `<=`, and a user's proof
-    is already made for every state that keeps the used domain's laws. No C++ says "any `S` that
-    keeps these laws" yet;
-  - a refusal that says so of two domains that name each other (point 6). Today each name is proved
-    after what it uses, and an exchange across two domains is refused. A call that comes back into
-    a domain is refused by point 6 until the handle is built (*Calls, handles and threads*; queue
-    item 53).
+  proof that sees its laws alone, as for a local. Agreed 2026-12-30 (queue item 158; the toy,
+  strong-coffee's stage 8, 2026-12-30), and of it:
+  - **held since 2026-12-30** (`prover/sample/lent`, and the red cases of `prover/test_prooc.py`
+    that say REQ19/DOM-5): the laws of a domain whose ABI is lent another domain's value, as a
+    parameter (points 2 and 3). They are over that domain's state too (`class ABI (S) (D_S)`), say
+    of its value only its ABI's words, and are kept over every state of it that keeps its laws
+    (`holds`, lent a keg to read; `serves`, its user, proved from the laws of both). Seen refused: a
+    proof of either that imports the keg's model; a law that names the keg's field; the keg kept by
+    a reference. **Not yet held**: a value of another domain given, as a result, or taken by a
+    constructor; one of a member of the domain's own; a class template so lent. Each is refused,
+    saying so;
+  - **held since 2026-12-30** (the same samples): a `T&` of a value of a proved class, lent to be
+    changed (point 4). It is changed only by its own class's public methods, each a statement of its
+    own, or lent on to a function of the set, a statement of its own; what comes back is a new value
+    beside the result, and the domain owes one statement, that it keeps that class's invariant,
+    proved by that class's laws (`pull`, and `pair`, which lends its keg on to `pull` twice and is
+    proved from Tap's laws of what the keg answers after). Seen refused: the keg assigned whole, its
+    address taken, a draw whose precondition is not shown, a proof of `pair` that imports `pull`'s
+    model. **Not yet held**: such a value lent on inside a loop or a branch of more than one
+    statement, or to a method of another class; one whose function may throw (also queue item 45's
+    (l));
+  - **not yet held** (queue item 158): a domain written over a set of laws with no code (point 5).
+    Its seed is held: a claim of every instance of a template (`CLAIM_OF_EVERY`, above) reads of a
+    `T` only `<=`, and a user's proof is already made for every state that keeps the used domain's
+    laws. No C++ says "any `S` that keeps these laws" yet. A first build (a class of words with no
+    body, a function template read where `S` is that class, a class fitting by a proof from its own
+    laws) was broken twice in independent review (2026-12-31) and is not on main: both times C++
+    bound a call in the template, or the call of the template, at the fitting class to something
+    other than what was read at the laws' class (an overload, a specialization, a word's type equal
+    in width and not in C++), so a false claim was PROVED;
+  - **held since 2026-12-30**: a refusal that says so of two domains that name each other (point 6;
+    `prove.sh`: "Keg and holds name each other", in either order). An exchange across two domains
+    is refused. A call that comes back into a domain is refused by point 6 until the handle is
+    built (*Calls, handles and threads*; queue item 53).
 
 **What is in a domain's laws** (the batch, 2026-12-14). A domain that uses another inside, as a local
 or a part, has laws all the same: its ABI is over its own state alone, and in `DInstance` its model is
@@ -368,8 +387,9 @@ plugged in over the models of what it uses, which keep their laws (`DLawsProof` 
 Its laws hold only what is said of D alone: a claim that names another member of its domain (Jar's, of
 `{Jar, fits}`) is a claim of the set, proved of the models (`DClaimsProof`), and not one of D's laws.
 That a domain's laws may speak of another domain's value, in that domain's ABI words (point 2), was
-agreed on 2026-12-30 and is **not yet held** (queue item 158): until 2026-12-30 this paragraph said
-only "has no laws yet", with no design and no queue item.
+agreed on 2026-12-30 and is held since then for a value it is lent as a parameter
+(`prover/sample/lent`; queue item 158 for the rest): until 2026-12-30 this paragraph said only "has
+no laws yet", with no design and no queue item.
 A view of its own bytes lent for one call (Mark's `data()`) is an operation of the ABI
 (`data : S → Vector (BitVec 8) N`), and an invariant that reads only lent arrays is a law (`Inv_is`),
 so Keeper and Opener copy from Mark through its laws, not its model.
@@ -588,9 +608,11 @@ function at a time; one invariant across several is design. A domain has two sid
   reference, `&&`, and a window by `T&` are each refused, saying why; the lint's one-name rule
   covers the written window too. A `T&` and a written window are a value in and a new value out:
   the model gives each back beside the result, and the comparison with the C++ checks what each is
-  left. Not yet, each refused saying so: a `T&` of a value of a proved class (queue item 45's (l); of
-  another domain's value, also queue item 158), and a call from proved
-  code of something lent for writing (the write back at a proved caller). The toy, strong-coffee,
+  left. Since 2026-12-30 (REQ19/DOM-5; `prover/sample/lent`): a `T&` of a value of a proved class,
+  changed only by its own class's public methods, and a call from proved code of a function of
+  the set that is lent one, a statement of its own (the write back at a proved caller). Not yet,
+  each refused saying so: the write back of a number or a window, or in a loop or a branch of
+  more than one statement (queue item 45's (l)). The toy, strong-coffee,
   shows it first (its stage `6-borrow`: the copies across the ABI counted before and after).
 - **The implementation is opaque: a handle only the domain opens.** "domain imp is opaque outside
   domain; so the domain must unhide itself --- this leaves room for globals, thread-locals and
@@ -652,14 +674,16 @@ program, a device register, is a hidden input at the boundary. Today the lint's 
 a thread started beside state every thread shares, and says each other start, so that a person
 reads that what each thread is handed is its alone.
 
-**What is not built**, and where it is queued: of the borrow, a `T&` of a value of a proved class
-and the write back at a proved caller (queue item 45's (l): the rest of it held since 2026-12-13);
+**What is not built**, and where it is queued: of the borrow, the write back at a proved caller of a
+number or a window lent for writing (queue item 45's (l): the rest of it held since 2026-12-13, and a
+`T&` of a value of a proved class since 2026-12-30);
 calls that may change another domain or come back, the handle
 and its open, and the `volatile` mark (queue item 53). Until 2026-12-13 none of it was queued, so
 this section read as held three weeks after it was agreed. Since 2026-12-30 (*Another domain's
 value*, points 4 and 6; REQ19/DOM-5): a call that changes another domain's value it is lent does not
-wait for the handle, since the value comes back changed only by its own domain's operations (queue
-item 158, not yet held); and domains name each other in one direction only, so a call that comes
+wait for the handle, since the value comes back changed only by its own domain's operations (held
+since 2026-12-30 for a value lent as a `T&` parameter, `prover/sample/lent`; queue item 158); and
+domains name each other in one direction only, so a call that comes
 back is refused until the handle is built (queue item 53).
 
 ## How the prover grows
@@ -867,8 +891,9 @@ Written after three days of changes, not before any (see below).
    taking a value of its own class crashes the generator today (queue item 33). The subset is the
    limit, and the limit is found by trying. One that takes or gives another domain's value sees it
    through that domain's ABI and laws, as a part is seen (*Another domain's value*; REQ19/DOM-5): its
-   own laws, and a value lent to be changed, are agreed (2026-12-30) and not yet held (queue item
-   158). A call that may come back waits for the handle (*Calls, handles and threads*; queue item 53).
+   own laws, and a value lent to be changed, are held since 2026-12-30 for a value lent as a
+   parameter (`prover/sample/lent`); a value given, and a domain over a set of laws with no code,
+   are not yet held (queue item 158). A call that may come back waits for the handle (*Calls, handles and threads*; queue item 53).
 
 ## Tells
 

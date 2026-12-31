@@ -211,10 +211,11 @@ REFUSED += [
     ("a call lent a field for writing",
      lender("  void t( uint32_t& x ) noexcept { x = 1; }\n  void u() noexcept { t( level ); }"),
      "lent for writing what is not a name of a parameter or a local"),
-    ("a T& of a value of a proved class (not yet)",
+    # (a method's `T&` of a value of a proved class is read since 2026-12-30, REQ19/DOM-5: sample/lent/pull.h; a constructor's is not yet)
+    ("a T& of a value of a proved class, lent to a constructor (not yet)",
      "#pragma once\n#include <cstdint>\nclass P { public: P() noexcept { v = 0; } void bump() noexcept { v = v + 1; } bool invariant() const { return true; } private: uint32_t v; };\n"
-     "class Gauge { public: Gauge() noexcept { n = 0; } void f( P& p ) noexcept { n = 0; } bool invariant() const { return true; } private: uint32_t n; };\n",
-     "a `T&` of a value of another class (not yet"),
+     "class Gauge { public: Gauge( P& p, uint32_t k ) noexcept { n = k; } bool invariant() const { return true; } private: uint32_t n; };\n",
+     "a constructor's parameter that is a reference to a value of another class (not yet)"),
 ]
 
 def closed(holder, base="class D { public: virtual ~D() = default; virtual uint32_t n() const noexcept { return 0; } };\n"
@@ -2561,13 +2562,53 @@ RED += [("REQ19/DOM-5: as it is, serves, a user of holds, which is lent a keg to
         ("REQ19/DOM-5: Keg and holds name each other, holds named first: refused, saying so", "holds Keg",
          replace("from/Keg", "laws\n", "laws\nuses holds\n"), 1,
          "FAIL: holds and Keg name each other"),
-        ("REQ19/DOM-5: pair uses pull, whose ABI is lent a keg, and does not say `uses Keg`: refused", "Keg pull pair",
-         replace("from/pair", "uses Keg\n", ""), 1,
-         "whose ABI is lent a value of Keg"),
+        ("REQ19/DOM-5: pair uses pull, whose ABI is lent a keg, and does not say `uses Keg`: refused where it is read (its text names Kegs)", "Keg pull pair",
+         replace("from/pair", "uses Keg\n", ""), 2,
+         "use of undeclared identifier 'Kegs'"),
         ("REQ19/DOM-5: pair claims the keg holds at most 1500 ml after two pulls, which Tap's laws do not give", "Keg pull pair",
          replace_each("claims/pair.claims.cpp", "t.level() <= 1750", "t.level() <= 1500"), 1,
          "FAIL: pair"),
         ]
+
+
+# What the reviews did not try, tried (2026-12-31): one name lent twice where proved code calls; a method of a class,
+# not a function, lent a `U&`.
+def wrote(rel, text):
+    def edit(work):
+        open(os.path.join(work, rel), "w").write(text)
+    return edit
+
+
+def lent_twice(work):
+    """Mix::two, lent two kegs to change, and Shift::twice, which hands it one keg as both. (gen/ as committed
+    beside them: a reading alone writes no laws, and Keg's are what its users are read through.)"""
+    shutil.copytree(os.path.join(HERE, "gen"), os.path.join(work, "gen"))
+    wrote("sample/lent/two.h", '#pragma once\n#include <cstdint>\n\n#include "lent/keg.h"\n\nnamespace Mix {\n\ninline void two( Kegs::Keg& a, Kegs::Keg& b ) noexcept\n'
+          '{\n  a.fill();\n  if ( b.level() >= 250 ) b.draw( 250 );\n}\n\n}\n')(work)
+    wrote("from/two", "lent/two.h function Mix::two\nuses Keg\nlaws\n")(work)
+    wrote("sample/lent/twice.h", '#pragma once\n#include <cstdint>\n\n#include "lent/keg.h"\n#include "lent/two.h"\n\nnamespace Shift {\n\ninline void twice( Kegs::Keg& keg ) noexcept\n'
+          '{\n  Mix::two( keg, keg );\n}\n\n}\n')(work)
+    wrote("from/twice", "lent/twice.h function Shift::twice\nuses Keg\nuses two\n")(work)
+
+
+def method_lent(work):
+    """Bars::Bar, a class one of whose methods is lent a keg to change. (gen/ as committed, as lent_twice.)"""
+    shutil.copytree(os.path.join(HERE, "gen"), os.path.join(work, "gen"))
+    wrote("sample/lent/bar.h", '#pragma once\n#include <cstdint>\n\n#include "lent/keg.h"\n\nnamespace Bars {\n\nclass Bar {\npublic:\n  Bar() noexcept : served( 0 ) {}\n\n'
+          '  void serve( Kegs::Keg& keg ) noexcept { keg.fill(); if ( served < 1000 ) served = served + 1; }\n\n'
+          '  bool invariant() const { return served <= 1000; }\n\nprivate:\n  uint32_t served;\n};\n\n}\n')(work)
+    wrote("from/Bar", "lent/bar.h class Bars::Bar\nuses Keg\nlaws\n")(work)
+
+
+RED += [
+        ("REQ19/DOM-5: proved code hands one keg twice to a function lent two to change: refused where it is read", "Keg two twice",
+         with_env(lent_twice, READ_ONLY="1"), 2,
+         "a call of 'two' handed one name twice, once lent for writing: the two would be one memory in the C++, and two in the model"),
+        ("REQ19/DOM-5: a method of a class, not a function, lent a keg to change: read as a function is (no sample proves one yet)", "Keg Bar",
+         with_env(method_lent, READ_ONLY="1"), 0,
+         "READ Bar"),
+        ]
+
 
 
 RED += [("the domain alone: as it is, Jar's claim of fits proved where only the domain Jars is", "fits Jar",

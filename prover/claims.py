@@ -44,6 +44,11 @@ every value its invariant keeps. A name declared where one of the same name is s
 inner loop's `x` inside an outer `x`'s loop) is refused, and so is a number read by name that the claim
 does not declare (`q::x`, a global): what is owed reads a name by its spelling.
 
+A function of the set called as a statement of its own may be lent an object of the claim by `T&`
+(`pull( t );`, REQ19/DOM-5): the claims reader reading one more form of C++, not a new word of the
+claims language. After it the object is what the call gave back, and what the function gives is
+dropped (cxx.CallDo's `objects`). One object lent twice to one call is refused.
+
 A claim of every instance of a class template, `CLAIM_OF_EVERY( name, ( typename T, T A, T B ), ( uint32_t,
 0, 100 ) )`, is read for every type T whose values compare and every A and B (the last is the instance
 a run small takes, and is not read). It reads less: loops over all<D>() of D at the claim's own
