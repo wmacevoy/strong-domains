@@ -584,7 +584,7 @@ for c in "$@"; do
             # A vocabulary is used by what is written over it, and by nothing else: a plain function or a class lent
             # a value of one would be proved of a thing that is never made.
             [ "$ukind" != vocabulary ] || grep -q -x "over [^ ]* $u" "from/$c" \
-                || { echo "FAIL: $c: it uses the vocabulary $u and is not written over it (\`over S $u\`, a template of the one type S): a vocabulary is a set of laws, and no value of it is ever made to lend"; exit 1; }
+                || { echo "FAIL: $c: it uses the vocabulary $u and is not written over it (\`over S $u\`, a template of the one type S): a vocabulary is a set of laws, and nothing is lent as one"; exit 1; }
             # What is written over a vocabulary V (from/U: `over S V`), used: at the class of the one fit for V that C names,
             # read there as the same text, S that class (over.py), with the fit's laws for V's (model.py imports the fit).
             uover=$(sed -n 's/^over //p' "from/$u"); ufile="$SUBJECT/$urel"

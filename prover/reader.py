@@ -4355,7 +4355,7 @@ def read_whole(cursor, closed=None):
                 or makers[0].get_definition() is not None or "=" in [t.spelling for t in makers[0].get_tokens()]:
             refuse(makers[0] if makers else cursor,
                    "a vocabulary that could be made: it declares one constructor, private, of nothing, with no body "
-                   "(`private: %s();`), so that no code can make a value of it: it is a set of laws, never a real object" % cursor.spelling)
+                   "(`private: %s();`), so that no code read makes a value of it: it is a set of laws, with no code" % cursor.spelling)
         for c in cursor.get_children():
             if c.kind == CK.CXX_ACCESS_SPEC_DECL or c == makers[0]:
                 continue
