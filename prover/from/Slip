@@ -1,0 +1,2 @@
+lent/slip.h class Stock::Slip
+needs lent/slip.h One

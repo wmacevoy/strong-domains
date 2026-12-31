@@ -1,8 +1,8 @@
 import Asker_TellerClaimsOwed
+import NetworkFacts
 import BayClaimsProof
 import AskerProof
 import TellerProof
-import NetworkFacts
 
 /-! The proof of what claims/Asker_Teller.claims.cpp claims of the exchange, of every state of a keg that
 keeps Kegs's laws: each end's state is over one, and of a keg nothing is known here but those laws
@@ -15,6 +15,35 @@ set_option linter.unusedVariables false
 
 namespace Asker_TellerClaims
 namespace Proof
+
+/-- A head of one byte is the number it is (the codec, Slip). -/
+theorem decode_one (b : BitVec 8) : Asker_Teller.codec.decode [b] = some b.toNat := by
+  have := b.isLt
+  simp [Asker_Teller.codec, Asker_Teller.decode, Slip.new, Slip.raw, Slip.load, Slip.number, Prooc.Bytes.byte, bind, Option.bind]
+  omega
+
+/-- What a wire end writes of a term `pair (pub k) y`, k under 256, is that term, read through the codec. -/
+theorem written (k : BitVec 64) (y : Network.Term) (hk : k.toNat < 256) :
+    Asker_Teller.codec.term ([k.setWidth 8], y) = Network.Ops.pair (Network.Ops.pub k) y := by
+  simp [Network.Codec.term, decode_one, Network.Ops.pair, Network.Ops.pub]
+  omega
+
+/-- A datagram of a one-byte head is, read through the codec, its number beside its body. -/
+theorem read_one (b : BitVec 8) (y : Network.Term) :
+    Asker_Teller.codec.term ([b], y) = Network.Ops.pair (Network.Ops.pub (b.setWidth 64)) y := by
+  have := b.isLt
+  simp [Network.Codec.term, decode_one, Network.Ops.pair, Network.Ops.pub]
+  omega
+
+theorem length_one {l : List (BitVec 8)} (h : l.length = 1) : ∃ b, l = [b] := by
+  match l, h with
+  | [b], _ => exact ⟨b, rfl⟩
+
+/-- The head and the body of what a wire end sends: of a term `pair (pub k) y`, k and y. -/
+theorem head_of (k : BitVec 64) (y : Network.Term) :
+    Network.Ops.number (Network.Ops.first (Network.Ops.pair (Network.Ops.pub k) y)) = k ∧
+    Network.Ops.second (Network.Ops.pair (Network.Ops.pub k) y) = y := by
+  simp [Network.Ops.number, Network.Ops.first, Network.Ops.second, Network.Ops.pair, Network.Ops.pub]
 
 section
 variable {Keg_S : Type} [Keg.ABI Keg_S] [laws_Keg : Keg.Laws Keg_S]
@@ -84,6 +113,141 @@ theorem teller_told : ∀ w : Network.World (Asker Keg_S) (Teller Keg_S),
     obtain ⟨rfl, -⟩ := ha
     exact ih
 
+/-- Asker's `write_head`, lent the blank window: the end as it was, and the one byte written. -/
+theorem asker_head (s : Asker Keg_S) (n : BitVec 64) :
+    ∃ o, Asker.write_head (Keg_S := Keg_S) s n Asker_Teller.blank = some (s, ((), o)) ∧ o.bytes.toList = [n.setWidth 8] := by
+  simp [Asker.write_head, Asker_Teller.blank, Prooc.Bytes.size, Prooc.Bytes.write]
+
+/-- Teller's `write_head`, lent the blank window: the end as it was, and the one byte written. -/
+theorem teller_head (s : Teller Keg_S) (n : BitVec 64) :
+    ∃ o, Teller.write_head (Keg_S := Keg_S) s n Asker_Teller.blank = some (s, ((), o)) ∧ o.bytes.toList = [n.setWidth 8] := by
+  simp [Teller.write_head, Asker_Teller.blank, Prooc.Bytes.size, Prooc.Bytes.write]
+
+/-- Asker, as a wire end, handed a datagram of a one-byte head: what it does handed that datagram's term, and
+what that sends written as a datagram (forward: of what `receive` gives). -/
+theorem asker_takes (s s' : Asker Keg_S) (x : Nat) (b : BitVec 8) (y t : Network.Term)
+    (h : Asker.receive (Keg_S := Keg_S) s (Network.Ops.pair (Network.Ops.pub (b.setWidth 64)) y) = some (s', t)) :
+    (Asker_Teller.wireAsker (Keg_S := Keg_S)).receive s x ([b], y) = some (s', [([(Network.Ops.number (Network.Ops.first t)).setWidth 8], Network.Ops.second t)]) := by
+  obtain ⟨o, ho, hb⟩ := asker_head s' (Network.Ops.number (Network.Ops.first t))
+  simp [Asker_Teller.wireAsker, Asker.take, Prooc.Bytes.byte, h, ho, hb]
+
+/-- And back: what it gave, handed such a datagram, `receive` gave. -/
+theorem asker_took (s s' : Asker Keg_S) (x : Nat) (b : BitVec 8) (y : Network.Term) (out : List Network.Datagram)
+    (h : (Asker_Teller.wireAsker (Keg_S := Keg_S)).receive s x ([b], y) = some (s', out)) :
+    ∃ t, Asker.receive (Keg_S := Keg_S) s (Network.Ops.pair (Network.Ops.pub (b.setWidth 64)) y) = some (s', t) ∧
+      out = [([(Network.Ops.number (Network.Ops.first t)).setWidth 8], Network.Ops.second t)] := by
+  cases hr : Asker.receive (Keg_S := Keg_S) s (Network.Ops.pair (Network.Ops.pub (b.setWidth 64)) y) with
+  | none => simp [Asker_Teller.wireAsker, Asker.take, Prooc.Bytes.byte, hr] at h
+  | some v =>
+    rw [asker_takes s v.1 x b y v.2 hr] at h
+    simp at h
+    obtain ⟨rfl, rfl⟩ := h
+    exact ⟨v.2, rfl, rfl⟩
+
+/-- Asker, as a wire end, acting: what `act` sends, written as a datagram. -/
+theorem asker_sends (s s' : Asker Keg_S) (i : Nat) (t : Network.Term)
+    (h : Asker.act (Keg_S := Keg_S) s (Network.given i) = some (s', t)) :
+    (Asker_Teller.wireAsker (Keg_S := Keg_S)).act s i = some (s', [([(Network.Ops.number (Network.Ops.first t)).setWidth 8], Network.Ops.second t)]) := by
+  obtain ⟨o, ho, hb⟩ := asker_head s' (Network.Ops.number (Network.Ops.first t))
+  simp [Asker_Teller.wireAsker, Asker.send, h, ho, hb]
+
+theorem asker_sent (s s' : Asker Keg_S) (i : Nat) (out : List Network.Datagram)
+    (h : (Asker_Teller.wireAsker (Keg_S := Keg_S)).act s i = some (s', out)) :
+    ∃ t, Asker.act (Keg_S := Keg_S) s (Network.given i) = some (s', t) ∧
+      out = [([(Network.Ops.number (Network.Ops.first t)).setWidth 8], Network.Ops.second t)] := by
+  cases hr : Asker.act (Keg_S := Keg_S) s (Network.given i) with
+  | none => simp [Asker_Teller.wireAsker, Asker.send, hr] at h
+  | some v =>
+    rw [asker_sends s v.1 i v.2 hr] at h
+    simp at h
+    obtain ⟨rfl, rfl⟩ := h
+    exact ⟨v.2, rfl, rfl⟩
+
+/-- Teller, as a wire end, handed a datagram of a one-byte head: what it does handed that datagram's term, and
+what that sends written as a datagram (forward: of what `receive` gives). -/
+theorem teller_takes (s s' : Teller Keg_S) (x : Nat) (b : BitVec 8) (y t : Network.Term)
+    (h : Teller.receive (Keg_S := Keg_S) s (Network.Ops.pair (Network.Ops.pub (b.setWidth 64)) y) = some (s', t)) :
+    (Asker_Teller.wireTeller (Keg_S := Keg_S)).receive s x ([b], y) = some (s', [([(Network.Ops.number (Network.Ops.first t)).setWidth 8], Network.Ops.second t)]) := by
+  obtain ⟨o, ho, hb⟩ := teller_head s' (Network.Ops.number (Network.Ops.first t))
+  simp [Asker_Teller.wireTeller, Teller.take, Prooc.Bytes.byte, h, ho, hb]
+
+/-- And back: what it gave, handed such a datagram, `receive` gave. -/
+theorem teller_took (s s' : Teller Keg_S) (x : Nat) (b : BitVec 8) (y : Network.Term) (out : List Network.Datagram)
+    (h : (Asker_Teller.wireTeller (Keg_S := Keg_S)).receive s x ([b], y) = some (s', out)) :
+    ∃ t, Teller.receive (Keg_S := Keg_S) s (Network.Ops.pair (Network.Ops.pub (b.setWidth 64)) y) = some (s', t) ∧
+      out = [([(Network.Ops.number (Network.Ops.first t)).setWidth 8], Network.Ops.second t)] := by
+  cases hr : Teller.receive (Keg_S := Keg_S) s (Network.Ops.pair (Network.Ops.pub (b.setWidth 64)) y) with
+  | none => simp [Asker_Teller.wireTeller, Teller.take, Prooc.Bytes.byte, hr] at h
+  | some v =>
+    rw [teller_takes s v.1 x b y v.2 hr] at h
+    simp at h
+    obtain ⟨rfl, rfl⟩ := h
+    exact ⟨v.2, rfl, rfl⟩
+
+/-- Teller, as a wire end, acting: what `act` sends, written as a datagram. -/
+theorem teller_sends (s s' : Teller Keg_S) (i : Nat) (t : Network.Term)
+    (h : Teller.act (Keg_S := Keg_S) s (Network.given i) = some (s', t)) :
+    (Asker_Teller.wireTeller (Keg_S := Keg_S)).act s i = some (s', [([(Network.Ops.number (Network.Ops.first t)).setWidth 8], Network.Ops.second t)]) := by
+  obtain ⟨o, ho, hb⟩ := teller_head s' (Network.Ops.number (Network.Ops.first t))
+  simp [Asker_Teller.wireTeller, Teller.send, h, ho, hb]
+
+theorem teller_sent (s s' : Teller Keg_S) (i : Nat) (out : List Network.Datagram)
+    (h : (Asker_Teller.wireTeller (Keg_S := Keg_S)).act s i = some (s', out)) :
+    ∃ t, Teller.act (Keg_S := Keg_S) s (Network.given i) = some (s', t) ∧
+      out = [([(Network.Ops.number (Network.Ops.first t)).setWidth 8], Network.Ops.second t)] := by
+  cases hr : Teller.act (Keg_S := Keg_S) s (Network.given i) with
+  | none => simp [Asker_Teller.wireTeller, Teller.send, hr] at h
+  | some v =>
+    rw [teller_sends s v.1 i v.2 hr] at h
+    simp at h
+    obtain ⟨rfl, rfl⟩ := h
+    exact ⟨v.2, rfl, rfl⟩
+
+/-- What an end sends is a number under 256 beside a body: so its head, one byte, is the whole number. -/
+theorem asker_answers (s s' : Asker Keg_S) (got t : Network.Term) (h : Asker.receive (Keg_S := Keg_S) s got = some (s', t)) :
+    ∃ k y, t = Network.Ops.pair (Network.Ops.pub k) y ∧ k.toNat < 256 := by
+  by_cases c1 : ((Network.Ops.is_pub (Network.Ops.first got)) = true ∧ (Network.Ops.is_pub (Network.Ops.second got)) = true)
+  · by_cases c2 : (Network.Ops.number (Network.Ops.first got)) = 2#64
+    · simp [Asker.receive, c1, c2] at h
+      exact ⟨0#64, _, h.2.symm, by decide⟩
+    · simp [Asker.receive, c1, c2] at h
+      exact ⟨0#64, _, h.2.symm, by decide⟩
+  · simp [Asker.receive, c1] at h
+    exact ⟨0#64, _, h.2.symm, by decide⟩
+
+theorem asker_asks (s s' : Asker Keg_S) (g t : Network.Term) (h : Asker.act (Keg_S := Keg_S) s g = some (s', t)) :
+    ∃ k y, t = Network.Ops.pair (Network.Ops.pub k) y ∧ k.toNat < 256 := by
+  cases hr : Bay.refill (Keg_S := Keg_S) s.bay with
+  | none => simp [Asker.act, hr] at h
+  | some v =>
+    cases hl : Bay.level (Keg_S := Keg_S) v.1 with
+    | none => simp [Asker.act, hr, hl] at h
+    | some l =>
+      simp [Asker.act, hr, hl] at h
+      exact ⟨1#64, _, h.2.symm, by decide⟩
+
+theorem teller_answers (s s' : Teller Keg_S) (got t : Network.Term) (h : Teller.receive (Keg_S := Keg_S) s got = some (s', t)) :
+    ∃ k y, t = Network.Ops.pair (Network.Ops.pub k) y ∧ k.toNat < 256 := by
+  by_cases c1 : ((Network.Ops.is_pub (Network.Ops.first got)) = true ∧ (Network.Ops.is_pub (Network.Ops.second got)) = true)
+  · by_cases c2 : (Network.Ops.number (Network.Ops.first got)) = 1#64
+    · cases hr : Bay.refill (Keg_S := Keg_S) s.bay with
+      | none => simp [Teller.receive, c1, c2, hr] at h
+      | some v =>
+        cases hl : Bay.level (Keg_S := Keg_S) v.1 with
+        | none => simp [Teller.receive, c1, c2, hr, hl] at h
+        | some l =>
+          simp [Teller.receive, c1, c2, hr, hl] at h
+          exact ⟨2#64, _, h.2.symm, by decide⟩
+    · simp [Teller.receive, c1, c2] at h
+      exact ⟨0#64, _, h.2.symm, by decide⟩
+  · simp [Teller.receive, c1] at h
+    exact ⟨0#64, _, h.2.symm, by decide⟩
+
+theorem teller_idles (s s' : Teller Keg_S) (g t : Network.Term) (h : Teller.act (Keg_S := Keg_S) s g = some (s', t)) :
+    ∃ k y, t = Network.Ops.pair (Network.Ops.pub k) y ∧ k.toNat < 256 := by
+  simp [Teller.act] at h
+  exact ⟨0#64, _, h.2.symm, by decide⟩
+
 theorem accepts : Network.Accepts (Asker_Teller.asker (Keg_S := Keg_S)) (Asker_Teller.teller (Keg_S := Keg_S)) := by
   obtain ⟨a, ha⟩ := Option.isSome_iff_exists.mp (Asker.Proof.new_safe (Keg_S := Keg_S))
   obtain ⟨a', n, hact⟩ := asker_acts a (Asker.Proof.new_inv a ha) (Network.given 0)
@@ -96,6 +260,67 @@ theorem accepts : Network.Accepts (Asker_Teller.asker (Keg_S := Keg_S)) (Asker_T
     have h3 : (Asker_Teller.teller (Keg_S := Keg_S)).receive b 0 (Network.Ops.pair (Network.Ops.pub 1#64) (Network.Ops.pub n)) = some (b', [r]) := by
       simp [Asker_Teller.teller, hrt]
     refine Network.accepts_a_to_b (x := 0) ha hb h1 List.mem_cons_self h3 ?_
+    intro h; rw [h, h0] at h2; exact absurd h2 (by decide)
+
+theorem wireAsker_start : (Asker_Teller.wireAsker (Keg_S := Keg_S)).start = (Asker_Teller.asker (Keg_S := Keg_S)).start := by
+  rfl
+
+theorem wireAsker_receive : ∀ s x d s' out, (Asker_Teller.wireAsker (Keg_S := Keg_S)).receive s x d = some (s', out) → Asker_Teller.codec.decode d.1 ≠ none → (Asker_Teller.asker (Keg_S := Keg_S)).receive s x (Asker_Teller.codec.term d) = some (s', out.map Asker_Teller.codec.term) := by
+  intro s x d s' out h hd
+  obtain ⟨l, y⟩ := d
+  have hl : l.length = 1 := by
+    apply Classical.byContradiction
+    intro c
+    simp [Asker_Teller.codec, Asker_Teller.decode, c] at hd
+  obtain ⟨b, rfl⟩ := length_one hl
+  obtain ⟨t, ht, rfl⟩ := asker_took s s' x b y out h
+  obtain ⟨k, y', rfl, hk⟩ := asker_answers s s' _ t ht
+  simp [Asker_Teller.asker, read_one, ht, (head_of k y').1, (head_of k y').2, written k y' hk]
+
+theorem wireAsker_garbage : ∀ s x d s' out, (Asker_Teller.wireAsker (Keg_S := Keg_S)).receive s x d = some (s', out) → Asker_Teller.codec.decode d.1 = none → s' = s ∧ out = [] := by
+  first | (intros; simp only [Asker.Inv, Asker.raw, Asker.new, Asker.act, Asker.receive, Asker.write_head, Asker.take, Asker.send, Asker.last, Bay.Inv, Bay.raw, Bay.new, Bay.level, Bay.refill, Teller.Inv, Teller.raw, Teller.new, Teller.receive, Teller.act, Teller.write_head, Teller.take, Teller.send, Teller.told, Teller.level, Slip.Inv, Slip.raw, Slip.new, Slip.load, Slip.number, Asker_Teller.asker, Asker_Teller.teller, Asker_Teller.decode, Asker_Teller.codec, Asker_Teller.blank, Asker_Teller.wireAsker, Asker_Teller.wireTeller, Network.Ops.pub, Network.Ops.key, Network.Ops.pair, Network.Ops.first, Network.Ops.second, Network.Ops.is_pub, Network.Ops.number, Network.Ops.«seal», Network.Ops.opens, Network.Ops.opened, Network.Ops.opened_in, Network.given, Network.Codec.term, Network.Codec.handed, Network.Holds, Network.After, Prooc.get, Prooc.set, Prooc.shl, Prooc.shr, Prooc.div, Prooc.mod, Prooc.sadd, Prooc.ssub, Prooc.copyIn, Prooc.copyOwn, Prooc.bytesOf, Prooc.fill, Prooc.Bytes.read, Prooc.Bytes.sub, Prooc.Bytes.write, Prooc.Bytes.put, Prooc.Bytes.swap, Prooc.Bytes.ofArray, Prooc.span, Prooc.outside, Prooc.pick, Prooc.dropFrom, Prooc.Bytes.size_toNat, Prooc.Bytes.size_eq, BitVec.lt_def, BitVec.le_def, bind, Option.bind, pure, Option.map] at *; repeat (first | split at * | split); all_goals (try simp_all [Asker.Inv, Asker.raw, Asker.new, Asker.act, Asker.receive, Asker.write_head, Asker.take, Asker.send, Asker.last, Bay.Inv, Bay.raw, Bay.new, Bay.level, Bay.refill, Teller.Inv, Teller.raw, Teller.new, Teller.receive, Teller.act, Teller.write_head, Teller.take, Teller.send, Teller.told, Teller.level, Slip.Inv, Slip.raw, Slip.new, Slip.load, Slip.number, Asker_Teller.asker, Asker_Teller.teller, Asker_Teller.decode, Asker_Teller.codec, Asker_Teller.blank, Asker_Teller.wireAsker, Asker_Teller.wireTeller, Network.Ops.pub, Network.Ops.key, Network.Ops.pair, Network.Ops.first, Network.Ops.second, Network.Ops.is_pub, Network.Ops.number, Network.Ops.«seal», Network.Ops.opens, Network.Ops.opened, Network.Ops.opened_in, Network.given, Network.Codec.term, Network.Codec.handed, Network.Holds, Network.After, Prooc.get, Prooc.set, Prooc.shl, Prooc.shr, Prooc.div, Prooc.mod, Prooc.sadd, Prooc.ssub, Prooc.copyIn, Prooc.copyOwn, Prooc.bytesOf, Prooc.fill, Prooc.Bytes.read, Prooc.Bytes.sub, Prooc.Bytes.write, Prooc.Bytes.put, Prooc.Bytes.swap, Prooc.Bytes.ofArray, Prooc.span, Prooc.outside, Prooc.pick, Prooc.dropFrom, Prooc.Bytes.size_toNat, Prooc.Bytes.size_eq, BitVec.lt_def, BitVec.le_def]); all_goals grind) | (intros; simp_all [Asker.Inv, Asker.raw, Asker.new, Asker.act, Asker.receive, Asker.write_head, Asker.take, Asker.send, Asker.last, Bay.Inv, Bay.raw, Bay.new, Bay.level, Bay.refill, Teller.Inv, Teller.raw, Teller.new, Teller.receive, Teller.act, Teller.write_head, Teller.take, Teller.send, Teller.told, Teller.level, Slip.Inv, Slip.raw, Slip.new, Slip.load, Slip.number, Asker_Teller.asker, Asker_Teller.teller, Asker_Teller.decode, Asker_Teller.codec, Asker_Teller.blank, Asker_Teller.wireAsker, Asker_Teller.wireTeller, Network.Ops.pub, Network.Ops.key, Network.Ops.pair, Network.Ops.first, Network.Ops.second, Network.Ops.is_pub, Network.Ops.number, Network.Ops.«seal», Network.Ops.opens, Network.Ops.opened, Network.Ops.opened_in, Network.given, Network.Codec.term, Network.Codec.handed, Network.Holds, Network.After, Prooc.get, Prooc.set, Prooc.shl, Prooc.shr, Prooc.div, Prooc.mod, Prooc.sadd, Prooc.ssub, Prooc.copyIn, Prooc.copyOwn, Prooc.bytesOf, Prooc.fill, Prooc.Bytes.read, Prooc.Bytes.sub, Prooc.Bytes.write, Prooc.Bytes.put, Prooc.Bytes.swap, Prooc.Bytes.ofArray, Prooc.span, Prooc.outside, Prooc.pick, Prooc.dropFrom, Prooc.Bytes.size_toNat, Prooc.Bytes.size_eq, BitVec.lt_def, BitVec.le_def] <;> (try split) <;> (try split at *) <;> grind)
+
+theorem wireAsker_act : ∀ s i s' out, (Asker_Teller.wireAsker (Keg_S := Keg_S)).act s i = some (s', out) → (Asker_Teller.asker (Keg_S := Keg_S)).act s i = some (s', out.map Asker_Teller.codec.term) := by
+  intro s i s' out h
+  obtain ⟨t, ht, rfl⟩ := asker_sent s s' i out h
+  obtain ⟨k, y', rfl, hk⟩ := asker_asks s s' _ t ht
+  simp [Asker_Teller.asker, ht, (head_of k y').1, (head_of k y').2, written k y' hk]
+
+theorem wireTeller_start : (Asker_Teller.wireTeller (Keg_S := Keg_S)).start = (Asker_Teller.teller (Keg_S := Keg_S)).start := by
+  rfl
+
+theorem wireTeller_receive : ∀ s x d s' out, (Asker_Teller.wireTeller (Keg_S := Keg_S)).receive s x d = some (s', out) → Asker_Teller.codec.decode d.1 ≠ none → (Asker_Teller.teller (Keg_S := Keg_S)).receive s x (Asker_Teller.codec.term d) = some (s', out.map Asker_Teller.codec.term) := by
+  intro s x d s' out h hd
+  obtain ⟨l, y⟩ := d
+  have hl : l.length = 1 := by
+    apply Classical.byContradiction
+    intro c
+    simp [Asker_Teller.codec, Asker_Teller.decode, c] at hd
+  obtain ⟨b, rfl⟩ := length_one hl
+  obtain ⟨t, ht, rfl⟩ := teller_took s s' x b y out h
+  obtain ⟨k, y', rfl, hk⟩ := teller_answers s s' _ t ht
+  simp [Asker_Teller.teller, read_one, ht, (head_of k y').1, (head_of k y').2, written k y' hk]
+
+theorem wireTeller_garbage : ∀ s x d s' out, (Asker_Teller.wireTeller (Keg_S := Keg_S)).receive s x d = some (s', out) → Asker_Teller.codec.decode d.1 = none → s' = s ∧ out = [] := by
+  first | (intros; simp only [Asker.Inv, Asker.raw, Asker.new, Asker.act, Asker.receive, Asker.write_head, Asker.take, Asker.send, Asker.last, Bay.Inv, Bay.raw, Bay.new, Bay.level, Bay.refill, Teller.Inv, Teller.raw, Teller.new, Teller.receive, Teller.act, Teller.write_head, Teller.take, Teller.send, Teller.told, Teller.level, Slip.Inv, Slip.raw, Slip.new, Slip.load, Slip.number, Asker_Teller.asker, Asker_Teller.teller, Asker_Teller.decode, Asker_Teller.codec, Asker_Teller.blank, Asker_Teller.wireAsker, Asker_Teller.wireTeller, Network.Ops.pub, Network.Ops.key, Network.Ops.pair, Network.Ops.first, Network.Ops.second, Network.Ops.is_pub, Network.Ops.number, Network.Ops.«seal», Network.Ops.opens, Network.Ops.opened, Network.Ops.opened_in, Network.given, Network.Codec.term, Network.Codec.handed, Network.Holds, Network.After, Prooc.get, Prooc.set, Prooc.shl, Prooc.shr, Prooc.div, Prooc.mod, Prooc.sadd, Prooc.ssub, Prooc.copyIn, Prooc.copyOwn, Prooc.bytesOf, Prooc.fill, Prooc.Bytes.read, Prooc.Bytes.sub, Prooc.Bytes.write, Prooc.Bytes.put, Prooc.Bytes.swap, Prooc.Bytes.ofArray, Prooc.span, Prooc.outside, Prooc.pick, Prooc.dropFrom, Prooc.Bytes.size_toNat, Prooc.Bytes.size_eq, BitVec.lt_def, BitVec.le_def, bind, Option.bind, pure, Option.map] at *; repeat (first | split at * | split); all_goals (try simp_all [Asker.Inv, Asker.raw, Asker.new, Asker.act, Asker.receive, Asker.write_head, Asker.take, Asker.send, Asker.last, Bay.Inv, Bay.raw, Bay.new, Bay.level, Bay.refill, Teller.Inv, Teller.raw, Teller.new, Teller.receive, Teller.act, Teller.write_head, Teller.take, Teller.send, Teller.told, Teller.level, Slip.Inv, Slip.raw, Slip.new, Slip.load, Slip.number, Asker_Teller.asker, Asker_Teller.teller, Asker_Teller.decode, Asker_Teller.codec, Asker_Teller.blank, Asker_Teller.wireAsker, Asker_Teller.wireTeller, Network.Ops.pub, Network.Ops.key, Network.Ops.pair, Network.Ops.first, Network.Ops.second, Network.Ops.is_pub, Network.Ops.number, Network.Ops.«seal», Network.Ops.opens, Network.Ops.opened, Network.Ops.opened_in, Network.given, Network.Codec.term, Network.Codec.handed, Network.Holds, Network.After, Prooc.get, Prooc.set, Prooc.shl, Prooc.shr, Prooc.div, Prooc.mod, Prooc.sadd, Prooc.ssub, Prooc.copyIn, Prooc.copyOwn, Prooc.bytesOf, Prooc.fill, Prooc.Bytes.read, Prooc.Bytes.sub, Prooc.Bytes.write, Prooc.Bytes.put, Prooc.Bytes.swap, Prooc.Bytes.ofArray, Prooc.span, Prooc.outside, Prooc.pick, Prooc.dropFrom, Prooc.Bytes.size_toNat, Prooc.Bytes.size_eq, BitVec.lt_def, BitVec.le_def]); all_goals grind) | (intros; simp_all [Asker.Inv, Asker.raw, Asker.new, Asker.act, Asker.receive, Asker.write_head, Asker.take, Asker.send, Asker.last, Bay.Inv, Bay.raw, Bay.new, Bay.level, Bay.refill, Teller.Inv, Teller.raw, Teller.new, Teller.receive, Teller.act, Teller.write_head, Teller.take, Teller.send, Teller.told, Teller.level, Slip.Inv, Slip.raw, Slip.new, Slip.load, Slip.number, Asker_Teller.asker, Asker_Teller.teller, Asker_Teller.decode, Asker_Teller.codec, Asker_Teller.blank, Asker_Teller.wireAsker, Asker_Teller.wireTeller, Network.Ops.pub, Network.Ops.key, Network.Ops.pair, Network.Ops.first, Network.Ops.second, Network.Ops.is_pub, Network.Ops.number, Network.Ops.«seal», Network.Ops.opens, Network.Ops.opened, Network.Ops.opened_in, Network.given, Network.Codec.term, Network.Codec.handed, Network.Holds, Network.After, Prooc.get, Prooc.set, Prooc.shl, Prooc.shr, Prooc.div, Prooc.mod, Prooc.sadd, Prooc.ssub, Prooc.copyIn, Prooc.copyOwn, Prooc.bytesOf, Prooc.fill, Prooc.Bytes.read, Prooc.Bytes.sub, Prooc.Bytes.write, Prooc.Bytes.put, Prooc.Bytes.swap, Prooc.Bytes.ofArray, Prooc.span, Prooc.outside, Prooc.pick, Prooc.dropFrom, Prooc.Bytes.size_toNat, Prooc.Bytes.size_eq, BitVec.lt_def, BitVec.le_def] <;> (try split) <;> (try split at *) <;> grind)
+
+theorem wireTeller_act : ∀ s i s' out, (Asker_Teller.wireTeller (Keg_S := Keg_S)).act s i = some (s', out) → (Asker_Teller.teller (Keg_S := Keg_S)).act s i = some (s', out.map Asker_Teller.codec.term) := by
+  intro s i s' out h
+  obtain ⟨t, ht, rfl⟩ := teller_sent s s' i out h
+  obtain ⟨k, y', rfl, hk⟩ := teller_idles s s' _ t ht
+  simp [Asker_Teller.teller, ht, (head_of k y').1, (head_of k y').2, written k y' hk]
+
+theorem datagrams_accept : Network.Codec.Accepts Asker_Teller.codec (Asker_Teller.wireAsker (Keg_S := Keg_S)) (Asker_Teller.wireTeller (Keg_S := Keg_S)) := by
+  obtain ⟨a, ha⟩ := Option.isSome_iff_exists.mp (Asker.Proof.new_safe (Keg_S := Keg_S))
+  obtain ⟨a', n, hact⟩ := asker_acts a (Asker.Proof.new_inv a ha) (Network.given 0)
+  obtain ⟨b, hb, hi, h0⟩ := teller_new (Keg_S := Keg_S)
+  obtain ⟨b', r, hrt, -, hc⟩ := teller_receives b hi (Network.Ops.pair (Network.Ops.pub 1#64) (Network.Ops.pub n))
+  rcases hc with ⟨-, hn⟩ | ⟨-, h2, -⟩
+  · exact absurd (question (Keg_S := Keg_S) n) hn
+  · have h1 := asker_sends a a' 0 _ hact
+    rw [(head_of 1#64 (Network.Ops.pub n)).1, (head_of 1#64 (Network.Ops.pub n)).2] at h1
+    have h3 := teller_takes b b' 0 (BitVec.setWidth 8 1#64) (Network.Ops.pub n) r hrt
+    refine Network.Codec.accepts_a_to_b (x := 0) ha hb h1 List.mem_cons_self h3 ?_
     intro h; rw [h, h0] at h2; exact absurd h2 (by decide)
 
 theorem the_teller_tells_nothing_or_full : 
@@ -124,7 +349,7 @@ end
 
 /-- Everything owed, of every implementation of what the ends use that keeps its laws. -/
 theorem owed : Asker_TellerClaims.Owed :=
-  fun Keg_S _ _ => { «an honest run accepts» := accepts (Keg_S := Keg_S), «the_teller_tells_nothing_or_full» := the_teller_tells_nothing_or_full (Keg_S := Keg_S), «what_is_asked_is_answered» := what_is_asked_is_answered (Keg_S := Keg_S) }
+  fun Keg_S _ _ => { «an honest run accepts» := accepts (Keg_S := Keg_S), «Asker reads datagrams through the codec» := ⟨wireAsker_start (Keg_S := Keg_S), wireAsker_receive (Keg_S := Keg_S), wireAsker_garbage (Keg_S := Keg_S), wireAsker_act (Keg_S := Keg_S)⟩, «Teller reads datagrams through the codec» := ⟨wireTeller_start (Keg_S := Keg_S), wireTeller_receive (Keg_S := Keg_S), wireTeller_garbage (Keg_S := Keg_S), wireTeller_act (Keg_S := Keg_S)⟩, «an honest run of datagrams accepts» := datagrams_accept (Keg_S := Keg_S), «the_teller_tells_nothing_or_full» := the_teller_tells_nothing_or_full (Keg_S := Keg_S), «what_is_asked_is_answered» := what_is_asked_is_answered (Keg_S := Keg_S) }
 
 end Proof
 end Asker_TellerClaims

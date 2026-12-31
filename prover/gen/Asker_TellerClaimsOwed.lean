@@ -12,6 +12,13 @@ structure Asker_TellerClaims.Owed.Given (Keg_S : Type) [Keg.ABI Keg_S] [Keg.Laws
   /-- And with them (REQ8/PRO-2): an honest run reaches a step where an end accepts what it is
   handed. Of ends that never do, every claim holds and says nothing; this refuses them. -/
   «an honest run accepts» : Network.Accepts (Asker_Teller.asker (Keg_S := Keg_S)) (Asker_Teller.teller (Keg_S := Keg_S))
+  /-- And of the datagrams (Network.Codec.reach): each end, handed a datagram, does what it does
+  handed its term, and the datagrams it writes are, read through the codec (Slip), what it sends; so
+  every claim below, of every run of the terms, holds of every run of the datagrams; -/
+  «Asker reads datagrams through the codec» : Network.Codec.Is Asker_Teller.codec (Asker_Teller.asker (Keg_S := Keg_S)) (Asker_Teller.wireAsker (Keg_S := Keg_S))
+  «Teller reads datagrams through the codec» : Network.Codec.Is Asker_Teller.codec (Asker_Teller.teller (Keg_S := Keg_S)) (Asker_Teller.wireTeller (Keg_S := Keg_S))
+  /-- and an honest run of the datagrams reaches a step where an end accepts one (REQ8/PRO-2). -/
+  «an honest run of datagrams accepts» : Network.Codec.Accepts Asker_Teller.codec (Asker_Teller.wireAsker (Keg_S := Keg_S)) (Asker_Teller.wireTeller (Keg_S := Keg_S))
   /-- CLAIM( the_teller_tells_nothing_or_full ), line 17. -/
   «the_teller_tells_nothing_or_full» :
     ∀ «w» : Network.World (Asker Keg_S) (Teller Keg_S), Network.Reach (Asker_Teller.asker (Keg_S := Keg_S)) (Asker_Teller.teller (Keg_S := Keg_S)) «w» →

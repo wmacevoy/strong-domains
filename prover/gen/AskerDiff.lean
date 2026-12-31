@@ -48,7 +48,25 @@ partial def run (me : (Asker Keg)) (stdin : IO.FS.Stream) : IO Unit := do
       IO.println s!"receive {termWord r} inv={if Asker.Inv (Keg_S := Keg) me then 1 else 0}"
       run me stdin
     | none => IO.println "receive MEMORY ERROR"
-  | ["2"] =>
+  | ["2", a0, a1] =>
+    match Asker.write_head (Keg_S := Keg) me (BitVec.ofNat 64 a0.toNat!) (Prooc.Bytes.ofHex a1) with
+    | some (me, (_, l1)) =>
+      IO.println s!"write_head - out=x{Prooc.Bytes.toHex l1} inv={if Asker.Inv (Keg_S := Keg) me then 1 else 0}"
+      run me stdin
+    | none => IO.println "write_head MEMORY ERROR"
+  | ["3", a0, a1, a2] =>
+    match Asker.take (Keg_S := Keg) me (Prooc.Bytes.ofHex a0) (term a1) (Prooc.Bytes.ofHex a2) with
+    | some (me, (r, l2)) =>
+      IO.println s!"take {termWord r} out=x{Prooc.Bytes.toHex l2} inv={if Asker.Inv (Keg_S := Keg) me then 1 else 0}"
+      run me stdin
+    | none => IO.println "take MEMORY ERROR"
+  | ["4", a0, a1] =>
+    match Asker.send (Keg_S := Keg) me (term a0) (Prooc.Bytes.ofHex a1) with
+    | some (me, (r, l1)) =>
+      IO.println s!"send {termWord r} out=x{Prooc.Bytes.toHex l1} inv={if Asker.Inv (Keg_S := Keg) me then 1 else 0}"
+      run me stdin
+    | none => IO.println "send MEMORY ERROR"
+  | ["5"] =>
     match Asker.last (Keg_S := Keg) me with
     | some (me, r) =>
       IO.println s!"last {r.toNat} inv={if Asker.Inv (Keg_S := Keg) me then 1 else 0}"

@@ -1140,7 +1140,7 @@
     "count": null,
     "chars": false,
     "buffer": null,
-    "decl": "gen/Asker.read.hpp:11668"
+    "decl": "gen/Asker.read.hpp:12869"
    },
    {
     "~": "Field",
@@ -1155,7 +1155,7 @@
     "count": null,
     "chars": false,
     "buffer": null,
-    "decl": "gen/Asker.read.hpp:11684"
+    "decl": "gen/Asker.read.hpp:12885"
    }
   ],
   "field": {
@@ -1243,7 +1243,7 @@
         "items": [
          [
           "field",
-          "gen/Asker.read.hpp:11668"
+          "gen/Asker.read.hpp:12869"
          ]
         ]
        }
@@ -1296,7 +1296,7 @@
           "items": [
            [
             "obj",
-            "gen/Asker.read.hpp:11668"
+            "gen/Asker.read.hpp:12869"
            ]
           ]
          }
@@ -1740,7 +1740,7 @@
               "parens": 0,
               "x": "heard",
               "what": "field",
-              "decl": "gen/Asker.read.hpp:11684"
+              "decl": "gen/Asker.read.hpp:12885"
              },
              "value": {
               "~": "TermOp",
@@ -1980,6 +1980,988 @@
    {
     "~": "Method",
     "#": 19,
+    "name": "write_head",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Asker.subject.hpp:222:8",
+    "decl": "gen/Asker.read.hpp:11684",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "n",
+       {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       }
+      ]
+     },
+     {
+      "~": "tuple",
+      "items": [
+       "out",
+       {
+        "~": "BytesT",
+        "length": null,
+        "readable": true,
+        "ctype": "Strong::subarray<unsigned char *>",
+        "fixed": null,
+        "bounds": null,
+        "written": true
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "n",
+     "out"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [
+     "out"
+    ],
+    "borrowed": [
+     "out"
+    ],
+    "body": {
+     "~": "Block",
+     "place": "Asker.subject.hpp:223:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ite",
+       "place": "Asker.subject.hpp:224:5",
+       "parens": 0,
+       "c": {
+        "~": "Cmp",
+        "place": "Asker.subject.hpp:224:10",
+        "parens": 0,
+        "op": "<",
+        "a": {
+         "~": "Size",
+         "place": "Asker.subject.hpp:224:10",
+         "parens": 0,
+         "view": "out",
+         "decls": {
+          "~": "dict",
+          "items": [
+           [
+            "view",
+            "gen/Asker.read.hpp:11741"
+           ]
+          ]
+         }
+        },
+        "b": {
+         "~": "Lit",
+         "place": "Asker.subject.hpp:224:23",
+         "parens": 0,
+         "value": 1,
+         "width": 64,
+         "written": "1",
+         "converted": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         }
+        },
+        "signed": false
+       },
+       "then": {
+        "~": "Block",
+        "place": "Asker.subject.hpp:224:27",
+        "parens": 0,
+        "stmts": [
+         {
+          "~": "Ret",
+          "place": "Asker.subject.hpp:225:7",
+          "parens": 0,
+          "value": null
+         }
+        ]
+       },
+       "other": null
+      },
+      {
+       "~": "WinSet",
+       "place": "Asker.subject.hpp:227:5",
+       "parens": 0,
+       "view": "out",
+       "index": {
+        "~": "Lit",
+        "place": "Asker.subject.hpp:227:14",
+        "parens": 0,
+        "value": 0,
+        "width": 64,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        }
+       },
+       "value": {
+        "~": "Conv",
+        "place": "Asker.subject.hpp:227:17",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Conv",
+         "place": "Asker.subject.hpp:227:45",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 8,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Conv",
+          "place": "Asker.subject.hpp:227:45",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 64,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Asker.subject.hpp:227:45",
+           "parens": 0,
+           "x": "n",
+           "what": "param",
+           "decl": "gen/Asker.read.hpp:11705"
+          },
+          "cast": false,
+          "same": true
+         },
+         "cast": false,
+         "same": false
+        },
+        "cast": true,
+        "same": true
+       },
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "view",
+          "gen/Asker.read.hpp:11741"
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "if",
+     "(",
+     "out",
+     ".",
+     "size",
+     "(",
+     ")",
+     "<",
+     "1",
+     ")",
+     "{",
+     "return",
+     ";",
+     "}",
+     "out",
+     ".",
+     "set",
+     "(",
+     "0",
+     ",",
+     "static_cast",
+     "<",
+     "unsigned",
+     "char",
+     ">",
+     "(",
+     "n",
+     ")",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Stock@S@Asker@F@write_head#l#$@N@Strong@S@subarray>#*c#v#",
+    "dtor": false,
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "n",
+       "gen/Asker.read.hpp:11705"
+      ],
+      [
+       "out",
+       "gen/Asker.read.hpp:11741"
+      ]
+     ]
+    }
+   },
+   {
+    "~": "Method",
+    "#": 20,
+    "name": "take",
+    "const": false,
+    "public": true,
+    "result": {
+     "~": "TermT"
+    },
+    "place": "Asker.subject.hpp:233:16",
+    "decl": "gen/Asker.read.hpp:12112",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "head",
+       {
+        "~": "BytesT",
+        "length": null,
+        "readable": true,
+        "ctype": "Strong::fixed<1>",
+        "fixed": 1,
+        "bounds": null,
+        "written": false
+       }
+      ]
+     },
+     {
+      "~": "tuple",
+      "items": [
+       "body",
+       {
+        "~": "TermT"
+       }
+      ]
+     },
+     {
+      "~": "tuple",
+      "items": [
+       "out",
+       {
+        "~": "BytesT",
+        "length": null,
+        "readable": true,
+        "ctype": "Strong::subarray<unsigned char *>",
+        "fixed": null,
+        "bounds": null,
+        "written": true
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "head",
+     "body",
+     "out"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [
+     "out"
+    ],
+    "borrowed": [
+     "body",
+     "out"
+    ],
+    "body": {
+     "~": "Block",
+     "place": "Asker.subject.hpp:234:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Decl",
+       "place": "Asker.subject.hpp:235:14",
+       "parens": 0,
+       "x": "n",
+       "type": {
+        "~": "Int",
+        "width": 64,
+        "signed": false,
+        "is_bool": false
+       },
+       "value": {
+        "~": "Conv",
+        "place": "Asker.subject.hpp:235:18",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Conv",
+         "place": "Asker.subject.hpp:235:41",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 8,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Byte",
+          "place": "Asker.subject.hpp:235:41",
+          "parens": 0,
+          "view": "head",
+          "index": null,
+          "lit": 0,
+          "whole": true,
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "view",
+             "gen/Asker.read.hpp:12135"
+            ]
+           ]
+          }
+         },
+         "cast": false,
+         "same": false
+        },
+        "cast": true,
+        "same": true
+       },
+       "word": "uint64_t",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/Asker.read.hpp:12232"
+         ]
+        ]
+       }
+      },
+      {
+       "~": "Decl",
+       "place": "Asker.subject.hpp:236:18",
+       "parens": 0,
+       "x": "t",
+       "type": {
+        "~": "TermT"
+       },
+       "value": {
+        "~": "Call",
+        "place": "Asker.subject.hpp:236:22",
+        "parens": 0,
+        "method": {
+         "~": "ref",
+         "to": 18
+        },
+        "args": [
+         {
+          "~": "TermOp",
+          "place": "Asker.subject.hpp:236:31",
+          "parens": 0,
+          "name": "pair",
+          "args": [
+           {
+            "~": "TermOp",
+            "place": "Asker.subject.hpp:236:45",
+            "parens": 0,
+            "name": "pub",
+            "args": [
+             {
+              "~": "Conv",
+              "place": "Asker.subject.hpp:236:58",
+              "parens": 0,
+              "src": {
+               "~": "Int",
+               "width": 64,
+               "signed": false,
+               "is_bool": false
+              },
+              "dst": {
+               "~": "Int",
+               "width": 64,
+               "signed": false,
+               "is_bool": false
+              },
+              "e": {
+               "~": "Name",
+               "place": "Asker.subject.hpp:236:58",
+               "parens": 0,
+               "x": "n",
+               "what": "local",
+               "decl": "gen/Asker.read.hpp:12232"
+              },
+              "cast": false,
+              "same": true
+             }
+            ],
+            "gives": "term",
+            "decls": {
+             "~": "dict",
+             "items": [
+              [
+               "name",
+               "gen/Asker.read.hpp:5003"
+              ]
+             ]
+            }
+           },
+           {
+            "~": "Name",
+            "place": "Asker.subject.hpp:236:63",
+            "parens": 0,
+            "x": "body",
+            "what": "param",
+            "decl": "gen/Asker.read.hpp:12161"
+           }
+          ],
+          "gives": "term",
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "name",
+             "gen/Asker.read.hpp:5225"
+            ]
+           ]
+          }
+         }
+        ]
+       },
+       "word": "Strong",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/Asker.read.hpp:12292"
+         ]
+        ]
+       }
+      },
+      {
+       "~": "CallStmt",
+       "place": "Asker.subject.hpp:237:5",
+       "parens": 0,
+       "call": {
+        "~": "Call",
+        "place": "Asker.subject.hpp:237:5",
+        "parens": 0,
+        "method": {
+         "~": "ref",
+         "to": 19
+        },
+        "args": [
+         {
+          "~": "TermOp",
+          "place": "Asker.subject.hpp:237:17",
+          "parens": 0,
+          "name": "number",
+          "args": [
+           {
+            "~": "TermOp",
+            "place": "Asker.subject.hpp:237:33",
+            "parens": 0,
+            "name": "first",
+            "args": [
+             {
+              "~": "Name",
+              "place": "Asker.subject.hpp:237:48",
+              "parens": 0,
+              "x": "t",
+              "what": "local",
+              "decl": "gen/Asker.read.hpp:12292"
+             }
+            ],
+            "gives": "term",
+            "decls": {
+             "~": "dict",
+             "items": [
+              [
+               "name",
+               "gen/Asker.read.hpp:5387"
+              ]
+             ]
+            }
+           }
+          ],
+          "gives": "u64",
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "name",
+             "gen/Asker.read.hpp:5721"
+            ]
+           ]
+          }
+         },
+         {
+          "~": "Name",
+          "place": "Asker.subject.hpp:237:55",
+          "parens": 0,
+          "x": "out",
+          "what": "param",
+          "decl": "gen/Asker.read.hpp:12200"
+         }
+        ]
+       }
+      },
+      {
+       "~": "Ret",
+       "place": "Asker.subject.hpp:238:5",
+       "parens": 0,
+       "value": {
+        "~": "TermOp",
+        "place": "Asker.subject.hpp:238:12",
+        "parens": 0,
+        "name": "second",
+        "args": [
+         {
+          "~": "Name",
+          "place": "Asker.subject.hpp:238:28",
+          "parens": 0,
+          "x": "t",
+          "what": "local",
+          "decl": "gen/Asker.read.hpp:12292"
+         }
+        ],
+        "gives": "term",
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "name",
+           "gen/Asker.read.hpp:5484"
+          ]
+         ]
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "uint64_t",
+     "n",
+     "=",
+     "static_cast",
+     "<",
+     "uint64_t",
+     ">",
+     "(",
+     "head",
+     ".",
+     "at",
+     "(",
+     "0",
+     ")",
+     ")",
+     ";",
+     "Strong",
+     "::",
+     "Term",
+     "t",
+     "=",
+     "receive",
+     "(",
+     "Strong",
+     "::",
+     "pair",
+     "(",
+     "Strong",
+     "::",
+     "pub",
+     "(",
+     "n",
+     ")",
+     ",",
+     "body",
+     ")",
+     ")",
+     ";",
+     "write_head",
+     "(",
+     "Strong",
+     "::",
+     "number",
+     "(",
+     "Strong",
+     "::",
+     "first",
+     "(",
+     "t",
+     ")",
+     ")",
+     ",",
+     "out",
+     ")",
+     ";",
+     "return",
+     "Strong",
+     "::",
+     "second",
+     "(",
+     "t",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Stock@S@Asker@F@take#$@N@Strong@S@fixed>#Vl1#v#&1$@N@Strong@S@Term#$@N@Strong@S@subarray>#*c#v#",
+    "dtor": false,
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "head",
+       "gen/Asker.read.hpp:12135"
+      ],
+      [
+       "body",
+       "gen/Asker.read.hpp:12161"
+      ],
+      [
+       "out",
+       "gen/Asker.read.hpp:12200"
+      ]
+     ]
+    }
+   },
+   {
+    "~": "Method",
+    "#": 21,
+    "name": "send",
+    "const": false,
+    "public": true,
+    "result": {
+     "~": "TermT"
+    },
+    "place": "Asker.subject.hpp:242:16",
+    "decl": "gen/Asker.read.hpp:12499",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "given",
+       {
+        "~": "TermT"
+       }
+      ]
+     },
+     {
+      "~": "tuple",
+      "items": [
+       "out",
+       {
+        "~": "BytesT",
+        "length": null,
+        "readable": true,
+        "ctype": "Strong::subarray<unsigned char *>",
+        "fixed": null,
+        "bounds": null,
+        "written": true
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "given",
+     "out"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [
+     "out"
+    ],
+    "borrowed": [
+     "given",
+     "out"
+    ],
+    "body": {
+     "~": "Block",
+     "place": "Asker.subject.hpp:243:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Decl",
+       "place": "Asker.subject.hpp:244:18",
+       "parens": 0,
+       "x": "t",
+       "type": {
+        "~": "TermT"
+       },
+       "value": {
+        "~": "Call",
+        "place": "Asker.subject.hpp:244:22",
+        "parens": 0,
+        "method": {
+         "~": "ref",
+         "to": 17
+        },
+        "args": [
+         {
+          "~": "Name",
+          "place": "Asker.subject.hpp:244:27",
+          "parens": 0,
+          "x": "given",
+          "what": "param",
+          "decl": "gen/Asker.read.hpp:12525"
+         }
+        ]
+       },
+       "word": "Strong",
+       "decls": {
+        "~": "dict",
+        "items": [
+         [
+          "x",
+          "gen/Asker.read.hpp:12601"
+         ]
+        ]
+       }
+      },
+      {
+       "~": "CallStmt",
+       "place": "Asker.subject.hpp:245:5",
+       "parens": 0,
+       "call": {
+        "~": "Call",
+        "place": "Asker.subject.hpp:245:5",
+        "parens": 0,
+        "method": {
+         "~": "ref",
+         "to": 19
+        },
+        "args": [
+         {
+          "~": "TermOp",
+          "place": "Asker.subject.hpp:245:17",
+          "parens": 0,
+          "name": "number",
+          "args": [
+           {
+            "~": "TermOp",
+            "place": "Asker.subject.hpp:245:33",
+            "parens": 0,
+            "name": "first",
+            "args": [
+             {
+              "~": "Name",
+              "place": "Asker.subject.hpp:245:48",
+              "parens": 0,
+              "x": "t",
+              "what": "local",
+              "decl": "gen/Asker.read.hpp:12601"
+             }
+            ],
+            "gives": "term",
+            "decls": {
+             "~": "dict",
+             "items": [
+              [
+               "name",
+               "gen/Asker.read.hpp:5387"
+              ]
+             ]
+            }
+           }
+          ],
+          "gives": "u64",
+          "decls": {
+           "~": "dict",
+           "items": [
+            [
+             "name",
+             "gen/Asker.read.hpp:5721"
+            ]
+           ]
+          }
+         },
+         {
+          "~": "Name",
+          "place": "Asker.subject.hpp:245:55",
+          "parens": 0,
+          "x": "out",
+          "what": "param",
+          "decl": "gen/Asker.read.hpp:12565"
+         }
+        ]
+       }
+      },
+      {
+       "~": "Ret",
+       "place": "Asker.subject.hpp:246:5",
+       "parens": 0,
+       "value": {
+        "~": "TermOp",
+        "place": "Asker.subject.hpp:246:12",
+        "parens": 0,
+        "name": "second",
+        "args": [
+         {
+          "~": "Name",
+          "place": "Asker.subject.hpp:246:28",
+          "parens": 0,
+          "x": "t",
+          "what": "local",
+          "decl": "gen/Asker.read.hpp:12601"
+         }
+        ],
+        "gives": "term",
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "name",
+           "gen/Asker.read.hpp:5484"
+          ]
+         ]
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "Strong",
+     "::",
+     "Term",
+     "t",
+     "=",
+     "act",
+     "(",
+     "given",
+     ")",
+     ";",
+     "write_head",
+     "(",
+     "Strong",
+     "::",
+     "number",
+     "(",
+     "Strong",
+     "::",
+     "first",
+     "(",
+     "t",
+     ")",
+     ")",
+     ",",
+     "out",
+     ")",
+     ";",
+     "return",
+     "Strong",
+     "::",
+     "second",
+     "(",
+     "t",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Stock@S@Asker@F@send#&1$@N@Strong@S@Term#$@N@Strong@S@subarray>#*c#v#",
+    "dtor": false,
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "given",
+       "gen/Asker.read.hpp:12525"
+      ],
+      [
+       "out",
+       "gen/Asker.read.hpp:12565"
+      ]
+     ]
+    }
+   },
+   {
+    "~": "Method",
+    "#": 22,
     "name": "last",
     "const": true,
     "public": true,
@@ -1989,8 +2971,8 @@
      "signed": false,
      "is_bool": false
     },
-    "place": "Asker.subject.hpp:221:12",
-    "decl": "gen/Asker.read.hpp:11569",
+    "place": "Asker.subject.hpp:250:12",
+    "decl": "gen/Asker.read.hpp:12770",
     "params": [],
     "declared": [],
     "lengths": {
@@ -2001,16 +2983,16 @@
     "borrowed": [],
     "body": {
      "~": "Block",
-     "place": "Asker.subject.hpp:221:34",
+     "place": "Asker.subject.hpp:250:34",
      "parens": 0,
      "stmts": [
       {
        "~": "Ret",
-       "place": "Asker.subject.hpp:221:36",
+       "place": "Asker.subject.hpp:250:36",
        "parens": 0,
        "value": {
         "~": "Conv",
-        "place": "Asker.subject.hpp:221:43",
+        "place": "Asker.subject.hpp:250:43",
         "parens": 0,
         "src": {
          "~": "Int",
@@ -2026,11 +3008,11 @@
         },
         "e": {
          "~": "Name",
-         "place": "Asker.subject.hpp:221:43",
+         "place": "Asker.subject.hpp:250:43",
          "parens": 0,
          "x": "heard",
          "what": "field",
-         "decl": "gen/Asker.read.hpp:11684"
+         "decl": "gen/Asker.read.hpp:12885"
         },
         "cast": false,
         "same": false
@@ -2072,6 +3054,18 @@
    {
     "~": "ref",
     "to": 19
+   },
+   {
+    "~": "ref",
+    "to": 20
+   },
+   {
+    "~": "ref",
+    "to": 21
+   },
+   {
+    "~": "ref",
+    "to": 22
    }
   ],
   "gives": {
@@ -2150,7 +3144,7 @@
        "items": [
         [
          "field",
-         "gen/Asker.read.hpp:11668"
+         "gen/Asker.read.hpp:12869"
         ]
        ]
       }
@@ -2179,7 +3173,7 @@
        "items": [
         [
          "field",
-         "gen/Asker.read.hpp:11684"
+         "gen/Asker.read.hpp:12885"
         ]
        ]
       }
@@ -2199,7 +3193,7 @@
   },
   "inv": {
    "~": "Truth",
-   "place": "Asker.subject.hpp:223:35",
+   "place": "Asker.subject.hpp:252:35",
    "parens": 0,
    "value": true
   },
@@ -2230,7 +3224,7 @@
    ]
   },
   "laws_self": false,
-  "said": "Stock::Asker, lines 17 to 49 of asker.h",
+  "said": "Stock::Asker, lines 18 to 79 of asker.h",
   "header": "Asker.read.hpp"
  }
 }

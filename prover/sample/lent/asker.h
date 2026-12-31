@@ -10,6 +10,7 @@
 #include <cstdint>
 
 #include "lent/bay.h"
+#include "../strong/subarray.h"
 #include "../strong/term.h"
 
 namespace Stock {
@@ -36,6 +37,35 @@ public:
       }
     }
     return Strong::pair( Strong::pub( 0 ), Strong::pub( 0 ) );
+  }
+
+  /* The head of the number n, written into out: one byte (the codec of slip.h). What a wire end sends has
+     its head written here, by the end's own code. */
+  void write_head( uint64_t n, Strong::subarray<unsigned char*> out ) noexcept
+  {
+    if ( out.size() < 1 ) {
+      return;
+    }
+    out.set( 0, static_cast<unsigned char>( n ) );
+  }
+
+  /* A datagram as it comes: its head, one byte in the clear, read as the number beside the body (the
+     codec of slip.h); then as receive, and what that sends written as a datagram: its head into out, its
+     body given back. */
+  Strong::Term take( Strong::fixed<1> head, const Strong::Term& body, Strong::subarray<unsigned char*> out ) noexcept
+  {
+    uint64_t n = static_cast<uint64_t>( head.at( 0 ) );
+    Strong::Term t = receive( Strong::pair( Strong::pub( n ), body ) );
+    write_head( Strong::number( Strong::first( t ) ), out );
+    return Strong::second( t );
+  }
+
+  /* What act sends, as a datagram. */
+  Strong::Term send( const Strong::Term& given, Strong::subarray<unsigned char*> out ) noexcept
+  {
+    Strong::Term t = act( given );
+    write_head( Strong::number( Strong::first( t ) ), out );
+    return Strong::second( t );
   }
 
   /* What it heard last, 0 before any. */

@@ -1,0 +1,406 @@
+{
+ "tree": 2,
+ "class": "Slip",
+ "klass": {
+  "~": "Klass",
+  "name": "Slip",
+  "qual": "Stock::Slip",
+  "place": "Slip.subject.hpp:29:7",
+  "decl": "gen/Slip.subject.hpp:2748",
+  "is_function": false,
+  "fields": [
+   {
+    "~": "Field",
+    "#": 0,
+    "name": "b0",
+    "type": {
+     "~": "Int",
+     "width": 8,
+     "signed": false,
+     "is_bool": false
+    },
+    "count": null,
+    "chars": false,
+    "buffer": null,
+    "decl": "gen/Slip.subject.hpp:3092"
+   }
+  ],
+  "field": {
+   "~": "dict",
+   "items": [
+    [
+     "b0",
+     {
+      "~": "ref",
+      "to": 0
+     }
+    ]
+   ]
+  },
+  "constants": {
+   "~": "dict",
+   "items": []
+  },
+  "constant_usrs": {
+   "~": "dict",
+   "items": []
+  },
+  "methods": [
+   {
+    "~": "Method",
+    "#": 1,
+    "name": "load",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Slip.subject.hpp:38:8",
+    "decl": "gen/Slip.subject.hpp:2848",
+    "params": [
+     {
+      "~": "tuple",
+      "items": [
+       "w",
+       {
+        "~": "BytesT",
+        "length": null,
+        "readable": true,
+        "ctype": "Strong::fixed<1>",
+        "fixed": 1,
+        "bounds": null,
+        "written": false
+       }
+      ]
+     }
+    ],
+    "declared": [
+     "w"
+    ],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Slip.subject.hpp:39:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Set",
+       "place": "Slip.subject.hpp:40:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Slip.subject.hpp:40:5",
+        "parens": 0,
+        "x": "b0",
+        "what": "field",
+        "decl": "gen/Slip.subject.hpp:3092"
+       },
+       "value": {
+        "~": "Byte",
+        "place": "Slip.subject.hpp:40:10",
+        "parens": 0,
+        "view": "w",
+        "index": null,
+        "lit": 0,
+        "whole": true,
+        "decls": {
+         "~": "dict",
+         "items": [
+          [
+           "view",
+           "gen/Slip.subject.hpp:2858"
+          ]
+         ]
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "b0",
+     "=",
+     "w",
+     ".",
+     "at",
+     "(",
+     "0",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Stock@S@Slip@F@load#$@N@Strong@S@fixed>#Vl1#v#",
+    "dtor": false,
+    "throws_said": null,
+    "param_decls": {
+     "~": "dict",
+     "items": [
+      [
+       "w",
+       "gen/Slip.subject.hpp:2858"
+      ]
+     ]
+    }
+   },
+   {
+    "~": "Method",
+    "#": 2,
+    "name": "number",
+    "const": true,
+    "public": true,
+    "result": {
+     "~": "Int",
+     "width": 64,
+     "signed": false,
+     "is_bool": false
+    },
+    "place": "Slip.subject.hpp:44:12",
+    "decl": "gen/Slip.subject.hpp:2949",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Slip.subject.hpp:45:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Ret",
+       "place": "Slip.subject.hpp:46:5",
+       "parens": 0,
+       "value": {
+        "~": "Conv",
+        "place": "Slip.subject.hpp:46:12",
+        "parens": 0,
+        "src": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "dst": {
+         "~": "Int",
+         "width": 64,
+         "signed": false,
+         "is_bool": false
+        },
+        "e": {
+         "~": "Conv",
+         "place": "Slip.subject.hpp:46:35",
+         "parens": 0,
+         "src": {
+          "~": "Int",
+          "width": 8,
+          "signed": false,
+          "is_bool": false
+         },
+         "dst": {
+          "~": "Int",
+          "width": 64,
+          "signed": false,
+          "is_bool": false
+         },
+         "e": {
+          "~": "Conv",
+          "place": "Slip.subject.hpp:46:35",
+          "parens": 0,
+          "src": {
+           "~": "Int",
+           "width": 8,
+           "signed": false,
+           "is_bool": false
+          },
+          "dst": {
+           "~": "Int",
+           "width": 8,
+           "signed": false,
+           "is_bool": false
+          },
+          "e": {
+           "~": "Name",
+           "place": "Slip.subject.hpp:46:35",
+           "parens": 0,
+           "x": "b0",
+           "what": "field",
+           "decl": "gen/Slip.subject.hpp:3092"
+          },
+          "cast": false,
+          "same": false
+         },
+         "cast": false,
+         "same": false
+        },
+        "cast": true,
+        "same": true
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "return",
+     "static_cast",
+     "<",
+     "uint64_t",
+     ">",
+     "(",
+     "b0",
+     ")",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Stock@S@Slip@F@number#1",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "public": [
+   {
+    "~": "ref",
+    "to": 1
+   },
+   {
+    "~": "ref",
+    "to": 2
+   }
+  ],
+  "gives": {
+   "~": "dict",
+   "items": []
+  },
+  "uses": {
+   "~": "dict",
+   "items": []
+  },
+  "ctors": [
+   {
+    "~": "Method",
+    "name": "new",
+    "const": false,
+    "public": true,
+    "result": null,
+    "place": "Slip.subject.hpp:32:3",
+    "decl": "gen/Slip.subject.hpp:2765",
+    "params": [],
+    "declared": [],
+    "lengths": {
+     "~": "dict",
+     "items": []
+    },
+    "lent": [],
+    "borrowed": [],
+    "body": {
+     "~": "Block",
+     "place": "Slip.subject.hpp:33:3",
+     "parens": 0,
+     "stmts": [
+      {
+       "~": "Set",
+       "place": "Slip.subject.hpp:34:5",
+       "parens": 0,
+       "target": {
+        "~": "Name",
+        "place": "Slip.subject.hpp:34:5",
+        "parens": 0,
+        "x": "b0",
+        "what": "field",
+        "decl": "gen/Slip.subject.hpp:3092"
+       },
+       "value": {
+        "~": "Lit",
+        "place": "Slip.subject.hpp:34:10",
+        "parens": 0,
+        "value": 0,
+        "width": 8,
+        "written": "0",
+        "converted": {
+         "~": "Int",
+         "width": 8,
+         "signed": false,
+         "is_bool": false
+        }
+       }
+      }
+     ]
+    },
+    "pre": [],
+    "tested": false,
+    "fuel": false,
+    "post": [],
+    "rec": false,
+    "throws": false,
+    "world": false,
+    "ends": false,
+    "words": [
+     "{",
+     "b0",
+     "=",
+     "0",
+     ";",
+     "}"
+    ],
+    "inits": [],
+    "unread": null,
+    "usr": "c:@N@Stock@S@Slip@F@Slip#",
+    "dtor": false,
+    "throws_said": null
+   }
+  ],
+  "factories": [],
+  "only": false,
+  "handles": {
+   "~": "set",
+   "items": []
+  },
+  "inv": {
+   "~": "Truth",
+   "place": "Slip.subject.hpp:51:12",
+   "parens": 0,
+   "value": true
+  },
+  "inv_words": [
+   "{",
+   "return",
+   "true",
+   ";",
+   "}"
+  ],
+  "sets": [],
+  "declared": {
+   "~": "dict",
+   "items": []
+  },
+  "seen_by_laws": [],
+  "laws_self": false,
+  "said": "Stock::Slip, lines 15 to 42 of slip.h",
+  "header": "Slip.subject.hpp"
+ }
+}

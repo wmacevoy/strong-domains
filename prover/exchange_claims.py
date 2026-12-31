@@ -602,8 +602,8 @@ def main():
     from cxxtypes import naming, owed_over_laws, tree_naming
     given = {e: exchange.given(trees[e])[::2] for e in ends}
     us = list(dict.fromkeys(u for e in ends for u in trees[e].seen_by_laws))
-    if us and (args.frames or args.codec):
-        sys.exit("exchange claims: REFUSED: an end over Strong::Frames, or a wire end, that sees %s through its laws (not yet)" % ", ".join(us))
+    if us and args.frames:
+        sys.exit("exchange claims: REFUSED: an end over Strong::Frames that sees %s through its laws (not yet)" % ", ".join(us))
     namings = [tree_naming(trees[e], by_laws=True) for e in ends]
     here = os.path.realpath(args.source)
     claims = []
@@ -631,7 +631,7 @@ def main():
           "  handed. Of ends that never do, every claim holds and says nothing; this refuses them. -/",
           "  «an honest run accepts» : Network.Accepts %s %s" % (ea, eb)]
     if args.codec:
-        wa, wb = "%s.wire%s" % (X, a), "%s.wire%s" % (X, b)
+        wa, wb = end_of(X, "wire" + a, given[a][1]), end_of(X, "wire" + b, given[b][1])
         L += ["  /-- And of the datagrams (Network.Codec.reach): each end, handed a datagram, does what it does",
               "  handed its term, and the datagrams it writes are, read through the codec (%s), what it sends; so" % args.codec,
               "  every claim below, of every run of the terms, holds of every run of the datagrams; -/",

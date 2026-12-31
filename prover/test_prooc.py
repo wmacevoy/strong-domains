@@ -2625,9 +2625,19 @@ def end_bare(work):
     replace("exchange.py", "        return k.lt, given_binders(k.name), k.ga", "        return k.name, given_binders(k.name), k.ga")(work)
 
 
-def through_codec(work):
-    """from/Asker_Teller says a codec (any class proved before it: the refusal comes first)."""
-    open(os.path.join(work, "from", "Asker_Teller"), "w").write("codec Bay\n")
+def wire_bare(work):
+    """The generator made to name a wire end's state by its name alone, where it is over a part's state."""
+    replace("exchange.py", "    return (\"\"\"def wire%(C)s%(gb)s : Network.Wire %(t)s where", "    return (\"\"\"def wire%(C)s%(gb)s : Network.Wire %(c)s where")(work)
+
+
+def head_lost(work):
+    """Teller answers with a number its head, one byte, cannot hold (258: the byte written is 2): the datagram it
+    sends is not, read through the codec, the term its `receive` gives. The claim and the proof say 258 with it, so
+    that all else holds: what is left unproved is that the head is the whole number (teller_answers)."""
+    replace("sample/lent/teller.h", "Strong::pair( Strong::pub( 2 )", "Strong::pair( Strong::pub( 258 )")(work)
+    replace("claims/Asker_Teller.claims.cpp", "Strong::pair( Strong::pub( 2 )", "Strong::pair( Strong::pub( 258 )")(work)
+    replace_each("proofs/Asker_TellerClaimsProof.lean", "Network.Ops.pub 2#64", "Network.Ops.pub 258#64")(work)
+    replace("proofs/Asker_TellerClaimsProof.lean", "exact ⟨2#64, _, h.2.symm, by decide⟩", "exact ⟨258#64, _, h.2.symm, by decide⟩")(work)
 
 
 def new_teller_full(work):
@@ -2639,21 +2649,24 @@ def new_teller_full(work):
             "«a_teller_made_is_full» := by have full := Keg.Laws.new_is_full (S := Keg_S); simp_all [Network.After, Network.Holds, Teller.new, Teller.level, Bay.new, Bay.level] }")(work)
 
 
-RED += [("REQ19/DOM-5: as it is, the exchange of Asker and Teller, each over a keg's state: proved of every run, where of Keg only its laws are", "Keg Bay Asker Teller Asker_Teller",
+RED += [("REQ19/DOM-5: as it is, the exchange of Asker and Teller, each over a keg's state, through the codec Slip: proved of every run, where of Keg only its laws are", "Keg Bay Slip Asker Teller Asker_Teller",
          lambda work: None, 0,
-         "ALONE Asker_Teller: its Lean, audit and kernel ran where only these were: the domain Stock (Bay Asker Teller Asker_Teller), in full; the laws alone of Keg; and the prover's library"),
-        ("REQ19/DOM-5: the proof of the exchange imports Keg's model: no such file, where the exchange is proved", "Keg Bay Asker Teller Asker_Teller",
+         "ALONE Asker_Teller: its Lean, audit and kernel ran where only these were: the domain Stock (Bay Slip Asker Teller Asker_Teller), in full; the laws alone of Keg; and the prover's library"),
+        ("REQ19/DOM-5: the proof of the exchange imports Keg's model: no such file, where the exchange is proved", "Keg Bay Slip Asker Teller Asker_Teller",
          replace("proofs/Asker_TellerClaimsProof.lean", "import NetworkFacts\n", "import NetworkFacts\nimport KegModel\n"), 1,
          "unknown module prefix 'KegModel'"),
-        ("REQ19/DOM-5: a claim of the exchange that needs a fact Kegs's laws do not state (a keg made is full: true run small): not proved", "Keg Bay Asker Teller Asker_Teller",
+        ("REQ19/DOM-5: a claim of the exchange that needs a fact Kegs's laws do not state (a keg made is full: true run small): not proved", "Keg Bay Slip Asker Teller Asker_Teller",
          new_teller_full, 1,
          "FAIL: Asker_Teller: a HOLDS of claims/Asker_Teller.claims.cpp is not proved (proofs/Asker_TellerClaimsProof.lean)"),
-        ("REQ19/DOM-5: the generator names an end's state by its name alone: the exchange does not compile", "Keg Bay Asker Teller Asker_Teller",
+        ("REQ19/DOM-5: the generator names an end's state by its name alone: the exchange does not compile", "Keg Bay Slip Asker Teller Asker_Teller",
          end_bare, 1,
          "Asker_TellerExchange.lean"),
-        ("REQ19/DOM-5: the same exchange through a codec (not yet: no wire end over a part's state has run): refused, saying so", "Keg Bay Asker Teller Asker_Teller",
-         through_codec, 1,
-         "exchange: refused: a codec (Bay), and an end that sees Keg through its laws"),
+        ("REQ19/DOM-5: the generator names a wire end's state by its name alone: the exchange does not compile", "Keg Bay Slip Asker Teller Asker_Teller",
+         wire_bare, 1,
+         "Asker_TellerExchange.lean"),
+        ("REQ19/DOM-5: an end over a keg's state answers with a number its one-byte head cannot hold: that it reads datagrams through the codec is not proved", "Keg Bay Slip Asker Teller Asker_Teller",
+         head_lost, 1,
+         "(258#64).toNat < 256"),
         ]
 
 

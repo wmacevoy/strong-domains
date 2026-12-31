@@ -66,6 +66,53 @@ int main() {
     }
     if (which == 2) {
       try {
+      unsigned long long n0; in >> n0;
+      uint64_t a0 = (uint64_t)n0;
+      std::string h1; in >> h1;
+      std::vector<uint8_t> b1 = unhex(h1);
+      Strong::subarray<unsigned char *> a1(b1.data(), b1.size());
+      me.write_head(a0, a1);
+      std::printf("write_head -");
+      std::printf(" out=x");
+      for (uint8_t x : b1) std::printf("%02x", (unsigned)x);
+      std::printf(" inv=%d\n", (int)me.invariant());
+      } catch (int) { std::printf("write_head pre\n"); }
+    }
+    if (which == 3) {
+      try {
+      std::string h0; in >> h0;
+      std::vector<uint8_t> b0 = unhex(h0);
+      Strong::fixed<1> a0(b0.data());
+      std::string w1; in >> w1;
+      std::istringstream t1(w1);
+      Strong::Term a1 = prooc_term(t1);
+      std::string h2; in >> h2;
+      std::vector<uint8_t> b2 = unhex(h2);
+      Strong::subarray<unsigned char *> a2(b2.data(), b2.size());
+      std::string r = prooc_word(me.take(a0, a1, a2));
+      std::printf("take %s", r.c_str());
+      std::printf(" out=x");
+      for (uint8_t x : b2) std::printf("%02x", (unsigned)x);
+      std::printf(" inv=%d\n", (int)me.invariant());
+      } catch (int) { std::printf("take pre\n"); }
+    }
+    if (which == 4) {
+      try {
+      std::string w0; in >> w0;
+      std::istringstream t0(w0);
+      Strong::Term a0 = prooc_term(t0);
+      std::string h1; in >> h1;
+      std::vector<uint8_t> b1 = unhex(h1);
+      Strong::subarray<unsigned char *> a1(b1.data(), b1.size());
+      std::string r = prooc_word(me.send(a0, a1));
+      std::printf("send %s", r.c_str());
+      std::printf(" out=x");
+      for (uint8_t x : b1) std::printf("%02x", (unsigned)x);
+      std::printf(" inv=%d\n", (int)me.invariant());
+      } catch (int) { std::printf("send pre\n"); }
+    }
+    if (which == 5) {
+      try {
       unsigned long long r = me.last();
       std::printf("last %llu inv=%d\n", r, (int)me.invariant());
       } catch (int) { std::printf("last pre\n"); }
