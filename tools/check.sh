@@ -134,7 +134,7 @@ gosh_lane() {
     # objects of the checkout at $GOSH, and of its submodules), built once per commit: so gosh may be worked on
     # while this runs, and a result here names the gosh it was had of. A prover change gosh needs moves
     # both pins, this one and gosh's tools/prover.commit.
-    [ -d "$GOSH/.git" ] || { echo "check: cannot start: no checkout of gosh at $GOSH (set GOSH)"; exit 2; }
+    [ -d "$GOSH/.git" ] || [ -f "$GOSH/.git" ] || { echo "check: cannot start: no checkout of gosh at $GOSH (set GOSH)"; exit 2; }     # (-f: a worktree, which is how gosh makes a copy of itself, its tools/worktree.sh)
     GOSH_COMMIT=$(cat tools/gosh.commit)
     git -C "$GOSH" cat-file -e "$GOSH_COMMIT^{commit}" 2>/dev/null || git -C "$GOSH" fetch -q origin "$GOSH_COMMIT" \
         || { echo "check: cannot start: $GOSH has no commit $GOSH_COMMIT (tools/gosh.commit), and could not fetch it"; exit 2; }
@@ -268,7 +268,7 @@ consumers_lane() {
         echo "check: FAIL: $1 is not read as it was: its proofs at its pin are owed before this commit is green (tools/check.sh $3; compare build/consumers/base and build/consumers/candidate)"
         consumers_rc=1
     }
-    [ -d "$GOSH/.git" ] || { echo "check: cannot start: no checkout of gosh at $GOSH (set GOSH)"; exit 2; }
+    [ -d "$GOSH/.git" ] || [ -f "$GOSH/.git" ] || { echo "check: cannot start: no checkout of gosh at $GOSH (set GOSH)"; exit 2; }     # (-f: a worktree, which is how gosh makes a copy of itself, its tools/worktree.sh)
     GOSH_COMMIT=$(cat tools/gosh.commit 2>/dev/null) && [ -n "$GOSH_COMMIT" ] || { echo "check: cannot start: no pin of gosh (tools/gosh.commit)"; exit 2; }
     git -C "$GOSH" cat-file -e "$GOSH_COMMIT^{commit}" 2>/dev/null || git -C "$GOSH" fetch -q origin "$GOSH_COMMIT" \
         || { echo "check: cannot start: $GOSH has no commit $GOSH_COMMIT (tools/gosh.commit), and could not fetch it"; exit 2; }
