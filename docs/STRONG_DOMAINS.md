@@ -147,7 +147,11 @@ judged.
   domain is not a class, is a set of classes, functions, state (thread local/retained). abi is the
   boundary, imp is the inside." "the simplest strong domain would be a single function or class."
   *(owner, 2026-11-22)*. In the code it is a namespace, and `Domain::imp` its inside (since
-  2026-12-30; `prover/README.md`, *The unit is the domain*). A domain may also **have** other
+  2026-12-30; `prover/README.md`, *The unit is the domain*). What is in the namespace and not under
+  `imp` is the ABI, its public constants with their values among it: a user that says `uses` has
+  them, and nothing outside names the inside. "that is a statement of namespace -- not ::imp is abi"
+  *(owner, 2027-01-01; held: `prover/sample/lent/slate.h`; a constant the domain's own `from/` file
+  does not name is not yet held, docs/QUEUE.md item 163)*. A domain may also **have** other
   domains as parts (*A domain of domains*, below); the rules that span them are then its own, and
   proved there. And it may **name** other domains at its boundary, taking or giving their values,
   each opaque to it as a part is (*Another domain's value*, below; REQ19/DOM-5; agreed 2026-12-30,

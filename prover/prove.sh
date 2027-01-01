@@ -414,6 +414,14 @@ claims_needed() {
         [ "$nn" = "$1" ] || { [ -n "$nd" ] && [ "$(domain_of "$nn")" = "$nd" ]; } || continue
         [ ! -f "from/$nn" ] || sed -n 's|^needs \([^ ]*\) \([^ ]*\)$|--needed '"$SUBJECT"'/\1:\2|p' "from/$nn"
     done
+    # and the public constants of each domain $1 says `uses` of, which are of that one's ABI (its tree says them:
+    # prooc.public_constants; the owner, 2027-01-01): its claims file may include that header and name them
+    for nn in $( [ ! -f "from/$1" ] || sed -n 's/^uses //p' "from/$1" ); do
+        by_laws "$nn" && [ -f "gen/$nn.tree" ] || continue
+        read -r nrel _ < "from/$nn"
+        "$PYTHON" -c 'import json, sys
+for k, _ in json.load(open(sys.argv[1]))["klass"].get("public_constants", {}).get("items", []): print("--needed %s:%s" % (sys.argv[2], k.rsplit("::", 1)[-1]))' "gen/$nn.tree" "$SUBJECT/$nrel"
+    done
 }
 
 claims_flags() {

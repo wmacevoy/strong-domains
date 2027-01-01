@@ -1712,6 +1712,18 @@ No word declares the set: the namespace is the declaration.
   A claim is a user too: what a claims file says of a class or function of another domain is owed over
   that one's laws (`claims.py --outside`; `sample/hello-laws`: spread's claims call `max`, and their
   proof rests on `max_is_the_larger` alone), and refused if it states none.
+  **A domain's public constants are of its ABI** (the owner, 2027-01-01: "a constant that matters to outside the
+  domain should be in the abi", and "that is a statement of namespace -- not ::imp is abi"; `sample/lent/slate.h`:
+  `Round::Slate` says `uses Jug`, is written with `Jugs::PINT`, and its claims file includes `lent/jug.h` and names
+  it, with no `needs` line). **`uses` is the way**: the ABI the prover writes for a domain that states laws lists
+  its namespace's constants with their values (`gen/Jug.abi`: `const Jugs::PINT = 568`; its tree's
+  `public_constants`, `prooc.public_constants`, each read by `clang_edge.sole_initializer`), and a class that says
+  `uses` of it has them in its code, its proof and its claims file (`prove.sh`'s `claims_needed`). A constant's
+  value changed is the ABI changed: the tree and the `.abi` are other texts, and so is the model of each class
+  that names it, so its users are checked again (`test_prooc.py`, `constants_in_abi`). Not yet: a constant of the
+  namespace that the domain's own `from/` file does not name (`needs` of its own header) is not in what is read,
+  and so not listed (docs/QUEUE.md item 163). `needs HEADER CONSTANT` of ANOTHER domain's header, next, is the
+  older form: it still works, and is to go (item 164).
   **A constant of another domain's header** (since 2026-12-31, docs/QUEUE.md item 160; `sample/lent/tab.h`:
   `Round::Tab` is written with `Jugs::PINT`, `needs lent/jug.h PINT`, and uses nothing else of Jugs). A public
   constant's value is its meaning, and no law is owed of it. A claims file may include a header that a `needs`

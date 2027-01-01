@@ -351,7 +351,16 @@
    "items": []
   },
   "seen_by_laws": [],
-  "laws_self": false,
+  "laws_self": true,
+  "public_constants": {
+   "~": "dict",
+   "items": [
+    [
+     "Jugs::PINT",
+     568
+    ]
+   ]
+  },
   "said": "Jugs::Jug, lines 15 to 28 of jug.h",
   "header": "Jug.subject.hpp"
  }

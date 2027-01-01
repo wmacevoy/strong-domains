@@ -38,6 +38,26 @@ import subject
 from subject import PRE_FLAGS, file_scope, named_as, no_specialization_of, spaces_of, subject_text, with_pre
 
 
+def public_constants(tu, c):
+    """{its name with its namespaces: its value} of each constant of the namespace the class c is of (its domain's:
+    not under `imp`, which is the inside), in what is read with it."""
+    dom = reader.domain_spaces(spaces_of(c))
+    out = {}
+    if not dom:
+        return out
+
+    def walk(at, spaces):
+        for x in at.get_children():
+            if x.kind == ci.CursorKind.NAMESPACE and x.spelling != "imp":
+                walk(x, spaces + (x.spelling,))
+            elif x.kind == ci.CursorKind.VAR_DECL and spaces == dom and x.type.is_const_qualified():
+                v = reader.outer_constant(x)
+                if v is not None:
+                    out["::".join(spaces + (x.spelling,))] = v
+    walk(tu.cursor, ())
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description="write what must be proven of a C++ class, for Lean")
     ap.add_argument("sources", nargs="+")
@@ -197,6 +217,15 @@ def main():
             if orders:
                 k.part_orders = orders
             k.laws_self = args.laws_self
+            # A domain's public constants are of its ABI (the owner, 2027-01-01: "that is a statement of namespace --
+            # not ::imp is abi"): of a class that states laws, the constants of its namespace in what is read with it,
+            # each with its value (reader.outer_constant: its own initializer, as Clang has it). A user that says
+            # `uses` of it has them: in its code (reader.constant), and in its claims file (prove.sh, claims_needed).
+            # Written only where there is one, so a tree of before is as it was.
+            if args.laws_self and wanted and named_as(spaces_of(c), c.spelling, wanted):
+                public = public_constants(tu, c)
+                if public:
+                    k.public_constants = public
             k.said, k.header = said, header         # what it was read from, as the model says it; what the comparison's C++ includes
             tree = treefile.write(k)
             written.append((k.name + ".tree", tree))

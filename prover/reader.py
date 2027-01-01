@@ -588,6 +588,11 @@ def outer_constant(v):
     return lit
 
 
+def domain_spaces(spaces):
+    """The namespaces that are a domain's, of those a thing is in: up to `imp`, which is inside it (prove.sh, domain_of)."""
+    return tuple(spaces[:spaces.index("imp")]) if "imp" in spaces else tuple(spaces)
+
+
 def no_constant(v, member=False):
     """Why a const is not read as a number (said where it is refused), by the rule of every constant; or None."""
     init, why = clang_edge.sole_initializer(v, member=member)
@@ -1209,6 +1214,10 @@ class BodyReader:
                     return u.constants[u.constant_usrs[ref.get_usr()]]
         if (ref is not None and ref.kind == CK.VAR_DECL and ref.semantic_parent.kind in (CK.NAMESPACE, CK.TRANSLATION_UNIT)
                 and ref.type.is_const_qualified()):
+            q = "::".join(spaces_of(ref) + (ref.spelling,))
+            for u in self.k.uses.values():      # a public constant of a domain it uses: of that one's ABI, its value there
+                if q in (getattr(u, "public_constants", None) or {}):
+                    return u.public_constants[q]
             return outer_constant(ref)       # a name for a number, beside the classes
         return None
 

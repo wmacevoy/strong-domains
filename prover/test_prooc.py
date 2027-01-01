@@ -2776,6 +2776,44 @@ RED += [("a needed constant declared with a literal in its type, `extern const d
         ]
 
 
+# A domain's public constants are of its ABI (the owner, 2027-01-01: "that is a statement of namespace -- not ::imp is
+# abi"): a class that says `uses Jug` has Jugs's PINT, in its code and in its claims file, with no `needs` line
+# (Round::Slate).
+RED += [("REQ19/DOM-5: as it is, Slate, which uses Jug and is written with Jugs's PINT, of Jug's ABI: proved, its claim of it too", "Jug Slate",
+         lambda work: None, 0,
+         "PROVED Slate, as claims/Slate.claims.cpp says it: 1 HOLDS in 1 claims"),
+        ("REQ19/DOM-5: a claim of Slate names a constant of Jugs that Jug's from/ file does not name, so not in its ABI as written (SPILL; QUEUE 163): refused", "Jug Slate",
+         with_env(replace("claims/Slate.claims.cpp", "3000 + Jugs::PINT", "3000 + Jugs::SPILL"), READ_ONLY="claims"), 1,
+         "`SPILL`, a number not declared in the claim where it is read"),
+        ("REQ19/DOM-5: Slate does not say `uses Jug`: it has nothing of Jugs, its constants neither", "Jug Slate",
+         with_env(replace("from/Slate", "uses Jug\n", ""), READ_ONLY="claims"), 2,
+         "use of undeclared identifier 'Jugs'"),
+        ]
+
+
+def constants_in_abi():
+    """A public constant's value is of its domain's ABI, and a change of it is a change for its users: Jug's ABI
+    (gen/Jug.abi) lists PINT with its value, and with another value the ABI and the model of a class that uses Jug
+    (Slate) are other texts, so every check keyed by them is made again. No Lean."""
+    def read(edit):
+        with tempfile.TemporaryDirectory() as d:
+            work = os.path.join(d, "w")
+            shutil.copytree(HERE, work, ignore=shutil.ignore_patterns("build", "gen", "__pycache__"))
+            edit(work)
+            r = subprocess.run(["sh", os.path.join(work, "prove.sh"), "Jug", "Slate"], capture_output=True, text=True,
+                               env=dict(os.environ, LEAN=LEAN, PYTHON=sys.executable, SUBJECT=os.path.join(work, "sample"), READ_ONLY="claims"))
+            tree = json.load(open(os.path.join(work, "gen", "Jug.tree")))["klass"].get("public_constants") if r.returncode == 0 else None
+            return r.returncode, tree, open(os.path.join(work, "gen", "SlateModel.lean")).read() if r.returncode == 0 else ""
+    code, tree, model = read(lambda work: None)
+    abi = open(os.path.join(HERE, "gen", "Jug.abi")).read()
+    check("constants: Jug's ABI lists Jugs's PINT with its value, its tree says it, and Slate's model is of it",
+          code == 0 and "const Jugs::PINT = 568\n" in abi and tree == {"~": "dict", "items": [["Jugs::PINT", 568]]} and "568#32" in model,
+          "(exit %d) %s" % (code, tree))
+    code, tree2, model2 = read(replace("sample/lent/jug.h", "static const uint32_t PINT = 568;", "static const uint32_t PINT = 569;"))
+    check("constants: PINT made 569: Jug's tree says 569, and Slate's model is another text (its checks are made again)",
+          code == 0 and tree2 == {"~": "dict", "items": [["Jugs::PINT", 569]]} and model2 != model and "569#32" in model2, "(exit %d) %s" % (code, tree2))
+
+
 # A part's states in the part's own order (the review of a81a8a1, 2026-12-31, O1): Stock::Vault has a Stock::Cellar, which
 # has a keg and a water tank, of two other domains; from/Vault says `uses Water` before `uses Keg`, from/Cellar the other way.
 def part_order_dropped(work):
@@ -6638,6 +6676,7 @@ elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every c
     CASES.append(judge_order)
     CASES.append(domains_agree)
     CASES.append(read_alone_by_laws)
+    CASES.append(constants_in_abi)
     CASES.append(frames_claims_over_laws)
     CASES.append(check_names_a_unit)
     RED = [c for c in RED if names & set(c[1].split()) or c in MACRO_RED]
@@ -6713,6 +6752,7 @@ else:
     CASES.append(judge_order)
     CASES.append(domains_agree)
     CASES.append(read_alone_by_laws)
+    CASES.append(constants_in_abi)
     CASES.append(frames_claims_over_laws)
     CASES.append(check_names_a_unit)
 cases = [(f.__name__, f) for f in CASES] + red_cases()
