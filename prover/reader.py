@@ -593,6 +593,17 @@ def domain_spaces(spaces):
     return tuple(spaces[:spaces.index("imp")]) if "imp" in spaces else tuple(spaces)
 
 
+def inside(d, how, at=None):
+    """Refused: the declaration d is under the `imp` of another domain than the one read (OPTIONS["domain"], prooc.py):
+    the inside of that domain, which nothing outside it names (the owner, 2027-01-01: "not ::imp is abi"). Until
+    then a `needs` line could name a constant there, and the class was read with it."""
+    spaces = spaces_of(d)
+    here = OPTIONS.get("domain")
+    if "imp" in spaces and here is not None and domain_spaces(spaces) != here:
+        refuse(at or d, "%s, which is under %s::imp: the inside of %s, and nothing outside %s names it (its ABI is what is in "
+                  "its namespace and not under imp)" % (how, "::".join(domain_spaces(spaces)), "::".join(domain_spaces(spaces)), "::".join(domain_spaces(spaces))))
+
+
 def no_constant(v, member=False):
     """Why a const is not read as a number (said where it is refused), by the rule of every constant; or None."""
     init, why = clang_edge.sole_initializer(v, member=member)
@@ -1214,6 +1225,7 @@ class BodyReader:
                     return u.constants[u.constant_usrs[ref.get_usr()]]
         if (ref is not None and ref.kind == CK.VAR_DECL and ref.semantic_parent.kind in (CK.NAMESPACE, CK.TRANSLATION_UNIT)
                 and ref.type.is_const_qualified()):
+            inside(ref, "`%s`" % ref.spelling)
             q = "::".join(spaces_of(ref) + (ref.spelling,))
             for u in self.k.uses.values():      # a public constant of a domain it uses: of that one's ABI, its value there
                 if q in (getattr(u, "public_constants", None) or {}):

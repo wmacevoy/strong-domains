@@ -1724,6 +1724,12 @@ No word declares the set: the namespace is the declaration.
   namespace that the domain's own `from/` file does not name (`needs` of its own header) is not in what is read,
   and so not listed (docs/QUEUE.md item 163). `needs HEADER CONSTANT` of ANOTHER domain's header, next, is the
   older form: it still works, and is to go (item 164).
+  **The inside of a domain is named by nothing outside it.** What is under `D::imp` (a constant, a function, a
+  class) is refused, saying `the inside of D`, where another domain names it: in a `needs` line and in a user's
+  code (`prooc.no_inside`, `reader.inside`; where the user's text does not have it at all, `the text read does not
+  compile ... the inside of D is no part of the text a user of it is read with`), in `uses` of a name that is
+  under it (`prove.sh`), and in a claims file (`claims_reader.grammar`). Until 2027-01-01 a `needs` line could
+  name a constant under another domain's `imp`, and the class was read with it.
   **A constant of another domain's header** (since 2026-12-31, docs/QUEUE.md item 160; `sample/lent/tab.h`:
   `Round::Tab` is written with `Jugs::PINT`, `needs lent/jug.h PINT`, and uses nothing else of Jugs). A public
   constant's value is its meaning, and no law is owed of it. A claims file may include a header that a `needs`

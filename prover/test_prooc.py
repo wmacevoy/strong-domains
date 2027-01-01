@@ -2778,7 +2778,9 @@ RED += [("a needed constant declared with a literal in its type, `extern const d
 
 # A domain's public constants are of its ABI (the owner, 2027-01-01: "that is a statement of namespace -- not ::imp is
 # abi"): a class that says `uses Jug` has Jugs's PINT, in its code and in its claims file, with no `needs` line
-# (Round::Slate).
+# (Round::Slate); and what is under another domain's ::imp is its inside, named by nothing outside it.
+DREGS = replace("sample/lent/jug.h", "static const uint32_t SPILL = 3;",
+                "static const uint32_t SPILL = 3;\n\nnamespace imp { static const uint32_t DREGS = 7; inline uint32_t lees() { return 7; } struct Lees { uint32_t n; }; }")
 RED += [("REQ19/DOM-5: as it is, Slate, which uses Jug and is written with Jugs's PINT, of Jug's ABI: proved, its claim of it too", "Jug Slate",
          lambda work: None, 0,
          "PROVED Slate, as claims/Slate.claims.cpp says it: 1 HOLDS in 1 claims"),
@@ -2788,6 +2790,30 @@ RED += [("REQ19/DOM-5: as it is, Slate, which uses Jug and is written with Jugs'
         ("REQ19/DOM-5: Slate does not say `uses Jug`: it has nothing of Jugs, its constants neither", "Jug Slate",
          with_env(replace("from/Slate", "uses Jug\n", ""), READ_ONLY="claims"), 2,
          "use of undeclared identifier 'Jugs'"),
+        ("the inside of a domain: a `needs` line names a constant under another domain's ::imp (was read): refused, saying so", "Jug Tab",
+         with_env(both(DREGS, both(replace_each("sample/lent/tab.h", "Jugs::PINT", "Jugs::imp::DREGS"),
+                                   replace("from/Tab", "needs lent/jug.h PINT", "needs lent/jug.h DREGS"))), READ_ONLY="1"), 2,
+         "a `needs` line names `DREGS`, which is under Jugs::imp: the inside of Jugs"),
+        ("the inside of a domain: a user's code names a constant under the ::imp of a domain it uses: refused, saying so", "Jug Slate",
+         with_env(both(DREGS, replace_each("sample/lent/slate.h", "Jugs::PINT", "Jugs::imp::DREGS")), READ_ONLY="1"), 2,
+         "the inside of Jugs is no part of the text a user of it is read with"),
+        ("the inside of a domain: a claims file names a constant under the ::imp of a domain its class uses: refused, saying so", "Jug Slate",
+         with_env(both(DREGS, replace("claims/Slate.claims.cpp", "3000 + Jugs::PINT", "3000 + Jugs::imp::DREGS")), READ_ONLY="claims"), 1,
+         "`DREGS`, which is under Jugs::imp: the inside of Jugs, which a claim does not name"),
+        ("the inside of a domain: a claims file calls a function under the ::imp of a domain its class uses: refused, saying so", "Jug Slate",
+         with_env(both(DREGS, replace("claims/Slate.claims.cpp", "3000 + Jugs::PINT", "3000 + Jugs::PINT + 0 * Jugs::imp::lees()")), READ_ONLY="claims"), 1,
+         "`lees`, which is under Jugs::imp: the inside of Jugs, which a claim does not name"),
+        ("the inside of a domain: a claims file makes a value of a class under the ::imp of a domain its class uses: refused, saying so", "Jug Slate",
+         with_env(both(DREGS, replace("claims/Slate.claims.cpp", "HOLDS( s.owed()", "Jugs::imp::Lees l; HOLDS( s.owed()")), READ_ONLY="claims"), 1,
+         "`Lees`, which is under Jugs::imp: the inside of Jugs, which a claim does not name"),
+        ("the inside of a domain: a user's code calls a function under the ::imp of a domain it uses (spare's Stock::imp::spare): refused, saying so", "Keg Rack imp_spare spare Depot",
+         with_env(both(replace("sample/lent/depot.h", "rack.refill();", "rack.refill(); (void) Stock::imp::spare();"),
+                       replace("sample/lent/depot.h", '#include "lent/rack.h"', '#include "lent/rack.h"\n#include "lent/spare.h"'),
+                       lambda work: open(os.path.join(work, "from", "Depot"), "a").write("uses spare\n")), READ_ONLY="1"), 2,
+         "the inside of a domain (what is under its imp) is no part of the text a user of it is read with"),
+        ("the inside of a domain: a class of another domain says `uses` of a function under Stock::imp: refused, saying so", "Keg Rack imp_spare Depot",
+         with_env(lambda work: open(os.path.join(work, "from", "Depot"), "a").write("uses imp_spare\n"), READ_ONLY="1"), 1,
+         "FAIL: Depot: it uses imp_spare (Stock::imp::spare), which is under Stock::imp: the inside of Stock"),
         ]
 
 

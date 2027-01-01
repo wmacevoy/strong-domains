@@ -278,8 +278,11 @@ def bound_as_it_stands(index, out, chunks, flags, what, own, compiled=True):
     tu = parse(index, here, flags, unsaved_files=[(here, "\n".join(out) + "\n")], options=0x1)     # (its macros kept: macros_in)
     errors = [d for d in tu.diagnostics if d.severity >= ci.Diagnostic.Error]
     if errors:
-        raise Unsupported("%s: the text read does not compile (line %d: %s), so what its names bind to there cannot be seen"
-                          % (what, errors[0].location.line, errors[0].spelling))
+        m = re.search(r"no member named 'imp' in namespace '([\w:]+)'|undeclared identifier '(imp)'", errors[0].spelling)
+        raise Unsupported("%s: the text read does not compile (line %d: %s), so what its names bind to there cannot be seen%s"
+                          % (what, errors[0].location.line, errors[0].spelling,
+                             ": the inside of %s is no part of the text a user of it is read with (its ABI is what is in its "
+                             "namespace and not under imp)" % (m.group(1) or "a domain (what is under its imp)") if m else ""))
 
     def in_read(c):
         return c.location.file is not None and os.path.abspath(c.location.file.name) == here

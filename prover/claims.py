@@ -460,6 +460,11 @@ def the_one(tu, files, name, cxx, function):
     return found[0]
 
 
+def domain_spaces(spaces):
+    """The namespaces that are a domain's, of those a class is named with: up to `imp`, which is inside it."""
+    return tuple(spaces[:spaces.index("imp")]) if "imp" in spaces else tuple(spaces)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("source")
@@ -524,7 +529,8 @@ def main():
         needed = {}         # each header a `needs` line of a member of the set names: the names so needed (prove.sh)
         for n in args.needed:
             needed.setdefault(n.rsplit(":", 1)[0], set()).add(n.rsplit(":", 1)[1])
-        claims_reader.grammar(tu, args.source, files.values(), needed)
+        claims_reader.grammar(tu, args.source, files.values(), needed,
+                              domain=domain_spaces((args.named or args.klass).split("::")[:-1]))
         for name, cxx, kind in own:
             usr = the_one(tu, files, name, cxx, kind == "function")
             if usr is not None:

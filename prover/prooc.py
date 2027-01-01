@@ -38,6 +38,29 @@ import subject
 from subject import PRE_FLAGS, file_scope, named_as, no_specialization_of, spaces_of, subject_text, with_pre
 
 
+def no_inside(tu, here, wanted, needs):
+    """Refused (reader.inside): what is read names something under another domain's `imp`, its inside: a `needs`
+    line does (a declaration of that name in the text read), or the code of the class or function read does (a
+    constant, a function called, a type). Before anything else is said of the text, so that this is the reason."""
+    def walk(at, mine):
+        for x in at.get_children():
+            if x.location.file is None or os.path.realpath(x.location.file.name) != os.path.realpath(here):
+                continue
+            own = mine or (x.kind in (ci.CursorKind.CLASS_DECL, ci.CursorKind.STRUCT_DECL, ci.CursorKind.FUNCTION_DECL, ci.CursorKind.CLASS_TEMPLATE,
+                                      ci.CursorKind.FUNCTION_TEMPLATE)
+                           and named_as(spaces_of(x), x.spelling, wanted)) \
+                or (x.semantic_parent is not None and x.semantic_parent.kind in (ci.CursorKind.CLASS_DECL, ci.CursorKind.STRUCT_DECL, ci.CursorKind.CLASS_TEMPLATE)
+                    and named_as(spaces_of(x.semantic_parent), x.semantic_parent.spelling, wanted))
+            if x.spelling in needs and x.kind in (ci.CursorKind.VAR_DECL, ci.CursorKind.TYPEDEF_DECL, ci.CursorKind.TYPE_ALIAS_DECL, ci.CursorKind.CLASS_DECL,
+                                                  ci.CursorKind.STRUCT_DECL, ci.CursorKind.FUNCTION_DECL, ci.CursorKind.ENUM_DECL):
+                reader.inside(x, "a `needs` line names `%s`" % x.spelling)
+            r = x.referenced if own and x.kind not in (ci.CursorKind.NAMESPACE_REF, ci.CursorKind.COMPOUND_STMT) else None
+            if r is not None and r.kind != ci.CursorKind.NAMESPACE:
+                reader.inside(r, "`%s`" % r.spelling, at=x)
+            walk(x, own)
+    walk(tu.cursor, False)
+
+
 def public_constants(tu, c):
     """{its name with its namespaces: its value} of each constant of the namespace the class c is of (its domain's:
     not under `imp`, which is the inside), in what is read with it."""
@@ -176,6 +199,9 @@ def main():
             for d in fatal:
                 print("prooc: %s" % d, file=sys.stderr)
             return 1
+        if wanted:
+            OPTIONS["domain"] = reader.domain_spaces(tuple(wanted.split("::")[:-1]))       # (reader.inside: what is under another's ::imp)
+            no_inside(tu, here, wanted, [n for _, n in [tuple(u.rsplit(":", 1)) for u in args.needs]])
         classes = file_scope(tu.cursor, here, "function" if args.function else bool(args.klass))
         if not classes:
             raise Unsupported("%s: no class at file scope" % path)

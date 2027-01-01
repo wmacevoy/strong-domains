@@ -484,6 +484,12 @@ for c in "$@"; do
                 || { echo "FAIL: $c and $u name each other (from/$c says \`uses $u\`, from/$u says \`uses $c\`): domains name each other in one direction only (REQ19/DOM-5)"; exit 1; }
             [ -n "$READ_ONLY" ] || case " $before " in *" $u:"*) ;; *) echo "FAIL: $c: it uses $u, which is not proved yet in this run: name $u before it"; exit 1 ;; esac
             read -r urel ukind ucname < "from/$u"
+            # Nothing under another domain's ::imp, which is its inside, laws or none (the owner, 2027-01-01: "not ::imp
+            # is abi"): said before it is read
+            udom=$(domain_of "$u"); idom=$(domain_of "$c")
+            case "$ucname" in *::imp::*|*::imp)
+                [ -n "$idom" ] && [ "$udom" = "$idom" ] || { echo "FAIL: $c: it uses $u ($ucname), which is under $udom::imp: the inside of $udom, and nothing outside $udom names it"; exit 1; } ;;
+            esac
             # U the domain is the class named U: one that says `class NAME` is read by its spelling U where C stands,
             # not as NAME, whose model it was proved of (the fresh review of QUEUE 97 to 102, F7)
             [ "$ukind" != class ] || [ "${ucname:-$u}" = "$u" ] || [ "${ucname##*::}" = "$u" ] || { echo "FAIL: $c: it uses $u, whose from/ file names the class $ucname: a class used is named by its own name"; exit 1; }

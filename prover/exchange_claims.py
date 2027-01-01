@@ -579,7 +579,10 @@ def main():
         sys.exit("exchange claims: %s does not compile: %s" % (args.source, errors[0].spelling))
     files = dict(f.split("=", 1) for f in args.file)
     try:
-        claims_reader.grammar(tu, args.source, files.values())
+        # (the ends' domain, whose own inside its claims may name: claims_reader.grammar)
+        spaces = ([n.split("=", 1)[1] for n in args.named] or [""])[0].split("::")[:-1]
+        claims_reader.grammar(tu, args.source, files.values(),
+                              domain=tuple(spaces[:spaces.index("imp")] if "imp" in spaces else spaces))
     except claims_reader.Refused as e:
         sys.exit("exchange claims: REFUSED: %s" % e)
     # What is read below takes a class to be an end by its spelling (`runs<A, B>`, of classes at file

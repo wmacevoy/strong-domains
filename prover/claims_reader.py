@@ -437,7 +437,18 @@ def of_trusted(decl, name, file):
 CLAIMS = ("CLAIM", "CLAIM_OF_EVERY", "PROOF")      # (PROOF: CLAIM's word before REQUIREMENTS_v4)
 
 
-def grammar(tu, source, files, needed=None):
+def inside_of(d):
+    """The domain a declaration is inside of: the namespaces above the `imp` it is under (`Jugs::imp::DREGS`:
+    ("Jugs",)), or None where it is under no `imp`."""
+    spaces, p = [], d.semantic_parent
+    while p is not None and p.kind != K.TRANSLATION_UNIT:
+        if p.kind == K.NAMESPACE:
+            spaces.insert(0, p.spelling)
+        p = p.semantic_parent
+    return tuple(spaces[:spaces.index("imp")]) if "imp" in spaces else None
+
+
+def grammar(tu, source, files, needed=None, domain=None):
     """Refused: a claims file that is not, at file scope, only these (docs/PROPOSAL_allow-list.md):
         #include <H>         H a system header (not a file of the program's of that name)
         #include "F"         F the file a domain of the set was read from (`files`), or a header of the
@@ -509,6 +520,15 @@ def grammar(tu, source, files, needed=None):
         for x in (c.walk_preorder() if mine(c) and c.kind not in (K.MACRO_INSTANTIATION, K.INCLUSION_DIRECTIVE) else ()):
             r = x.referenced if mine(x) and x.kind not in (K.NAMESPACE_REF, K.COMPOUND_STMT) else None
             f = os.path.realpath(r.location.file.name) if r is not None and r.location.file is not None else None
+            # What is under a domain's `imp` is its inside, and a claims file of another domain names none of it: a
+            # constant, a function, a class (the owner, 2027-01-01: "not ::imp is abi"). `domain`: the namespaces of
+            # the class these claims are of (claims.py), whose own inside they may name.
+            if domain is not None and r is not None and f is not None and not own_header(f) and not in_system(r.location):
+                of = inside_of(r)
+                if of is not None and of != tuple(domain):
+                    no(x.location.line, "`%s`, which is under %s::imp: the inside of %s, which a claim does not name (of %s it names "
+                                        "what is of its ABI: what is in its namespace and not under imp)"
+                       % (r.spelling, "::".join(of), "::".join(of), "::".join(of)))
             if f in by_needs and not (r.kind == K.VAR_DECL and r.spelling in needed[f]):
                 no(x.location.line, "`%s`, of %s, a header this file includes only because a `needs` line names it, for %s: "
                                     "of that header a claims file names the constants so needed and nothing else"
