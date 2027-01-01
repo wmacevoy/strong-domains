@@ -16,5 +16,20 @@ so, that is a defect in the tool: say it; never cache around it, measure it, or 
 looks afterwards. Whole-tree checks are for a release. (The owner, 2026-12-30: "the point of a strong domain is
 isolation of reasoning.")
 
+# Why
+
+An agent writes code faster than anyone can read it, and it reads the same right or wrong. Unproved,
+it must be read or trusted blind; so it is trusted by few, and it spends the attention it was meant
+to save. A strong domain puts trust in claims a machine checked, derived from the code, and not in
+whoever wrote it: bounded reasoning, so development can scale, and evidence anyone can check again.
+(The owner, 2027-01-01: "strong domains allow for bounded provable reasoning, so developement can
+scale, and trust in claims instead of authorship, so that artifacts actually matter (have auditable
+evidence instead of reputation for trust).")
+
+So the measure of any work here is what a stranger can check, not what was built. A stranger can run
+the check and see it refuse; every assumption is listed by name; "not yet proved" is said wherever it
+is true. One overclaim found from outside undoes the rest. goshlib is the demonstration of this to
+others, and is held to it first.
+
 @AGENTS.md
 @vendor/se1/QUICKREF.md
