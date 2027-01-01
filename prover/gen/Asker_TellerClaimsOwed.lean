@@ -8,28 +8,28 @@ commit a memory error; Network.After and Network.Holds owe that it is not. -/
 
 set_option linter.unusedVariables false
 
-structure Asker_TellerClaims.Owed.Given (Keg_S : Type) [Keg.ABI Keg_S] [Keg.Laws Keg_S] : Prop where
+structure Asker_TellerClaims.Owed.Given (Keg_A : Type) [Keg.ABI Keg_A] [Keg.Laws Keg_A] (Keg_B : Type) [Keg.ABI Keg_B] [Keg.Laws Keg_B] : Prop where
   /-- And with them (REQ8/PRO-2): an honest run reaches a step where an end accepts what it is
   handed. Of ends that never do, every claim holds and says nothing; this refuses them. -/
-  «an honest run accepts» : Network.Accepts (Asker_Teller.asker (Keg_S := Keg_S)) (Asker_Teller.teller (Keg_S := Keg_S))
+  «an honest run accepts» : Network.Accepts (Asker_Teller.asker (Keg_S := Keg_A)) (Asker_Teller.teller (Keg_S := Keg_B))
   /-- And of the datagrams (Network.Codec.reach): each end, handed a datagram, does what it does
   handed its term, and the datagrams it writes are, read through the codec (Slip), what it sends; so
   every claim below, of every run of the terms, holds of every run of the datagrams; -/
-  «Asker reads datagrams through the codec» : Network.Codec.Is Asker_Teller.codec (Asker_Teller.asker (Keg_S := Keg_S)) (Asker_Teller.wireAsker (Keg_S := Keg_S))
-  «Teller reads datagrams through the codec» : Network.Codec.Is Asker_Teller.codec (Asker_Teller.teller (Keg_S := Keg_S)) (Asker_Teller.wireTeller (Keg_S := Keg_S))
+  «Asker reads datagrams through the codec» : Network.Codec.Is Asker_Teller.codec (Asker_Teller.asker (Keg_S := Keg_A)) (Asker_Teller.wireAsker (Keg_S := Keg_A))
+  «Teller reads datagrams through the codec» : Network.Codec.Is Asker_Teller.codec (Asker_Teller.teller (Keg_S := Keg_B)) (Asker_Teller.wireTeller (Keg_S := Keg_B))
   /-- and an honest run of the datagrams reaches a step where an end accepts one (REQ8/PRO-2). -/
-  «an honest run of datagrams accepts» : Network.Codec.Accepts Asker_Teller.codec (Asker_Teller.wireAsker (Keg_S := Keg_S)) (Asker_Teller.wireTeller (Keg_S := Keg_S))
+  «an honest run of datagrams accepts» : Network.Codec.Accepts Asker_Teller.codec (Asker_Teller.wireAsker (Keg_S := Keg_A)) (Asker_Teller.wireTeller (Keg_S := Keg_B))
   /-- CLAIM( the_teller_tells_nothing_or_full ), line 17. -/
   «the_teller_tells_nothing_or_full» :
-    ∀ «w» : Network.World (Asker Keg_S) (Teller Keg_S), Network.Reach (Asker_Teller.asker (Keg_S := Keg_S)) (Asker_Teller.teller (Keg_S := Keg_S)) «w» →
-      Network.Holds ((((Teller.«told» (Keg_S := Keg_S) «w».b).map (·.2)) >>= fun «·1» => some ((«·1» = (0#64)))) >>= fun «·3» => ((((Teller.«told» (Keg_S := Keg_S) «w».b).map (·.2)) >>= fun «·2» => some ((«·2» = (2000#64)))) >>= fun «·4» => some ((«·3» ∨ «·4»))))
+    ∀ «w» : Network.World (Asker Keg_A) (Teller Keg_B), Network.Reach (Asker_Teller.asker (Keg_S := Keg_A)) (Asker_Teller.teller (Keg_S := Keg_B)) «w» →
+      Network.Holds ((((Teller.«told» (Keg_S := Keg_B) «w».b).map (·.2)) >>= fun «·1» => some ((«·1» = (0#64)))) >>= fun «·3» => ((((Teller.«told» (Keg_S := Keg_B) «w».b).map (·.2)) >>= fun «·2» => some ((«·2» = (2000#64)))) >>= fun «·4» => some ((«·3» ∨ «·4»))))
   /-- CLAIM( what_is_asked_is_answered ), line 25. -/
   «what_is_asked_is_answered» :
-    Network.After (Asker.new (Keg_S := Keg_S)) fun «a» =>
-      Network.After (Teller.new (Keg_S := Keg_S)) fun «t» =>
-      Network.After (Asker.«act» (Keg_S := Keg_S) «a» (Network.Ops.pub (7#64))) fun («a», «m») =>
-      Network.After (Teller.«receive» (Keg_S := Keg_S) «t» «m») fun («t», «r») =>
-      Network.Holds ((((Teller.«told» (Keg_S := Keg_S) «t»).map (·.2)) >>= fun «·1» => some ((«·1» = (2000#64)))) >>= fun «·2» => some (((«r» = (Network.Ops.pair (Network.Ops.pub (2#64)) (Network.Ops.pub (2000#64)))) ∧ «·2»)))
+    Network.After (Asker.new (Keg_S := Keg_A)) fun «a» =>
+      Network.After (Teller.new (Keg_S := Keg_B)) fun «t» =>
+      Network.After (Asker.«act» (Keg_S := Keg_A) «a» (Network.Ops.pub (7#64))) fun («a», «m») =>
+      Network.After (Teller.«receive» (Keg_S := Keg_B) «t» «m») fun («t», «r») =>
+      Network.Holds ((((Teller.«told» (Keg_S := Keg_B) «t»).map (·.2)) >>= fun «·1» => some ((«·1» = (2000#64)))) >>= fun «·2» => some (((«r» = (Network.Ops.pair (Network.Ops.pub (2#64)) (Network.Ops.pub (2000#64)))) ∧ «·2»)))
 
-/-- Owed of every implementation of Keg that keeps its laws: what a user may know of it. -/
-def Asker_TellerClaims.Owed : Prop := ∀ (Keg_S : Type) [Keg.ABI Keg_S] [Keg.Laws Keg_S], Asker_TellerClaims.Owed.Given Keg_S
+/-- Owed of every implementation of Keg that keeps its laws, each end with its own: what a user may know of it. -/
+def Asker_TellerClaims.Owed : Prop := ∀ (Keg_A : Type) [Keg.ABI Keg_A] [Keg.Laws Keg_A] (Keg_B : Type) [Keg.ABI Keg_B] [Keg.Laws Keg_B], Asker_TellerClaims.Owed.Given Keg_A Keg_B

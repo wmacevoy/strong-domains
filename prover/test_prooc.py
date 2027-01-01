@@ -2637,16 +2637,58 @@ def head_lost(work):
     replace("sample/lent/teller.h", "Strong::pair( Strong::pub( 2 )", "Strong::pair( Strong::pub( 258 )")(work)
     replace("claims/Asker_Teller.claims.cpp", "Strong::pair( Strong::pub( 2 )", "Strong::pair( Strong::pub( 258 )")(work)
     replace_each("proofs/Asker_TellerClaimsProof.lean", "Network.Ops.pub 2#64", "Network.Ops.pub 258#64")(work)
+    replace_each("proofs/Asker_TellerClaimsProof.lean", "Network.Ops.pub (2#64)", "Network.Ops.pub (258#64)")(work)
     replace("proofs/Asker_TellerClaimsProof.lean", "exact ⟨2#64, _, h.2.symm, by decide⟩", "exact ⟨258#64, _, h.2.symm, by decide⟩")(work)
+
+
+def same_start(work):
+    """A claim that the two ends, each made, hold the same: true run small (each keg made is full, keg.h), and
+    nothing relates the two ends' kegs but what they send. With ONE state of a keg over both ends it was PROVED, by
+    simp, both made by the one `Keg.ABI.new` (the codec's review, same-start, 2026-12-31; at 2bffb66: PROVED, 3
+    HOLDS in 3 claims). Asker is given `level`, and its proof the two statements of it."""
+    replace("sample/lent/asker.h", "  bool invariant() const { return true; }", "  uint32_t level() const noexcept { return bay.level(); }\n\n  bool invariant() const { return true; }")(work)
+    replace("claims/Asker_Teller.claims.cpp", "/* And it works:", "CLAIM( the_two_start_alike )\n{\n  Stock::Asker a;\n  Stock::Teller t;\n  HOLDS( a.level() == t.level() );\n}\n\n/* And it works:")(work)
+    replace("proofs/AskerProof.lean", "\nend\n\n/-- Everything owed", """
+theorem level_safe : ∀ (me : (Asker Keg_S)), Asker.Inv (Keg_S := Keg_S) me → (Asker.level (Keg_S := Keg_S) me).isSome := by
+  intro me h
+  obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp (Bay.Proof.level_safe _ h.1)
+  simp [Asker.level, hv]
+
+theorem level_same : ∀ (me : (Asker Keg_S)) (me' : (Asker Keg_S)) (r : BitVec 32), Asker.level (Keg_S := Keg_S) me = some (me', r) → me' = me := by
+  intro me me' r h
+  cases hv : Bay.level (Keg_S := Keg_S) me.bay with
+  | none => simp [Asker.level, hv] at h
+  | some v => simp [Asker.level, hv] at h; exact h.1.symm
+
+end
+
+/-- Everything owed""")(work)
+    replace("proofs/AskerProof.lean", "last_same := last_same (Keg_S := Keg_S) }", "last_same := last_same (Keg_S := Keg_S), level_safe := level_safe (Keg_S := Keg_S), level_same := level_same (Keg_S := Keg_S) }")(work)
+    replace("proofs/Asker_TellerClaimsProof.lean", "\nend\n\n/-- Everything owed, of every implementation of what the ends use", """
+theorem the_two_start_alike :
+    Network.After (Asker.new (Keg_S := Keg_A)) fun «a» =>
+      Network.After (Teller.new (Keg_S := Keg_B)) fun «t» =>
+      Network.Holds (((Asker.«level» (Keg_S := Keg_A) «a»).map (·.2)) >>= fun «·1» => (((Teller.«level» (Keg_S := Keg_B) «t»).map (·.2)) >>= fun «·2» => some ((«·1» = «·2»)))) := by
+  obtain ⟨b, hb⟩ := Option.isSome_iff_exists.mp (Bay.Proof.new_safe (Keg_S := Keg_A))
+  obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp (Bay.Proof.level_safe b (Bay.Proof.new_inv b hb))
+  obtain ⟨c, hc⟩ := Option.isSome_iff_exists.mp (Bay.Proof.new_safe (Keg_S := Keg_B))
+  obtain ⟨u, hu⟩ := Option.isSome_iff_exists.mp (Bay.Proof.level_safe c (Bay.Proof.new_inv c hc))
+  simp [Network.After, Network.Holds, Asker.new, Teller.new, Asker.raw, Teller.raw, hb, hc, Asker.level, Teller.level, hv, hu]
+
+end
+
+/-- Everything owed, of every implementation of what the ends use""")(work)
+    replace("proofs/Asker_TellerClaimsProof.lean", "«what_is_asked_is_answered» := what_is_asked_is_answered (Keg_A := Keg_A) (Keg_B := Keg_B) }",
+            "«what_is_asked_is_answered» := what_is_asked_is_answered (Keg_A := Keg_A) (Keg_B := Keg_B), «the_two_start_alike» := the_two_start_alike (Keg_A := Keg_A) (Keg_B := Keg_B) }")(work)
 
 
 def new_teller_full(work):
     """A claim that a teller made has a full bay: true of the C++ (a keg made is full, keg.h), and no law of Kegs
     says it; its proof takes it as a law."""
     replace("claims/Asker_Teller.claims.cpp", "/* And it works:", "CLAIM( a_teller_made_is_full )\n{\n  Stock::Teller t;\n  HOLDS( t.level() == 2000 );\n}\n\n/* And it works:")(work)
-    replace("proofs/Asker_TellerClaimsProof.lean", "«what_is_asked_is_answered» := what_is_asked_is_answered (Keg_S := Keg_S) }",
-            "«what_is_asked_is_answered» := what_is_asked_is_answered (Keg_S := Keg_S), "
-            "«a_teller_made_is_full» := by have full := Keg.Laws.new_is_full (S := Keg_S); simp_all [Network.After, Network.Holds, Teller.new, Teller.level, Bay.new, Bay.level] }")(work)
+    replace("proofs/Asker_TellerClaimsProof.lean", "«what_is_asked_is_answered» := what_is_asked_is_answered (Keg_A := Keg_A) (Keg_B := Keg_B) }",
+            "«what_is_asked_is_answered» := what_is_asked_is_answered (Keg_A := Keg_A) (Keg_B := Keg_B), "
+            "«a_teller_made_is_full» := by have full := Keg.Laws.new_is_full (S := Keg_B); simp_all [Network.After, Network.Holds, Teller.new, Teller.level, Bay.new, Bay.level] }")(work)
 
 
 RED += [("REQ19/DOM-5: as it is, the exchange of Asker and Teller, each over a keg's state, through the codec Slip: proved of every run, where of Keg only its laws are", "Keg Bay Slip Asker Teller Asker_Teller",
@@ -2667,6 +2709,16 @@ RED += [("REQ19/DOM-5: as it is, the exchange of Asker and Teller, each over a k
         ("REQ19/DOM-5: an end over a keg's state answers with a number its one-byte head cannot hold: that it reads datagrams through the codec is not proved", "Keg Bay Slip Asker Teller Asker_Teller",
          head_lost, 1,
          "(258#64).toNat < 256"),
+        ("REQ19/DOM-5: a claim that the two ends, each made, hold the same (true run small; was PROVED, with one state of a keg over both): "
+         "each end has a keg's state of its own, and it is not proved", "Keg Bay Slip Asker Teller Asker_Teller",
+         same_start, 1,
+         "⊢ v.snd = u.snd"),
+        ("REQ19/DOM-5: the same two ends over Strong::Frames (`frames`; not yet): refused where the exchange is read, saying so", "Keg Bay Slip Asker Teller Asker_Teller",
+         with_env(lambda work: open(os.path.join(work, "from", "Asker_Teller"), "w").write("frames\n"), READ_ONLY="claims"), 1,
+         "exchange: refused: Asker, an end over Strong::Frames, sees Keg through its laws"),
+        ("an exchange's from/ file saying `frames `, a space after it (was a Python traceback: read as a class): refused, saying why", "Keg Bay Slip Asker Teller Asker_Teller",
+         with_env(lambda work: open(os.path.join(work, "from", "Asker_Teller"), "w").write("frames \n"), READ_ONLY="claims"), 1,
+         "FAIL: Asker_Teller: from/Asker_Teller says other than `frames`: that one word on one line"),
         ]
 
 
@@ -5369,6 +5421,22 @@ def read_alone_by_laws():
           code == 0 and differ == ["VaultModel.lean"], "(exit %d, differ: %s) %s" % (code, differ, said))
 
 
+def frames_claims_over_laws():
+    """exchange_claims.py --frames of two ends that see a domain through its laws: refused, saying so (not yet; docs/QUEUE.md
+    item 161). prove.sh does not reach it, as exchange.py refuses first (a red case of Asker_Teller): asked directly."""
+    with tempfile.TemporaryDirectory() as d:
+        for m in ("Asker.tree", "Teller.tree", "Bay.tree", "Keg.tree"):
+            shutil.copy(os.path.join(HERE, "gen", m), d)
+        r = subprocess.run([sys.executable, os.path.join(HERE, "exchange_claims.py"), os.path.join(HERE, "claims", "Asker_Teller.claims.cpp"),
+                            "--ends", "Asker", "Teller", "--frames",
+                            "--file", "Asker=" + os.path.join(HERE, "sample", "lent", "asker.h"), "--file", "Teller=" + os.path.join(HERE, "sample", "lent", "teller.h"),
+                            "--named", "Asker=Stock::Asker", "--named", "Teller=Stock::Teller",
+                            "-I" + os.path.join(HERE, "model"), "-I" + os.path.join(HERE, "sample"), "-o", d], capture_output=True, text=True)
+        check("exchange claims: --frames of ends that see Keg through its laws: refused, saying so, and nothing written",
+              r.returncode != 0 and "exchange claims: REFUSED: an end over Strong::Frames that sees Keg through its laws (not yet)" in r.stderr
+              and not os.path.exists(os.path.join(d, "Asker_TellerClaimsOwed.lean")), "(exit %d) %s" % (r.returncode, r.stderr.strip()[-300:]))
+
+
 def check_names_a_unit():
     """tools/check.sh takes a domain as its unit: with no word it refuses to start (until 2026-12-30 it was the
     whole check, and a second repository's proofs), the whole is asked for by name, and a word that is no
@@ -6570,6 +6638,7 @@ elif sys.argv[1:2] == ["--narrow"]:   # tools/check.sh --narrow NAME...: every c
     CASES.append(judge_order)
     CASES.append(domains_agree)
     CASES.append(read_alone_by_laws)
+    CASES.append(frames_claims_over_laws)
     CASES.append(check_names_a_unit)
     RED = [c for c in RED if names & set(c[1].split()) or c in MACRO_RED]
 elif sys.argv[1:2] == ["--domain"]:   # tools/check.sh DOMAIN...: the red cases of its members (NAME...), and no other case
@@ -6644,6 +6713,7 @@ else:
     CASES.append(judge_order)
     CASES.append(domains_agree)
     CASES.append(read_alone_by_laws)
+    CASES.append(frames_claims_over_laws)
     CASES.append(check_names_a_unit)
 cases = [(f.__name__, f) for f in CASES] + red_cases()
 # CASE="WORD...": of the cases chosen above, only those whose name (as the last lines print it) has one

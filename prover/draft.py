@@ -631,11 +631,14 @@ def write_exchange(x, thms, build, left, path):
          "by the automatic proofs; a statement they did not close is `sorry`, marked LEFT, which the audit refuses. -/", "",
          "set_option maxHeartbeats 400000", "set_option linter.unusedSimpArgs false", "set_option linter.unusedVariables false", "",
          "namespace %s" % c, "namespace Proof", ""]
-    us = laws_used(c)
-    if us:      # of every state of each domain the ends use that keeps that domain's laws, and those known (as of a class)
-        L += ["section"] + ["variable {%s_S : %s} [%s.ABI %s] [laws_%s : %s.Laws %s]" % (u, laws_kind(c, u), u, laws_over(c, u), u, u, laws_over(c, u)) for u in us] + \
-             ["include %s" % " ".join("laws_%s" % u for u in us), ""]
-    args = "".join(" (%s_S := %s_S)" % (u, u) for u in us)
+    # of every state of each domain the ends use that keeps that domain's laws, and those known (as of a class); each
+    # end with a state of its own, `Keg_A`, `Keg_B` (exchange_claims.of_end): as what is owed says them
+    head = re.search(r"^structure %s\.Owed\.Given ([^\n]*) : Prop where$" % re.escape(c), open("gen/%sOwed.lean" % c).read(), re.M)
+    us = re.findall(r"\((\w+) : ([^)]+)\) \[(\w+)\.ABI ([^\]]+)\] \[\w+\.Laws [^\]]+\]", head.group(1)) if head else []
+    if us:
+        L += ["section"] + ["variable {%s : %s} [%s.ABI %s] [laws_%s : %s.Laws %s]" % (s, kind, u, over, s, u, over) for s, kind, u, over in us] + \
+             ["include %s" % " ".join("laws_%s" % s for s, _, _, _ in us), ""]
+    args = "".join(" (%s := %s)" % (s, s) for s, _, _, _ in us)
     for name, st, t in thms:
         if name == "sent":
             L.append("/-- What every run sends: each term covered (no secret but under the key), and no nonce twice under\n"
@@ -648,7 +651,7 @@ def write_exchange(x, thms, build, left, path):
     if us:
         owed = ", ".join("%s := %s" % (f, re.sub(r"(\w+)", lambda m: m.group(1) + args, v) if v.startswith("⟨") else v + args) for f, v in build)
         L += ["end", "", "/-- Everything owed, of every implementation of what the ends use that keeps its laws. -/",
-              "theorem owed : %s.Owed :=" % c, "  fun %s => { %s }" % (" ".join("%s_S _ _" % u for u in us), owed)]
+              "theorem owed : %s.Owed :=" % c, "  fun %s => { %s }" % (" ".join("%s _ _" % s for s, _, _, _ in us), owed)]
     else:
         L += ["/-- Everything owed. -/", "theorem owed : %s.Owed where" % c] + ["  %s := %s" % b for b in build]
     L += ["", "end Proof", "end %s" % c, ""]

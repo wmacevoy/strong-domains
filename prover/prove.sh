@@ -307,7 +307,7 @@ prove_exchange() {
     inc="-Imodel -I$home/model ${SUBJECT:+-I$SUBJECT}"
     codec=""; withcodec=""; codecolean=""
     if [ -f "from/$x" ] && grep -q '^frames' "from/$x"; then
-        [ "$(cat "from/$x")" = frames ] || { echo "FAIL: $x: from/$x says other than \`frames\`"; exit 1; }
+        [ "$(cat "from/$x")" = frames ] || { echo "FAIL: $x: from/$x says other than \`frames\`: that one word on one line, nothing before or after it (a space, a second line)"; exit 1; }
         withcodec="--frames"; codecolean="build/Frames.olean"
     elif [ -f "from/$x" ]; then
         codec=$(sed -n 's/^codec \([A-Za-z_][A-Za-z0-9_]*\)$/\1/p' "from/$x")
@@ -390,7 +390,7 @@ before=""      # each domain proved so far in this run, NAME:CXXNAME:KIND: a pro
 # and nothing else of them is read or made here. The caller answers for each having been proved in
 # this run before a class that uses it starts (prove_many.py waits for it).
 for c in $PROVE_AFTER; do
-    if [ -f "claims/$c.claims.cpp" ] && { [ ! -f "from/$c" ] || grep -q '^codec \|^frames$' "from/$c"; } && [ ! -f "model/$c.hpp" ]; then continue; fi
+    if [ -f "claims/$c.claims.cpp" ] && { [ ! -f "from/$c" ] || grep -q '^codec \|^frames *$' "from/$c"; } && [ ! -f "model/$c.hpp" ]; then continue; fi
     kind=""; cname=""
     if [ -f "from/$c" ]; then
         read -r rel kind cname < "from/$c"
@@ -451,7 +451,7 @@ reading_of() {
 }
 
 for c in "$@"; do
-    if [ -f "claims/$c.claims.cpp" ] && { [ ! -f "from/$c" ] || grep -q '^codec \|^frames$' "from/$c"; } && [ ! -f "model/$c.hpp" ]; then
+    if [ -f "claims/$c.claims.cpp" ] && { [ ! -f "from/$c" ] || grep -q '^codec \|^frames *$' "from/$c"; } && [ ! -f "model/$c.hpp" ]; then
         ends=""
         for p in $before; do for q in $before; do [ "${p%%:*}_${q%%:*}" != "$c" ] || ends="${p%%:*} ${q%%:*}"; done; done
         [ -n "$ends" ] || { echo "FAIL: $c: claims/$c.claims.cpp is of no class, nor of an exchange A_B of two classes proved before it"; exit 1; }

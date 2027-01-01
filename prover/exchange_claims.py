@@ -74,6 +74,16 @@ def lean(name):
     return "«%s»" % name
 
 
+def of_end(text, tag):
+    """A text of exchange.given, or of cxxtypes.laws_binders, said of ONE end's own states: every state `U_S` is
+    `U_A` (the first end) or `U_B`, except where it is a definition's parameter named (`(U_S := U_A)`). The two
+    ends are two programs, and nothing relates them but messages (the principal, 2026-12-31, from the codec's
+    review, same-start): with one `Keg_S` over both, `Asker a; Teller t; HOLDS( a.level() == t.level() )` was
+    PROVED, both made by the one `Keg.ABI.new`; no law of Keg says it, and of two kegs that each keep the laws
+    it is false. So each end has a state, operations and laws of its own of every domain it sees through laws."""
+    return re.sub(r"\b(\w+)_S\b(?! :=)", lambda m: "%s_%s" % (m.group(1), tag), text)
+
+
 def end_of(x, name, args):
     """An end of the exchange x (exchange.py's `def name`), handed the states it is given, if any."""
     return "(%s.%s%s)" % (x, name, args) if args else "%s.%s" % (x, name)
@@ -600,7 +610,8 @@ def main():
     # its definitions are given a state of each; what is claimed is then owed of every state of each that keeps its laws
     import exchange
     from cxxtypes import naming, owed_over_laws, tree_naming
-    given = {e: exchange.given(trees[e])[::2] for e in ends}
+    tag = {a: "A", b: "B"}
+    given = {e: tuple(of_end(x, tag[e]) for x in exchange.given(trees[e])[::2]) for e in ends}
     us = list(dict.fromkeys(u for e in ends for u in trees[e].seen_by_laws))
     if us and args.frames:
         sys.exit("exchange claims: REFUSED: an end over Strong::Frames that sees %s through its laws (not yet)" % ", ".join(us))
@@ -648,8 +659,18 @@ def main():
     for name, line, text in claims:
         L += ["  /-- CLAIM( %s ), line %d. -/" % (name, line), "  %s :" % lean(name)]
         L += ["    " + x for x in text.split("\n")]
-    with naming(over={u: ds for n in namings for u, ds in n["over"].items()}, templates={t for n in namings for t in n["templates"]}):
+    if not us:
         L = head + owed_over_laws("%sClaims.Owed" % X, us, L)
+    else:       # of every state of each domain each end sees through laws, each end its own (of_end)
+        from cxxtypes import laws_binders
+        binders = []
+        for e, n in zip(ends, namings):
+            with naming(over=n["over"], templates=n["templates"]):
+                binders += [of_end(laws_binders(trees[e].seen_by_laws), tag[e])] if trees[e].seen_by_laws else []
+        binders = " ".join(binders)
+        L = (head + ["structure %sClaims.Owed.Given %s : Prop where" % (X, binders)] + L +
+             ["", "/-- Owed of every implementation of %s that keeps its laws, each end with its own: what a user may know of it. -/" % ", ".join(us),
+              "def %sClaims.Owed : Prop := ∀ %s, %sClaims.Owed.Given %s" % (X, binders, X, " ".join(re.findall(r"\((\w+) : ", binders)))])
     os.makedirs(args.out, exist_ok=True)
     with open(os.path.join(args.out, "%sClaimsOwed.lean" % X), "w", encoding="utf-8") as f:
         f.write("\n".join(L) + "\n")
