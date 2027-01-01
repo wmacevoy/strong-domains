@@ -351,7 +351,9 @@ The one rule, in each position, and what the prover holds of it today:
   is owed of every one that keeps U's laws (`Stock::Asker` and `Stock::Teller`, each with a bay,
   `def asker {Keg_S : Type} [Keg.ABI Keg_S] : Network.End (Asker Keg_S)`). So too through
   a codec of the ends' own domain (`Stock::Slip`: each wire end reads datagrams through it, of every
-  such state). Not yet: such ends over Strong::Frames (refused, saying so).
+  such state). Each end has its own state of U, with its own operations
+  and laws: two programs, related by nothing but what they send. Not yet: such ends over
+  Strong::Frames (refused, saying so).
 - **A local, or a call of another domain's function** (held; a constraint since 2026-12-30). A user
   reasons from the used domain's laws alone, and one that states no laws is refused
   (`prover/README.md`, *The unit is the domain*). A domain with laws keeps them over every state of

@@ -521,7 +521,11 @@ Network.End (Asker Keg_S)`, what is claimed is owed of every state that keeps th
 that sees no other (`Stock::Slip`, `from/Asker_Teller`: `codec Slip`): each wire end is one of every state,
 `def wireAsker {Keg_S : Type} [Keg.ABI Keg_S] : Network.Wire (Asker Keg_S)`, and that it reads datagrams
 through the codec, and that an honest run of datagrams accepts, are owed of every state that keeps the laws.
-Not yet: such ends over Strong::Frames (refused, saying so; no sample has run one). A reading alone
+Each end has a state of its own of every domain it sees through laws (`Keg_A`, `Keg_B`, each with its
+operations and laws: `Asker_TellerClaims.Owed.Given (Keg_A : Type) ... (Keg_B : Type) ...`): the two ends are
+two programs, and nothing relates them but what they send, so a claim that both, each made, hold the same is
+not proved (a red case; with one state over both it was, by the one `Keg.ABI.new`).
+Not yet: such ends over Strong::Frames (refused, saying so; docs/QUEUE.md item 161). A reading alone
 (`READ_ONLY`) writes no laws, and reads a class through another's laws by that one's `from/` file saying
 `laws`: the text its proofs are of, with or without a gen/ of before.
 
