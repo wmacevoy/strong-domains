@@ -150,7 +150,7 @@ def trigraph_at(data):
     reads `??/` as a backslash and `??=` as `#`: a comment ended a line early, a directive that the text
     read here does not have (the fresh review of QUEUE items 89 to 95, 2026-12-18). So the program's
     text means one thing under every compiler only without them: refused anywhere, a comment's or a
-    string's too (`"?\?="` says the same where it must)."""
+    string's too (`"?\\?="` says the same where it must)."""
     m = TRIGRAPH.search(data)
     return data.count(b"\n", 0, m.start()) + 1 if m else None
 

@@ -3533,10 +3533,20 @@ def store_cases():
             return r.stdout.strip() or r.stderr.strip()
         other = os.path.join(d, "home")
         os.mkdir(other)
+        # (the prover elsewhere: all of it that a key is of. Since 2dc1431 that is lean.sh and capped.sh too, which this
+        # home did not have, so replay.py said "no key: .../home/lean.sh: not there" and these two checks failed, unseen
+        # until the gate of 2026-12-31. A real run cannot meet that: its home is prove.sh's own directory, and the
+        # lean.sh there is what runs every Lean.)
         for f in os.listdir(work_b):
-            if f.endswith(".lean") or f == "allowlist.py":
+            if f.endswith(".lean") or f in ("allowlist.py", "lean.sh", "capped.sh"):
                 shutil.copy(os.path.join(work_b, f), other)
         same = key(work_a, work_a), key(work_b, work_b), key(work_b, other)
+        for f in ("lean.sh", "capped.sh"):      # what runs the check, and what seals it: a byte more, another key; and back
+            text = open(os.path.join(other, f)).read()
+            open(os.path.join(other, f), "a").write("\n")
+            check("store: a byte more in %s, which every check runs through: another key" % f,
+                  re.fullmatch(r"[0-9a-f]{64}", key(work_b, other)) is not None and key(work_b, other) != same[0], key(work_b, other))
+            open(os.path.join(other, f), "w").write(text)
         with open(os.path.join(other, "ProocCore.lean"), "a") as f:
             f.write(" ")
         check("store: a check's key is the same in two copies of a domain, and with the library elsewhere",
@@ -3565,10 +3575,29 @@ def store_cases():
         got, out, err = run("Fuse", PROOF_CACHE="off")
         check("store: PROOF_CACHE=off: every check made, nothing of the store read (a release)", (got, out, err) == (got_1, out_1, err_1), out.strip()[-300:])
         # a Lean that is killed gave no verdict, and none is kept: the same text, checked after, is checked
+        # (Killed by the Lean it is given, not by an edit of capped.sh as killed_at does: capped.sh is in every key since
+        # 2dc1431, so a copy with another capped.sh keeps under other keys, and the same text checked after, with the
+        # real one, met none of the two kept: "said kept []", a failure of this case and not of the store, unseen
+        # until the gate of 2026-12-31. The Lean's path is in no key; its --version is, and this one's is the real one's.)
         later = replace("model/Fuse.hpp", "if ( blows == 3 ) {", "if ( blows == 5 ) {")
-        _, run = world("k1", both(later, killed_at("proofs/FuseProof.lean")))
+        real = os.path.realpath(shutil.which(LEAN))
+        root = os.path.join(d, "lean-killed-on-FuseProof")      # (a toolchain as the real one is laid out: what is beside bin/ is found from the Lean's path)
+        os.makedirs(os.path.join(root, "bin"))
+        for f in os.listdir(os.path.dirname(os.path.dirname(real))):
+            if f != "bin":
+                os.symlink(os.path.join(os.path.dirname(os.path.dirname(real)), f), os.path.join(root, f))
+        for f in os.listdir(os.path.dirname(real)):
+            if f != "lean":
+                os.symlink(os.path.join(os.path.dirname(real), f), os.path.join(root, "bin", f))
+        killer = os.path.join(root, "bin", "lean")
+        with open(killer, "w") as f:
+            # (exit 137, what a run ended by KILL is seen as: under the seal this is the first process of its namespace,
+            # which no signal of its own ends)
+            f.write('#!/bin/sh\ncase "$*" in *proofs/FuseProof.lean*) exit 137 ;; esac\nexec "%s" "$@"\n' % real)
+        os.chmod(killer, 0o755)
+        _, run = world("k1", later)
         n = len(entries())
-        got_k, out_k, err_k = run("Fuse")
+        got_k, out_k, err_k = run("Fuse", LEAN=killer)
         kept_k = len(entries()) - n
         _, run = world("k2", later)
         got, out, err = run("Fuse")
